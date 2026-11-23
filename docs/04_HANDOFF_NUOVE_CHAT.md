@@ -1480,3 +1480,29 @@ Leggere docs/37 sezione **A-015 — audit del sistema di migrazioni SQLite**.
 5. Solo dopo chiusura A-015 iniziare A-016.
 
 Vincoli: nessun test/import/lint/CI/Actions/MT5/replay/backtest; nessuna operazione di trading; docs/17 §32.4 gate pre-adapter NON CHIUSO.
+
+
+## Ripresa operativa — A-015 ricostruzione storica SQLite (24 novembre 2026)
+
+La storia Git di `storage.py` è stata ricostruita in docs/37, sezione A-015. Le cinque revisioni disponibili dimostrano:
+- S1: schema iniziale con `instruments` e `data_sync_runs`, marker 1;
+- S2: aggiunta `sync_cursors`, marker 2;
+- S2+MS: aggiunta `market_state_snapshots` e indice, senza marker 3;
+- le altre due revisioni non modificano il DDL.
+
+**Non implementare ancora il migration runner.** Prima completare il fingerprint strutturale esatto (tabelle, colonne, PK, UNIQUE, indici e foreign key) per S1, S2 e S2+MS; verificare i consumer e i test storage; definire l'adozione sicura di S2+MS come schema legacy non versionato. Non attribuire retroattivamente al commit snapshot una migrazione 3 già eseguita.
+
+Matrice preliminare:
+- DB vuoto → bootstrap tramite migration registry;
+- S1 esatto → upgrade ordinato;
+- S2 esatto → upgrade ordinato;
+- S2+MS esatto con marker 1/2 → adozione solo dopo fingerprint completo;
+- schema/marker discordanti o parziali → fail closed;
+- versione futura/sconosciuta → fail closed.
+
+A-016 resta bloccato da A-015. A-014 (UNIQUE con `server NULL`) non va risolto incidentalmente nel migration runner.
+
+**Prossima attività concreta:** fingerprint strutturale e verifica dei consumer/fixture esistenti; poi progettazione e implementazione incrementale del migration runner. Test deterministici da scrivere ma NON eseguire. Nessun test/import/lint/CI/Actions/MT5/replay/backtest/ordine/deployment. Docs/17 §32.4 resta NON CHIUSO.
+
+Commit docs/37: `141018abd497b3f42b17fb684a39bfa1b1c4ac59`.
+Commit docs/03: `daf4d8249de33a0f21676e67f22b9b4f706be3ec`.
