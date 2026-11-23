@@ -178,10 +178,44 @@ Vincoli:
 
 I test di parity Pine richiedono una fonte Pine canonica e/o fixture TradingView di riferimento. Finché non disponibili, gli expected result derivati dal PDF restano specifiche statiche, non risultati validati.
 
-## 12. Stato
+## 12. Mappatura piano → test repository (checkpoint 23 novembre 2026)
+
+Questa mappatura fotografa i test già presenti e quelli aggiunti in questa milestone. **Non significa che i 97 casi siano tutti implementati**: i casi che richiedono adapter Pine, lifecycle non presenti, feed granulari o event graph restano bloccati/in specifica.
+
+| Test ID piano | Test automatico presente | Stato copertura |
+|---|---|---|
+| FVG-001 | `tests/test_fvg.py::test_detects_bullish_fvg_only_after_third_candle_closes` | Coperto: geometria bullish e available_at |
+| FVG-002 | `tests/test_fvg.py::test_detects_bearish_fvg` | Coperto: geometria bearish |
+| FVG-003 / FVG-004 | `tests/test_fvg.py::test_touching_gap_boundaries_do_not_form_fvg` | Coperto: uguaglianza esclusa in entrambe le direzioni |
+| FVG-009 | `tests/test_fvg.py::test_does_not_publish_unconfirmed_last_pattern` | Coperto per assenza della barra successiva; non simula realtime intrabar |
+| FVG-010 | `tests/test_fvg.py::test_detects_bullish_fvg_only_after_third_candle_closes` | Coperto: pubblicazione al timestamp della barra successiva |
+| FVG-012 | `tests/test_fvg.py::test_rejects_duplicate_timestamps`; `::test_rejects_invalid_ohlc_extremes` | Parziale: duplicati e high<low; non tutte le classi di input invalido |
+| SWP-001 | `tests/test_features.py::test_swing_high_is_only_emitted_after_right_side_confirmation` | Parziale: pivot confermato causalmente; fixture usa right_bars=2, non parity Pine |
+| REF-001…004 | `tests/test_liquidity.py`, `tests/test_liquidity_states.py` | Parziale: previous-period levels, pool equal-high e state tracker; non esiste ancora Reference Registry completo |
+| VSV-004 | `tests/test_sessions.py::test_europe_rome_session_tracks_dst_offset_change` | Parziale: verifica cambio offset IANA pre/post spring-forward; non definisce policy per orari locali inesistenti |
+| VSV-005 | `tests/test_sessions.py::test_europe_rome_fall_back_repeated_hour_is_aggregated_by_local_session` | Coperto per aggregazione delle due occorrenze dell'ora ripetuta; policy di disambiguazione più generale resta da specificare |
+| VSV-006 | `tests/test_sessions.py::test_overnight_session_assigns_after_midnight_bars_to_start_date` | Coperto: session date overnight |
+| VSV-007 | `tests/test_sessions.py::test_overlapping_sessions_keep_independent_session_attribution` | Coperto: finestre sovrapposte con attribution indipendente |
+
+Altri test esistenti coprono input OHLC, warm-up feature, timestamp duplicati, livelli precedenti, pool swing, stati TESTED/SWEPT/BROKEN, sessioni incomplete e timezone invalide. Non sono automaticamente equivalenti ai test di parity dei tre Pine.
+
+### Casi non ancora implementati / non applicabili al runtime corrente
+
+- FVG-005…008 e FVG-011: predicate BPR TrendSurfer e soglia ATR AMD, non ancora implementati come adapter versionati.
+- BPR-001…010: pairing/lifecycle BPR non presente.
+- SWP-002…015: sweep adapters CLS/TrendSurfer/AMD, filter mask, collisioni profilo e idempotenza non presenti.
+- REF-005…015: Order Block e Reference Registry completi non presenti.
+- TRM-001…012: Feature Registry EMA/RSI/Stochastic/MACD/SuperTrend/Butterworth/VIDYA e parity Pine non presenti.
+- RJA-001…012: pattern adapter rejection/acceptance non presenti.
+- VSV-001…003 e VSV-008…014: ATR registry, time-filter legacy e volume feature registry non presenti.
+- EVT-001…007: event graph, correlation groups e idempotenza end-to-end non presenti.
+
+Stato operativo della milestone: **test scritti, non eseguiti**. Nessuna modifica ai moduli runtime; nessun adapter autorizzato.
+ 
+## 13. Stato
 
 - Piano scritto: sì.
-- Test implementati: no.
+- Test implementati: parzialmente; vedere §12 per la mappatura puntuale.
 - Test eseguiti: **no**.
 - TradingView / realtime / backtest / Actions / CI: **non eseguiti**.
 - Adapter/runtime autorizzati: **no**.
