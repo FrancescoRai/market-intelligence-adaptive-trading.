@@ -167,3 +167,14 @@ La prima slice è stata ampliata:
 - `analyze-features` applica qualità OHLC prima dell'analisi e registra ogni snapshot.
 - Test aggiunti ma NON eseguiti. Nessuna CI/Actions o validazione locale.
 - Prossimo: stati dei livelli di liquidità e equal highs/lows; poi multi-timeframe/session context.
+
+
+## Aggiornamento MIE — liquidity pool lifecycle (23 novembre 2026)
+
+- `liquidity.py` crea pool candidate di Equal Highs / Equal Lows da almeno due swing confermati. La tolleranza è il massimo tra tick-size × ticks e ATR alla conferma × quota ATR; parametri configurabili, non calibrati.
+- Disponibilità del pool = conferma del membro più recente, evitando look-ahead.
+- Lifecycle eventi: ACTIVE → TESTED → SWEPT o BROKEN. Gli eventi diventano osservabili all'apertura della barra successiva. INVALIDATED non è inferito.
+- CLI integra pool e transizioni nello snapshot Market State e produce `swing_liquidity_pools.parquet` e `liquidity_state_events.parquet`.
+- Parametri CLI: `--tick-size`, `--liquidity-tolerance-ticks`, `--liquidity-tolerance-atr`. Impostare tick-size solo dopo aver letto le specifiche reali del simbolo broker.
+- Test aggiunti ma NON eseguiti. No CI/Actions, no runtime reale.
+- Prossimo: MTF context builder point-in-time; ogni timeframe deve contribuire solo con informazioni già disponibili all'istante di analisi.
