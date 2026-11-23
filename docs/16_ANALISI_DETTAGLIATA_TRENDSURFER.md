@@ -330,3 +330,53 @@ Le uscite includono TP/SL, BE/trailing e modalità a evento TP/candle. Le statis
 Questa tranche amplia l'audit statico, ma non conclude la scomposizione funzione-per-funzione. Restano da verificare il codice completo di Order Block, le funzioni TP secondarie, tutti gli input/call site, la semantica esatta delle condizioni di entry, le alertcondition e i casi di cambio timeframe. Per le chiamate HTF serve una verifica mirata in TradingView con barra storica e realtime prima di dichiarare un comportamento definitivo.
 
 Nessun adapter TrendSurfer implementato. Nessun runtime modificato. Nessun test, CI, GitHub Actions, backtest o esecuzione ordini avviati.
+
+
+## 19. Order Blocks — algoritmo e lifecycle completo
+
+### 19.1 Impulso qualificato
+
+Parametri predefiniti: z-score period 20 (min 5), soglia 1.5, impulse lookback 5 (min 2), max age 100 barre, rejection threshold 50%, filtro EMA750 attivo. Il calcolo è:
+
+- price_change = close - close[1];
+- avg_change = SMA(price_change, zscore_length);
+- std_change = stdev(price_change, zscore_length);
+- zscore = (price_change - avg_change) / std_change.
+
+Bullish impulse richiede zscore sopra soglia, close > open e close sopra il massimo delle close precedenti nel lookback. Bearish è speculare. La qualificazione include inoltre filtri EMA dedicato, ATR Mode, session/time, VWAP, EMA750 master, Butterworth, Sweep Master, BPR e SuperTrend. La divisione per deviazione standard nulla può produrre un valore non definito; non è presente nel blocco un fallback esplicito.
+
+### 19.2 Selezione della zona
+
+Per bullish OB il codice parte dalla barra precedente e scansiona le ultime ob_lookback barre, selezionando quella con il low più basso e memorizzando il suo high come limite superiore. Per bearish seleziona la barra con high più alto e memorizza il low come limite inferiore.
+
+**Scostamento semantico importante:** il tooltip descrive la ricerca dell'ultima candela opposta all'impulso; l'implementazione seleziona invece l'estremo low/high del lookback e non controlla esplicitamente che la candela selezionata sia bearish/bullish rispetto all'impulso. Non è quindi garantito che sia l'ultima candela contraria. La zona è l'intero range high-low della candela selezionata, non soltanto il body.
+
+Il filtro EMA dedicato verifica che l'intera zona bullish sia sopra l'EMA OB (base_low > obEMA) e che l'intera zona bearish sia sotto (base_high < obEMA). Con prevent_overlap_ob attivo, il codice impedisce sovrapposizione soltanto con zone attive della stessa direzione; una zona bull e una bear possono sovrapporsi. La zona viene creata sulla barra impulso ma il suo bordo sinistro è retrodatato alla barra base selezionata: birth_bar resta la barra corrente di creazione, quindi il timestamp grafico della zona non è la sua available_at.
+
+### 19.3 Lifecycle e invalidazione
+
+Ogni barra estende a destra box e midline delle zone attive. Una bullish zone viene invalidata se close < bottom; bearish se close > top. In alternativa scade quando age = bar_index - birth_bar supera max_age_ob. Il semplice ingresso del prezzo nella zona non la mitiga né la disattiva. La zona può quindi rimanere attiva dopo uno o più test/rejection finché non arriva una close oltre il bordo esterno o scade per età.
+
+La condizione di invalidazione è valutata prima della rejection nella stessa iterazione. Una zona invalidata su quella barra non produce rejection in quella iterazione. Il codice non espone, in questo blocco, un lifecycle distinto per untouched / touched / partially mitigated / fully mitigated: stato attivo o inattivo è il modello essenziale.
+
+### 19.4 Rejection
+
+Bullish rejection: low della barra compreso tra bottom e top della zona (non basta attraversare completamente la zona), candela verde e close-low superiore a zone_height × rejection_threshold%. Bearish: high compreso tra bottom e top, candela rossa e high-close superiore alla stessa soglia.
+
+La distanza misurata è dal wick estremo alla close, non la sola lunghezza del wick; può includere parte del body. Sono richiesti filtri EMA OB, VWAP opzionale, EMA750 master, Butterworth, time, Volatility Score, Sweep Master, BPR, ATR Mode, MT Candles e SuperTrend. Il controllo non è subordinato esplicitamente a barstate.isconfirmed nel blocco: la condizione OHLC può cambiare durante la barra realtime; l'alert testuale è invece configurato once_per_bar_close. Plot e alert devono essere distinti nel contratto temporale.
+
+Il loop visita le zone attive dalla più recente alla più vecchia e non interrompe dopo la prima rejection: più zone possono qualificare la stessa barra, ma l'output finale è un singolo bool bull e un singolo bool bear. Si perde così la provenance della zona che ha generato il segnale e il numero di zone coincidenti.
+
+**Requisiti MIE:** OB event con base candle/time, impulse candle/time, available_at, z-score inputs, direzione, estremi, filtri, lifecycle, invalidation reason e rejection zone ID. Distinguere la definizione implementata dal tooltip e da definizioni metodologiche esterne. Non chiamarlo automaticamente institutional order flow.
+
+## 20. Rilievi aggiuntivi Order Block
+
+- **TS-G15 — Candela base non necessariamente opposta:** il tooltip parla di ultima candela contraria, il codice seleziona estremo low/high senza filtro colore.
+- **TS-G16 — Birth time e left edge divergono:** la zona è disegnata retroattivamente sulla candela base, ma viene conosciuta solo sulla barra impulso qualificata.
+- **TS-G17 — Overlap solo same-side:** prevent_overlap_ob confronta zone bullish con bullish e bearish con bearish; sovrapposizioni opposte restano ammesse.
+- **TS-G18 — Mitigazione non progressiva:** il semplice touch non cambia stato; invalidazione solo su close oltre il bordo opposto o age > max_age_ob.
+- **TS-G19 — Rejection è una regola specifica:** wick estremo deve restare dentro la zona; misura close-to-extreme, non wick-only; attraversamento completo della zona non produce il flag.
+- **TS-G20 — Segnale intrabar:** checkOBRejections non richiede esplicitamente barra confermata; i valori OHLC possono variare realtime, mentre l'alert è once_per_bar_close.
+- **TS-G21 — Provenance aggregata:** più zone possono segnalare nella stessa barra ma l'output restituisce soltanto bool long/short, senza zone ID o conteggio.
+- **TS-G22 — Z-score edge case:** std_change nullo non ha fallback esplicito nel calcolo mostrato.
+
