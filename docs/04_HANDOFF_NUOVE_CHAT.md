@@ -652,3 +652,22 @@ Principio architetturale: Market observations → deterministic primitives → p
 **Prossima attività prioritaria:** avviare l'inventario approfondito di Price Action/supporti-resistenze e Reference Map (livelli multi-timeframe/istituzionali, sessioni, VWAP e Volume/Market Profile), partendo dai documenti e dagli 86 PDF. Non passare subito a un nuovo batch di test FVG. Poi formalizzare Wyckoff, ICT/SMC/IPDA e CRT con fonti e schede separate.
 
 Nessuna modifica runtime o adapter in questa milestone. Test già scritti restano non eseguiti. No PR/branch/Actions/CI, no backtest, no ordini. Aggiornare Registro/Handoff/README a ogni milestone.
+
+
+## Checkpoint successivo — 23 novembre 2026: Price Action e Reference Map
+
+Nuovo documento: `docs/20_PRICE_ACTION_REFERENCE_MAP.md`, collegato da docs/19 e docs/17 §35.
+
+Contiene il primo contratto funzionale dettagliato per:
+- livelli puntuali, zone, range, benchmark e cluster;
+- Price Action e supporti/resistenze, swing, role reversal, trendline e canali;
+- PDH/PDL, weekly/monthly levels, session/overnight levels, opening range e initial balance;
+- VWAP session/weekly/monthly/anchored e bands;
+- Volume Profile/Market Profile, POC, VAH/VAL, HVN/LVN;
+- futures/options/positioning-derived references con provider e timestamp;
+- interazioni prezzo-reference, causalità, lifecycle, confluence e invalidazioni;
+- requisiti specifici per XAUUSD e Nasdaq CFD.
+
+La Reference Map è un servizio condiviso per più metodologie, non un generatore di segnali. Nessuna reference è “istituzionale” senza provenienza. Le definizioni di supporto/resistenza, VWAP e Profile devono essere verificate sulle fonti e sui feed prima di implementare.
+
+**Prossimo:** matrice comparativa delle definizioni Price Action/S&R nelle fonti del corpus, quindi dettaglio delle varianti VWAP e Volume/Market Profile e dei requisiti provider. Poi Wyckoff schematics e ICT/SMC/CRT, non come semplici etichette ma con schede complete. Nessun runtime/adapter in questa fase; test non eseguiti.
