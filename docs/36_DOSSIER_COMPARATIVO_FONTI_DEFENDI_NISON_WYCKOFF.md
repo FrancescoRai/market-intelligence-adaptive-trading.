@@ -592,3 +592,53 @@ Le pp.208–210 definiscono una significant bar con range relativamente ampio ri
 ## 37. Changelog
 
 - 2026-11-23: decima tranche page-level; Defendi pp.191–210, Nison pp.166–185 (rilettura correttiva completa), Villahermosa/Wyckoff pp.191–210. Aggiunti RSI/MACD/medie, confluence anti-double-counting, Doji/tri-star e framework context/structure/trading areas/significant bar.
+
+
+## 38. Undicesima tranche — Defendi pp.211–220, Nison pp.186–195, Villahermosa/Wyckoff pp.211–220
+
+### 38.1 Defendi — PDF pp.211–220
+
+Le pp.211–216 completano gli usi del MACD: crossover Differential/Signal, divergenze, istogramma come differenza tra le due linee e sequenza divergenza → crossover → conferma della struttura prezzo. Questi passaggi vanno rappresentati come eventi distinti e temporalmente ordinati; la divergenza non è conferma, il crossover non è automaticamente inversione e la successiva struttura di massimi/minimi crescenti o decrescenti è un outcome separato. L'istogramma è una trasformazione delle stesse linee MACD, non un terzo indicatore indipendente.
+
+Le pp..217–220 descrivono il comportamento ciclico del MACD, il ritorno sopra/sotto la linea zero e l'allargamento della distanza tra linee come conferme del trend. La narrativa dell'autore su compratori/venditori che assumono il controllo è un'interpretazione derivata dal prezzo, non aggressor flow o identità dei partecipanti. Va mantenuta la distinzione tra feature osservate (valori, slope, cross, distanza) e interpretazione.
+
+### 38.2 Nison — PDF pp.186–195
+
+Le pp.186–187 espongono la regola “the market is never wrong”: non anticipare il trend imponendo una view, adattare la posizione al comportamento effettivo e usare regole disciplinate. È una raccomandazione metodologica, non una prova che trend following sia superiore in ogni regime. Nison elenca inoltre regole su support/resistance, stop, opzioni, intraday, adattamento al mercato e reazione ai fondamentali; ciascuna richiede definizione operativa e test separato.
+
+Le pp.188–194 approfondiscono la confluenza di pattern candlestick nella stessa area, con esempi di più segnali nella medesima fascia, retest, conversione supporto/resistenza e finestre/gap. Una singola candela può generare più label (ad esempio shooting star + harami + failure su un massimo): non sono tre osservazioni indipendenti. La MIE deve collegare label multiple alla stessa barra, allo stesso swing e alla stessa area reference; misurare il contributo incrementale della combinazione contro i componenti singoli.
+
+La p.195 introduce l'uso delle trendline con candlestick e S/R. La trendline ascendente è costruita collegando reaction lows, quella discendente reaction highs; l'autore attribuisce importanza a numero di test, volume ai test e durata della linea. Tali variabili devono essere conservate separatamente, con algoritmo di anchor fitting e tolerance versionati. Il volume ai test deve essere normalizzato per sessione/ora e feed; il numero di tocchi non equivale automaticamente a forza o ordini resting.
+
+### 38.3 Villahermosa Chaves — PDF pp.211–220
+
+Le pp.211–213 completano la logica di reversal tramite rottura dell'ultima significant bar che rappresenta il controllo corrente: un significant bar opposto deve chiudere oltre l'estremo della barra precedente (sotto il low per reversal ribassista, sopra l'high per reversal rialzista). Per la MIE si tratta di un trigger source-specific da scomporre in reference bar, estremi, close breach, range/volume relativi e conferma successiva. Non equivale da solo a un regime reversal definitivo.
+
+Le pp.212–214 affrontano position management e sizing: pianificare entry, stop e target prima dell'ingresso; dimensionare la posizione in funzione della distanza entry-stop e del budget di rischio. L'autore suggerisce un rischio massimo dell'1% e un rapporto R:R positivo. Questi valori sono raccomandazioni dell'autore, non parametri universali né default da importare nel Risk Engine. Il sistema dovrà calcolare il rischio monetario usando tick value, contract multiplier, currency conversion, commissioni, spread, slippage e gap risk reali del simbolo/feed; il sizing deve appartenere al Risk Engine deterministico e rispettare limiti configurati separatamente.
+
+Le pp.215–216 descrivono trigger d'ingresso con significant bar e distinguono market, stop e limit orders. L'autore insiste sulla quantificazione del trigger e sul backtesting per confrontare le varianti. La tassonomia di ordine va precisata per venue/broker: “stop” e “limit” non descrivono da soli aggressività/esecuzione garantita; market order non garantisce prezzo, limit order non garantisce fill. Nessuna di queste pagine autorizza l'invio ordini nella fase documentale.
+
+Le pp.217–220 dettagliano stop per shake, shake test, minor structure e breakout test, con invalidazione oltre l'estremo della struttura o della barra significativa. Viene introdotto il trailing stop. Per la MIE lo stop deve derivare dall'invalidation condition ex-ante, mentre la distanza è input del position sizing. Distinguere scenario invalidation, protective stop effettivamente accettato dal broker e rischio residuo in caso di gap/disconnessione. Il trailing stop è una policy di gestione distinta, con update frequency, monotonicity, trigger source e rischio di modifica/latency da specificare.
+
+### 38.4 Nuove regole e implicazioni per la MIE
+
+1. MACD line cross, zero-line cross, divergence, histogram change e price-structure confirmation sono eventi distinti; l'istogramma è derivato dalle linee MACD.
+2. Più pattern sulla stessa candela/swing/area non costituiscono prove indipendenti; mantenere lineage e dependency groups.
+3. Trendline richiede anchor selection, fit/tolerance, timeframe, test lifecycle e volume normalization; touch count non è un proxy diretto di resting liquidity.
+4. La regola “market is never wrong” è una filosofia source-specific, da valutare per regime e non trasformare in dogma.
+5. Risk percentage suggerita dall'autore (1%) e R:R positivo non sono default universali. Risk Engine usa configurazione esplicita e dati reali di contratto/costi.
+6. Entry order, protective stop, target, invalidation e trailing policy sono oggetti distinti. La scelta market/stop/limit dipende da execution semantics e broker capability.
+7. Il backtest deve includere fill probability, slippage, spread, commissioni, latency, gap e ordini non eseguiti; il solo R:R teorico non rappresenta l'aspettativa netta.
+
+## 39. Stato cumulativo della review dopo l'undicesima tranche
+
+- Defendi: PDF pp.2–220/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–195/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–220/248 lette; review incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 40. Changelog
+
+- 2026-11-23: undicesima tranche page-level; Defendi pp.211–220, Nison pp.186–195, Villahermosa/Wyckoff pp.211–220. Aggiunti MACD histogram/crossover, confluence candlestick e trendline, reversal significant-bar, position sizing, order semantics e stop/trailing policies.
