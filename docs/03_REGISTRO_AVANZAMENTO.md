@@ -518,3 +518,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rilevato entry alert intrabar: sw_entry non ha conferma close globale e swOpenTrade invia alert once_per_bar; notifica già emessa non si annulla se il segnale si ritira prima del close.
 - Trade Update usa high/low per misurare massima excursion R e once_per_bar; non prova close/fill. BE/trailing sono efficaci dalla barra successiva.
 - Aggiunti TS-G72…TS-G74 e sezioni 41–42. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
+
+
+## 2026-11-23 — TrendSurfer: TP System e consumer mapping
+
+- Ricostruite le otto componenti TP hardcoded: RSI25, MACD12/26/9, Stochastic14/3/3, Bollinger20×2, SuperTrend ATR10×3, CCI20, EMA12/26, Price Action lookback5. Cinque ON e tre OFF per default; quorum 5 richiede tutte le cinque attive.
+- Documentati filtri TP dedicati (time/VWAP/MT Candle con eccezione anomalous), non equivalenti ai master filters globali.
+- Rilevata precedenza bullish se entrambi i lati raggiungono quorum, per `not tpBullSignal` nel ramo bear.
+- Separati TP normal/anomalous: anomalous TP usato come entry contrarian incrociata, TP normal usato per exit event; contatori e consumer diversi.
+- Aggiunti TS-G75…TS-G78 e sezioni 43–44. Nessuna modifica runtime/test/TradingView/backtest/CI.
