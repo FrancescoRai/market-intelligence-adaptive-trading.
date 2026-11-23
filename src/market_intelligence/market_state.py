@@ -23,23 +23,33 @@ def build_market_state(
     as_of: str | None = None,
     regime_frame: pd.DataFrame | None = None,
     data_quality: str = "NOT_ASSESSED",
-    missing_information: list[str] | None = None,\n    liquidity_pools: pd.DataFrame | None = None,\n    liquidity_state_events: pd.DataFrame | None = None,
+    missing_information: list[str] | None = None,
+    liquidity_pools: pd.DataFrame | None = None,
+    liquidity_state_events: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
     required = {"time", "open", "high", "low", "close"}
     if missing := sorted(required.difference(bars.columns)):
         raise ValueError(f"Missing Market State bar columns: {', '.join(missing)}")
+
     data = bars.copy()
     data["time"] = pd.to_datetime(data["time"], utc=True)
     data = data.sort_values("time").reset_index(drop=True)
-    latest = data.iloc[-1]
     if as_of:
         clock = pd.Timestamp(as_of)
         clock = clock.tz_localize("UTC") if clock.tzinfo is None else clock.tz_convert("UTC")
-        as_of = clock.isoformat()
     else:
-        as_of = latest["time"].isoformat()
+        # The latest observed open proves the preceding bar's close, not its own.
+        clock = data["time"].iloc[-1]
+
+    data["available_at"] = data["time"].shift(-1)
+    known_bars = data.loc[
+        data["available_at"].notna() & (data["available_at"] <= clock)
+    ]
+    latest = known_bars.iloc[-1] if not known_bars.empty else None
+    as_of = clock.isoformat()
+    observation_time = latest["time"] if latest is not None else None
 
     def records(frame: pd.DataFrame, time_column: str, limit: int = 20) -> list[dict]:
         if frame.empty or time_column not in frame.columns:
@@ -65,7 +75,12 @@ def build_market_state(
         feature_data = features.copy()
         if "time" in feature_data.columns:
             feature_data["time"] = pd.to_datetime(feature_data["time"], utc=True)
-            feature_data = feature_data.loc[feature_data["time"] <= pd.Timestamp(as_of)]
+            if observation_time is None:
+                feature_data = feature_data.iloc[0:0]
+            else:
+                feature_data = feature_data.loc[feature_data["time"] <= observation_time]
+        else:
+            feature_data = feature_data.iloc[0:0]
         if not feature_data.empty:
             row = feature_data.iloc[-1]
             for key in ("true_range", "candle_range", "body_size"):
@@ -79,7 +94,10 @@ def build_market_state(
     if regime_frame is not None and not regime_frame.empty:
         regime_data = regime_frame.copy()
         regime_data["time"] = pd.to_datetime(regime_data["time"], utc=True)
-        regime_data = regime_data.loc[regime_data["time"] <= pd.Timestamp(as_of)]
+        if observation_time is None:
+            regime_data = regime_data.iloc[0:0]
+        else:
+            regime_data = regime_data.loc[regime_data["time"] <= observation_time]
         if not regime_data.empty:
             regime_row = regime_data.iloc[-1]
             regime_label = str(regime_row.get("regime", "UNKNOWN"))
@@ -105,23 +123,36 @@ def build_market_state(
             "session": "UNKNOWN",
         },
         "observations": {
-            "latest_ohlc": {
-                "time": latest["time"].isoformat(), "open": float(latest["open"]),
-                "high": float(latest["high"]), "low": float(latest["low"]),
-                "close": float(latest["close"]),
-            },
+            "status": "AVAILABLE" if latest is not None else "INSUFFICIENT_DATA",
+            "latest_ohlc": ({
+                "time": latest["time"].isoformat(),
+                "available_at": latest["available_at"].isoformat(),
+                "open": float(latest["open"]), "high": float(latest["high"]),
+                "low": float(latest["low"]), "close": float(latest["close"]),
+            } if latest is not None else None),
             "quantitative_features": latest_features,
         },
         "structural_events": records(structure_events, "event_time"),
         "swing_points": records(swings, "confirmed_at"),
-        "liquidity_levels": records(available_levels, "available_at"),\n        "liquidity_pools": records(liquidity_pools if liquidity_pools is not None else pd.DataFrame(), "available_at"),\n        "liquidity_state_events": records(liquidity_state_events if liquidity_state_events is not None else pd.DataFrame(), "event_time"),
+        "liquidity_levels": records(available_levels, "available_at"),
+        "liquidity_pools": records(
+            liquidity_pools if liquidity_pools is not None else pd.DataFrame(),
+            "available_at",
+        ),
+        "liquidity_state_events": records(
+            liquidity_state_events if liquidity_state_events is not None else pd.DataFrame(),
+            "event_time",
+        ),
         "interpretations": [],
         "scenarios": [],
         "uncertainties": [
             "Regime labels are heuristic and not statistically calibrated.",
             "Direction and session classification are not implemented yet.",
         ],
-        "missing_information": missing_information or [],
+        "missing_information": (
+            list(missing_information or []) +
+            (["No completed OHLC bar is provably available at as_of."] if latest is None else [])
+        ),
     }
 
 
