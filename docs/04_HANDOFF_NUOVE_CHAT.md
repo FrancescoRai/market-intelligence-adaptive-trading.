@@ -251,3 +251,12 @@ Test: `tests/test_methodology.py`, aggiunti ma non eseguiti.
 Nuovo modulo `src/market_intelligence/pdf_registry.py` con hash SHA-256, metadati PDF, estrazione pagina per pagina tramite pypdf e report copertura/OCR_REQUIRED. Extra di installazione: `pip install -e ".[pdf]"`. Test in `tests/test_pdf_registry.py`, non eseguiti.
 
 Il registry non equivale ancora all'importazione degli 86 PDF. I documenti della Libreria ChatGPT non sono automaticamente file locali: per l'ingestion completa servirà trasferirli nel corpus locale e poi lanciare una scansione batch. OCR e analisi semantica non sono ancora implementati.
+
+
+## Ripresa 2026-11-23 — Sorgenti Pine recuperate
+
+Leggere anche `docs/13_MATRICE_TRACCIABILITA_PINE.md`. La fonte primaria è `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` nella Libreria ChatGPT (67 pagine; SHA-256 della copia analizzata: `0ffb602f8f2ff4434ee50e0b8e1803008e3965028ba8dc963fcdc4408ad40cdc`). I tre codici sono: Contrarian Level Strength PRO v20 FIX, pp. 17–21; AMD, pp. 35–38; TrendSurfer Pro 8.6, pp. 38–57. Il titolo TrendSurfer riporta 8.6 mentre la dashboard riporta v.8.67: non normalizzare la discrepanza senza fonte.
+
+La matrice v0.1 è un inventario per famiglie, NON la scomposizione completa funzione per funzione. Il prossimo lavoro è completare la tracciabilità dettagliata di tutti gli input, blocchi, formule, stati, funzioni/chiamanti, output, dipendenze, causalità/repaint, primitive condivise, test e limiti. Non implementare ancora i tre adapter.
+
+Prime cautele già identificate: ATR Pine deve essere confrontato con ATR SMA in `features.py`; Order Flow CLS è stimato da OHLC e non è bid/ask delta; AMD FVG ha soglia ATR, retest e mitigazione oltre al FVG base; TrendSurfer Master Trend è una composizione di filtri già conteggiati; score/probabilità e statistiche Pine non sono calibrati; gestione trade resta separata dalla Market Intelligence. Test, runtime, backtest, CI e Actions non eseguiti.
