@@ -482,3 +482,9 @@ Questa estensione non presume la disponibilità dei dati L2/L3, opzioni o execut
 ## Matrice di capacità dei dati e prerequisiti istituzionali
 
 La capability matrix MT5/broker/provider è in [docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md](25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md). La disponibilità delle API MT5 non garantisce la presenza di DOM, OI, volume exchange o dati opzioni sul singolo simbolo. Ogni metodologia deve rispettare gli stati AVAILABLE_VERIFIED, AVAILABLE_LIMITED, BROKER_DEPENDENT_UNVERIFIED, EXTERNAL_PROVIDER_REQUIRED, NOT_AVAILABLE, STALE_OR_INCOMPLETE e LICENSE_RESTRICTED.
+
+## Microstruttura ed execution: tassonomia operativa
+
+La famiglia è scomposta in: quote/spread; depth e order book imbalance; order-level events/cancellazioni/replenishment; trade signing/aggressor flow; absorption/resiliency/adverse selection; price impact (Amihud/Kyle); liquidity stress/toxicity (VPIN come misura controversa); execution algorithms (VWAP/TWAP/POV/passive/aggressive); execution benchmarks (arrival price/implementation shortfall); transaction cost analysis. Requisiti, limiti, capability L0–L6, mapping XAUUSD/Nasdaq e piano di validazione sono in [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md).
+
+Non equiparare market structure a market microstructure. Non classificare absorption, spoofing o institutional intent da OHLC. Le metriche che condividono feed e trasformazioni devono condividere dependency_group.
