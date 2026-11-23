@@ -550,3 +550,49 @@ Il volume è quello esposto dal feed TradingView: per CFD può essere tick volum
 - **TS-G42 — Volume direction is inferred:** Volume Strength usa EMA per assegnare contesto long/short, non aggressor-side volume.
 - **TS-G43 — Triangle trigger is a filter chain:** cambio colore IIR/Butterworth + range EMA/Stochastic + candle direction + volume threshold + master filter mask; non è un semplice crossover.
 
+
+
+## 28. Alert catalogue e last-signal table
+
+### 28.1 Famiglie di alert individuate
+
+Il blocco alert espone famiglie separate, molte con entrambe le forme Pine alertcondition e alert():
+
+- Up/Down Triangle: alert() a once_per_bar_close;
+- Volume Strength 1–10: alertcondition + alert(), il ramo dinamico non dichiara nel blocco la stessa policy close degli altri alert;
+- KCandle bullish/bearish: alertcondition + alert() a once_per_bar_close;
+- Master Trend bullish/bearish e Master Trend rejection: alertcondition + alert() a once_per_bar_close;
+- Order Block bullish/bearish rejection: alertcondition + alert() a once_per_bar_close;
+- TP bullish/bearish: alertcondition + alert() a once_per_bar_close;
+- Session External Rejection e Session Midline Rejection: alertcondition + alert() a once_per_bar_close;
+- EMA750, Butterworth e VIDYA rejection: alertcondition + alert() a once_per_bar_close;
+- Liquidity Sweep bullish/bearish: alertcondition + alert() a once_per_bar_close;
+- ATR Volatility Score: alertcondition + alert() a once_per_bar_close;
+- BPR In/Out: alertcondition + alert() a once_per_bar_close;
+- PDH/PDL/PDC touch: alert() dinamico, once_per_bar (vedi TS-G39);
+- Trade Manager entry, partial, TP/SL, BE e trailing: alert() dinamici, con frequenze dipendenti dal ramo; entry usa once_per_bar e diversi esiti usano once_per_bar o once_per_bar_close secondo il call site.
+
+Per molte famiglie l'utente può configurare contemporaneamente l'alertcondition e l'alert() dinamico sullo stesso evento. Se crea entrambi gli alert TradingView, può ricevere notifiche duplicate. Il sistema MIE non deve replicare questa ambiguità: un singolo evento canonico può avere più canali di delivery, ma una sola event identity e deduplication key.
+
+### 28.2 Condizioni e frequenze non uniformi
+
+Non tutte le famiglie hanno lo stesso time gate e lo stesso filtro. Alcuni alert incorporano isInTimeRange nella condizione, altri ereditano filtri già applicati dal detector, altri sono legati a eventi Trade Manager. Le frequenze once_per_bar e once_per_bar_close non sono intercambiabili. Un evento intrabar può cambiare prima della chiusura; un alert a close è più stabile ma non retrodata la disponibilità.
+
+L'alert PD touch è il caso più evidente di mismatch documentazione/codice. Anche i segnali MT Line First Touch e alcune entry mode possono essere intrabar, mentre il testo di alert e il prezzo simulato non equivalgono a un fill verificato.
+
+### 28.3 Last Signal Table
+
+La tabella Last Signal aggiorna i tre slot soltanto quando barstate.isconfirmed. Nel blocco osservato registra Master Trend bullish/bearish, TP bullish/bearish e triangoli Up/Down; non è un registro completo di tutti i detector (ad esempio non equivale a un event ledger di OB, sweep, session rejection, BPR e tutte le modalità Trade Manager). La tabella è una vista UI sintetica e non può essere usata come unica fonte storica degli eventi.
+
+### 28.4 Contratto alert per il MIE
+
+Ogni alert deve essere prodotto a partire da un evento canonico con event_id, source detector, strumento/timeframe, event_time, available_at, stato provisional/confirmed, direzione, filter mask, condizioni, priorità e policy di deduplica. I canali push/email/desktop non devono cambiare la semantica dell'evento. I messaggi dinamici devono essere output di presentazione, non la fonte primaria per ricostruire l'evento.
+
+## 29. Rilievi alert e reporting
+
+- **TS-G44 — Duplicate delivery paths:** molte condizioni sono esposte sia con alertcondition sia con alert(); abilitare entrambi può duplicare notifiche.
+- **TS-G45 — Frequency heterogeneity:** once_per_bar e once_per_bar_close convivono; i detector non condividono un contratto temporale uniforme.
+- **TS-G46 — Filter heterogeneity:** alcune condizioni alert hanno time filter esplicito, altre si basano su gate interni del detector o del Trade Manager.
+- **TS-G47 — Last Signal is not an event ledger:** tabella aggiornata a barra confermata e solo per un sottoinsieme di segnali.
+- **TS-G48 — Dynamic Trade Manager alerts:** entry/partial/exit sono messaggi di simulazione con prezzi teorici e frequenze per ramo; non sono conferme di esecuzione broker.
+
