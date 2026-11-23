@@ -845,3 +845,48 @@ Le pp.234–235 presentano MACD e candlestick come conferme combinate. La termin
 ## 52. Changelog
 
 - 2026-11-23: quindicesima tranche page-level; Defendi pp.251–260, Nison pp.226–235. Aggiunti A/D Line, A/D Ratio, A/D Volume Line, New High–New Low, moving averages, MACD/differential e dipendenze.
+
+
+## 53. Sedicesima tranche — Defendi pp.261–270, Nison pp.236–245
+
+### 53.1 Defendi — PDF pp.261–270
+
+Le pp.261–263 completano New High–New Low con medie mobili, serie separate New High/New Low e oscillatore normalizzato rispetto al numero di titoli nell'universo. La formula stampata e la terminologia vanno conservate come source claim; implementazione richiede chiarire se il denominatore è constituent count point-in-time, titoli attivi o altra base. Il testo poi introduce McClellan Oscillator: saldo advances-declines normalizzato per il totale advances+declines, trasformato nella differenza tra EMA 19 e EMA 39. La formula tipografica contiene un refuso/ambiguità testuale, da verificare contro la definizione canonica prima di codificare. I livelli ±70/±100 sono indicati per il contesto NYSE dell'autore, non soglie universali.
+
+Le pp.264–266 descrivono interpretazione McClellan (zero line, trend, divergenze, zone estreme) e Summation Index, somma cumulata del McClellan. Quindi il Summation Index è matematicamente dipendente dal McClellan e dalla medesima breadth stream: non è una conferma indipendente. Le soglie indicate (es. ±1.000/±1.200) dipendono dalla scala, universo e metodologia di calcolo; non trasferire senza normalizzazione e test. Le letture estreme possono accompagnare trend forti e non implicano automaticamente inversione.
+
+Le pp.268–269 introducono Hindenburg Omen: combinazione di nuovi massimi e nuovi minimi a 52 settimane, trend MA 10 settimane, McClellan negativo e condizione relativa New High/New Low. L'autore riporta associazioni storiche e rischio crash, ma il claim di anticipazione dei crash non è una probabilità calibrata né una prova di causalità. È un composite rule set molto sensibile a universo, soglie, finestra, survivorship, look-ahead, frequenza di segnale e base rate degli eventi. Richiede preregistrazione e test out-of-sample su definizione esplicita di crash; includere falsi positivi, lead-time distribution e performance condizionata al regime.
+
+La p.270 introduce TRICK (non TRIN): differenza in tempo reale tra numero di titoli con uptick e downtick, cioè una misura di breadth intraday basata su tick direction. Non confonderla con TRIN/Arms Index, che è un indicatore distinto basato sul rapporto advances/declines e sul rapporto volume advancing/declining. Serve specifica esatta del feed, venue, tick rule, universo e timestamp; un semplice OHLCV o tick volume MT5 non ricostruisce questa metrica.
+
+### 53.2 Nison — PDF pp.236–245
+
+Le pp.236–240 introducono oscillatori e RSI. Nison evidenzia tre ruoli: divergenza, overbought/oversold e momentum; sottolinea che l'uso overbought/oversold è soprattutto contestuale a range e può fallire all'avvio di un trend forte. RSI è calcolato sui close e confronta guadagni/perdite medi; il testo cita periodi 9 e 14 e soglie 70/80 e 30/20, tutte scelte source-specific. Divergenza RSI può essere warning, ma non trigger autonomo; la combinazione con candele condivide la stessa price stream.
+
+Le pp.241–245 descrivono Stochastic: %K confronta close con high-low range della finestra; fast %K, slow %K (MA a 3 periodi) e %D (ulteriore smoothing). I periodi 19/14/21 e soglie/cross sono convenzioni. La definizione precisa di smoothing, ordine dei calcoli e varianti Fast/Slow/Full deve essere versionata: diverse piattaforme non necessariamente usano la stessa implementazione. Divergenza e crossover %K/%D sono trasformazioni della stessa OHLC series e non conferme indipendenti. Nison nota inoltre che su futures valutari con sessioni/gap frequenti alcuni pattern candlestick risultano meno affidabili/meno frequenti: session construction e session gaps cambiano le feature.
+
+L'ultima pagina della tranche avvia Momentum come differenza tra close corrente e close di N periodi prima; non è una nuova fonte dati, ma una trasformazione della price series. La trattazione continua nella tranche successiva.
+
+### 53.3 Nuove regole e implicazioni per la MIE
+
+1. McClellan e Summation Index devono condividere un dependency group; il secondo è cumulazione del primo, non conferma indipendente.
+2. New High/Low, McClellan, Summation e Hindenburg Omen richiedono constituent universe point-in-time, corporate actions, delisted constituents, session calendar e denominatore dichiarato.
+3. Le soglie storiche NYSE non sono trasferibili a Nasdaq-100 o altri universi senza studio e calibrazione separata.
+4. Hindenburg Omen è ipotesi composita di warning, non crash predictor assunto valido; testare base rate, falsi positivi, lead time, stabilità e definizione di crash.
+5. TRICK/UpTick-DownTick breadth non è TRIN/Arms Index. Distinguere nome, formula e feed.
+6. RSI, Stochastic, %K/%D, momentum e candlestick sono tutti price-derived; non contare la loro confluence come indipendenza statistica.
+7. Oscillatori overbought/oversold devono essere condizionati al regime: un trend emergente può restare estremo.
+8. Specificare RSI smoothing/seed, Stochastic variant/smoothing, lookback, session, timezone, missing bars e close definition.
+9. I gap overnight nei futures FX e la definizione della sessione incidono sulla forma candlestick; non assimilare automaticamente session gap a inefficienza intraday.
+
+## 54. Stato cumulativo dopo la sedicesima tranche
+
+- Defendi: PDF pp.2–270/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–245/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+
+## 55. Changelog
+
+- 2026-11-23: sedicesima tranche; Defendi pp.261–270, Nison pp.236–245. Aggiunti McClellan, Summation Index, Hindenburg Omen, TRICK vs TRIN, RSI, Stochastic e Momentum.
