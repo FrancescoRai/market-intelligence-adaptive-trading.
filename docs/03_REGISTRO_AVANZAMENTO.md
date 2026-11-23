@@ -901,3 +901,17 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Evidenze 0DTE non univoche: Cboe stima net gamma hedge flows modesti rispetto a SPX liquidity nel proprio dataset; paper SSRN 2026 trova possibile volatility dampening in SPX; altro SSRN segnala assenza di pinning nel campione 2016–25. Nessuno è regola universale, e i working papers non sono peer-reviewed.
 - Aggiornati docs/17 §43, docs/19, docs/24 §17, docs/27 §15, docs/28 §14, README e handoff.
 - Nessun composite liquidity score, gamma feed o dealer inventory provider approvato; nessuna causalità/edge dichiarato. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
+
+
+## 2026-11-23 — Knowledge Acquisition & Research Library (docs/31)
+
+- Obiettivo: colmare il gap tra catalogo delle metodologie e conoscenza realmente acquisita, verificata, persistente e interrogabile dal sistema.
+- Creato `docs/31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md`.
+- Architettura definita: corpus tecnico (86 PDF) e corpus istituzionale specialistico; Source Registry; pipeline discover/acquire/extract/coverage/review/publish; Knowledge Records; Evidence Ledger; Knowledge Graph; retrieval ibrido; ricerca source-backed; trasferibilità XAUUSD/Nasdaq; memoria empirica versionata.
+- Distinzione epistemica obbligatoria: OBSERVED, SOURCE_CLAIM, DERIVED, ESTIMATED, INFERRED, HYPOTHESIS, NARRATIVE e UNKNOWN. Il bot deve poter restituire KNOWLEDGE_GAP, DATA_GAP e NOT_TRANSFERABLE.
+- Precisazione: gli 86 PDF sono censiti ma non integralmente studiati; la review page-level è parziale. Le fonti seed docs/24–30 non equivalgono ancora a una Research Library istituzionale completa.
+- Aggiornati README e docs/17 §44 con il nuovo requisito trasversale.
+- Commit docs/31: `5f2645545d50cfe3017cbe776995ca3da077938f`; README: `bb59f50f7f9dd17de321c3a327dd840c79e0f0a5`; docs/17: `7b3707062bc9d772a0272cf363ccb859ae3abff7`.
+- Non eseguiti: ingestion/OCR/indexing, studio integrale PDF, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
+- Stato finale: architettura concettuale pubblicata; gate documentale e gate pre-adapter docs/17 restano aperti.
+- Prossimo passo: progettare Source Registry unificato e piano di studio page-level del corpus 86 PDF, parallelamente al registro bibliografico istituzionale per docs/24–30; poi matrice integrata dei meccanismi causali e ipotesi falsificabili per XAUUSD/NQ.
