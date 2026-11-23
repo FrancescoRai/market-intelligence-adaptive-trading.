@@ -218,3 +218,7 @@ Non-decisioni:
 - nessuna soglia GEX/gamma flip operativa;
 - nessuna strategia o edge dichiarato;
 - nessun adapter/runtime, test, CI/Actions, ordine o deployment autorizzato.
+
+## 13. Collegamento: COT, capital flows e funding transmission
+
+Per interpretare il COT oltre le letture tradizionali e distinguere positioning, flussi, funding, leverage e trasmissione intermarket, applicare [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md). COT è snapshot settimanale lagged; OI non identifica motivazione o direzione economica; short futures può essere gamba di basis/hedge.
