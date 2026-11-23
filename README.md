@@ -107,3 +107,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 - [Auction Market Theory & Market Profile](docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md): TPO vs Volume Profile, value migration, Initial Balance, acceptance/rejection, session/composite profiles e distinzione dalle aste formali di venue.
 
 - [Financial Plumbing, Fed Operations, Treasury Supply & Options Expiry](docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md): repo, riserve, TGA, dealer capacity, Treasury auctions, options expiry, settlement e hedging.
+
+
+## Knowledge Acquisition & Research Library
+- [Knowledge Acquisition, Research Library & Evidence-Grounded Intelligence](docs/31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md): architettura della conoscenza persistente, corpus tecnico e istituzionale, Source Registry, estrazione/review, Knowledge Records, Evidence Ledger, retrieval ibrido, Knowledge Graph, gap e criteri di completezza. Le 86 fonti censite non sono considerate integralmente studiate; i domini Fed/Treasury/options richiedono una Research Library specialistica strutturata.
