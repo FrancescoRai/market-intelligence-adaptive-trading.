@@ -667,3 +667,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Decisione architetturale: Reference Registry tipizzato con PointLevel, RangeReference e ZoneReference; identità/provenance comuni ma lifecycle distinti. OB non è un point level e accumulation range non è una coppia di livelli indipendenti.
 - Formalizzati i limiti CLS nearest/ticker substring, AMD rolling range/available_at e TS OB selection/availability/close-through/expiry.
 - Aggiornati docs/17 sezione 28 e docs/13 sezione 5.37. Nessun runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Cross-source audit 4/6: Trend e Momentum
+
+- Confrontato Master Trend TrendSurfer (stato tabellare, trigger crossover e Current Trend), indicatori BF/VIDYA/Stochastic/KCandle, contesto CLS (SuperTrend, MTF EMA e MACD divergence) e gate EMA750 AMD.
+- Distinti primitive quantitative, context state, trigger event, filter assessment e methodology interpretation. Nessun trend score universale e nessuna somma di voti.
+- Verificata la copertura runtime esistente: features.py/regime.py/structure.py hanno OHLC/TR/ATR SMA, realized volatility, range/body, swing causali, directional efficiency, ATR ratio e structure breaks; non c'è ancora un Feature Engine canonico EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/Butterworth.
+- Definiti Feature Registry, condizioni di riuso matematico, correlation groups e policy HTF provisional/confirmed.
+- Aggiornati docs/17 sezione 29 e docs/13 sezione 5.38. Nessun runtime modificato e nessun test eseguito.
