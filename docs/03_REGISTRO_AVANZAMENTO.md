@@ -1275,3 +1275,6 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Test deterministico aggiunto/aggiornato in `tests/test_market_state.py`; non eseguito.
 - SQLite salva il payload JSON completo; nessuna modifica allo schema SQL.
 - Nessun test/import/lint/CI/Actions eseguito.
+
+
+- Inventario statico post A-002: 14 file test, 65 funzioni `test_*` per nome; nessuna suite eseguita.
