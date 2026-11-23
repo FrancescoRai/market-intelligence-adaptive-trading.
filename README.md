@@ -56,7 +56,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 ## Analisi dettagliata indicatori
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.
 
-- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso (Master Trend, BF/VIDYA/KCandle, Sweep, BPR, sessioni/rejection, TP, Trade Manager, Order Blocks, Entry Router, alert, timezone e inventario 268 input; rilievi TS-G01…TS-G130). Il mapping puntuale input→call-site e la revisione finale incrociata restano aperti.
+- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso (Master Trend, BF/VIDYA/KCandle, Sweep, BPR, sessioni/rejection, TP, Trade Manager, Order Blocks, Entry Router, alert, timezone e inventario 268 input; rilievi TS-G01…TS-G131). Il mapping puntuale input→call-site e la revisione finale incrociata restano aperti.
 
 
 ## Contratto integrato della Market Intelligence
@@ -65,6 +65,6 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 ### Stato audit TrendSurfer — 23 novembre 2026
 
-Audit statico esteso fino a **TS-G118**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters e presentation/data gates. Documenti di dettaglio: docs/16 sezioni 47–68; matrice: docs/13 sezioni 5.22–5.30; contratto adapter/delivery: docs/17 sezioni 14.2–14.3 e 19–20.
+Audit statico esteso fino a **TS-G118**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters e presentation/data gates e mappatura alert settings. Documenti di dettaglio: docs/16 sezioni 47–70; matrice: docs/13 sezioni 5.22–5.31; contratto adapter/delivery: docs/17 sezioni 14.2–14.3 e 19–21.
 
 Restano da completare la mappatura puntuale degli input/call-site residui e la revisione incrociata finale dei tre Pine. Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito. Non creare adapter/runtime prima del gate di audit completo.
