@@ -730,3 +730,92 @@ I moduli runtime attuali features.py/regime.py/structure.py coprono OHLC, TR, AT
 4. Mappare ogni stato composito ai componenti sorgente e registrare i correlation groups.
 5. Mantenere Master Trend/CLS/AMD come adapter metodologici distinti; nessun trend score universale.
 6. Non implementare ancora feature runtime o adapter; prima completare Rejection/Acceptance e le altre famiglie.
+
+## 30. Rejection & Acceptance — geometrie comuni, interpretazioni distinte
+
+### 30.1 Non esiste un singolo evento rejection
+
+La parola rejection copre fenomeni diversi nei sorgenti. Il MIE deve rappresentare prima le geometrie osservabili, poi la qualificazione metodologica. Distinguere:
+- wick_touch: high/low interseca il reference;
+- wick_penetration: estremo supera il reference;
+- body_side: open e close restano dallo stesso lato;
+- close_side: close sopra/sotto il reference;
+- same_bar_reclaim: wick oltre il reference e close rientrata nella stessa barra;
+- close_break: close termina oltre il reference;
+- failed_break/reentry: una close precedente era oltre e una successiva torna indietro;
+- break_retest_hold: close rompe, una barra successiva ritesta e il corpo mantiene il lato esterno;
+- zone_endpoint_inside: estremo wick termina dentro una zona, senza attraversarla completamente;
+- midline_cross_body_hold: wick attraversa la midline ma il body resta da un lato.
+
+Queste geometrie possono coesistere sulla stessa barra e rispetto a più reference. Non aggregarle in un enum esclusivo né attribuire automaticamente causalità, intenzione istituzionale o inversione.
+
+### 30.2 Contrarian — rejection, break, fake break e sweep su point level
+
+Il riferimento è il livello configurato nearest:
+- rejectUp: high > level e close < level; wick oltre una resistenza e close di ritorno sotto;
+- rejectDown: low < level e close > level; wick sotto un supporto e close di ritorno sopra;
+- breakUp/breakDown: close attraversa il livello rispetto alla close precedente;
+- fakeUp/fakeDown: una barra precedente ha chiuso oltre il livello e la barra corrente chiude di nuovo dall'altro lato;
+- sweepShort/sweepLong: la stessa geometria di wick breach + close reclaim, ma con estensione minima ATR (default 0.05).
+
+Rejection non richiede una soglia minima wick; sweep sì. Fake break è multi-bar e non è lo stesso pattern di sweep same-bar. La priorità della stringa reaction può nascondere eventi simultanei; i flag atomici devono essere preservati. La raw decisione di OF/sweep precede alcuni filtri strength/compression/extension/quality; SuperTrend è un gate opzionale successivo. Non trasferire questa priorità ai detector MIE.
+
+### 30.3 AMD — manipolazione, FVG e retest non sono rejection generiche
+
+La manipulation AMD inizia al primo wick oltre accHigh o accLow; non richiede close reclaim sulla stessa barra. La successiva qualificazione FVG richiede gap ATR e close tornata rispetto al bordo del range. La sequenza è un pattern range/manipulation/FVG e non una rejection isolata del livello.
+
+Il pending retest AMD è attivato da semplice overlap OHLC con la zona FVG. Il sorgente rimuove il pending prima di controllare capacità e EMA e assume ingresso al bordo vicino. Non richiede una candle rejection, close reclaim o body hold. Il MIE deve emettere distintamente fvg_zone_touched, pending_setup_touched, entry_eligibility e fill_assumption; non chiamare il touch una rejection o un fill osservato.
+
+### 30.4 TrendSurfer — rejection detector specifici
+
+- **Master Trend line:** wick attraversa la linea generata al prezzo open della candela segnale; open e close devono rimanere dalla parte corretta. La linea ha expiry configurabile; il loop restituisce il primo match e può perdere line ID.
+- **Master Trend first touch:** basta intersezione OHLC entro la finestra della linea; non richiede body hold né close confirmation. È un touch, non una rejection.
+- **Butterworth / VIDYA:** wick tocca la linea e il body resta interamente dal lato direzionale; candle color e EMA locale più filter mask dedicata. VIDYA rejection usa vidya_value anche quando il punto non è visibile nel plot.
+- **EMA750 rejection:** per bull candela verde, low <= EMA750 e body interamente sopra EMA750; bear speculare. Il toggle showEMA750Rejection abilita il detector, alert e modalità entry; la mask non include VWAP Master.
+- **Order Block rejection:** wick endpoint deve restare dentro la zona, candle color coerente e close-to-extreme oltre la soglia percentuale della zona. Non richiede close fuori dal bordo esterno; attraversamento completo del bordo lontano non qualifica.
+- **Session external rejection:** close break oltre session high/low, stato break persistente e successivo wick retest/hold con body interamente oltre il bordo. È un pattern sequenziale break_retest_hold, non un singolo wick rejection.
+- **Session midline rejection:** wick attraversa midline e body resta da un lato; non richiede precedente break del session high/low. È un detector distinto dall'external rejection.
+- **BPR In/Out:** transizione close-to-close dentro/fuori dalla zona, non wick rejection; evento e consumer entry hanno filter mask differenti.
+
+Ogni famiglia ha filter mask, toggle e timing propri. Il MIE deve mantenere detector_event, filter_assessment, alert_event e entry_eligibility separati. Un first touch non può diventare rejection confirmed; un break-retest hold non va retrodatato al primo break.
+
+### 30.5 Acceptance: termine da usare con cautela
+
+Una close oltre un livello è close_break, non automaticamente acceptance. Un body che resta oltre il bordo durante un retest è un break_retest_hold candidate; per dichiarare acceptance confirmed il MIE deve definire una regola esplicita di persistenza/close, numero di barre, retest e invalidazione. Nessuno dei tre sorgenti fornisce una definizione universale di acceptance che possa essere importata tale e quale.
+
+Il pattern Session External TrendSurfer è la variante più vicina a break → retest → body hold, ma conserva il nome e la regola adapter-specifica. Non generalizzarlo a tutti i livelli o a ogni close oltre un confine.
+
+### 30.6 Payload canonico e causalità
+
+Ogni evento di interazione deve conservare:
+- reference_id/zone_id/line_id e reference_type;
+- raw bar OHLC, wick extreme, open/close side e bounds;
+- geometry flags indipendenti (touch, penetration, close_break, reclaim, body_hold, retest, zone_endpoint_inside);
+- pattern_variant e methodology_id;
+- event origin, observed_at, available_at, confirmed_at e provisional/confirmed;
+- first_break_event_id e retest_event_id per pattern sequenziali;
+- filter mask per detector/alert/entry consumer;
+- config snapshot, source candle IDs, timeframe, session e timezone;
+- invalidation/expiry policy e correlation_group.
+
+Per un evento intrabar, conservare eventuali aggiornamenti provisional e il valore finale a close. Se il sorgente invia alert once_per_bar ma non close-confirmed, la notifica non deve promuovere il pattern a confirmed. Le linee e le zone retrodatate conservano origin_time separato da available_at.
+
+### 30.7 Regole anti-doppio conteggio
+
+- Contrarian rejectUp e sweepShort possono essere veri sulla stessa candela e sullo stesso livello: sweep aggiunge una soglia ATR, non una seconda osservazione indipendente.
+- Contrarian fake break e same-bar reclaim sono pattern con sequenza differente; non duplicare il raw close/level interaction.
+- AMD manipulation e FVG sono eventi collegati in sequenza; il retest è una nuova interazione con la zona, non conferma autonoma della manipulation.
+- TrendSurfer Master Trend rejection, BF/VIDYA rejection, EMA750 rejection e OB rejection possono osservare la stessa candela contro linee/zone diverse; conservare reference IDs e correlation group per barra.
+- Session external break/retest e midline rejection possono verificarsi nello stesso contesto, ma hanno trigger e prerequisiti diversi.
+- Touch, rejection e acceptance non sono tre voti cumulabili: sono stati/geometrie di una stessa interazione, se condividono reference e sequenza.
+- Alert, label, entry candidate e trade simulation non sono evidenze di mercato aggiuntive.
+
+### 30.8 Decisioni prima del runtime
+
+1. Definire una libreria di geometrie atomiche indipendente dai nomi metodologici.
+2. Versionare pattern adapter-specifici per CLS, AMD e ogni detector TrendSurfer.
+3. Stabilire quando un evento OHLC è provisional e quando diventa confirmed per ciascun feed/timeframe.
+4. Definire la semantica di acceptance solo nel MIE, senza attribuirla retroattivamente ai sorgenti.
+5. Conservare reference/zone/line ID e relazioni break→retest→hold.
+6. Mantenere filter mask distinte per detector, alert e consumer entry.
+7. Non implementare ancora detector o runtime; completare prima volatilità, sessioni e volume e la review del gate.
