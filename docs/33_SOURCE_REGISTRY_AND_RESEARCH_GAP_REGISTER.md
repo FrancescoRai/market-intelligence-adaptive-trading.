@@ -185,3 +185,8 @@ Ogni Knowledge Record deve referenziare `source_id`, versione/hash quando dispon
 ## 10. Changelog
 
 - 2026-11-23: prima versione; creati schema Source Registry, seed istituzionali conservativi e Research Gap Register A–I. Nessuna fonte dichiarata assimilata senza verifica.
+
+
+## 11. Riconciliazione del corpus PDF
+
+I Source ID canonici SRC-001…SRC-086 del corpus utente restano quelli assegnati in docs/21. La prima riconciliazione metadata-only (86 record, ID univoci e continui) è in [docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md](34_RICONCILIAZIONE_CORPUS_86_PDF.md). Non creare ID paralleli per gli stessi file. I record istituzionali esterni mantengono gli ID descrittivi della sezione 3.
