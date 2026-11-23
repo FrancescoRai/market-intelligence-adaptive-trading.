@@ -324,3 +324,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit analisi Contrarian: `37b1859`.
 - Nessuna modifica runtime, nessun test eseguito.
 - Prossimo passo: verifica ulteriore delle dipendenze e confronto numerico con Pine, poi passare ad AMD; non implementare ancora adapter.
+
+
+## 2026-11-23 — Specifica analisi temporale ricorsiva e scenari swing
+
+- Formalizzato che ogni briefing deve collegare analisi giornaliera, settimanale, mensile e regime storico: il report settimanale ricostruisce tutta la settimana appena conclusa (lunedì include il venerdì); il report mensile ricostruisce tutto il mese e i cambiamenti macro/intermarket.
+- Ogni analisi dichiara cutoff, fuso, periodo/sessioni, fonti e dati mancanti; confronta il nuovo quadro con i briefing precedenti senza cancellare gli snapshot point-in-time.
+- Aggiunta la valutazione di scenari swing pre-evento (CPI/PCE/NFP/FOMC) distinguendo dato atteso, pricing, reazione iniziale, follow-through e reversal.
+- Chiarito che il posizionamento istituzionale è un'ipotesi da corroborare con fonti indipendenti (COT con ritardo, futures OI/volumi, opzioni, flussi/ETF e price-volume); non si deduce l'identità o l'intenzione degli operatori dal solo grafico.
+- Rafforzato il passaggio di challenge/falsificazione: evidenze contrarie, indipendenza delle prove, invalidazione, possibilità di contraddire utente e sistema, no-trade.
+- Specifica documentale soltanto; nessuna modifica runtime, nessun test/Actions/CI/backtest eseguito.
