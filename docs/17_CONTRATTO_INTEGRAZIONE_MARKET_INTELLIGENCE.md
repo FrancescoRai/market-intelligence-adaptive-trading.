@@ -1,0 +1,198 @@
+# 17 — Contratto di integrazione della Market Intelligence
+
+Versione: 0.1
+Data: 2026-11-23
+Stato: SPECIFICA ARCHITETTURALE — da implementare dopo la tracciabilità delle sorgenti e la definizione dei contratti dati.
+
+## 1. Principio fondamentale
+
+Il prodotto non è un bot che attende tre indicatori e combina BUY/SELL. È una Market Intelligence multi-dominio, persistente e point-in-time, che costruisce una rappresentazione coerente del mercato e aggiorna le proprie ipotesi quando arrivano nuove informazioni.
+
+I tre Pine Script sono fonti specializzate di misure, eventi, filtri e lifecycle. Non sono tre strategie indipendenti da votare e non definiscono da soli il contesto. Diventeranno adapter metodologici soltanto dopo la scomposizione completa del loro comportamento.
+
+Il sistema deve descrivere cosa è successo e cosa sta succedendo; spiegare cause plausibili e alternative; collegare prezzo, struttura, liquidità, volatilità, sessioni, macro, intermarket, news e sentiment; costruire scenari alternativi; esporre prove favorevoli/contrarie, trigger e invalidazioni; confrontare previsioni precedenti con gli esiti; e poter concludere che non esiste un'opportunità valida.
+
+Nessuna parte dell'analisi autorizza da sola l'invio di ordini.
+
+## 2. Pipeline logica end-to-end
+
+1. **Data Foundation:** acquisizione timestamped di OHLC, tick volume, spread e metadati broker/feed; news, calendario, dati macro e fonti esterne.
+2. **Data Quality & Provenance:** completezza, ritardo, timezone, revisioni, duplicati, feed mismatch, unità e copertura.
+3. **Deterministic Market Primitives:** ATR/volatilità, swing/pivot causali, trend, range, sessioni, livelli, FVG, sweep, break/reclaim e proxy volume.
+4. **Methodology Adapters:** TrendSurfer, AMD, Contrarian e successivamente Wyckoff, CRT, MSNR, IPDA e framework emersi dal corpus.
+5. **Market State & Context:** stato multi-timeframe, regime, sessione, liquidità, volatilità, calendario e contesto macro/intermarket.
+6. **Macro & External Intelligence:** dossier eventi, news, ricerca web, analisti/strategist, studi e social/crowd sentiment.
+7. **Scenario Intelligence:** scenari bull/bear/sideways/transition, alternative, condizioni, trigger e invalidazioni.
+8. **Research Challenge:** controevidenze, contraddizioni, dipendenze duplicate e spiegazioni concorrenti.
+9. **Opportunity/Methodology Router:** confronto opportunità per strumento e orizzonte; può non selezionarne nessuna.
+10. **Risk/Position Manager:** unico motore deterministico per limiti e qualsiasi futura autorizzazione operativa.
+11. **Forecast & Decision Ledger:** snapshot immutabili, motivazioni, decisioni/no-trade, esiti e valutazione.
+12. **Briefing & Surveillance:** briefing giornalieri/settimanali, dossier pre/post evento e aggiornamenti intraday significativi.
+
+L'AI può orchestrare ricerca, sintesi, spiegazione, ipotesi e critica. Non sostituisce calcoli deterministici, non inventa osservazioni e non modifica i vincoli del Risk Engine.
+
+## 3. Ruolo concreto dei tre sorgenti Pine
+
+### 3.1 TrendSurfer Pro — trend, momentum, sessioni e reazioni
+
+Famiglie candidate:
+- trend e allineamento multi-media;
+- volatilità relativa e condizioni ATR;
+- sweep e contesto successivo allo sweep;
+- BPR/FVG e reazioni;
+- Order Block secondo l'algoritmo effettivo del sorgente;
+- session range, external rejection e midline rejection;
+- TP consensus e anomalous TP;
+- eventi K-Candle/MT e segnali del Trade Manager.
+
+Non importare Master Trend come voto indipendente: i componenti e le dipendenze vanno esposti per deduplicare le evidenze. I TP sono consenso di condizioni correlate, non probabilità. Gli Order Block descrivono il codice proprietario, non provano attività istituzionale.
+
+### 3.2 AMD — sequenza range/manipolazione/espansione
+
+Ruolo candidato: riconoscere range/accumulazione, manipolazione e successiva espansione/imbalance in una sequenza temporale esplicita.
+
+L'adapter dovrà conservare range candidate, estremi e periodo; sessione e compressione; sweep side, livello e available_at; timestamp delle tre candele FVG e soglia ATR; prova della sequenza FVG successiva alla manipolazione se richiesta; modalità immediate/retest come eventi distinti; stato e mitigazione della zona.
+
+AMD non deve duplicare il detector FVG comune: il suo valore è contestualizzazione e state machine. Difetti/ambiguità del Pine su array zone, pending, limiti, statistiche e fill non vanno replicati senza correzione documentata.
+
+### 3.3 Contrarian Level Strength PRO — livelli e reazioni contrarian
+
+Può fornire prossimità/avvicinamento al livello; forza di arrivo; compressione/estensione; rejection, break, fake break e sweep; pressione OHLC-volume dichiaratamente proxy; divergenza MACD disponibile solo dopo conferma pivot; contesto HTF e qualità del livello secondo la definizione sorgente.
+
+Il bias di direzione di arrivo non è trend macro. La metrica chiamata probabilità non è calibrata. Il proxy OHLC-volume non è bid/ask delta né order flow istituzionale.
+
+### 3.4 Regola comune
+
+I tre adapter producono evidenze strutturate, non un voto BUY/SELL. Se due detector descrivono lo stesso fenomeno o condividono input, il sistema conserva la dipendenza e non li conta come conferme indipendenti.
+
+Ogni detector può confermare, contraddire, essere neutrale, non applicabile o non produrre evidenza per dati insufficienti. L'assenza di segnale non è prova contraria.
+
+## 4. Contratto comune di ogni evidenza
+
+Ogni evento/feature metodologica deve conservare:
+- event_id, source_system, source_script, versione e methodology_id;
+- strumento, feed/provider e timeframe;
+- event_type, direzione e semantica esatta;
+- origin_time, event_time, available_at e observed_at;
+- livelli/prezzi/valori e unità;
+- input, parametri e versione formula;
+- filter mask e condizioni superate/non superate;
+- riferimenti a primitive/eventi da cui dipende;
+- stato provisional/confirmed/invalidated/expired;
+- qualità e copertura dati;
+- fonte e riferimenti a documento/pagina;
+- limiti, incertezza e note.
+
+Per pivot, zone, FVG, session range, BPR, OB e segnali MTF, il tempo grafico/origine non va confuso con il momento in cui l'informazione diventa conoscibile. Ogni record deve essere ricostruibile come era noto allora.
+
+## 5. Macro, intermarket e calendario
+
+Sorvegliare Fed e banche centrali; CPI/PCE/PPI, NFP, occupazione, salari e crescita; tassi policy, curva Treasury e rendimenti reali; USD/DXY e valute; oro, Nasdaq e strumenti correlati; energia/materie prime quando rilevanti; geopolitica, politica economica, commercio e sanzioni; calendario, aste, discorsi, verbali e comunicazioni ufficiali.
+
+Per CPI/PCE/NFP/FOMC:
+1. registrare consenso e timestamp dello snapshot prima della pubblicazione;
+2. conservare precedente e revisioni distinguendo dato iniziale e revisionato;
+3. acquisire indicatori anticipatori/nowcast solo con fonte e timestamp;
+4. costruire scenari sopra/in linea/sotto consenso;
+5. separare previsione del dato, pricing pre-evento e previsione della reazione;
+6. descrivere canali di trasmissione plausibili e condizioni che li rafforzano/indeboliscono;
+7. dopo il rilascio confrontare actual/consensus e analizzare reazione iniziale, follow-through e reversal.
+
+Niente regole automatiche come "dato caldo = oro short": la reazione dipende da aspettative, pricing, revisioni, dettagli del dato, rendimenti reali, USD e regime.
+
+## 6. Internet research, fonti esterne e social sentiment
+
+### 6.1 Ricerca esterna
+
+Per gli scenari rilevanti, cercare fonti primarie ufficiali, ricerca accademica/istituzionale, analisi di economisti/strategist/desk e commenti di trader/community. Lo scopo è stress-testare la tesi interna, scoprire dati trascurati e trovare argomenti contrari, non copiare il consenso.
+
+Conservare autore, publisher, URL, data pubblicazione/accesso, strumenti/orizzonte, affermazioni supportate, evidenze e limiti. Distinguere fatti, interpretazioni e previsioni. Valutare competenza specifica, trasparenza, conflitti e track record verificabile. Popolarità e follower non sono verità.
+
+### 6.2 Social listening e crowd sentiment
+
+Modulo separato per Reddit e altre piattaforme/community accessibili e sostenibili. Finnhub, Reddit API e altri provider sono candidati, non integrazioni approvate: verificare endpoint, copertura XAUUSD/Nasdaq, storico, rate limit, latenza, licenze/termini, retention e costi. Approccio zero-cost-first, senza presumere accesso gratuito o completo.
+
+Misurare separatamente:
+- volume/attenzione e variazione rispetto alla baseline;
+- sentiment direzionale;
+- intensità linguistica, senza confonderla con probabilità;
+- dispersione/disaccordo e polarizzazione;
+- velocità del cambiamento;
+- distribuzione per piattaforma, argomento e finestra;
+- numerosità, copertura e qualità del campione.
+
+Gestire bot, spam, duplicati, cross-post, campagne coordinate, sarcasmo, ticker ambigui, contenuti fuori tema e bias di selezione. Conservare snapshot point-in-time nel rispetto delle licenze/policy. Con copertura scarsa o campione non rappresentativo, dichiararlo e non produrre un aggregato fuorviante.
+
+Retail sentiment, sell-side consensus, COT, futures open interest, opzioni e flussi ETF sono fonti diverse: non fonderle in un unico indicatore. L'uso contrarian del sentiment è un'ipotesi da validare out-of-sample, non un segnale automatico; il sentiment può restare estremo durante trend, squeeze o catalizzatori persistenti.
+
+### 6.3 Integrità
+
+Ogni dato esterno/sentiment è marcato observed, derived, estimated, missing o placeholder. Placeholder statici (es. LONG 82%) non entrano in analisi, score, forecast o routing. Dati stimati non si presentano come osservazioni reali.
+
+## 7. Adaptive Methodology & Opportunity Router
+
+Il Router valuta più metodologie per strumento e timeframe, non una modalità unica per tutta la giornata. Framework candidati: macro/swing e intermarket; TrendSurfer/trend; AMD/IPDA; Contrarian; Wyckoff; CRT; MSNR; ulteriori metodologie scoperte nel corpus.
+
+Per ciascun framework definire regimi/timeframe applicabili, prerequisiti, input, eventi, trigger, invalidazioni, orizzonte, evidenze contrarie, failure modes e stato di validazione.
+
+Il Router deve valutare applicabilità, mantenere proposte parallele su orizzonti diversi senza fonderle, individuare conflitti, deduplicare evidenze dipendenti, confrontare qualità dati/rischio evento/liquidità/spread, spiegare esclusioni e poter concludere NO_OPPORTUNITY o WAIT.
+
+Non può creare segnali mancanti, trasformare inferenze in fatti o ignorare invalidazioni.
+
+## 8. Scenario Intelligence e Research Challenge
+
+Ogni scenario contiene tesi/orizzonte; stato bull/bear/sideways/transition; evidenze favorevoli e contrarie con provenienza; indipendenza/dipendenze; trigger e invalidazioni; catalizzatori e rischio evento; incertezza/copertura/dati mancanti; framework applicati/esclusi; spiegazioni alternative; stato hypothesis/active/triggered/invalidated/expired.
+
+Il passaggio di challenge formula il miglior argomento contrario, verifica correlazioni/doppio conteggio, cerca fonti dissonanti e specifica cosa falsificherebbe la tesi. L'AI deve poter dissentire dall'utente e da una propria analisi precedente.
+
+## 9. Ciclo operativo e briefing
+
+- **Mattutino:** giorno precedente e overnight, livelli/reazioni, contesto settimanale/mensile, macro/intermarket, news, calendario, scenari, trigger e rischi.
+- **Settimanale:** intera settimana conclusa; il lunedì include il venerdì precedente. Valutare struttura, regime, macro, forecast e qualità delle ipotesi.
+- **Mensile/storico:** collegare mese, trimestre e regime storico senza ripartire da zero.
+- **Intraday:** aggiornare per cambiamento significativo (break/reclaim, nuovo swing, cambio regime, release macro, news materiale, invalidazione scenario, variazione volatilità/liquidità), non a ogni tick.
+- **Pre/post evento:** dossier point-in-time, sorpresa, reazione multi-asset e valutazione forecast.
+
+Ogni briefing dichiara timezone, cutoff, periodo, sessione, fonti, qualità e lacune dati.
+
+## 10. Forecast Ledger e valutazione
+
+Registrare anche no-trade, attese e scenari non attivati. Ogni snapshot è immutabile e contiene ciò che era noto allora. Le valutazioni successive aggiungono esito senza modificare la previsione originaria.
+
+Misurare accuratezza per orizzonte; calibrazione solo se esistono probabilità formalmente prodotte e dataset sufficiente; qualità trigger/invalidazioni; falsi positivi/negativi; performance per regime/strumento/sessione/metodologia; valore incrementale di macro/news/sentiment rispetto al baseline; robustezza out-of-sample e a costi/assunzioni.
+
+Non usare win rate isolato per dichiarare edge. Evitare leakage temporale, survivorship, narrative fitting e selezione ex-post.
+
+## 11. Confini AI e determinismo
+
+**Deterministico:** parsing dati, timestamp, feature, pivot causali, eventi, livelli, risk limits, sizing, simulazioni, ledger e controlli integrità.
+
+**AI assistita:** ricerca e confronto fonti, estrazione argomenti, sintesi news, classificazione qualitativa, ipotesi, scenari, controargomentazioni e spiegazioni. Ogni output AI cita evidenze e distingue osservazione da inferenza.
+
+L'AI non inventa prezzi/dati/sentiment/fonti, non attribuisce flussi istituzionali senza prova, non presenta score euristici come probabilità, non sovrascrive snapshot, non modifica Risk Engine e non invia ordini in questa fase.
+
+## 12. Sequenza di implementazione e gate
+
+1. Completare audit statico funzione-per-funzione dei tre Pine, input, call site, filtri, alert e lifecycle.
+2. Completare matrice primitive comuni, dipendenze, timestamp e semantiche divergenti.
+3. Definire schema canonico evidenze/eventi e provenance.
+4. Completare Data Quality, Market State e snapshot MTF.
+5. Definire e validare adapter metodologici in replay, uno alla volta, senza duplicare primitive.
+6. Integrare KME e corpus PDF con fonti/pagine/casi studio.
+7. Verificare provider macro/news/social e termini/costi prima degli adapter esterni.
+8. Costruire Scenario Intelligence, Research Challenge e Forecast Ledger.
+9. Implementare Router adattivo e unico Risk/Position Manager.
+10. Attivare briefing e surveillance event-driven.
+
+Nessun adapter prima della matrice completa. Nessun provider esterno è dichiarato integrato finché endpoint, dati e licenze non sono verificati. Test possono essere scritti ma non eseguiti secondo il vincolo attuale; niente Actions/CI. Nessun ordine reale.
+
+## 13. Documenti collegati
+
+- docs/11_BLUEPRINT_OPERATIVO_MARKET_INTELLIGENCE.md — visione prodotto e ruolo indicatori.
+- docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md — requisiti macro, news, social, router e forecast.
+- docs/13_MATRICE_TRACCIABILITA_PINE.md — tracciabilità sorgenti.
+- docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md — audit Contrarian.
+- docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md — audit TrendSurfer.
+- docs/03_REGISTRO_AVANZAMENTO.md e docs/04_HANDOFF_NUOVE_CHAT.md — avanzamento e ripresa.
+
+Questo documento collega requisiti prodotto e futura architettura tecnica; non dichiara implementate le capacità descritte.
