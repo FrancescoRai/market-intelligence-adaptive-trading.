@@ -823,3 +823,13 @@ Distinguere stock di posizione, flusso, funding, hedging e liquidità. Un aument
 Intermarket: non fissare correlazioni universali (gold/USD, Nasdaq/yields). Stimare relazioni per strumento, frequenza, regime e timestamp; no causalità da correlazione. Market Profile TPO e Volume Profile volume-at-price sono distinti; 70% value area e responsive/initiative sono convenzioni/interpretazioni, non verità universali o identità del partecipante.
 
 Aggiornati docs/17 §41, docs/19, docs/26 §15, docs/27 §13, README e registro. Prossimo lavoro: approfondire Auction Market Theory/Market Profile e definire una matrice di ipotesi intermarket per XAUUSD/NQ con dataset, proxy, timestamp, regime, falsificazione e criteri di validazione. Nessun provider flussi scelto; nessuna capability aggiuntiva verificata. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate pre-adapter docs/17 resta aperto.
+
+## Ultimo aggiornamento — Auction Market Theory e Market Profile (docs/29)
+
+Leggere [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). La tranche definisce TPO vs Volume Profile, namespace POC/VAH/VAL, session template, balance/imbalance, acceptance/rejection, Initial Balance, responsive/initiative, value migration, composite profiles, VWAP e NOII.
+
+**Regole da preservare:** TPO misura tempo/periodi a prezzo; Volume Profile misura volume scambiato a prezzo. POC/VAH/VAL non vanno esposti senza metrica, feed, sessione e algoritmo. 70% è convenzione, non legge. CME chiarisce che volume futures non rivela buy/sell o open/close. Tick volume CFD è broker-specific e non exchange volume. Acceptance/rejection richiede persistenza e più dimensioni di evidenza, non una wick o un close. Responsive/initiative sono inferenze, non identità di istituzionali.
+
+Separare continuous double auction/CLOB, Market Profile e call auction formale. Nasdaq NOII riguarda Opening/Closing Cross dei titoli eleggibili sul Nasdaq Market Center, con feed in abbonamento; non è consolidato e non è un proxy diretto per NQ futures o CFD. Le aste dei componenti non sono un unico book Nasdaq-100.
+
+Aggiornati docs/17 §42, docs/19, docs/20, docs/24 §16, docs/26 §16, docs/27 §14, README e registro. Prossimo lavoro: costruire una matrice completa di ipotesi falsificabili per XAUUSD e Nasdaq, legando Price Action, Wyckoff, ICT/SMC/CRT, AMT/Profile, VWAP, order flow, positioning e macro/intermarket senza doppio conteggio; poi capability audit read-only su feed/MT5. Nessuna capability verificata; nessun adapter/runtime, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter resta aperto.
