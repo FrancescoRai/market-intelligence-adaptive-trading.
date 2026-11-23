@@ -42,3 +42,17 @@ def test_negative_tick_volume_is_rejected():
     report = validate_ohlc(frame)
     assert not report.accepted
     assert any("Negative tick_volume" in error for error in report.errors)
+
+
+def test_mixed_symbols_are_rejected():
+    frame = valid_frame()
+    frame.loc[1, "symbol"] = "US100"
+    report = validate_ohlc(frame)
+    assert not report.accepted
+    assert any("Mixed symbol" in error for error in report.errors)
+
+
+def test_empty_batch_is_rejected():
+    report = validate_ohlc(valid_frame().iloc[0:0])
+    assert not report.accepted
+    assert report.rows == 0
