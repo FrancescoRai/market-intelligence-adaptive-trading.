@@ -1326,3 +1326,28 @@ Esito: 7 COPERTO, 9 PARZIALE, 81 ASSENTE / GATE. Coperti: FVG-001…004, FVG-010
 Nessun test è stato eseguito. Restano attivi i divieti su import, lint, replay, backtest, CI/Actions, MT5, ordini e deployment. Docs/17 §32.4 resta NON CHIUSO.
 
 Prossimo passo: costruire backlog di remediation ordinato per rischio e dipendenze. Prima priorità A-021 (Market State OHLC selezionato oltre as_of), poi A-029 (freshness/staleness MTF), quindi i P0 Data Foundation A-009/A-010/A-012/A-014/A-015/A-016. Una patch per volta, test deterministico scritto ma non eseguito; nessun adapter metodologico finché il gate non è formalmente chiuso.
+
+
+## Ripresa operativa — A-021 Market State remediation (23 novembre 2026)
+
+### Stato effettivo su main
+- `src/market_intelligence/market_state.py` aggiornato: la barra OHLC è disponibile solo al timestamp del successivo bar open (convenzione MT5 e docs/18 §2).
+- Lo snapshot seleziona solo `available_at <= as_of`; feature e regime sono allineati alla barra selezionata.
+- Nessuna barra chiusa disponibile → `observations.status=INSUFFICIENT_DATA`, `latest_ohlc=null`, regime UNKNOWN e motivazione esplicita.
+- Ripristinate nel solo `market_state.py` le sequenze letterali `\\n` che malformavano il file.
+- Test aggiunti in `tests/test_market_state.py`, ma **non eseguiti**.
+
+Commit runtime: `3e1352d812e35ccaff02d940b8c1e0765b72a9d0`.
+Commit test: `71aca7b671b9f7686c61b3556d5430dd96c1602a`.
+
+### Rilievi ancora aperti
+- A-022: ordinamento silenzioso/duplicati input.
+- A-029: freshness/staleness MTF.
+- Anomalia di sequenze letterali `\\n` rilevata in `src/market_intelligence/cli.py`; non corretta in questa tranche. Audit separato prima di intervenire.
+- Restano aperti gli altri P0 Data Foundation A-009/A-010/A-012/A-014/A-015/A-016.
+
+### Vincoli invariati
+Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment. Docs/17 §32.4 NON CHIUSO: nessun adapter metodologico.
+
+### Prossimo passo
+Audit statico mirato della struttura e integrità di `cli.py` (senza eseguirlo), poi ripresa di A-029 o del P0 con priorità più alta secondo le dipendenze emerse. Non dichiarare validata la patch finché i test restano non eseguiti.
