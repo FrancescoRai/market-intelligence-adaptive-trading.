@@ -450,3 +450,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Corretto il dettaglio: Volume Strength usa anch'esso once_per_bar_close; PD touch resta once_per_bar nonostante il tooltip bar-close.
 - La Last Signal Table è aggiornata a close ma registra solo un sottoinsieme dei segnali: non è un event ledger.
 - Aggiunti TS-G44…TS-G48 alla matrice e sezioni 28–29 al documento 16. Nessun test o alert TradingView creato/verificato.
+
+
+## 2026-11-23 — TrendSurfer: inventario input
+
+- Estratte 268 dichiarazioni input univoche dal blocco Pine TrendSurfer: 123 bool, 58 color, 44 int, 20 float, 15 string, 6 session, 2 timeframe.
+- Ripartite in 17 gruppi: timezone, filtri globali/volatilità/ATR, Trade Manager, sweep, BPR/HTF, triangoli, Volume Strength, OB, Butterworth, VIDYA, K-Candle, time filters, VWAP/PD levels, Master Trend/dashboard, session engine, TP/chart, alert settings.
+- Chiarito che input display e calcolo si sovrappongono: classificazione richiede call-site, non il solo nome. Hardcoded settings restano fuori dal conteggio.
+- Aggiunti TS-G49…TS-G50 alla matrice e sezione 30 al documento 16. Nessun runtime/test/TradingView/backtest/Actions/CI/ordine avviato.
