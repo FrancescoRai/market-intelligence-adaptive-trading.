@@ -247,3 +247,18 @@ I test presenti sono stati aggiunti ma **non eseguiti**. Nessuna verifica runtim
 - Modifiche dirette su `main`; no PR, branch, merge, Actions o CI.
 - Aggiornare Registro e Handoff a ogni milestone.
 - Il presente blueprint è la bussola funzionale per evitare implementazioni randomiche; ogni decisione che lo modifica deve essere esplicita e registrata.
+
+
+## Estensione prodotto — Operating Intelligence e Macro Surveillance
+
+La visione del prodotto comprende sorveglianza continua dei mercati, briefing mattutini/settimanali, aggiornamenti intraday e analisi macroeconomica, monetaria, geopolitica, intermarket e degli eventi programmati. Questa funzione è parte integrante del Market Intelligence, non un modulo accessorio.
+
+Specifiche funzionali complete: `docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md`.
+
+La pipeline estesa comprende Source/Data Ingestion → Evidence & Provenance Store → Macro & Event Engine → Geopolitical/News Engine → Intermarket Engine → Market Intelligence → Historical Analog Engine → Scenario Intelligence → Opportunity Assessment → Risk Engine → Research/Calibration → Briefing & Alert Engine.
+
+Il sistema deve produrre scenari condizionati per CPI, PCE, NFP, FOMC e altri eventi: consenso e snapshot pre-evento, componenti anticipatori, nowcast disponibili, scenari sopra/in linea/sotto le attese, possibili canali di trasmissione su rendimenti/USD/oro/Nasdaq e valutazione post-evento. Non deve trasformare una sorpresa macro in una direzione automatica, né dichiarare probabilità senza calibrazione.
+
+Il briefing mattutino deve spiegare cosa è successo, cosa cambia, cosa è atteso, quali scenari sono attivi, quali evidenze li supportano/contraddicono, quali livelli e trigger monitorare e perché può essere corretto attendere. Ogni previsione deve essere salvata in un Forecast Ledger point-in-time e valutata senza modifiche retroattive.
+
+L'AI sintetizza, formula ipotesi e cerca contraddizioni; i motori deterministici calcolano feature, eventi e rischio. Nessuna previsione è certa e nessuna funzione di analisi autorizza ordini. L'obiettivo è massimizzare accuratezza misurabile, non promettere il 100%.
