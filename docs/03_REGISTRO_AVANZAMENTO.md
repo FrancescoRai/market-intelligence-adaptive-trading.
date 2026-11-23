@@ -383,3 +383,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Analizzato Trade Manager: partial fixed RR o a TP, BE e trailing efficaci dalla barra successiva secondo commento sorgente; SL prevale quando TP e SL sono entrambi toccati nella stessa barra. Rimane una simulazione OHLC senza costi/fill realistici.
 - Aggiunti TS-G01…TS-G14 alla matrice 13 e sezioni 12–18 a docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md.
 - Nessuna modifica runtime, nessun adapter, test, TradingView, backtest, CI/Actions o ordine avviato. Audit TrendSurfer ancora incompleto: restano OB completo, funzioni secondarie, input/call site e alert.
+
+
+## 2026-11-23 — TrendSurfer: audit Order Block
+
+- Ricostruiti input e algoritmo: z-score della variazione close, impulso + breakout delle close, selezione della candela base per minimo low (bullish) o massimo high (bearish), filtro EMA, overlap, invalidazione, expiry e rejection.
+- Scostamento rilevante: il tooltip promette l'ultima candela opposta, ma il codice seleziona l'estremo high/low senza controllo del colore. La box è retrodatata alla base candle, mentre birth_bar/available_at è la barra impulso.
+- prevent_overlap confronta soltanto zone attive della stessa direzione; touch non mitiga la zona; invalidazione solo con close oltre il bordo esterno o età massima.
+- Rejection richiede wick estremo dentro la zona e distanza close-extreme superiore alla soglia; non è una misura wick-only. La funzione non impone esplicitamente barstate.isconfirmed, mentre gli alert sono once_per_bar_close.
+- Aggiunti TS-G15…TS-G22 alla matrice 13 e sezioni 19–20 al documento 16.
+- Nessuna modifica runtime, adapter, test, TradingView, backtest, CI/Actions o ordini. Restano da chiudere input/call site, funzioni secondarie, alert e revisione incrociata finale.
