@@ -573,3 +573,5 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ricostruiti BPR In/Out come transizioni close-to-close, con filtri time/BPR EMA/MT Candle/SuperTrend; il Trade Manager BPR Out aggiunge un secondo gate passesAllMasterFilters e può respingere un evento Out valido.
 - Mappata l'eterogeneità di filter inheritance delle modalità Entry Signal: non esiste una master filter mask universale. showSweepRR abilita la simulazione e non è solo display.
 - Aggiunte docs/16 sezioni 53–56 e TS-G97…TS-G106; aggiornata docs/13 sezioni 5.24–5.25. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
+
+- Aggiornata anche docs/17 sezione 14.2: requisiti adapter per provenance e lifecycle OB, eventi BPR con source IDs, separazione event validity/entry eligibility e filter mask versionate per Entry Router.
