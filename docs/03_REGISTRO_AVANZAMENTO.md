@@ -371,3 +371,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Registrate criticità: doppio conteggio tra Master Trend e filtri componenti; volume classificato per colore candela non equivale a order flow; BPR pairing non verifica esplicitamente il tipo del FVG precedente; BPR HTF richiede verifica point-in-time di request.security; sessioni con offset fisso; ATR Mode è un filtro unilaterale.
 - Creato `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md` come prima tranche; matrice 13 aggiornata senza dichiarare completata la scomposizione funzione-per-funzione.
 - Nessun adapter, runtime, test, CI/Actions o backtest eseguito.
+
+
+## 2026-11-23 — TrendSurfer: seconda tranche audit (Sweep, BPR, Sessioni, TP, Trade Manager)
+
+- Ricostruiti i due detector Sweep: wick breach + close reclaim sulla stessa barra e close oltre livello seguita da close di rientro entro lookback. Separati semanticamente; i pivot sono retrodatati ma disponibili solo dopo le barre right.
+- Verificato che il Liquidity Sweep Master aggiorna lastSweepBar soltanto dopo i filtri direzionali/temporali/volatilità/BPR/ATR/MT/SuperTrend. È una finestra temporale da evento qualificato, non un indicatore continuo della liquidità.
+- Approfondito BPR: pairing geometrico c1–c4 senza controllo esplicito della direzione opposta; possibile pairing con più vecchi FVG; mitigazione wick/close e soglia di penetrazione; HTF via request.security senza contratto esplicito di barra HTF chiusa/lookahead nel blocco estratto.
+- Ricostruito Session Engine: tre range configurabili (default 15 minuti), high/low/midline, linee estese in barre, external rejection in due fasi (break poi retest/reclaim) e midline rejection distinta. UTC offset fisso non gestisce DST.
+- Scomposto TP consensus (minimo cinque componenti), anomalous TP, line rejection/first touch e uscite basate su TP normali post-entry. Cinque conferme non sono cinque prove indipendenti per via delle correlazioni.
+- Analizzato Trade Manager: partial fixed RR o a TP, BE e trailing efficaci dalla barra successiva secondo commento sorgente; SL prevale quando TP e SL sono entrambi toccati nella stessa barra. Rimane una simulazione OHLC senza costi/fill realistici.
+- Aggiunti TS-G01…TS-G14 alla matrice 13 e sezioni 12–18 a docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md.
+- Nessuna modifica runtime, nessun adapter, test, TradingView, backtest, CI/Actions o ordine avviato. Audit TrendSurfer ancora incompleto: restano OB completo, funzioni secondarie, input/call site e alert.
