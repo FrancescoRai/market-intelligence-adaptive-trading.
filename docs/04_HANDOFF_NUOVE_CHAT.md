@@ -51,3 +51,10 @@ I documenti di baseline sono stati pubblicati nel repository privato sul branch 
 - Commit MIE: `55994bd1be257a56f4b50f0e68eefcb5c629c477`.
 - Il pacchetto resta in completamento: non procedere al codice.
 - Prossima sezione da sviluppare: Macro & Historical Intelligence Engine usando la fonte originale `Testo incollato (5).txt`.
+
+
+## Fonte documentale integrale 00–10 — 23 novembre 2026
+
+Prima di proseguire, consultare `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`: contiene la trascrizione integrale del PDF `Trading note.pdf` di 177 pagine, organizzata con separatori delle pagine originali. Comprende i documenti 00–10 e conserva anche eventuali versioni ripetute presenti nella fonte. Non usare i precedenti riepiloghi come sostituti della fonte.
+
+Il file integrale è già presente su `main`. Il successivo lavoro consiste nel verificare e riallineare gli undici file specialistici separati, preservando tutto il contenuto della fonte, senza ridurli a riassunti. Non avviare sviluppo software finché la chiusura documentale non è verificata.
