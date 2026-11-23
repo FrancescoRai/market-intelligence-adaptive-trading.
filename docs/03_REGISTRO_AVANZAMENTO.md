@@ -599,3 +599,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Completato audit Telegram delivery: tgWrap/tgJsonSW sono limitati agli alert del Trade Manager, non alle famiglie alert() indicator-level. Il sorgente Pine estratto contiene 26 alertcondition() e 40 alert() nel blocco TrendSurfer.
 - Aggiornati docs/16 sezione 62–63 (TS-G118), docs/13 sezione 5.28 e docs/17 sezione 14.3 con separazione event → policy → formatter → provider, deduplica/idempotenza, serializer JSON e delivery log.
 - Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito.
+
+## 2026-11-23 — TrendSurfer: Triangle Signals e Volume Strength
+
+- Distinta la catena IIR custom a sei stadi che genera il cambio colore dei triangoli dal filtro Butterworth usato come gate separato.
+- Verificato che il segnale triangolo mantiene close>EMA750/close<EMA750 anche se il Master EMA750 è disattivato; volumeScaled > 5 resta obbligatorio anche con volume filter configurabile OFF.
+- Distinti Triangle volume score (SMA20 hardcoded) e Volume Strength (SMA configurabile); la direzione Volume Strength deriva da close>=open e filtro EMA, non da aggressor-side data.
+- Rilevato che showVolStrengthLabels e vsHideOnSignalBars partecipano al gate alert; separare compute/render/delivery. Volume/SMA senza fallback valido deve restare unknown.
+- Aggiunte docs/16 sezioni 64–65, TS-G119…TS-G124; docs/13 sezione 5.29; docs/17 sezione 19. Nessuna modifica runtime o esecuzione test/TradingView/backtest/CI.
