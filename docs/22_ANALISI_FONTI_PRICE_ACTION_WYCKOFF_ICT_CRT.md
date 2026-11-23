@@ -1,0 +1,264 @@
+# 22 — Prima analisi source-backed: Price Action, S/R, Wyckoff, ICT/SMC, CRT e Volume References
+
+Versione: 0.1 — 23 novembre 2026  
+Stato: **ESTRAZIONE PRELIMINARE DI FONTI — non è review completa del corpus né validazione quantitativa**  
+Dipendenze: docs/19, docs/20, docs/21.
+
+---
+
+## 1. Scopo
+
+Questo documento avvia la fase source-backed. A differenza della tassonomia docs/19 e del contratto di dominio docs/20, qui vengono registrate evidenze recuperate dai PDF effettivamente presenti nella Libreria, con documento e pagina. Le affermazioni restano attribuite all'autore: non diventano automaticamente fatti di mercato o regole operative del sistema.
+
+## 2. Fonti consultate in questa tranche
+
+| Source ID | Documento Library | Pagine recuperate | Dominio | Stato |
+|---|---|---:|---|---|
+| SRC-PA-01 | How To Trade Price Action.pdf | indice p.5; estratti pp.17, 120–122, 131 | Price Action, S/R, swing, trendline, canali, bias | Estratti semantici e pagine individuate; review completa non eseguita |
+| SRC-WYK-01 | the_wyckoff_methodology_in_depth_how_to_trade_financial_markets.pdf — Rubén Villahermosa Chaves | PDF pp.12–18, 20–35, 37–44, 225–226, 232–238 | Onde, trend, S/R, range, Wyckoff phases/events, VPOC/VWAP, case studies | Estratto pagine; review selettiva |
+| SRC-WYK-02 | IL METODO DI RICHARD WYCKOFF (1873-1934).pdf | pp.8–11 | Fasi accumulazione/distribuzione e trading range | Estratti semantici; review completa non eseguita |
+| SRC-ICT-01 | Ict .pdf | glossario iniziale, pagina da confermare | Terminologia ICT | Glossario preliminare estratto |
+| SRC-SMC-01 | Smart Money Concept, 4.0 Pro_ T - Luis Risueno Gomez.pdf | capitoli OB, imbalance, POI; pagine da fissare | SMC, OB, imbalance, POI | Estratti semantici; review completa non eseguita |
+| SRC-SMC-02 | ilide_info_9_smart_money_concepts_that_every_trader_must_know_pr.pdf | sezione OB; pagine da fissare | SMC, OB | Estratto semantico |
+| SRC-CRT-01 | ilide.info-basic-of-crt-pr_5e58289c87c5c836b6e5d5267637faa7.pdf | pagina 2 nel testo estratto | CRT | Estratto iniziale; varianti da confrontare |
+| SRC-VOL-01 | the_wyckoff_methodology_in_depth_how_to_trade_financial_markets.pdf | PDF pp.225–226 | Volume Profile, VPOC, VWAP, HVN/LVN, VAH/VAL | Estratto selettivo |
+
+Le pagine indicate sono pagine del PDF quando specificato. Dove l'estrazione semantica non ha ancora restituito la pagina esatta, il campo resta TBD. Nessuna pagina mancante viene inventata.
+
+## 3. Price Action e support/resistance — confronto preliminare
+
+### 3.1 SRC-PA-01 — How To Trade Price Action
+
+Estratti:
+- Il testo presenta swing pivot points come base per proiettare supporti e resistenze.
+- Le trendline collegano swing pivots: in trend rialzista pivot lows; in trend ribassista pivot highs.
+- Una parallela può generare un canale e aree dinamiche di support/resistance.
+- Il libro collega setup price-action a pattern e aree di supporto/resistenza.
+- Nel capitolo 8 (indice PDF p.5, pagine libro 114–122) tratta identificazione e uso dei livelli; l'estratto p.120 raccomanda di evitare un grafico sovraccarico di livelli.
+- Il capitolo su market bias (pagine libro 105–109) considera timeframe superiori, struttura swing, trendline, support/resistance e volume come input di contesto; il testo avverte che il bias è difficile da valutare in tempo reale e che la lettura retrospettiva può essere ingannevole.
+- Per i rettangoli, l'estratto libro p.91 descrive breakout e pullback/role reversal della linea rotta, con volume in aumento come conferma proposta dall'autore.
+
+Interpretazione per MIE:
+1. Support/resistance deve essere rappresentata come area/reference con origine, non come linea magica.
+2. Swing pivots sono una possibile fonte di livello, non l'unica.
+3. Trendline e canali richiedono ancoraggi e policy di aggiornamento.
+4. Il bias di mercato è un contesto separato dal trigger.
+5. Breakout e role reversal sono sequenze, non una singola close.
+6. Il numero di linee non deve diventare il numero di conferme.
+
+Limiti: gli estratti non forniscono ancora una specifica completa per clustering, tolleranze, touch distinti, decay, invalidazione e qualità statistica dei livelli.
+
+### 3.2 SRC-WYK-01 — Wyckoff in Depth: linee e range
+
+Pagine PDF 20–31:
+- Il testo propone di confrontare speed, projection e depth delle onde correnti con quelle precedenti per leggere forza/debolezza; non cerca valori assoluti isolati.
+- Le linee sono usate per delimitare range e angolo del trend.
+- A p.24 il testo attribuisce maggiore validità analitica a una linea con più tocchi, ma avverte di non disegnare linee indiscriminatamente.
+- A p.25 descrive una linea orizzontale che connette almeno due minimi come supporto e almeno due massimi come resistenza; definisce inoltre una linea-asse che può svolgere entrambi i ruoli e descrive il cambio di ruolo dopo la rottura.
+- A pp.26–31 tratta trendline, canali, linee invertite e linee convergenti; il testo avverte che un breakout della trendline da solo non è conclusivo e va letto in base a come avviene e al contesto.
+- A pp.33–35 descrive i trading range come equilibrio relativo tra domanda e offerta, ma afferma che non tutti i range sono accumulazione/distribuzione: alcuni sono semplicemente neutri.
+
+Conseguenze architetturali:
+- Un support/resistance candidate può nascere da almeno due pivot secondo questa fonte, ma il sistema deve conservare la definizione come variante attribuita.
+- Role reversal richiede stato e sequenza; non è un flip automatico al primo superamento.
+- Trendline break non equivale a reversal confermato.
+- Range classification deve ammettere NEUTRAL/UNCLASSIFIED oltre a accumulation/distribution.
+- Confrontare onde per velocità/proiezione/profondità produce misure quantitative separate; non comprimere tutto in un singolo trend score.
+
+### 3.3 Confluenze e differenze
+
+SRC-PA-01 e SRC-WYK-01 condividono swing pivots, support/resistance, trendline e canali. Non sono però equivalenti:
+- la fonte Price Action usa swing pivots per costruire livelli e contestualizzare setup;
+- la fonte Wyckoff collega le linee a supply/demand, onde, range e processi di accumulazione/distribuzione;
+- la fonte Wyckoff esplicita anche la linea-asse e il suo ruolo alternato;
+- la classificazione di un range come accumulazione/distribuzione richiede ulteriore evidenza e sequenza, non solo lateralità.
+
+Le primitive geometriche possono essere condivise; le interpretazioni restano separate.
+
+## 4. Wyckoff — schematics, fasi ed eventi
+
+### 4.1 SRC-WYK-01 — struttura e cautela contro schemi rigidi
+
+Pagine PDF 37–44:
+- La fonte afferma che strutture identiche non sono realistiche e che gli schematics sono modelli ideali, non pattern fissi.
+- Gli elementi relativamente stabili sono eventi e fasi, ma il loro ordine e la loro presenza possono variare.
+- La fonte presenta due varianti di accumulazione e due di distribuzione.
+- Accumulation range: Creek come resistenza della struttura; PS, SC, AR, ST, eventi di test/shake, SOS/JAC, LPS e BU/BUEC in una sequenza possibile.
+- Distribution range: Ice come supporto della struttura; PSY, BC, AR, ST, UT/UTAD, SOW, LPSY e varianti.
+- Una variante di accumulazione può non produrre un classico spring; la fonte segnala che questo rende la lettura più incerta.
+- Le fasi B–E possono contenere strutture minori annidate.
+
+### 4.2 SRC-WYK-02 — fonte classica/italiana
+
+Gli estratti pp.8–11 descrivono:
+- Phase A come arresto del trend precedente, con PS/SC/AR/ST nella variante illustrata;
+- Phase B come costruzione della causa e range con domanda/offerta più bilanciate;
+- support/resistance che contengono il prezzo e aiutano a leggere i test;
+- Phase C come test, che può avvenire con rottura dei supporti e recupero oppure con varianti senza un classico spring;
+- Phase E come uscita dal trading range e sviluppo del trend;
+- distribuzione come sequenza speculare ma non necessariamente identica.
+
+Questa fonte e SRC-WYK-01 devono essere confrontate pagina per pagina. Non assumere che nomenclatura, fasi e criteri coincidano perfettamente.
+
+### 4.3 Scheda metodologica provvisoria WYCKOFF_RANGE
+
+- Purpose: interpretare il passaggio tra trend, balance/range e possibile nuova fase direzionale.
+- Inputs: swing/range boundaries, onde, ampiezza, durata, volume (se affidabile), reazioni e sequenza eventi.
+- Preconditions: range definibile e contesto precedente noto; per distinguere accumulation/distribution serve contesto multi-timeframe.
+- Sequence: stopping action → range development/cause → test/shake candidate → strength/weakness evidence → breakout/confirmation.
+- Trigger: dipende dalla specifica variante e dalla fase; non definire un trigger universale.
+- Invalidation: range failure, mancata conferma, ripresa del trend precedente o evento contrario secondo la fonte.
+- Alternatives: neutral range, reaccumulation, redistribution, accumulation/distribution, incomplete structure.
+- Failure modes: hindsight labeling, schematics rigidi, volume non comparabile, nested ranges, fasi mancanti o riordinate.
+- Status: SOURCE_EXTRACTED_PARTIALLY; NOT_IMPLEMENTED; UNVALIDATED.
+
+### 4.4 Causalità e look-ahead
+
+La fase A–E può essere molto più chiara retrospettivamente che in tempo reale. Il sistema deve registrare:
+- quando una fase era soltanto candidata;
+- quali eventi erano effettivamente disponibili;
+- quando una successiva evidenza ha aumentato o ridotto l'ipotesi;
+- quando la classificazione è stata invalidata o rivista.
+
+Non assegnare Phase C o Phase D su una barra storica se il riconoscimento dipende da un SOS/LPS successivo non ancora disponibile. Le revisioni sono nuovi assessment, non riscritture del ledger.
+
+## 5. Volume references: VPOC, VWAP e Profile
+
+### 5.1 SRC-VOL-01 — pp.225–226
+
+La fonte distingue:
+- profili session, range e composite;
+- VPOC come livello con massimo volume del profilo;
+- VPOC di sessioni precedenti, corrente e “naked” non ancora ritestati;
+- VWAP come media ponderata per volume del periodo selezionato;
+- session VWAP per uso intraday e weekly/monthly VWAP come riferimenti di orizzonte maggiore;
+- HVN/LVN e VAH/VAL come ulteriori livelli;
+- confluence di LPSY, SOW bar e VPOC/VWAP in un caso di studio.
+
+La fonte associa al VWAP e ai VPOC una funzione di riferimento/magnetismo. Questa è un'affermazione interpretativa dell'autore: il sistema deve testarla e non codificarla come legge universale né assumere che esistano ordini pendenti identificabili sul livello.
+
+### 5.2 Contratto MIE
+
+- VPOC/POC deve dichiarare se deriva da Volume Profile o TPO/Market Profile.
+- “Naked VPOC” è uno stato metodologico che richiede definizione di test/touch e periodo; non è un tipo universale di POC.
+- VWAP deve conservare periodo, sessione, anchor, price basis, volume basis e formula.
+- Session, weekly e monthly VWAP sono istanze diverse.
+- HVN/LVN e VAH/VAL dipendono da binning, value-area algorithm e fonte volume.
+- La confluenza Wyckoff LPSY + SOW + VPOC/VWAP è un'interpretazione composta collegata a reference/event IDs, non tre segnali indipendenti.
+
+### 5.3 Limite feed
+
+Il corpus parla di volume e strumenti volumetrici, ma il feed MT5 CFD non va assunto equivalente al volume centralizzato futures. In assenza di trade-level/futures data:
+- usare un'etichetta proxy;
+- non chiamare il risultato exchange profile;
+- non inventare delta/footprint/order flow;
+- dichiarare la fonte e il volume type per ogni benchmark.
+
+## 6. ICT/SMC — glossario e definizioni concorrenti
+
+### 6.1 SRC-ICT-01 — Ict .pdf
+
+Il glossario iniziale include, tra gli altri:
+- MSS, BOS;
+- FVG, BISI, SIBI, VI;
+- STH/STL, ITH/ITL, LTH/LTL;
+- OB, BB, MB;
+- BSL/SSL, EQH/EQL;
+- PDH/PDL, PWH/PWL;
+- CE, MTH, SMT, IOF, DOL, POI;
+- PO3, AMD, OTE, MOP;
+- London/NY kill zones e timeframe abbreviations.
+
+Questo è un dizionario di acronimi, non una definizione operativa completa. Ogni termine deve essere espanso in una scheda con fonte, prerequisiti, formula/geometry, sequence, trigger e invalidation. Le abbreviazioni possono avere significati differenti tra autori.
+
+### 6.2 SRC-SMC-01 — Smart Money Concept 4.0 Pro
+
+Gli estratti recuperati descrivono:
+- OB come zona collegata a una base/range e a un movimento impulsivo successivo;
+- imbalance come gap/spazio tra candele di una sequenza a tre candele;
+- OB con imbalance e non mitigato come combinazione considerata più forte dall'autore;
+- POI come categoria che può includere OB, FVG, massimi/minimi di liquidità e zone di congestione.
+
+La fonte attribuisce questi fenomeni all'attività di Smart Money/istituzionale. Il sistema deve separare:
+1. geometria osservabile (candele, gap, range, zona);
+2. regola SMC dell'autore;
+3. spiegazione causale proposta dall'autore (ordini istituzionali);
+4. evidenza effettiva disponibile sul mercato.
+
+Non inferire la presenza di ordini istituzionali da un OB geometrico.
+
+### 6.3 Discrepanza importante da preservare
+
+Le definizioni FVG/imbalance in SMC-01, nel glossario ICT-01, nell'AMD Pine e nel TrendSurfer BPR non sono automaticamente equivalenti. Anche all'interno di SMC-01 la descrizione dell'OB e dell'imbalance va confrontata con altri testi. Mantenere predicate IDs e methodology versions distinte; la primitive geometrica comune non deve cancellare le regole di ciascuna fonte.
+
+## 7. CRT — prima definizione source-backed
+
+### 7.1 SRC-CRT-01 — Basic of CRT
+
+L'estratto iniziale presenta CRT come modello di reversal costruito su una struttura di tre candele, combinato con PO3 e Turtle Soup/HTF POI. La fonte enfatizza l'interazione tra tempo e prezzo per individuare il reversal e colloca il modello presso liquidità o PD Array di timeframe superiore.
+
+Questa è una variante specifica attribuita al documento. Non basta per definire CRT in modo universale.
+
+### 7.2 Domande aperte CRT
+
+- Quale candela/range è la reference e come viene selezionata?
+- Quale timeframe è il riferimento e quali sono i rapporti HTF/LTF?
+- Quale lato deve essere sweepato?
+- È richiesto un reclaim close o basta wick re-entry?
+- Qual è la finestra temporale ammessa?
+- Come si definiscono TBS/Turtle Soup e POI?
+- Quali sono target, invalidazione e varianti?
+- Quali differenze emergono dagli altri tre PDF CRT presenti in Library?
+
+Stato: SOURCE_EXTRACTED_PARTIALLY; definizione/versione non congelata; adapter non implementato.
+
+## 8. Matrice cross-source preliminare
+
+| Concetto | PA classica | Wyckoff | ICT/SMC | CRT | Decisione MIE |
+|---|---|---|---|---|---|
+| Support/resistance | Pivot e aree | Supply/demand, range boundaries, Creek/Ice | Spesso POI/liq references | HTF range/POI contestuale | Reference geometrica comune; interpretazioni distinte |
+| Role reversal | Breakout e pullback | Linea-asse e cambio ruolo | Reclaim/mitigation secondo variante | Sweep/re-entry secondo modello | Sequenza event-based, policy per fonte |
+| Trading range | Congestion/rectangle | Accumulation/distribution/reaccumulation/redistribution o neutral | Dealing range/premium-discount | Candle/range reference | Range primitive comune; label metodologica separata |
+| Sweep | False break/reclaim | Spring/UT come eventi possibili | Liquidity raid/sweep | TBS/range sweep | Interazione raw unica, adapter diversi |
+| OB/zone | Congestion/base/area | Range/event context | OB/BB/MB con varianti | POI se la fonte lo prevede | Zone geometry comune, definizione versionata |
+| Volume | Volume/relative volume | Effort vs Result, climax, tests | Delta/imbalance solo con dati adeguati | Dipende dalla variante | Feed-aware, niente proxy spacciati per order flow |
+| VPOC/VWAP | Benchmark/volume reference | Riferimenti per struttura e confluence | PD/volume context in alcune varianti | Da verificare | Benchmark indipendenti con formula/feed |
+| Time | TF e sessione | Onde/fasi e multi-timeframe | Kill zones/time models | Tempo come componente del reversal | Temporal contract esplicito |
+
+## 9. Decisioni architetturali che emergono
+
+1. **Reference Registry precede i setup.** Non si può confrontare S/R, Creek/Ice, PDH, VWAP, VPOC e CRT range se ogni adapter crea le proprie linee senza identità comune.
+2. **Primitive geometry non significa equivalenza semantica.** Due fonti possono usare la stessa geometria per concetti diversi.
+3. **Wyckoff è un processo, non un pattern statico.** Servono state machines, nested ranges e ipotesi progressive.
+4. **Range neutral deve essere uno stato valido.** Non ogni lateralità è accumulazione o distribuzione.
+5. **Role reversal deve essere sequenziale.** Break, acceptance, retest e hold/failure devono essere eventi distinti.
+6. **VWAP/Profile sono domini autonomi.** Necessitano di feed e formule verificabili; non sono soltanto linee aggiuntive.
+7. **ICT/SMC/CRT richiedono versioni attribuite.** Glossari e nomi non sono sufficienti per implementare.
+8. **Institutional claims devono essere testabili o marcati come narrative.** Un prezzo/OB non prova ordini di banche o fondi.
+9. **Il Router deve poter mantenere più letture o nessuna.** Non deve forzare il mercato dentro uno schema.
+10. **L'analisi tecnica non esaurisce il sistema.** Questa tranche è una parte del KME e si integra con macro/intermarket, research, social sentiment e Forecast Ledger già richiesti.
+
+## 10. Lacune e prossime fonti
+
+- Completare lettura di How To Trade Price Action pp.114–133 e mappare tutte le definizioni S/R, livelli e pattern.
+- Completare Wyckoff in Depth: strutture, eventi, fasi, leggi supply/demand, cause/effect, effort/result e case studies pp.37–238.
+- Confrontare SRC-WYK-02 con SRC-WYK-01 e con i due PDF di schematiche potenzialmente duplicati.
+- Leggere i capitoli completi di ICT/SMC, fissando pagine e versioni per ogni concetto.
+- Analizzare tutti e quattro i PDF CRT e costruire una tabella delle varianti.
+- Verificare i documenti Murphy, Supply & Demand, Tradable Order Blocks e Market Maker Secrets.
+- Identificare nel corpus altre metodologie non elencate; la discovery non si ferma ai nomi attuali.
+- Completare hash, page count e deduplica dei 86 PDF secondo docs/21.
+
+## 11. Stato
+
+- Source inventory: 86 candidati registrati in docs/21; hash/page count completi non ancora calcolati.
+- Price Action/S&R: prima estrazione da due fonti; non review completa.
+- Wyckoff: prima estrazione da due fonti; non review completa.
+- Volume references: prima estrazione VPOC/VWAP/Profile da una fonte; formule/provider da verificare.
+- ICT/SMC: glossario e alcuni estratti; definizioni operative non complete.
+- CRT: una variante iniziale; confronto multi-fonte non completato.
+- Reference Registry: specificato in docs/20, non implementato.
+- Runtime/adapters: nessuna modifica.
+- Test: nessun test di questa analisi eseguito.
+
+**Regola:** ogni affermazione resta attribuita alla fonte finché non è stata formalizzata, confrontata con controesempi e validata sul mercato/dato appropriato.
