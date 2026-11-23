@@ -81,7 +81,7 @@ def detect_structure_breaks(bars: pd.DataFrame, swings: pd.DataFrame) -> pd.Data
                 active_low = level
             event_cursor += 1
 
-        close = float(bar.close)
+        close = float(bar["close"])
         if previous_close is not None and active_high is not None:
             key = (str(active_high["pivot_time"]), active_high["price"])
             if key not in consumed_high and previous_close <= active_high["price"] < close:
