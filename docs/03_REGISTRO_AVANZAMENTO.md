@@ -509,3 +509,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Confermato pivot causale: origine bar_index-N, available_at dopo N barre a destra.
 - lastSweepBar si aggiorna soltanto per sweep finale che supera i filtri; Sweep Master Filter significa quindi N barre da sweep qualificato, non da qualunque breach.
 - Trovato coupling Swing TP: usa pivot precedente, ma se il prezzo target ricade su fallback RR, tpBar può restare il pivot precedente e produrre linea Swing→TP fuorviante. Aggiunti TS-G67…TS-G71 e sezioni 39–40.
+
+
+## 2026-11-23 — TrendSurfer: Trade Manager input map e timing alert
+
+- Mappati gli input del Trade Manager distinguendo trigger/exit/risk, stop management, parziali, overlap, reporting, display e delivery.
+- Confermato showSweepRR come gate della simulazione; show* in gran parte visuali, enableBE/trailing/partial cambiano lo stato simulato.
+- Rilevato entry alert intrabar: sw_entry non ha conferma close globale e swOpenTrade invia alert once_per_bar; notifica già emessa non si annulla se il segnale si ritira prima del close.
+- Trade Update usa high/low per misurare massima excursion R e once_per_bar; non prova close/fill. BE/trailing sono efficaci dalla barra successiva.
+- Aggiunti TS-G72…TS-G74 e sezioni 41–42. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
