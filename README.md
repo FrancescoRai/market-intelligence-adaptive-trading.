@@ -1,1 +1,33 @@
-# market-intelligence-adaptive-trading
+# Market Intelligence & Adaptive Trading
+
+Repository privato per il sistema personale di Market Intelligence & Adaptive Trading.
+
+**Repository:** `FrancescoRai/market-intelligence-adaptive-trading.`  
+**Branch:** `main`  
+**Fase:** consolidamento documentale e governance.
+
+## Lettura obbligatoria a ogni nuova chat
+1. [Master Architecture](docs/00_MASTER_ARCHITECTURE.md)
+2. [Pacchetto documentale ufficiale](docs/00_PACCHETTO_DOCUMENTALE_UFFICIALE.md)
+3. [Prompt Master di sviluppo](docs/01_PROMPT_MASTER_SVILUPPO.md)
+4. [Specifica completa](docs/02_SPECIFICA_COMPLETA_DEL_SISTEMA.md)
+5. [Registro di avanzamento](docs/03_REGISTRO_AVANZAMENTO.md)
+6. [Handoff nuove chat](docs/04_HANDOFF_NUOVE_CHAT.md)
+
+## Regole Git
+- Commit diretti su `main`.
+- Nessuna PR, branch di lavoro, merge request, GitHub Actions o workflow CI.
+- Ogni sessione aggiorna obbligatoriamente Registro e Handoff.
+- Non dichiarare completato/testato ciò che non è stato realmente verificato.
+
+## Perimetro iniziale
+XAUUSD e Nasdaq CFD; MT5 primo adapter; ambiente Windows locale; approccio zero-cost-first. Nessun live trading senza validazione e autorizzazione esplicita. Il Risk Engine deve essere deterministico e indipendente dall'AI.
+
+## Struttura prevista
+- `docs/`: documenti e governance.
+- `src/`: codice sorgente, da iniziare solo dopo approvazione documentale.
+- `config/`: configurazioni non segrete.
+- `tests/`: test locali.
+- `data/`: dati operativi locali, esclusi dal versionamento.
+
+Non inserire token, password, credenziali, dati personali o database operativi.
