@@ -30,3 +30,7 @@ No PR, no branch di lavoro, no merge request, no GitHub Actions; commit diretti 
 
 ## Prompt di ripresa
 "Riprendi dal repository privato FrancescoRai/market-intelligence-adaptive-trading. Leggi README e tutti i documenti obbligatori, verifica branch main e registro. Rispetta il Prompt Master: nessuna PR, nessuna GitHub Actions e nessun codice finché fase documentale e contratti non sono approvati. Non ripetere attività già completate; aggiorna sempre Registro e Handoff."
+
+
+## Pubblicazione iniziale GitHub — 2026-11-23
+I documenti di baseline sono stati pubblicati nel repository privato sul branch main. README aggiornato; aggiunti .gitignore e segnaposto README per src/, config/ e tests/. Il codice applicativo non è stato avviato. Consultare il registro per i commit e i limiti della baseline.
