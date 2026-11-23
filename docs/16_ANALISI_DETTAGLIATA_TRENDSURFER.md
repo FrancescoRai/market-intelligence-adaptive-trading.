@@ -400,3 +400,46 @@ Il segnale richiede count direzionale ≥5, count direzionale maggiore del count
 
 **Conseguenza:** il TP proprietario non è una misura generica di target price. È un consenso di condizioni oscillator/momentum/trend, fortemente correlato e asimmetrico nelle direzioni. In configurazione default, la soglia cinque equivale a un quorum completo delle cinque componenti attive, non a cinque fonti indipendenti. Le labels TP1/TP2 sono contatori consecutivi per direzione e si azzerano al segnale opposto; non indicano target R multipli.
 
+
+
+## 21. K-Candle/Boost, PD levels, master filters e alert contract
+
+### 21.1 K-Candle engulfing
+
+Il pattern bullish richiede candela precedente bearish e corrente bullish, con open corrente ≤ close precedente e close corrente ≥ open precedente. Bearish è speculare. La validità aggiunge close sopra EMA KCandle per bullish e sotto per bearish. Non è un engulfing wick-to-wick completo: la regola confronta open/close (body engulfing). Le linee/zone golden sono costruite sul range high-low della candela segnale, con midline al 50% e livelli percentuali configurabili; sono livelli grafici derivati dal pattern, non un FVG né un OB. Il segnale filtrato richiede time window, VWAP se attivo, MT Candles, SuperTrend e ATR Mode. Il disegno delle linee è condizionato anche da Sweep Master e BPR Master.
+
+### 21.2 Previous Day levels
+
+PDC/PDH/PDL sono acquisiti con `request.security` su D usando `close[1]`, `high[1]`, `low[1]` e `lookahead_on`: l'uso della barra giornaliera precedente è intenzionale per pubblicare livelli già chiusi, non il massimo/minimo della giornata corrente. Gli alert touch verificano intersezione del range OHLC con ciascun livello e sono emessi `once_per_bar`, non `once_per_bar_close`. Vanno mantenuti separati da close-confirmed break/reclaim e con timestamp di sessione/giorno sorgente.
+
+### 21.3 Master filter e composizione
+
+- `passesVolScoreFilter()`: passa se il filtro è disattivo oppure ATR Volatility Score ≥ soglia.
+- `passesSweepMasterFilter()`: passa se disattivo oppure esiste un lastSweepBar entro N barre.
+- `passesBPRMasterFilter()`: passa se disattivo oppure il range corrente interseca almeno una BPR attiva; se display EMA filter attivo, la close deve anche essere dalla parte EMA coerente con tipo BPR. Il filtro può usare BPR anche quando la sua box è resa invisibile dalla regola di visualizzazione.
+- `passesMTCandleMasterFilter(direction)`: usa il consenso booleano della tabella MT Candles.
+- `passesSTMasterFilter(direction)`: passa se disattivo, se linea SuperTrend non disponibile, oppure close è dal lato direzionale della linea.
+- `passesAllMasterFilters()` compone il set di filtri per le modalità che non li ereditano da una funzione specifica; non tutte le famiglie chiamano esattamente lo stesso insieme. Le condizioni sono distribuite nei singoli call site.
+
+Conseguenza architetturale: non esiste un unico filtro globale universalmente applicato a tutti i segnali. Due eventi visualmente simili possono essere generati con insiemi di filtri diversi. La futura matrice eventi deve conservare il filter mask per ogni segnale, invece di attribuire a TrendSurfer una singola policy comune.
+
+### 21.4 Famiglie alert
+
+Il sorgente usa sia `alertcondition()` (condizioni statiche selezionabili dall'utente) sia chiamate `alert()` con messaggi dinamici. Le famiglie includono: PD level touch; Up/Down volume triangle; volume strength; K-Candle; Master Trend e rejection; session external/midline rejection; EMA750 rejection; Butterworth/VIDYA rejection; liquidity sweep; ATR volatility score; BPR In/Out; TP normale/anomalo; OB rejection; trade lifecycle (entry, partial, TP, SL, BE, trailing, exit).
+
+Le frequenze non sono uniformi:
+- molti alert di segnale sono `alert.freq_once_per_bar_close`;
+- PD touch e alcune entry del Trade Manager sono `alert.freq_once_per_bar`;
+- gli alert di lifecycle dipendono dai rami e dal tipo di evento.
+
+Non trattare un alert come evento confermato a close senza controllare la sua frequenza e il call site. Inoltre, quando lo stesso evento è esposto sia tramite alertcondition sia tramite alert(), una configurazione utente che abilita entrambi può produrre notifiche duplicate. Per l'adapter MIE servono event_id, source detector, event_time, available_at, confirmed/provisional, filter mask, alert policy e deduplication key. Gli alert originali non sono un contratto di esecuzione ordini.
+
+## 22. Rilievi aggiuntivi K-Candle / Alert / livelli
+
+- **TS-G23 — TP component count:** otto componenti potenziali, cinque attive di default; `minTPConfirmations=5` richiede il quorum completo di default, non cinque evidenze indipendenti. (Correzione della precedente sintesi generica.)
+- **TS-G24 — TP labels non sono target R:** TP1/TP2 sono contatori consecutivi per direzione, azzerati al segnale opposto.
+- **TS-G25 — K-Candle body engulfing:** confronta open/close delle due candele e aggiunge filtro EMA; non richiede engulfing completo dei wick.
+- **TS-G26 — PD touch alert intrabar:** i touch PDH/PDL/PDC usano range OHLC e `once_per_bar`, non close confermata.
+- **TS-G27 — Filter masks differenti:** ogni famiglia applica un sottoinsieme diverso di master filters; non esiste un singolo filtro globale uniforme.
+- **TS-G28 — Alert duplication/timing:** alertcondition e alert() coesistono; frequenze per-bar e per-bar-close differiscono e possono duplicare notifiche.
+
