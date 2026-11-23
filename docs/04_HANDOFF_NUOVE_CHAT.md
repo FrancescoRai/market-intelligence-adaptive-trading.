@@ -1316,3 +1316,13 @@ Leggere docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md §10 e riprendere da qui.
 
 ### Prossimo passo
 Completare la matrice puntuale di tutti i 97 Test ID docs/18 e verificare i contratti Source Registry/Evidence Registry rispetto a docs/05, docs/31 e docs/33. Poi ordinare la remediation per severità, senza saltare direttamente a nuovi detector.
+
+## Ripresa operativa — matrice 97 Test ID completata (23 novembre 2026)
+
+Fonte normativa: docs/18 §12.1. La matrice individuale di tutti i 97 ID è stata aggiunta e ricontrollata staticamente rispetto ai 13 file tests/*.py.
+
+Esito: 7 COPERTO, 9 PARZIALE, 81 ASSENTE / GATE. Coperti: FVG-001…004, FVG-010, VSV-006, VSV-007. Parziali: FVG-009, FVG-012, SWP-001, REF-001…004, VSV-004…005. Non considerare i test generici come parity dei detector o copertura di casi non implementati.
+
+Nessun test è stato eseguito. Restano attivi i divieti su import, lint, replay, backtest, CI/Actions, MT5, ordini e deployment. Docs/17 §32.4 resta NON CHIUSO.
+
+Prossimo passo: costruire backlog di remediation ordinato per rischio e dipendenze. Prima priorità A-021 (Market State OHLC selezionato oltre as_of), poi A-029 (freshness/staleness MTF), quindi i P0 Data Foundation A-009/A-010/A-012/A-014/A-015/A-016. Una patch per volta, test deterministico scritto ma non eseguito; nessun adapter metodologico finché il gate non è formalmente chiuso.
