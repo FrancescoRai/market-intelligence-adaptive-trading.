@@ -90,7 +90,7 @@ class SQLiteStore:
                     volume_min=excluded.volume_min, volume_max=excluded.volume_max,
                     volume_step=excluded.volume_step, digits=excluded.digits,
                     trade_mode=excluded.trade_mode, observed_at=excluded.observed_at""",
-                (broker, server, symbol, *values),
+                (broker, server, symbol, *values, observed_at),
             )
 
     def record_sync(self, values: tuple) -> None:
