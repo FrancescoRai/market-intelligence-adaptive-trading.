@@ -109,3 +109,54 @@ def test_market_state_returns_insufficient_data_without_completed_bar():
     assert snapshot["missing_information"] == [
         "No completed OHLC bar is provably available at as_of."
     ]
+
+
+
+def test_market_state_exposes_combined_reference_levels_point_in_time():
+    times = pd.date_range("2026-01-01", periods=4, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        "low": [0, 1, 2, 3], "close": [1.5, 2.5, 3.5, 4.5],
+    })
+    previous = pd.DataFrame([{
+        "level_id": "DAY:2025-12-31:PREVIOUS_DAY_HIGH",
+        "period_type": "DAY", "level_type": "PREVIOUS_DAY_HIGH",
+        "price": 5.0, "reference_period": "2025-12-31",
+        "available_at": times[1], "source_timeframe": "M15",
+        "source": "MT5_BROKER_CFD",
+    }])
+    sessions = pd.DataFrame([
+        {
+            "level_id": "SESSION:EU:2026-01-01:SESSION_HIGH",
+            "session_name": "EU", "level_type": "SESSION_HIGH",
+            "price": 6.0, "session_date": "2026-01-01",
+            "timezone": "UTC", "session_start": "2026-01-01T08:00:00",
+            "session_end": "2026-01-01T09:00:00",
+            "available_at": times[2], "source_timeframe": "M15",
+            "source": "MT5_BROKER_CFD",
+        },
+        {
+            "level_id": "SESSION:EU:2026-01-01:FUTURE",
+            "session_name": "EU", "level_type": "SESSION_LOW",
+            "price": 0.5, "session_date": "2026-01-01",
+            "timezone": "UTC", "session_start": "2026-01-01T08:00:00",
+            "session_end": "2026-01-01T09:00:00",
+            "available_at": times[3], "source_timeframe": "M15",
+            "source": "MT5_BROKER_CFD",
+        },
+    ])
+    combined = pd.concat([previous, sessions], ignore_index=True, sort=False)
+
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), previous,
+        reference_levels=combined,
+        instrument="XAUUSD", as_of=times[2].isoformat(),
+    )
+
+    assert snapshot["schema_version"] == "0.2.0"
+    assert len(snapshot["liquidity_levels"]) == 1
+    assert [item["level_type"] for item in snapshot["reference_levels"]] == [
+        "PREVIOUS_DAY_HIGH", "SESSION_HIGH"
+    ]
+    assert snapshot["reference_levels"][0]["reference_period"] == "2025-12-31"
+    assert snapshot["reference_levels"][1]["session_name"] == "EU"
