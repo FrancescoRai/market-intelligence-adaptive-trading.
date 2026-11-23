@@ -385,3 +385,10 @@ Sequenza: non interrompere l'audit statico attivo; completare la matrice dei tre
 Consultare docs/16 sez. 25 e docs/13 rilievi TS-G35…TS-G38. I tre time filter sono attivi 06–14/14–22/22–06 con UTC+1 fisso, ma non sono le session ranges Tokyo/London/NY da 15 minuti. BPR display/HTF è attivo mentre BPR Master Filter è off; sweep detector e filtro EMA interno sono attivi mentre Sweep Master Filter è off. TP: cinque moduli attivi (RSI, Stoch, SuperTrend, CCI, Price Action) e quorum 5; correlazione alta, non cinque prove indipendenti. Trade Manager default: Master Trend entry, RR fisso, SL Percent 0.1%, RR 3, BE/trailing/partial/overlap off, showSweepRR off. Non assumere che i default siano validati o raccomandati.
 
 Prossimo audit: inventario esaustivo input e call-site residui, tutte le alertcondition/alert() con frequenza e doppioni, livelli PDH/PDL/PDC e segnali triangolari/volume strength, quindi revisione incrociata finale. La visione prodotto e i requisiti macro/social/router sono ora consolidati anche in docs/17: leggerlo insieme a docs/11 e docs/14; non ridurre il prodotto al combinatore dei Pine.
+
+
+### TrendSurfer — PD levels, triangle signals e Volume Strength
+
+Consultare docs/16 sezioni 26–27 e docs/13 TS-G39…TS-G43. PDH/PDL/PDC derivano da daily precedente del provider con [1]/lookahead_on e confine provider-specific; touch OHLC è intrabar e c'è mismatch tra tooltip bar close e alert once_per_bar. I triangoli sono catena IIR/Butterworth + EMA/Stochastic + candela + volume relativo + master filters. Volume Strength è un modulo separato con volume/SMA20×5, clamp 1–10, EMA750 come contesto direzionale: non è order flow.
+
+Prossimo: completare inventario input/call-site e catalogo alert completo, inclusi duplicazioni alertcondition/alert(), frequenze e trigger intrabar/close; quindi revisione incrociata conclusiva TrendSurfer. La visione prodotto completa resta in docs/17 e non deve essere persa.
