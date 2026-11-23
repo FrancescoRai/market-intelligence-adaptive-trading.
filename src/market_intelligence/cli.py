@@ -47,29 +47,44 @@ def cmd_sync(args: argparse.Namespace) -> int:
     adapter = MT5Adapter(settings.mt5_terminal_path)
     try:
         adapter.connect()
-        cursor = store.get_sync_cursor("MT5_BROKER_CFD", args.symbol, args.timeframe)\n        info, frame, fetch_meta = adapter.fetch_rates(\n            args.symbol, args.timeframe, args.bars, last_closed_bar_time=cursor\n        )
+        cursor = store.get_sync_cursor("MT5_BROKER_CFD", args.symbol, args.timeframe)
+        info, frame, fetch_meta = adapter.fetch_rates(
+            args.symbol, args.timeframe, args.bars, last_closed_bar_time=cursor
+        )
         quality = validate_ohlc(frame)
         if not quality.accepted:
             raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
+        if frame.empty:
+            raise ValueError("Nessuna nuova candela disponibile dopo il filtro del cursore")
+
         context = adapter.account_context()
-        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)\n        if frame.empty:\n            raise ValueError("Nessuna nuova candela disponibile dopo il filtro del cursore")
+        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
             symbol=args.symbol, info=info, observed_at=utc_now(),
         )
         output_label = ";".join(str(path) for path in output_paths)
+        last_closed = frame["time"].iloc[-1].isoformat()
+        # Advance only after Parquet persistence and successful sync-run recording.
         store.record_sync((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
-            frame["time"].iloc[0].isoformat(), frame["time"].iloc[-1].isoformat(),
+            frame["time"].iloc[0].isoformat(), last_closed,
             output_label, "SUCCESS", None, started, utc_now(),
         ))
+        store.advance_sync_cursor(
+            "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
+        )
         print(json.dumps({
             "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
             "requested_bars": args.bars, "received_bars": len(frame),
             "first_timestamp": frame["time"].iloc[0].isoformat(),
-            "last_timestamp": frame["time"].iloc[-1].isoformat(),
-            "source": "MT5_BROKER_CFD", "parquet_partitions": [str(p) for p in output_paths],
-            "            "quality": quality.to_dict(), "fetch": fetch_meta,\n            "gap_candidates": gap_candidates(frame, args.timeframe),\n            "sync_cursor": last_closed,
+            "last_timestamp": last_closed,
+            "source": "MT5_BROKER_CFD",
+            "parquet_partitions": [str(path) for path in output_paths],
+            "quality": quality.to_dict(),
+            "fetch": fetch_meta,
+            "gap_candidates": gap_candidates(frame, args.timeframe),
+            "sync_cursor": last_closed,
         }, indent=2, ensure_ascii=False))
         return 0
     except Exception as exc:
@@ -87,13 +102,17 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="miat", description="Market Intelligence & Adaptive Trading — local runtime")
+    parser = argparse.ArgumentParser(
+        prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
-    sync = sub.add_parser("sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia in Parquet")
+    sync = sub.add_parser(
+        "sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia in Parquet"
+    )
     sync.add_argument("--symbol", required=True, help="Simbolo esatto del broker, ad es. XAUUSD o US100.cash")
     sync.add_argument("--timeframe", default="M15", help="M1, M5, M15, M30, H1, H4, D1, W1, MN1")
     sync.add_argument("--bars", type=int, default=1000)
