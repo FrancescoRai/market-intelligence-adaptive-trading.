@@ -195,3 +195,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — sedicesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.261–270 e Nison pp.236–245: McClellan/Summation, Hindenburg Omen, TRICK vs TRIN, RSI, Stochastic e Momentum. Review ancora parziale, nessuna validazione empirica.
+
+
+### Review comparativa — diciassettesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.271–280 e Nison pp.246–255: TRIN, Put/Call, breadth su medie, Momentum, OBV e tick volume. Review parziale, nessuna validazione empirica.
