@@ -77,3 +77,12 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 Audit statico TrendSurfer esteso fino a **TS-G131**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters, presentation/data gates e alert settings. Documenti di dettaglio: docs/16 sezioni 47–71 (indice input 268 completo); matrice: docs/13 sezioni 5.22–5.42 (v0.2, parziale); contratto adapter/delivery e cross-source: docs/17 sezioni 14.2–33.
 
 Revisione incrociata in prima stesura completata per tutte le sei famiglie: Liquidity/Sweep, FVG/BPR, Levels/Ranges/Order Blocks, Trend/Momentum, Rejection/Acceptance, Volatilità/Sessioni/Volume. La fase corrente è la review complessiva, la chiusura delle decisioni residue e la definizione del gate pre-adapter. La validazione causale/replay e il gate pre-adapter restano aperti. Nessuna modifica runtime; test scritti ma non eseguiti; nessuna verifica TradingView, backtest, webhook, Actions/CI o ordine. Non creare adapter/runtime prima del gate di audit completo.
+
+
+## Catalogo metodologico e corpus 86 PDF
+- [Catalogo generale metodologie e Reference Map](docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md): perimetro ampio del KME, non limitato ai tre Pine.
+- [Price Action e Market Reference Map](docs/20_PRICE_ACTION_REFERENCE_MAP.md): specifica funzionale di livelli, zone, range, VWAP, Profile e riferimenti istituzionali.
+- [Inventario corpus 86 PDF](docs/21_INVENTARIO_CORPUS_86_PDF.md): 86 file candidati censiti nella Libreria; non equivale a studio completo.
+- [Prima analisi source-backed](docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md): prime evidenze con riferimenti pagina per Price Action, Wyckoff, ICT/SMC, CRT e VPOC/VWAP.
+
+La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza metodologica/macro/research. I test FVG/session/liquidity sono manutenzione tecnica limitata, non la misura della completezza della Market Intelligence.
