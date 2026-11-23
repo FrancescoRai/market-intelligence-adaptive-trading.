@@ -223,3 +223,10 @@ Riprendi il repository privato `FrancescoRai/market-intelligence-adaptive-tradin
 Stato: Data Foundation MT5 read-only e prime feature MIE presenti; swing/struttura/regime/liquidità EQH-EQL/sessioni/MTF implementati con test non eseguiti. Nuovi moduli KME e IPDA: `knowledge.py`, `ipda.py`, test `test_ipda.py`; specifica `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`. Corpus Library: 86 PDF pertinenti al trading (84 nella cartella TRADING 📈 + Trading note.pdf + Sistema Istituzionale di Trading Oro-Nasdaq.pdf); il conteggio non implica che siano importati/estratti localmente.
 
 Prossimo obiettivo: costruire il Source Registry locale e la pipeline di importazione PDF con SHA-256, deduplica, page count, estrazione testo, OCR selettivo e report di copertura per ogni pagina. Ogni definizione, regola e caso studio deve conservare documento, hash, pagina, sezione, testo sorgente e stato di verifica. Distinguere CASE_STUDY da EXAMPLE e da CONCEPT. Poi implementare FVG/imbalance causalmente e collegare dealing range, IRL/ERL, BSL/SSL, swing, EQH/EQL e FVG. Non confondere una classificazione dentro/fuori range con la validità metodologica del livello. Per ogni regola IPDA mantenere alternative, condizioni, invalidazioni e controevidenze. Non inventare che i PDF sono già letti dal runtime. Aggiornare Registro e Handoff a ogni milestone.
+
+
+## Aggiornamento tecnico — FVG causale (23 novembre 2026)
+
+Aggiunti `src/market_intelligence/fvg.py` e `tests/test_fvg.py`. Il detector identifica imbalance a tre candele bullish/bearish e rende l'evento disponibile solo all'apertura della candela successiva alla terza, evitando look-ahead. È ancora standalone: non integrato in CLI, Market State, lifecycle di mitigazione o IRL/ERL. Test aggiunti ma non eseguiti.
+
+Prossimo passo immediato: integrare FVG nel pipeline MIE e nello snapshot per timeframe; poi aggiungere lifecycle mitigated/filled con definizioni esplicite e test point-in-time. Non classificare automaticamente ogni FVG come target valido o IRL senza dealing range e contesto.
