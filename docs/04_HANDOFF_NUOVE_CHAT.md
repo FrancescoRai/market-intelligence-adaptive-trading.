@@ -751,3 +751,8 @@ Punto metodologico da preservare: la spiegazione dell'autore su posizioni long/s
 Commit principali: docs/23 3681183270254954c29d75b300feed006350f95f; docs/22 054ea55bbeb9356305cd92369d20178aeeedd2cc; docs/21 543276a2aa58c31f00de2e379bcd5e33ba411abf.
 
 Prossimo: completare il confronto con Murphy, Nison, Ross e le restanti fonti Price Action/S&R; aggiornare la matrice solo con evidenze page-level.
+
+
+## Vincolo di continuità — audit integrale Markdown ancora aperto
+
+La lettura dei documenti centrali e delle sezioni operative rilevanti è stata effettuata per questa milestone, ma non dichiarare che ogni file Markdown del repository sia già stato letto integralmente. Restano da passare sistematicamente i documenti archivistici SOURCE 00–10 e PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md, verificando che non contengano requisiti o decisioni non riportati nei documenti operativi aggiornati. Prima di nuove modifiche architetturali, completare questo audit senza duplicare o sovrascrivere le specifiche correnti.
