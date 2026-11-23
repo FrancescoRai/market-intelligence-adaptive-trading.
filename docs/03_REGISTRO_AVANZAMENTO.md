@@ -787,3 +787,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiornato docs/22 con methodology IDs candidati e requisiti distinti. Le definizioni restano attribuite agli autori; non sono regole universali o validate.
 - Nessuna modifica runtime/adapter; nessun test scritto/eseguito in questa tranche.
 - Prossimo: confrontare i 4 PDF CRT, più fonti ICT/SMC e i testi Price Action/S&R; completare la matrice delle varianti prima di implementare.
+
+
+## 2026-11-23 — Matrice comparativa Price Action / Wyckoff / ICT-SMC / CRT
+
+- Obiettivo: trasformare le prime evidenze source-backed in un confronto metodologico senza appiattire le definizioni.
+- Fonti consultate in questa tranche: How To Trade Price Action PDF pp.114–134; Wyckoff in Depth pp.24–35 e 37–44; Il metodo di Richard Wyckoff pp.8–11; Smart Money Concept 4.0 Pro pp.152–165, 177–178 e 208–209; Basic of CRT pp.57–72. I riferimenti sono attribuiti ai documenti in docs/22 e docs/23.
+- Creato docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md: matrice di reference/range, eventi/sequenze, definizioni source-specific, primitive condivisibili, semantiche non equivalenti, contratto dell'evento e regole anti-double-counting.
+- Aggiornati README, docs/19, docs/20 e docs/22 con i collegamenti e il ruolo della matrice.
+- Decisione: condividere geometria ed eventi grezzi; mantenere interpretazioni, prerequisiti, sequenze, invalidazioni e versioni metodologiche separate. Un wick oltre un minimo non diventa automaticamente Spring, liquidity raid o CRT purge.
+- Stato: matrice documentale preliminare; fonti del corpus ancora da completare; nessuna validazione empirica.
+- Verifiche: commit di creazione docs/23 = 5167812b777493685c0ab2674e5e10f43a35f9cd. Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
+- Prossimo passo: completare le fonti Price Action/S&R (Murphy, Defendi, Nison, Ross e testi dedicati), poi aggiornare la matrice con differenze, prerequisiti, invalidazioni e controesempi verificati.
