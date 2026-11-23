@@ -1136,3 +1136,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nison: SMA/WMA/EMA, dual MA, MACD, differenziale e histogram. Tutte derivazioni della stessa price series; possibili ambiguità estrattive nella nomenclatura MACD da verificare con figure.
 - Stato cumulativo: Defendi pp.2–260/477; Nison pp.1–235/316; Wyckoff pp.2–248/248 (review testuale).
 - Visual review non sistematica; nessuna validazione empirica/edge. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Sedicesima tranche comparativa Defendi/Nison
+
+- Docs/36 aggiornato: Defendi PDF pp.261–270, Nison pp.236–245.
+- Defendi: New High/Low normalizzato, McClellan Oscillator, Summation Index, Hindenburg Omen, TRICK (uptick/downtick breadth) distinto da TRIN/Arms Index.
+- Nison: oscillatori, RSI, Stochastic Fast/Slow/%K/%D, Momentum introduttivo.
+- Dipendenze: Summation Index è cumulazione del McClellan; breadth composite richiede constituent universe point-in-time; RSI/Stochastic/Momentum/candlestick sono price-derived. Soglie source-specific non trasferibili automaticamente.
+- Stato cumulativo: Defendi pp.2–270/477; Nison pp.1–245/316; Wyckoff pp.2–248/248 (review testuale).
+- Nessuna validazione empirica/edge; visual review sistematica non completata. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
