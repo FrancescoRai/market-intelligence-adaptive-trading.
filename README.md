@@ -65,7 +65,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 ### Stato audit TrendSurfer — 23 novembre 2026
 
-Audit statico del sorgente esteso fino ai rilievi TS-G96. Coperti Master Trend, linee/rejection/first-touch, Best MT Hour, Butterworth, VIDYA, KCandle, BPR, Sweep, sessioni, TP, Trade Manager, alert e input. Restano da completare mappatura Order Blocks, call-site residui e revisione incrociata finale. Il contratto end-to-end, incluso macro/news/web/social sentiment e Router adattivo, è in [docs/17](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md). Nessun runtime/test/CI/backtest o ordine è stato eseguito.
+Audit statico del sorgente esteso fino ai rilievi TS-G106. Coperti Master Trend, linee/rejection/first-touch, Best MT Hour, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni, TP, Trade Manager, Entry Router, alert e input. Restano inventario/call-site residui e revisione incrociata finale. Il contratto end-to-end, incluso macro/news/web/social sentiment e Router adattivo, è in [docs/17](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md). Nessun runtime/test/CI/backtest o ordine è stato eseguito.
 
 
-Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G104; completati anche Order Blocks (formula, selezione base candle, filtri, overlap, lifecycle e rejection). Restano inventario/call-site residuali e revisione incrociata finale prima di qualsiasi adapter/runtime.
+Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G106; completati Order Blocks, BPR In/Out ed Entry Router. Restano inventario/call-site residuali e revisione incrociata finale prima di qualsiasi adapter/runtime.
