@@ -275,3 +275,28 @@ def test_failed_migration_rolls_back_ddl_and_markers(tmp_path, monkeypatch):
             "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"
         ).fetchall()
     assert objects == []
+
+
+@pytest.mark.parametrize(
+    ("marker_value", "error_match"),
+    [
+        (-1, "markers and structural fingerprint disagree"),
+        ("not-an-integer", "non-integer version"),
+    ],
+)
+def test_invalid_migration_markers_fail_closed(tmp_path, marker_value, error_match):
+    database = tmp_path / "invalid-marker.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "INSERT INTO schema_migrations(version) VALUES (?)", (marker_value,)
+        )
+
+    with pytest.raises(RuntimeError, match=error_match):
+        SQLiteStore(database).initialize()
+
+    with sqlite3.connect(database) as connection:
+        values = connection.execute(
+            "SELECT version FROM schema_migrations ORDER BY rowid"
+        ).fetchall()
+    assert len(values) == 2
