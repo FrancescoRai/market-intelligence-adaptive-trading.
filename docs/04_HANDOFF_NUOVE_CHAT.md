@@ -1051,3 +1051,22 @@ Review cumulativa: Defendi pp.2–190/477; Nison pp.1–185/316 (pp.166–185 es
 Prossima tranche: Defendi pp.191–210; riprendere Nison pp.166–185 con chunk più piccoli e poi pp.186–205; Villahermosa pp.191–210. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Decima tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.191–210, Nison pp.166–185 (rilettura correttiva: testo estratto ora recuperato), Villahermosa/Wyckoff pp.191–210. Leggere docs/36 §35–37.
+
+Decisioni da preservare:
+- Medie mobili: separare slope/flattening, ordinamento fast/slow, crossover, close cross e retest. Fascio MA e multi-timeframe non moltiplicano le fonti informative: stessa price series.
+- RSI: formula/smoothing/period/input/warm-up espliciti; soglie 70/30 sono convenzioni source-specific. Overbought/oversold non è reversal; divergenza è warning e richiede pivot pairing causale.
+- MACD: configurazione 12/26/9 dichiarata; EMA seed, input e histogram formula espliciti. MACD/RSI/ROC/MA condividono il prezzo, quindi dependency lineage e ablation.
+- Nison: Doji long-legged/Rickshaw/Gravestone, High-wave, Doji S/R e Tri-star. L'autore dichiara soggettività; definizioni rigorose e varianti permissive devono restare distinte. Multiple-technique confluence non equivale a indipendenza statistica: swing anchors e price series possono sovrapporsi.
+- Wyckoff: context/structure/trading areas e fasi C/D/E; la posizione nella struttura cambia il significato degli eventi. Significant bar scomposta in range relativo, volume relativo, close location e break reference; institutional intent/presence è inferenza, non ground truth.
+- Le narrative su grandi operatori che cercano zone di liquidità per chiudere inventory restano ipotesi dell'autore; richiedere order/inventory/flow data per testarle.
+
+Review cumulativa: Defendi pp.2–210/477; Nison pp.1–185/316; Villahermosa/Wyckoff pp.2–210/248. Visual review sistematica non eseguita; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.211–230; Nison pp.186–205; Villahermosa/Wyckoff pp.211–230. Poi proseguire fino a completamento, riconciliare docs/33 e aggiornare docs/22–23. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
