@@ -1264,3 +1264,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`.
 - Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
 - Nessun test/import/lint/CI/Actions eseguito. A-002 e gli altri rischi CLI restano aperti.
+
+
+## 23 novembre 2026 — Remediation A-002: livelli sessionali nel Market State
+
+- `build_market_state()` accetta ora `reference_levels` separato da `liquidity_levels`; il nuovo campo aggregato è filtrato point-in-time tramite `available_at <= as_of`.
+- La CLI passa `all_reference_levels` (previous-period + session levels) allo snapshot.
+- `liquidity_levels` e i Parquet separati restano preservati.
+- Schema Market State aggiornato a `0.2.0`.
+- Test deterministico aggiunto/aggiornato in `tests/test_market_state.py`; non eseguito.
+- SQLite salva il payload JSON completo; nessuna modifica allo schema SQL.
+- Nessun test/import/lint/CI/Actions eseguito.
