@@ -201,3 +201,8 @@ Il Research Agent deve:
 ## 11. Stato e vincoli
 
 Questo documento è un piano e una bibliografia seed, non una dichiarazione di acquisizione o assimilazione. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment autorizzato da questa tranche. Gate pre-adapter docs/17 aperto.
+
+
+## Collegamento operativo al registro
+
+Il piano di ricerca è ora reso operativo da [docs/33 — Source Registry & Research Gap Register](33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md). Docs/32 definisce la strategia e la gerarchia delle fonti; docs/33 assegna Source ID, stati distinti e 22 domande di ricerca A–I con priorità, dati e criteri di chiusura. Non duplicare il registro in questo documento: aggiornare docs/33 come fonte operativa e mantenere qui i principi di acquisizione.
