@@ -491,3 +491,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Formalizzata la regola anti-double-counting come grafo di evidenze primitive→eventi→adapter, non somma di voti; stesso break/sweep o FVG condiviso non è automaticamente prova indipendente.
 - Chiarito che scenari swing macro e setup contrarian/trend intraday possono coesistere su timeframe diversi senza forzare una media direzionale; trigger, invalidazioni e conflitti restano espliciti.
 - Nessuna modifica runtime; specifica architetturale documentale.
+
+
+## 2026-11-23 — TrendSurfer: BPR pairing e lifecycle approfonditi
+
+- Verificato nel sorgente che processBPRDetection non controlla la direzione opposta dei due FVG, nonostante tooltip/descrizione; può quindi generare BPR da FVG same-direction.
+- Il loop può produrre più BPR per lo stesso nuovo FVG e riutilizza FVG sorgente finché non mitigati: richiesti source IDs e deduplica.
+- Distinta la visibilità EMA della BPR dalla sua membership attiva: zone invisibili possono comunque passare al BPR Master Filter.
+- Distinti lifecycle dei candidati FVG e BPR; bprCount limita box, non il pool FVG; nessuna expiry temporale esplicita dei candidati.
+- HTF BPR con request.security senza lookahead esplicito: la barra HTF realtime può aggiornarsi prima del close. Aggiunti TS-G62…TS-G66 e sezioni 37–38.
