@@ -811,3 +811,15 @@ Leggere [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEAL
 **Auction:** Nasdaq Opening/Closing Cross e NOII sono processi/feed ufficiali di venue; servono subscription, timestamp, schedule version e campi di imbalance/indicative price. Non presumere disponibilità nel feed MT5/CFD.
 
 Aggiornati docs/17 §40, docs/19, docs/24 §15, docs/26 §14 e README. Prossimo lavoro: continuare audit sistematico delle fonti e definire un piano di capability audit read-only per MT5 e benchmark esterni (GC/NQ/options/NOII), senza ordini né runtime. Nessun provider options o positioning scelto; nessun test/CI/Actions, runtime/adapter, ordine o deployment. Gate pre-adapter docs/17 aperto.
+
+## Ultimo aggiornamento — Institutional positioning, capital flows e intermarket (docs/28)
+
+Leggere [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md). Il documento approfondisce COT, categorie CFTC, OI/spreading, ETF/fund/official flows, funding/leverage/repo, basis trade, intermarket XAUUSD/Nasdaq, relazioni condizionali, regimi e Market Profile.
+
+**Regole da preservare:** COT è snapshot del martedì pubblicato generalmente venerdì, quindi non è live. La classificazione CFTC descrive il business purpose prevalente dichiarato e non la motivazione del singolo trade; non assumere “Commercial = contrarian” o “Managed Money = trend follower”. Net position non è esposizione economica completa: conservare gross long/short, spreading, net, %OI, changes e trader counts. Il combined futures/options converte le opzioni in futures-equivalent tramite delta factors. Le classificazioni storiche Disaggregated sono state in parte backcastate, con accuratezza che decresce andando indietro.
+
+Distinguere stock di posizione, flusso, funding, hedging e liquidità. Un aumento AUM non equivale a inflow; short futures può essere gamba di basis/hedge. Evidenza Fed/IMF su Treasury basis trade è caso di studio sul funding/leverage, non prova trasferibile automaticamente a XAU/NQ.
+
+Intermarket: non fissare correlazioni universali (gold/USD, Nasdaq/yields). Stimare relazioni per strumento, frequenza, regime e timestamp; no causalità da correlazione. Market Profile TPO e Volume Profile volume-at-price sono distinti; 70% value area e responsive/initiative sono convenzioni/interpretazioni, non verità universali o identità del partecipante.
+
+Aggiornati docs/17 §41, docs/19, docs/26 §15, docs/27 §13, README e registro. Prossimo lavoro: approfondire Auction Market Theory/Market Profile e definire una matrice di ipotesi intermarket per XAUUSD/NQ con dataset, proxy, timestamp, regime, falsificazione e criteri di validazione. Nessun provider flussi scelto; nessuna capability aggiuntiva verificata. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate pre-adapter docs/17 resta aperto.
