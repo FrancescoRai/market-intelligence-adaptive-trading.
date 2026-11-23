@@ -292,3 +292,14 @@ Nelle analisi preliminari sono stati rilevati placeholder di sentiment retail (e
 ## Contratto architetturale integrato — riferimento normativo
 
 La visione descritta in questo Blueprint è collegata al contratto operativo in [docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md](17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md). Il documento 17 esplicita la pipeline end-to-end, il ruolo dei tre Pine come adapter di evidenze (non voti BUY/SELL), il contratto point-in-time, la ricerca web e il confronto esterno, il social/crowd sentiment, il Router adattivo, la challenge delle ipotesi e il Forecast Ledger. Deve essere letto insieme alla specifica macro-surveillance in docs/14. L'audit dei sorgenti Pine resta un gate preliminare e non riduce né sostituisce questa visione di prodotto.
+
+
+## Estensione del perimetro metodologico — catalogo completo
+
+I tre Pine non definiscono il limite del sistema. La Market Intelligence deve poter studiare e confrontare Price Action, supporti/resistenze, Wyckoff, ICT/SMC/PD Arrays, CRT, IPDA, Auction Market Theory, Volume/Market Profile, VWAP, livelli istituzionali, order flow, microstruttura, modelli quantitativi, macro/intermarket e le ulteriori metodologie individuate negli 86 PDF.
+
+Il catalogo, la tassonomia, le schede obbligatorie e la Reference Map sono specificati in [docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md](19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md). Il sistema deve separare osservazioni, primitive, pattern e interpretazioni metodologiche; conservare le varianti delle fonti; valutare l'applicabilità di più framework; non sommare evidenze dipendenti; poter mantenere scenari concorrenti o non operare.
+
+VWAP, Volume/Market Profile e livelli istituzionali sono domini di analisi autonomi da formalizzare con formula, sessione, anchor, fonte del volume e provenance. I livelli derivati da opzioni, futures, positioning o order book richiedono provider idonei e timestamp; non vanno simulati con dati CFD incompleti.
+
+I test FVG/session/liquidity già scritti restano una tranche di qualità delle primitive presenti. Non definiscono la priorità né la completezza della roadmap metodologica.
