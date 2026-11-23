@@ -516,3 +516,15 @@ Dettagli in docs/16 sezioni 31–32. Nessun webhook o canale Telegram è stato c
 | TS-G57 | Swing target | Swing Mode usa previous swing high/low se valido, altrimenti fallback RR. | Salvare swing source, origin_time e available_at. |
 
 Dettagli in docs/16 sezioni 33–34. Default non validati e simulazione non eseguibile.
+
+
+### 5.15 TrendSurfer — parametri hardcoded (TS-G58…TS-G61)
+
+| ID | Rilievo | Formula/valore sorgente | Implicazione MIE |
+|---|---|---|---|
+| TS-G58 | ATR Mode | EMA(True Range, 750) intorno a EMA750, non ATR14. | Istanza feature separata e formula esplicita. |
+| TS-G59 | VIDYA bands | ATR(200), band_distance=0.0: upper/lower coincidono con VIDYA. | Non replicare come bande con ampiezza positiva. |
+| TS-G60 | Stochastic | K-Candle 10/3; TP Stochastic 14/3/3. | Feature distinte, non riuso nominale. |
+| TS-G61 | Istanze trend/volatility | Master Trend EMA4/5/21/SMA50/EMA55/EMA89/EMA750, TP SuperTrend 3×ATR10, Master SuperTrend input separato, EMA25/125. | Contratti/ID distinti; deduplica solo dopo confronto formula/uso. |
+
+Dettagli in docs/16 sezioni 35–36. I parametri hardcoded vanno trattati separatamente dai 268 input utente.
