@@ -398,3 +398,31 @@ Commit runtime: `3e1352d812e35ccaff02d940b8c1e0765b72a9d0`.
 Commit test: `71aca7b671b9f7686c61b3556d5430dd96c1602a`.
 
 Nessun test, import, lint, replay, backtest, CI/Actions o MT5 è stato eseguito. Docs/17 §32.4 resta NON CHIUSO; nessun adapter metodologico implementato.
+
+
+## Remediation A-035 — integrità sintattica della CLI (23 novembre 2026)
+
+### Evidenza
+La rilettura di `src/market_intelligence/cli.py` su `main` ha rilevato 21 sequenze letterali `\\n` incorporate in righe di codice, tra import multilinea, assegnazioni, argomenti di chiamata, dizionari e definizione degli argomenti argparse. Queste sequenze non erano separatori di riga: compromettevano la struttura sintattica del modulo.
+
+### Correzione circoscritta
+- Ripristinati i 21 separatori come newline reali in `src/market_intelligence/cli.py`.
+- Aggiunto `tests/test_cli.py`, con un controllo statico che applica `ast.parse` al sorgente CLI senza importare il modulo né inizializzare servizi.
+- Nessun altro comportamento CLI è stato modificato in questa tranche.
+
+### Stato di verifica
+- Contenuto aggiornato e commit GitHub registrati.
+- Il test è stato scritto ma **NON eseguito**; nessun import, lint, test suite o CI/Actions avviato.
+- La correzione non equivale a validazione runtime.
+
+### Rilievi ancora aperti nella CLI
+- A-001: import `Path` mancante nel ramo `--sessions-config`.
+- A-002: `all_reference_levels` concatena livelli precedenti e sessionali ma non viene passato allo snapshot; la pipeline continua a usare soltanto `previous_levels`.
+- A-010/A-018: gestione del cursor e contatori di sync failure da riesaminare nel flusso CLI insieme ai contratti MT5/storage.
+- La normalizzazione `sort_values(...).drop_duplicates(...)` in `cmd_analyze_features` può nascondere anomalie di ordine/duplicati prima della validazione: collegata ad A-022/A-023, non corretta qui.
+
+### Inventario test
+L'inventario statico passa da 13 a 14 file test e da 63 a 64 funzioni `test_*` per nome. Il nuovo test copre soltanto la parsabilità del sorgente CLI, non il comportamento dei comandi.
+
+### Prossimo passo
+Proseguire con A-001 come correzione separata solo dopo aver completato la lettura del flusso CLI e dei contratti di configurazione; mantenere distinti A-002 e i rischi di sync/cursor. Nessun test deve essere eseguito finché resta attivo il vincolo operativo.
