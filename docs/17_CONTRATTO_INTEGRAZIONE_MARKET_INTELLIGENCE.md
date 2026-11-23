@@ -315,3 +315,9 @@ Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve
 - Separare session eligibility, session identity, session range visualization e bar-color overlays. Il colore di una candela non è un evento di mercato autonomo se non esiste un detector con semantica e provenance.
 - Un parametro di estensione grafica può essere anche una finestra di validità di un detector/entry: modellare separatamente object rendering lifetime e event/entry eligibility lifetime.
 - I toggle UI devono essere classificati per call site: presentation-only, detector enable, data/lifecycle gate, alert delivery o combinazioni; il nome del controllo non basta.
+
+## 21. Alert event time vs delivery frequency
+
+- Il tempo dell'evento (event_time/available_at), il suo stato (provisional/confirmed) e la frequenza di delivery sono campi distinti.
+- Le condizioni dichiarate tramite alertcondition non definiscono da sole la frequenza: per i consumer TradingView legacy la frequenza è selezionata dall'utente nella configurazione dell'alert. Le chiamate alert() possono invece avere frequenza codificata nel sorgente.
+- Il MIE non deve retrodatare l'evento all'orario di consegna né confondere “once per bar close” con la disponibilità originaria del dato.
