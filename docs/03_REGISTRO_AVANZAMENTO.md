@@ -977,3 +977,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit dossier: 6d47b1cb3ba57a6ee47e646d61129e5212afa59e. README, Registro e Handoff aggiornati nella tranche corrente.
 - Vincoli invariati: nessun runtime/adapter, test, CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
 - Prossimo passo: confrontare le definizioni source-specific con gli altri testi PA/S&R disponibili in Library e procedere in parallelo sui dossier Wyckoff e ICT/SMC/CRT.
+
+
+## 2026-11-23 — Avvio review comparativa Defendi, Nison e Wyckoff (docs/36)
+
+- Individuate nella Library tre fonti originali già disponibili: Gianluca Defendi, L'analisi tecnica e i mercati finanziari (477 pp.; Library ID libfile_604036d8ff1081919103de6398a79ed5); Steve Nison, Japanese Candlestick Charting Techniques (316 pp.; Library ID libfile_80534675c3f88191bc91b758f0a46a8d); Rubén Villahermosa Chaves, The Wyckoff Methodology in Depth (248 pp.; Library ID libfile_5f7404cdf660819180a208173e981f35).
+- Lettura iniziale: Defendi PDF pp.2–18; Nison pp.1–18 (estrazione della p.15 non restituita); Villahermosa pp.2–18. Le letture sono parziali e non costituiscono review completa.
+- Creato docs/36_DOSSIER_COMPARATIVO_FONTI_DEFENDI_NISON_WYCKOFF.md con metadati, mappa dei temi, prime evidenze, limiti epistemici e piano di lettura.
+- Defendi offre un ponte documentale tra grafici/PA, analisi volumetrica, breadth, VIX, OI, COT, sentiment, valutazione trading system e intermarket/macro; l'indice non è stato scambiato per contenuto studiato.
+- Villahermosa descrive onde, trend/range, accumulazione/distribuzione e fasi multi-timeframe; le affermazioni su operatori professionali e loro intenzioni sono classificate come SOURCE_CLAIM/HYPOTHESIS, non osservazioni dirette.
+- Nison è stato identificato come fonte specialistica candlestick; le regole dei pattern non sono ancora state estratte in dettaglio.
+- Nessun Source ID canonico è stato assegnato ai tre record: gli alias nel dossier sono provvisori fino alla riconciliazione con docs/33.
+- Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment; gate docs/17 aperto.
+- Commit docs/36: fabb06862b49b516554a68759bd07859ddb399c6.
