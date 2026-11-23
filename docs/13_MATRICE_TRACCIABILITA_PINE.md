@@ -664,3 +664,17 @@ Dettagli in docs/16 sezioni 53–54.
 | TS-G106 | Entry Router has heterogeneous filter inheritance | Le modalità hanno maschere differenti e non tutte chiamano passesAllMasterFilters. | Contratto per adapter con filter_mask versionata e provenance di ogni gate. |
 
 Dettagli e call-site mapping in docs/16 sezioni 53–56.
+
+
+### 5.25 TrendSurfer — Master Filters e dashboard (TS-G105…TS-G110)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G105 | Default filter mask | EMA750 e MT Candles ON; VWAP/BF/BPR/Sweep/ST/VolScore/ATR Mode OFF. | Snapshot config per analisi e detector. |
+| TS-G106 | Volatility Score adattivo | ATR14 vs SMA ATR con periodo che cambia per timeframe; score relativo. | Feature con formula/periodo effettivo, non probabilità. |
+| TS-G107 | Global filters call-site scoped | passesAllMasterFilters è consumer-specific; ogni detector ha maschera propria. | Filter mask esplicita per event type/call site. |
+| TS-G108 | SuperTrend permissive su na | Se linea ST non disponibile, filtro passa. | Stato unknown non deve diventare pass implicito nel MIE. |
+| TS-G109 | Clean/Mobile presentation | Clean nasconde plot ma mantiene calcoli; Mobile riduce dashboard. | UI mode separati dal compute enable. |
+| TS-G110 | Master Trend toggles distinti | showMasterTrend, rejection, table e line extension governano fasi differenti. | Detector, state, rendering e expiry distinti. |
+
+Dettagli in docs/16 sezioni 55–56.
