@@ -273,3 +273,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit: `f6dae3d` modulo FVG; `013b6e1` test.
 - Stato: modulo standalone, non ancora integrato nella CLI, Market State, lifecycle mitigation/fill o classificazione IPDA. Test non eseguiti.
 - Prossimo passo: integrazione FVG nel pipeline MIE e snapshot; collegamento al dealing range per classificazione IRL/ERL, mantenendo la distinzione tra feature geometrica e interpretazione metodologica.
+
+## 2026-11-23 — Ontologia trasversale di concetti e metodologie
+
+- Chiarimento architetturale: IPDA è solo un esempio; la stessa pipeline KME si applica a TUTTI i concetti delle fonti, senza dipendere dagli esempi nominati dall'utente.
+- Creato `src/market_intelligence/methodology.py`: catalogo seme trasversale e contratti per ConceptDefinition, MethodologyRule e MethodologyAssessment. Domini coperti: struttura, liquidità, imbalance, supply/demand, range/tempo, Wyckoff, volume, price action, quantitativo, risk, macro e intermarket.
+- Tutte le voci seme partono da `UNMAPPED`: non si presume che siano presenti nei PDF, non si inventano definizioni e non si dichiara applicabilità senza evidenze.
+- Le valutazioni distinguono APPLICABLE, PARTIALLY_APPLICABLE, NOT_APPLICABLE, INSUFFICIENT_DATA, CONFLICTING_DEFINITIONS e UNVALIDATED.
+- Creato `tests/test_methodology.py`; test aggiunti ma NON eseguiti.
+- Commit: `44eb584` ontologia/contratti; `45fab04` test.
+- Prossimo passo: ampliare l'estrazione e il Source Registry perché il catalogo venga popolato automaticamente dalle fonti reali; poi collegare i concetti ai detector quantitativi e ai casi studio. Non limitarsi a IPDA o a una lista statica di esempi.
