@@ -299,3 +299,10 @@ Consultare le sezioni 21–22 di docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLAN
 Progettare un modulo separato per retail/social sentiment (Reddit e altre piattaforme candidate) e valutare Finnhub per news/calendario/dati in base agli endpoint effettivi. Non presumere API gratuite, copertura o licenze: verificare termini, limiti, latenza, storico e costo prima degli adapter. Il contrarian retail è un'ipotesi da validare out-of-sample, mai una regola automatica o prova di flussi istituzionali. Attenzione ai vecchi placeholder statici (es. LONG 82%): non sono dati reali e vanno esclusi.
 
 Introdurre un Router adattivo: lettura macro/swing, Wyckoff, CRT, MSNR, IPDA/AMD, trend e contrarian possono coesistere su timeframe diversi, con trigger/invalidazioni distinti e deduplicazione delle evidenze. Un unico Risk/Position Manager deterministico mantiene autorità sul rischio. Nessun ordine reale.
+
+
+## AMD — scomposizione tecnica prima tranche
+
+La matrice `docs/13_MATRICE_TRACCIABILITA_PINE.md` ora include AMD-01…AMD-13, flusso causale, parametri, mapping con primitive esistenti e rilievi AMD-G01…AMD-G12. Punto importante: il Pine dichiara `fvgZones = array.new<FvgZone>()` senza `var`, possibile problema di persistenza da verificare in TradingView. Pending retest senza expiry/invalidation, gestione intrabar e statistiche BE richiedono attenzione. Non implementare adapter né modificare runtime finché l'audit dei tre sorgenti non è completo.
+
+Confronto repository: `src/market_intelligence/fvg.py` è già un detector FVG a tre candele causale, con disponibilità al bar open successivo; AMD va modellato come filtro/contestualizzazione + state machine + zone lifecycle, non come un secondo detector FVG. `sessions.py` gestisce timezone IANA/DST; è preferibile al fixed UTC offset del Pine. `features.py` usa ATR rolling SMA e non replica Pine `ta.atr`.
