@@ -105,3 +105,14 @@ La prima slice è stata ampliata:
 **Limite dichiarato:** il refresh corrente scarica una finestra recente di barre e la fonde con lo storico esistente. Il recupero incrementale tramite cursore/ultimo timestamp e la diagnostica dei gap sono ancora da implementare.
 
 **Prossima attività tecnica:** installazione e verifica locale; quindi cursore incrementale, controlli di copertura temporale e gap per timeframe. Dopo questa milestone, iniziare Market Intelligence Engine con swing/struttura e misure riproducibili.
+
+
+## Ripresa operativa — Data Foundation cursor milestone (23 novembre 2026)
+
+- Codice attuale su `main`: cursore SQLite persistente per source/symbol/timeframe; CLI lo legge e lo aggiorna dopo Parquet + sync-run riusciti.
+- M1–D1 usano una finestra di fetch stimata dal tempo trascorso dal cursore, con overlap di due barre; non è un range MT5 esatto e va verificato con test simulati e sul terminale reale.
+- W1/MN1 restano su refresh a finestra `--bars`.
+- Gap diagnostics produce esclusivamente `GAP_CANDIDATE_REQUIRES_SESSION_CALENDAR`; non è un verdetto di dato mancante. Serve calendario sessioni/festività broker per distinguere chiusure legittime.
+- Test aggiunti ma NON eseguiti. Nessun runtime verificato sul PC; nessuna Actions/CI.
+- Prossime attività: testare il calcolo della finestra incrementale con adapter MT5 simulato, controllare copertura e recupero dopo interruzioni lunghe, poi costruire Market Intelligence Engine (prima struttura/swing multi-timeframe).
+- Regola invariata: MT5 read-only; nessun invio ordini, nessun live trading.
