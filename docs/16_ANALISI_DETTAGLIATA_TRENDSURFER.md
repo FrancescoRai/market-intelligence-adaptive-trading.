@@ -644,3 +644,38 @@ Il wrapper sostituisce backslash e doppi apici con slash/apostrofo, ma non costi
 - **TS-G52 — Secret separation:** bot token deve restare nell'URL webhook protetto, mai nel sorgente o nei messaggi; chat_id non è token ma è comunque dato di configurazione da non pubblicare.
 - **TS-G53 — JSON escaping is partial:** tgWrap sostituisce solo backslash e doppi apici; non è un encoder JSON robusto per ogni carattere di controllo. Il MIE deve usare serializer standard e secret store.
 
+
+
+## 33. Trade Manager — costruzione effettiva di entry, SL e TP
+
+La catena sw_entryBull/sw_entryBear sceglie un solo trigger in base a entrySignalModeSW. Le modalità MT Line First Touch e Anomalous TP Line First Touch usano il prezzo della linea come entry teorica; tutte le altre modalità usano close della barra del segnale. La simulazione viene aperta soltanto se showSweepRR è true e il limite overlap/sessione lo consente. Quindi showSweepRR non è un semplice toggle grafico: abilita il ramo di apertura e gestione delle posizioni simulate.
+
+### 33.1 Stop distance
+
+- Percent: distanza = entry × stopLossPctSW / 100 (default 0.1%).
+- Pips: distanza = stopLossPipsSW × pipSize (default alternativo 20 pips).
+- Wick Buffer: long usa max(entry − low, pipSize) + rrSlPips_SW×pipSize; short usa max(high − entry, pipSize) + buffer. Default buffer 50 pips.
+
+Il pipSize è syminfo.mintick × 10 per forex e syminfo.mintick per gli altri strumenti. Questa convenzione può divergere tra CFD, metalli, indici e specifiche broker; non è un'unità universale. In Percent mode il default 0.1% produce distanza diversa in termini di punti/pips a seconda del prezzo dello strumento.
+
+### 33.2 Take profit
+
+- RR Fisso: entry ± SL distance × rrRatio_SW (default 3R).
+- Swing Mode: long usa previous swing high disponibile se sopra entry; short previous swing low se sotto entry; se non esiste un livello valido, fallback a RR fisso.
+- First Grey/Yellow Candle e 1st–5th TP Signal: non hanno un prezzo TP predefinito; la posizione attende l'evento di uscita. SL/BE/trailing possono restare attivi nel frattempo.
+
+I nomi TP1–TP5 sono contatori di eventi normali per direzione, non livelli di target in R. Gli anomalous TP sono ignorati nelle modalità TP event.
+
+### 33.3 Gate di apertura e limiti
+
+Il Trade Manager usa una sola modalità di ingresso per volta. Con overlap disattivato consente zero o un trade aperto nel proprio conteggio; con overlap attivo applica overlapLimit_SW. Il controllo viene ricalcolato dopo l'apertura long prima di valutare l'apertura short, per applicare il limite anche sulla stessa barra. I trade fuori dai time filter sono conteggiati separatamente e non confluiscono nelle statistiche aggregate standard.
+
+**Requisiti MIE:** entry candidate e fill model separati; unità tick/pip/point specifiche per strumento e broker; SL/TP calcolati con configurazione versionata; target swing con provenance/time; evento TP con event_id; capacità su posizioni + pending; simulazione OHLC e costi dichiarati. Il default Pine non è un modello di rischio da adottare.
+
+## 34. Rilievo Trade Manager — gating e unità
+
+- **TS-G54 — showSweepRR è execution-simulation gate:** il ramo che apre/gestisce i trade simulati è condizionato da showSweepRR; non è soltanto display. Default false.
+- **TS-G55 — Entry price dipende dal trigger:** close per la maggior parte delle modalità, prezzo linea teorico per First Touch. Nessun fill path verificato.
+- **TS-G56 — SL unità dipende da syminfo:** Percent/Pips/Wick Buffer e pipSize diverso per forex/altro possono non coincidere con convenzioni del CFD/broker MT5.
+- **TS-G57 — Swing TP provenance:** usa ultimo swing high/low memorizzato come TP se valido, altrimenti fallback RR; il livello e il suo available_at devono essere tracciati.
+
