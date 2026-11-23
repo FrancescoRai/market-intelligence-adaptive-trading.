@@ -58,7 +58,7 @@ def _table_foreign_keys(connection: sqlite3.Connection, table: str) -> tuple:
 def _application_objects(connection: sqlite3.Connection) -> tuple:
     rows = connection.execute(
         """SELECT type, name, tbl_name FROM sqlite_master
-           WHERE name NOT LIKE 'sqlite_%'
+           WHERE name NOT GLOB 'sqlite_*'
            ORDER BY type, name"""
     ).fetchall()
     return tuple((row[0], row[1], row[2]) for row in rows)
@@ -154,7 +154,7 @@ def _fingerprint_matches(connection: sqlite3.Connection, version: int) -> bool:
     expected_tables = tables_by_version[version]
     actual_tables = {
         row[0] for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*'"
         ).fetchall()
     }
     if actual_tables != expected_tables:
@@ -202,7 +202,7 @@ def _classify_schema(connection: sqlite3.Connection) -> str:
 
     tables = {
         row[0] for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*'"
         ).fetchall()
     }
     if "schema_migrations" not in tables:
@@ -294,7 +294,7 @@ def _migration_v2(connection: sqlite3.Connection) -> None:
 def _migration_v3(connection: sqlite3.Connection) -> None:
     existing = {
         row[0] for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*'"
         ).fetchall()
     }
     if "market_state_snapshots" not in existing:
