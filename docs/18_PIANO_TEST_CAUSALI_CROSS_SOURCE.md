@@ -199,6 +199,11 @@ Questa mappatura fotografa i test già presenti e quelli aggiunti in questa mile
 
 Altri test esistenti coprono input OHLC, warm-up feature, timestamp duplicati, livelli precedenti, pool swing, stati TESTED/SWEPT/BROKEN, sessioni incomplete e timezone invalide. Non sono automaticamente equivalenti ai test di parity dei tre Pine.
 
+Ulteriori test trasversali scritti in questa tranche (non equivalenti a un singolo ID Pine):
+- `tests/test_liquidity_states.py::test_level_interactions_before_available_at_are_ignored`: interazioni anteriori ad available_at ignorate.
+- `tests/test_liquidity_states.py::test_equal_low_pool_uses_symmetric_sweep_and_break_rules`: simmetria low-side, sweep e successivo break.
+Questi test verificano il contratto della primitive MIE presente, non la parità dei detector CLS/AMD/TrendSurfer.
+
 ### Casi non ancora implementati / non applicabili al runtime corrente
 
 - FVG-005…008 e FVG-011: predicate BPR TrendSurfer e soglia ATR AMD, non ancora implementati come adapter versionati.
