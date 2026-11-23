@@ -115,3 +115,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Research Acquisition & Curated Bibliography
 - [Research Acquisition Roadmap & Curated Source Bibliography](docs/32_RESEARCH_ACQUISITION_ROADMAP_CURATED_SOURCE_BIBLIOGRAPHY.md): programma di ricerca autonomo per individuare fonti tecniche e istituzionali senza richiedere all'utente di procurare libri; include domini A–I, fonti seed ufficiali, priorità P0–P3, Research Gap Register e regole di acquisizione legale.
+
+
+## Source Registry & Research Gap Register
+- [Source Registry & Research Gap Register](docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md): schema unificato di provenienza/stato delle fonti, seed istituzionali conservativi e lacune di ricerca prioritarie per i nove domini A–I. Gli stati DISCOVERED/SOURCES_IDENTIFIED non attestano acquisizione o assimilazione.
