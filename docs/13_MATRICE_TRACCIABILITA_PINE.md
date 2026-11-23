@@ -565,3 +565,15 @@ Dettagli in docs/16 sezioni 39–40. Nessuna modifica al runtime o al Trade Mana
 | TS-G74 | Input con effetti diversi | showSweepRR abilita simulazione; enableBE/trailing/partial cambiano stato; show* per lo più display. | Classificare ogni input per effetto e call site. |
 
 Mappa input/default e dettagli in docs/16 sezioni 41–42. Gli alert Trade Manager non sono ordini o conferme broker.
+
+
+### 5.19 TrendSurfer — TP formulas and consumers (TS-G75…TS-G78)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G75 | TP quorum hardcoded | 5 moduli attivi, 3 off, quorum 5; tutte le 5 attive richieste. | Component mask e quorum espliciti, nessuna probabilità. |
+| TS-G76 | Filter mask specifica | TP applica time/VWAP/MT Candle con eccezioni anomalous; non tutti i master filters globali. | Filter mask per detector e non ereditata implicitamente. |
+| TS-G77 | Bull precedence | `tpBearSignal` richiede `not tpBullSignal`; dual quorum risolto a favore bull. | Precedenza direzionale esplicita e testabile. |
+| TS-G78 | Normal/anomalous consumer split | Classificazione rispetto a EMA750; anomalous TP alimenta entry contrarian incrociata, exit event conta TP normali soltanto. | Evento TP canonico separato da consumer entry/exit. |
+
+Dettagli formule e mapping in docs/16 sezioni 43–44.
