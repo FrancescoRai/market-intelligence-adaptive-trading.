@@ -126,3 +126,12 @@ La prima slice è stata ampliata:
 - Parametri configurabili: `--swing-left`, `--swing-right`, `--atr-period`, `--volatility-period`, `--bars`. I default sono valori tecnici iniziali, non soglie operative o parametri validati.
 - Test MT5 simulati e test feature aggiunti ma NON eseguiti. Nessuna verifica su terminale reale, nessuna Actions/CI.
 - Prossimo passo: costruire struttura HH/HL/LH/LL e BOS/CHoCH con eventi causali, poi livelli di liquidità e market state. Nessun ordine o live trading.
+
+
+## Aggiornamento MIE — struttura swing (23 novembre 2026)
+
+- `structure.py` classifica gli swing in HH/HL/LH/LL e uguaglianze (EQH/EQL).
+- Rileva break di swing confermati tramite close crossing e distingue break iniziale, BOS e CHoCH rispetto alla direzione precedente. Questa è la prima logica strutturale, non ancora una definizione completa di trend/regime.
+- Temporalità: MT5 usa timestamp di apertura barra. Swing confermato soltanto all'apertura successiva alla chiusura della barra destra; break disponibile all'apertura successiva alla candela che ha chiuso oltre il livello. Non usare pivot_time come disponibilità dell'informazione.
+- `analyze-features` salva feature bars, swing events classificati e structure events.
+- Test aggiunti, non eseguiti. Prossimo: test end-to-end, snapshot Market State versionato, livelli giornalieri/sessione. No ordini/live.
