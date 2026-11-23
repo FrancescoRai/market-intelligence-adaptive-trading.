@@ -795,3 +795,51 @@ Questo non cambia il prezzo TP simulato, ma è un problema di provenance/present
 - **TS-G70 — Local vs global filters:** i filtri locali EMA/VIDYA/VWAP sweep sono indipendenti da alcuni master filter globali; registrare entrambi.
 - **TS-G71 — Swing TP origin mismatch on fallback:** target può ricadere su RR ma tpBar resta riferito al precedente pivot, con linea Swing→TP potenzialmente fuorviante.
 
+
+
+## 41. Trade Manager — input-to-call-site map
+
+| Input | Default | Effetto effettivo | Categoria |
+|---|---:|---|---|
+| showSweepRR | false | Abilita apertura/gestione trade simulati e disegni collegati. | Simulation gate + display |
+| entrySignalModeSW | Master Trend Signals | Seleziona una sola famiglia trigger. | Routing |
+| tpModeSW | RR Fisso | Seleziona target price o uscita a evento. | Exit model |
+| slModeSW | Percent | Sceglie calcolo distanza stop. | Risk simulation |
+| rrSlPips_SW | 50 | Buffer oltre wick in modalità Wick Buffer. | Risk parameter |
+| stopLossPctSW | 0.1 | Distanza % da entry in Percent mode. | Risk parameter |
+| stopLossPipsSW | 20 | Distanza fissa pip in Pips mode. | Risk parameter |
+| rrRatio_SW | 3 | Moltiplicatore target RR e fallback Swing. | Exit parameter |
+| enableBE_SW / beRatio_SW | false / 1R | Attiva spostamento SL a entry al raggiungimento del trigger R. | Stop management |
+| enableTrailing_SW / trailStartRR_SW / trailStepPips_SW | false / 2R / 500 pips | Attiva trailing dopo soglia R, distanza fissa pip dal massimo/minimo favorevole. | Stop management |
+| enablePartialSW | false | Attiva parziali simulati/contabili. | Position simulation |
+| partialModeSW | At Fixed RR | Parziale a RR fisso o a ogni TP normale. | Position simulation |
+| partialRRSW / partialPctSW | 1R / 50% | Soglia e quota di ciascun parziale. | Position simulation |
+| overlapTrades_SW / overlapLimit_SW | false / 10 | Consente più trade contemporanei e imposta il limite. | Concurrency |
+| showPipLabels_SW / showEntryLabel_SW / showPartialLabelSW | false / false / false | Mostra etichette di distanza, entry e partial. | Display |
+| showLivePnL_SW | true | Aggiorna label P&L live su trade aperto. | Display |
+| showSwingLine_SW / showRLinesSW | true / true | Disegna linea swing e linee R nel box. | Display |
+| showSweepTable / sweepTableTextSize / showSweepSessStats | false / small / true | Tabella statistiche e breakdown per sessione. | Reporting UI |
+| bestByPips_SW | true | Ordina sessioni per pips netti anziché win rate. | Reporting metric |
+| alertSweepTPSL / entryAlertSW / tradeUpdateAlertSW | true / true / true | Abilita alert di uscita/partial, entry e nuovi multipli R. | Delivery |
+| tgJsonSW / tgChatId | false / empty | Formatta payload JSON Telegram e destinatario; non esegue delivery. | Delivery config |
+
+### 41.1 Call-site e comportamento non intuitivo
+
+- `showSweepRR` è il gate del blocco `swOpenTrade`: se false, i segnali selezionati non aprono trade simulati e il motore di gestione non ha posizioni da aggiornare. Non è un semplice controllo di visibilità.
+- `showLivePnL_SW`, `showSwingLine_SW`, `showRLinesSW`, `showPipLabels_SW` e gli altri `show...` sono in gran parte display; non confonderli con `enableBE_SW`, `enableTrailing_SW` o `enablePartialSW`, che cambiano lo stato simulato.
+- `showSweepTable` mostra dati derivati dal Trade Manager, non un backtest indipendente. `bestByPips_SW` cambia soltanto il criterio di classifica della sessione migliore.
+- `alertSweepTPSL`, `entryAlertSW` e `tradeUpdateAlertSW` sono controlli di delivery: non cambiano il trigger né il prezzo simulato.
+- `tgJsonSW`/`tgChatId` cambiano il formato/destinazione del messaggio; il bot token rimane esterno nella configurazione webhook.
+
+### 41.2 Timing degli ingressi e degli alert
+
+La catena di selezione `sw_entryBull/sw_entryBear` non applica un `barstate.isconfirmed` globale. `swOpenTrade()` invia l'entry alert con `alert.freq_once_per_bar`, non `once_per_bar_close`. Un trigger che si manifesta durante la candela realtime può quindi generare notifica prima della chiusura; se il segnale si ritira prima del close, l'alert già inviato non viene annullato. Le variabili Pine possono essere soggette a rollback intrabar, ma la notifica esterna già consegnata resta. Il MIE deve separare candidate intrabar, candidate confermata e notifica già emessa.
+
+Anche Trade Update usa high/low correnti per determinare il massimo R raggiunto e invia con `once_per_bar`: il messaggio significa che quel livello è stato toccato durante la barra, non che il prezzo vi abbia chiuso né che un fill sia stato eseguito. BE e trailing sono applicati dalla barra successiva, per evitare di inventare una sequenza intrabar tra trigger e stop.
+
+## 42. Rilievi Trade Manager aggiuntivi
+
+- **TS-G72 — Entry alert can be intrabar:** il ramo d'ingresso non impone close confirmation e alert è once_per_bar; notifica non revocabile se il trigger si ritira.
+- **TS-G73 — R milestone is intrabar excursion:** Trade Update usa high/low della barra e once_per_bar; non equivale a close, fill o permanenza al multiplo R.
+- **TS-G74 — UI toggles vs state toggles:** distinguere showSweepRR gate di simulazione, enableBE/trailing/partial di stato e show* puramente visuali.
+
