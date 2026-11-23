@@ -251,3 +251,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti; nessuna CI/Actions o verifica locale.
 - Commit: `44d1ac74506018a79270ddcbea142fb7566a98bc`, `8cadb6422518142d04d0013133fc2fed84f71c9f`, `d908f76b413c366fd5164ca180e43887c84aebb9`, `8f85a1ff8a9442aa62646b5272d4db4974ac9082`, `de6ffe16f0015bec5afb1bb20d685bb7ce041e94`.
 - Prossimo: MIE output contract con Facts/Measurements/Events/Interpretations/Hypotheses/Conditions, poi Market State per timeframe e livelli sessione broker-specifici una volta note le specifiche.
+
+
+## 2026-11-23 — Knowledge & Methodology Engine e IPDA IRL/ERL
+
+- Inventario Libreria: 87 PDF complessivi; 84 nella cartella TRADING 📈, più Trading note.pdf e Sistema Istituzionale di Trading Oro-Nasdaq.pdf pertinenti al progetto; un PDF EdilMotion è estraneo. Corpus iniziale trading: 86 PDF. Il conteggio non certifica importazione o lettura nel runtime locale.
+- Consultate evidenze sorgente per IPDA: Market Maker Secrets e manuale Basic CRT descrivono Dealing Range, IRL, ERL, BSL/SSL e imbalance. Le definizioni restano legate alle rispettive fonti, non fuse in una regola universale.
+- Creato `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`: ruoli di lettura, pipeline ingestion/OCR/estrazione/casi studio, provenienza, stati, retrieval, confronto metodologie, criteri di accettazione e specifica IRL/ERL.
+- Creato `src/market_intelligence/knowledge.py`: contratti iniziali DocumentRecord e KnowledgeEvidence; stato VERIFIED richiede hash, provenienza estrazione, timestamp e copertura completa.
+- Creato `src/market_intelligence/ipda.py`: classificazione IRL/ERL/BSL/SSL relativa a un dealing range disponibile; esclude livelli e range non ancora conoscibili ad as_of.
+- Creato `tests/test_ipda.py`; test aggiunti ma NON eseguiti.
+- Commit: `2d500e4` IPDA; `f14be40` knowledge contracts; `3adf363` test IPDA; `21bb581` specifica KME.
+- Limiti: non è ancora implementata l'ingestion locale degli 86 PDF, OCR, estrazione automatica dei casi studio, knowledge graph, retrieval o briefing agenti. La Libreria ChatGPT non equivale al corpus locale.
+- Prossimo lavoro: costruire source registry/import pipeline e report copertura per file/pagina; poi estrazione strutturata di definizioni/regole/casi studio; integrare IRL/ERL con dealing range causali e FVG.
