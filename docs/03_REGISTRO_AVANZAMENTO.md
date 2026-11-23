@@ -952,3 +952,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit docs/34: `63fe3312a180babb35ab05ec935cb91e986219a8` (prima bozza `002d32c1505ac5dbe84ce21fc093f297c7a0533f` sostituita da versione corretta).
 - Non eseguiti: accesso/download dei PDF, hash, page count, deduplicazione binaria, OCR, nuove review, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
 - Stato: riconciliazione dell'inventario metadata-only completata; acquisizione e studio restano aperti. Gate docs/17 pre-adapter aperto.
+
+
+## 2026-11-23 — Review source-backed SRC-024 (Galen Woods, docs/35)
+
+- Recuperata la fonte originale in Library: `How To Trade Price Action.pdf`, Library ID `libfile_0fb99a745d808191926f5d5dbdc62af4`, versione 1, 6,708,431 bytes, 143 pagine; titolo/autore dichiarati nel documento: *How to Trade with Price Action*, Galen Woods, copyright 2014, First Edition October 2014.
+- Letto il testo delle pagine PDF 2–50; precedente review parziale pp.114–134 già annotata in docs/21. Non dichiarata review completa; figure non sottoposte a visual audit sistematico.
+- Creato `docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md` con mappa claim→pagina, traduzione in primitive/eventi, limiti e gap.
+- Evidenza utile: la fonte stessa mette in guardia dal fissarsi sui nomi dei pattern e insiste su contesto, test di livelli e fallimento delle aspettative. PA comprende chart/bar/candlestick patterns, swing, S/R, trendline/channel e combinazioni con volume/indicatori.
+- Salvaguardia epistemica: wick non è misura diretta di aggressor side; “trapped traders” è narrativa attribuita, non osservazione; reversal/pin/three-bar patterns non sono automaticamente Spring, ICT sweep/MSS o CRT. Non contare pattern sovrapposti come evidenze indipendenti.
+- Commit docs/35: `d3710db7d7651e95b2afce4101112041e14325b7`.
+- Non eseguiti: download binario/hash, visual review delle figure, review completa del libro, test pattern, backtest, CI/Actions o runtime/adapter.
+- Prossimo passo: continuare la lettura page-level di SRC-024 e confrontare le definizioni con Murphy/Defendi/Nison e con le fonti Wyckoff/ICT/CRT; aggiornare docs/20/22/23 solo quando le definizioni sono effettivamente confrontate.
