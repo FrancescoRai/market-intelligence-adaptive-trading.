@@ -276,3 +276,8 @@ Priorità tecnica attiva: continuare la matrice Pine funzione-per-funzione, iniz
 ## Contrarian — prima scomposizione dettagliata
 
 Consultare `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md` e la matrice `docs/13_MATRICE_TRACCIABILITA_PINE.md`. L'analisi statica copre parametri/preset, livelli, approach/touch, strength, proxy pressione OHLC-volume, divergenza MACD, filtri, qualità livello, rejection/break/fake/sweep, MTF, decisione, score, stato trade/statistiche e alert. Non è ancora replica validata: verificare causalità pivot/MTF, gestione stato, collisioni di eventi, priorità decisionale e bias statistici. Proseguire con AMD; nessun adapter prima del confronto completo.
+
+
+## Knowledge base metodologica
+
+Non limitare l'intelligenza ai tre Pine Script. Studiare e tracciare gli 86 PDF pertinenti indicati nel progetto, conservando fonte/pagina, definizione, condizioni, controesempi, limiti e stato di validazione. Formalizzare anche CRT e MSNR (Malaysian Support and Resistance, role reversal) come metodologie candidate insieme a IPDA, Wyckoff e ai framework trovati nei documenti. Non assumere superiorità a priori: valutare contesto di applicabilità e risultati in replay/out-of-sample.
