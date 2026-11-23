@@ -392,3 +392,10 @@ Prossimo audit: inventario esaustivo input e call-site residui, tutte le alertco
 Consultare docs/16 sezioni 26–27 e docs/13 TS-G39…TS-G43. PDH/PDL/PDC derivano da daily precedente del provider con [1]/lookahead_on e confine provider-specific; touch OHLC è intrabar e c'è mismatch tra tooltip bar close e alert once_per_bar. I triangoli sono catena IIR/Butterworth + EMA/Stochastic + candela + volume relativo + master filters. Volume Strength è un modulo separato con volume/SMA20×5, clamp 1–10, EMA750 come contesto direzionale: non è order flow.
 
 Prossimo: completare inventario input/call-site e catalogo alert completo, inclusi duplicazioni alertcondition/alert(), frequenze e trigger intrabar/close; quindi revisione incrociata conclusiva TrendSurfer. La visione prodotto completa resta in docs/17 e non deve essere persa.
+
+
+### TrendSurfer — alert catalogue e storico eventi
+
+Consultare docs/16 sezioni 28–29 e docs/13 TS-G44…TS-G48. Catalogate famiglie alert; alertcondition e alert() coesistono e possono duplicare notifiche se entrambi abilitati. Frequenze e gate differiscono; Volume Strength usa once_per_bar_close, PD touch usa once_per_bar nonostante tooltip bar-close. Last Signal Table non è un registro completo. Trade Manager alert sono notifiche di simulazione, non esecuzioni.
+
+Prossimo: inventario completo input/call site e alert residuali, quindi revisione finale della matrice TrendSurfer e confronto con Contrarian/AMD per sovrapposizioni e primitive condivise. Mantenere la visione end-to-end in docs/17 (macro, internet research, social sentiment, Router, scenari e Forecast Ledger).
