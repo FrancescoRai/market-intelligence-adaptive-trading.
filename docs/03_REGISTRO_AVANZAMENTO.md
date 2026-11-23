@@ -768,3 +768,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Nessuna modifica runtime o adapter. Nessun test eseguito. La lettura integrale degli 86 PDF, deduplica/hash, OCR e schede source-backed complete restano da fare.
 - Commit: docs/21 `5fe68c170234bfd701584b23321e5a1ff8d49def`; docs/22 `62229ca4469af744c3cc01c9b04cef4f80e59d40`; altri aggiornamenti documentali da verificare nei commit successivi.
 - Prossimo passo: completare PA/S&R (Murphy, Price Action, Wyckoff classico) e Reference Map; dettagliare VWAP/Profile; parallelamente formalizzare Wyckoff, ICT/SMC e CRT con confronto multi-fonte. Poi ampliare la ricerca alle metodologie ancora non nominate. Non riprendere una sequenza esclusiva di test FVG.
+
+
+## 2026-11-23 — Approfondimento page-level Price Action e Wyckoff
+
+- Estesa la lettura diretta di `How To Trade Price Action.pdf` alle pp.126–134 (libro pp.117–125): round numbers, 52-week high/low, moving-average S/R, Fibonacci retracement, role reversal, livelli HTF, prior-session extremes, trendline/channel e range channels.
+- Estesa la lettura diretta di `the_wyckoff_methodology_in_depth_how_to_trade_financial_markets.pdf` alle pp.24–35 e 37–44: support/resistance da pivot, linee-asse, trendline, canali, breakout non conclusivo, range neutrale, schematics flessibili e varianti accumulation/distribution.
+- Letto `IL METODO DI RICHARD WYCKOFF (1873-1934).pdf` pp.8–11: varianti senza eventi classici, ruolo di Phase C e requisiti di evidenza per classificare un range.
+- Aggiornato docs/22 con classi reference aggiuntive e decisioni/test futuri derivati dalle fonti.
+- Nessun runtime/adapter modificato; nessun test scritto o eseguito in questa tranche.
+- Prossimo: completare i capitoli Price Action/S&R, approfondire VWAP/Profile/auction e poi Wyckoff schematics; procedere al confronto ICT/SMC e CRT tra tutte le fonti pertinenti.
