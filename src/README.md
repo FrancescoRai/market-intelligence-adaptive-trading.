@@ -45,3 +45,10 @@ python -m market_intelligence mt5-check
 ```
 
 The implementation and tests have been committed but are not yet declared locally executed or validated. No CI/GitHub Actions are used.
+
+
+## Additional MIE modules
+- `fvg.py`: standalone causal three-candle bullish/bearish FVG detector; event available at the next bar open after the third candle.
+- `ipda.py`: point-in-time classification of candidate liquidity levels relative to an explicitly supplied dealing range.
+- These modules are not yet wired into the CLI or Market State pipeline. Tests are authored but not executed.
+- Knowledge contracts and PDF corpus workflow: see `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
