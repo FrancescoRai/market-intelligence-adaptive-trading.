@@ -171,3 +171,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — decima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.191–210, Nison pp.166–185 (rilettura correttiva) e Villahermosa/Wyckoff pp.191–210: medie/RSI/MACD, Doji/tri-star e confluence anti-double-counting, context/structure/trading areas e significant bar. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — undicesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.211–220, Nison pp.186–195 e Villahermosa/Wyckoff pp.211–220: MACD histogram/crossover, confluence candlestick e trendline, reversal significant-bar, position sizing, order semantics e stop/trailing policies. Review parziale; nessuna validazione empirica o edge dimostrato.
