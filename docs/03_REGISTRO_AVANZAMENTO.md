@@ -543,3 +543,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Verificato getTimezoneString: con useUTC=true (default) usa UTC+1 fisso; syminfo.timezone viene usato solo con useUTC=false. L'offset fisso non segue DST.
 - Rilevato mismatch con tooltip sessioni che dichiara adattamento automatico al timezone asset. La funzione impatta time filters, sessioni e statistiche.
 - Aggiunto TS-G83 e nota in docs/16 sezione 46.1; la futura architettura deve usare timezone IANA/DST.
+
+
+## 2026-11-23 — TrendSurfer: Master Trend, BF, VIDYA e KCandle
+
+- Ricostruiti i tre livelli Master Trend: stato tabellare EMA/RSI, trigger crossover EMA4/5 con gate candle e Current Trend sintetico. Condividono input e non sono conferme indipendenti.
+- Mappate MT Line Rejection e First Touch: la prima richiede wick/body hold e filtri ridotti; il secondo è intersezione OHLC intrabar con touch state per linea. Best MT Hour è simulazione RR1:1 con entry close, target/SL pari al range candela e ambiguità same-bar risolta come loss.
+- Approfonditi Butterworth e VIDYA rejection, distinguendo detector toggle, master filter e display; volume VIDYA è volume candle-up/down accumulato tra trend flip, non order flow.
+- Ricostruito KCandle body-engulfing e Stochastic 10/3/3; overlay Golden Area/linee, bar coloring e alert hanno dipendenze/toggle non uniformi.
+- Rilevato che showKCandleLines gates anche alert e Golden Area è annidata; accumulatori VIDYA iniziano na fino al primo trend flip. Aggiunti TS-G84…TS-G96 e sezioni 47–52.
+- Esteso docs/17 sezione 15: normalizzazione eventi, provenance e filter masks, collegamento al Router con macro/news/intermarket/social sentiment.
+- Nessuna modifica runtime, test, TradingView, backtest, Actions/CI o ordini.
