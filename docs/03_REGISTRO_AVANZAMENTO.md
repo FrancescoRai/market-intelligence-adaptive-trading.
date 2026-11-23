@@ -675,3 +675,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Verificata la copertura runtime esistente: features.py/regime.py/structure.py hanno OHLC/TR/ATR SMA, realized volatility, range/body, swing causali, directional efficiency, ATR ratio e structure breaks; non c'è ancora un Feature Engine canonico EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/Butterworth.
 - Definiti Feature Registry, condizioni di riuso matematico, correlation groups e policy HTF provisional/confirmed.
 - Aggiornati docs/17 sezione 29 e docs/13 sezione 5.38. Nessun runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Cross-source audit 5/6: Rejection e Acceptance
+
+- Confrontate geometrie CLS (rejection, sweep con soglia ATR, fake break multi-bar), AMD (manipulation/FVG/retest) e TrendSurfer (MT/BF/VIDYA/EMA750/OB/session rejection, first touch e BPR In/Out).
+- Definite primitive atomiche: wick_touch, wick_penetration, body_side, close_side, same_bar_reclaim, close_break, failed_break/reentry, break_retest_hold e zone_endpoint_inside.
+- Chiarito che touch, rejection e acceptance non sono voti distinti; una close oltre il livello non basta a definire acceptance. Il MIE dovrà definire persistenza/retest/hold in modo esplicito.
+- Preservati ID reference/zone/line, sequenze break→retest→hold, stati provisional/confirmed e filter mask distinte per detector/alert/entry.
+- Aggiornati docs/17 sezione 30 e docs/13 sezione 5.39. Nessun runtime modificato e nessun test eseguito.
