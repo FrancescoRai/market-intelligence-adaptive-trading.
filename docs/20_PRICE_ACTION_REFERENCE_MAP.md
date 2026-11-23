@@ -398,3 +398,8 @@ Non trasferire automaticamente livelli futures al CFD senza basis, contract roll
 - Reference Registry runtime: non implementato.
 - Test di questa specifica: non scritti e non eseguiti.
 - Nessuna modifica runtime o adapter autorizzata.
+
+
+## Collegamento alle fonti effettivamente consultate
+
+La prima estrazione source-backed di Price Action, support/resistance, Wyckoff, VWAP/VPOC, ICT/SMC e CRT è registrata in [docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md](22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md). L'inventario completo dei file candidati è in docs/21. Le definizioni del presente documento restano contratti di dominio da verificare contro tutte le fonti; non sono ancora schede metodologiche complete né implementazioni.
