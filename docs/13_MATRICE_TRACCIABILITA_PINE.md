@@ -723,3 +723,7 @@ La mappa dei 27 toggle Alerts Settings e i call-site è in docs/16 sezione 69.
 ### 5.32 Copertura inventario input TrendSurfer
 
 L'indice completo dei 268 input univoci, raggruppati per gruppo sorgente e collegati alle sezioni di audit/call-site principali, è in docs/16 sezione 71. La somma dei gruppi è 268; ogni nome è elencato una volta. L'indice è una tracciabilità statica delle dichiarazioni PDF, non una verifica di compilazione Pine o comportamento realtime.
+
+### 5.33 Cross-source audit gate
+
+La crosswalk estesa delle primitive condivise e delle semantiche non equivalenti dei tre Pine è in docs/17 sezioni 22–24. Il principio vincolante è raw event unico → interpretazioni metodologiche collegate, non somma di segnali duplicati. La sezione 24 definisce il gate minimo per completare la revisione prima di qualsiasi adapter/runtime.
