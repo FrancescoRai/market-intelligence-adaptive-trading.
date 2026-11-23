@@ -100,3 +100,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Dealer positioning, options e price discovery
 - [Dealer Positioning, Options Hedging & Price Discovery](docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md): inventory dealer, OI/GEX, gamma hedging, OTC internalisation, futures price discovery e auction/NOII.
+
+## Institutional positioning, capital flows e intermarket
+- [Institutional Positioning, Capital Flows & Intermarket](docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md): COT point-in-time, categorie, funding/leverage, capital flows, relazioni cross-asset condizionali e Market Profile.
