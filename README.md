@@ -163,3 +163,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — ottava tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.151–170, Nison pp.146–165 e Villahermosa/Wyckoff pp.151–170: pattern grafici, triangoli/wedge, Doji/windows e sequenza Wyckoff breakout/SOS/SOW/confirmation. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — nona tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.171–190, Nison pp.166–185 (estrazione parziale) e Villahermosa/Wyckoff pp.171–190: continuation patterns, oscillatori/medie mobili e fasi Wyckoff A–E con LPS/LPSY. Review parziale; nessuna validazione empirica o edge dimostrato.
