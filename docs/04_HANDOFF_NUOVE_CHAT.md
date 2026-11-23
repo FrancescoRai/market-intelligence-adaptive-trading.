@@ -637,3 +637,18 @@ Aggiunti in `tests/test_liquidity_states.py`:
 La mappatura è in docs/18 §12. Questi test coprono la primitive MIE, non sono parity dei tre Pine. Test scritti ma non eseguiti; nessuna modifica runtime; gate pre-adapter NON CHIUSO.
 
 Commit: `8b99cec8e86b932e39b529b239ab416c978cb940`, `764da7ac895a44ffa33522ad2d51faa8bf86058d`, `42915055a3586dfc39410c879d32711508d1f045`.
+
+
+## Nuovo checkpoint — 23 novembre 2026: catalogo metodologie e Reference Map
+
+**Correzione di rotta vincolante:** non concentrare lo sviluppo sui test FVG o sulle sole primitive già codificate. Questi test sono manutenzione tecnica limitata e non rappresentano il completamento della Market Intelligence.
+
+Nuovo documento principale: `docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md`. Leggerlo integralmente insieme a docs/05, docs/11, docs/14 e docs/17 §34.
+
+Perimetro da coprire: Price Action e supporti/resistenze; livelli statici/dinamici e multi-timeframe; sessioni/opening range; VWAP session/anchored; Volume/Market Profile, POC/VAH/VAL/HVN/LVN; Wyckoff e schematics; ICT/SMC/PD Arrays/IPDA; CRT e varianti; liquidity; supply/demand/OB; Auction Market Theory; order flow/microstruttura; trend/momentum/volatilità; macro/intermarket, news/social/positioning; risk/validation; ulteriori metodologie scoperte negli 86 PDF.
+
+Principio architetturale: Market observations → deterministic primitives → pattern detectors → methodology interpretation → context/regime → scenarios → opportunity assessment → risk/evaluation. Conservare le definizioni attribuite alle fonti, i conflitti, le varianti, i prerequisiti e le invalidazioni. Non sommare come indipendenti più interpretazioni della stessa osservazione.
+
+**Prossima attività prioritaria:** avviare l'inventario approfondito di Price Action/supporti-resistenze e Reference Map (livelli multi-timeframe/istituzionali, sessioni, VWAP e Volume/Market Profile), partendo dai documenti e dagli 86 PDF. Non passare subito a un nuovo batch di test FVG. Poi formalizzare Wyckoff, ICT/SMC/IPDA e CRT con fonti e schede separate.
+
+Nessuna modifica runtime o adapter in questa milestone. Test già scritti restano non eseguiti. No PR/branch/Actions/CI, no backtest, no ordini. Aggiornare Registro/Handoff/README a ogni milestone.
