@@ -1026,3 +1026,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Stato review: Defendi pp.2–90/477, Nison pp.1–85/316, Villahermosa pp.2–90/248. Incompleta; visual review non sistematica; nessuna validazione empirica o edge.
 - Commit docs/36: 6d175e2bd8755f9d988673639b13059d7ba7dffb.
 - Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Quinta tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso con review page-level: Defendi PDF pp.91–110, Nison pp.86–105, Villahermosa/Wyckoff pp.91–110.
+- Defendi: formula ricorsiva Heikin Ashi, trend e trendline, supporti/resistenze statici/dinamici e scenari volume-price. HA resta derivata e non eseguibile; trendline break non è inversione strutturale; volume aggregato non rivela nuove aperture/chiusure o aggressor identity.
+- Nison: Inverted Hammer, Harami/Harami Cross, Tweezers Tops/Bottoms e introduzione Belt-Hold. Separati body geometry, shadows, gap, inside day, matching tolerance, context e confirmation.
+- Villahermosa: Preliminary Stop/Support/Supply, Climax, Selling/Buying Climax e exhaustion. Eventi con lifecycle candidate/potential/confirmed; conferma tramite reazione/test successivi, non etichetta istantanea. Narrative su professional traders restano claim attribuiti.
+- Stato cumulativo: Defendi pp.2–110/477, Nison pp.1–105/316, Villahermosa pp.2–110/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
+- Commit docs/36: 5a29565bba519d2d2e41c124006ad0551e7dd4c1.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
