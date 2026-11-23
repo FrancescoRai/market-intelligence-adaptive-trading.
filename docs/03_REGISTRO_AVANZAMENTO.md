@@ -264,3 +264,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit: `2d500e4` IPDA; `f14be40` knowledge contracts; `3adf363` test IPDA; `21bb581` specifica KME.
 - Limiti: non è ancora implementata l'ingestion locale degli 86 PDF, OCR, estrazione automatica dei casi studio, knowledge graph, retrieval o briefing agenti. La Libreria ChatGPT non equivale al corpus locale.
 - Prossimo lavoro: costruire source registry/import pipeline e report copertura per file/pagina; poi estrazione strutturata di definizioni/regole/casi studio; integrare IRL/ERL con dealing range causali e FVG.
+
+
+## 2026-11-23 — FVG/imbalance causale (prima slice)
+
+- Creato `src/market_intelligence/fvg.py`: rilevamento FVG bullish/bearish a tre candele; disponibilità solo all'apertura successiva alla chiusura della terza candela; conserva estremi, midpoint, timestamp e provenienza.
+- Creato `tests/test_fvg.py` con casi bullish, bearish, pattern non ancora confermato e timestamp duplicati.
+- Commit: `f6dae3d` modulo FVG; `013b6e1` test.
+- Stato: modulo standalone, non ancora integrato nella CLI, Market State, lifecycle mitigation/fill o classificazione IPDA. Test non eseguiti.
+- Prossimo passo: integrazione FVG nel pipeline MIE e snapshot; collegamento al dealing range per classificazione IRL/ERL, mantenendo la distinzione tra feature geometrica e interpretazione metodologica.
