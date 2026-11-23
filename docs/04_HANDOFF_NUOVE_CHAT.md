@@ -91,3 +91,17 @@ Comandi previsti:
 Lo storage operativo usa SQLite; le candele OHLC sono archiviate in Parquet. L'adapter MT5 è read-only. Nessun invio ordini, Risk Engine o LLM è implementato in questa slice. Il codice non è ancora stato eseguito sul PC dell'utente: l'installazione e la verifica MT5 sono il prossimo checkpoint pratico.
 
 **Metodo aggiornato:** non ripetere audit generali dei Markdown. Consultare la fonte solo quando serve a implementare un componente o risolvere una decisione tecnica. Priorità allo sviluppo incrementale di capacità funzionanti, con verifiche mirate e aggiornamento del Registro/Handoff a ogni milestone.
+
+
+## Aggiornamento Data Foundation — 23 novembre 2026
+
+La prima slice è stata ampliata:
+- MT5 scarica solo candele chiuse (position 1), non la candela corrente in formazione.
+- `quality.py` applica controlli deterministici su schema, timestamp, OHLC, tick volume e provenienza.
+- I dati Parquet sono organizzati in partizioni giornaliere e aggiornati tramite merge per timestamp, evitando duplicati tra download sovrapposti.
+- La CLI mostra il report di qualità e blocca l'archiviazione se il batch non supera i controlli.
+- Test locali aggiunti in `tests/test_quality.py`; non eseguiti e non coperti da CI.
+
+**Limite dichiarato:** il refresh corrente scarica una finestra recente di barre e la fonde con lo storico esistente. Il recupero incrementale tramite cursore/ultimo timestamp e la diagnostica dei gap sono ancora da implementare.
+
+**Prossima attività tecnica:** installazione e verifica locale; quindi cursore incrementale, controlli di copertura temporale e gap per timeframe. Dopo questa milestone, iniziare Market Intelligence Engine con swing/struttura e misure riproducibili.
