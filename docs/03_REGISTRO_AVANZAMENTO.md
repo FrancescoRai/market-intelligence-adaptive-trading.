@@ -1156,3 +1156,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinzioni: put/call volume non rivela lato/intent/hedging; TRIN non è order-flow delta; OBV non è CVD; trade count, quote update count, contract volume e broker tick volume sono misure differenti.
 - Stato cumulativo: Defendi pp.2–280/477; Nison pp.1–255/316; Wyckoff pp.2–248/248 (review testuale).
 - Nessuna validazione empirica/edge; visual review non sistematica. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Diciottesima tranche comparativa Defendi/Nison
+
+- Docs/36 aggiornato: Defendi PDF pp.281–290, Nison pp.256–265.
+- Defendi: Bullish Percent Index P&F-derived, VIX/VXN, IV vs realized volatility, VIX futures term structure/contango/backwardation.
+- Nison: Open Interest futures, Elliott Wave, avvio Market Profile/TPO.
+- Distinzioni: BPI non è semplice advancers ratio; VIX spot/IV/futures/realized non intercambiabili; OI non direzionale e non identifica buyer/seller aggressor o dealer inventory; Elliott count è soggettivo e deve essere point-in-time/versionato; Market Profile TPO distinto da Volume Profile/asta formale.
+- Stato cumulativo: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (review testuale).
+- Nessuna validazione empirica/edge; visual review non sistematica. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
