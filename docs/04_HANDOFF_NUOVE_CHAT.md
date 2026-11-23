@@ -735,3 +735,9 @@ Prossimo: confronto completo delle fonti CRT e ICT/SMC, poi Wyckoff/PA e volume/
 
 ### Prossima attività
 Completare il Batch A Price Action/S&R attraverso le fonti tecniche restanti (Murphy, Defendi, Nison, Ross, Supply & Demand e testi pertinenti), fissando pagine, definizioni, varianti e controesempi. Aggiornare docs/23 e docs/22 soltanto con evidenze source-backed. Successivamente completare il confronto multi-fonte Wyckoff, ICT/SMC e CRT, quindi approfondire VWAP/Profile e requisiti dati/provider. Non tornare a una roadmap dominata dai test FVG.
+ 
+
+## Nota di accuratezza delle fonti — 23 novembre 2026
+
+La matrice docs/23 distingue ora esplicitamente pagina PDF e pagina stampata del libro Price Action. I riferimenti S/R, livelli calcolati, role reversal, proiezione HTF e canali sono stati ricontrollati sulle pagine PDF 123–134 (libro pp.114–125); market bias su PDF pp.114–117 (libro pp.105–108). Commit di correzione: 877f4f90351d984f7c87b6dae927a54b95326f89.
+
