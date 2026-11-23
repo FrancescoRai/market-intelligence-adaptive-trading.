@@ -704,3 +704,47 @@ Oltre ai 268 input utente, il sorgente contiene parametri fissi che modificano i
 - **TS-G60 — Stochastic instances differ:** K-Candle 10/3 vs TP Stochastic 14/3/3; non sono la stessa feature.
 - **TS-G61 — Multiple trend/volatility instances:** Master Trend, TP SuperTrend, SuperTrend master filter, EMA750/EMA125/EMA25 e ATR score usano formule/periodi distinti; deduplicare solo dopo confronto matematico, non per nome.
 
+
+
+## 37. BPR — pairing, stato delle zone e dipendenze dai parametri
+
+### 37.1 Pairing effettivo: manca il vincolo di direzione opposta
+
+La descrizione input di `enableBPR` parla di sovrapposizione tra un FVG rialzista e uno ribassista. Nel loop `processBPRDetection()`, però, ogni nuovo FVG viene confrontato con tutti gli elementi in `bpr_arrFVDD` usando soltanto le quattro condizioni geometriche c1–c4. Non viene verificato `bpr_fd.Type != oldfd.Type` né un requisito equivalente. Quindi il codice può creare una BPR anche da due FVG della stessa direzione, se le zone si sovrappongono. È uno scostamento concreto tra tooltip e implementazione, non una questione interpretativa.
+
+Il loop non interrompe la scansione dopo la prima corrispondenza: un nuovo FVG può generare più BPR con FVG precedenti diversi. Gli FVG sorgente non vengono consumati al pairing; possono partecipare a pairing successivi finché non sono rimossi dal controllo di mitigazione. Il sistema può dunque produrre più zone derivate dalla stessa evidenza FVG. L'adapter dovrà conservare source_fvg_ids e la relazione di dipendenza, senza contare ogni BPR come evidenza indipendente.
+
+### 37.2 BPR e filtro EMA
+
+`enableBPREMADisplayFilter` decide se i box BPR sono visibili: bullish se close > EMA configurata, bearish se close < EMA. Il codice inserisce comunque la BPR nelle strutture dati anche quando il filtro EMA ne rende trasparenti box/label. Il BPR Master Filter interroga le BPR attive e non usa il filtro di display. Pertanto una BPR invisibile può comunque qualificare un segnale quando `enableBPRMasterFilter` è attivo.
+
+Il filtro display non è quindi un filtro di validità della zona né una condizione di creazione. `bprEMAPeriod` è configurabile e default 750; la EMA display non è necessariamente EMA750 Master Filter se l'utente cambia periodo.
+
+### 37.3 Lifecycle e mitigazione
+
+Le zone BPR attive sono memorizzate in array persistenti. A ogni update la box colorata viene estesa; la parte grigia che rappresenta il primo FVG fino alla conferma resta statica. La mitigazione usa Wick (low/high) oppure Close e una percentuale della profondità. Con il default 100%, la rimozione avviene quando la misura scelta oltrepassa il bordo opposto della zona; percentuali inferiori anticipano la rimozione al raggiungimento della soglia interna. La zona mitigata viene rimossa dagli array; se `showMitigatedBPR` è true, la box colorata viene congelata sul grafico, ma la zona non resta attiva per il filtro.
+
+Gli FVG candidati al pairing hanno un lifecycle separato: vengono rimossi quando la stessa regola di mitigazione è raggiunta. Non è previsto un limite temporale esplicito di età per gli FVG candidati. Il limite `bprCount` riguarda le box BPR mostrate e non equivale a un limite esplicito del numero di FVG candidati.
+
+### 37.4 HTF BPR e disponibilità temporale
+
+Il detector HTF usa lo stesso `getBPRFvg()` tramite `request.security()` senza dichiarare esplicitamente `lookahead` o `gaps`. In storico il default Pine è lookahead_off; in realtime la candela HTF ancora aperta può aggiornare i valori prima della chiusura. Il gate `htf_bpr_open_ != htf_bpr_open_[1]` identifica il cambio della barra HTF, ma non rende automaticamente immutabili le informazioni calcolate sulla barra in corso. Per il MIE occorre distinguere HTF provisional dalla zona HTF confirmed e fissare available_at al close HTF quando si richiede conferma.
+
+### 37.5 Parametri BPR da mappare
+
+- enableBPR: abilita calcolo/pairing e display, non soltanto il disegno.
+- bprTimeframe: timeframe sorgente; stringa vuota segue il chart.
+- bprCount: limite box BPR, non limite dei candidati FVG.
+- bprMitigationTypeWick: seleziona Wick vs Close.
+- bprMitigationPct: profondità di mitigazione 1–100%, default 100.
+- enableBPREMADisplayFilter/bprEMAPeriod: visibilità, non membership della zona né BPR Master Filter.
+- enableHTFBPR/htfBPRTimeframe/htfBprCount: motore visivo HTF separato.
+
+## 38. Rilievi BPR aggiuntivi
+
+- **TS-G62 — Opposite-type check absent:** il pairing non controlla che i due FVG siano di direzione opposta, nonostante la descrizione BPR.
+- **TS-G63 — Multi-pair and source reuse:** un nuovo FVG può creare più BPR nella stessa scansione e gli FVG sorgente possono essere riutilizzati; deduplicare per source IDs.
+- **TS-G64 — Display EMA is not validity:** BPR invisibili per filtro EMA restano nelle strutture attive e possono qualificare il Master Filter.
+- **TS-G65 — Candidate FVG lifecycle unbounded by age:** rimozione per mitigazione ma nessun expiry temporale esplicito; bprCount limita box BPR, non il pool candidati.
+- **TS-G66 — HTF provisional state:** request.security senza lookahead esplicito; barra HTF realtime può mutare fino a close. Conservare provisional/confirmed e available_at.
+
