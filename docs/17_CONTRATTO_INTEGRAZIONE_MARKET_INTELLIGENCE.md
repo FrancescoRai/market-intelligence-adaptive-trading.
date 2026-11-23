@@ -219,3 +219,18 @@ Il Router non assegna punti a ogni segnale come se fossero voti. Costruisce un g
 
 Le proposte metodologiche restano distinte per timeframe/orizzonte. Per esempio una tesi macro/swing su XAUUSD può essere neutrale o rialzista mentre un setup contrarian intraday è short su un livello; il sistema non deve forzare una media direzionale, ma descrivere la coesistenza, i trigger, le invalidazioni e il rischio di conflitto/esposizione.
 
+
+
+## 15. Ulteriore normalizzazione delle evidenze TrendSurfer
+
+Le ultime tranche di audit (docs/16 sezioni 47–52; docs/13 TS-G84…TS-G96) precisano ulteriori confini che l'architettura MIE deve rispettare:
+
+- **Master Trend:** esportare separatamente stato EMA/RSI, evento crossover EMA4/5, gate candle, Master Trend line, rejection e first touch. La tabella e il trigger condividono dati e non sono conferme indipendenti.
+- **Master Trend line:** ogni linea deve avere un ID e conservare open-price, origine, durata e touch/rejection. Un first touch OHLC intrabar è provisional; rejection con wick/body e close è un evento diverso.
+- **Order Block:** separare impulso di creazione, zona candidata, conferma, mitigation/invalidation, expiry e rejection. Non chiamare automaticamente OB "istituzionale": il detector sorgente usa z-score di variazione close, breakout di close e una candela selezionata per estremo wick nel lookback. La semantica del codice non prova ordini istituzionali.
+- **Butterworth/VIDYA:** mantenere istanze/formule e rejection detector distinti; non confondere linea visualizzata con valore calcolato, né volume candle-direction con order flow.
+- **KCandle:** il pattern sorgente è engulfing del corpo, non necessariamente dell'intero range. Linee, Golden Area, bar coloring e alert hanno gate parzialmente accoppiati; un toggle grafico non deve controllare il calcolo nel MIE.
+- **Volumi:** qualsiasi accumulo per candela verde/rossa va etichettato come proxy OHLC/candle-direction. Dati mancanti durante warmup non diventano zero implicito.
+- **Filter masks:** ogni evento conserva la maschera dei filtri realmente applicati al suo call site. Non esiste una maschera universale ereditata da tutti i detector.
+
+Il Router deve costruire scenari usando questi eventi come evidenze tecniche con provenienza, qualità e dipendenze. Li confronta con contesto macro, news, intermarket e sentiment social/web; nessuna singola metodologia può sostituire la lettura complessiva del mercato.
