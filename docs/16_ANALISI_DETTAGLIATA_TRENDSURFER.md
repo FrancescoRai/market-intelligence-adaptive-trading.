@@ -380,3 +380,23 @@ Il loop visita le zone attive dalla più recente alla più vecchia e non interro
 - **TS-G21 — Provenance aggregata:** più zone possono segnalare nella stessa barra ma l'output restituisce soltanto bool long/short, senza zone ID o conteggio.
 - **TS-G22 — Z-score edge case:** std_change nullo non ha fallback esplicito nel calcolo mostrato.
 
+
+
+### Correzione di precisione — TP System: numero e formule effettive
+
+La prima sintesi parlava genericamente di dieci famiglie: il conteggio corretto del blocco sorgente è **otto componenti potenziali**, non dieci: RSI, MACD, Stochastic, Bollinger Bands, SuperTrend, CCI, EMA crossover e Price Action breakout. Le impostazioni hard-coded attivano per default soltanto **cinque**: RSI, Stochastic, SuperTrend, CCI e Price Action; MACD, Bollinger e EMA sono disattivati. `minTPConfirmations=5` richiede dunque tutte e cinque le famiglie attive in configurazione predefinita, se ciascuna produce la condizione richiesta. Il numero di conferme è configurabile nel codice ma non è input utente in questo blocco.
+
+Formule/direzioni:
+- RSI bullish se RSI(25) > 55; bearish se RSI(25) < 45. Non è una classica soglia ipercomprato/ipervenduto usata per inversione: il segno del filtro segue la direzione del momentum.
+- MACD bullish su crossunder della linea signal; bearish su crossover (componente disattivata di default).
+- Stochastic bullish su crossunder K/D con K > 80; bearish su crossover con K < 20 (disattivato? no: componente attiva di default). È una combinazione di incrocio e zona estrema.
+- Bollinger bullish close > upper band; bearish close < lower band (disattivato).
+- SuperTrend bullish se `tpSTDir == -1`, bearish se `tpSTDir == 1`.
+- CCI bullish > +100; bearish < -100.
+- EMA bullish su crossunder EMA12/EMA26, bearish su crossover (disattivato).
+- Price Action bullish se close > close[5], bearish se close < close[5]. È un confronto di close, non breakout di massimo/minimo.
+
+Il segnale richiede count direzionale ≥5, count direzionale maggiore del count opposto, time filter opzionale, VWAP filter opzionale e MT filter. Con `excludeAnomalousTPFromMTFilter=true`, TP bullish sotto EMA750 e TP bearish sopra EMA750 bypassano il MT Candles Master Filter. TP bull/ bear sono mutuamente esclusivi nel codice perché il bear richiede `not tpBullSignal`.
+
+**Conseguenza:** il TP proprietario non è una misura generica di target price. È un consenso di condizioni oscillator/momentum/trend, fortemente correlato e asimmetrico nelle direzioni. In configurazione default, la soglia cinque equivale a un quorum completo delle cinque componenti attive, non a cinque fonti indipendenti. Le labels TP1/TP2 sono contatori consecutivi per direzione e si azzerano al segnale opposto; non indicano target R multipli.
+
