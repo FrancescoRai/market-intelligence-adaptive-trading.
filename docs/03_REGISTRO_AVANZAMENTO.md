@@ -1146,3 +1146,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Dipendenze: Summation Index è cumulazione del McClellan; breadth composite richiede constituent universe point-in-time; RSI/Stochastic/Momentum/candlestick sono price-derived. Soglie source-specific non trasferibili automaticamente.
 - Stato cumulativo: Defendi pp.2–270/477; Nison pp.1–245/316; Wyckoff pp.2–248/248 (review testuale).
 - Nessuna validazione empirica/edge; visual review sistematica non completata. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Diciassettesima tranche comparativa Defendi/Nison
+
+- Docs/36 aggiornato: Defendi PDF pp.271–280, Nison pp.246–255.
+- Defendi: TRIN/Arms Index, Total/Equity/Index Put-Call, breadth sopra SMA20/50/200.
+- Nison: Momentum, session-specific candles FX, volume, OBV, Tick Volume.
+- Distinzioni: put/call volume non rivela lato/intent/hedging; TRIN non è order-flow delta; OBV non è CVD; trade count, quote update count, contract volume e broker tick volume sono misure differenti.
+- Stato cumulativo: Defendi pp.2–280/477; Nison pp.1–255/316; Wyckoff pp.2–248/248 (review testuale).
+- Nessuna validazione empirica/edge; visual review non sistematica. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
