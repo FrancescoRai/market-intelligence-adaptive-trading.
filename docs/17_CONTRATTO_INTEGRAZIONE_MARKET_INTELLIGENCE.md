@@ -1004,3 +1004,12 @@ L'ordine è documentale e architetturale, non una graduatoria di redditività. L
 ### 34.5 Stato
 
 Catalogo iniziale scritto in docs/19. Inventario esaustivo e schede verificate ancora da completare. Nessun nuovo adapter o runtime autorizzato; nessun test eseguito. Gate di implementazione resta soggetto ai criteri di docs/17 §32.
+
+
+## 35. Specifica funzionale Price Action e Reference Map
+
+La prima specifica di dominio successiva al catalogo è `docs/20_PRICE_ACTION_REFERENCE_MAP.md`. Definisce PointLevel, ZoneReference, RangeReference, BenchmarkReference e ClusterReference; period/session levels; VWAP session/anchored; Volume/Market Profile; futures/options references; price-reference interactions; lifecycle; confluence e anti-double-counting; requisiti distinti per XAUUSD e Nasdaq CFD.
+
+La Reference Map deve essere la base condivisa per Price Action, Wyckoff, ICT/SMC, CRT, IPDA e Auction Market Theory. Non è un motore di segnali. Le reference conservano identità e provenienza distinte; i cluster non generano conferme indipendenti. Il sistema non usa l'etichetta “istituzionale” senza provider o benchmark verificabile.
+
+Stato: specifica prima stesura; inventario fonti, provider, formule e varianti ancora da verificare. Nessun runtime/adapter implementato.
