@@ -248,3 +248,12 @@ Questa sezione aggiorna lo stato di conoscenza delle fonti effettivamente consul
 
 La ricerca del testo ha identificato il titolo/autore e i passaggi su trendline, support/resistance, test, volume/open interest e change of polarity. Esiste anche un altro file Library intitolato Japanese Candlestick Charting Techniques by Steve Nison.pdf: non dichiararlo duplicato senza confronto di hash e contenuto.
 
+## 12. Estrazione istituzionale preliminare — COT, OI e intermarket
+
+| Source ID | File / Library ID | Pagine effettivamente lette | Evidenza | Stato |
+|---|---|---:|---|---|
+| SRC-MKT-01 | G. Defendi, L'analisi tecnica e i mercati finanziari — libfile_604036d8ff1081919103de6398a79ed5 | PDF pp.293–299 e 332–337 | Volume/OI, COT, categorie partecipanti, risk-on/off e intermarket | TEXT_EXTRACTED; PAGE_REVIEW parziale |
+| SRC-MKT-02 | I consigli dei grandi trader — Le strategie operative degli investitori — libfile_d421bcc6bc28819186c4b224d94eca4a | PDF pp.263–266 | Commercial, Swap Dealer, Large Speculator, Nonreportable, spread e limiti COT sui futures finanziari | TEXT_EXTRACTED; PAGE_REVIEW parziale |
+| SRC-EXEC-01 | Advanced Techniques in Day Trading: A Practical Guide to High Probability — libfile_e14bc7b1880c81919d10e94502718539 | Pagine da fissare | VWAP come execution benchmark | SEMANTIC_EXTRACTED; pagina e review da completare |
+
+Limiti: non è una review completa delle fonti né una validazione delle interpretazioni. La tassonomia COT deve essere confrontata con le categorie ufficiali e il report type per ciascun mercato; le descrizioni dei testi non vanno generalizzate a ogni future finanziario. La fonte VWAP è orientata all'equity intraday e non autorizza trasferimenti automatici a CFD, spot OTC o futures.
