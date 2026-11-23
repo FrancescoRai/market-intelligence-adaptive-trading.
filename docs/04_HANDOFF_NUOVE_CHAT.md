@@ -512,3 +512,9 @@ Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G118. Restano inventario/ca
 Consultare docs/16 sezioni 64–65, docs/13 TS-G119…TS-G124 e docs/17 sezione 19. Il trigger triangolo usa IIR custom a sei stadi; Butterworth è un gate separato. Il detector mantiene un hard gate EMA750 anche se il Master EMA750 è OFF e richiede volumeScaled > 5 anche con il volume filter configurabile OFF. Triangle score e Volume Strength sono feature distinte. Volume Strength usa candle direction close>=open + filtro EMA, non aggressor-side; showVolStrengthLabels e hide-on-triangle sopprimono anche alert. Volume/SMA non disponibile = unknown, non zero.
 
 Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G124. Prossimo: completare la mappatura input/call-site residua (soprattutto display/data gates e alert secondari), poi review finale incrociata dei tre Pine e dei contratti evento. Nessun adapter/runtime prima del gate completo.
+
+### TrendSurfer — Time Filters, VWAP break, EMA750 rejection e TP visuals
+
+Consultare docs/16 sezioni 66–68, docs/13 TS-G125…TS-G130 e docs/17 sezione 20. I tre Time Filter sono un OR; tutti OFF equivale a nessun filtro. I background sono solo display e hanno priorità 1→2→3. VWAP Breaking Candles colora soltanto la barra quando open/close attraversano VWAP; non è un entry detector. showEMA750Rejection è invece un gate del detector (oltre a label/alert/entry) e non applica VWAP Master. tpAnomalyLineExtension governa anche la validità temporale delle entry sulle linee TP anomale; non trattarlo come puro display.
+
+Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G130. Prossimo: completare il call-site mapping residuo delle 268 dichiarazioni input, in particolare input di presentation con side effect e alert settings, quindi review incrociata finale dei tre Pine.
