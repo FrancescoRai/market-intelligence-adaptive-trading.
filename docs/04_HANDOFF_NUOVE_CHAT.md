@@ -314,3 +314,9 @@ Confronto repository: `src/market_intelligence/fvg.py` è già un detector FVG a
 La rilettura del Pine completo ha precisato i rischi: `fvgZones` è dichiarato senza `var` (a differenza degli array trade/pending), quindi il lifecycle delle zone FVG non persiste tra barre; il pattern FVG può essere confermato dopo uno sweep pur includendo candele precedenti allo sweep; BE/trailing modificano lo stop con high/low della stessa barra prima del test d'uscita; il limite maxPyramid esclude i pending nonostante il tooltip dichiari il contrario; i breakeven incrementano anche il contatore vittorie; sessioni basate su offset UTC fisso e assegnate con priorità TF1/TF2/TF3; retest assegna un fill teorico sul bordo senza sequenza intrabar dimostrabile. Tutto documentato come AMD-G01 e AMD-G13…G18 in `docs/13_MATRICE_TRACCIABILITA_PINE.md`.
 
 Vincolo per l'implementazione futura: un FVG deve portare i timestamp delle tre candele e l'available_at; lo sweep deve avere un timestamp point-in-time; la regola di sequenza deve essere esplicita. Zone, pending setup e simulazione trade sono lifecycle distinti. Nessun adapter finché non è concluso anche TrendSurfer e la matrice completa.
+
+
+
+### TrendSurfer — stato audit
+
+È iniziata l'analisi dettagliata in `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md`. La prima tranche copre filtri globali, MT Candles, score volatilità, ATR Mode, Butterworth, VIDYA/volume, sweep, BPR, OB, Master Trend e sessioni. Da verificare con particolare attenzione: pairing BPR tra FVG dello stesso/opposto tipo; request.security HTF e disponibilità causale; doppio conteggio dei filtri compositi; semantica reale di volume e sessioni. La scomposizione funzione-per-funzione non è conclusa: nessun adapter prima del completamento dell'audit.
