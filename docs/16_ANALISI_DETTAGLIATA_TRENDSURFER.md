@@ -559,7 +559,7 @@ Il volume è quello esposto dal feed TradingView: per CFD può essere tick volum
 Il blocco alert espone famiglie separate, molte con entrambe le forme Pine alertcondition e alert():
 
 - Up/Down Triangle: alert() a once_per_bar_close;
-- Volume Strength 1–10: alertcondition + alert(), il ramo dinamico non dichiara nel blocco la stessa policy close degli altri alert;
+- Volume Strength 1–10: alertcondition + alert() a once_per_bar_close;
 - KCandle bullish/bearish: alertcondition + alert() a once_per_bar_close;
 - Master Trend bullish/bearish e Master Trend rejection: alertcondition + alert() a once_per_bar_close;
 - Order Block bullish/bearish rejection: alertcondition + alert() a once_per_bar_close;
