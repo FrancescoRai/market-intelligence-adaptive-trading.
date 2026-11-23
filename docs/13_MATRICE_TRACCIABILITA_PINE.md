@@ -528,3 +528,16 @@ Dettagli in docs/16 sezioni 33–34. Default non validati e simulazione non eseg
 | TS-G61 | Istanze trend/volatility | Master Trend EMA4/5/21/SMA50/EMA55/EMA89/EMA750, TP SuperTrend 3×ATR10, Master SuperTrend input separato, EMA25/125. | Contratti/ID distinti; deduplica solo dopo confronto formula/uso. |
 
 Dettagli in docs/16 sezioni 35–36. I parametri hardcoded vanno trattati separatamente dai 268 input utente.
+
+
+### 5.16 TrendSurfer — BPR pairing e lifecycle (TS-G62…TS-G66)
+
+| ID | Rilievo | Evidenza sorgente | Contratto MIE |
+|---|---|---|---|
+| TS-G62 | Pairing same-direction possibile | processBPRDetection verifica overlap geometrico ma non `Type` opposto, nonostante tooltip bull+bear FVG. | Specifica esplicita della semantica BPR; non replicare il comportamento senza decisione documentata. |
+| TS-G63 | Multi-pair e riuso FVG | Il loop può creare più BPR per un nuovo FVG e riutilizza FVG sorgente fino a mitigazione. | Source FVG IDs, dipendenze e deduplica. |
+| TS-G64 | EMA display ≠ validità | BPR nascosta dal filtro EMA resta attiva e può qualificare BPR Master Filter. | Separare visibility da eligibility. |
+| TS-G65 | Nessuna expiry FVG candidate | FVG candidati rimossi per mitigazione, senza age timeout; bprCount limita box BPR, non pool candidati. | Lifecycle e retention espliciti e limitati. |
+| TS-G66 | HTF provisional | request.security senza lookahead esplicito; HTF realtime può cambiare fino a close. | Stato provisional/confirmed e available_at HTF. |
+
+Dettagli in docs/16 sezioni 37–38. Il pairing same-direction è uno scostamento dal tooltip; richiede una decisione semantica prima della replica.
