@@ -1184,3 +1184,15 @@ Il ramo finale apre la simulazione soltanto se showSweepRR è true e il limite d
 - **TS-G115 — BPR In/Out is close-to-close transition:** non è semplice touch; evento dipende da time, EMA BPR, MT Candle e ST.
 - **TS-G116 — BPR Out entry adds a second master-filter gate:** passesAllMasterFilters può bloccare l'entry anche quando alert/evento Out è valido, incluso BPR Master che può non passare dopo l'uscita completa.
 - **TS-G117 — Entry Router filter inheritance is heterogeneous:** ogni modalità ha mask specifica; non aggiungere un filtro universale o contare trigger e gate come evidenze indipendenti.
+
+## 62. Alert delivery — wrapper scope e canali effettivi
+
+Nel blocco TrendSurfer estratto dalla fonte risultano 26 chiamate alertcondition() e 40 chiamate alert() (conteggio statico sul sorgente Pine contenuto nel PDF, non una verifica del runtime). Il catalogo e il rischio di doppia consegna sono già descritti in §28–29: molte famiglie espongono la stessa condizione sia come alertcondition selezionabile sia come alert() dinamico. Se l'utente crea entrambi i tipi di alert TradingView per la stessa famiglia, può ricevere due notifiche per lo stesso evento.
+
+Il wrapper tgWrap() non è un trasporto globale. Viene usato per gli alert del Trade Manager: apertura simulata, partial, TP/SL, BE, trailing/exit e aggiornamento a nuovi multipli R. Le chiamate alert() delle famiglie indicator-level (KCandle, Master Trend, rejection, sweep, TP, Volatility Score, BPR e PD levels) non passano da tgWrap(). Quindi attivare tgJsonSW non converte automaticamente tutti gli alert dell'indicatore in payload Telegram: riguarda i messaggi del Trade Manager. La consegna Telegram resta subordinata alla configurazione webhook esterna di TradingView.
+
+I canali devono essere modellati separatamente: evento canonico → policy/frequenza → formatter → provider di delivery. Il payload JSON non deve diventare la fonte del dato analitico, e la presenza di un alert non deve essere interpretata come fill, ordine o conferma broker. Il MIE dovrà usare un serializer JSON reale, idempotency/deduplication key e un outbox/log di delivery separato dal Forecast Ledger.
+
+## 63. Rilievi alert delivery aggiuntivi
+
+- **TS-G118 — Telegram JSON wrapper is Trade Manager scoped:** tgJsonSW/tgWrap si applicano agli alert del Trade Manager, non alle famiglie alert() generali dell'indicatore. Il MIE deve separare provider formatting e event generation.
