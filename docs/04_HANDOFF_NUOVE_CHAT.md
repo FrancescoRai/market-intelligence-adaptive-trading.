@@ -378,3 +378,10 @@ La Market Intelligence deve inoltre sorvegliare macro/Fed/CPI/PCE/NFP/FOMC, tass
 Il Router adattivo deve valutare macro/swing, TrendSurfer, AMD/IPDA, Contrarian, Wyckoff, CRT, MSNR e framework emersi dagli 86 PDF, per timeframe e contesto, mantenendo trigger/invalidazioni distinti e deduplicando evidenze. AI per ricerca/sintesi/critica; calcoli e Risk Engine deterministici. Scenari con pro/contro, fonti, trigger, invalidazione, orizzonte, incertezza e no-trade. Forecast Ledger point-in-time immutabile e valutazione successiva.
 
 Sequenza: non interrompere l'audit statico attivo; completare la matrice dei tre Pine, poi schema canonico evidenze/provenance e Market State, poi adapter metodologici, KME e provider esterni verificati, Scenario Intelligence/Forecast Ledger, Router e briefing event-driven. Non implementare provider né dichiarare social sentiment reale finché non sono verificate API, licenze, costi e copertura. Nessun adapter prima della matrice completa; nessun runtime/ordine reale ora.
+
+
+### TrendSurfer — configurazione default e gate (23 novembre 2026)
+
+Consultare docs/16 sez. 25 e docs/13 rilievi TS-G35…TS-G38. I tre time filter sono attivi 06–14/14–22/22–06 con UTC+1 fisso, ma non sono le session ranges Tokyo/London/NY da 15 minuti. BPR display/HTF è attivo mentre BPR Master Filter è off; sweep detector e filtro EMA interno sono attivi mentre Sweep Master Filter è off. TP: cinque moduli attivi (RSI, Stoch, SuperTrend, CCI, Price Action) e quorum 5; correlazione alta, non cinque prove indipendenti. Trade Manager default: Master Trend entry, RR fisso, SL Percent 0.1%, RR 3, BE/trailing/partial/overlap off, showSweepRR off. Non assumere che i default siano validati o raccomandati.
+
+Prossimo audit: inventario esaustivo input e call-site residui, tutte le alertcondition/alert() con frequenza e doppioni, livelli PDH/PDL/PDC e segnali triangolari/volume strength, quindi revisione incrociata finale. La visione prodotto e i requisiti macro/social/router sono ora consolidati anche in docs/17: leggerlo insieme a docs/11 e docs/14; non ridurre il prodotto al combinatore dei Pine.
