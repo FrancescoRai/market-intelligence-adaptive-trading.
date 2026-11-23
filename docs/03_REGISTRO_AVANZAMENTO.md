@@ -1097,3 +1097,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: reversal via rottura dell'ultima significant bar; position management, sizing, market/stop/limit, stop loss e trailing stop. La soglia 1% è raccomandazione dell'autore, non default universale. Invalidation, protective stop e trailing policy sono oggetti separati.
 - Stato cumulativo: Defendi pp.2–220/477; Nison pp.1–195/316; Villahermosa/Wyckoff pp.2–220/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Dodicesima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso: Defendi PDF pp.221–230, Nison pp.196–205, Villahermosa/Wyckoff pp.221–230.
+- Defendi: Stochastic Fast/Slow, %K/%D, soglie 80/20 e divergenze; segnali prematuri in trend forti; introduzione Bollinger Bands. Formula stampata per %D va mantenuta come source claim e riconciliata con implementazioni standard, non corretta silenziosamente.
+- Nison: candlestick + trendline/S/R, protective stops, trendline non standard, Spring/Upthrust. Una stessa area può generare più label; false breakout richiede lifecycle di penetration/reclaim/retest e definizione source-specific.
+- Wyckoff: take-profit via climax/Phase A/liquidity zones; VPOC, VWAP e Volume Profile. Swing levels non sono ordini osservati; VPOC è volume storico eseguito, VWAP benchmark, nessuno dei due prova resting orders o difesa istituzionale.
+- Stato cumulativo: Defendi pp.2–230/477; Nison pp.1–205/316; Villahermosa/Wyckoff pp.2–230/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
