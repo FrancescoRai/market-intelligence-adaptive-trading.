@@ -56,3 +56,20 @@ def test_empty_batch_is_rejected():
     report = validate_ohlc(valid_frame().iloc[0:0])
     assert not report.accepted
     assert report.rows == 0
+
+
+def test_daily_parquet_partition_merges_overlapping_downloads(tmp_path):
+    from market_intelligence.mt5_adapter import save_parquet
+
+    first = valid_frame()
+    paths = save_parquet(first, tmp_path, "XAUUSD", "M15")
+    assert len(paths) == 1
+    assert paths[0].exists()
+
+    overlap = first.iloc[1:2].copy()
+    overlap.loc[overlap.index[0], "close"] = 103.5
+    paths = save_parquet(overlap, tmp_path, "XAUUSD", "M15")
+    stored = pd.read_parquet(paths[0]).sort_values("time").reset_index(drop=True)
+
+    assert len(stored) == 2
+    assert stored.loc[1, "close"] == 103.5
