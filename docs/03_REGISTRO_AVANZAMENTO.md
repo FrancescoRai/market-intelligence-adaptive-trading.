@@ -635,3 +635,9 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Estesa docs/17 con sezioni 22–24: confronto delle primitive Trend/AMD/Contrarian, differenze semantiche, raw event → methodology interpretation, contratto canonico cross-methodology e gate pre-adapter.
 - Confermato il principio: un solo raw price event può avere interpretazioni metodologiche multiple collegate; non contare le interpretazioni come conferme indipendenti.
 - Collegata la crosswalk in docs/13 sezione 5.33. Questa è una specifica di audit/design, non implementazione adapter.
+
+## 2026-11-23 — Decision register cross-source
+
+- Aggiunta docs/17 sezione 25: per ciascuna famiglia indica primitive riutilizzabili, state machine da mantenere adapter-specifiche e output legacy da non importare.
+- Formalizzato il criterio di condivisione: equivalenza di formula, unità, causalità, available_at, dati, missingness e lifecycle; un nome comune non basta.
+- Collegata la decisione in docs/13 sezione 5.34. Nessun adapter o runtime implementato.
