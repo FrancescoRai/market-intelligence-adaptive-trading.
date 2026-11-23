@@ -272,3 +272,7 @@ L'approfondimento specifico su inventory dealer, limiti OI, stima GEX/DEX, hedgi
 ## 15. Collegamento: funding, positioning e flussi cross-asset
 
 Per distinguere posizione, flusso, funding, hedging, leverage e intermarket transmission, applicare [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md). Funding e dealer capacity possono cambiare la resilienza della liquidità; non inferire forced flow senza dati su financing, margin, repo o deleveraging.
+
+## 16. Confine tra continuous auction, profile e venue auction
+
+Il Market Profile è una rappresentazione TPO della distribuzione temporale; il Volume Profile è volume-at-price; la call auction è un meccanismo formale di matching con regole di venue. Non confondere questi concetti con CLOB/DOM snapshots o con order flow. Per metric contract, NOII e mapping strumenti vedere [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md).
