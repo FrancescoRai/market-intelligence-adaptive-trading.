@@ -483,3 +483,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rilevata semantica VIDYA: band_distance=0.0 collassa upper/lower band sulla linea VIDYA; non replicare come canale con ampiezza positiva.
 - Rilevata omonimia tra istanze ATR/Stochastic/SuperTrend/EMA: adapter dovrà identificare formula e ruolo, non deduplicare per nome.
 - Aggiunti TS-G58…TS-G61 e sezioni 35–36. Nessuna modifica runtime o test eseguiti.
+
+
+## 2026-11-23 — Crosswalk integrazione dei tre indicatori
+
+- Estesa docs/17 con matrice cross-indicatori per trend, sweep/liquidità, FVG/BPR, livelli, rejection, volume, volatilità, sessioni, momentum e trade management.
+- Formalizzata la regola anti-double-counting come grafo di evidenze primitive→eventi→adapter, non somma di voti; stesso break/sweep o FVG condiviso non è automaticamente prova indipendente.
+- Chiarito che scenari swing macro e setup contrarian/trend intraday possono coesistere su timeframe diversi senza forzare una media direzionale; trigger, invalidazioni e conflitti restano espliciti.
+- Nessuna modifica runtime; specifica architetturale documentale.
