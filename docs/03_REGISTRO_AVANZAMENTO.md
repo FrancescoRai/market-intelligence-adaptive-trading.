@@ -1357,3 +1357,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - **Nessun test/import/lint è stato eseguito.** Implementazione non ancora validata; A-015 NON CHIUSO.
 - Prossima attività: review statica approfondita del fingerprint/runner, completare casi limite dei marker e verificare compatibilità SQLite target; poi chiedere autorizzazione per eseguire i test. A-016 resta bloccato.
 - Commit docs/37: `cd6d488e1b25192fb1c111db788cf376899b6b9d`.
+
+
+## 2026-11-24 — A-015: rafforzamento fingerprint
+
+- Fingerprint esteso con `PRAGMA table_list` (rowid/STRICT) e `PRAGMA index_xinfo` (ordinamento e collation).
+- Filtro degli oggetti SQLite interni corretto con prefisso GLOB letterale.
+- Aggiunti casi test per marker negativo e collation inattesa. Test scritti, NON eseguiti.
+- A-015 resta aperto fino a review autorizzata/test eseguiti e verifica dell'ambiente SQLite target.
+- Commit docs/37: `f4b1b19b4187b54de7b0551ce0f9cbaf4d38b770`.
