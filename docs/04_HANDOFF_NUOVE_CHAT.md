@@ -1397,3 +1397,21 @@ Nessun test/import/lint/CI/Actions o runtime avviato. Prossimo: verificare stati
 
 
 Inventario corrente: 14 file test, 65 funzioni `test_*` per nome (conteggio statico, test non eseguiti). Market State schema `0.2.0`, nuovo campo aggregato `reference_levels`; legacy `liquidity_levels` conservato.
+
+
+## Ripresa operativa — A-010 cursor truncation guard (23 novembre 2026)
+
+A-010 corretto staticamente su `main`:
+- `cmd_sync()` non avanza più il cursore quando `fetch_meta.cursor_lag_may_be_truncated` è true.
+- Le barre ricevute passano dal quality gate e vengono persistite; sync status `PARTIAL_CURSOR_HELD`, cursore precedente conservato, exit code 2.
+- Helper `_cursor_advance_allowed()` aggiunto in `cli.py`.
+- Due test deterministici in `tests/test_cli.py`, scritti ma non eseguiti.
+
+Commit runtime: `eb8c6af79dab39a2b2d8f686ef2c3c831e58bddc`. Commit test: `e247baa13fa4cb000510b24aacf8526a070ccae1`.
+
+Inventario statico: 14 file test, 67 funzioni `test_*`.
+
+### Prossimo rischio
+A-018 — failure accounting: il ramo `except` di `cmd_sync()` registra sempre `received_bars=0`, timestamp null e output_path null anche se l'eccezione si verifica dopo il fetch o dopo la scrittura Parquet. Prima di modificarlo, definire come rappresentare le fasi FETCHED/VALIDATED/PERSISTED/CURSOR_ADVANCED e i contatori effettivi senza dichiarare successo una sync incompleta.
+
+Vincoli invariati: nessun test/import/lint/CI/Actions/MT5/replay/backtest; docs/17 §32.4 gate pre-adapter NON CHIUSO.
