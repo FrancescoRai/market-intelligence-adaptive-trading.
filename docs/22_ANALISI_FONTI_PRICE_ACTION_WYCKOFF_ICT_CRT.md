@@ -262,3 +262,73 @@ Stato: SOURCE_EXTRACTED_PARTIALLY; definizione/versione non congelata; adapter n
 - Test: nessun test di questa analisi eseguito.
 
 **Regola:** ogni affermazione resta attribuita alla fonte finché non è stata formalizzata, confrontata con controesempi e validata sul mercato/dato appropriato.
+
+
+## 12. Integrazione page-level — Price Action e Wyckoff classico
+
+### 12.1 SRC-PA-01 — pagine PDF 126–134 (pagine libro 117–125)
+
+La lettura diretta delle pagine ha aggiunto dettagli che non erano nel primo estratto:
+
+- **p.126 / libro p.117:** round numbers e 52-week high/low sono presentati come riferimenti psicologici; le medie mobili sono presentate come support/resistance calcolati, soprattutto in trend.
+- **p.127 / libro p.118:** Fibonacci retracement è un metodo calcolato da major swings; la fonte elenca 23.6%, 38.2%, 50%, 61.8% e 100%. Il sistema deve conservare swing anchor e formula, non creare livelli senza origine.
+- **p.128 / libro p.119:** support/resistance flipping; dopo un break il livello può cambiare ruolo. La stessa fonte suggerisce di identificare livelli HTF e riportarli sul timeframe operativo.
+- **p.129 / libro p.120:** evitare di sovraccaricare il grafico con decine di livelli; i livelli maggiori vanno selezionati e contestualizzati.
+- **p.130 / libro p.121:** la fonte distingue il bias della strategia dall'analisi S/R: i livelli possono filtrare o integrare il bias, ma non devono confonderlo.
+- **p.131 / libro p.122:** support/resistance possono essere target e stop; high/low della sessione precedente sono riferimenti intraday.
+- **pp.132–134 / libro pp.123–125:** canali costruiti con trendline e parallele; la fonte distingue uso trend, reversal e range. Il breakout di un canale ripido è presentato come possibile eccesso, ma richiede rejection e contesto HTF; il canale orizzontale può essere usato per leggere il range.
+
+Nuove famiglie di reference da includere nel registry:
+- PSYCHOLOGICAL_LEVEL (round/half figure e 52-week extremes);
+- CALCULATED_LEVEL (moving average, Fibonacci projection/retracement);
+- HTF_REFERENCE_PROJECTION (reference originaria HTF con mapping al LTF);
+- PRIOR_SESSION_EXTREME;
+- CHANNEL_BOUNDARY (trendline + parallel line, anchor IDs e formula).
+
+Queste famiglie non devono essere fuse: round number, moving average, Fibonacci e prior session low hanno natura e provenienza diverse.
+
+### 12.2 SRC-WYK-01 — pagine PDF 24–35 e 37–44, lettura diretta
+
+Conferme e precisazioni:
+- p.24: la fonte compara speed, projection e depth delle onde e mette in guardia dal disegnare linee su ogni micro-movimento.
+- p.25: support/resistance da almeno due lows/highs e linea-asse con role changes.
+- pp.26–27: trendline da due o più punti; in uptrend unisce rising lows, in downtrend falling highs. Un break da solo non dimostra reversal: conta come e in quali condizioni avviene.
+- pp.28–31: canali, linee invertite e convergenti sono varianti geometriche; i canali possono essere ridefiniti, ma il sistema deve conservare la versione storica e gli anchor points.
+- pp.33–35: un trading range rappresenta equilibrio relativo; la fonte riconosce esplicitamente range senza interesse definito oltre a accumulation/distribution.
+- pp.37–44: schematics sono modelli ideali e flessibili; sono presentate varianti di accumulazione e distribuzione, inclusi casi senza shake/spring classico.
+
+### 12.3 SRC-WYK-02 — pagine PDF 8–11, lettura diretta
+
+La fonte italiana aggiunge importanti varianti:
+- accumulazione Phase A può non mostrare una grande espansione drammatica di range/volume;
+- reaccumulation può non avere PS/SC/ST classici;
+- Phase C può presentare uno sweep sotto supporto e rapido rientro, ma la fonte dice di attendere prove sufficienti prima di classificare il range come accumulation;
+- Phase D descrive SOS con espansione di prezzo/volume e LPS con minore ampiezza e volume in diminuzione;
+- distribuzione/redistribution presenta varianti analoghe, non una semplice immagine speculare obbligatoria.
+
+La fonte conferma che l'assenza di un evento classico non esclude sempre il modello, ma riduce la confidenza interpretativa. Nel MIE questo deve essere espresso come variante/assessment parziale, non come pattern che il detector forza a completare.
+
+## 13. Matrice aggiornata — nuove classi reference
+
+| Classe | Fonte/evidenza | Input necessari | Stato MIE |
+|---|---|---|---|
+| Round/psychological levels | SRC-PA-01 p.126 | instrument tick/scale, increments, timestamp | Candidate, formula da definire per strumento |
+| 52-week high/low | SRC-PA-01 p.126 | rolling 52-week window, calendar/session | Candidate |
+| Moving-average S/R | SRC-PA-01 p.126 | MA formula, period, TF, source | Dynamic benchmark, non level statico |
+| Fibonacci S/R | SRC-PA-01 p.127 | confirmed swing anchors, ratio/version | Calculated reference |
+| HTF S/R projection | SRC-PA-01 p.128 | HTF reference ID, mapping and LTF context | Linked reference, non duplicato |
+| Prior-session high/low | SRC-PA-01 p.131 | session calendar/timezone/feed | Period/session reference |
+| Trend/channel boundary | SRC-PA-01 pp.132–134; SRC-WYK-01 pp.26–31 | pivot anchors, slope, parallel offset, version | Dynamic geometry |
+| Wyckoff neutral range | SRC-WYK-01 pp.33–35 | range, prior trend, events, volume if available | Distinct from accumulation/distribution |
+| Wyckoff variant without classic Spring | SRC-WYK-02 pp.9–10; SRC-WYK-01 pp.40–41 | sequence and context evidence | Variant-specific assessment |
+
+## 14. Decisioni e test futuri derivati dalle fonti
+
+1. Il Reference Registry deve distinguere point level, dynamic benchmark, calculated reference e methodology zone.
+2. La proiezione HTF→LTF conserva l'ID del livello originario e una mapping relation; non genera una conferma indipendente.
+3. Le trendline ricalcolate producono versioni/anchor changes point-in-time; non riscrivono il passato.
+4. Un break trendline/canale deve produrre BREAK_CANDIDATE, non automatic REVERSAL.
+5. Il sistema deve poter classificare range come NEUTRAL/UNCLASSIFIED e Wyckoff PARTIALLY_APPLICABLE.
+6. Le varianti Wyckoff senza Spring/SC/ST classici restano possibili ma con requisiti e confidenza distinti secondo la fonte.
+7. I test futuri devono includere round-number increments specifici per strumento, HTF projection causale, prior-session calendar, channel anchor revision, range neutral vs accumulation candidate e Wyckoff incomplete sequence.
+8. Questi test vanno progettati dopo il contratto; non vengono implementati o eseguiti in questa tranche.
