@@ -1151,3 +1151,24 @@ Decisioni da preservare:
 Prossima tranche: Defendi pp.251–270; Nison pp.226–235. Poi completare Nison e Defendi, fare visual review mirata, riconciliare Source Registry docs/33 e aggiornare docs/22–23 e Reference Maps. Non assegnare ancora Source ID canonici agli alias provvisori.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 resta aperto.
+
+
+## Checkpoint 2026-11-23 — Quindicesima tranche Defendi/Nison
+
+Docs/36 aggiornato con Defendi pp.251–260 e Nison pp.226–235. Leggere docs/36 §50–52.
+
+Decisioni da preservare:
+- Breadth: universi NYSE, S&P500, Nasdaq exchange, Nasdaq Composite e Nasdaq-100 non sono intercambiabili. Serve constituent history point-in-time, corporate actions, survivorship control, session calendar e feed.
+- A/D Line, A/D Ratio, A/D Volume Line e New High–New Low sono metriche distinte; non aggregarle in score senza validazione. A/D Volume Line non è futures delta/CVD.
+- Breadth divergence è warning di partecipazione, non prova di accumulazione/distribuzione istituzionale o reversal.
+- Per NQ scegliere un universo coerente e dichiarato (es. Nasdaq-100 constituents point-in-time); non usare generic “Nasdaq breadth”.
+- SMA/WMA/EMA, dual MA, MACD, spread, histogram e cross sono derivazioni della stessa price series; dependency lineage/ablation obbligatori.
+- Overbought può risolversi lateralmente; crossover è ritardato e non garantisce inversione.
+- Nison pp.234–235: nomenclatura signal/main MACD line potenzialmente ambigua nell'estrazione; visual review figure prima di formalizzare.
+- Tutti gli indicatori richiedono input, period, smoothing, seed, warm-up, session/timezone e missing-data policy.
+
+Review cumulativa: Defendi pp.2–260/477; Nison pp.1–235/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.261–280; Nison pp.236–245. Continuare fino a completamento dei due testi, poi visual review mirata, riconciliazione Source Registry e aggiornamento docs/22–23/Reference Maps. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
