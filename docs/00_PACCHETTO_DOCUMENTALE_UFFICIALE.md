@@ -77,3 +77,24 @@ La Master Architecture v0.4 è stata ampliata; il completamento del pacchetto sp
 È stato aggiunto `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`, contenente la trascrizione Markdown integrale del PDF sorgente `Trading note.pdf` (177 pagine), mantenuta con separatori delle pagine originali e con tutte le sezioni dei documenti 00–10. Non è un riassunto.
 
 Il file è il riferimento di consultazione della fonte completa. I documenti specialistici separati 00–10 potranno essere creati o riallineati successivamente a partire da questa base integrale, senza sostituirla con sintesi. Le versioni ripetute o differenti presenti nel PDF sono conservate nel file integrale.
+
+
+## Separazione delle fonti 00–10 — 23 novembre 2026
+
+Oltre al pacchetto integrale `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`, sono stati creati undici file Markdown autonomi, estratti dalle pagine originali di `Trading note.pdf`. I file conservano il testo delle rispettive pagine e i relativi marker di pagina; non sono riassunti né sostituiscono il pacchetto integrale.
+
+| Documento | File sorgente |
+|---|---|
+| 00 — Master Architecture | `docs/00_MASTER_ARCHITECTURE_SOURCE.md` |
+| 01 — Market Intelligence Engine | `docs/01_MARKET_INTELLIGENCE_ENGINE_SOURCE.md` |
+| 02 — Macro & Historical Intelligence Engine | `docs/02_MACRO_HISTORICAL_INTELLIGENCE_ENGINE_SOURCE.md` |
+| 03 — Knowledge & Methodology Engine | `docs/03_KNOWLEDGE_METHODOLOGY_ENGINE_SOURCE.md` |
+| 04 — Historical Intelligence & Memory Engine | `docs/04_HISTORICAL_INTELLIGENCE_MEMORY_ENGINE_SOURCE.md` |
+| 05 — Research, Experiment & Validation Engine | `docs/05_RESEARCH_EXPERIMENT_VALIDATION_ENGINE_SOURCE.md` |
+| 06 — Risk, Trade Management & Execution Engine | `docs/06_RISK_TRADE_MANAGEMENT_EXECUTION_ENGINE_SOURCE.md` |
+| 07 — Agent Orchestration & Governance Engine | `docs/07_AGENT_ORCHESTRATION_GOVERNANCE_ENGINE_SOURCE.md` |
+| 08 — Data Architecture, Infrastructure & Local Runtime | `docs/08_DATA_ARCHITECTURE_INFRASTRUCTURE_LOCAL_RUNTIME_SOURCE.md` |
+| 09 — Registro decisioni e avanzamento | `docs/09_REGISTRO_DECISIONI_AVANZAMENTO_SOURCE.md` |
+| 10 — Handoff e continuità tra chat | `docs/10_HANDOFF_CONTINUITA_CHAT_SOURCE.md` |
+
+Il Documento 00 include sia la versione estesa sia la versione ripetuta/condensata presenti nella fonte. Le pagine sono state ripartite secondo gli intervalli individuati nell'indice sorgente. Prossimo passaggio: verifica di integrità dei singoli file e confronto incrociato dei contenuti. La documentazione non è ancora dichiarata chiusa.
