@@ -51,3 +51,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 ## Operating Intelligence e Macro Surveillance
 - [Specifica Operating Intelligence, Macro Research e Market Surveillance](docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md): briefing mattutini/settimanali, sorveglianza intraday, macro/news/geopolitica, previsioni condizionate degli eventi economici e Forecast Ledger.
+
+
+## Analisi dettagliata indicatori
+- [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.
