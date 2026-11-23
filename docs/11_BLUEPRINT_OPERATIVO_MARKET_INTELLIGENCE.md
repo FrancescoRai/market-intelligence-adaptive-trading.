@@ -1,0 +1,249 @@
+# BLUEPRINT OPERATIVO — MARKET INTELLIGENCE E INTEGRAZIONE DEI TRE INDICATORI
+
+Versione: 1.0  
+Data: 2026-11-23  
+Stato: **indirizzo architetturale operativo — da implementare e validare**  
+Mercati iniziali: XAUUSD e Nasdaq CFD  
+Riferimento sorgente: `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` (conversazione Gemini, 67 pagine)  
+Repository: `FrancescoRai/market-intelligence-adaptive-trading.` — branch `main`
+
+---
+
+## 1. Perché esiste questo documento
+
+Questo documento fissa il filo logico del sistema e prevale sulle implementazioni isolate quando si decide la responsabilità di un nuovo modulo.
+
+Il progetto non deve diventare una collezione casuale di indicatori e detector. Deve ricostruire il mercato, riconoscere le sue fasi, comprendere il contesto, formulare scenari alternativi e valutare opportunità e rischio. I tre indicatori TradingView forniti nella conversazione Gemini sono **fonti di logiche e prospettive specialistiche**, non tre strategie da copiare e non tre votanti BUY/SELL.
+
+Il codice attuale è una base tecnica parziale. Non dimostra ancora che il sistema possieda una visione completa del mercato né che sia profittevole.
+
+## 2. Obiettivo decisionale del sistema
+
+Per ogni strumento e orizzonte il sistema deve poter rispondere, con evidenze tracciabili:
+
+1. In quale regime/fase si trova il mercato? Trend, range, compressione, espansione, transizione o stato non determinabile.
+2. Qual è la struttura osservabile sui diversi timeframe? Quali swing, rotture, livelli e aree sono confermati?
+3. Dove si concentra la liquidità potenziale e quali livelli sono stati raggiunti, respinti, attraversati, spazzati o invalidati?
+4. Il mercato sta accumulando, manipolando, distribuendo, continuando un trend o cambiando comportamento? Quali evidenze sostengono o contraddicono l'interpretazione?
+5. Quali contesti macro, intermarket, sessionali e storici possono spiegare o condizionare il movimento?
+6. Quali scenari alternativi sono plausibili, quali condizioni li attivano e cosa li invalida?
+7. Esiste un'opportunità operativa con vantaggio verificabile, oppure è meglio attendere/non operare?
+8. Se esiste una posizione, quali evidenze suggeriscono mantenerla, ridurre, uscire o proteggere il profitto? Nessuna gestione deve essere dedotta da un singolo indicatore.
+
+L'obiettivo economico è costruire un processo capace di identificare opportunità asimmetriche e proteggere il capitale. Non si promettono rendimenti né si definiscono obiettivi di profitto come risultati garantiti.
+
+## 3. Ruolo dei tre indicatori
+
+### 3.1 TrendSurfer Pro 8.6 — contesto di trend e gestione della continuazione
+
+**Ruolo principale:** arricchire la lettura di regime/direzionalità e aiutare a distinguere trend persistente, pullback, perdita di spinta e possibile transizione.
+
+Non deve generare ingressi ripetuti ogni volta che una condizione resta vera. Il suo contributo è soprattutto contestuale:
+
+- **Trend state:** direzione, persistenza, forza/efficienza e stabilità, con timeframe e timestamp.
+- **Trend quality:** convergenza o divergenza tra le sue misure (ad es. EMA750, VWAP, Butterworth, VIDYA, SuperTrend) senza assumere che siano tutte indipendenti.
+- **Pullback vs reversal:** valutare se il ritracciamento conserva la struttura del trend oppure rompe condizioni che lo sostenevano.
+- **Continuation opportunity:** segnalare una possibile finestra di continuazione solo quando pullback, struttura, liquidità e contesto sono coerenti; non equivale a un ordine.
+- **Trade management evidence:** eventuale perdita di trend, rottura di struttura, cambio di regime o condizioni di trailing/uscita da sottoporre al Trade Management Engine.
+
+**Cosa non deve fare:** imporre EMA750 o un filtro master come verità universale; sommare indicatori correlati come voti indipendenti; aprire una nuova posizione a ogni barra; autorizzare piramidazione automatica; confondere una condizione persistente con un nuovo evento.
+
+Le uscite e il trailing non saranno una trascrizione automatica delle opzioni Pine. Il motore di gestione dovrà distinguere invalidazione strutturale, deterioramento del trend, target/liquidità raggiunta, rischio residuo e costi di esecuzione.
+
+### 3.2 AMD — interpretazione della sequenza di fase
+
+**Ruolo principale:** riconoscere una possibile sequenza temporale di accumulazione → manipolazione → distribuzione/espansione e collocare gli altri eventi di mercato all'interno di tale sequenza.
+
+Il codice sorgente AMD include parametri per range di accumulazione (lunghezza e ampiezza ATR), finestra di ricerca della manipolazione, soglia FVG, modalità di ingresso alla formazione o al retest FVG, e impostazioni di trade management (ATR stop, RR, ecc.).
+
+Nel nostro sistema questi elementi vanno separati:
+
+- **Accumulation candidate:** range compresso rispetto a una misura di volatilità e con durata definita.
+- **Manipulation candidate:** escursione oltre un estremo/riferimento del range, con caratteristiche di rientro o mancata accettazione da formalizzare dalla fonte.
+- **Expansion/distribution candidate:** movimento successivo e relativo comportamento strutturale; non etichettare automaticamente ogni espansione come distribuzione.
+- **Sequence state:** stato esplicito (ad es. NONE, ACCUMULATION_CANDIDATE, MANIPULATION_CANDIDATE, EXPANSION_CANDIDATE, INVALIDATED, COMPLETED) con transizioni, timeout e invalidazioni.
+- **FVG relation:** FVG può essere una possibile evidenza/area di retest nella sequenza AMD, non la definizione di AMD né condizione universale per tutte le sue applicazioni.
+- **Trade management:** i parametri SL/RR/BE/trailing presenti nell'indicatore sono ipotesi da isolare e validare, non regole automaticamente adottate.
+
+AMD deve aggiungere contesto temporale e sequenziale, non produrre da solo BUY/SELL. Un range può essere semplice congestione; una rottura può essere breakout genuino; una manipolazione non è dimostrata dalla sola wick.
+
+### 3.3 Contrarian Level Strength PRO v20 FIX — qualità dei livelli e reazione del prezzo
+
+**Ruolo principale:** contribuire alla valutazione dei livelli/zone e della qualità della reazione del prezzo, soprattutto per setup contrarian, sweep, rejection e possibile inversione.
+
+Dal codice riportato nella fonte emergono un sistema di livelli, strength score, sweep/reaction, filtri di contesto e una dashboard che espone una valutazione composta. La logica va scomposta prima di essere replicata.
+
+Il sistema dovrà estrarre separatamente:
+
+- identità e provenienza del livello;
+- tipo di livello e timeframe di origine;
+- distanza del prezzo e volatilità al momento dell'avvicinamento;
+- numero e qualità delle interazioni precedenti;
+- modalità di arrivo (impulso, compressione, gap, andamento lento);
+- sweep/breach, close di rientro, accettazione o rottura;
+- rejection/response successiva e tempo impiegato;
+- eventuali conferme/contraddizioni di struttura, regime, sessione e intermarket;
+- invalidazione e stato del livello (attivo, testato, respinto, sweep, rotto, scaduto).
+
+Il punteggio originale dell'indicatore non sarà copiato come probabilità. Ogni componente del punteggio dovrà essere ricostruibile; la sua utilità predittiva sarà misurata fuori campione. Il livello non è “forte” solo perché un algoritmo gli assegna un numero alto.
+
+**Uso atteso:** aiutare il sistema a capire se un'area merita attenzione, se la reazione è significativa e se un'ipotesi contrarian è sostenuta o smentita. Non deve contrastare automaticamente un trend forte senza evidenze di esaurimento/inversione.
+
+## 4. Architettura logica unificata
+
+La pipeline deve rispettare questo ordine:
+
+1. **Data Foundation:** dati grezzi, specifiche broker/strumento, timestamp, qualità, sessioni e provenienza.
+2. **Primitive measurements:** OHLC, volatilità, range, volume/tick volume correttamente qualificato, VWAP dove i dati lo consentono, indicatori matematici riutilizzabili.
+3. **Primitive detectors:** swing, struttura, livelli, FVG, BPR, OB, sweep, rejection, compressione, breakout, gap, pattern e altri detector scoperti nei codici e nelle fonti.
+4. **Methodology adapters:** interpretazioni composte TrendSurfer, AMD, Contrarian Level Strength e tutte le metodologie/casi studio estratti dai PDF. Gli adapter riutilizzano primitive condivise e non duplicano i calcoli.
+5. **Market State & Context:** stato unificato multi-timeframe e point-in-time, con regime, trend, struttura, liquidità, fasi, sessioni, volatilità e contesto macro.
+6. **Scenario Intelligence:** scenari rialzista, ribassista, laterale e transizione, con evidenze favorevoli/contrarie, livelli, trigger, invalidazione, orizzonte e dati mancanti.
+7. **Opportunity Assessment:** valuta se una situazione merita monitoraggio, attesa, ricerca o una proposta di trade. Non è un voto degli indicatori.
+8. **Risk & Trade Management:** controlli deterministici indipendenti; in questa fase nessuna esecuzione ordini.
+9. **Research & Learning:** misura separatamente il valore di ogni detector, adapter, combinazione e decisione di gestione.
+
+Nessun livello successivo può cancellare la provenienza o la distinzione tra dato, misura, rilevamento, interpretazione, ipotesi, scenario e decisione.
+
+## 5. Contratto comune per ogni detector/evidenza
+
+Ogni detector deve restituire un evento strutturato, non un semplice booleano:
+
+- `event_id`, `detector_id`, `detector_version`, `event_type`;
+- strumento, broker/source, timeframe e sessione quando pertinenti;
+- `event_time`, `available_at`, `observed_at`;
+- livelli/prezzi/zone e unità;
+- direzione solo se definita dalla regola;
+- stato e ciclo di vita (candidate, confirmed, active, tested, mitigated, invalidated, expired);
+- prerequisiti e parametri effettivamente usati;
+- evidenze di supporto e contrarie;
+- condizioni di conferma e invalidazione;
+- dipendenze da altri eventi;
+- limiti, dati mancanti e qualità del dato;
+- etichetta epistemica: MEASURED, DETECTED, INTERPRETED, HYPOTHESIS o VALIDATED.
+
+Il contratto deve impedire look-ahead e repaint: un evento è disponibile soltanto quando tutti i dati necessari erano effettivamente noti. Ogni detector deve dichiarare se opera su barra chiusa o intrabar; la prima implementazione storica privilegia la causalità su barre chiuse.
+
+## 6. Regole anti-duplicazione e anti-falsa-conferma
+
+- Un calcolo condiviso (ATR, swing, VWAP, ecc.) ha una sola implementazione canonica, parametrizzata e versionata.
+- Un medesimo dato usato da tre indicatori non diventa tre evidenze indipendenti.
+- Le misure derivate dalla stessa famiglia (es. medie/trend filter) devono essere raggruppate per dipendenza.
+- Un evento condiviso come FVG deve essere prodotto una volta e referenziato dagli adapter.
+- I tre indicatori non votano e non devono raggiungere una maggioranza.
+- Divergenze e conflitti sono conservati, non mediati in un punteggio opaco.
+- I pesi e gli score sono ammessi solo se espliciti, spiegabili e successivamente validati; nessun numero presentato come probabilità senza calibrazione.
+
+## 7. Regola speciale TrendSurfer: mantenere il trend senza overtrading
+
+Il sistema deve modellare il trend come uno **stato persistente**, non come un segnale nuovo a ogni candela.
+
+Un trend candidate può diventare trend confirmed secondo regole dichiarate. Finché lo stato resta valido, nuove barre aggiornano la qualità del trend ma non generano nuove entrate automaticamente.
+
+Una nuova opportunità di continuazione richiede un nuovo ciclo identificabile, ad esempio:
+- pullback o ritorno a una zona/struttura significativa;
+- condizione di rischio definita e non eccessiva;
+- nuova reazione/riattivazione confermata;
+- assenza di posizione già esposta sullo stesso rischio, salvo futura regola di scaling approvata;
+- limite di numero/frequenza e rischio aggregato controllato dal Risk Engine.
+
+L'uscita può essere proposta per invalidazione, deterioramento persistente, target/liquidità raggiunta o regola di gestione validata. Il sistema deve distinguere “trend ancora attivo” da “nuovo ingresso disponibile”.
+
+## 8. Regola speciale AMD: macchina a stati, non pattern singolo
+
+AMD deve essere modellato come sequenza con transizioni causali. Ogni fase ha prerequisiti, timeout, invalidazioni e prove contrarie. Non è lecito retro-etichettare un range come accumulazione solo perché dopo il prezzo è salito: in un replay la classificazione deve usare soltanto ciò che era noto in quel momento.
+
+Il FVG è una possibile componente della fase di espansione/retest, non il detector AMD stesso. La logica originale di ingresso al FVG deve essere conservata come variante sperimentale distinta.
+
+## 9. Regola speciale Contrarian Level Strength: livello e reazione nel contesto
+
+La forza di un livello è dinamica e dipende dal contesto. Il sistema deve distinguere:
+- livello strutturale o sessionale;
+- livello calcolato/derivato;
+- zona metodologica;
+- semplice massimo/minimo locale;
+- reazione osservata;
+- interpretazione contrarian.
+
+Un livello può perdere validità, essere consumato da test ripetuti o diventare supporto/resistenza opposta dopo una rottura. Il lifecycle deve conservare gli eventi storici, non cancellarli.
+
+## 10. Piano di implementazione ordinato
+
+### Fase A — Baseline e scomposizione delle fonti
+1. Conservare il codice Pine originale come fonte immutabile.
+2. Scomporre tutti e tre i codici funzione per funzione e input per input.
+3. Creare una matrice: funzione, calcolo, significato, dipendenze, repaint/look-ahead, output, ruolo nel sistema, modulo Python condiviso o adapter, test necessario.
+4. Segnalare funzioni visuali/dashboard/statistiche di trading che non servono al motore di intelligence e funzioni operative che richiedono una validazione separata.
+5. Confrontare i concetti con tutti gli 86 PDF pertinenti; il catalogo seed non limita la discovery.
+
+### Fase B — Fondamenta condivise
+6. Stabilizzare contratti evento e lifecycle.
+7. Completare primitive condivise e integrazione nel Market State.
+8. Aggiungere BPR, OB/Breaker, rejection, sweep/retest e altri detector solo dopo la mappatura sorgente.
+9. Implementare AMD state machine e adapter Contrarian/TrendSurfer riutilizzando le primitive.
+10. Integrare output versionati nel Market State e nella dashboard/CLI.
+
+### Fase C — Valutazione e ricerca
+11. Replay point-in-time e test anti-look-ahead/repaint.
+12. Valutare ogni componente separatamente: frequenza, copertura, falsi positivi, latenza, stabilità per asset/timeframe/regime/sessione.
+13. Valutare le combinazioni con ablation study: contributo marginale del componente rispetto alla baseline.
+14. Misurare trade management e scaling separatamente dagli ingressi.
+15. Validare out-of-sample, costi, spread, slippage e robustezza prima di qualsiasi impiego operativo.
+
+### Fase D — Solo dopo evidenza
+16. Scenario e opportunity assessment in shadow.
+17. Paper/demo controllato dopo criteri di accettazione.
+18. Qualsiasi autorizzazione live è una decisione umana separata e non è implicita nel completamento del codice.
+
+## 11. Matrice sintetica dei ruoli
+
+| Componente | Domanda primaria | Contributo | Non deve diventare |
+|---|---|---|---|
+| TrendSurfer Pro | Il trend è sano, in pullback o in deterioramento? | Regime/trend quality, continuation context, management evidence | Generatore di ingressi ripetuti |
+| AMD | In quale fase della sequenza potremmo trovarci? | Sequenza accumulazione/manipolazione/espansione | Segnale basato soltanto su FVG |
+| Contrarian Level Strength | Il livello e la reazione meritano attenzione? | Qualità contestuale del livello, sweep/rejection/contrarian evidence | Score opaco o inversione automatica |
+| Primitive detectors | Quali eventi sono oggettivamente osservabili? | Eventi riutilizzabili e causali | Indicatori che decidono da soli |
+| Scenario Engine | Quali evoluzioni condizionate sono plausibili? | Scenari e invalidazioni | Previsione certa |
+| Research Engine | Il contributo crea valore misurabile? | Evidenza statistica e confronto | Conferma a posteriori |
+
+## 12. Stato reale e limiti al 23 novembre 2026
+
+Già presenti nel codice (non dichiarati validati):
+- Data Foundation MT5 read-only, OHLC Parquet, SQLite e quality checks;
+- feature OHLC/ATR/volatilità e swing causali;
+- struttura HH/HL/LH/LL, BOS/CHoCH;
+- regime euristico;
+- livelli di periodo, liquidity pools e lifecycle iniziale;
+- Market State snapshot;
+- multi-timeframe context;
+- session levels;
+- prima lente geometrica IPDA;
+- detector FVG standalone;
+- ontologia seed e contratti KME;
+- registry PDF singolo.
+
+Ancora da integrare o completare:
+- scansione/import batch dell'intero corpus PDF;
+- estrazione semantica di tutti i concetti/casi studio, inclusi quelli non previsti nel seed;
+- lettura e scomposizione completa dei tre Pine Script;
+- detector BPR, OB/Breaker, rejection e gli altri rilevamenti emersi dai codici;
+- AMD state machine;
+- TrendSurfer adapter e stato trend/continuation;
+- Contrarian level/reaction assessment;
+- contratto comune eventi/lifecycle e integrazione completa nel Market State;
+- macro/intermarket e scenario intelligence;
+- research/backtest/replay completo.
+
+I test presenti sono stati aggiunti ma **non eseguiti**. Nessuna verifica runtime sul PC dell'utente è stata dichiarata. Nessuna CI/Actions deve essere avviata. Nessun ordine deve essere inviato.
+
+## 13. Regole permanenti per le prossime chat
+
+- Prima di ogni implementazione, spiegare quale domanda di mercato risolve e in quale livello della pipeline appartiene.
+- Non aggiungere un detector isolato senza definire input, output, causalità, lifecycle, dipendenze e integrazione.
+- Non trasformare l'indicatore sorgente in una strategia monolitica.
+- Non limitare la discovery ai concetti nominati dall'utente: estrarre autonomamente tutti i concetti, le regole, i casi studio, le limitazioni e le relazioni presenti nelle fonti.
+- Non dichiarare un componente utile/profittevole prima della ricerca.
+- Mantenere il focus sulla costruzione del sistema, non ripetere audit generali dei Markdown.
+- Modifiche dirette su `main`; no PR, branch, merge, Actions o CI.
+- Aggiornare Registro e Handoff a ogni milestone.
+- Il presente blueprint è la bussola funzionale per evitare implementazioni randomiche; ogni decisione che lo modifica deve essere esplicita e registrata.
