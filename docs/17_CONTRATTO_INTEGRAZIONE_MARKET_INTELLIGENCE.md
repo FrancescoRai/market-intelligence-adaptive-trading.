@@ -1061,3 +1061,7 @@ FX/metalli OTC e CFD hanno visibilità frammentata; il DOM broker non è book co
 ## 41. Contratto COT, capital flows e intermarket
 
 Applicare [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md). Distinguere position stock, transaction flow, funding, hedging e liquidity. COT deve essere point-in-time al release timestamp, conservare report type, gross long/short, spreading, net, %OI, trader count e vintage. La categoria CFTC descrive business purpose prevalente, non la motivazione della singola posizione. Net positioning e OI non sono segnali direzionali autonomi. Intermarket relations devono essere stimate condizionalmente e con timestamp/frequenza coerenti; no causalità da correlazione.
+
+## 42. Contratto Auction Market Theory e Market Profile
+
+Applicare [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). TPO e volume-at-price sono dimensioni distinte; ogni POC/VAH/VAL deve dichiarare metric namespace, session, feed e algoritmo. Acceptance/rejection non sono deducibili da una singola wick/close. Separare continuous auction, Market Profile e call auction venue-specific. NOII Nasdaq non è un feed NQ/CFD.
