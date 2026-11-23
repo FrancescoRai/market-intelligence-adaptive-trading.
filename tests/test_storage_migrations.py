@@ -288,3 +288,17 @@ def test_negative_migration_marker_fails_closed(tmp_path):
         SQLiteStore(database).initialize()
 
     assert migration_versions(database) == (-1, 1)
+
+
+def test_index_collation_mismatch_fails_closed(tmp_path):
+    database = tmp_path / "index-collation.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute("DROP INDEX idx_sync_symbol_time")
+        connection.execute(
+            """CREATE INDEX idx_sync_symbol_time
+               ON data_sync_runs(symbol COLLATE NOCASE, timeframe, started_at)"""
+        )
+
+    with pytest.raises(RuntimeError, match="Ambiguous"):
+        SQLiteStore(database).initialize()
