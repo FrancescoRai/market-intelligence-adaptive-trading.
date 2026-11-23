@@ -748,3 +748,50 @@ Il detector HTF usa lo stesso `getBPRFvg()` tramite `request.security()` senza d
 - **TS-G65 — Candidate FVG lifecycle unbounded by age:** rimozione per mitigazione ma nessun expiry temporale esplicito; bprCount limita box BPR, non il pool candidati.
 - **TS-G66 — HTF provisional state:** request.security senza lookahead esplicito; barra HTF realtime può mutare fino a close. Conservare provisional/confirmed e available_at.
 
+
+
+## 39. Liquidity Sweep — mappatura input, pivot e interazione con il Trade Manager
+
+### 39.1 Input e call site
+
+- `enableLiqSweep` (true): abilita i due pattern di sweep, i marker/linee, l'input del Trade Manager `Liquidity Sweep` e gli alert sweep. Se disattivato, i relativi segnali non vengono prodotti.
+- `sweepLookback_TS` (1, range 1–10): usato soltanto dal pattern di re-entry su più barre, che cerca una chiusura precedente oltre lo swing e una chiusura corrente di rientro.
+- `swingLenSweep_TS` (5, range 1–50): destra/sinistra del pivot; determina il ritardo di conferma e l'origine storica del livello.
+- `sweepEMAFilter_TS` (true): long solo sopra EMA750, short solo sotto.
+- `sweepVIDYAFilter_TS` (false): long sopra VIDYA, short sotto.
+- `sweepVWAPFilter_TS` (false): long sopra VWAP, short sotto.
+- `showSweepLines_TS` (true): solo linea grafica; non abilita/disabilita il detector.
+
+Il detector applica inoltre time filter, Volatility Score, BPR Master Filter, ATR Mode, MT Candles e SuperTrend Master Filter. Non applica direttamente VWAP/EMA750 Master Filter globali: usa i propri toggle sweepEMA/VIDYA/VWAP; quindi il filtro locale può restare attivo anche quando un master filter globale è disattivato.
+
+### 39.2 Due pattern non equivalenti
+
+1. **Sweep same-bar:** bearish se high supera l'ultimo swing high confermato e close torna sotto; bullish se low scende sotto l'ultimo swing low e close torna sopra.
+2. **Re-entry multi-bar:** bearish se una delle chiusure precedenti entro `sweepLookback_TS` era sopra l'ultimo swing high e la close corrente rientra sotto; bullish speculare. Non richiede che la barra corrente ripassi con il wick oltre il livello: è una conferma di rientro dopo una precedente close esterna.
+
+Il secondo pattern non è semplicemente un wick sweep più lungo: la condizione è basata su close precedente fuori livello e close corrente di rientro. L'adapter deve mantenere `same_bar_reclaim` e `delayed_close_reentry` come eventi distinti.
+
+### 39.3 Pivot confirmation e causalità
+
+`ta.pivothigh/low` usa `swingLenSweep_TS` barre a sinistra e a destra. Il livello è attribuito a `bar_index - swingLenSweep_TS`, ma diventa conoscibile soltanto sulla barra di conferma corrente. Le variabili last/previous pivot conservano sia il prezzo sia l'indice d'origine. I marker e le linee possono quindi essere disegnati sulla barra del segnale o retrodatati al pivot, ma `available_at` non può essere retrodatato.
+
+### 39.4 Sweep Master Filter
+
+`lastSweepBar` viene aggiornato solo quando `bullSweep_TS` o `bearSweep_TS` finali sono veri, dopo i filtri locali e globali applicati dal detector. Non viene aggiornato da un pattern grezzo che fallisce uno dei filtri. `passesSweepMasterFilter()` consente poi segnali nelle `sweepMasterFilterBars` successive (default 5). Il filtro globale può quindi significare, più precisamente, "entro N barre da un sweep qualificato dal set corrente di filtri", non entro N barre da qualsiasi breach/reclaim osservato.
+
+Il segnale sweep non applica a sé stesso `passesSweepMasterFilter()`, evitando la dipendenza circolare. La condizione realtime può variare intrabar; gli alert dedicati sono configurati a bar close, ma lo stato del detector durante la barra non va considerato definitivo.
+
+### 39.5 Swing Mode TP e provenienza del livello
+
+Il Trade Manager usa `prevSHSweepTS`/`prevSLSweepTS` (il pivot precedente al più recente) come target in Swing Mode, non `lastSHSweepTS`/`lastSLSweepTS`. Se il pivot precedente non è sul lato utile dell'entry, il prezzo target ricade sul RR fisso. Tuttavia `tpBar` viene comunque assegnato al precedente pivot se esiste, anche quando il prezzo TP è il fallback RR; `swOpenTrade()` riceve quel prezzo TP e quell'indice per la linea Swing→TP. Ne può derivare una linea grafica che parte dalla barra di un vecchio pivot ma termina al prezzo fallback RR, creando un'associazione visiva fuorviante.
+
+Questo non cambia il prezzo TP simulato, ma è un problema di provenance/presentazione. Per il MIE, un target swing deve contenere `target_source_level_id`, `target_price`, `target_origin_time`, `target_available_at` e `fallback_reason`; se si usa fallback RR non deve restare un riferimento grafico al pivot scartato.
+
+## 40. Rilievi Sweep aggiuntivi
+
+- **TS-G67 — Two distinct sweep patterns:** same-bar wick reclaim e delayed close re-entry sono condizioni diverse; conservarle come event_type distinti.
+- **TS-G68 — Pivot origin vs availability:** pivot retrodatato di N barre ma confermato solo alla barra corrente; available_at causale.
+- **TS-G69 — Sweep Master Filter qualified-only:** lastSweepBar si aggiorna dopo i filtri, non per ogni pattern grezzo; descrivere il gate come sweep qualificato.
+- **TS-G70 — Local vs global filters:** i filtri locali EMA/VIDYA/VWAP sweep sono indipendenti da alcuni master filter globali; registrare entrambi.
+- **TS-G71 — Swing TP origin mismatch on fallback:** target può ricadere su RR ma tpBar resta riferito al precedente pivot, con linea Swing→TP potenzialmente fuorviante.
+
