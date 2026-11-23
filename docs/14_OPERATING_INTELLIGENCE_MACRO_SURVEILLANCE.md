@@ -303,3 +303,10 @@ Il sistema è funzionalmente maturo quando può:
 - non produrre ordini o superare i limiti del Risk Engine.
 
 Questa specifica amplia la visione del prodotto; non dichiara implementate le funzioni sopra elencate.
+
+
+## 17. Knowledge base e metodologie operative dell'utente
+
+La conoscenza non deve essere limitata ai tre Pine Script. Il Knowledge/Methodology Engine deve indicizzare, estrarre e confrontare i concetti, le metodologie, le regole, gli esempi e i casi studio presenti negli 86 PDF pertinenti già indicati nel progetto. Per ogni contenuto mantenere documento/pagina, citazione o estratto, definizione, condizioni, controesempi, prerequisiti, limiti e stato di conoscenza. Distinguere ciò che il documento afferma da ciò che il sistema ha verificato e da ciò che è stato validato quantitativamente.
+
+CRT e MSNR (Malaysian Support and Resistance), incluse le varianti di supporto/resistenza e role reversal descritte dall'utente, devono essere considerate metodologie candidate da formalizzare e confrontare con IPDA, Wyckoff e gli altri framework trovati nei PDF. Non assumere che una metodologia sia universalmente valida o superiore: ricostruire regole operative, contesti, invalidazioni e condizioni di applicabilità, poi confrontare in replay e out-of-sample. L'Opportunity Assessment deve poter utilizzare una metodologia selezionata quando il contesto è adatto, senza forzare ogni mercato dentro lo stesso schema.
