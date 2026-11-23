@@ -143,3 +143,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — terza tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.46–70, Nison pp.41–65 e Villahermosa/Wyckoff pp.46–70: Gann/Fibonacci/armonici; Hammer/Hanging Man/Engulfing; ordini passivi/aggressivi, cause/effect ed effort/result. Review ancora parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — quarta tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.71–90, Nison pp.66–85 e Villahermosa/Wyckoff pp.71–90: timeframe/session data contract, P&F/Kagi/Heikin Ashi, Stars/Doji Stars/Shooting Star e classificazione Wyckoff ambigua. Review parziale; nessuna validazione empirica o edge dimostrato.
