@@ -549,3 +549,11 @@ Completata la prima famiglia. Consultare docs/17 sezione 26 e docs/13 sezione 5.
 La primitive condivisa è la misurazione OHLC-reference con eventi atomici, non un booleano sweep. Conservare reference type/ID, origin_time, available_at, pattern variant, filter mask, source events e correlation group. Sweep Master TrendSurfer è stato derivato da sweep qualificato, non nuova evidenza. Nessun runtime modificato.
 
 Prossima famiglia: FVG e BPR, confrontando primitive FVG base, soglia ATR AMD, retest/mitigation e pairing BPR TrendSurfer. Dopo ogni famiglia aggiornare docs/17, docs/13, Registro e Handoff.
+
+### Cross-source audit 2/6 — FVG e BPR
+
+Completata la seconda famiglia. Consultare docs/17 sezione 27 e docs/13 sezione 5.36. FVG geometrico 3-candle è la base comune; TrendSurfer aggiunge middle-close filter per i FVG candidati BPR, AMD aggiunge soglia ATR, range boundary e manipulation precedente. Contrarian non genera FVG/BPR nel sorgente.
+
+Decisioni: FVG base + predicate versionati; available_at del detector Python resta all'open della barra dopo la terza candela, mentre Pine può essere provisional intrabar. Separare FVG source zone, BPR composite zone e AMD pending retest. BPR conserva source_fvg_ids e pairing version; il pairing sorgente può usare FVG same-direction, generare più BPR e riutilizzare FVG. Display EMA BPR non è validità. AMD-G01 array fvgZones senza var resta difetto statico da confermare su TradingView; non replicare.
+
+Prossima famiglia: livelli, zone e Order Blocks. Confrontare Level Registry esistente, profili manuali CLS, accumulation bounds AMD, PD/session/swing levels e OB TrendSurfer; mantenere lifecycle e origine differenti.
