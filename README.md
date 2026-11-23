@@ -103,3 +103,5 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Institutional positioning, capital flows e intermarket
 - [Institutional Positioning, Capital Flows & Intermarket](docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md): COT point-in-time, categorie, funding/leverage, capital flows, relazioni cross-asset condizionali e Market Profile.
+
+- [Auction Market Theory & Market Profile](docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md): TPO vs Volume Profile, value migration, Initial Balance, acceptance/rejection, session/composite profiles e distinzione dalle aste formali di venue.
