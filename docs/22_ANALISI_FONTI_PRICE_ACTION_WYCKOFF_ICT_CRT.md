@@ -486,3 +486,44 @@ Nison descrive il principio per cui una vecchia resistenza può diventare suppor
 5. Separare l'osservazione del test dalla narrativa sui partecipanti intrappolati.
 
 Stato: SOURCE_EXTRACTED_PARTIALLY; PDF page mapping, figure review e confronto multi-fonte ancora aperti.
+
+## 19. Fonti istituzionali preliminari — COT, Open Interest e Intermarket
+
+### 19.1 SRC-MKT-01 — G. Defendi, L'analisi tecnica e i mercati finanziari
+
+Sono state lette direttamente le pagine PDF 293–299 e 332–337.
+
+**PDF pp.293–294 — Volume e Open Interest**
+- Defendi presenta quattro combinazioni di volume e OI: entrambi in aumento; volume alto/OI in calo; volume basso/OI in aumento; entrambi in calo.
+- La fonte attribuisce a tali combinazioni interpretazioni su persistenza, chiusura di posizioni, consolidamento e possibili fasi di accumulazione/distribuzione.
+- Per la MIE queste sono ipotesi source-specific, non una regola universale: OI aggregato non rivela da solo quale lato abbia iniziato una posizione né l'identità dei partecipanti. Un contratto aperto ha sempre un long e uno short.
+
+**PDF pp.295–299 — COT**
+- La fonte illustra il report settimanale e la distinzione tra categorie di operatori, posizioni long/short, net positioning e variazioni settimanali.
+- Defendi descrive i Commercial soprattutto come hedger e i Non Commercial come operatori spesso trend-following; questa è una semplificazione didattica attribuita all'autore, non una classificazione universale dei flussi istituzionali.
+- Per l'uso quantitativo vanno preservati report type, mercato, categoria ufficiale, as-of date, publication time, gross long/short, net, spread e OI. Il dato non è intraday e non può essere usato prima della pubblicazione.
+
+**PDF pp.332–337 — Intermarket e risk-on/risk-off**
+- La fonte propone una lettura dei flussi tra valute, azioni, obbligazioni e commodities e descrive regimi risk-on/risk-off.
+- Le relazioni presentate sono esempi storici e contestuali. La MIE deve stimare stabilità, lead/lag e dipendenza dal regime, non codificare correlazioni permanenti.
+
+### 19.2 SRC-MKT-02 — I consigli dei grandi trader, pp.263–266
+
+La fonte precisa che nel COT la categoria Commercial può includere produttori, trasformatori, grossisti/utilizzatori e Swap Dealer che coprono esposizioni swap; distingue inoltre Large Speculators e Nonreportable. Evidenzia che l'interpretazione delle categorie sui futures finanziari può essere meno chiara rispetto alle commodities fisiche e che le posizioni spread devono essere considerate.
+
+**Decisione MIE:** non usare la dicotomia “Commercial = istituzionale informato / Noncommercial = speculatore / Nonreportable = retail” come modello universale. Il mapping deve rispettare il report e il mercato.
+
+### 19.3 SRC-EXEC-01 — VWAP come execution benchmark
+
+L'estratto semantico di Advanced Techniques in Day Trading descrive VWAP come benchmark per valutare la qualità del prezzo medio di esecuzione di ordini rilevanti. Il caso descritto è equity intraday. Non prova che ogni test VWAP mostri la presenza di un dealer o di un grande ordine; la trasferibilità a futures, spot OTC e CFD resta da verificare.
+
+### 19.4 Implicazioni architetturali
+
+1. Separare volume, OI, posizioni COT, opzioni OI e aggressor flow.
+2. Conservare data di riferimento e data di pubblicazione dei report ritardati.
+3. Distinguere posizioni direzionali da hedge, spread, roll e trasferimenti di rischio.
+4. Trattare le relazioni intermarket come condizionate dal regime e dall'orizzonte.
+5. Non attribuire gamma dealer senza segno/attribution delle posizioni.
+6. Trattare VWAP come benchmark di execution/volume, non come prova di intenzione istituzionale.
+
+Stato: SOURCE_EXTRACTED_PARTIALLY; tassonomie e interpretazioni da confrontare con fonti ufficiali e testi di microstruttura.
