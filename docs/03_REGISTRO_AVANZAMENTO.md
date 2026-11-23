@@ -1221,3 +1221,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - File aggiornati in questa tranche: docs/37, Registro, Handoff.
 - Prossimo: completare la matrice puntuale di tutti i 97 Test ID e verificare i contratti Source/Evidence Registry prima di qualsiasi implementazione; mantenere docs/17 §32.4 NON CHIUSO.
 - Stato: audit statico esteso ma non completo.
+
+## 2026-11-23 — Matrice completa docs/18 (97 casi)
+
+- Letti staticamente tutti i 13 file di test Python e confrontati con ogni ID del piano docs/18.
+- Pubblicata in docs/18 §12.1 la matrice individuale dei 97 casi: 7 COPERTO, 9 PARZIALE, 81 ASSENTE / GATE.
+- I casi COPERTO sono FVG-001…004, FVG-010, VSV-006 e VSV-007. I parziali sono FVG-009, FVG-012, SWP-001, REF-001…004 e VSV-004…005.
+- I test trasversali Data Foundation/MIE non sono conteggiati come parity/cross-source se non riproducono la fixture e l'aspettativa specifica.
+- Nessun test/import/lint/replay/backtest/CI/Actions eseguito.
+- File aggiornati: docs/18 §12.1 e docs/37 §11; aggiornamento Registro/Handoff.
+- Prossimo: definire la remediation backlog per i requisiti P0 già dimostrati mancanti, senza iniziare adapter bloccati. Priorità immediata resta A-021 (OHLC PIT in Market State), poi A-029 (freshness MTF) e i P0 Data Foundation.
