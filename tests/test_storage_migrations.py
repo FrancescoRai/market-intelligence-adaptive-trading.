@@ -206,3 +206,72 @@ def test_future_schema_version_fails_closed_without_downgrade(tmp_path):
         SQLiteStore(database).initialize()
 
     assert migration_versions(database) == (1, 2, 4)
+
+
+def test_marker_and_structure_disagreement_fails_closed(tmp_path):
+    database = tmp_path / "marker-mismatch.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute("INSERT INTO schema_migrations(version) VALUES (2)")
+
+    with pytest.raises(RuntimeError, match="Ambiguous|disagree"):
+        SQLiteStore(database).initialize()
+
+    assert migration_versions(database) == (1, 2)
+
+
+def test_unexpected_index_fails_closed_without_schema_repair(tmp_path):
+    database = tmp_path / "unexpected-index.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE INDEX unexpected_idx ON instruments(symbol)")
+        before = connection.execute(
+            "SELECT type, name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+
+    with pytest.raises(RuntimeError, match="Ambiguous"):
+        SQLiteStore(database).initialize()
+
+    with sqlite3.connect(database) as connection:
+        after = connection.execute(
+            "SELECT type, name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+    assert after == before
+
+
+def test_failed_migration_rolls_back_ddl_and_markers(tmp_path, monkeypatch):
+    import market_intelligence.storage as storage
+
+    database = tmp_path / "rollback.sqlite"
+
+    def fail_after_v2_table_creation(connection):
+        connection.execute(
+            """CREATE TABLE sync_cursors (
+                source TEXT NOT NULL,
+                symbol TEXT NOT NULL,
+                timeframe TEXT NOT NULL,
+                last_closed_bar_time TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (source, symbol, timeframe)
+            )"""
+        )
+        raise RuntimeError("injected migration failure")
+
+    monkeypatch.setattr(
+        storage,
+        "_MIGRATIONS",
+        (
+            (1, storage._migration_v1),
+            (2, fail_after_v2_table_creation),
+            (3, storage._migration_v3),
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="injected migration failure"):
+        SQLiteStore(database).initialize()
+
+    with sqlite3.connect(database) as connection:
+        objects = connection.execute(
+            "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    assert objects == []
