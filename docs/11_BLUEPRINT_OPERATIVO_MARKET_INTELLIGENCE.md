@@ -262,3 +262,28 @@ Il sistema deve produrre scenari condizionati per CPI, PCE, NFP, FOMC e altri ev
 Il briefing mattutino deve spiegare cosa è successo, cosa cambia, cosa è atteso, quali scenari sono attivi, quali evidenze li supportano/contraddicono, quali livelli e trigger monitorare e perché può essere corretto attendere. Ogni previsione deve essere salvata in un Forecast Ledger point-in-time e valutata senza modifiche retroattive.
 
 L'AI sintetizza, formula ipotesi e cerca contraddizioni; i motori deterministici calcolano feature, eventi e rischio. Nessuna previsione è certa e nessuna funzione di analisi autorizza ordini. L'obiettivo è massimizzare accuratezza misurabile, non promettere il 100%.
+
+
+## Intelligence sociale, confronto esterno e selezione adattiva delle metodologie
+
+L'Intelligence Layer deve affiancare ai dati di mercato e macro una componente di **External Research & Crowd Intelligence**. Deve confrontare le proprie ipotesi con analisi pubbliche, studi, commenti di economisti, ricercatori e trader, non per seguire l'opinione prevalente ma per cercare conferme, obiezioni, spiegazioni alternative e segnali che il modello non ha considerato. Ogni fonte va valutata per autorevolezza, competenza sul tema, trasparenza metodologica, timestamp, conflitti d'interesse, tracciabilità dei dati e storico delle previsioni quando disponibile. Le opinioni non sono fatti e il consenso social non equivale a consenso di mercato.
+
+Una componente separata di **Retail/Crowd Sentiment** può raccogliere, nei limiti delle API, dei termini d'uso e dei costi, contenuti da Reddit e altre community/social pertinenti. Finnhub è un candidato per dati finanziari, calendario, news e sentiment dove effettivamente disponibile; Reddit API e ulteriori provider social sono candidati da verificare. Non si assume che tutte le piattaforme offrano API gratuite, accesso completo o dati storici utilizzabili: prima di integrare una fonte vanno verificati endpoint, copertura per XAUUSD/Nasdaq, latenza, limiti, licenza, retention, costo e stabilità.
+
+Il sentiment deve essere misurato per strumento/argomento, piattaforma, finestra temporale e popolazione campionata, distinguendo almeno volume di discussione, direzione, intensità, dispersione/disaccordo, variazione nel tempo e qualità/affidabilità del campione. Rilevare spam, bot, duplicati, campagne coordinate, sarcasmo, ticker ambigui e bias di selezione. Conservare campione, timestamp e metodo; mostrare copertura e confidenza del dato. Non fondere in un unico numero retail, analisti, flussi istituzionali e posizionamento futures.
+
+L'uso contrarian del sentiment retail è un'ipotesi da testare, non una regola: sentiment estremamente sbilanciato può talvolta essere informativo, ma può anche accompagnare trend forti e prolungati. Non generare automaticamente il trade opposto. Cercare conferme indipendenti in prezzo/struttura, liquidità, volumi, OI, opzioni e catalizzatori; verificare se il sentiment anticipa, segue o è già incorporato nel prezzo. Non chiamare «accumulazione istituzionale» un movimento solo perché la community retail è sbilanciata dall'altra parte.
+
+### Research debate e cross-examination
+
+Per gli scenari principali, il sistema può avviare una ricerca esterna mirata: tesi prevalente, migliori argomenti contrari, analisi indipendenti, dati che mancano e divergenze tra fonti. Le fonti devono essere citate con data e collegamento, distinguendo ricerca accademica/istituzionale, analisi professionale e contenuti social. Non usare il numero di post o la popolarità di un autore come misura di verità. Le conclusioni esterne entrano nel dossier come evidenze con peso e limiti, non sovrascrivono i dati primari né il Forecast Ledger.
+
+### Adaptive Methodology & Opportunity Router
+
+Il sistema non deve scegliere una sola identità operativa giornaliera (per esempio «istituzionale», Wyckoff o CRT). Deve valutare il contesto e selezionare una o più metodologie candidate in base a regime, timeframe, volatilità, liquidità, sessione, catalizzatori e struttura osservata. Wyckoff, CRT, MSNR, IPDA/AMD, trend-following e approcci contrarian sono framework/adapter distinti da formalizzare e validare; nessuno ha priorità universale. Un contesto può supportare nello stesso giorno una lettura swing macro e un setup intraday CRT, purché orizzonti, trigger, invalidazioni e rischi siano separati e non si conti due volte la stessa evidenza.
+
+Un Router centrale deve confrontare opportunità e strategie candidate, rilevare conflitti e correlazioni, applicare criteri di qualità e passare le proposte al solo Risk/Position Manager centrale. L'AI può proporre il framework più adatto e motivare perché altri non sono applicabili; non può inventare segnali, cambiare regole di rischio o aggirare i vincoli deterministici. Il sistema può concludere che nessun framework è adatto e restare in attesa.
+
+### Vincolo di integrità dei dati social
+
+Nelle analisi preliminari sono stati rilevati placeholder di sentiment retail (esempio fisso LONG 82%) e valori macro/news non alimentati da dati reali: tali valori non devono essere trattati come osservazioni. Ogni campo sentiment deve avere fonte, timestamp, metodo, copertura e stato (reale, stimato, mancante, placeholder). Placeholder e dati mancanti devono essere esclusi da score, forecast e decisioni. Anche proxy di order flow ricavati da OHLC/tick volume non devono essere presentati come aggressione bid/ask o flusso istituzionale reale.
