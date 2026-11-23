@@ -810,3 +810,7 @@ Decisione: primitive geometriche atomiche e pattern methodology-specific. Accept
 | Repository | ATR SMA TR in features.py/regime.py; non Pine RMA | sessions.py richiede IANA/DST e definizioni esplicite | Nessuna volume feature canonica/feed-aware ancora presente |
 
 Decisione: ATR Feature Registry con smoothing/periodi distinti; Session Engine IANA con profili legacy versionati; Volume Feature Registry con volume_type (exchange/broker/tick/unknown), missingness e formula. Non equiparare score di volatilità, ATR normalizzato e regime; non chiamare order flow le proxy OHLC/candle-direction. Dettagli in docs/17 sezione 31.
+
+### 5.41 Review complessiva e gate pre-adapter
+
+La review trasversale delle sei famiglie, i limiti sorgente, le contraddizioni aperte, la lista dei test causali da scrivere e il gate di approvazione sono in docs/17 sezione 32. Stato: prima review documentale completata; gate NON CHIUSO. Non implementare adapter/runtime finché non sono soddisfatti i criteri della sezione 32.4.
