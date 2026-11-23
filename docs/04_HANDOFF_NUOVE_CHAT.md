@@ -756,3 +756,12 @@ Prossimo: completare il confronto con Murphy, Nison, Ross e le restanti fonti Pr
 ## Vincolo di continuità — audit integrale Markdown ancora aperto
 
 La lettura dei documenti centrali e delle sezioni operative rilevanti è stata effettuata per questa milestone, ma non dichiarare che ogni file Markdown del repository sia già stato letto integralmente. Restano da passare sistematicamente i documenti archivistici SOURCE 00–10 e PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md, verificando che non contengano requisiti o decisioni non riportati nei documenti operativi aggiornati. Prima di nuove modifiche architetturali, completare questo audit senza duplicare o sovrascrivere le specifiche correnti.
+
+
+## Checkpoint Price Action — Nison aggiunto
+
+Nuova fonte parziale SRC-PA-03: Steve Nison, Japanese Candlestick Charting Techniques (1991), file Library ultimatecandlestickbible.pdf. Evidenze recuperate alle pagine stampate 185–193 e 201–207: trendline, S/R, test, volume/durata e change of polarity con volume/open interest. Documenti aggiornati: docs/21 §11, docs/22 §18, docs/23 e docs/20.
+
+Paginazione PDF e figure restano da verificare. Esiste un secondo file Library Nison simile: non dichiarare duplicazione senza hash/confronto. Non convertire test count, volume, OI e durata in uno score composito arbitrario. Nessuna modifica runtime/adapter; nessun test.
+
+Prossimo: completare la lettura delle fonti Price Action/S&R già in Library (Murphy, ulteriori sezioni Defendi, Price Action Breakdown e fonti di Market Profile), verificando i riferimenti pagina. Poi aggiornare la matrice e i criteri di qualità/lifecycle; solo dopo chiudere l'audit Markdown residuo e definire il gate di implementazione.
