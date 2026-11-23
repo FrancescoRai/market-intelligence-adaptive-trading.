@@ -910,3 +910,12 @@ La fonte è utile per una tassonomia ampia di PA: OHLC, range/body/wicks, swing,
 Commit docs/35: `d3710db7d7651e95b2afce4101112041e14325b7`. Prossimo lavoro: continuare review page-level SRC-024 e confrontare PA/S&R con Murphy, Defendi, Nison, Wyckoff e ICT/SMC/CRT. Nessun pattern è validato e nessun edge è dimostrato.
 
 Vincoli: nessun runtime/adapter, test, CI/Actions, backtest, ordine o deployment; gate docs/17 pre-adapter aperto.
+
+
+## Checkpoint 2026-11-23 — SRC-024 Galen Woods, review testuale estesa
+
+La review testuale di How To Trade Price Action.pdf (SRC-024; Library ID libfile_0fb99a745d808191926f5d5dbdc62af4; 143 pagine) è stata estesa fino alle pp.2–143. Docs/35 contiene la mappa claim/pagine e le nuove sezioni su bar/candlestick/chart patterns, strategie oltre i pattern, S/R multi-origine, canali e trading records ex-ante/ex-post. La review delle figure non è sistematica e non è stata eseguita alcuna validazione empirica: non dichiarare edge.
+
+Decisioni da preservare: pattern ≠ strategia; market bias/context separato dal pattern; S/R come zone con provenance e lifecycle; wick e trapped traders non provano aggressor side o posizioni; le interpretazioni vanno attribuite alla fonte; i record ex-ante devono essere separati dagli outcome ex-post. Non equiparare automaticamente pattern PA a Spring/UTAD, sweep/MSS o CRT.
+
+Prossime attività: confronto con le altre fonti PA/S&R in Library (Murphy, Defendi, Nison e testi correlati), quindi dossier Wyckoff e ICT/SMC/CRT; mantenere aggiornati README, Registro e Handoff. Nessun test, Actions/CI, backtest, runtime/adapter, ordine o deployment. Gate docs/17 ancora aperto.
