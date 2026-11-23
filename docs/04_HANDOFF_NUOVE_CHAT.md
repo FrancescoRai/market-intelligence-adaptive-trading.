@@ -611,3 +611,18 @@ Vincoli invariati: niente merge/PR/branch, niente Actions/CI, niente test esegui
 Creato docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md con casi deterministici per tutte le sei famiglie e per provenance/idempotenza. Consultare anche docs/17 §33 e docs/13 §5.42. Il piano è scritto; test non implementati e non eseguiti. Le parity Pine richiedono sorgenti canoniche/fixture TradingView. Il gate §32 resta NON CHIUSO.
 
 Prossimo lavoro: review dei casi docs/18 e decisione dei contratti aperti, poi scrittura dei test (senza esecuzione) prima degli adapter. Nessuna modifica runtime/adapter fino all'approvazione.
+
+
+## Checkpoint operativo — 23 novembre 2026: prima tranche test causali
+
+Stato repository verificato su `main`; suite già esistente individuata prima di modificare i test. Estesi:
+- `tests/test_fvg.py`: confini stretti bullish/bearish e OHLC invalido high<low.
+- `tests/test_sessions.py`: DST Europe/Rome spring-forward, ora ripetuta fall-back, finestre sovrapposte.
+
+Mappatura aggiornata in `docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md` §12. La mappatura distingue copertura piena, parziale e casi non implementabili senza adapter/componenti mancanti. I 97 casi non sono tutti implementati.
+
+**Test non eseguiti.** Nessun runtime modificato, nessun test run, nessuna Actions/CI, nessun TradingView/replay/backtest, nessun ordine. Nessun adapter autorizzato; gate pre-adapter NON CHIUSO.
+
+Commit: `a5349e2f9b0177460f03da9f57203c840b820972`, `75a937ea4da4472527e72b299a02768c9ab76130`, `8ce408aa2f56728186f2c77762084c2dc52b937d`, `91e138d634cb4deaa96104c8775dc8aa22a237e7`, `c41bfbaee4b84043bf4002c000b8f1fa06aee655`.
+
+Prossimo: seconda tranche di test solo per comportamenti già presenti e poi decisioni architetturali residue; niente adapter finché il gate non sarà chiuso.
