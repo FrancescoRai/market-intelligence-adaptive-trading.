@@ -1227,3 +1227,35 @@ Nuovi punti:
 Review cumulativa: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
 
 Prossima tranche: Defendi pp.291–310; Nison pp.266–275. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Diciannovesima tranche Defendi/Nison
+
+Docs/36 §62–63 aggiornato dopo lettura diretta delle pagine PDF Defendi 291–310 e Nison 266–275.
+
+### Nuove acquisizioni
+- Defendi: rapporto S&P500/VIX, Bollinger sul VIX, volume/OI, COT e COT Index, Short Interest, Margin Debt, NAAIM Exposure Index/dispersione, AAII survey.
+- Nison: Market Profile/TPO, Initial Balance, range extension, price probe, extreme, prior value area, initiating/responsive activity, opzioni futures, pricing inputs e implied vs historical volatility.
+
+### Decisioni da preservare
+- Non trattare COT categories come identità certe o motivazioni dei partecipanti. Distinguere report Legacy/Disaggregated/TFF, futures-only/combined, as-of date e release timestamp.
+- OI è stock di contratti aperti; non rivela aggressor, dealer inventory, intenzione o trapped traders.
+- Short Interest riguarda securities/ETF nel relativo perimetro, non è un proxy diretto di futures/CFD/FX positioning.
+- Margin Debt è misura aggregata del credito a margine; usarlo come contesto di leva/fragilità, non come flusso intraday.
+- NAAIM e AAII sono survey con universi e frequenze specifici; non aggregarli con COT, OI, Put/Call o social sentiment in un unico score.
+- TPO/time-at-price e volume-at-price restano distinti. Nison associa value area al 70% volume, ma non codificare la formula senza riconciliare convenzione, feed, algoritmo e sessione con docs/29.
+- Acceptance/rejection e initiating/responsive activity sono interpretazioni contestuali, non prova di identità istituzionale.
+- IV, realized volatility, VIX/VXN e term structure sono oggetti distinti; nessuna candlestick rule sostituisce option surface e greche.
+- Le soglie contrarian riportate da Defendi (VIX, NAAIM/AAII, COT Index) sono source-specific e non validate.
+
+### Stato cumulativo
+- Defendi pp.2–310/477.
+- Nison pp.1–275/316.
+- Villahermosa/Wyckoff pp.2–248/248 (review testuale).
+- Visual review delle figure ancora incompleta; nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+### Prossima attività
+1. Eseguire visual review mirata delle figure appena incontrate: Defendi 5.32–5.44; Nison 17.1–17.3 e 18.1, registrando ciò che il testo non permette di verificare.
+2. Proseguire la tranche successiva: Defendi pp.311–330; Nison pp.276–285, mantenendo la stessa disciplina source-backed.
+3. Continuare in parallelo la ricerca istituzionale P0 e la riconciliazione dei Research Gap, senza restringere il progetto ai tre libri.
