@@ -616,3 +616,10 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Distinti TP label/color settings dai line extensions: tpAnomalyLineExtension determina anche la finestra di validità delle entry Anomalous TP Line Rejection/First Touch.
 - Aggiunte docs/16 sezioni 66–68, TS-G125…TS-G130; docs/13 sezione 5.30; docs/17 sezione 20.
 - Nessuna modifica runtime e nessuna esecuzione di test/TradingView/backtest/CI.
+
+## 2026-11-23 — TrendSurfer: Alerts Settings input map
+
+- Mappati tutti i 27 toggle Alerts Settings su detector/evento, default e canale Pine; distinti da enablePDAlert e dai tre alert del Trade Manager.
+- Chiarito il confine tecnico: alertcondition() non codifica frequenza; la frequenza è scelta nella UI TradingView. Le chiamate alert() hanno invece frequenza esplicita nel sorgente.
+- Aggiunte docs/16 sezioni 69–70, TS-G131; docs/13 sezione 5.31; docs/17 sezione 21.
+- Nessuna modifica runtime, nessun test/TradingView/backtest/webhook/Actions/CI.
