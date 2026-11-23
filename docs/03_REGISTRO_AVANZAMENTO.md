@@ -170,3 +170,19 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti; nessun runtime MT5 verificato.
 - Commit: `3f862dca8e58eebfb87175ece4a0d7afe73938aa`, `09493a3f4fc4b744b758b2514e7d57f87d2ba1e5`, `215aa6a5b1683fbe1de30935cfef1ba0f060cd20`, `bfd70e8a96ddc3c42a88c46b8c07c9dad7cf0711`, `d9d85f32553335e90183d879b99c9336894f4f03`.
 - Prossimo sviluppo: testare l'intera pipeline feature/structure e costruire un Market State snapshot versionato, poi livelli PDH/PDL e session ranges.
+
+
+## 2026-11-23 — MIE: liquidity levels e Market State v0.1
+
+- Aggiunto `liquidity.py` per Previous Day High/Low, Previous Week High/Low e Previous Month High/Low.
+- I livelli sono calcolati esclusivamente da periodi completati e diventano disponibili al primo timestamp osservato del periodo successivo. Ogni livello conserva ID, tipo, prezzo, periodo di riferimento, available_at, timeframe e fonte.
+- Confine dichiarato: le finestre sono periodi di calendario UTC, non sessioni di trading del broker. Non sono ancora implementati PDH/PDL secondo rollover broker, session highs/lows o calendario festività.
+- Aggiunto `market_state.py`: snapshot JSON versionato schema 0.1.0 con strumento, broker, as_of, qualità dati, OHLC, feature, swing confermati, eventi strutturali, livelli disponibili, incertezze e informazioni mancanti.
+- Regime, direzione, volatilità e sessione restano UNKNOWN: nessuna classificazione viene inventata in assenza dei relativi moduli.
+- CLI `analyze-features` ora produce anche `previous_period_levels.parquet` e `market_state.json`.
+- Riscritti in forma pulita i moduli `features.py` e `structure.py` per correggere difetti di formattazione/accesso alle righe rilevati durante l'ispezione statica. La verifica esecutiva resta rinviata alla fase concordata.
+- Aggiunti test per livelli daily/weekly, disponibilità temporale, duplicati e snapshot con filtro degli eventi futuri.
+- Aggiornato `src/README.md` con comandi, output e limiti.
+- Test non eseguiti; nessuna CI/Actions e nessun runtime MT5 verificato.
+- Commit principali: `09f02ae2d3f35c240483a05c382620f6c9268651`, `0254716d49e68529a608850790c822fc72f9da9d`, `859abceabe64db8b123d831cc97eeb0b12225b47`, `c6096a218964d418c86eeaa00fde14ecfe913db9`, `a2ca264e8ad74f5535571c0939f6b937e702ee9c`, `7f7ec29f81859f342730bebd6e511eb47cea534a`, `23172c4f73e2b84f1f0484f43ed63b382c821bb8`.
+- Prossimo sviluppo: costruire Market Regime Detection deterministico (Trend/Range/Compression/Expansion/Transition/Unknown) con feature esplicite e nessuna soglia presentata come calibrata; poi livelli swing/equal highs-lows e gestione stati active/tested/swept/broken.
