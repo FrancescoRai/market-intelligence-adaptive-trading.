@@ -189,3 +189,13 @@ La prima slice è stata ampliata:
 - CLI: `python -m market_intelligence analyze-mtf --symbol XAUUSD --timeframes W1,D1,H4,H1,M15,M5,M1`; output `multi_timeframe_context.json`.
 - Test aggiunti, NON eseguiti. Prima di questo comando occorre aver eseguito `analyze-features` sui singoli timeframe.
 - Prossimo: framework sessioni configurabile per broker/strumento e output contract MIE più ricco. Nessun trading execution.
+
+
+## Aggiornamento MIE — session range framework (23 novembre 2026)
+
+- Nuovo `sessions.py`: session high/low per definizioni esplicite di timezone/start/end, incluse sessioni overnight. Usa IANA timezone database e quindi conversione DST.
+- Non sono predefiniti orari di Asia/Londra/New York come regole broker. `config/sessions.example.json` è un esempio da adattare, non un calendario certificato.
+- Le sessioni incomplete non producono livelli; disponibilità dal primo bar open osservato a/oltre l'end configurato.
+- CLI: `analyze-features --sessions-config config/sessions.json`; output `session_levels.parquet` e livelli nello snapshot.
+- Test aggiunti, NON eseguiti.
+- Prossimo: output contract MIE con gerarchia Facts/Measurements/Events/Interpretations/Hypotheses/Conditions e snapshot per timeframe.
