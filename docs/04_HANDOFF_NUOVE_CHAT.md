@@ -1091,3 +1091,25 @@ Review cumulativa: Defendi pp.2–220/477; Nison pp.1–195/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.221–240; Nison pp.196–205; Villahermosa/Wyckoff pp.221–230. Continuare il dossier e poi riconciliare Source Registry e matrici. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Dodicesima tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.221–230, Nison pp.196–205, Villahermosa/Wyckoff pp.221–230. Leggere docs/36 §41–43.
+
+Decisioni da preservare:
+- Stochastic Fast/Slow: formula completa, lookback, smoothing, soglie versionate, input e zero-range/missing-data policy. La formula %D stampata da Defendi va conservata come source claim e riconciliata con implementazioni standard, senza correggerla silenziosamente.
+- Stochastic 80/20, %K/%D cross e divergence non sono reversal automatici; in trend forti possono produrre segnali controtrend prematuri.
+- RSI/MACD/Stochastic/MA sono derivazioni della stessa OHLC series: dependency lineage e ablation, niente majority vote.
+- Bollinger Bands introdotte solo a p.230: leggere il seguito prima di formalizzare squeeze/breakout e parametri.
+- Trendline: includere geometrie non standard; candlestick + trendline + S/R sulla stessa area sono evento composto con lineage.
+- Spring/Upthrust Nison sono source-specific; non equivalgono automaticamente a Wyckoff strict, ICT sweep o CRT. Separare penetration, reclaim, acceptance, retest e follow-through.
+- Precedenti swing high/low non sono resting orders osservati. VPOC è volume storico eseguito; VWAP è benchmark medio ponderato, non prova pending orders o difesa istituzionale.
+- Profile/VWAP data contract: feed, venue, session, volume type, window, binning, anchor, timezone e algorithm version; no trasferimento automatico futures/CFD/spot.
+- Take-profit via climax/Phase A/liquidity zones è policy candidata, non universale. I case studies non dimostrano edge; volume in calo non prova assenza di supply.
+
+Review cumulativa: Defendi pp.2–230/477; Nison pp.1–205/316; Villahermosa/Wyckoff pp.2–230/248. Visual review sistematica non eseguita; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.231–250; Nison pp.206–215; Villahermosa/Wyckoff pp.231–240. Continuare poi con riconciliazione Source Registry e matrici. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
