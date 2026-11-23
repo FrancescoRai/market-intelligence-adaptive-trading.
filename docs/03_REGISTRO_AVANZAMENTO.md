@@ -834,3 +834,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Decisione: test count, durata, volume e open interest sono feature separate; niente score arbitrario. Change of polarity richiede lifecycle e osservazioni successive, non flip al primo break.
 - Commit docs/23 24ca470030f1c9905bb8ae7c6e145d80412ebd48; docs/22 1461d857d626cc52268b3a9c1ee5afc743a5fb3d; docs/21 68145cdbaf6bb3195f1284fed904204354646fa4; docs/20 a6013f8520c61bb30e73b15ac69973a18d41944b.
 - Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
+
+## 2026-11-23 — Estensione istituzionale della Market Intelligence
+
+- Creata docs/24_INSTITUTIONAL_MARKET_STRUCTURE_POSITIONING_EXECUTION.md: framework istituzionale su partecipanti/mandati, microstruttura, inventory e hedging, opzioni/dealer positioning, futures/COT, execution benchmark, macro/intermarket, data tiers e point-in-time.
+- Consultate fonti Library: Defendi, L'analisi tecnica e i mercati finanziari, PDF pp.293–299 e 332–337; I consigli dei grandi trader, PDF pp.263–266; estratto preliminare su VWAP da Advanced Techniques in Day Trading.
+- Registrate le fonti in docs/21 e le evidenze in docs/22 §19; aggiornati docs/19 (tassonomia), docs/20 (Institutional Reference & Benchmark Map) e docs/23 §8 (confronto tra pattern e lettura istituzionale).
+- Decisioni: “istituzionale” non equivale a “smart money”; COT è ritardato e specifico per report/mercato; OI non è direzionale; options OI non rivela da solo il segno dealer gamma; VWAP è anche execution benchmark ma non prova presenza o intenzione istituzionale; correlazioni intermarket sono condizionate dal regime.
+- Limiti: le fonti sono estratti parziali; nessuna review completa o validazione empirica. Nessun provider o feed L2/L3/options flow è stato assunto disponibile.
+- Commit docs/24: 7364b44fd51aa362711c95c7c088f26c91f4052b; docs/19: 0b25afa260136433edbd978550e1775a7607cf4e; docs/20: 9192b4b6f0fc167bd99d52ba11e6f0458ce33e56; docs/21: e8a71fb5134185d6a47e24e8953c73be1b851b65; docs/22: e74f38eadb2976a9853dfa7a7daa4bf8142f595c; docs/23: f2b0f0e265c4aaa3fec1d602d182eb001531b311.
+- Nessuna modifica runtime/adapter; nessun test eseguito; nessuna GitHub Actions/CI avviata; nessun ordine o deployment.
