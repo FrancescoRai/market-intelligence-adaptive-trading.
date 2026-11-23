@@ -642,3 +642,25 @@ Dettagli in docs/16 sezioni 51–52.
 | TS-G104 | No institutional proof | Z-score close impulse + breakout close + wick-extreme base candle. | Naming neutrale, evidenza price-action. |
 
 Dettagli in docs/16 sezioni 53–54.
+
+### 5.24 TrendSurfer — Order Blocks (TS-G97…TS-G103)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G97 | OB base candle selection differs from tooltip | Bull seleziona low minimo, bear high massimo nel lookback; nessun controllo che la candela sia opposta all'impulso. | Specificare algoritmo e conservare origin_time/available_at; non assumere “last opposing candle”. |
+| TS-G98 | Double EMA gate on OB creation | Close impulso e bordo estremo della zona base devono entrambi essere oltre EMA OB. | Distinguere impulse_context_gate da zone_location_gate. |
+| TS-G99 | OB display toggles gate computation | show_bullish_ob/show_bearish_ob impediscono creazione; show_rejections_ob impedisce il detector. | Separare detector_enabled e visualization_enabled. |
+| TS-G100 | OB overlap checks same direction only | Overlap confronta zone attive bull-bull o bear-bear; bull/bear possono sovrapporsi. | Overlap policy esplicita per direzione e lifecycle. |
+| TS-G101 | OB lifecycle close-through/strict age | Mitigazione su close oltre bordo lontano; expiry solo age > max_age. | Eventi distinti wick penetration, close mitigation, expiry. |
+| TS-G102 | OB rejection geometry loses identity | Wick endpoint deve rimanere dentro la zona; output aggregato senza zone ID/prezzo. | Event payload con order_block_id, zone bounds e rejection geometry. |
+| TS-G103 | OB creation/rejection filter masks differ | Creation non usa VolScore/MT Candle; rejection li applica insieme a filtri aggiuntivi. | Gate per lifecycle stage, non un filtro globale unico. |
+
+### 5.25 TrendSurfer — BPR In/Out e Entry Router (TS-G104…TS-G106)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G104 | BPR In/Out are close transitions | Confronta close precedente e corrente; richiede time, BPR EMA, MT Candle e ST. | Evento in_zone/out_of_zone con close evidence, zone ID e timestamp. |
+| TS-G105 | BPR Out entry applies a second master gate | Trade Manager aggiunge passesAllMasterFilters; BPR Master può bloccare il trade anche dopo l'uscita completa. | Conservare event_valid e entry_eligible come stati distinti con motivazione dei gate. |
+| TS-G106 | Entry Router has heterogeneous filter inheritance | Le modalità hanno maschere differenti e non tutte chiamano passesAllMasterFilters. | Contratto per adapter con filter_mask versionata e provenance di ogni gate. |
+
+Dettagli e call-site mapping in docs/16 sezioni 53–56.
