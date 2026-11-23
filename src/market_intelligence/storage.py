@@ -34,8 +34,11 @@ def _table_columns(connection: sqlite3.Connection, table: str) -> tuple:
 
 
 def _index_columns(connection: sqlite3.Connection, index: str) -> tuple:
-    rows = connection.execute(f'PRAGMA index_info("{index}")').fetchall()
-    return tuple(row[2] for row in sorted(rows, key=lambda row: row[0]))
+    rows = connection.execute(f'PRAGMA index_xinfo("{index}")').fetchall()
+    key_rows = sorted((row for row in rows if int(row[5]) == 1), key=lambda row: row[0])
+    columns = tuple(row[2] for row in key_rows)
+    ordering = tuple((int(row[3]), row[4]) for row in key_rows)
+    return columns, ordering
 
 
 def _table_indexes(connection: sqlite3.Connection, table: str) -> tuple:
@@ -44,7 +47,7 @@ def _table_indexes(connection: sqlite3.Connection, table: str) -> tuple:
         sorted(
             (
                 row[1], int(row[2]), row[3], int(row[4]),
-                _index_columns(connection, row[1]),
+                *_index_columns(connection, row[1]),
             )
             for row in rows
         )
@@ -128,17 +131,17 @@ def _expected_indexes() -> dict[str, tuple]:
     return {
         "schema_migrations": (),
         "instruments": (
-            ("sqlite_autoindex_instruments_1", 1, "u", 0, ("broker", "server", "symbol")),
+            ("sqlite_autoindex_instruments_1", 1, "u", 0, ("broker", "server", "symbol"), ((0, "BINARY"), (0, "BINARY"), (0, "BINARY"))),
         ),
         "data_sync_runs": (
-            ("idx_sync_symbol_time", 0, "c", 0, ("symbol", "timeframe", "started_at")),
+            ("idx_sync_symbol_time", 0, "c", 0, ("symbol", "timeframe", "started_at"), ((0, "BINARY"), (0, "BINARY"), (0, "BINARY"))),
         ),
         "sync_cursors": (
-            ("sqlite_autoindex_sync_cursors_1", 1, "pk", 0, ("source", "symbol", "timeframe")),
+            ("sqlite_autoindex_sync_cursors_1", 1, "pk", 0, ("source", "symbol", "timeframe"), ((0, "BINARY"), (0, "BINARY"), (0, "BINARY"))),
         ),
         "market_state_snapshots": (
-            ("idx_market_state_instrument_time", 0, "c", 0, ("instrument", "as_of")),
-            ("sqlite_autoindex_market_state_snapshots_1", 1, "pk", 0, ("snapshot_id",)),
+            ("idx_market_state_instrument_time", 0, "c", 0, ("instrument", "as_of"), ((0, "BINARY"), (0, "BINARY"))),
+            ("sqlite_autoindex_market_state_snapshots_1", 1, "pk", 0, ("snapshot_id",), ((0, "BINARY"),)),
         ),
     }
 
@@ -158,6 +161,17 @@ def _fingerprint_matches(connection: sqlite3.Connection, version: int) -> bool:
         ).fetchall()
     }
     if actual_tables != expected_tables:
+        return False
+
+    table_properties = {
+        row[1]: (row[2], int(row[3]), int(row[4]), int(row[5]))
+        for row in connection.execute("PRAGMA table_list").fetchall()
+        if row[0] == "main" and row[1] in expected_tables
+    }
+    if table_properties != {
+        table: ("table", len(expected_columns[table]), 0, 0)
+        for table in expected_tables
+    }:
         return False
 
     expected_objects = {
