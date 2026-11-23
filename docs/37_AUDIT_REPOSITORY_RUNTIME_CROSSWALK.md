@@ -818,7 +818,7 @@ I test non sono stati eseguiti, in conformità al vincolo dell'utente. Non dichi
 - Nessun DB locale utente è stato aperto o modificato.
 - Nessun test, import, lint, CI/Actions, replay, backtest o operazione MT5 è stato eseguito.
 
-**Review statica ancora necessaria prima della chiusura A-015:** verificare la compatibilità effettiva delle PRAGMA SQLite sull'ambiente target e l'esatto fingerprint contro fixture legacy rappresentative; valutare failure injection in ogni fase e schema marker non interi/duplicati/negativi. Il test su schema futuro copre il marker 4 su struttura S2+MS, non ogni possibile schema futuro.
+**Review statica ancora necessaria prima della chiusura A-015:** verificare la compatibilità effettiva delle PRAGMA SQLite sull'ambiente target e l'esatto fingerprint contro fixture legacy rappresentative; valutare ulteriori failure injection nelle fasi v1/v3 e marker negativi/mismatch; duplicati e valori testuali non sono rappresentabili nel fingerprint conforme INTEGER PRIMARY KEY. Il test su schema futuro copre il marker 4 su struttura S2+MS, non ogni possibile schema futuro.
 
 A-016 resta bloccato fino a validazione autorizzata e chiusura A-015. A-014 resta separato. Docs/17 §32.4 resta NON CHIUSO.
 
