@@ -264,3 +264,7 @@ Non-decisioni:
 - nessuna soglia operativa approvata;
 - nessuna strategia/edge dichiarato;
 - nessun adapter/runtime, test, CI, ordine o deployment autorizzato.
+
+## 14. Collegamento: dealer positioning, opzioni e price discovery
+
+L'approfondimento specifico su inventory dealer, limiti OI, stima GEX/DEX, hedging condizionale, FX OTC/internalizzazione, futures price discovery e auction NOII è in [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md). Non inferire dealer-side da OI aggregato e non trattare il DOM CFD come book globale.
