@@ -445,3 +445,15 @@ Dettaglio formule e contratti in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezi
 | TS-G34 | La barra appartiene alla finestra per sovrapposizione temporale, non solo bar open | Replica sessionale deve rispettare l'intersezione temporale e la granularità intrabar. |
 
 Dettagli in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 23–24. Nessun adapter o test TradingView creato/eseguito.
+
+
+### 5.9 TrendSurfer — configurazione predefinita e distinzione dei gate (TS-G35…TS-G38)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G35 | Session filter ≠ session range | Tre time filter sono attivi 06–14, 14–22, 22–06 con UTC+1 fisso; le session ranges Tokyo/London/NY sono finestre distinte di 15 minuti. | Separare time eligibility, session range e timezone/DST. |
+| TS-G36 | Display ≠ master filter | BPR è visualizzato, HTF BPR attivo, ma BPR Master Filter globale è disattivo. Sweep detector e filtro EMA interno sono attivi, Sweep Master Filter globale è disattivo. | Tracciare separatamente detector/display/filter/entry mode. |
+| TS-G37 | TP quorum default | Cinque componenti TP sono abilitate e minTPConfirmations=5; il quorum richiede tutte le cinque di default (RSI, Stochastic, SuperTrend, CCI, Price Action). | Il consenso è correlato e configurabile; non interpretarlo come 5 prove indipendenti. |
+| TS-G38 | Trade Manager defaults | Entry mode Master Trend; RR fisso; SL Percent 0.1%; RR 3; BE/trailing/partial/overlap disattivati; display trade disattivato. | Default sorgente non validato, simulazione non operativa; registrare config snapshot e modalità. |
+
+Parametri e interpretazione dettagliata in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezione 25. I valori sono default del codice, non raccomandazioni né configurazioni validate.
