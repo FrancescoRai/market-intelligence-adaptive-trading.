@@ -1231,3 +1231,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nessun test/import/lint/replay/backtest/CI/Actions eseguito.
 - File aggiornati: docs/18 §12.1 e docs/37 §11; aggiornamento Registro/Handoff.
 - Prossimo: definire la remediation backlog per i requisiti P0 già dimostrati mancanti, senza iniziare adapter bloccati. Priorità immediata resta A-021 (OHLC PIT in Market State), poi A-029 (freshness MTF) e i P0 Data Foundation.
+
+
+## 2026-11-23 — Remediation A-021 Market State point-in-time
+
+- Applicata su main la correzione di `build_market_state()`: una barra OHLC è selezionabile solo quando il successivo bar open prova che la chiusura è disponibile entro `as_of`.
+- `latest_ohlc` espone anche `available_at`; feature e regime sono allineati alla barra selezionata.
+- In assenza di barre chiuse disponibili, lo snapshot espone `INSUFFICIENT_DATA`, OHLC null e regime UNKNOWN; nessun fallback alla barra più recente/futura.
+- Ripristinata la sintassi del solo `market_state.py`, che conteneva sequenze letterali `\\n` in punti del codice.
+- Aggiunti test deterministici per disponibilità causale, allineamento feature e assenza di barre chiuse. **Test non eseguiti.**
+- Commit runtime: `3e1352d812e35ccaff02d940b8c1e0765b72a9d0`; commit test: `71aca7b671b9f7686c61b3556d5430dd96c1602a`.
+- Anomalia analoga osservata in `cli.py`: resta aperta e non modificata. A-022 (sorting/duplicati) e A-029 (freshness MTF) restano aperti.
+- Nessun import/lint/test/replay/backtest/Actions/CI/MT5/ordine/deployment eseguito. Docs/17 §32.4 resta NON CHIUSO.
+- Prossimo: audit statico della corruzione letterale in `cli.py` e dei relativi confini; poi A-029 secondo priorità, senza mescolare rischi.
