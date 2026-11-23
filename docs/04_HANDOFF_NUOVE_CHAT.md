@@ -459,3 +459,8 @@ Consultare docs/16 sezioni 43–44 e docs/13 TS-G75…TS-G78. Otto componenti ha
 ### TrendSurfer — Session Engine rejection
 
 Consultare docs/16 sezioni 45–46 e docs/13 TS-G79…TS-G82. I toggle showTokyo/London/NewYork sono anche data gate: disattivandoli non si creano livelli. External Rejection = close break del bordo + flag persistente + wick retest con corpo oltre il bordo. Midline Rejection = wick/body sulla metà range senza breakout precedente. Il loop restituisce solo il primo match e non espone session/level ID. Preservare event provenance e level IDs nell'adapter.
+
+
+### TrendSurfer — timezone mismatch
+
+TS-G83 in docs/13 e docs/16 sez. 46.1: tooltip sessioni suggerisce asset timezone automatico, ma getTimezoneString con useUTC=true default usa UTC+1 fisso senza DST; syminfo.timezone solo se useUTC=false. Impatta time filters/sessioni/statistiche. Non copiare: MIE userà timezone IANA e DST.
