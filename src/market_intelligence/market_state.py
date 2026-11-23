@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.1.0"
+MARKET_STATE_SCHEMA_VERSION = "0.2.0"
 ANALYSIS_VERSION = "mie-0.1.0"
 
 
@@ -18,6 +18,7 @@ def build_market_state(
     structure_events: pd.DataFrame,
     liquidity_levels: pd.DataFrame,
     *,
+    reference_levels: pd.DataFrame | None = None,
     instrument: str,
     broker: str | None = None,
     as_of: str | None = None,
@@ -135,6 +136,10 @@ def build_market_state(
         "structural_events": records(structure_events, "event_time"),
         "swing_points": records(swings, "confirmed_at"),
         "liquidity_levels": records(available_levels, "available_at"),
+        "reference_levels": records(
+            reference_levels if reference_levels is not None else liquidity_levels,
+            "available_at",
+        ),
         "liquidity_pools": records(
             liquidity_pools if liquidity_pools is not None else pd.DataFrame(),
             "available_at",
