@@ -527,3 +527,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rilevata precedenza bullish se entrambi i lati raggiungono quorum, per `not tpBullSignal` nel ramo bear.
 - Separati TP normal/anomalous: anomalous TP usato come entry contrarian incrociata, TP normal usato per exit event; contatori e consumer diversi.
 - Aggiunti TS-G75…TS-G78 e sezioni 43–44. Nessuna modifica runtime/test/TradingView/backtest/CI.
+
+
+## 2026-11-23 — TrendSurfer: Session Engine rejection semantics
+
+- Verificato che showTokyoSession/showLondonSession/showNewYorkSession governano anche la chiamata a updateSessionLive e quindi la creazione dei livelli: toggle UI anche data gate.
+- Approfondita ricostruzione sessione LTF 1m, fallback chart OHLC e conversione estensione minuti→barre.
+- External Rejection richiede close break del bordo, flag persistente e successivo wick retest con corpo interamente oltre il livello.
+- Midline Rejection è geometria wick/body sulla metà del range e non richiede breakout precedente.
+- Il loop scansiona le linee recenti e restituisce solo il primo match, senza level/session ID. Aggiunti TS-G79…TS-G82 e sezioni 45–46.
