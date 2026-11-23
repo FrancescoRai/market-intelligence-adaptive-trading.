@@ -98,7 +98,10 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     import pandas as pd
     from .features import compute_quantitative_features
     from .structure import classify_swings, detect_structure_breaks
-    from .liquidity import build_previous_period_levels\n    from .market_state import build_market_state, write_market_state\n    from .regime import classify_market_regime\n    from .mt5_adapter import utc_now
+    from .liquidity import build_previous_period_levels
+    from .market_state import build_market_state, write_market_state
+    from .regime import classify_market_regime
+    from .mt5_adapter import utc_now
 
     if args.bars < 0:
         print("--bars non può essere negativo", file=sys.stderr)
@@ -122,7 +125,18 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         )
         swings = classify_swings(swings)
         structure_events = detect_structure_breaks(features, swings)
-        previous_levels = build_previous_period_levels(frame)\n        regime_frame = classify_market_regime(\n            features, efficiency_period=args.regime_efficiency_period,\n            volatility_baseline_period=args.regime_baseline_period,\n        )\n        snapshot = build_market_state(\n            frame, features, swings, structure_events, previous_levels,\n            instrument=args.symbol, as_of=utc_now(), regime_frame=regime_frame,\n            broker=str(frame["broker_server"].iloc[-1]) if "broker_server" in frame.columns else None,\n            data_quality="PASSED_LOCAL_OHLC_VALIDATION",\n            missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],\n        )
+        previous_levels = build_previous_period_levels(frame)
+        regime_frame = classify_market_regime(
+            features, efficiency_period=args.regime_efficiency_period,
+            volatility_baseline_period=args.regime_baseline_period,
+        )
+        snapshot = build_market_state(
+            frame, features, swings, structure_events, previous_levels,
+            instrument=args.symbol, as_of=utc_now(), regime_frame=regime_frame,
+            broker=str(frame["broker_server"].iloc[-1]) if "broker_server" in frame.columns else None,
+            data_quality="PASSED_LOCAL_OHLC_VALIDATION",
+            missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],
+        )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
         return 1
@@ -133,7 +147,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "feature_file": (features, "feature_bars.parquet"),
         "swing_file": (swings, "swing_events.parquet"),
         "structure_file": (structure_events, "structure_events.parquet"),
-        "previous_period_levels_file": (previous_levels, "previous_period_levels.parquet"),\n        "regime_file": (regime_frame, "regime_bars.parquet"),
+        "previous_period_levels_file": (previous_levels, "previous_period_levels.parquet"),
+        "regime_file": (regime_frame, "regime_bars.parquet"),
     }
     written = {}
     for key, (data, filename) in outputs.items():
@@ -146,7 +161,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     print(json.dumps({
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
         "input_bars": len(frame), "confirmed_swings": len(swings),
-        "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),\n        "latest_regime": str(regime_frame["regime"].iloc[-1]),
+        "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
+        "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "parameters": {
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
@@ -178,7 +194,9 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--swing-left", type=int, default=2)
     analyze.add_argument("--swing-right", type=int, default=2)
     analyze.add_argument("--atr-period", type=int, default=14)
-    analyze.add_argument("--volatility-period", type=int, default=20)\n    analyze.add_argument("--regime-efficiency-period", type=int, default=20)\n    analyze.add_argument("--regime-baseline-period", type=int, default=50)
+    analyze.add_argument("--volatility-period", type=int, default=20)
+    analyze.add_argument("--regime-efficiency-period", type=int, default=20)
+    analyze.add_argument("--regime-baseline-period", type=int, default=50)
     analyze.set_defaults(func=cmd_analyze_features)
     return parser
 
