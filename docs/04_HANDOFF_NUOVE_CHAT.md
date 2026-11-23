@@ -1542,3 +1542,8 @@ A-016 resta bloccato. A-014 è separato. Docs/17 §32.4 resta NON CHIUSO.
 
 Commit docs/37: `cd6d488e1b25192fb1c111db788cf376899b6b9d`.
 Commit docs/03: `33be258ee8aac69687cf07c3e05d54db4780978f`.
+
+
+### Correzione casi marker A-015
+
+È stato aggiunto un test per marker negativo. Poiché la tabella conforme definisce `version INTEGER PRIMARY KEY`, duplicati e valori testuali non sono rappresentabili in uno schema conforme; un DDL che li consentisse deve essere rifiutato dal fingerprint. Non dichiarare coperti test separati per marker duplicati/testuali. La query di inventario usa il prefisso SQLite interno letterale con GLOB.
