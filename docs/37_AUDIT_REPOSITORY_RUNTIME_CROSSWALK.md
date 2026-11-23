@@ -830,3 +830,13 @@ La query di inventario degli oggetti applicativi usa ora il prefisso interno SQL
 Con la fingerprint attesa, `schema_migrations.version` è `INTEGER PRIMARY KEY`: valori duplicati e valori testuali non sono rappresentabili in una tabella conforme; una tabella con tipo/PK differente viene rifiutata dal fingerprint. Il caso negativo è invece rappresentabile e deve fallire per discordanza marker/struttura. Non dichiarare coperti test di marker duplicati o testuali.
 
 Questa è una review statica del codice sorgente e dei test scritti; non sostituisce l'esecuzione autorizzata né la verifica sull'ambiente SQLite target.
+
+
+### Estensione del fingerprint strutturale
+
+Il riconoscitore ora usa anche:
+- `PRAGMA table_list` per rifiutare tabelle non-rowid o STRICT rispetto alla baseline storica;
+- `PRAGMA index_xinfo` per confrontare ordine asc/desc e collation delle colonne chiave, oltre a nome, unicità, origine e partial flag;
+- filtro degli oggetti interni tramite prefisso GLOB letterale.
+
+Aggiunto test deterministico scritto per collation inattesa su un indice esistente. Anche questo test NON è stato eseguito. La baseline attesa resta quella ricostruita dai DDL storici; la compatibilità effettiva con la versione SQLite dell'ambiente target deve essere confermata soltanto dopo autorizzazione ai test.
