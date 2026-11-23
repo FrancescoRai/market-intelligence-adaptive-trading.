@@ -257,3 +257,8 @@ La ricerca del testo ha identificato il titolo/autore e i passaggi su trendline,
 | SRC-EXEC-01 | Advanced Techniques in Day Trading: A Practical Guide to High Probability — libfile_e14bc7b1880c81919d10e94502718539 | Pagine da fissare | VWAP come execution benchmark | SEMANTIC_EXTRACTED; pagina e review da completare |
 
 Limiti: non è una review completa delle fonti né una validazione delle interpretazioni. La tassonomia COT deve essere confrontata con le categorie ufficiali e il report type per ciascun mercato; le descrizioni dei testi non vanno generalizzate a ogni future finanziario. La fonte VWAP è orientata all'equity intraday e non autorizza trasferimenti automatici a CFD, spot OTC o futures.
+
+
+## 13. Riconciliazione ID e metadati
+
+La riconciliazione metadata-only dei record canonici SRC-001…SRC-086 è documentata in [docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md](34_RICONCILIAZIONE_CORPUS_86_PDF.md). Sono stati verificati 86 ID univoci e la continuità della sequenza. Non sono stati calcolati hash/page count né eseguiti download o deduplicazione binaria.
