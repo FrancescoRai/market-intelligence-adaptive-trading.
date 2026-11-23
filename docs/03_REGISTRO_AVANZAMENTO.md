@@ -1345,3 +1345,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nessun runtime modificato; migration runner e test deterministici ancora da implementare/scrivere. Test non eseguiti.
 - A-014 resta separato; A-016 resta bloccato da A-015.
 - Commit docs/37: `99f5369c56d1603f2939afaf6df87da5d1b72e30`.
+
+
+## 2026-11-24 — A-015: migration runner iniziale implementato
+
+- `storage.py`: introdotto registry forward-only v1/v2/v3, bootstrap EMPTY tramite registry, fingerprint strutturale read-only, classificazione S1/S2/S2+MS/current, fail closed su ambiguità e versioni future.
+- DDL, marker e postcondizioni sono racchiusi in `BEGIN IMMEDIATE`; eccezioni determinano rollback.
+- S2+MS viene adottato senza ricreare la tabella snapshot; il marker 3 è registrato dal runner attuale solo dopo fingerprint completo.
+- API pubbliche SQLiteStore mantenute.
+- Nuovo `tests/test_storage_migrations.py`: bootstrap, upgrade/adoption, conservazione dati, idempotenza, mismatch, schema parziale, indice inatteso, versione futura e rollback.
+- **Nessun test/import/lint è stato eseguito.** Implementazione non ancora validata; A-015 NON CHIUSO.
+- Prossima attività: review statica approfondita del fingerprint/runner, completare casi limite dei marker e verificare compatibilità SQLite target; poi chiedere autorizzazione per eseguire i test. A-016 resta bloccato.
+- Commit docs/37: `cd6d488e1b25192fb1c111db788cf376899b6b9d`.
