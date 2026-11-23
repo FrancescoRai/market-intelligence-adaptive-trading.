@@ -333,3 +333,14 @@ Correzione importante: il codice commenta esplicitamente che BE e trailing sono 
 Prossimo lavoro: completare audit Order Block (creazione, lifecycle, invalidazione, overlap, rejection, MTF e call site), funzioni TP secondarie, input/call site e alertcondition. Poi fare una revisione incrociata finale dei tre script e chiudere la matrice prima di qualsiasi adapter. Non modificare runtime e non creare adapter finché la tracciabilità non è completa.
 
 Vincoli invariati: commit diretti su main; niente PR/branch/merge/Actions/CI; aggiungere test ma non eseguirli; nessun live trading o invio ordini; niente probabilità calibrate senza validazione. Registro aggiornato in docs/03_REGISTRO_AVANZAMENTO.md.
+
+
+### TrendSurfer — audit Order Block (23 novembre 2026)
+
+Aggiornati docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 19–20 e docs/13_MATRICE_TRACCIABILITA_PINE.md con TS-G15…TS-G22.
+
+Punto critico: il tooltip descrive l'ultima candela opposta all'impulso, ma il codice seleziona il minimo low (bullish) o massimo high (bearish) nel lookback senza controllare il colore. La box è disegnata retroattivamente dalla base candle ma diventa disponibile sulla barra impulso. Il filtro overlap controlla solo zone same-side; il touch non mitiga; invalidazione su close oltre il bordo o expiry. Rejection usa wick estremo dentro la zona e close-extreme > soglia, non wick-only; funzione non esplicitamente confermata a close, benché gli alert siano once_per_bar_close. Lo z-score non ha fallback esplicito per deviazione standard nulla.
+
+Prossimo: audit di tutte le funzioni residue, input e call site (inclusi TP, alert, session helpers e dipendenze), poi revisione incrociata completa della matrice. Non implementare adapter/runtime prima del completamento. Conservare distinzione tra comportamento del Pine e validità metodologica di un Order Block.
+
+Vincoli invariati: commit diretti su main; niente PR/branch/Actions/CI; test solo scritti, non eseguiti; nessun live trading/ordine.
