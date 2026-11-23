@@ -731,3 +731,15 @@ La crosswalk estesa delle primitive condivise e delle semantiche non equivalenti
 ### 5.34 Decisioni cross-source — reuse vs adapter
 
 La decisione per ogni famiglia (primitive riutilizzabile, state machine adapter-specifica o output legacy da non importare) è formalizzata in docs/17 sezione 25. Il criterio è l'equivalenza di formula, unità, causalità, available_at, dati richiesti, missingness e lifecycle; il solo nome comune non basta.
+
+### 5.35 Cross-source Liquidity & Sweep — confronto e decisione
+
+| Sorgente | Riferimento | Pattern sorgente | Availability | Filtri/stato distintivi |
+|---|---|---|---|---|
+| TrendSurfer | Ultimo pivot swing high/low confermato (left/right, default 5) | Same-bar wick breach + close reclaim; oppure delayed close re-entry entro lookback (default 1) | Pivot available solo dopo right bars; sweep disponibile dopo qualificazione | Time, EMA750 locale ON, VIDYA/VWAP locali OFF, VolScore, BPR, ATR Mode, MT e ST; Sweep Master usa solo sweep già qualificato |
+| AMD | Bordo high/low di range rolling di accumulazione | Prima escursione wick oltre un bordo, first-side lock; poi FVG ATR e close rientrata rispetto al range | Range rolling disponibile quando qualificato; manipulation al primo breach; FVG disponibile alla conferma del pattern | Sessioni e manLook; EMA750 ON; non richiede same-bar close reclaim. FVG può includere candele anteriori alla manipulation |
+| Contrarian | Livello manuale/profilato nearest al close | Wick oltre level ± 0.05 ATR e close reclaim sulla stessa barra | Livello disponibile da config; nearest può cambiare e va congelato per evento | Soglia ATR e profilo; decision tree raw sweep precede alcuni filtri strength/quality; SuperTrend è blocco opzionale successivo |
+
+Decisione: condividere la misurazione causale di interazione OHLC-reference, non una definizione unica di sweep. Primitive candidate: level_touch, wick_penetration, close_through, same_bar_reclaim, delayed_close_reentry, range_boundary_excursion e range_reentry_close. Le qualificazioni methodology-specific restano distinte. Sweep Master TrendSurfer è contesto derivato, non un secondo evento.
+
+Dettagli, payload e decisioni aperte in docs/17 sezione 26. Nessun runtime modificato.
