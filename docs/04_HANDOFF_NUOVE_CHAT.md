@@ -791,3 +791,11 @@ CME references: Gold GC = 100 troy oz; MGC = 10 oz; E-mini Nasdaq NQ = $20 × Na
 Prossimo lavoro: verificare la capability effettiva sul terminale MT5 (simboli, specifiche, tick coverage, DOM subscription/levels/update frequency, timezone/sessioni) in sola lettura, senza ordini. Se il terminale non è accessibile in chat, non inventare esiti: predisporre una checklist/diagnostic locale e attendere output dell'utente. Successivamente definire il data-source capability matrix per ogni benchmark esterno e passare alle fonti microstructure/execution più profonde.
 
 Vincoli: nessuna modifica runtime/adapter; gate docs/17 ancora aperto; nessun test/CI/Actions; nessun ordine live.
+
+## Ultimo aggiornamento — Microstruttura ed execution (docs/26)
+
+Leggere [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md) come riferimento corrente per microstruttura ed execution istituzionale. Il documento distingue market structure (prezzo/asta) da market microstructure (quote, ordini, trade, book, matching); tratta liquidità come tightness/depth/immediacy/resiliency/price impact/execution quality; definisce limiti di imbalance, absorption, aggressor classification e VPIN; formalizza execution VWAP/TWAP/POV, arrival price, implementation shortfall e cost ledger.
+
+Fonti primarie e accademiche: BIS (FX OTC e internalizzazione), FCA (dealer/HFT FX), CME (depth non sufficiente da sola), SEC (execution quality), Ranaldo & Santucci de Magistris (liquidità FX), Andersen & Bondarenko (limiti VPIN). Trasferibilità per asset class da dimostrare: risultati FX OTC ≠ futures Nasdaq ≠ CFD broker.
+
+Aggiornati docs/17 §39, docs/19, docs/24 §14 e README. Non sono stati implementati adapter/runtime né eseguiti test/CI/Actions; nessun ordine o deployment. Il gate pre-adapter di docs/17 resta aperto. Prossimo lavoro: proseguire audit documentale del contratto e delle fonti già censite, quindi preparare una capability checklist read-only per il terminale MT5 senza presumere esiti.
