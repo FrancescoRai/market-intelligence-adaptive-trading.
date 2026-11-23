@@ -336,3 +336,24 @@ Una proposta swing è un **Opportunity Assessment**, non un ordine: tesi, orizzo
 ## 20. Revisione critica e falsificazione
 
 Il sistema deve avere un passaggio esplicito di challenge: cercare l'argomento più forte contro lo scenario principale, verificare se le evidenze sono indipendenti o duplicate, distinguere correlazione da causalità e indicare cosa potrebbe dimostrare che la tesi è sbagliata. Deve poter contraddire l'utente e sé stesso, correggere le proprie conclusioni con nuove evidenze e spiegare l'errore senza riscrivere il forecast originario. Il successo non è confermare una direzione, ma migliorare la qualità e la calibrazione delle decisioni, inclusa la capacità di non agire.
+
+
+## 21. External Research, confronto tra analisti e sentiment retail
+
+L'Intelligence Layer deve poter cercare e confrontare prospettive esterne per ogni scenario rilevante: ricerca accademica e istituzionale, analisi di economisti, strategist e trader con metodologia trasparente, commenti di mercato e community pubbliche. Lo scopo è sottoporre a stress test la tesi interna, scoprire dati o interpretazioni trascurate e raccogliere argomenti contrari. Non si tratta di copiare il consenso o fare una media delle opinioni. Ogni affermazione esterna deve avere autore/fonte, data, link, strumento e orizzonte, evidenze citate e limiti; distinguere fatti verificabili, interpretazioni e previsioni. Valutare competenza specifica, trasparenza, conflitti, accuratezza storica verificabile e possibili bias.
+
+### Sentiment retail e social listening
+
+Prevedere un modulo separato per sentiment e attenzione retail su Reddit e, se accessibili in modo sostenibile e conforme, altre piattaforme/community. Finnhub è un candidato per news, calendario e dati finanziari/sentiment secondo endpoint realmente disponibili; Reddit API e provider social sono candidati da verificare. Nessun provider è considerato già approvato: verificare disponibilità effettiva, copertura strumenti, limiti, latenza, profondità storica, licenza/termini, retention e costo prima di progettare l'adapter. Priorità zero-cost-first, senza presumere accesso gratuito o illimitato.
+
+Misurare separatamente attenzione/volume, sentiment direzionale, intensità, dispersione, cambiamento rispetto alla baseline e qualità del campione. Segmentare per piattaforma, strumento/argomento e finestra temporale. Gestire bot, spam, duplicati, sarcasmo, ticker ambigui, campagne coordinate, survivorship e bias della community. Rendere visibili campione, copertura, timestamp, metodo e dati mancanti. Non aggregare retail sentiment, sell-side consensus, COT, futures OI e flussi istituzionali in un unico indicatore.
+
+L'ipotesi contrarian (retail molto long → possibile opportunità short, o viceversa) va verificata empiricamente e contestualmente: può fallire durante trend persistenti, squeeze o eventi macro. Il sentiment non è un segnale d'ingresso autonomo e non prova il posizionamento istituzionale. Cercare conferme/contraddizioni in prezzo, struttura, liquidità, volumi, OI, opzioni, flussi e catalizzatori; verificare se il sentiment è anticipatore, reattivo o già prezzato. Conservare snapshot point-in-time per evitare look-ahead e valutare out-of-sample se aggiunge valore incrementale rispetto a un modello senza sentiment.
+
+## 22. Router adattivo delle metodologie e confronto delle opportunità
+
+Il sistema non deve essere costretto a scegliere un'unica «modalità» per tutta la giornata. Deve valutare in modo contestuale quali framework sono applicabili a ciascun mercato e timeframe: lettura macro/swing, Wyckoff, CRT, MSNR, IPDA/AMD, trend-following e approcci contrarian possono coesistere su orizzonti diversi. Ogni proposta deve indicare framework, contesto d'applicabilità, trigger, invalidazione, orizzonte, evidenze indipendenti, conflitti e condizioni di non-validità.
+
+Un Opportunity/Methodology Router confronta le proposte, evita doppio conteggio di evidenze correlate, separa setup swing e intraday e individua conflitti tra segnali o posizioni. Non presume che un framework sia sempre superiore e può rifiutare tutte le opportunità. Le proposte convergono in un unico Risk/Position Manager deterministico, che mantiene autorità esclusiva su esposizione, sizing, stop, limiti e qualsiasi futura autorizzazione operativa. AI e ricerca esterna non possono aggirarlo.
+
+Nota di integrità: precedenti prototipi/analisi contenevano sentiment retail placeholder (ad esempio LONG 82%) e valori macro/news statici; non sono dati osservati e devono essere esclusi da inferenze e decisioni finché non sostituiti da feed verificabili. Un proxy OHLC/tick-volume non è order flow bid/ask né prova di flusso istituzionale.
