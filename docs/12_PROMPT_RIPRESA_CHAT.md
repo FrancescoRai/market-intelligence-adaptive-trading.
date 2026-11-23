@@ -58,3 +58,16 @@ La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF per
 - Non confondere tick volume CFD con volume centralizzato del mercato sottostante.
 
 Non ripartire da zero e non aggiungere un detector casuale. Prima usa il Blueprint come bussola, poi procedi con il prossimo blocco coerente.
+
+
+## Requisito prodotto non negoziabile — sorveglianza e analisi macro proattiva
+
+Il progetto deve diventare una Market Intelligence autonoma e multi-dominio, non soltanto un sistema che integra tre indicatori. Leggere integralmente anche `docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md`.
+
+Deve monitorare prezzi/struttura/liquidità, macroeconomia, banche centrali, Fed, inflazione, lavoro, tassi, Treasury nominali e reali, USD, intermarket, geopolitica, politica economica, news e calendario. Deve produrre briefing mattutini e settimanali, aggiornamenti intraday significativi, dossier pre/post CPI/PCE/NFP/FOMC e scenari condizionati multi-orizzonte.
+
+Per ogni evento: acquisire consenso e snapshot disponibili prima della pubblicazione, dati precedenti/revisioni, indicatori anticipatori e nowcast con fonte, scenari sopra/in linea/sotto le attese, possibili canali di trasmissione e reazione per strumento; dopo la pubblicazione confrontare actual/consensus e misurare reazione iniziale/follow-through/reversal. Niente direzioni meccaniche e niente probabilità non calibrate.
+
+Ogni scenario deve includere evidenze pro/contro, fonti e timestamp, trigger, invalidazione, orizzonte, incertezza e dati mancanti. Conservare un Forecast Ledger immutabile point-in-time, compresi no-trade e previsioni non attivate. L'AI sintetizza e critica; calcoli e Risk Engine restano deterministici. Nessun ordine reale. Non promettere accuratezza al 100%; validare con benchmark e dati fuori campione.
+
+La priorità tecnica immediata resta completare la matrice Pine funzione per funzione prima degli adapter, mentre la specifica macro-surveillance definisce il dominio prodotto da implementare in seguito con ordine e contratti coerenti.
