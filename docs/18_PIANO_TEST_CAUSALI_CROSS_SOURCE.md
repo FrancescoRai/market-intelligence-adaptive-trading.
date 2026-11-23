@@ -1,0 +1,187 @@
+# 18 — Piano di test causali cross-source
+
+Versione: 0.1  
+Data: 2026-11-23  
+Stato: **SPECIFICA TEST — non eseguiti**  
+Dipendenze: docs/13, docs/15, docs/16, docs/17 §22–32
+
+## 1. Scopo e vincoli
+
+Questo documento trasforma i rilievi dei tre sorgenti in casi deterministici riproducibili. Non implementa detector o adapter e non certifica la redditività delle metodologie.
+
+Vincoli:
+- I test possono essere scritti ma non eseguiti per il vincolo operativo corrente.
+- Nessun test deve richiedere GitHub Actions/CI.
+- Nessun test deve inviare ordini, webhook o notifiche esterne.
+- I casi storici devono rispettare origin_time, observed_at e available_at; nessun evento può essere retrodatato.
+- Un OHLC bar non fornisce la sequenza intrabar. Se due livelli sono toccati nella stessa barra e l'ordine è determinante, l'esito deve essere ambiguous/unknown senza dati granulari.
+- Ogni test deve dichiarare formula_version, feed, timeframe, configurazione e aspettativa.
+
+## 2. Convenzioni fixture
+
+- Timestamp UTC; per MT5 il timestamp della candela rappresenta il suo open.
+- Le barre sono ordinate e non duplicate.
+- Le condizioni close-confirmed diventano osservabili al successivo bar open, salvo contratto differente esplicito.
+- Le condizioni realtime intrabar sono rappresentate come provisional e non sostituiscono l'evento confirmed.
+- I valori ATR nei test sono input controllati: non calcolare implicitamente ATR RMA e ATR SMA con la stessa colonna.
+- Ogni fixture deve indicare OHLC, feed volume type (se usato), timeframe, session/timezone e reference IDs.
+
+## 3. FVG base, varianti e causalità
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| FVG-001 | Prima candela high=100; terza candela low=101 | FVG bullish geometrico, bounds [100,101] |
+| FVG-002 | Prima candela low=100; terza candela high=99 | FVG bearish geometrico, bounds [99,100] |
+| FVG-003 | Terza low = prima high esattamente | Nessun gap: confronto stretto, non inclusivo |
+| FVG-004 | Terza high = prima low esattamente | Nessun gap bearish |
+| FVG-005 | Gap geometrico valido; middle close non sopra first high | FVG base sì; TrendSurfer BPR-source bullish no |
+| FVG-006 | Gap geometrico valido; middle close sopra first high | FVG base e TrendSurfer BPR-source bullish sì |
+| FVG-007 | Gap > ATR×threshold | AMD predicate passa se anche manipulation/range/EMA context sono validi |
+| FVG-008 | Gap = ATR×threshold | AMD predicate non passa perché la condizione sorgente è strettamente maggiore |
+| FVG-009 | Terza candela non ancora chiusa | Stato provisional; non pubblicare come FVG confirmed |
+| FVG-010 | Terza candela chiusa, barra successiva non ancora iniziata | Detector Python attuale non anticipa available_at; evento diventa disponibile al successivo bar open |
+| FVG-011 | Stesse tre candele ma ATR variant RMA vs SMA | Conservare due risultati separati; nessuna equivalenza implicita |
+| FVG-012 | Timestamp duplicato, OHLC invalidi o high<low | Input rifiutato, non correggere silenziosamente |
+
+## 4. BPR pairing e lifecycle
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| BPR-001 | Due FVG sorgente con intersezione secondo una delle relazioni geometriche legacy | BPR generata con entrambi i source_fvg_ids |
+| BPR-002 | Due FVG sorgente della stessa direzione e intersezione valida | Variante legacy TrendSurfer può generare BPR; non aggiungere controllo opposite-type silenzioso |
+| BPR-003 | Due FVG sorgente di direzione opposta e intersezione valida | BPR generata se la relazione geometrica è soddisfatta |
+| BPR-004 | Un nuovo FVG interseca due candidati precedenti | Due BPR distinte, entrambe collegate al nuovo FVG; non contare due evidenze indipendenti |
+| BPR-005 | Un FVG sorgente già usato in una BPR resta non mitigato | Può essere riutilizzato dal pairing legacy; source identity resta unica |
+| BPR-006 | Mitigation wick/close/touch su confine esatto | Verificare la semantica stretta e il threshold percentuale per ciascun tipo |
+| BPR-007 | BPR resa invisibile dal filtro EMA ma ancora in array attivo | Display=false, active_validity=true; può qualificare il Master Filter se configurato |
+| BPR-008 | BPR mitigata e box congelata | Zona non più attiva anche se resta visibile |
+| BPR-009 | HTF bar ancora aperta | Stato provisional; non fissare confirmed_at prima del close HTF |
+| BPR-010 | FVG source pool oltre età ma non mitigato | Legacy non ha expiry temporale esplicito; non introdurre expiry senza nuova policy/versione |
+
+## 5. Liquidity, pivot e sweep
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| SWP-001 | Pivot high origin su barra t, right bars=5 | Livello origin_time=t; available_at soltanto dopo conferma delle 5 barre destre |
+| SWP-002 | High > swing high e close < livello sulla stessa barra | TrendSurfer same_bar_wick_reclaim bearish |
+| SWP-003 | Low < swing low e close > livello sulla stessa barra | TrendSurfer same_bar_wick_reclaim bullish |
+| SWP-004 | Close precedente oltre swing; close corrente rientra, senza wick oltre livello corrente | delayed_close_reentry sì; same_bar_wick_reclaim no |
+| SWP-005 | CLS level=100, ATR=2, sweepATR=0.05, high=100.10 | Sweep bearish no se la regola richiede strettamente >100.10 |
+| SWP-006 | Stesso caso con high=100.11 e close<100 | CLS sweep bearish sì |
+| SWP-007 | Due livelli CLS equidistanti dal close | Prevale il primo slot nell'ordine sorgente; salvare tie-break e config snapshot |
+| SWP-008 | Due profili simbolo matchano per substring | Primo profilo vince nella replica legacy; il mapping canonico MIE deve segnalare collisione |
+| SWP-009 | Pattern sweep TrendSurfer vero ma un filtro locale/global fallisce | Raw pattern resta osservabile; lastSweepBar non si aggiorna |
+| SWP-010 | Sweep qualificato TrendSurfer a t; altro detector a t+N | Sweep Master passa solo entro finestra configurata e deriva da sweep qualificato |
+| SWP-011 | AMD accumulation range; prima escursione high>accHigh | Manipulation high attivata, lato low bloccato per quel range |
+| SWP-012 | AMD accumulation range; prima escursione low<accLow | Manipulation low attivata, lato high bloccato |
+| SWP-013 | AMD manipulation breach senza close reclaim stessa barra | Manipulation può attivarsi; non richiede same-bar reclaim |
+| SWP-014 | Sweep CLS e TrendSurfer sullo stesso OHLC ma reference IDs differenti | Due methodology events collegati; raw bar interaction non duplicata |
+| SWP-015 | Stesso reference/bar/pattern riprocessato | Event identity/dedup key stabile e idempotente |
+
+## 6. Reference Registry, Range e Order Block
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| REF-001 | PointLevel manuale configurato | ID include instrument/profile/slot/config version; available_at è attivazione config |
+| REF-002 | Nearest CLS cambia da un livello a un altro | Nuovo selection snapshot; stato del livello precedente non trasferito al nuovo |
+| REF-003 | AMD rolling range continua a qualificarsi su nuova barra | Bounds/update sequence cambiano; range non è trattato come statico |
+| REF-004 | AMD range termina e primo lato viene manipolato | Range state passa alla fase manipulation; boundary IDs restano collegati |
+| REF-005 | OB impulso con std_change=0 o na | Feature unavailable; nessun impulso sintetico |
+| REF-006 | OB bullish lookback con candela dal low minimo non bearish | La selezione legacy sceglie comunque quel low; non sostituire con last opposing candle |
+| REF-007 | OB zona disegnata sulla base candle ma impulso sulla barra successiva | origin_time base candle; available_at barra impulso |
+| REF-008 | OB close non supera il bordo lontano ma wick sì | Zona resta attiva |
+| REF-009 | OB close supera il bordo lontano | Zona mitigated/inactive |
+| REF-010 | OB age = max_age | Non scade se il sorgente usa age > max_age |
+| REF-011 | OB age = max_age+1 | Zona expired |
+| REF-012 | OB bull e bear si sovrappongono | Overlap legacy same-direction only; cross-direction può coesistere |
+| REF-013 | OB wick endpoint dentro zona + body threshold | Rejection candidata se gli altri gate passano |
+| REF-014 | OB wick attraversa completamente il bordo lontano | Rejection legacy non passa per endpoint-inside |
+| REF-015 | Due zone OB generano rejection nella stessa barra | Conservare entrambi gli zone IDs prima di qualsiasi aggregazione |
+
+## 7. Trend e Momentum
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| TRM-001 | EMA stessa formula/source/period/TF su due consumer | Calcolo condivisibile; filter assessments restano distinti |
+| TRM-002 | EMA period uguale ma timeframe o source differenti | Feature IDs distinti |
+| TRM-003 | ATR RMA e ATR SMA sullo stesso TR | Output separati e non intercambiabili |
+| TRM-004 | Master Trend table e trigger usano gli stessi EMA/RSI | Dependency graph comune; non contarli come conferme indipendenti |
+| TRM-005 | Stochastic 10/3/3 e 14/3/3 | Due feature instances distinte |
+| TRM-006 | MACD price pivot e histogram pivot confermati dopo right bars | Divergence available_at sulla barra di conferma, non sul pivot origin |
+| TRM-007 | SuperTrend line non disponibile | Stato unknown, non pass implicito nel MIE |
+| TRM-008 | Butterworth IIR ricorsivo | Confronto coefficienti/seed/output; non sostituire con EMA |
+| TRM-009 | VIDYA prima del primo trend flip | Volume accumulator not_initialized/unknown, non zero |
+| TRM-010 | AMD EMA750 gate | È filter assessment AMD, non trend event autonomo |
+| TRM-011 | CLS SuperTrend blockAgainstST=false | SuperTrend influenza contesto/score, non blocca la raw decision |
+| TRM-012 | HTF candle ancora aperta | Provisional separato da HTF confirmed |
+
+## 8. Rejection e Acceptance
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| RJA-001 | High supera point level e close termina sotto | CLS rejectUp; non richiede soglia wick minima |
+| RJA-002 | Stessa geometria con superamento oltre soglia ATR | Rejection e sweep possono coesistere; correlation group condiviso |
+| RJA-003 | Close precedente oltre livello, close corrente rientra | Fake break/delayed reentry; non richiede wick breach corrente |
+| RJA-004 | AMD range boundary breach senza same-bar reclaim | Manipulation event, non rejection |
+| RJA-005 | AMD pending FVG toccato per overlap OHLC | pending touched; non è rejection e non è fill osservato |
+| RJA-006 | TrendSurfer line wick cross con open/close dal lato corretto | Line rejection se filter mask e expiry passano |
+| RJA-007 | Solo range OHLC interseca una MT line | First touch, non rejection |
+| RJA-008 | Session external close break, poi wick retest/body hold | Break e retest collegati; event disponibile al tempo del retest |
+| RJA-009 | Session midline wick cross/body hold senza break esterno | Midline rejection indipendente |
+| RJA-010 | Una sola close oltre un livello | close_break, non acceptance confirmed |
+| RJA-011 | Break + retest + body hold | break_retest_hold candidate; acceptance solo se la policy MIE esplicita è soddisfatta |
+| RJA-012 | Più reference/zone intersecati sulla stessa barra | Eventi per reference ID separati, correlation group comune se condividono raw bar |
+
+## 9. Volatilità, sessioni e volume
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| VSV-001 | Stessa serie TR, ATR RMA vs ATR SMA | Valori separati e formula metadata distinto |
+| VSV-002 | Volatility Score con timeframe diversi | Periodo ATR MA adattato secondo la regola sorgente; formula/versione salvata |
+| VSV-003 | ATR Mode bullish | Gate close<=upper band; non richiedere simmetricamente close>=lower band |
+| VSV-004 | Session Europe/Rome attraverso DST spring-forward | Conversione IANA coerente; orario locale inesistente gestito secondo policy dichiarata |
+| VSV-005 | Session Europe/Rome attraverso DST fall-back | Ora ambigua gestita esplicitamente, mai scelta silenziosa |
+| VSV-006 | Session overnight 22:00–06:00 | Session date assegnata alla data di inizio |
+| VSV-007 | Finestre sessionali sovrapposte | Eligibility multi-label; attribution priority separata se richiesta |
+| VSV-008 | Tutti i time filters TrendSurfer OFF | Nessun time restriction secondo semantica legacy |
+| VSV-009 | AMD TF1/TF2 overlap | Eligibility OR; session attribution TF1-first secondo sorgente |
+| VSV-010 | Volume type=tick_volume | Feature marcata tick volume, non exchange volume |
+| VSV-011 | Volume missing/zero o SMA non valida | Canonical feature unknown/unavailable; fallback legacy registrato separatamente |
+| VSV-012 | Close a metà range candela nel CLS proxy | Buy/sell pressure proxy simmetrica secondo formula OHLC; non aggressor delta |
+| VSV-013 | Candela close>=open per VIDYA | Volume assegnato al candle-up bucket, non buyer aggressor |
+| VSV-014 | AMD detector | Nessun volume gate inventato |
+
+## 10. Event graph, provenance e idempotenza
+
+| Test ID | Fixture / condizione | Risultato atteso |
+|---|---|---|
+| EVT-001 | Un raw bar interaction interpretato da due adapter | Un raw_observation_id, due methodology event IDs collegati |
+| EVT-002 | Più BPR dipendono dallo stesso FVG | source_fvg_ids condivisi e correlation group; niente doppio conteggio |
+| EVT-003 | Sweep Master deriva da sweep qualificato | Context state collegato al qualified_sweep, non nuovo raw event |
+| EVT-004 | Alert duplicato su due canali | Stesso event_id e idempotency key; due delivery records |
+| EVT-005 | Config cambia dopo una previsione | Snapshot storico immutato; nessuna riscrittura retroattiva |
+| EVT-006 | Evento provisional viene invalidato prima del close | Stato/revision event esplicito; nessun forecast confirmed retroattivo |
+| EVT-007 | Reprocessing dello stesso dataset | Identità evento deterministica e nessuna duplicazione |
+
+## 11. Ordine di realizzazione dei test
+
+1. Data/time invariants e feature availability.
+2. FVG base e varianti predicate.
+3. Point/range/zone references e interazioni raw.
+4. Sweep e manipulation adapters.
+5. BPR pairing/lifecycle e AMD pending lifecycle.
+6. Trend/momentum feature parity.
+7. Rejection/acceptance pattern adapters.
+8. Volatility/session/volume feed quality.
+9. Event graph, correlation groups e idempotenza.
+10. Replay cross-timeframe e scenario/forecast ledger.
+
+I test di parity Pine richiedono una fonte Pine canonica e/o fixture TradingView di riferimento. Finché non disponibili, gli expected result derivati dal PDF restano specifiche statiche, non risultati validati.
+
+## 12. Stato
+
+- Piano scritto: sì.
+- Test implementati: no.
+- Test eseguiti: **no**.
+- TradingView / realtime / backtest / Actions / CI: **non eseguiti**.
+- Adapter/runtime autorizzati: **no**.
