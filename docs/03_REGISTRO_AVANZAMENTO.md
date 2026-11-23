@@ -564,3 +564,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Lifecycle invalidazione su close oltre bordo e expiry oltre 100 barre; rejection richiede estremo wick dentro la zona, non full traversal.
 - Aggiunto TS-G97…TS-G104 e sezioni 53–54; docs/17 sezione 16 definisce provenance canonica delle zone e naming neutrale, senza inferenza di ordini istituzionali.
 - Nessuna modifica runtime/test/TradingView/backtest/CI/ordine.
+
+## 2026-11-23 — TrendSurfer: Order Blocks, BPR In/Out ed Entry Router
+
+- Completata la scomposizione OB: z-score su variazione close, breakout su close precedenti, selezione zona tramite low minimo/high massimo (non “ultima candela opposta” come tooltip), doppio gate EMA, overlap same-direction, mitigazione close-through e scadenza age > max_age.
+- Distinti gate di creazione OB e gate rejection: Volatility Score e MT Candle Master sono assenti in creazione ma presenti nella rejection. I toggle show bullish/bearish zones bloccano anche la creazione; show_rejections_ob blocca il detector.
+- Rejection OB richiede wick endpoint dentro zona e bounce body/range threshold; evento aggregato perde ID e livelli della zona.
+- Ricostruiti BPR In/Out come transizioni close-to-close, con filtri time/BPR EMA/MT Candle/SuperTrend; il Trade Manager BPR Out aggiunge un secondo gate passesAllMasterFilters e può respingere un evento Out valido.
+- Mappata l'eterogeneità di filter inheritance delle modalità Entry Signal: non esiste una master filter mask universale. showSweepRR abilita la simulazione e non è solo display.
+- Aggiunte docs/16 sezioni 53–56 e TS-G97…TS-G106; aggiornata docs/13 sezioni 5.24–5.25. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
