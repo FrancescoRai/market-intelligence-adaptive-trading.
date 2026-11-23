@@ -1035,3 +1035,19 @@ Review cumulativa: Defendi pp.2–170/477; Nison pp.1–165/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.171–190; Nison pp.166–185; Villahermosa pp.171–190. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Nona tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.171–190, Nison pp.166–185 (estrazione parziale), Villahermosa/Wyckoff pp.171–190. Leggere docs/36 §32–34.
+
+Punti da preservare:
+- Defendi: flag/pennant/rectangle come pause da testare; oscillatori overbought/oversold non invertono automaticamente; divergenza è warning. Momentum/ROC/RSI/MACD e MA derivano dallo stesso price series, quindi dependency group/anti-double-counting. SMA/WMA/EMA formula e seed espliciti.
+- Nison: Doji dopo advance può indicare perdita di equilibrio o congestione, non reversal certo. L'estrazione delle pp.166–185 è parziale e va ripresa.
+- Wyckoff: LPS/LPSY subtype dopo shake, in-range e post-breakout; cinque fasi A–E. Phase B può variare durata; Phase C può avere varianti minor/strict da versionare; Phase D breakout non equivale a Phase E, che inizia dopo confirmation. Non inferire institutional positioning da price action.
+
+Review cumulativa: Defendi pp.2–190/477; Nison pp.1–185/316 (pp.166–185 estrazione incompleta); Villahermosa/Wyckoff pp.2–190/248. Visual review non sistematica; nessuna validazione empirica. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.191–210; riprendere Nison pp.166–185 con chunk più piccoli e poi pp.186–205; Villahermosa pp.191–210. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
