@@ -462,3 +462,11 @@ Test scritto ma **NON eseguito**. Non sono stati eseguiti test/import/lint/CI/Ac
 
 ### Stato
 A-002 è corretto a livello di flusso e contratto del payload. Resta necessaria la verifica statica di eventuali consumer esterni del JSON; nessuna migrazione SQL è richiesta dallo schema SQLite attuale, che archivia il payload integralmente come JSON.
+
+
+### Inventario statico aggiornato dopo A-002 — 23 novembre 2026
+
+- Test file: 14.
+- Funzioni nominate `test_*`: 65 (conteggio statico, non eseguito).
+- Il conteggio include il test A-035 CLI syntax, il controllo A-001 sull'import `Path` e il nuovo test A-002 per i reference levels aggregati/PIT.
+- Market State schema: `0.2.0`; il payload introduce `reference_levels`, mentre `liquidity_levels` resta disponibile.
