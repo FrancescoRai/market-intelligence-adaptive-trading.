@@ -915,3 +915,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Non eseguiti: ingestion/OCR/indexing, studio integrale PDF, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
 - Stato finale: architettura concettuale pubblicata; gate documentale e gate pre-adapter docs/17 restano aperti.
 - Prossimo passo: progettare Source Registry unificato e piano di studio page-level del corpus 86 PDF, parallelamente al registro bibliografico istituzionale per docs/24–30; poi matrice integrata dei meccanismi causali e ipotesi falsificabili per XAUUSD/NQ.
+
+
+## 2026-11-23 — Research Acquisition Roadmap e bibliografia seed (docs/32)
+
+- Obiettivo: risolvere la dipendenza impropria dall'utente per individuazione e fornitura di libri/paper mancanti.
+- Creato `docs/32_RESEARCH_ACQUISITION_ROADMAP_CURATED_SOURCE_BIBLIOGRAPHY.md`: piano autonomo di ricerca per nove domini (Price Action, Wyckoff, ICT/SMC/CRT, AMT/Profile/VWAP, microstruttura/execution, dealer/options/expiry, Fed/Treasury/repo, positioning/COT/flows, macro/intermarket).
+- Definita gerarchia fonti, priorità P0–P3, Research Gap Register, policy copyright/accesso e criteri per acquisizione/review.
+- Fonti seed individuate: Fed (Treasury issuance/dealer balance sheets; repo/balance sheet; dealer constraints; collateral reuse), BIS Working Paper 1138, NY Fed Staff Report 1070, CFTC COT methodology, CME Options Greeks/contract/expiry, survey accademica fixed-income microstructure.
+- Le fonti sono identificate, non dichiarate tutte acquisite o lette integralmente. Bibliografia seed non è corpus assimilato.
+- Commit docs/32: `1e658cb482ed10a4a78fb3cdcbbac4d5e5479f8a`.
+- Prossimo passo: Source Registry unificato e Research Gap Register con stato e priorità per ogni domanda; proseguire con la matrice causale XAUUSD/NQ. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
