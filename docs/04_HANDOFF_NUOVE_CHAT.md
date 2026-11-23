@@ -116,3 +116,13 @@ La prima slice è stata ampliata:
 - Test aggiunti ma NON eseguiti. Nessun runtime verificato sul PC; nessuna Actions/CI.
 - Prossime attività: testare il calcolo della finestra incrementale con adapter MT5 simulato, controllare copertura e recupero dopo interruzioni lunghe, poi costruire Market Intelligence Engine (prima struttura/swing multi-timeframe).
 - Regola invariata: MT5 read-only; nessun invio ordini, nessun live trading.
+
+
+## Ripresa operativa — prima slice MIE (23 novembre 2026)
+
+- Nuovo modulo `src/market_intelligence/features.py`: true range, ATR, realized volatility, candle range/body, swing high/low confermati.
+- Regola anti-look-ahead: ogni swing ha `pivot_time` e `confirmed_at`; non può essere considerato noto prima di `confirmed_at`.
+- CLI: `python -m market_intelligence analyze-features --symbol XAUUSD --timeframe M15`. Legge le partizioni OHLC Parquet e produce `features/<symbol>/<timeframe>/feature_bars.parquet` e `swing_events.parquet`.
+- Parametri configurabili: `--swing-left`, `--swing-right`, `--atr-period`, `--volatility-period`, `--bars`. I default sono valori tecnici iniziali, non soglie operative o parametri validati.
+- Test MT5 simulati e test feature aggiunti ma NON eseguiti. Nessuna verifica su terminale reale, nessuna Actions/CI.
+- Prossimo passo: costruire struttura HH/HL/LH/LL e BOS/CHoCH con eventi causali, poi livelli di liquidità e market state. Nessun ordine o live trading.
