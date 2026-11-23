@@ -141,3 +141,78 @@ Ogni cambiamento deve:
 - Nessuna modifica ai moduli runtime.
 - Gate pre-adapter docs/17 §32.4: **NON CHIUSO**.
 - Stato complessivo: **AUDIT IN CORSO**.
+
+
+## 9. Data Foundation — seconda lettura statica (A-009…A-016)
+
+Questa sezione deriva dalla lettura completa di `settings.py`, `storage.py`, `mt5_adapter.py`, `quality.py` e `cli.py`. I rilievi sono statici e richiedono una correzione progettata con test deterministici; non sono stati eseguiti.
+
+### A-009 — Normalizzazione MT5 nasconde anomalie prima del quality gate
+
+`MT5Adapter.fetch_rates()` ordina le barre e applica `drop_duplicates(subset=["time"])` prima che `validate_ohlc()` possa vederle. Il contratto di qualità dichiara che duplicati e ordine non valido devono essere rifiutati, non corretti silenziosamente. La normalizzazione può quindi cancellare evidenza di feed anomalo.  
+**Azione richiesta:** preservare il batch grezzo/diagnostico, validare duplicati e ordinamento prima di qualsiasi canonicalizzazione; se il broker restituisce dati non ordinati, registrare l'anomalia e applicare una policy esplicita/versionata, non nasconderla.
+
+### A-010 — Recupero incrementale può essere troncato senza bloccare il cursore
+
+L'adapter limita la richiesta a `MAX_INCREMENTAL_BARS` e restituisce `cursor_lag_may_be_truncated`; la CLI non usa però questo flag come blocco e può avanzare il sync cursor al timestamp più recente ricevuto. Se la finestra richiesta supera il limite/coverage, il cursore può saltare un intervallo non recuperato.  
+**Azione richiesta:** il cursore deve avanzare solo dopo prova di continuità/completezza secondo calendario e policy del timeframe; un recupero troncato deve restare FAILED/PARTIAL e richiedere backfill.
+
+### A-011 — Timeframe W1/MN1 senza durata incrementale esplicita
+
+`TIMEFRAME_SECONDS` non include W1 e MN1; per questi timeframe `incremental` resta false e il percorso usa il numero fisso di barre richieste. È un comportamento diverso dai timeframe intraday e non è esplicitato come policy nel contratto di sync.  
+**Azione richiesta:** definire un cursor/backfill calendar-aware per timeframe settimanali/mensili; non approssimare il mese con un numero fisso di secondi.
+
+### A-012 — Il controllo qualità non verifica valori numerici finiti
+
+`validate_ohlc()` converte i campi numerici e controlla NaN/relazioni OHLC/volume negativo, ma non rifiuta esplicitamente +inf/-inf. Valori non finiti possono contaminare feature e snapshot pur superando il controllo di missing/non-numeric.  
+**Azione richiesta:** imporre `isfinite` su OHLC e volume e aggiungere casi deterministici per NaN, +inf e -inf; preservare warning separati da errori.
+
+### A-013 — Snapshot Market State: timestamp di generazione e as_of
+
+La CLI passa `as_of=utc_now()` all'analisi storica, quindi lo snapshot può essere generato al tempo corrente anche quando l'ultima barra disponibile è molto più vecchia. Questo è legittimo solo se `as_of` significa "tempo della valutazione"; deve restare distinto da ultimo dato osservato e da data freshness. Il payload attuale espone latest OHLC time ma non un campo canonico esplicito di data age/staleness.  
+**Azione richiesta:** formalizzare `evaluation_as_of`, `latest_observation_at`, `data_age` e stato STALE/UNKNOWN; non trattare un dato vecchio come stato corrente.
+
+### A-014 — Identità strumento con server NULL in SQLite
+
+La tabella `instruments` dichiara UNIQUE(broker, server, symbol), ma SQLite consente più righe con NULL nei campi di una chiave UNIQUE. Se `server` è NULL, l'upsert non garantisce unicità logica del record strumento.  
+**Azione richiesta:** definire chiave canonica non-null o indice univoco con normalizzazione esplicita; introdurre migrazione versionata senza distruggere dati esistenti.
+
+### A-015 — Schema migrations non è ancora un sistema di migrazione
+
+`initialize()` esegue `CREATE TABLE IF NOT EXISTS` e inserisce sempre versioni 1 e 2 in `schema_migrations`. Non c'è dispatch di migrazioni ordinate né controllo di schema corrente; un database preesistente non viene aggiornato da nuove definizioni di tabella.  
+**Azione richiesta:** migrazioni numerate, atomiche e forward-only, con verifica schema version e test su DB vuoto e DB precedente; non cambiare schema senza backup/migrazione.
+
+### A-016 — Scrittura Parquet, sync run e cursore non formano un'unica unità recuperabile
+
+`save_parquet()` sostituisce atomicamente ogni singola partizione, ma la CLI registra sync run e avanza il cursore in operazioni successive. Un crash tra scrittura dati, registrazione e cursore può lasciare stati divergenti. Il batch multi-partizione non è atomico nel suo complesso.  
+**Azione richiesta:** progettare un protocollo recoverable (manifest/staging + commit marker oppure journal di ingestione), idempotente e capace di riprendere dopo crash. Non dichiarare consistenza end-to-end basandosi sull'atomicità del singolo file.
+
+### A-017 — Account login incluso nell'output CLI
+
+`MT5Adapter.account_context()` include il campo `login` e `cmd_mt5_check()` stampa l'intero contesto. Non è una password, ma è un identificativo account e non serve alla verifica funzionale di connessione.  
+**Azione richiesta:** minimizzare/redigere identificativi personali/account dagli output, log e report persistenti; mantenere soltanto i metadati tecnici necessari (broker/server/account type se non identificanti).
+
+### A-018 — Errore di sincronizzazione registra zero barre anche dopo fetch parziale
+
+Nel blocco `except` della CLI la sync run FAILED viene registrata con `received_bars=0`, anche se l'errore può avvenire dopo il fetch e dopo una scrittura Parquet parziale. Il record non distingue fetch fallito, quality rejected, persistence partial o cursor update failed.  
+**Azione richiesta:** usare fasi/stati di ingestione e contatori reali; registrare il punto di fallimento e l'esito della persistenza senza dichiarare il batch vuoto.
+
+### A-019 — Gap candidate è diagnostica incompleta, non calendario di mercato
+
+`gap_candidates()` ignora in blocco il passaggio da venerdì a lunedì (e a martedì), ma non consulta sessioni, festività, maintenance break o calendario specifico broker/strumento. La funzione lo dichiara nel nome di classificazione, ma la regola weekday può sia nascondere gap reali sia classificare male chiusure legittime.  
+**Azione richiesta:** mantenerla come anomalia temporale preliminare; introdurre un calendar service esplicito per classificare gap attesi/inattesi, senza inferire chiusure dal solo weekday.
+
+### A-020 — Stato read-only MT5 da definire con precisione
+
+La raccolta OHLC non invia ordini, ma `instrument_info()` può chiamare `symbol_select()`, che modifica la selezione/visibilità del simbolo nel terminale. È un'azione locale non finanziaria, ma il termine "read-only" va definito come "nessuna modifica account/ordini" oppure il comportamento va reso opzionale e documentato. Inoltre `account_context()` non fallisce esplicitamente quando terminal/account info sono assenti.  
+**Azione richiesta:** contratto di capability e side-effect del terminale; distinguere check terminale, selezione simbolo e accesso dati.
+
+## 10. Priorità di remediation Data Foundation
+
+| Priorità | Rilievi | Motivo |
+|---|---|---|
+| P0 | A-009, A-010, A-012, A-014, A-015, A-016 | Integrità dati, perdita silenziosa, continuità, schema e crash recovery |
+| P1 | A-001, A-002, A-013, A-018, A-019 | Correttezza dei flussi, freschezza, audit trail e calendario |
+| P2 | A-011, A-017, A-020 | Completezza timeframe, minimizzazione dati e chiarezza dei side-effect |
+
+Nessuna remediation è stata applicata in questa tranche. Prima di modificare il runtime si deve preparare una modifica per singolo rischio, con contratto e test deterministici aggiornati; i test restano non eseguiti finché il vincolo operativo è attivo.
