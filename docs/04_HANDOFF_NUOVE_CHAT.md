@@ -671,3 +671,20 @@ Contiene il primo contratto funzionale dettagliato per:
 La Reference Map è un servizio condiviso per più metodologie, non un generatore di segnali. Nessuna reference è “istituzionale” senza provenienza. Le definizioni di supporto/resistenza, VWAP e Profile devono essere verificate sulle fonti e sui feed prima di implementare.
 
 **Prossimo:** matrice comparativa delle definizioni Price Action/S&R nelle fonti del corpus, quindi dettaglio delle varianti VWAP e Volume/Market Profile e dei requisiti provider. Poi Wyckoff schematics e ICT/SMC/CRT, non come semplici etichette ma con schede complete. Nessun runtime/adapter in questa fase; test non eseguiti.
+
+
+## Checkpoint source-backed — 23 novembre 2026: corpus 86 PDF
+
+La Libreria è stata verificata direttamente: 87 PDF totali (84 in `/TRADING 📈/`, 3 nella root); escluso il PDF EdilMotion restano 86 candidati al corpus trading.
+
+Nuovi documenti:
+- `docs/21_INVENTARIO_CORPUS_86_PDF.md`: inventario file con Source ID, nome, percorso, famiglia candidata, stato UNREVIEWED e possibili duplicati.
+- `docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md`: prima estrazione con pagine e differenze da fonti Price Action, Wyckoff, ICT/SMC, CRT e Volume/VWAP.
+
+Evidenze da non perdere: Wyckoff in Depth pp.24–35 descrive support/resistance, linee, role reversal e range, ma precisa che non ogni range è accumulazione/distribuzione; pp.37–44 presenta schematics ideali e varianti, non pattern rigidi. La fonte tratta VPOC/VWAP e Profile alle pp.225–226; i claim di magnetismo/ordini pendenti sono affermazioni dell'autore, non fatti universali. How To Trade Price Action collega S/R a swing pivots e trendline/canali. ICT glossary e CRT PDFs richiedono formalizzazione per fonte e confronto tra varianti.
+
+Non dichiarare studiati gli 86 PDF: mancano ancora hash/page count completi, deduplica, estrazione pagina per pagina, OCR/figure e review integrale. Gli estratti semantici sono solo primo accesso alle fonti.
+
+**Priorità:** completare PA/S&R e Reference Map con confronto delle fonti; approfondire VWAP/Volume Profile e livelli istituzionali; poi Wyckoff, ICT/SMC, CRT e tutte le altre metodologie trovate nel corpus. Proseguire anche con macro/intermarket/news/social/Forecast Ledger: la Market Intelligence non si riduce alla parte tecnica.
+
+Nessuna modifica runtime o adapter; nessun test eseguito; no Actions/CI, backtest o ordini.
