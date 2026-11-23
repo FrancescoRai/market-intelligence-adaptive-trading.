@@ -675,3 +675,102 @@ La matrice è preliminare: prima del codice occorre fissare fingerprint esatti t
 **Prossimo passo A-015:** completare la specifica del fingerprint strutturale atteso per S1, S2 e S2+MS; verificare i consumer del database e i test storage esistenti; quindi definire le migrazioni canoniche e i casi di adozione legacy prima di modificare `storage.py`.
 
 **Vincoli rispettati:** nessun test, import, lint, backtest, replay, GitHub Actions/CI, MT5 o ordine eseguito. Nessuna modifica runtime o schema database. Docs/17 §32.4 resta NON CHIUSO.
+
+
+## A-015 — fingerprint strutturale e consumer SQLite (24 novembre 2026)
+
+**Stato: SPECIFICA DEL FINGERPRINT COMPLETATA SU DDL E REVISIONI GIT; consumer runtime/test mappati staticamente; migration runner NON implementato.**
+
+### 1. Contratto di fingerprint
+
+Il riconoscimento legacy non deve basarsi soltanto su `schema_migrations.version`. Deve confrontare, con interrogazioni read-only:
+- insieme esatto delle tabelle applicative;
+- colonne ordinate di ogni tabella tramite `PRAGMA table_info`: nome, tipo dichiarato, not-null, default e posizione PK;
+- vincoli UNIQUE/PK attraverso `PRAGMA index_list` e `PRAGMA index_info`, distinguendo gli indici espliciti dagli autoindici;
+- indici espliciti e rispettivi ordinamenti/colonne;
+- foreign key tramite `PRAGMA foreign_key_list`;
+- oggetti applicativi inattesi in `sqlite_master` (view, trigger, tabelle o indici non previsti);
+- righe e sequenza di `schema_migrations`.
+
+Le verifiche devono essere eseguite prima di qualsiasi DDL o scrittura. L'attivazione di `PRAGMA foreign_keys=ON` è una configurazione di connessione, non una trasformazione dello schema.
+
+### 2. Fingerprint atteso — oggetti comuni
+
+**schema_migrations**
+- `version INTEGER PRIMARY KEY`;
+- `applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
+- nessuna FK; nessun indice esplicito.
+
+**instruments**
+- colonne, nell'ordine: `id INTEGER PRIMARY KEY`; `broker TEXT NOT NULL`; `server TEXT NULL`; `symbol TEXT NOT NULL`; `description TEXT NULL`; `currency_base TEXT NULL`; `currency_profit TEXT NULL`; `currency_margin TEXT NULL`; `contract_size REAL NULL`; `tick_size REAL NULL`; `tick_value REAL NULL`; `volume_min REAL NULL`; `volume_max REAL NULL`; `volume_step REAL NULL`; `digits INTEGER NULL`; `trade_mode INTEGER NULL`; `observed_at TEXT NOT NULL`.
+- vincolo UNIQUE ordinato `(broker, server, symbol)`, rilevato come autoindice unique; nessuna FK.
+
+**data_sync_runs**
+- colonne, nell'ordine: `id INTEGER PRIMARY KEY`; `source TEXT NOT NULL`; `symbol TEXT NOT NULL`; `timeframe TEXT NOT NULL`; `requested_bars INTEGER NOT NULL`; `received_bars INTEGER NOT NULL`; `first_timestamp TEXT NULL`; `last_timestamp TEXT NULL`; `output_path TEXT NULL`; `status TEXT NOT NULL`; `error TEXT NULL`; `started_at TEXT NOT NULL`; `completed_at TEXT NULL`.
+- indice esplicito non-unique `idx_sync_symbol_time(symbol, timeframe, started_at)`; nessuna FK.
+
+### 3. Fingerprint per versione strutturale
+
+**S1 — marker [1]**
+- oggetti applicativi: `schema_migrations`, `instruments`, `data_sync_runs`;
+- indici espliciti: solo `idx_sync_symbol_time`;
+- nessuna `sync_cursors`, nessuna `market_state_snapshots`;
+- marker ammessi: esattamente `[1]`.
+
+**S2 — marker [1, 2]**
+- tutte le strutture S1;
+- `sync_cursors`, colonne ordinate: `source TEXT NOT NULL`, `symbol TEXT NOT NULL`, `timeframe TEXT NOT NULL`, `last_closed_bar_time TEXT NOT NULL`, `updated_at TEXT NOT NULL`;
+- PK ordinata `(source, symbol, timeframe)`, autoindice PK;
+- marker ammessi: esattamente `[1, 2]`.
+
+**S2+MS — marker storici [1, 2]**
+- tutte le strutture S2;
+- `market_state_snapshots`, colonne ordinate: `snapshot_id TEXT PRIMARY KEY`, `instrument TEXT NOT NULL`, `as_of TEXT NOT NULL`, `schema_version TEXT NOT NULL`, `payload_json TEXT NOT NULL`, `created_at TEXT NOT NULL`;
+- indice esplicito non-unique `idx_market_state_instrument_time(instrument, as_of)`;
+- marker storici ammessi: esattamente `[1, 2]`; non esiste prova storica di marker 3.
+
+Nota SQLite: per colonne `INTEGER PRIMARY KEY`, `PRAGMA table_info.notnull` può riportare 0 anche se la chiave non ammette NULL; il fingerprint deve confrontare la PK e non inferire il vincolo dal solo campo notnull. Per PK non INTEGER e UNIQUE, confrontare anche gli autoindici e l'ordine delle colonne.
+
+### 4. Classificazione e transizioni ammesse
+
+| Fingerprint | Marker | Classificazione | Azione consentita |
+|---|---|---|---|
+| Nessun oggetto applicativo | assenti | EMPTY | Bootstrap esclusivamente tramite migration registry |
+| S1 esatto | [1] | LEGACY_S1 | Applicare v2 e v3 in transazioni ordinate |
+| S2 esatto | [1,2] | LEGACY_S2 | Applicare v3 |
+| S2+MS esatto | [1,2] | LEGACY_S2_MS_UNVERSIONED | Adozione v3: registrare il marker soltanto dopo fingerprint completo; non ricreare la tabella |
+| Oggetti parziali, colonne/indici/constraint diversi, marker non consecutivi o discordanti | qualsiasi altro | AMBIGUOUS | Fail closed, nessuna modifica |
+| Versione > latest supportata o versione non riconosciuta | futura/sconosciuta | FUTURE_OR_UNKNOWN | Fail closed |
+
+Il migration runner dovrà trattare v3 in modo idempotente e distinguere due casi verificati: creare `market_state_snapshots` se il fingerprint è S2; adottare la struttura già esistente se il fingerprint è S2+MS. Non deve mai usare `CREATE TABLE IF NOT EXISTS` come prova di migrazione.
+
+### 5. Consumer e compatibilità applicativa
+
+La scansione statica dei file Python presenti individua questi consumer diretti di `SQLiteStore`/schema:
+- `src/market_intelligence/cli.py`: `initialize()` in `status`, `sync-candles` e `analyze-features`; scrittura strumenti, sync run, cursori e Market State; lettura cursore e conteggi.
+- `tests/test_market_state.py`: inizializzazione storage e ciclo `record_market_state` / `counts` / `latest_market_state`.
+- `tests/test_quality.py`: inizializzazione storage e persistenza/monotonicità del sync cursor.
+- gli altri test Python presenti non mostrano riferimenti diretti alle tabelle SQLite o a `SQLiteStore` nella scansione testuale effettuata.
+
+Non risultano altri moduli runtime che aprano direttamente il database o eseguano SQL sulle tabelle applicative; il consumer di produzione è centralizzato nella CLI tramite `SQLiteStore`. La scansione è statica e non equivale a una prova dinamica di assenza di accessi indiretti.
+
+### 6. Compatibilità e preservazione dati
+
+- Nessuna migrazione deve ricreare o svuotare `instruments`, `data_sync_runs`, `sync_cursors` o `market_state_snapshots`.
+- Le trasformazioni v2/v3 aggiungono soltanto le strutture mancanti e il marker di versione nella stessa transazione.
+- L'adozione legacy S2+MS deve preservare byte e righe di snapshot: solo dopo fingerprint esatto si registra la versione canonica 3.
+- Le righe storiche `schema_migrations` non vengono riscritte né reinterpretate; la riga 3, se adottata, è una registrazione attuale dell'adozione riconosciuta, non una dichiarazione che il commit storico l'avesse scritta.
+- A-014 resta separato: il vincolo UNIQUE su `(broker, server, symbol)` non garantisce unicità con `server IS NULL`. Non modificare né deduplicare `instruments` nell'ambito di A-015 senza policy dedicata.
+
+### 7. Criteri di accettazione prima della modifica runtime
+
+1. Fingerprint read-only esatto per EMPTY, S1, S2 e S2+MS.
+2. Rifiuto di marker/DDL discordanti, schema parziale, oggetti inattesi e versioni future.
+3. Bootstrap EMPTY tramite lo stesso registry usato dagli upgrade.
+4. Migrazioni forward-only e transazionali; rollback integrale se una precondizione/postcondizione fallisce.
+5. Conservazione verificata di tutte le righe esistenti nei quattro insiemi dati.
+6. Rerun idempotente senza alterazioni.
+7. Test deterministici scritti per ciascuna classe e per failure injection; nessuna esecuzione senza autorizzazione.
+8. Nessun cambiamento ai consumer CLI oltre alla chiamata al migration runner, se necessaria.
+
+**Prossimo passo:** implementare in `storage.py` il riconoscitore strutturale read-only e il migration registry, mantenendo API e consumer esistenti. Scrivere i test di fingerprint/migrazione senza eseguirli. A-016 resta bloccato fino alla chiusura verificata di A-015.
