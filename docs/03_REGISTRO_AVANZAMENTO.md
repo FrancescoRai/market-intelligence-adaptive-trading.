@@ -415,3 +415,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Session engine ricostruisce i range con request.security_lower_tf a 1m sopra M1 fino a H1, quando disponibile; fallback al range della barra chart. La finestra usa overlap temporale della barra.
 - Aggiunti TS-G29…TS-G34 alla matrice 13 e sezioni 23–24 al documento 16.
 - Nessuna modifica runtime, adapter, test/TradingView/backtest/Actions/CI o ordini. Resta da completare inventario totale input/call site, verificare alert e svolgere revisione incrociata conclusiva.
+
+
+## 2026-11-23 — Contratto integrato della Market Intelligence
+
+- Creato docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md per rendere esplicito il collegamento tra visione prodotto e futura implementazione: pipeline end-to-end, ruoli specifici TrendSurfer/AMD/Contrarian, contratto evidenze point-in-time, macro/intermarket, ricerca esterna, social listening, Router adattivo, scenari, Research Challenge e Forecast Ledger.
+- Ribadito che i tre indicatori non sono strategie da votare: adapter futuri producono evidenze con provenance e dipendenze; il sistema deve evitare doppio conteggio e può concludere WAIT/NO_OPPORTUNITY.
+- Formalizzati i requisiti di ricerca web e confronto con fonti ufficiali, accademiche, professionali e community; Reddit/Finnhub restano provider candidati da valutare per endpoint, copertura, termini, latenza, storico e costo. Sentiment retail distinto da COT/OI/opzioni/flussi e ipotesi contrarian da validare out-of-sample.
+- Il documento collega i requisiti già presenti in docs/11 e docs/14 senza dichiarare tali capacità implementate. Nessuna modifica runtime, nessun provider connesso, nessun test/Actions/CI/backtest eseguito.
