@@ -882,3 +882,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinti stock di posizioni, flussi transazionali, funding, hedging e liquidity. Non interpretare aumento AUM come inflow né short futures come direzionale senza analisi delle gambe cash/derivative/funding.
 - Aggiornati docs/17 §41, docs/19, docs/26 §15, docs/27 §13, README e handoff.
 - Nessun provider flows/prime brokerage/dealer inventory scelto; nessuna relazione intermarket dichiarata causale/stabile; nessun edge. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
+
+### Tranche documentale — Auction Market Theory e Market Profile
+
+- Creato docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md: TPO vs volume-at-price, POC/VA namespace, session comparability, balance/imbalance, acceptance/rejection, Initial Balance/range extension, responsive/initiative, day types, composite profile, VWAP separation, Nasdaq NOII, mapping GC/XAUUSD e NQ/Nasdaq, data contract, Router, anti-double-counting e piano di validazione.
+- Fonti ufficiali/accademiche: CME volume semantics; Nasdaq Opening/Closing Cross e rulebook/NOII; Biais-Glosten-Spatt; Madhavan; Budish-Cramton-Shim. Corpus Library: CBOT Market Profile guide, Dalton, Ultimate Candlestick Bible, Wyckoff Methodology in Depth.
+- Distinzione fondamentale: TPO conta periodi/tempo a prezzo; Volume Profile aggrega contratti/volume per prezzo. POC/VAH/VAL devono dichiarare namespace. 70% è convenzione, algoritmo e tie-break devono essere versionati. Tick volume CFD non è exchange volume.
+- Acceptance/rejection richiedono tempo, volume/TPO, penetration, retest e follow-through; non sono sinonimi di wick/close, sweep, spring o upthrust. Responsive/initiative restano interpretazioni, non osservazioni di identità istituzionale.
+- Separati continuous auction, Market Profile e call auction formale. Nasdaq NOII è venue-specific, subscription data e non è feed NQ/CFD né order flow consolidato.
+- Aggiornati docs/17 §42, docs/19, docs/20, docs/24 §16, docs/26 §16, docs/27 §14, README e handoff.
+- Nessuna capability broker/feed verificata, nessun profilo/soglia approvata, nessun edge. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
