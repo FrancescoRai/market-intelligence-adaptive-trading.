@@ -873,3 +873,16 @@ La bibliografia seed copre nove domini: PA/S&R; Wyckoff; ICT/SMC/IPDA/CRT; AMT/P
 Priorità: P0 fondamenta microstruttura/fixed-income/repo/options/data provenance/research methods; P1 target XAUUSD/NQ e mapping GC/NQ/options/COT/intermarket; P2 studio page-level degli 86 PDF e formalizzazione metodologie; P3 flussi più avanzati (CTA, vol-control, ETF rebalances, cross-currency basis, collateral reuse, margin procyclicality).
 
 Commit docs/32: `1e658cb482ed10a4a78fb3cdcbbac4d5e5479f8a`. Prossimo passo: creare Source Registry unificato e Research Gap Register con ogni domanda, priorità, fonti candidate, dati, stato e criteri di chiusura. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
+
+
+## Ultimo aggiornamento — Source Registry & Research Gap Register (docs/33)
+
+Leggere [docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md](33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md). È stato creato il primo registro operativo delle fonti e delle lacune di ricerca.
+
+**Source Registry:** schema di Source ID stabili e metadati per provenienza, autore/ente, versione, mercato, locator, accesso, acquisizione, hash, estrazione, review, limiti e relazioni. I seed Fed/NY Fed/BIS/CME/CFTC/Cboe e la survey fixed-income sono marcati in modo prudenziale DISCOVERED: non è attestata acquisizione o assimilazione. Gli 86 PDF restano censiti in docs/21 e devono essere riconciliati uno per uno con Library ID e metadati effettivi.
+
+**Research Gap Register:** 22 domande A–I, con priorità, decisioni dipendenti, fonti candidate, dati richiesti e criteri di chiusura. Priorità immediata: definizioni PA e ICT/SMC/CRT, standardizzazione AMT/Profile, osservabilità microstrutturale, limiti delle inferenze options/dealer, specifiche expiry, meccanismi Fed/repo e metodologia COT. Nessuna lacuna è dichiarata chiusa e nessun edge è dimostrato.
+
+Commit docs/33: `684c9fc1d546a7f2828f38b9b9a364bc71bfd25a`. Prossimo lavoro: riconciliazione dei 86 PDF e verifica dei locator/versioni dei seed; poi dossier source-backed sui gap P0, con evidenze contrarie e mapping separato XAUUSD/GC e Nasdaq/NQ.
+
+Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
