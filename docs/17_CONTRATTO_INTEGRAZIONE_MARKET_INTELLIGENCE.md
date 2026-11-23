@@ -1045,3 +1045,9 @@ La Python API MT5 espone `market_book_add/get/release`, ma ciò non dimostra che
 Il COT deve essere mappato al report e mercato corretti: Disaggregated per categorie commodity e TFF per financial futures. As-of e release time sono distinti; il Router non può usare il dato prima della pubblicazione. Il piano CFTC di pubblicazione semi-settimanale annunciato nel 2026 non è generalizzato ai mercati finanziari senza conferma ufficiale.
 
 Stati capability: AVAILABLE_VERIFIED, AVAILABLE_LIMITED, BROKER_DEPENDENT_UNVERIFIED, EXTERNAL_PROVIDER_REQUIRED, NOT_AVAILABLE, STALE_OR_INCOMPLETE, LICENSE_RESTRICTED. In assenza del requisito minimo la metodologia è INSUFFICIENT_DATA o PARTIALLY_APPLICABLE. Questo contratto è documentale: nessun adapter autorizzato e nessuna modifica runtime.
+
+## 39. Contratto microstruttura ed execution
+
+La specifica dettagliata è in [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md). Il contratto impone: (a) separazione market structure vs microstructure; (b) capability minima dichiarata per ogni feature; (c) distinzione tra quote, trade, aggressor side osservato/stimato, book imbalance e inferenza; (d) liquidità multidimensionale; (e) execution valutata rispetto al mandato e benchmark, includendo non-fill e costi; (f) dependency graph per feature derivate dalla stessa sorgente.
+
+Un DOM snapshot non autorizza ricostruzione di cancellazioni, queue priority o MBO. Absorption richiede trade aggressor classificato e risposta prezzo/book coerente; altrimenti usare una descrizione più debole. VPIN è metodologia controversa e non può essere trigger autonomo. La MIE deve restituire INSUFFICIENT_DATA quando il feed non soddisfa i requisiti. Nessun adapter/runtime è autorizzato e il gate pre-adapter resta aperto.
