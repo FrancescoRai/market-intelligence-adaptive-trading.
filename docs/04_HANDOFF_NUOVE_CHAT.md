@@ -413,3 +413,10 @@ Prossimo: completare mappatura input→funzioni/call site e alert, poi revisione
 Consultare docs/16 sezioni 31–32 e docs/13 TS-G51…TS-G53. tgWrap produce testo o JSON per webhook Telegram, ma Pine non effettua HTTP: la delivery dipende da TradingView. Bot token solo nell'URL webhook protetto, mai in sorgente/input/messaggi; chat_id è dato di configurazione. Escaping JSON parziale, non replicare: usare serializer standard e secret store. Nessun webhook configurato.
 
 Prossimo: chiudere inventario call-site/input/alert e revisione incrociata; poi definire contratti comuni e primitive, senza ancora implementare adapter.
+
+
+### TrendSurfer — entry e Trade Manager approfonditi
+
+Consultare docs/16 sezioni 33–34 e docs/13 TS-G54…TS-G57. showSweepRR è il gate del ramo di simulazione (default false), non solo display. Entry = close per la maggior parte dei trigger, prezzo linea teorico per First Touch. SL: Percent default 0.1%, Pips o Wick Buffer; pipSize deriva da syminfo e può divergere dal broker/CFD MT5. TP: RR fisso default 3R, Swing Mode usa previous swing valido o fallback, modalità a evento non hanno TP price. Non trasferire questi default nel Risk Engine.
+
+Prossimo: completare call-site/parametri hardcoded e revisione finale dei tre Pine; preservare visione prodotto in docs/17.
