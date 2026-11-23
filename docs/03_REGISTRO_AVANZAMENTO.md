@@ -1333,3 +1333,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - A-016 resta bloccato da A-015. A-014 (UNIQUE con server NULL) resta separato.
 - Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine eseguito. Test futuri solo da scrivere, non eseguire. Docs/17 §32.4 resta NON CHIUSO.
 - Commit documentazione docs/37: `141018abd497b3f42b17fb684a39bfa1b1c4ac59`.
+
+
+## 2026-11-24 — A-015: fingerprint SQLite e consumer
+
+- Completata la specifica statica del fingerprint strutturale S1/S2/S2+MS in docs/37.
+- Il fingerprint confronta tabelle e colonne ordinate, tipo, not-null, default, PK, UNIQUE/autoindici, indici espliciti, foreign key, oggetti applicativi e marker.
+- Definite le classi EMPTY, LEGACY_S1, LEGACY_S2, LEGACY_S2_MS_UNVERSIONED, AMBIGUOUS e FUTURE_OR_UNKNOWN.
+- Consumer statici diretti: CLI tramite SQLiteStore; test diretti in test_market_state.py e test_quality.py. Nessun altro riferimento SQL/storage diretto emerso nella scansione dei test.
+- Definita adozione legacy S2+MS tramite registrazione v3 soltanto dopo fingerprint completo, senza ricreare né riscrivere gli snapshot storici.
+- Nessun runtime modificato; migration runner e test deterministici ancora da implementare/scrivere. Test non eseguiti.
+- A-014 resta separato; A-016 resta bloccato da A-015.
+- Commit docs/37: `99f5369c56d1603f2939afaf6df87da5d1b72e30`.
