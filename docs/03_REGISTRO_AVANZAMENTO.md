@@ -1057,3 +1057,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: No Demand/No Supply vs Secondary Test; Shakeout, Spring/Terminal Shakeout, Ordinary Shakeout e avvio UTAD. Spring/UTAD richiedono contesto strutturale ed esito successivo secondo definizione source-specific; wick/sweep da solo non basta.
 - Stato cumulativo: Defendi pp.2–150/477, Nison pp.1–145/316, Villahermosa pp.2–150/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Ottava tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 aggiornato: Defendi pp.151–170, Nison pp.146–165, Villahermosa/Wyckoff pp.151–170.
+- Defendi: completamento double/triple, Diamond, Three Peaks/Dome House, spike, Taylor/Three Drives, triangoli e wedge. Parametri geometrici/temporali da versionare; regola 2/3 apice e cicli non assunti universali.
+- Nison: continuation windows e Doji dopo advance; un doji può precedere congestione, non necessariamente inversione. Windows non sono FVG/void per definizione.
+- Wyckoff: UTAD tests, Terminal/Ordinary Upthrust, breakout, SOS/SOW major/minor e Confirmation. Breakout è potential fino al test; test e conferma hanno timestamp successivo, evitando look-ahead.
+- Stato cumulativo: Defendi pp.2–170/477, Nison pp.1–165/316, Villahermosa pp.2–170/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
