@@ -541,3 +541,16 @@ Dettagli in docs/16 sezioni 35–36. I parametri hardcoded vanno trattati separa
 | TS-G66 | HTF provisional | request.security senza lookahead esplicito; HTF realtime può cambiare fino a close. | Stato provisional/confirmed e available_at HTF. |
 
 Dettagli in docs/16 sezioni 37–38. Il pairing same-direction è uno scostamento dal tooltip; richiede una decisione semantica prima della replica.
+
+
+### 5.17 TrendSurfer — Sweep inputs e Trade Manager coupling (TS-G67…TS-G71)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G67 | Due pattern distinti | Sweep same-bar high/low breach + close reclaim; delayed re-entry usa close precedente fuori livello e close corrente dentro, senza wick breach corrente obbligatorio. | Event type distinti e parametri separati. |
+| TS-G68 | Pivot availability | Pivot origine `bar_index - swingLen`, ma disponibile solo dopo N barre a destra. | origin_time distinto da available_at. |
+| TS-G69 | Master filter qualified-only | lastSweepBar aggiornata solo se sweep finale supera filtri locali/globali. | Definire sweep qualificato rispetto a configurazione/filtro snapshot. |
+| TS-G70 | Filtri locali indipendenti | EMA750/VIDYA/VWAP sweep hanno toggle locali, non equivalenti ai master filter globali. | Salvare local filter mask e global filter mask. |
+| TS-G71 | Swing target/fallback mismatch | Swing TP usa previous pivot; se non valido TP fallback RR, ma tpBar può restare sul pivot precedente e disegnare linea fuorviante. | Target provenance e fallback_reason; non associare pivot scartato. |
+
+Dettagli in docs/16 sezioni 39–40. Nessuna modifica al runtime o al Trade Manager.
