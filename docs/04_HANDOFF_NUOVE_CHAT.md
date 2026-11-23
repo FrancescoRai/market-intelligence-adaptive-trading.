@@ -454,3 +454,8 @@ Consultare docs/16 sezioni 41–42 e docs/13 TS-G72…TS-G74. showSweepRR è gat
 ### TrendSurfer — TP System
 
 Consultare docs/16 sezioni 43–44 e docs/13 TS-G75…TS-G78. Otto componenti hardcoded; cinque ON e quorum 5 (tutte le attive), non probabilità né prove indipendenti. TP ha filter mask propria (time/VWAP/MT Candle, anomalous bypass) e non eredita tutti i master filters. Dual quorum favorisce bullish per `not tpBullSignal` nel ramo bear. Anomalous TP è usato come entry contrarian incrociata; exit event conta soltanto TP normali. Conservare evento TP e consumer distinti.
+
+
+### TrendSurfer — Session Engine rejection
+
+Consultare docs/16 sezioni 45–46 e docs/13 TS-G79…TS-G82. I toggle showTokyo/London/NewYork sono anche data gate: disattivandoli non si creano livelli. External Rejection = close break del bordo + flag persistente + wick retest con corpo oltre il bordo. Midline Rejection = wick/body sulla metà range senza breakout precedente. Il loop restituisce solo il primo match e non espone session/level ID. Preservare event provenance e level IDs nell'adapter.
