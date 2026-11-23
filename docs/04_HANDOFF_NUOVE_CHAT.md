@@ -1459,3 +1459,24 @@ Audit fresh di main:
 - Non implementare una soluzione parziale che lasci `analyze-features` leggere dati non committed.
 
 Vincoli: nessun test/import/lint/CI/Actions/MT5/replay/backtest; nessuna operazione di trading; docs/17 §32.4 gate pre-adapter NON CHIUSO.
+
+
+## Ripresa operativa — A-015 migration runner SQLite (23 novembre 2026)
+
+Leggere docs/37 sezione **A-015 — audit del sistema di migrazioni SQLite**.
+
+### Stato verificato su main
+- `storage.py` esegue `executescript(SCHEMA)` e inserisce sempre versioni 1 e 2 in `schema_migrations`.
+- Non esistono script/funzioni numerati realmente eseguiti, dispatch per versione, pre/postcondition, rollback esplicito o blocco versione futura.
+- `CREATE TABLE IF NOT EXISTS` non aggiorna tabelle preesistenti.
+- I test correnti coprono DB nuovi, non database legacy o failure injection.
+- Nessuna modifica runtime/schema DB effettuata.
+
+### Prossimo passo operativo
+1. Ricostruire la storia effettiva dello schema dalle revisioni Git e dai documenti; non attribuire retroattivamente significato alle versioni 1 e 2.
+2. Definire il baseline legacy supportato con controlli strutturali completi (tabelle, colonne, indici, constraint).
+3. Implementare migration runner forward-only con bootstrap DB nuovo e upgrade legacy convergenti; rollback e versione aggiornata nella stessa transazione.
+4. Scrivere test per DB vuoto, DB legacy, dati preservati, failure/rollback, versione futura, schema ambiguo e rerun; NON eseguirli.
+5. Solo dopo chiusura A-015 iniziare A-016.
+
+Vincoli: nessun test/import/lint/CI/Actions/MT5/replay/backtest; nessuna operazione di trading; docs/17 §32.4 gate pre-adapter NON CHIUSO.
