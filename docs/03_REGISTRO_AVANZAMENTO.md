@@ -238,3 +238,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti; nessuna CI/Actions o verifica locale.
 - Commit: `ad9f44bfd9ce2d3bd055be425c95bf2745e6ae7b`, `d92d3cd9fe433fbe57e107ced9d28749140b2fd6`, `ae9747d1f4325c7c6cb57ab603bc6a6117a6885c`.
 - Prossimo: framework session range configurabile (senza assumere fusi/ore broker) e consolidare MIE output contract con evidenze, interpretazioni, contraddizioni e missing data.
+
+
+## 2026-11-23 — MIE: session ranges configurabili e timezone-aware
+
+- Aggiunto `sessions.py` per calcolare session high/low da finestre esplicite timezone-aware, con supporto a sessioni overnight e fusi IANA (DST gestito dal database timezone).
+- Nessun orario broker viene assunto. La configurazione richiede timezone, start ed end per ogni sessione.
+- Un range viene pubblicato soltanto quando esiste una barra osservata all'apertura pari o successiva alla fine della sessione; le sessioni incomplete restano non pubblicate.
+- Aggiunto `config/sessions.example.json` come esempio da non usare come calendario reale senza verifica del broker/strumento.
+- CLI `analyze-features` accetta `--sessions-config` e integra i livelli sessione nello snapshot Market State e nel file `session_levels.parquet`.
+- Test aggiunti per range, sessione overnight, sessione incompleta e timezone invalido.
+- Test non eseguiti; nessuna CI/Actions o verifica locale.
+- Commit: `44d1ac74506018a79270ddcbea142fb7566a98bc`, `8cadb6422518142d04d0013133fc2fed84f71c9f`, `d908f76b413c366fd5164ca180e43887c84aebb9`, `8f85a1ff8a9442aa62646b5272d4db4974ac9082`, `de6ffe16f0015bec5afb1bb20d685bb7ce041e94`.
+- Prossimo: MIE output contract con Facts/Measurements/Events/Interpretations/Hypotheses/Conditions, poi Market State per timeframe e livelli sessione broker-specifici una volta note le specifiche.
