@@ -1065,3 +1065,7 @@ Applicare [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_IN
 ## 42. Contratto Auction Market Theory e Market Profile
 
 Applicare [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). TPO e volume-at-price sono dimensioni distinte; ogni POC/VAH/VAL deve dichiarare metric namespace, session, feed e algoritmo. Acceptance/rejection non sono deducibili da una singola wick/close. Separare continuous auction, Market Profile e call auction venue-specific. NOII Nasdaq non è un feed NQ/CFD.
+
+## 43. Contratto financial plumbing, Fed operations e options expiry
+
+Applicare [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md). Separare policy stance, balance-sheet policy e implementation; riserve aggregate non equivalgono a funding capacity distribuita. Treasury issuance, dealer balance sheet, repo e collateral sono canali distinti. Options OI non rivela dealer inventory; expiry deve includere AM/PM, fixing, exercise e settlement. Gamma e hedge demand sono model estimates salvo inventory osservata. Calendario eventi è contesto, non direzione.
