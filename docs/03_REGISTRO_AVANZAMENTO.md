@@ -683,3 +683,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Chiarito che touch, rejection e acceptance non sono voti distinti; una close oltre il livello non basta a definire acceptance. Il MIE dovrà definire persistenza/retest/hold in modo esplicito.
 - Preservati ID reference/zone/line, sequenze break→retest→hold, stati provisional/confirmed e filter mask distinte per detector/alert/entry.
 - Aggiornati docs/17 sezione 30 e docs/13 sezione 5.39. Nessun runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Cross-source audit 6/6: Volatilità, Sessioni e Volume
+
+- Confrontate varianti ATR: AMD/CLS/TrendSurfer ATR14 Pine RMA, TrendSurfer Volatility Score ATR14/SMA adattiva, ATR Mode EMA(TrueRange,750), VIDYA ATR200; repository usa ATR SMA del True Range. Nessuna equivalenza automatica.
+- Confrontate sessioni: AMD fixed UTC+2 e tre finestre 06–14/14–22/22–06; TrendSurfer fixed UTC+1 per time filters e finestre sessionali di 15 minuti; CLS senza session gate operativo identificato; sessions.py richiede IANA/DST.
+- Confrontate volume: CLS relative volume e OHLC pressure proxy; TrendSurfer triangle score, Volume Strength e VIDYA candle-direction accumulation; AMD non usa volume nella sequenza principale; repository non ha ancora volume feature engine feed-aware.
+- Definiti ATR Feature Registry, Session Engine IANA con profili legacy versionati e Volume Feature Registry (exchange/broker/tick/unknown), con missingness esplicita e fallback legacy separati.
+- Aggiornati docs/17 sezione 31 e docs/13 sezione 5.40. Nessun runtime modificato e nessun test eseguito.
