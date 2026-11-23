@@ -626,3 +626,19 @@ Dettagli in docs/16 sezioni 47–50.
 | TS-G96 | Delta volume nonstandard | (up candle volume − down candle volume) / media dei due accumuli; non aggressor delta. | Denominare candle-direction volume imbalance proxy. |
 
 Dettagli in docs/16 sezioni 51–52.
+
+
+### 5.24 TrendSurfer — Order Block detector (TS-G97…TS-G104)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G97 | Z-score zero variance | price_change z-score non espone fallback per std_change zero/na. | Feature unavailable, mai impulso automatico. |
+| TS-G98 | Base candle tooltip mismatch | Selezione min low/max high nel lookback, non ultima candela opposta. | Documentare selection rule effettiva. |
+| TS-G99 | Wick zone e availability | Zona intero high-low; box retrodatata, disponibile solo al breakout/impulso corrente. | origin_time e available_at separati. |
+| TS-G100 | Side visibility gates creation | show_bullish_ob/show_bearish_ob controllano anche la creazione. | compute/display toggle distinti. |
+| TS-G101 | Same-side overlap only | Overlap check considera solo zone attive della stessa direzione. | Overlap policy esplicita e cross-side ammesso. |
+| TS-G102 | Creation/rejection filter masks differ | Creazione non applica Volatility Score e MT Candle Master; rejection li applica. | Filter mask per fase. |
+| TS-G103 | Rejection endpoint inside zone | Bull low / bear high deve restare dentro la zona; wick oltre il bordo non qualifica. | Geometry e touch semantics precise. |
+| TS-G104 | No institutional proof | Z-score close impulse + breakout close + wick-extreme base candle. | Naming neutrale, evidenza price-action. |
+
+Dettagli in docs/16 sezioni 53–54.
