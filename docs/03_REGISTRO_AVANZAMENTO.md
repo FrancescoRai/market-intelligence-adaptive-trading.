@@ -1309,3 +1309,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - A-015 (migrazioni SQLite reali) è prerequisito per introdurre lo schema journal. Strategia manifest vs journal/roll-forward ancora da decidere dopo mappatura di tutti i reader e delle garanzie filesystem Windows.
 - **Stato: audit/progettazione, A-016 APERTO; nessuna modifica runtime.**
 - Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
+
+
+## 23 novembre 2026 — A-015: audit migration runner SQLite
+
+- Audit statico di `storage.py` e test storage: `initialize()` esegue lo schema corrente e inserisce sempre versioni 1 e 2, senza eseguire migrazioni numerate.
+- `CREATE TABLE IF NOT EXISTS` non aggiorna tabelle legacy; non esistono dispatch, pre/postcondition, rollback gestito o blocco per versione futura.
+- I test attuali coprono database temporanei nuovi, non database legacy, migrazione fallita, schema incompatibile o versione futura.
+- Definito in docs/37 il contratto minimo per migration runner e la necessità di ricostruire il baseline storico prima di assegnare significato alle righe 1 e 2.
+- **Stato: audit completato; remediation A-015 NON implementata.** Nessuna modifica runtime o schema.
+- A-015 resta prerequisito per A-016. Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
