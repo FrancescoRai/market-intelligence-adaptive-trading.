@@ -488,3 +488,9 @@ La capability matrix MT5/broker/provider è in [docs/25_DATA_CAPABILITY_MATRIX_M
 La famiglia è scomposta in: quote/spread; depth e order book imbalance; order-level events/cancellazioni/replenishment; trade signing/aggressor flow; absorption/resiliency/adverse selection; price impact (Amihud/Kyle); liquidity stress/toxicity (VPIN come misura controversa); execution algorithms (VWAP/TWAP/POV/passive/aggressive); execution benchmarks (arrival price/implementation shortfall); transaction cost analysis. Requisiti, limiti, capability L0–L6, mapping XAUUSD/Nasdaq e piano di validazione sono in [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md).
 
 Non equiparare market structure a market microstructure. Non classificare absorption, spoofing o institutional intent da OHLC. Le metriche che condividono feed e trasformazioni devono condividere dependency_group.
+
+## Dealer positioning, opzioni, hedging e price discovery
+
+Nuova famiglia: OI per strike/expiry; option flow; IV surface/skew/term structure; Greeks; dealer inventory attribuita; GEX/DEX e gamma flip model-based; hedging condizionale e cross-hedging; FX internalisation; futures price discovery; auction/open-close imbalance (NOII) e session-state. Requisiti, livelli P0–P4, limiti e validazione in [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md).
+
+OI pubblico non rivela quale partecipante detiene ciascun lato. GEX non è statistica ufficiale se calcolato con assunzioni dealer-side. Aste e imbalance sono specifici della venue; non presumere che siano presenti nel feed CFD/MT5.
