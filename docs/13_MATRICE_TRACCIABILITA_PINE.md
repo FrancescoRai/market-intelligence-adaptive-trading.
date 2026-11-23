@@ -457,3 +457,16 @@ Dettagli in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 23–24. Nessun a
 | TS-G38 | Trade Manager defaults | Entry mode Master Trend; RR fisso; SL Percent 0.1%; RR 3; BE/trailing/partial/overlap disattivati; display trade disattivato. | Default sorgente non validato, simulazione non operativa; registrare config snapshot e modalità. |
 
 Parametri e interpretazione dettagliata in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezione 25. I valori sono default del codice, non raccomandazioni né configurazioni validate.
+
+
+### 5.10 TrendSurfer — PD levels, triangle signals e Volume Strength (TS-G39…TS-G43)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G39 | PD alert timing | Tooltip dice bar close ma alert usa once_per_bar; il touch OHLC può scattare intrabar. | Distinguere touch provisional e close-confirmed. |
+| TS-G40 | Daily boundary | PDH/PDL/PDC derivano da daily precedente del provider/simbolo con lookahead_on e indice [1]. | Salvare timezone/session boundary e provider; non assumere UTC/broker MT5. |
+| TS-G41 | Volume systems distinti | Triangle volumeScaled e Volume Strength hanno input e filtri separati. | Non unificare i due score/threshold. |
+| TS-G42 | Volume direction proxy | Volume Strength attribuisce contesto via EMA, non aggressor-side classification. | Nessuna etichetta order flow o istituzionale. |
+| TS-G43 | Triangle composite | IIR/Butterworth color transition + EMA/Stochastic range + candle direction + volume >5 + master filters. | Conservare componenti, dipendenze e filter mask; evitare doppio conteggio. |
+
+Dettagli in docs/16 sezioni 26–27. Audit statico; nessuna verifica TradingView o feed equivalence.
