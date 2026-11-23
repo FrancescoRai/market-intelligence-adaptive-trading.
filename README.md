@@ -203,3 +203,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — diciottesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.281–290 e Nison pp.256–265: BPI/P&F breadth, VIX/VXN, futures OI, Elliott Wave e Market Profile/TPO. Review parziale, nessuna validazione empirica.
+
+
+## Audit repository e crosswalk runtime
+- [Audit repository: documentazione ↔ runtime ↔ test](docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md): prima tranche di audit statico dell'albero Python e dei test, gap e backlog subordinato ai gate. Stato: audit in corso; nessun adapter Pine autorizzato.
