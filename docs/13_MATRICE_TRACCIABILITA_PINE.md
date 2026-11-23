@@ -401,3 +401,19 @@ L'analisi dettagliata è estesa in `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md`,
 **Nota di coerenza:** la verifica della seconda tranche ha raffinato la prima descrizione del Trade Manager. Il codice contiene un commento esplicito secondo cui BE e trailing diventano efficaci dalla candela successiva; non descrivere quindi il caso come aggiornamento stop e fill immediato sulla stessa barra. Resta comunque impossibile ricostruire il percorso intrabar dai soli OHLC.
 
 Questi rilievi sono audit statico del sorgente estratto. Non attestano test TradingView, equivalenza Python, assenza/presenza definitiva di repaint in ogni timeframe o edge statistico.
+
+
+### 5.6 TrendSurfer — Order Block: rilievi TS-G15…TS-G22
+
+| ID | Rilievo | Dettaglio verificato | Contratto richiesto |
+|---|---|---|---|
+| TS-G15 | Base candle | Tooltip: ultima candela opposta; codice: estremo low bullish/high bearish nel lookback, senza filtro colore. | Conservare algoritmo effettivo e scostamento dalla descrizione |
+| TS-G16 | Causalità grafica | Box left edge retrodatato alla base candle, birth_bar sulla barra impulso. | origin_time distinto da available_at |
+| TS-G17 | Overlap | prevent_overlap confronta solo zone attive della stessa direzione. | Policy overlap same/opposite esplicita |
+| TS-G18 | Lifecycle | Touch non mitiga; invalidazione su close oltre bordo esterno o age > max_age. | Stati touch/mitigation/invalidation/expiry separati |
+| TS-G19 | Rejection | Wick estremo deve rimanere dentro la zona; close-to-extreme > altezza×soglia, non wick-only. | Specificare geometria e attraversamento completo |
+| TS-G20 | Timing | checkOBRejections non richiede barstate.isconfirmed; alert once_per_bar_close. | Timestamp intrabar vs confirmed event distinti |
+| TS-G21 | Provenance | Più zone possono qualificare una barra; output bool aggregato non restituisce zone ID. | Eventi per zona prima dell'aggregazione |
+| TS-G22 | Numerica | zscore divide per std_change senza fallback esplicito se deviazione standard nulla. | Gestire warmup/zero variance/NaN in modo deterministico |
+
+L'algoritmo completo, parametri e formule sono riportati nelle sezioni 19–20 di docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md. Non si tratta di una validazione del concetto istituzionale di Order Block: è la descrizione del comportamento del codice sorgente.
