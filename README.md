@@ -86,3 +86,7 @@ Revisione incrociata in prima stesura completata per tutte le sei famiglie: Liqu
 - [Prima analisi source-backed](docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md): prime evidenze con riferimenti pagina per Price Action, Wyckoff, ICT/SMC, CRT e VPOC/VWAP.
 
 La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza metodologica/macro/research. I test FVG/session/liquidity sono manutenzione tecnica limitata, non la misura della completezza della Market Intelligence.
+
+
+## Matrice comparativa delle metodologie
+- [Matrice comparativa Price Action, Wyckoff, ICT/SMC e CRT](docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md): confronto source-backed di reference, range, eventi, sequenze, primitive condivisibili e semantiche non equivalenti. Stato preliminare, non validazione empirica.
