@@ -75,3 +75,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Non eseguito: codice, test, CI/Actions, backtest, demo o live trading.
 - Stato finale: Master Architecture v0.4 pubblicata su `main`; pacchetto complessivo ancora in revisione.
 - Prossima attività: sviluppare il documento specialistico MIE e proseguire motore per motore, mantenendo riferimenti alle sezioni sorgenti e aggiornando Registro e Handoff a ogni batch.
+
+
+## 2026-11-23 — Specifica specialistica MIE v0.4
+- Creato `docs/01_MARKET_INTELLIGENCE_ENGINE.md` dalla fonte originale `Testo incollato (2).txt`.
+- Riportate 15 sezioni: missione, pipeline, gerarchia informativa, market state, multi-timeframe, liquidity/target, methodology intelligence, scenario engine, temporal integrity, output contract, acceptance criteria, esclusioni, piano fasi e TBD.
+- Commit: `55994bd1be257a56f4b50f0e68eefcb5c629c477`.
+- Nessun parametro non presente nella fonte è stato inventato; i dettagli mancanti sono elencati come TBD.
+- Prossima attività: specifica analitica Macro & Historical Intelligence Engine dalla fonte `Testo incollato (5).txt`, poi Knowledge, Memory, Research, Risk/Execution, Governance e Local Runtime.
