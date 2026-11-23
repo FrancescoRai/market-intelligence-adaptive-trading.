@@ -886,3 +886,16 @@ Leggere [docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md](33_SOURCE_REGISTR
 Commit docs/33: `684c9fc1d546a7f2828f38b9b9a364bc71bfd25a`. Prossimo lavoro: riconciliazione dei 86 PDF e verifica dei locator/versioni dei seed; poi dossier source-backed sui gap P0, con evidenze contrarie e mapping separato XAUUSD/GC e Nasdaq/NQ.
 
 Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
+
+
+## Ultimo aggiornamento — Riconciliazione metadata-only del corpus 86 PDF (docs/34)
+
+Leggere [docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md](34_RICONCILIAZIONE_CORPUS_86_PDF.md) insieme a docs/21 e docs/33.
+
+Sono stati verificati i record canonici `SRC-001`…`SRC-086`: 86 righe, 86 ID univoci, nessuna lacuna nella sequenza. La tabella completa di docs/34 conserva filename, percorso Library, famiglia candidata, stato inventario e collegamenti Library esplicitamente citati. Cinque record hanno un Library ID individuale riportato in docs/21; questo non prova né esclude l'accessibilità degli altri. Gli stati storici page-level per SRC-005, SRC-022, SRC-024, SRC-025 e SRC-084 restano parziali e limitati alle pagine specificate.
+
+I possibili duplicati/versioni (Wyckoff, Trading in the Zone, Murphy e Nison) restano gruppi da verificare: nessuna deduplicazione binaria è stata eseguita. Non sono disponibili in questa tranche i bytes di tutti i PDF, quindi non sono stati calcolati hash, dimensioni o page count e non è stata eseguita nuova estrazione/OCR.
+
+Commit docs/34 corretto: `63fe3312a180babb35ab05ec935cb91e986219a8`. Prossimo passo: ottenere accesso autorizzato ai file Library tramite i relativi strumenti, completare la mappatura dei Library ID e acquisire/estrarre per batch, iniziando dalle fonti PA/S&R e poi Wyckoff/ICT/SMC/CRT. Non chiedere all'utente di procurare testi già presenti nella sua Libreria.
+
+Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
