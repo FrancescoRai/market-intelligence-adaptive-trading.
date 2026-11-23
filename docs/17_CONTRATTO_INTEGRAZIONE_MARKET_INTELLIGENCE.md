@@ -952,3 +952,9 @@ Un adapter può iniziare soltanto quando:
 7. resta valido il vincolo di non modificare runtime/adapter prima dell'approvazione documentale complessiva.
 
 **Stato corrente:** sei famiglie confrontate in prima stesura; gate NON CHIUSO. Nessun adapter autorizzato, nessuna modifica runtime, nessun test eseguito, nessun ordine.
+
+## 33. Piano di test causali
+
+La specifica eseguibile dei casi deterministici è in docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md. Include fixture/aspettative per FVG/BPR, sweep, Reference Registry/OB, trend/momentum, rejection/acceptance, ATR, sessioni, volume, event graph e idempotenza.
+
+Il piano non equivale a test implementati. Stato: test plan scritto; test non implementati e non eseguiti. La parity Pine richiede fonti canoniche e/o fixture TradingView di riferimento. Il gate §32 resta NON CHIUSO.
