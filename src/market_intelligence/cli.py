@@ -15,6 +15,18 @@ def _cursor_advance_allowed(fetch_meta: dict) -> bool:
     return not bool(fetch_meta.get("cursor_lag_may_be_truncated", False))
 
 
+def _sync_failure_metadata(frame, output_paths: list, phase: str, exc: Exception) -> tuple:
+    """Preserve the furthest confirmed sync phase and all data observed before failure."""
+    received_bars = len(frame) if frame is not None else 0
+    first_timestamp = last_timestamp = None
+    if received_bars:
+        first_timestamp = frame["time"].iloc[0].isoformat()
+        last_timestamp = frame["time"].iloc[-1].isoformat()
+    output_path = ";".join(str(path) for path in output_paths) or None
+    error = f"phase={phase}; {type(exc).__name__}: {exc}"
+    return received_bars, first_timestamp, last_timestamp, output_path, error
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
@@ -34,6 +46,10 @@ def cmd_status(_: argparse.Namespace) -> int:
 def cmd_mt5_check(_: argparse.Namespace) -> int:
     from .mt5_adapter import MT5Adapter
     adapter = MT5Adapter(settings.mt5_terminal_path)
+    frame = None
+    output_paths = []
+    phase = "STARTED"
+    sync_recorded = False
     try:
         adapter.connect()
         print(json.dumps(adapter.account_context(), indent=2, ensure_ascii=False))
@@ -57,11 +73,14 @@ def cmd_sync(args: argparse.Namespace) -> int:
         info, frame, fetch_meta = adapter.fetch_rates(
             args.symbol, args.timeframe, args.bars, last_closed_bar_time=cursor
         )
+        phase = "FETCHED"
         quality = validate_ohlc(frame)
         if not quality.accepted:
             raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
+        phase = "VALIDATED"
         context = adapter.account_context()
         output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
+        phase = "PERSISTED"
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
             symbol=args.symbol, info=info, observed_at=utc_now(),
@@ -69,6 +88,13 @@ def cmd_sync(args: argparse.Namespace) -> int:
         last_closed = frame["time"].iloc[-1].isoformat()
         cursor_advance_allowed = _cursor_advance_allowed(fetch_meta)
         sync_status = "SUCCESS" if cursor_advance_allowed else "PARTIAL_CURSOR_HELD"
+        if cursor_advance_allowed:
+            store.advance_sync_cursor(
+                "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
+            )
+            phase = "CURSOR_ADVANCED"
+        else:
+            phase = "CURSOR_HELD"
         store.record_sync((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
             frame["time"].iloc[0].isoformat(), last_closed,
@@ -76,10 +102,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             None if cursor_advance_allowed else "Incremental fetch reached the adapter cap; cursor was not advanced.",
             started, utc_now(),
         ))
-        if cursor_advance_allowed:
-            store.advance_sync_cursor(
-                "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
-            )
+        sync_recorded = True
         print(json.dumps({
             "status": sync_status, "symbol": args.symbol, "timeframe": args.timeframe,
             "requested_bars": args.bars, "received_bars": len(frame),
@@ -92,13 +115,18 @@ def cmd_sync(args: argparse.Namespace) -> int:
         }, indent=2, ensure_ascii=False))
         return 0 if cursor_advance_allowed else 2
     except Exception as exc:
-        try:
-            store.record_sync((
-                "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, 0,
-                None, None, None, "FAILED", str(exc), started, utc_now(),
-            ))
-        except Exception:
-            pass
+        if not sync_recorded:
+            try:
+                received, first_timestamp, last_timestamp, output_path, error = (
+                    _sync_failure_metadata(frame, output_paths, phase, exc)
+                )
+                store.record_sync((
+                    "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, received,
+                    first_timestamp, last_timestamp, output_path, "FAILED", error,
+                    started, utc_now(),
+                ))
+            except Exception:
+                pass
         print(f"Sincronizzazione fallita: {exc}", file=sys.stderr)
         return 1
     finally:
