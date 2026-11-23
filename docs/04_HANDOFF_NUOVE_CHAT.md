@@ -985,3 +985,19 @@ Review cumulativa: Defendi pp.2–110/477; Nison pp.1–105/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.111–130 (scenari support/resistance e indicatori/volume); Nison pp.106–125 (Belt-Hold, continuation patterns); Villahermosa pp.111–130 (climax, Automatic Rally/Reaction, Secondary Test e sequenza Phase A). Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Sesta tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato: Defendi pp.111–130, Nison pp.106–125, Villahermosa/Wyckoff pp.111–130. Leggere docs/36 §23–25.
+
+Punti da preservare:
+- Defendi: canali = trendline primaria + return line; breakout e accelerazione sono eventi separati; target di ampiezza canale è proiezione geometrica, non previsione certa. Breakout può essere seguito da pullback/role reversal, ma non è garantito. Stop cascade/short squeeze non deducibili da OHLCV.
+- Nison: Belt-Hold, Upside-Gap Two Crows, Mat-Hold, Three Black Crows, Counterattack Lines, Three Mountains/Rivers e Buddha. Definizioni source-specific, gap body vs session, geometria, contesto e conferma distinti. Un reversal indicator può segnalare fine trend senza inversione direzionale.
+- Wyckoff: Automatic Rally vs Automatic Reaction (namespace separati), range boundaries, Secondary Test Phase A e test Phase B. Volume/range contraction sono feature; causal story su covering/professionals non osservata direttamente. Finché il range non risolve, classificazioni accumulation/distribution possono restare ambigue.
+
+Review cumulativa: Defendi pp.2–130/477; Nison pp.1–125/316; Villahermosa/Wyckoff pp.2–130/248. Incompleta; figure non verificate sistematicamente; nessuna validazione empirica. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.131–150; Nison pp.126–145; Villahermosa pp.131–150. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
