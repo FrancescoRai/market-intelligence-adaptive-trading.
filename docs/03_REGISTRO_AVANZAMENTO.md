@@ -61,3 +61,5 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit dei file (in ordine): `cb2ce26d5414195188675db353c490d8ce7c11e5`, `718fd8d0375abb94847a09f4ad240fe2dae2b958`, `8a9f61003a5f30b25503960f88d43103d18c359b`, `0fdee308a0ce4418cdd38197a9d4baf54565506d`, `5d5c337d69913a18112b0fa047e232861ce794e5`, `091d8b543007ff82eb985336a966cac40dbda04e`.
 - Verifiche: creazione file confermata dalle risposte GitHub; verifica finale di lettura da eseguire.
 - Limite: i documenti sono baseline sintetiche v0.3; non equivalgono ancora al confronto integrale delle nove fonti originali. Nessun codice applicativo o test creato.
+
+- Integrazione repository: README aggiornato; aggiunto `.gitignore`; predisposte directory `src/`, `config/`, `tests/` tramite README segnaposto. Commit: `3b2e08bc72c6ef4589ae8e1db342c253a29305c2`, `d205efaf2b1bdb97094b50217a9adb017e504243`, `4476c7e3d898b4cfcee369551348806cc1a0b7ea`, `3986ef6b04a5e275da103fcc1e960da558539c5c`, `949c748f81a29c5d3f914d2571a9370bb79018a3`, handoff `f4f230140e4b2c4a385c77cfa17306fc260100f5`.
