@@ -1,0 +1,60 @@
+# PROMPT DI RIPRESA — MARKET INTELLIGENCE COERENTE
+
+Riprendi il progetto dal repository privato `FrancescoRai/market-intelligence-adaptive-trading.`, branch `main`.
+
+## Prima lettura obbligatoria
+1. `README.md`
+2. `docs/11_BLUEPRINT_OPERATIVO_MARKET_INTELLIGENCE.md` — documento guida funzionale e architetturale: leggerlo integralmente.
+3. `docs/03_REGISTRO_AVANZAMENTO.md`
+4. `docs/04_HANDOFF_NUOVE_CHAT.md`
+5. `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`
+6. Codice MIE/KME già presente, in particolare `features.py`, `structure.py`, `regime.py`, `liquidity.py`, `market_state.py`, `multi_timeframe.py`, `sessions.py`, `fvg.py`, `ipda.py`, `methodology.py`, `pdf_registry.py`.
+
+## Missione
+Costruire una piattaforma di Market Intelligence & Adaptive Trading per XAUUSD e Nasdaq CFD che comprenda il mercato, non una collezione di indicatori BUY/SELL. Deve ricostruire struttura, regime, liquidità, fasi, contesto macro/intermarket e scenari, conservare evidenze e divergenze, imparare tramite ricerca quantitativa e proporre opportunità solo quando supportate. Non promettere redditività.
+
+## Regola architetturale non negoziabile
+I tre Pine Script inclusi nella fonte `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` (67 pagine) sono sorgenti di logiche da decomporre e riutilizzare, non tre strategie da copiare:
+- TrendSurfer Pro 8.6: contesto trend, qualità/persistenza, pullback vs reversal, continuation e prove per trade management; non deve produrre ingressi ripetuti mentre la condizione resta vera.
+- AMD: sequenza stateful accumulazione → possibile manipolazione → possibile espansione/distribuzione; FVG è una possibile componente/retest, non l'intero detector AMD.
+- Contrarian Level Strength PRO v20 FIX: qualità contestuale dei livelli, avvicinamento, sweep, rejection/response, accettazione/rottura e valutazione contrarian; nessuno score opaco o inversione automatica.
+
+Prima di aggiungere altro codice, scomporre i tre Pine Script funzione per funzione e input per input. Creare una matrice di tracciabilità: funzione, input, output, calcolo, significato, dipendenze, causalità/repaint/look-ahead, ruolo nella pipeline, primitive condivise, adapter, test richiesti, limiti. Conservare la distinzione tra logica sorgente e interpretazione progettuale. Consultare esattamente la fonte PDF prima di affermare dettagli non già visibili.
+
+## Pipeline richiesta
+Data Foundation → misure quantitative condivise → primitive detectors → methodology adapters → Market State/Context multi-timeframe → Scenario Intelligence → Opportunity Assessment → Risk/Trade Management → Research/Validation.
+
+Ogni detector deve avere contratto evento con ID/versione, source, instrument/timeframe, event_time/available_at, prezzi/zone, stato/lifecycle, prerequisiti, evidenze pro/contro, conferme, invalidazioni, dipendenze, missing data e qualità. No look-ahead, nessun repaint retroattivo, nessun doppio conteggio di evidenze correlate. Nessun majority vote tra indicatori.
+
+TrendSurfer deve rappresentare uno stato persistente del trend: stato valido non equivale a nuovo ingresso. Nuova continuation solo dopo un nuovo ciclo identificabile e con limiti rischio/frequenza. Uscite e trailing devono essere valutati separatamente dagli ingressi e validati.
+
+AMD deve essere una macchina a stati point-in-time; non retro-etichettare un range come accumulazione perché successivamente il prezzo è salito.
+
+Contrarian Level Strength deve valutare livello + approccio + reazione + contesto + lifecycle; il livello non è forte solo perché riceve un punteggio.
+
+La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF pertinenti, non soltanto gli esempi nominati dall'utente o il catalogo seed.
+
+## Prossimo lavoro concreto
+1. Leggere i tre codici Pine Script originali nella fonte Gemini e completare la matrice di scomposizione.
+2. Evidenziare funzioni visive/dashboard non necessarie, funzioni statistiche, segnali, filtri e trade management, con dipendenze.
+3. Identificare primitive comuni da implementare una volta sola (ATR, swing, livelli, sweep, FVG/BPR, rejection, OB/Breaker, volatilità, sessioni ecc. solo quando la fonte supporta la definizione).
+4. Progettare contratti comuni e integrare i detector nel Market State; non creare moduli standalone senza piano d'integrazione.
+5. Implementare gli adapter TrendSurfer, AMD e Contrarian sopra le primitive condivise.
+6. Aggiungere test ma NON eseguirli in questa fase; non dichiarare runtime verificato.
+7. Aggiornare brevemente Registro e Handoff con file, commit, limiti e prossimo step.
+
+## Vincoli di lavoro
+- Italiano, pratico e diretto; anticipa requisiti senza chiedere all'utente quali concetti implementare.
+- Repository come fonte di verità; commit diretti su `main`.
+- Niente PR, branch, merge, GitHub Actions o CI.
+- Non eseguire test ora (aggiungerli sì); non dichiarare test o runtime come verificati.
+- Zero-cost-first, Windows 11, Python locale, MT5 read-only primo connettore.
+- Nessuna funzione di invio ordini in questa fase.
+- Risk Engine deterministico, indipendente e non aggirabile.
+- Nessun live trading senza ricerca, replay, out-of-sample, shadow, demo e autorizzazione umana.
+- Nessuna probabilità numerica definita calibrata senza validazione.
+- LLM locale/event-driven, mai a ogni tick e nessuna API AI a pagamento obbligatoria.
+- Non bloccare lo sviluppo con audit generali dei Markdown; documentazione come bussola e handoff.
+- Non confondere tick volume CFD con volume centralizzato del mercato sottostante.
+
+Non ripartire da zero e non aggiungere un detector casuale. Prima usa il Blueprint come bussola, poi procedi con il prossimo blocco coerente.
