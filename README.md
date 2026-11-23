@@ -139,3 +139,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — seconda tranche
 - Docs/36 ora include Defendi pp.19–45, Nison pp.19–40 e Villahermosa/Wyckoff pp.19–45. Regole principali: reversal signal ≠ inversione confermata; Wyckoff range può restare non classificato; pattern e Spring/sweep non sono equivalenti; definizioni e feed devono essere espliciti.
+
+
+### Review comparativa — terza tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.46–70, Nison pp.41–65 e Villahermosa/Wyckoff pp.46–70: Gann/Fibonacci/armonici; Hammer/Hanging Man/Engulfing; ordini passivi/aggressivi, cause/effect ed effort/result. Review ancora parziale; nessuna validazione empirica o edge dimostrato.
