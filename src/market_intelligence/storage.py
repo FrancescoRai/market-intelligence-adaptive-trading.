@@ -54,6 +54,16 @@ CREATE TABLE IF NOT EXISTS sync_cursors (
     PRIMARY KEY (source, symbol, timeframe)
 );
 CREATE INDEX IF NOT EXISTS idx_sync_symbol_time ON data_sync_runs(symbol, timeframe, started_at);
+CREATE TABLE IF NOT EXISTS market_state_snapshots (
+    snapshot_id TEXT PRIMARY KEY,
+    instrument TEXT NOT NULL,
+    as_of TEXT NOT NULL,
+    schema_version TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_market_state_instrument_time
+    ON market_state_snapshots(instrument, as_of);
 INSERT OR IGNORE INTO schema_migrations(version) VALUES (1);
 INSERT OR IGNORE INTO schema_migrations(version) VALUES (2);
 """
@@ -126,10 +136,35 @@ class SQLiteStore:
                 (source, symbol, timeframe, last_closed_bar_time, updated_at),
             )
 
+    def record_market_state(self, snapshot: dict) -> str:
+        import hashlib
+        import json
+        payload = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        snapshot_id = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                """INSERT OR IGNORE INTO market_state_snapshots
+                   (snapshot_id, instrument, as_of, schema_version, payload_json, created_at)
+                   VALUES (?,?,?,?,?,?)""",
+                (snapshot_id, snapshot["instrument"], snapshot["as_of"],
+                 snapshot["schema_version"], payload, snapshot.get("generated_at", snapshot["as_of"])),
+            )
+        return snapshot_id
+
+    def latest_market_state(self, instrument: str) -> dict | None:
+        import json
+        with sqlite3.connect(self.path) as db:
+            row = db.execute(
+                """SELECT payload_json FROM market_state_snapshots
+                   WHERE instrument=? ORDER BY as_of DESC, created_at DESC LIMIT 1""",
+                (instrument,),
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
     def counts(self) -> dict[str, int]:
         with sqlite3.connect(self.path) as db:
             return {
                 "instruments": db.execute("SELECT COUNT(*) FROM instruments").fetchone()[0],
                 "sync_runs": db.execute("SELECT COUNT(*) FROM data_sync_runs").fetchone()[0],
-                "sync_cursors": db.execute("SELECT COUNT(*) FROM sync_cursors").fetchone()[0],
+                "sync_cursors": db.execute("SELECT COUNT(*) FROM sync_cursors").fetchone()[0],\n                "market_state_snapshots": db.execute("SELECT COUNT(*) FROM market_state_snapshots").fetchone()[0],
             }
