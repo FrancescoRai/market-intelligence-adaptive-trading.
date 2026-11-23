@@ -862,3 +862,14 @@ Aggiornati docs/31, README e docs/17 §44. Commit docs/31 `5f2645545d50cfe3017cb
 **Vincoli invariati:** nessuna nuova modifica runtime/adapter; nessun test/CI/Actions; nessun ordine o deployment. Gate pre-adapter docs/17 aperto.
 
 **Prossime attività:** (1) Source Registry unificato e piano di studio page-level degli 86 PDF; (2) registro bibliografico istituzionale docs/24–30; (3) Knowledge Record schema e ontology cross-domain; (4) matrice unificata di meccanismi causali/ipotesi falsificabili per XAUUSD e NQ. Conservare tutte le metodologie tecniche classiche (OB, S/R, Wyckoff, ICT/SMC, CRT, IPDA, VWAP, AMT/Profile) e collegarle ai meccanismi istituzionali senza confondere correlazione e causalità.
+
+
+## Ultimo aggiornamento — Research Acquisition Roadmap & Curated Source Bibliography (docs/32)
+
+Leggere [docs/32_RESEARCH_ACQUISITION_ROADMAP_CURATED_SOURCE_BIBLIOGRAPHY.md](32_RESEARCH_ACQUISITION_ROADMAP_CURATED_SOURCE_BIBLIOGRAPHY.md). Decisione di processo: non chiedere all'utente di individuare o fornire nuovi libri. Il sistema/assistente deve partire dalle lacune della Market Intelligence, individuare fonti primarie e accademiche, verificare accessibilità/qualità, cercare risultati contrari e creare dossier source-backed. Preferire fonti pubbliche/open access; non cercare copie pirata e non acquistare abbonamenti/dataset senza approvazione.
+
+La bibliografia seed copre nove domini: PA/S&R; Wyckoff; ICT/SMC/IPDA/CRT; AMT/Profile/VWAP; microstruttura/execution; dealer/options/Greeks/expiry; Fed/Treasury/repo/collateral; positioning/COT/flows; macro/intermarket. Sono stati identificati riferimenti ufficiali Fed, BIS, NY Fed, CFTC e CME e una survey accademica sulla microstruttura fixed-income. Identificato non significa acquisito, letto o assimilato: gli stati devono restare espliciti.
+
+Priorità: P0 fondamenta microstruttura/fixed-income/repo/options/data provenance/research methods; P1 target XAUUSD/NQ e mapping GC/NQ/options/COT/intermarket; P2 studio page-level degli 86 PDF e formalizzazione metodologie; P3 flussi più avanzati (CTA, vol-control, ETF rebalances, cross-currency basis, collateral reuse, margin procyclicality).
+
+Commit docs/32: `1e658cb482ed10a4a78fb3cdcbbac4d5e5479f8a`. Prossimo passo: creare Source Registry unificato e Research Gap Register con ogni domanda, priorità, fonti candidate, dati, stato e criteri di chiusura. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
