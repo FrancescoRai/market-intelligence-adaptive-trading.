@@ -25,7 +25,7 @@ Under `data/market/features/<symbol>/<timeframe>/`:
 - OHLC input is expected to contain closed candles. MT5 timestamps identify candle opens.
 - Swing events are usable only from `confirmed_at`, not from `pivot_time`.
 - Structure breaks are timestamped when the relevant closed candle becomes observable at the next bar open.
-- Regime labels: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION and UNKNOWN. Lookback/threshold parameters are configurable and must be validated per instrument/timeframe.\n- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
+- Regime labels: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION and UNKNOWN. Lookback/threshold parameters are configurable and must be validated per instrument/timeframe.\n- Equal High/Low liquidity pools are clustered using optional tick-size and ATR tolerances; their lifecycle emits ACTIVE interactions as TESTED, then terminal SWEPT or BROKEN states. INVALIDATED is not inferred without a separately specified rule.\n- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
 - Market State schema is versioned at `0.1.0`. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
 - CFD tick volume is not represented as centralized underlying-market volume.
 - SQLite stores operational metadata; Parquet stores bars and quantitative outputs.
