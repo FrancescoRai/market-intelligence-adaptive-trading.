@@ -774,3 +774,50 @@ Non risultano altri moduli runtime che aprano direttamente il database o eseguan
 8. Nessun cambiamento ai consumer CLI oltre alla chiamata al migration runner, se necessaria.
 
 **Prossimo passo:** implementare in `storage.py` il riconoscitore strutturale read-only e il migration registry, mantenendo API e consumer esistenti. Scrivere i test di fingerprint/migrazione senza eseguirli. A-016 resta bloccato fino alla chiusura verificata di A-015.
+
+
+## A-015 — primo migration runner runtime e test (24 novembre 2026)
+
+**Stato: IMPLEMENTAZIONE INIZIALE PRESENTE SU MAIN; test deterministici SCRITTI ma NON ESEGUITI; validazione runtime NON ESEGUITA; A-015 NON ANCORA CHIUSO.**
+
+### Modifiche runtime
+
+`src/market_intelligence/storage.py` ora contiene:
+- registry forward-only v1/v2/v3;
+- bootstrap di database vuoto attraverso lo stesso registry;
+- classificazione read-only dei fingerprint S1, S2, S2+MS e current;
+- controllo marker/struttura e rifiuto di schemi ambigui/futuri;
+- transazione `BEGIN IMMEDIATE` che comprende DDL, marker e postcondizioni;
+- rollback integrale in caso di eccezione;
+- adozione S2+MS: v3 registra l'adozione dopo il fingerprint, senza ricreare la tabella snapshot;
+- API `SQLiteStore` esistenti mantenute.
+
+La versione canonica latest è ora 3. Il marker 3 per S2+MS è una registrazione di adozione eseguita dal nuovo runner, non un marker attribuito retroattivamente ai commit storici.
+
+### Test scritti
+
+Nuovo file `tests/test_storage_migrations.py`:
+- bootstrap EMPTY;
+- upgrade S1;
+- upgrade S2;
+- adozione S2+MS e conservazione snapshot;
+- idempotenza;
+- schema parziale/ambiguo;
+- versione futura;
+- marker/struttura discordanti;
+- indice inatteso;
+- rollback di DDL e marker dopo failure injection.
+
+I test non sono stati eseguiti, in conformità al vincolo dell'utente. Non dichiarare il migration runner validato o funzionante fino a quando l'utente non autorizza i test e questi non passano.
+
+### Verifiche statiche e limiti residui
+
+- API pubbliche e query esistenti di `SQLiteStore` sono state mantenute.
+- I consumer diretti identificati restano CLI, `test_market_state.py` e `test_quality.py`; il nuovo file aggiunge la copertura migration.
+- Il fingerprint confronta colonne, tipi, nullability, default, PK, indici/constraint, foreign key e oggetti applicativi.
+- Nessun DB locale utente è stato aperto o modificato.
+- Nessun test, import, lint, CI/Actions, replay, backtest o operazione MT5 è stato eseguito.
+
+**Review statica ancora necessaria prima della chiusura A-015:** verificare la compatibilità effettiva delle PRAGMA SQLite sull'ambiente target e l'esatto fingerprint contro fixture legacy rappresentative; valutare failure injection in ogni fase e schema marker non interi/duplicati/negativi. Il test su schema futuro copre il marker 4 su struttura S2+MS, non ogni possibile schema futuro.
+
+A-016 resta bloccato fino a validazione autorizzata e chiusura A-015. A-014 resta separato. Docs/17 §32.4 resta NON CHIUSO.
