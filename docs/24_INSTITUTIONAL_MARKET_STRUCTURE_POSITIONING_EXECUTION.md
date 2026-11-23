@@ -232,3 +232,7 @@ La matrice di capacità effettive MT5/broker e dei benchmark esterni è in [docs
 ## 14. Approfondimento microstruttura ed execution
 
 Il framework operativo di microstruttura, misure di liquidità, order flow, limiti VPIN, execution algorithms, execution quality ledger, capability L0–L6 e validazione è sviluppato in [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md). La distinzione essenziale è tra struttura dell'asta/prezzo e meccanica di negoziazione. Non inferire absorption o intenzione istituzionale da sole candele OHLC.
+
+## 15. Dealer positioning, opzioni e price discovery
+
+Per dealer inventory, opzioni, gamma hedging, FX internalisation, auction mechanics e price discovery cross-market si applica [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md). OI per strike/expiry non identifica il lato dealer né le coperture aggregate; GEX/DEX/gamma flip sono stime model-based a meno di dati participant-classified diretti. Le aste e NOII sono specifiche di venue e richiedono feed e schedule verificati.
