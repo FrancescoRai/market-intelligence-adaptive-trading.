@@ -885,7 +885,7 @@ L'ultima pagina della tranche avvia Momentum come differenza tra close corrente 
 - Nison: PDF pp.1–245/316 lette; review incompleta.
 - Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
 - Nessuna validazione empirica, backtest o prova di edge.
-- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+- Gli ID canonici del corpus utente sono SRC-001…SRC-086 secondo docs/21 e la riconciliazione metadata-only di docs/34; verificare eventuali alias descrittivi solo dove il locator del singolo record resta ambiguo.
 
 ## 55. Changelog
 
@@ -934,7 +934,7 @@ Le pp.253–255 introducono Tick Volume™ come numero di trade per intervallo, 
 - Nison: PDF pp.1–255/316 lette; review incompleta.
 - Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
 - Nessuna validazione empirica, backtest o prova di edge.
-- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+- Gli ID canonici del corpus utente sono SRC-001…SRC-086 secondo docs/21 e la riconciliazione metadata-only di docs/34; verificare eventuali alias descrittivi solo dove il locator del singolo record resta ambiguo.
 
 ## 58. Changelog
 
@@ -975,8 +975,98 @@ La p.265 avvia Market Profile®, descrivendo organizzazione in periodi di mezz'o
 - Nison: PDF pp.1–265/316 lette; review incompleta.
 - Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
 - Nessuna validazione empirica, backtest o prova di edge.
-- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+- Gli ID canonici del corpus utente sono SRC-001…SRC-086 secondo docs/21 e la riconciliazione metadata-only di docs/34; verificare eventuali alias descrittivi solo dove il locator del singolo record resta ambiguo.
 
 ## 61. Changelog
 
 - 2026-11-23: diciottesima tranche; Defendi pp.281–290, Nison pp.256–265. Aggiunti BPI/P&F breadth, VIX/VXN e term structure, OI, Elliott Wave e avvio Market Profile.
+
+
+## 62. Diciannovesima tranche — Defendi pp.291–310, Nison pp.266–275
+
+### 62.1 Defendi — PDF pp.291–310
+
+**VIX, rapporto S&P500/VIX e bande (pp.291–292)**
+
+- Il rapporto S&P500/VIX è presentato dall'autore come indicatore descrittivo del clima di mercato (ottimismo, pessimismo, panic selling e compiacenza), senza soglie fisse di ipercomprato/ipervenduto.
+- L'autore descrive un uso contrarian delle Bollinger Bands applicate al VIX, citando soglie storiche/esemplificative (area 17–18 e oltre 30) e distinguendo un superamento moderato della banda superiore da un'accelerazione molto estesa associata a stress.
+- Queste soglie e letture sono affermazioni/euristiche source-specific, dipendenti dall'epoca, dalla metodologia VIX, dal regime e dalla finestra di calcolo. Non vanno codificate come regole universali né trasferite direttamente a VXN, volatilità implicita di singoli strumenti o CFD.
+
+**Volume e Open Interest (pp.293–294)**
+
+- Defendi propone una matrice qualitativa a quattro combinazioni: volume alto/basso e OI in aumento/diminuzione, interpretandole come conferma, divergenza o consolidamento.
+- La matrice è una tassonomia descrittiva dell'autore, non consente da sola di identificare chi apre/chiude, buyer/seller aggressor, dealer inventory o direzione delle nuove posizioni. Ogni contratto aperto ha entrambe le controparti; l'OI aggregato non attribuisce l'intenzione.
+- L'eventuale Herrick Payoff Index è citato come ulteriore indicatore basato su prezzo e OI; la sua definizione esatta, mercato di applicazione e formula devono essere verificati prima di formalizzare una feature.
+- Separare volume exchange/contract, volume opzioni, tick volume broker e numero di aggiornamenti quote. Allineare scadenza, sessione, roll e timestamp di pubblicazione dell'OI.
+
+**COT Report (pp.295–300)**
+
+- La fonte descrive il COT settimanale, le categorie Commercial, Non-Commercial e Non-Reportable, le posizioni long/short, le variazioni settimanali, il net positioning e il COT Index normalizzato tra minimo e massimo storici.
+- La spiegazione di Commercial come hedger/contrarian, Non-Commercial come trend follower e Non-Reportable come retail direzionale è una semplificazione interpretativa dell'autore. Non costituisce identificazione certa della motivazione o del singolo partecipante.
+- COT va acquisito per report type e mercato corretti, distinguendo Legacy, Disaggregated e TFF; futures-only da futures-and-options combined; report date/as-of date da release timestamp; gross long, gross short, spreading, net, %OI e trader count. Le categorie sono classificazioni regolamentari/di report, non etichette psicologiche universali.
+- Il COT Index dipende dalla finestra storica scelta, dal tipo di report, dalla categoria e dalla serie utilizzata. Va versionato e non interpretato come probabilità o trigger intraday.
+- La fonte riporta esempi storici numerici e grafici: conservarli come case study storici, non come dati correnti né come prova di edge.
+
+**Short Interest (pp.300–303)**
+
+- Short Interest è riferito a titoli azionari/ETF con dati di short positions pubblicati secondo specifiche regole e frequenze; non è una misura equivalente di short positioning su futures, CFD o FX OTC.
+- Il rapporto con il volume medio giornaliero (days-to-cover) aiuta a contestualizzare la dimensione relativa, ma non garantisce tempi o probabilità di squeeze.
+- Uno short squeeze è uno scenario possibile quando il prezzo si muove contro posizioni short e induce coperture; l'aggregato short interest non rivela prezzi di carico, leva, stop, capacità di funding o intenzioni dei partecipanti.
+- L'autore stesso segnala che futures, opzioni, ETF short e CFD possono spostare l'esposizione ribassista fuori dal mercato azionario cash: copertura incompleta del rischio direzionale complessivo.
+
+**Margin Debt (pp.304–306)**
+
+- Il Margin Debt misura il credito utilizzato per acquistare titoli azionari nel perimetro statistico della fonte; l'autore descrive un feedback pro-ciclico tra prezzi, collateral, disponibilità di credito e vendite forzate.
+- Distinguere stock di credito, variazione del credito, collateral value, margin requirements, funding rates e forced liquidation effettivamente osservata. Una correlazione storica tra Margin Debt e indice non dimostra da sola causalità o timing predittivo.
+- Il dato è tipicamente aggregato e con frequenza/ritardo incompatibili con l'uso come trigger intraday. Deve essere un contesto di leva e fragilità finanziaria, non un proxy diretto di flussi istituzionali.
+
+**NAAIM e AAII (pp.307–310)**
+
+- NAAIM Exposure Index: sondaggio settimanale di esposizione dichiarata dai gestori aderenti, con risposte che possono rappresentare esposizioni da short con leva a long con leva; la fonte menziona anche la dispersione/standard deviation delle risposte come misura di divergenza tra partecipanti.
+- Le soglie 80/20 e la lettura contrarian sono euristiche dell'autore e devono essere validate su serie storiche point-in-time, con metodologia del sondaggio, copertura, composizione dei rispondenti, timestamp e revisioni.
+- AAII: sondaggio settimanale tra associati/investitori individuali con quote bullish, bearish e neutral, variazione settimanale e medie storiche. È sentiment dichiarato, non posizione finanziaria effettiva né flusso eseguito.
+- Non aggregare NAAIM, AAII, COT, Put/Call, Short Interest, Margin Debt e social sentiment in un unico sentiment score: universi, partecipanti, frequenze, unità e oggetti misurati sono diversi.
+- Le ipotesi contrarian devono essere condizionate al regime e confrontate con trend persistence, squeeze, eventi macro e campioni fuori periodo.
+
+### 62.2 Nison — PDF pp.266–275
+
+**Market Profile / TPO e interazione con candlestick (pp.266–271)**
+
+- Nison descrive periodi di mezz'ora rappresentati da lettere/TPO (Time-Price Opportunities), Initial Balance come prima ora, range extension oltre l'Initial Balance, price probe, extreme e confronto con la value area della sessione precedente.
+- Il testo interpreta il tempo trascorso e il volume come componenti della value/acceptance e descrive la distinzione tra initiating buying/selling e responsive buying/selling in relazione alla precedente value area.
+- Il capitolo usa esempi storici su bond e cotone per confrontare Market Profile e candlestick: la candela fornisce un warning, mentre il comportamento successivo di value area, volume, range extension e apertura successiva conferma o smentisce la lettura.
+- Preservare la distinzione tra TPO/time-at-price e volume-at-price. La descrizione di Nison che associa il 70% del volume alla value area non deve diventare una formula implementativa senza chiarire se il profilo è costruito su TPO o volume, il metodo di distribuzione, la sessione e la convenzione di value area. Il contratto MIE deve dichiarare namespace, feed, algoritmo e sessione per POC/VAH/VAL.
+- Acceptance/rejection non è deducibile da una singola wick o candela. Richiede permanenza, partecipazione/volume osservato quando disponibile, confronto con value precedente e successiva risposta del mercato. Se manca il feed volume appropriato, ridurre esplicitamente la forza della conclusione.
+- Le etichette initiating/responsive sono interpretazioni del comportamento rispetto alla value area, non identificazione certa di istituzioni o aggressor.
+
+**Opzioni e volatilità (pp.272–275)**
+
+- Nison introduce i fattori di valutazione delle opzioni futures: strike, tempo a scadenza, prezzo del sottostante, volatilità e tasso a breve; distingue volatilità storica da implied volatility.
+- L'IV è ricavata dal prezzo dell'opzione attraverso un modello e gli input rilevanti; rappresenta la volatilità implicita nei prezzi delle opzioni secondo il modello e le convenzioni adottate, non una previsione certa né una direzione.
+- La fonte descrive esempi di utilizzo dei pattern candlestick per ipotizzare variazioni di volatilità; sono ipotesi metodologiche dell'autore, non segnali validati. Un pattern di prezzo non sostituisce la superficie IV, la term structure, skew, greche, eventi e liquidità delle opzioni.
+- Distinguere realized/historical volatility, implied volatility, volatility forecast, volatility risk premium e prezzo dell'opzione. Registrare scadenza, strike, sottostante, timestamp, modello, tasso/dividendi/carry, convenzioni e qualità del mercato.
+- Le strategie short volatility possono avere rischio di coda e perdite non lineari; questa sezione è conoscenza descrittiva, non autorizzazione a costruire o eseguire strategie in opzioni.
+
+### 62.3 Implicazioni trasversali per la Market Intelligence
+
+1. **Positioning non è flow:** COT, OI, Short Interest e Margin Debt descrivono stock/aggregati differenti; non rivelano automaticamente flussi intraday, aggressor o intenzione.
+2. **Sentiment non è positioning:** NAAIM e AAII sono survey; Put/Call è volume/attività opzioni secondo universo; social sentiment è contenuto/attenzione. Devono restare namespace separati.
+3. **Dealer/institutional attribution richiede prove:** nessuna categoria COT, OI o livello grafico autorizza a dichiarare cosa stiano facendo market maker o istituzioni.
+4. **Volatility intelligence è multidimensionale:** VIX/VXN, IV per strike/scadenza, realized volatility, term structure e volatility risk premium non sono intercambiabili.
+5. **Market Profile richiede data contract esplicito:** TPO, volume-at-price, session template, Initial Balance, range extension, value migration e prior value devono mantenere definizioni e feed.
+6. **Causalità e vintage:** survey, COT, Short Interest e Margin Debt devono essere disponibili al sistema solo dal loro effettivo timestamp di pubblicazione; conservare revisioni e vintage.
+7. **No universal thresholds:** soglie VIX, COT Index, NAAIM/AAII e value area restano source-specific fino a verifica e validazione su mercato, periodo e frequenza pertinenti.
+8. **No double counting:** NAAIM, AAII, COT, OI, prezzo e volatilità possono essere correlati o descrivere aspetti diversi dello stesso regime; il dependency graph deve impedire conferme artificialmente indipendenti.
+
+### 62.4 Stato cumulativo dopo la diciannovesima tranche
+
+- Defendi: PDF pp.2–310/477 lette nelle tranche documentate; review testuale ancora incompleta.
+- Nison: PDF pp.1–275/316 lette; review testuale ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica ancora da completare.
+- La visual review delle figure 5.32–5.44, 17.1–17.3 e 18.1 non è ancora stata condotta in modo sistematico. Le pagine testuali non sostituiscono la verifica visuale di grafici e tabelle.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Nessun runtime/adapter, test/CI/Actions, ordine o deployment. Gate docs/17 aperto.
+
+## 63. Changelog
+
+- 2026-11-23: diciannovesima tranche; Defendi pp.291–310 (VIX ratio/Bollinger, volume/OI, COT, Short Interest, Margin Debt, NAAIM, AAII); Nison pp.266–275 (Market Profile/TPO, value/acceptance, initiating/responsive activity, opzioni e IV).
