@@ -234,3 +234,11 @@ Le ultime tranche di audit (docs/16 sezioni 47–52; docs/13 TS-G84…TS-G96) pr
 - **Filter masks:** ogni evento conserva la maschera dei filtri realmente applicati al suo call site. Non esiste una maschera universale ereditata da tutti i detector.
 
 Il Router deve costruire scenari usando questi eventi come evidenze tecniche con provenienza, qualità e dipendenze. Li confronta con contesto macro, news, intermarket e sentiment social/web; nessuna singola metodologia può sostituire la lettura complessiva del mercato.
+
+
+## 16. Contratto canonico per Order Block e zone di origine impulso
+
+L'audit TrendSurfer (docs/16 sezioni 53–54; docs/13 TS-G97…TS-G104) impone di non assumere che i tre framework chiamino "Order Block" lo stesso oggetto. Ogni adapter deve dichiarare il proprio algoritmo. Per il detector TrendSurfer la zona nasce da un impulso Z-score della variazione close e breakout del massimo/minimo dei close precedenti; la candela base è selezionata per estremo wick nel lookback, senza requisito di colore opposto. La box può essere retrodatata, ma l'evento è disponibile solo quando l'impulso è confermato.
+
+Il contratto comune per zone price-action deve contenere almeno: `zone_id`, `zone_type`, `methodology_id`, `source_event_id`, `origin_time`, `available_at`, `top`, `bottom`, `direction`, `selection_rule`, `creation_filter_mask`, `rejection_filter_mask`, `active_from`, `expiry_at/bar`, `mitigation_policy`, `invalidation_reason`, `source_timeframe` e `confidence_status`. L'etichetta "institutional" non va usata come fatto osservato senza dati indipendenti che la giustifichino.
+
