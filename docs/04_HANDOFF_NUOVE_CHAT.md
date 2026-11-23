@@ -1415,3 +1415,19 @@ Inventario statico: 14 file test, 67 funzioni `test_*`.
 A-018 — failure accounting: il ramo `except` di `cmd_sync()` registra sempre `received_bars=0`, timestamp null e output_path null anche se l'eccezione si verifica dopo il fetch o dopo la scrittura Parquet. Prima di modificarlo, definire come rappresentare le fasi FETCHED/VALIDATED/PERSISTED/CURSOR_ADVANCED e i contatori effettivi senza dichiarare successo una sync incompleta.
 
 Vincoli invariati: nessun test/import/lint/CI/Actions/MT5/replay/backtest; docs/17 §32.4 gate pre-adapter NON CHIUSO.
+
+## Ripresa operativa — A-018 failure accounting (23 novembre 2026)
+
+A-018 corretto staticamente su main:
+- cmd_sync() mantiene fase (STARTED, FETCHED, VALIDATED, PERSISTED, CURSOR_ADVANCED, CURSOR_HELD) e registra barre ricevute, timestamp e percorsi Parquet effettivamente disponibili in caso di FAILED.
+- Il record finale SUCCESS / PARTIAL_CURSOR_HELD viene scritto dopo l'operazione sul cursore: un errore nell'avanzamento non lascia un falso record di successo.
+- Due test deterministici aggiunti per failure prima del fetch e dopo persistenza; NON eseguiti.
+- Commit runtime: 734f9271d05ebb1790d42c37233a201d3be49e8a; correzione collocazione inizializzazione: 4e236cb161b1052abe60ad0a837325338a3918fe.
+- Commit test: 0800c0030f01641edf450bd6abf5f7c90ee5f161.
+
+Limiti da preservare:
+- A-016 resta aperto: Parquet, cursore e sync ledger non sono atomici/recoverable. Se il cursore avanza e la successiva scrittura del ledger fallisce, il record FAILED espone phase=CURSOR_ADVANCED; non è ancora una recovery transazionale.
+- Un errore dentro save_parquet() prima del ritorno può non restituire l'elenco delle partizioni già scritte; serve il protocollo A-016.
+- Inventario statico: 14 file test, 69 funzioni test_*; nessun test eseguito.
+
+Prossimo passo: riprendere A-016 con audit statico del protocollo crash-recovery tra scrittura Parquet, sync ledger e cursore. Non implementare adapter metodologici: docs/17 §32.4 resta NON CHIUSO. Nessun test/import/lint/CI/Actions/MT5/replay/backtest.
