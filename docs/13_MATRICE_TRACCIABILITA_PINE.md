@@ -431,3 +431,17 @@ L'algoritmo completo, parametri e formule sono riportati nelle sezioni 19–20 d
 | TS-G28 | alertcondition e alert() coesistono; frequenze once_per_bar e once_per_bar_close | Event identity, deduplica e stato provisional/confirmed sono obbligatori nell'adapter. |
 
 Dettaglio formule e contratti in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 21–22. L'audit resta statico; non sono stati creati adapter né testati gli alert su TradingView.
+
+
+### 5.8 TrendSurfer — entry-mode router e session LTF (TS-G29…TS-G34)
+
+| ID | Rilievo | Implicazione per MIE |
+|---|---|---|
+| TS-G29 | Entry mode selezionabile tra numerosi detector, ciascuno con filtri differenti | Salvare entry mode, trigger provenance e filter mask; non assumere gate uniforme. |
+| TS-G30 | Entry long da tpBearAnomaly e short da tpBullAnomaly | Separare direzione del marker TP dalla direzione della proposta contrarian. |
+| TS-G31 | First Stochastic Candle usa K>52/K<48 come transizione; First MT Candle usa cambio stato tabella | Distinguere eventi di transizione da segnali completi. |
+| TS-G32 | MT Line First Touch non richiede close confirmation e usa prezzo linea come entry teorica | Evento intrabar e fill simulation separati. |
+| TS-G33 | Session engine usa request.security_lower_tf 1m sopra M1 fino a H1; fallback al range chart se LTF non disponibile | Tracciare copertura LTF e fallback usato per ogni session range. |
+| TS-G34 | La barra appartiene alla finestra per sovrapposizione temporale, non solo bar open | Replica sessionale deve rispettare l'intersezione temporale e la granularità intrabar. |
+
+Dettagli in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 23–24. Nessun adapter o test TradingView creato/eseguito.
