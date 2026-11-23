@@ -1,0 +1,60 @@
+# PACCHETTO DOCUMENTALE UFFICIALE
+Versione 0.3 — baseline consolidata, non ancora validata tecnicamente.
+
+Questo file raccoglie l'indice e i requisiti comuni degli undici documenti. Non è una trascrizione parola per parola delle specifiche originali: le fonti originarie devono restare conservate e confrontate prima di dichiarare il pacchetto definitivo.
+
+## Indice ufficiale
+| ID | Documento | Ambito |
+|---|---|---|
+| 00 | Master Architecture | Missione, principi, architettura e vincoli |
+| 01 | Market Intelligence Engine | Dati e analisi quantitativa/strutturale |
+| 02 | Macro & Historical Intelligence Engine | Macro, intermarket e storia |
+| 03 | Knowledge & Methodology Engine | Fonti e formalizzazione metodologica |
+| 04 | Historical Intelligence & Memory Engine | Memoria e integrità temporale |
+| 05 | Research, Experiment & Validation Engine | Ricerca, replay e validazione |
+| 06 | Risk, Trade Management & Execution Engine | Rischio e possibile esecuzione |
+| 07 | Agent Orchestration & Governance Engine | Agenti, orchestrazione e audit |
+| 08 | Data Architecture, Infrastructure & Local Runtime | Persistenza e runtime locale |
+| 09 | Registro decisioni e avanzamento | Stato verificabile |
+| 10 | Handoff e continuità tra chat | Ripresa del lavoro |
+
+## 01 — Market Intelligence Engine (MIE)
+Acquisisce e normalizza dati; gestisce timeframe e sessioni; calcola misure e feature; identifica swing, range, trend, volatilità, livelli ed eventi strutturali; produce uno stato del mercato versionato. Ogni output riporta timestamp, strumento, timeframe, provenienza e qualità. Separare dato grezzo, feature e interpretazione.
+
+## 02 — Macro & Historical Intelligence Engine
+Organizza calendario macro, comunicazioni delle banche centrali, tassi, rendimenti reali, inflazione, valute, materie prime, indici e relazioni intermarket. Distingue attese, valori effettivi e revisioni; conserva il momento in cui l'informazione era disponibile. Le analogie storiche sono contesto, non previsioni automatiche.
+
+## 03 — Knowledge & Methodology Engine (KME)
+Ingestione controllata di documenti e fonti, provenienza, versioni, glossario, registro metodologie, definizioni operative, regole, eccezioni e invalidazioni. Conserva varianti tra autori/scuole. Una metodologia non diventa regola eseguibile finché non è formalizzata, testabile e approvata. I claim non dimostrati restano ipotesi.
+
+## 04 — Historical Intelligence & Memory Engine (HIME)
+Memoria episodica, semantica, relazionale, decisionale e dei forecast. Registra contesto, ipotesi, scenari, decisioni, motivazioni, no-trade ed esiti. Forecast immutabili e versionati: emissione, mercato, orizzonte, evento definito, condizioni, invalidazione, esito e calibrazione. Impedire contaminazione da informazioni future.
+
+## 05 — Research, Experiment & Validation Engine (REVE)
+Trasforma idee in ipotesi falsificabili; preregistra dataset, periodi, strumenti, parametri, benchmark e metriche; esegue replay; modella spread, commissioni, slippage e ambiguità intrabar; misura performance, rischio e robustezza; separa in-sample, validation e out-of-sample. Ogni esperimento produce report riproducibile e decisione motivata.
+
+## 06 — Risk, Trade Management & Execution Engine (RTMEE)
+Risk Engine deterministico, limiti di esposizione, sizing, stop, target, gestione posizioni, ordini, riconciliazione e kill switch. Può rifiutare qualsiasi proposta. Esecuzione reale disabilitata per default; richiede autorizzazione esplicita, controlli pre-trade e validazione shadow/paper. Nessun agente può bypassare i limiti.
+
+## 07 — Agent Orchestration & Governance Engine (AOGE)
+Coordina agenti specialistici con contratti input/output, attivazione event-driven, gestione errori/versioni/provenienza, registrazione dissensi, escalation e approvazioni. Nessun majority vote. L'orchestratore espone evidenze e alternative. Gli LLM non sono nel percorso critico deterministico e non vengono invocati a ogni tick.
+
+## 08 — Data Architecture, Infrastructure & Local Runtime
+Definisce architettura locale, processi, adapter, configurazioni, persistenza, logging, backup, restore, UI e packaging. Baseline provvisoria SQLite + Parquet + DuckDB; MT5 primo adapter; AI locale dietro adapter. Evitare servizi distribuiti prematuri. Segreti e dati personali fuori dal repository.
+
+## 09 — Registro
+Registro unico di decisioni, modifiche, commit, verifiche, problemi, rischi, stato dei componenti e prossime attività. Aggiornamento obbligatorio ad ogni sessione.
+
+## 10 — Handoff
+Punto di ripartenza per ogni nuova chat: obiettivo, stato, decisioni vincolanti, fonti lette, commit, lavoro completato, questioni aperte e prossima azione. Aggiornamento obbligatorio insieme al registro.
+
+## Contratto trasversale minimo
+Ogni artefatto tra moduli deve includere identificatore, schema/versione, timestamp di creazione e riferimento temporale dei dati, mercato/strumento/timeframe ove applicabile, provenienza, qualità, classificazione (osservazione/misura/interpretazione/ipotesi/forecast/decisione), contenuto, limiti e correlazione con evento/esperimento. Schemi JSON/DB definitivi ancora da progettare.
+
+## Questioni aperte prima dell'implementazione
+1. Audit puntuale delle nove fonti originali e recupero di ogni dettaglio omesso.
+2. Chiarire il rapporto tra i due file sorgente che sembrano riferirsi a Data Architecture/Local Runtime.
+3. Definire contratti JSON, schema DB, API interne, eventi e versionamento.
+4. Specificare feed, calendario macro, licenze, disponibilità e qualità dati.
+5. Definire criteri quantitativi di accettazione e protocollo shadow/paper.
+6. Specificare limiti Risk Engine e condizioni di autorizzazione live.
