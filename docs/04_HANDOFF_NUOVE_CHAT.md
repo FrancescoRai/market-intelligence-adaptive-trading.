@@ -583,3 +583,11 @@ Completata la quinta famiglia. Consultare docs/17 sezione 30 e docs/13 sezione 5
 Primitive geometriche atomiche: wick_touch, wick_penetration, body_side, close_side, same_bar_reclaim, close_break, failed_break/reentry, break_retest_hold, zone_endpoint_inside. Acceptance non è una close oltre il livello: serve una regola esplicita di persistenza/retest/hold nel MIE. Preservare reference IDs, line/zone IDs, sequenze e filter mask per detector/alert/entry. Nessun runtime modificato.
 
 Prossima e ultima famiglia: Volatilità, Sessioni e Volume. Verificare ATR variants/smoothing, feed volume, session/timezone e interazione con le primitive già esaminate.
+
+### Cross-source audit 6/6 — Volatilità, Sessioni e Volume
+
+Completata la sesta famiglia. Consultare docs/17 sezione 31 e docs/13 sezione 5.40. ATR14 Pine RMA non equivale ad ATR SMA repository; TrendSurfer usa anche ATR14/SMA adattiva, EMA(TrueRange,750) in ATR Mode e ATR200 per VIDYA. Sessioni: AMD UTC+2 fisso, TrendSurfer UTC+1 fisso per time filters e 15m windows per Tokyo/London/NY, CLS senza session gate operativo identificato; sessions.py usa IANA/DST. Volume: CLS relative volume/OHLC pressure proxy, TrendSurfer triangle score/Volume Strength/VIDYA candle-direction accumulation, AMD non usa volume nella sequenza principale; repository non ha ancora Volume Feature Registry feed-aware.
+
+Decisioni: ATR Feature Registry con varianti nominate; Session Engine IANA con profili legacy versionati; Volume Feature Registry con exchange/broker/tick/unknown e missingness esplicita. I fallback legacy CLS non devono diventare neutral score sintetici nel dato canonico. Nessun runtime modificato.
+
+**Le sei famiglie di confronto sono state documentate.** Prossimo gate: review complessiva della matrice e dei contratti, identificazione delle contraddizioni/decisioni residue, definizione di test causali deterministici (scrittura soltanto, non esecuzione) e approvazione documentale prima di qualsiasi adapter.
