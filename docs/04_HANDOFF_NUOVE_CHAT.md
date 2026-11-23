@@ -534,3 +534,7 @@ Consultare docs/16 sezione 71 e docs/13 sezione 5.32. Sono elencati tutti i 268 
 Consultare docs/17 sezioni 22–24 e docs/13 sezione 5.33. La crosswalk distingue primitive comuni da definizioni non equivalenti: trend, sweep/liquidità, FVG/BPR, livelli/OB, rejection, volume, volatilità, sessioni, momentum e trade management. Il modello deve mantenere un raw event unico e collegare le interpretazioni metodologiche, senza doppio conteggio. La sezione 24 contiene il gate di completamento pre-adapter.
 
 Prossimo: verificare ciascuna famiglia congiuntamente sui tre documenti sorgente (Contrarian docs/15, AMD docs/13 + PDF source, TrendSurfer docs/16), registrare conflitti e primitive riutilizzabili, poi finalizzare il contratto evento. Nessun adapter/runtime fino alla chiusura del gate.
+
+### Cross-source decision register
+
+Consultare docs/17 sezione 25 e docs/13 sezione 5.34. Ogni famiglia è classificata come primitive riutilizzabile, adapter/state machine specifica o output legacy da non importare. La condivisione richiede equivalenza di formula, unità, causalità, available_at, dati richiesti, missingness e lifecycle; il nome comune non è sufficiente. Prossimo: trasformare questa matrice in una lista di decisioni aperte/chiuse per ciascuna primitive e definire test causali di replay prima del codice adapter.
