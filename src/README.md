@@ -52,3 +52,8 @@ The implementation and tests have been committed but are not yet declared locall
 - `ipda.py`: point-in-time classification of candidate liquidity levels relative to an explicitly supplied dealing range.
 - These modules are not yet wired into the CLI or Market State pipeline. Tests are authored but not executed.
 - Knowledge contracts and PDF corpus workflow: see `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
+
+## Methodology ontology
+- `methodology.py`: cross-methodology concept taxonomy and contracts for source-backed rules and point-in-time applicability assessments.
+- The seed taxonomy spans structure, liquidity, imbalance, supply/demand, range/time, Wyckoff, volume, price action, quantitative methods, risk, macro and intermarket. All seed entries start as `UNMAPPED`.
+- IPDA is one methodology lens, not the scope of the knowledge engine. See `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
