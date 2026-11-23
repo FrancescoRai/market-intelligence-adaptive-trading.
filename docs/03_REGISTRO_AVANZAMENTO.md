@@ -103,3 +103,18 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Indice ufficiale e Handoff aggiornati con i percorsi dei nuovi file.
 - Nessun codice, test, CI/Actions, backtest o operatività demo/live avviati.
 - Stato: separazione documentale eseguita; verifica di integrità e confronto incrociato ancora da eseguire. Non dichiarare chiusa la documentazione.
+
+
+## 2026-11-23 — Avvio implementazione Data Foundation (v0.1.0)
+
+- Superata la fase di sola preparazione documentale: avviata l'implementazione applicativa concreta.
+- Aggiunto packaging Python con `pyproject.toml` e package `src/market_intelligence`.
+- Implementati settings locali, inizializzazione SQLite e schema iniziale per strumenti e sincronizzazioni.
+- Implementato adapter MT5 in sola lettura: connessione, contesto terminale/conto, lettura metadati strumento e acquisizione OHLC.
+- Implementato salvataggio OHLC in Parquet e CLI: `status`, `mt5-check`, `sync-candles`.
+- Aggiunto `.env.example` senza credenziali.
+- Confine di sicurezza: nessuna funzione di invio ordini, modifica posizioni o calcolo rischio è presente in questa prima slice.
+- Feed etichettato `MT5_BROKER_CFD`; nessuna rappresentazione del tick volume CFD come volume centralizzato.
+- Dipendenze: Python 3.11+, pandas, pyarrow; MetaTrader5 opzionale su Windows. SQLite usa la libreria standard.
+- Non eseguiti test o runtime sul PC dell'utente; non dichiarare la slice verificata in ambiente reale.
+- Prossimo passo: installazione ed esecuzione locale della CLI, verifica collegamento MT5 e conferma dei simboli esatti del broker; quindi completare il ciclo di acquisizione incrementale e controlli qualità.
