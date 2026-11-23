@@ -63,3 +63,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Limite: i documenti sono baseline sintetiche v0.3; non equivalgono ancora al confronto integrale delle nove fonti originali. Nessun codice applicativo o test creato.
 
 - Integrazione repository: README aggiornato; aggiunto `.gitignore`; predisposte directory `src/`, `config/`, `tests/` tramite README segnaposto. Commit: `3b2e08bc72c6ef4589ae8e1db342c253a29305c2`, `d205efaf2b1bdb97094b50217a9adb017e504243`, `4476c7e3d898b4cfcee369551348806cc1a0b7ea`, `3986ef6b04a5e275da103fcc1e960da558539c5c`, `949c748f81a29c5d3f914d2571a9370bb79018a3`, handoff `f4f230140e4b2c4a385c77cfa17306fc260100f5`.
+
+
+## 2026-11-23 — Revisione analitica della Master Architecture v0.4
+- Richiesta: integrare le specifiche sorgenti nei documenti esplicitando ogni sezione, evitando riepiloghi generici.
+- Fonti consultate in questa sessione: Specifica Tecnica Madre `Testo incollato.txt`; specifiche sorgenti specialistiche rese disponibili tra gli allegati; repository attuale.
+- Modifica: ampliata `docs/00_MASTER_ARCHITECTURE.md` da baseline sintetica a struttura analitica in 15 sezioni: missione, obiettivi/esclusioni, principi, responsabilità dei componenti, motori quantitativi, agenti, contratti, memoria, cicli/timeframe, apprendimento, stack, fasi/criteri, principi e questioni aperte.
+- Commit: `cac65202d0ad86c85490fecaaed6dce3546a10ae`.
+- Decisione documentale: mantenere visibile il conflitto tra PostgreSQL/pgvector della Specifica Madre e SQLite/Parquet/DuckDB della specifica Local Runtime; la seconda resta scelta provvisoria, non risoluzione tecnica definitiva.
+- Non completato: espansione analitica dei documenti specialistici 01–08; confronto completo di tutte le sezioni delle nove fonti; verifica integrale di tutti i documenti del repository.
+- Non eseguito: codice, test, CI/Actions, backtest, demo o live trading.
+- Stato finale: Master Architecture v0.4 pubblicata su `main`; pacchetto complessivo ancora in revisione.
+- Prossima attività: sviluppare il documento specialistico MIE e proseguire motore per motore, mantenendo riferimenti alle sezioni sorgenti e aggiornando Registro e Handoff a ogni batch.
