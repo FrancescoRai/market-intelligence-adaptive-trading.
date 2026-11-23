@@ -677,3 +677,11 @@ Matrice completa dei call-site in docs/16 sezione 57; requisiti architetturali i
 | TS-G117 | Entry Router filter inheritance | Ogni modalità seleziona una filter mask specifica; non tutte chiamano passesAllMasterFilters. | Filter mask versionata per adapter/call-site e provenance delle dipendenze. |
 
 Dettagli in docs/16 sezioni 59–61; requisiti adapter in docs/17 sezione 14.2.
+
+### 5.28 TrendSurfer — Telegram wrapper scope (TS-G118)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G118 | Telegram wrapper limitato al Trade Manager | tgWrap/tgJsonSW sono usati per entry e lifecycle del Trade Manager; gli alert indicator-level restano messaggi diretti. | Event generation, formatter e delivery provider separati; non presumere che Telegram JSON copra tutti gli alert. |
+
+Dettagli in docs/16 sezione 62; il catalogo generale e il rischio di duplicazione restano in sezioni 28–32.
