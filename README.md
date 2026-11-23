@@ -47,3 +47,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 ## Tracciabilità sorgenti Pine
 - [Matrice di tracciabilità dei tre Pine Script](docs/13_MATRICE_TRACCIABILITA_PINE.md). Inventario iniziale parziale dei tre sorgenti, delle primitive condivise e dei gap; completare l'analisi funzione per funzione prima degli adapter.
+
+
+## Operating Intelligence e Macro Surveillance
+- [Specifica Operating Intelligence, Macro Research e Market Surveillance](docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md): briefing mattutini/settimanali, sorveglianza intraday, macro/news/geopolitica, previsioni condizionate degli eventi economici e Forecast Ledger.
