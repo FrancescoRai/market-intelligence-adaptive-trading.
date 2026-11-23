@@ -409,3 +409,8 @@ Decisioni MIE:
 | SMC_POI_COMPOSITE_GOMEZ | SRC-SMC-01 pp.208–209 | POI che raccoglie OB/FVG/liquidity/congestion | Reference/zone IDs e HTF/LTF |
 
 Le voci sono candidate IDs per il catalogo e devono essere confrontate con gli altri PDF ICT/SMC/CRT prima di congelare i nomi canonici.
+
+
+## Matrice comparativa cross-methodology
+
+Il confronto iniziale tra le fonti consultate è stato separato in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). La matrice non sostituisce questa analisi source-backed: ne organizza le evidenze in termini di geometria, eventi, prerequisiti, sequenze e semantiche non equivalenti. Le lacune indicate in entrambi i documenti restano aperte.
