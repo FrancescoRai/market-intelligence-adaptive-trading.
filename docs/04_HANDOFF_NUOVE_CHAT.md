@@ -557,3 +557,13 @@ Completata la seconda famiglia. Consultare docs/17 sezione 27 e docs/13 sezione 
 Decisioni: FVG base + predicate versionati; available_at del detector Python resta all'open della barra dopo la terza candela, mentre Pine può essere provisional intrabar. Separare FVG source zone, BPR composite zone e AMD pending retest. BPR conserva source_fvg_ids e pairing version; il pairing sorgente può usare FVG same-direction, generare più BPR e riutilizzare FVG. Display EMA BPR non è validità. AMD-G01 array fvgZones senza var resta difetto statico da confermare su TradingView; non replicare.
 
 Prossima famiglia: livelli, zone e Order Blocks. Confrontare Level Registry esistente, profili manuali CLS, accumulation bounds AMD, PD/session/swing levels e OB TrendSurfer; mantenere lifecycle e origine differenti.
+
+### Cross-source audit 3/6 — Levels, Ranges e Order Blocks
+
+Completata la terza famiglia. Consultare docs/17 sezione 28 e docs/13 sezione 5.37. Decisione: Reference Registry tipizzato con PointLevel, RangeReference e ZoneReference; il Registry comune identifica e traccia gli oggetti, ma i detector mantengono lifecycle specifici.
+
+CLS: point levels manuali profilati 4×6, nearest dinamico, pesi utente e matching ticker substring. AMD: accumulation range rolling aggiornato barra per barra, non due livelli statici; primo breach blocca il lato opposto. TrendSurfer: PDH/PDL/PDC, session high/low, swing/pivot, OB zone e altri oggetti non equivalenti. OB è una zona price-action con origine retrodatata ma available_at alla barra impulso, invalidazione close-through/expiry e overlap same-side.
+
+liquidity.py contiene previous-period levels, swing pools e tracker point-level; sessions.py session highs/lows IANA. Sono primitive utili, ma non ancora un Registry generale. Nessun runtime modificato.
+
+Prossima famiglia: Trend e Momentum. Confrontare feature primitive (EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/Butterworth) con composite states/trigger e distinguere dipendenze/correlation groups.
