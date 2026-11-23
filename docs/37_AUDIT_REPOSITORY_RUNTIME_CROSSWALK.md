@@ -495,3 +495,24 @@ Commit runtime: `eb8c6af79dab39a2b2d8f686ef2c3c831e58bddc`. Commit test: `e247ba
 
 ### Inventario statico
 14 file test; 67 funzioni `test_*` per nome. Conteggio statico, nessuna suite eseguita.
+
+## Remediation A-018 — accounting delle sync failure (23 novembre 2026)
+
+### Evidenza e correzione statica
+- cmd_sync() mantiene la fase più avanzata confermata: STARTED, FETCHED, VALIDATED, PERSISTED, CURSOR_ADVANCED o CURSOR_HELD.
+- Il record FAILED conserva numero di barre effettivamente ricevute, primo/ultimo timestamp e percorsi Parquet restituiti dalla persistenza, quando disponibili.
+- Il campo error include fase e tipo/messaggio dell'eccezione; i fallimenti precedenti al fetch restano correttamente a zero barre.
+- La registrazione SUCCESS / PARTIAL_CURSOR_HELD è stata spostata dopo l'operazione sul cursore. Un errore durante l'avanzamento non lascia più un precedente record SUCCESS seguito da FAILED.
+- sync_recorded evita una seconda registrazione di failure se il record finale è già stato scritto e un errore successivo si verifica nella sola emissione dell'output CLI.
+
+### Limiti espliciti
+- Questa correzione migliora l'audit trail, non rende atomici Parquet, cursore e data_sync_runs: A-016 resta aperto. Se il cursore è già avanzato e la successiva scrittura del record fallisce, la failure riporta phase=CURSOR_ADVANCED; il recupero transazionale resta da progettare in A-016.
+- save_parquet() restituisce i percorsi solo al completamento: un errore interno durante una scrittura multi-partizione può lasciare artefatti parziali non enumerati nel record. Anche questo resta nel perimetro A-016.
+- Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
+
+Test deterministici aggiunti in tests/test_cli.py per failure prima del fetch e dopo persistenza; scritti ma NON eseguiti.
+
+Commit runtime A-018: 734f9271d05ebb1790d42c37233a201d3be49e8a (successivamente corretto l'inizializzazione delle variabili di fase nel commit 4e236cb161b1052abe60ad0a837325338a3918fe).
+Commit test: 0800c0030f01641edf450bd6abf5f7c90ee5f161.
+
+Inventario statico aggiornato: 14 file test, 69 funzioni test_* per nome. Conteggio statico; nessuna suite eseguita.
