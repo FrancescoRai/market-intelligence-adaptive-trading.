@@ -575,3 +575,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiunte docs/16 sezioni 53–56 e TS-G97…TS-G106; aggiornata docs/13 sezioni 5.24–5.25. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
 
 - Aggiornata anche docs/17 sezione 14.2: requisiti adapter per provenance e lifecycle OB, eventi BPR con source IDs, separazione event validity/entry eligibility e filter mask versionate per Entry Router.
+
+
+## 2026-11-23 — TrendSurfer: Master Filters e filter mask
+
+- Censita configurazione default dei Master Filters: EMA750 e MT Candles ON; VWAP, Butterworth, BPR, Sweep, SuperTrend, Volatility Score e ATR Mode OFF.
+- Documentata formula/periodo adattivo Volatility Score (ATR14 vs SMA ATR, base period 5 con scaling a scatti per timeframe) e chiarito che è misura relativa, non probabilità né volatilità assoluta.
+- Verificato che passesAllMasterFilters non è un filtro universale: ogni detector usa maschere differenti. passesSTMasterFilter passa se la linea è na; nel MIE unknown deve restare distinto da pass.
+- Mappati Clean/Mobile e toggle Master Trend per separare compute, detector, display e statistiche.
+- Aggiunti TS-G105…TS-G110 e sezioni 55–56; docs/17 sezione 17 formalizza filter_mask, unknown e config snapshot point-in-time.
