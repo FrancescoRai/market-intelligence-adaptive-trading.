@@ -691,3 +691,10 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Confrontate volume: CLS relative volume e OHLC pressure proxy; TrendSurfer triangle score, Volume Strength e VIDYA candle-direction accumulation; AMD non usa volume nella sequenza principale; repository non ha ancora volume feature engine feed-aware.
 - Definiti ATR Feature Registry, Session Engine IANA con profili legacy versionati e Volume Feature Registry (exchange/broker/tick/unknown), con missingness esplicita e fallback legacy separati.
 - Aggiornati docs/17 sezione 31 e docs/13 sezione 5.40. Nessun runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Review complessiva sei famiglie e gate pre-adapter
+
+- Consolidata la prima review trasversale in docs/17 sezione 32: stato per famiglia, decisioni architetturali, contraddizioni/limiti sorgente e gate di approvazione.
+- Definiti i test deterministici da scrivere (FVG/BPR, sweep, Registry, trend/momentum, rejection/acceptance, ATR, sessions, volume e causal ledger), senza eseguirli.
+- Confermati i debiti aperti: validazione Pine/realtime, AMD-G01, ATR RMA vs SMA, volume feed, session profiles per provider, review completa call-site e corpus 86 PDF.
+- Collegata la review in docs/13 sezione 5.41. Stato: sei famiglie in prima stesura, gate pre-adapter NON CHIUSO. Nessun runtime/adapter modificato; nessun test eseguito.
