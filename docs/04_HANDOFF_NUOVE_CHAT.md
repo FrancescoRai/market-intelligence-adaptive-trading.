@@ -157,3 +157,13 @@ La prima slice è stata ampliata:
 - `analyze-features` ora applica quality gate ai dati storici e salva `regime_bars.parquet` oltre agli output precedenti.
 - Test aggiunti ma NON eseguiti. Nessuna CI/Actions, nessun runtime MT5 verificato.
 - Prossimo: state machine livelli di liquidità, EQH/EQL con tolleranza tick-size/ATR, test dei livelli, poi multi-timeframe e session calendar.
+
+
+## Aggiornamento MIE — regime e storico Market State (23 novembre 2026)
+
+- Classificatore `regime.py`: TREND/RANGE/COMPRESSION/EXPANSION/TRANSITION/UNKNOWN da directional efficiency e ATR ratio. Soglie heuristic, non calibrate; warm-up = UNKNOWN.
+- Market State schema 0.1.0 integra regime e volatility state; direction/session restano UNKNOWN.
+- SQLite ora conserva `market_state_snapshots` append-only, hash SHA-256 e deduplicazione contenuto. `market_state.json` è solo la vista latest.
+- `analyze-features` applica qualità OHLC prima dell'analisi e registra ogni snapshot.
+- Test aggiunti ma NON eseguiti. Nessuna CI/Actions o validazione locale.
+- Prossimo: stati dei livelli di liquidità e equal highs/lows; poi multi-timeframe/session context.
