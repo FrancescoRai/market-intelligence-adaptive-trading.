@@ -478,3 +478,11 @@ Prossimo: completare l'audit Order Blocks (candidatura, selezione candle, overla
 Consultare docs/16 sezioni 53–54, docs/13 TS-G97…TS-G104 e docs/17 sezione 16. Detector: z-score close-change su 20, threshold 1.5, breakout close; base candle selezionata per lowest low/highest high nel lookback, senza requisito di colore opposto (tooltip non corrisponde). Zona intero high-low, box retrodatata ma disponibile solo alla barra impulso. Side visibility toggle gates creation; overlap check same-side only. Invalidation close oltre bordo, expiry 100 barre. Rejection richiede low/high dentro zona, non wick oltre bordo. Creation/rejection filter mask differiscono. Non trattare OB come prova di ordini istituzionali; preservare provenance/available_at.
 
 Prossimo: audit finale di funzioni/call site residui e matrice input completa; poi crosswalk dei tre Pine, decisioni semantiche e design adapter. Nessun runtime/test/CI.
+
+### TrendSurfer — Order Blocks, BPR In/Out ed Entry Router
+
+Consultare docs/16 sezioni 53–56 e docs/13 TS-G97…TS-G106. OB: la zona base non è l'ultima candela opposta; bull seleziona low minimo, bear high massimo nel lookback. Il filtro EMA è doppio (close impulso + bordo estremo della zona). Overlap controllato solo nella stessa direzione; mitigazione su close oltre il bordo lontano; expiry quando age > max_age. Rejection richiede il wick endpoint dentro la zona e il flag aggregato perde l'ID della zona. I toggle show_bullish_ob/show_bearish_ob influenzano la creazione, non solo il disegno.
+
+BPR In/Out è una transizione close-to-close, filtrata da time/BPR EMA/MT Candle/SuperTrend. L'entry BPR Out aggiunge passesAllMasterFilters e può essere respinta anche se l'evento/alert Out è valido. Entry Signal Router ha filter mask differenti per modalità: non introdurre un filtro universale e registrare sempre quali gate hanno qualificato il trigger. showSweepRR abilita il ramo di simulazione, non soltanto la visualizzazione.
+
+Prossimo gate: chiudere il mapping puntuale input→call-site dei restanti gruppi (inclusi alert, display/data gates e parametri hardcoded), poi revisione finale incrociata dei tre sorgenti. Non creare adapter/runtime prima del completamento e della review della matrice.
