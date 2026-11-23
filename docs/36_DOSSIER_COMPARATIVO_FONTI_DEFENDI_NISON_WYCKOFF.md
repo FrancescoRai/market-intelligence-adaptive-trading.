@@ -208,3 +208,56 @@ Le pp.61–70 sviluppano effort/result: volume come effort e prezzo come result;
 ## 16. Changelog
 
 - 2026-11-23: terza tranche page-level; Defendi pp.46–70, Nison pp.41–65, Villahermosa/Wyckoff pp.46–70. Aggiunte regole su Gann/Fibonacci/armonici, Hammer/Hanging Man/Engulfing, ordini passivi/aggressivi, cause/effect ed effort/result.
+
+
+## 17. Quarta tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 17.1 Defendi — PDF pp.71–90
+
+Le pp.71–76 descrivono la costruzione dei grafici daily, intraday e multi-day, nonché la candlestick come rappresentazione OHLC. Un timeframe non è soltanto un'etichetta: definisce l'intervallo di aggregazione, il confine di sessione, la regola per open/close e la quantità di volume aggregata. Per confrontare strumenti e provider occorre conservare timezone, session template, calendario, intervallo, timestamp di apertura/chiusura, regola per barre incomplete e trattamento dei gap. Il daily equity close non è intercambiabile con la chiusura di una sessione futures o con una barra CFD costruita dal broker.
+
+Le pp.76–82 classificano le candele in base a real body, shadows, proporzioni e posizione del body; trattano long/short lines, doji (long-legged, gravestone, dragonfly, four-priced), Hammer, Shooting Star, Bullish/Bearish Engulfing. Queste definizioni non coincidono sempre con Nison: Defendi descrive l'Hammer come body piccolo in alto e lower shadow almeno doppia; Nison distingue Hammer/Hanging Man in base al trend e richiede conferma particolarmente per Hanging Man. Il sistema deve conservare definizioni source-specific, feature geometriche continue e contesto, senza fondere le varianti in un'unica etichetta universale. Le interpretazioni di pressione rialzista/ribassista restano inferenze da OHLC, non aggressor-side.
+
+Le pp.83–86 introducono Point & Figure (P&F): il tempo viene escluso e il grafico dipende da box size e reversal amount/box count. La scelta di tali parametri dipende da prezzo/volatilità e cambia la sequenza dei segnali; tre-box reversal è un esempio convenzionale, non un default universale. P&F può produrre trend, breakout, reversal, supporti/resistenze e target, ma queste rappresentazioni derivano dalla stessa serie di prezzi: non vanno conteggiate come evidenze indipendenti dal chart OHLC. Registrare algoritmo, box scaling (assoluto, percentuale o volatility-based), reversal count, input price (close/high-low), sessione e timestamp di conoscibilità.
+
+Le pp.87–90 introducono Kagi, basato sul prezzo di chiusura del timeframe e su reversal amount assoluto o percentuale; spessore Yang/Yin e inflection line rappresentano cambiamenti secondo le regole della costruzione. La soglia di inversione deve essere dichiarata e testata per sensibilità. La p.90 apre Heikin Ashi, una trasformazione OHLC derivata che non mostra i prezzi canonici di apertura/chiusura/high/low nei punti originari. Le sue barre sono sintetiche e smussate: non usare i valori Heikin Ashi come prezzi eseguibili, livelli di stop o fill; mantenere sempre la serie OHLC raw come fonte di verità per execution e risk.
+
+### 17.2 Nison — PDF pp.66–85
+
+Le pp.67–81 sviluppano Stars, Morning Star, Evening Star, Doji Stars, Evening/Morning Doji Star e Abandoned Baby. Il concetto base è un piccolo real body separato dal precedente real body (con varianti quando il gap è raro o il mercato apre vicino alla chiusura precedente). Morning/Evening Star sono sequenze a tre candele: impulso iniziale, stella di indecisione, candela di conferma che penetra nel corpo della prima. Nison sottolinea che il secondo gap non è sempre necessario, soprattutto nei mercati azionari, e che le definizioni possono richiedere adattamenti tra equity e futures. Doji Star richiede conferma nella sessione successiva; un gap nella direzione del trend precedente può invalidare l'ipotesi. Abandoned Baby richiede gap/shadow separation su entrambi i lati ed è descritto come raro.
+
+Le pp.82–85 trattano Shooting Star e introducono l'Inverted Hammer. Shooting Star: piccolo body verso il fondo del range e upper shadow lunga; il gap rispetto al real body precedente è ideale ma non sempre necessario. La stessa geometria dopo un downtrend può essere Inverted Hammer, non Shooting Star: ancora una volta il contesto cambia l'etichetta. Nison porta esempi di pattern non ideali che possono assumere significato se coincidono con un precedente massimo/resistenza o con ripetuti tentativi falliti, ma pattern simili nel mezzo di un range possono essere irrilevanti. Non generalizzare i casi illustrati come regole causali.
+
+Regole per il sistema: conservare gap tra real bodies e gap tra shadows come misure distinte; definire la sessione di riferimento; gestire mercati senza gap regolari; distinguere warning, confirmation e invalidation; classificare i pattern in base a trend/range context. L'eventuale coincidenza con S/R è confluence descrittiva, non prova indipendente se entrambi i detector dipendono dagli stessi OHLC/swing. Non contare la stessa candela sia come Star, Doji Star e Abandoned Baby senza dependency grouping.
+
+### 17.3 Villahermosa Chaves — PDF pp.71–90
+
+Le pp.72–76 presentano la narrativa di accumulazione: range dopo downtrend, trasferimento di stock da weak a strong hands, assorbimento, Spring, test della supply e caratteristiche come riduzione di volume/volatilità, rialzi più ampi e massimi/minimi crescenti verso il breakout. L'autore attribuisce a operatori professionali intenzioni, controllo e manovre per generare controparte. Queste affermazioni sono SOURCE_CLAIM/HYPOTHESIS, non fatti osservati dal solo prezzo-volume. La fonte stessa precisa che lo Spring non è obbligatorio e che la struttura può iniziare senza terminal shake (p.74): un detector non deve richiedere una sweep per classificare ogni accumulazione.
+
+Le pp.77–79 descrivono reaccumulation come pausa dopo arresto di un uptrend e sottolineano la difficoltà di distinguerla dalla distribution, entrambe possibili dopo un rialzo. Questo è un problema di classificazione sequenziale: il contesto precedente, la risposta ai test e gli eventi successivi contano; l'etichetta può rimanere UNKNOWN/AMBIGUOUS finché non arriva evidenza discriminante. Le pp.80–85 presentano distribution dopo uptrend, Upthrust, test della domanda, volume/volatilità relativamente elevati, discese più ampie e progressione di lower highs/lows. Anche qui le descrizioni di posizionamento professionale e manipolazione vanno conservate come interpretazione attribuita, non osservazione.
+
+Le pp.86–88 descrivono redistribution come range che segue un downtrend e precede la sua continuazione, con volatilità persistente e possibile aggiunta/riduzione di posizioni short nella narrativa dell'autore. Le pp.89–90 introducono la sezione eventi e una lista iniziale: Preliminary Stop, Climax e Reaction. Villahermosa invita esplicitamente a non applicare gli eventi con eccessiva rigidità e a osservare la loro logica in modo flessibile. La flessibilità non deve però diventare discrezionalità non auditabile: il sistema deve registrare criteri, alternative, eventi mancanti, confidenza epistemica e motivi di classificazione.
+
+### 17.4 Implicazioni architetturali aggiuntive
+
+1. Ogni barra deve avere un contratto temporale: provider/venue, timezone, session template, interval, boundary, incomplete-bar policy e provenance del volume.
+2. Le rappresentazioni OHLC, P&F, Kagi e Heikin Ashi sono trasformazioni della stessa price stream; mantenere dependency lineage e non contarle come voti indipendenti.
+3. P&F/Kagi richiedono parametri di reversal e box versionati; eseguire sensitivity analysis e mantenere l'OHLC raw per prezzi di esecuzione.
+4. Heikin Ashi è una vista derivata e smussata, non un feed eseguibile né una fonte di prezzo per il Risk Engine.
+5. Candlestick labels vanno versionate per fonte/variante, sessione e regole gap; separare geometria, contesto, warning, confirmation e invalidation.
+6. Wyckoff classification non deve richiedere Spring/Upthrust obbligatori; reaccumulation/distribution e redistribution/accumulation possono restare ambigue.
+7. Le narrazioni su strong/weak hands, professional control e manipulation restano SOURCE_CLAIM/HYPOTHESIS salvo dati indipendenti su inventory/flows/orders.
+8. Un evento preliminare o climax non equivale a inversione confermata: la struttura e la risposta successiva devono essere registrate separatamente.
+
+## 18. Stato aggiornato della review
+
+- Defendi: PDF pp.2–90/477 lette nelle tranche documentate; ancora incompleta. Heikin Ashi è soltanto introdotto a p.90.
+- Nison: PDF pp.1–85/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–90/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 19. Changelog
+
+- 2026-11-23: quarta tranche page-level; Defendi pp.71–90, Nison pp.66–85, Villahermosa/Wyckoff pp.71–90. Aggiunte regole su timeframe/session bars, P&F/Kagi/Heikin Ashi, Stars/Doji Stars/Shooting Star e classificazione Wyckoff ambigua.
