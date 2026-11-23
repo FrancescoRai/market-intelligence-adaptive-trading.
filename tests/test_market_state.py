@@ -45,3 +45,26 @@ def test_market_state_requires_nonempty_bars():
             pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
             pd.DataFrame(), pd.DataFrame(), instrument="XAUUSD",
         )
+
+
+def test_market_state_history_is_immutable_and_deduplicated(tmp_path):
+    from market_intelligence.storage import SQLiteStore
+
+    store = SQLiteStore(tmp_path / "metadata.sqlite")
+    store.initialize()
+    snapshot = {
+        "schema_version": "0.1.0", "instrument": "XAUUSD",
+        "as_of": "2026-01-01T00:00:00+00:00",
+        "generated_at": "2026-01-01T00:01:00+00:00",
+        "market_state": {"regime": "UNKNOWN"},
+    }
+    first = store.record_market_state(snapshot)
+    second = store.record_market_state(snapshot)
+    assert first == second
+    assert store.counts()["market_state_snapshots"] == 1
+    assert store.latest_market_state("XAUUSD") == snapshot
+
+    newer = {**snapshot, "as_of": "2026-01-01T00:15:00+00:00"}
+    store.record_market_state(newer)
+    assert store.counts()["market_state_snapshots"] == 2
+    assert store.latest_market_state("XAUUSD") == newer
