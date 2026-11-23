@@ -524,3 +524,7 @@ Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G130. Prossimo: completare 
 Consultare docs/16 sezioni 28–32 e 69–70, docs/13 TS-G131 e docs/17 sezione 21. I 27 toggle Alerts Settings sono mappati ai rispettivi detector e canali. enablePDAlert è un input separato (PD touch once_per_bar); entryAlertSW/alertSweepTPSL/tradeUpdateAlertSW appartengono al Trade Manager. alertcondition() non contiene una frequenza Pine: è la UI TradingView a configurare la frequenza; alert() ha frequenza esplicita nel codice. Separare event_time/available_at da delivery time/frequency.
 
 Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G131. Restano input/call-site residui e review incrociata dei tre Pine prima degli adapter.
+
+### TrendSurfer — indice completo dei 268 input
+
+Consultare docs/16 sezione 71 e docs/13 sezione 5.32. Sono elencati tutti i 268 input univoci con gruppo sorgente e sezioni audit/call-site principali; conteggio gruppi verificato = 268. Questo chiude l'indice delle dichiarazioni, non la review finale semantica di ogni side effect né la verifica Pine realtime. Prossimo gate: revisione incrociata Contrarian/AMD/TrendSurfer, identificazione primitive condivise e decisione dei contratti evento/adapter. Non implementare adapter/runtime prima della review.
