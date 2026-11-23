@@ -1278,3 +1278,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 
 
 - Inventario statico post A-002: 14 file test, 65 funzioni `test_*` per nome; nessuna suite eseguita.
+
+
+## 23 novembre 2026 — Remediation A-010: cursor guard su fetch troncato
+
+- `cmd_sync()` ora rispetta `cursor_lag_may_be_truncated`: salva le barre valide, registra `PARTIAL_CURSOR_HELD`, non avanza il cursore e restituisce codice 2.
+- Aggiunta funzione decisionale fail-closed `_cursor_advance_allowed()` in `cli.py`.
+- Due test deterministici aggiunti in `tests/test_cli.py`; non eseguiti.
+- Commit runtime: `eb8c6af79dab39a2b2d8f686ef2c3c831e58bddc`.
+- Commit test: `e247baa13fa4cb000510b24aacf8526a070ccae1`.
+- A-018 (failure accounting), A-016 (atomicità/recovery Parquet-cursor) e rilevazione gap basata su calendario broker restano aperti.
+- Inventario statico: 14 file test, 67 funzioni `test_*`; nessun test/import/lint/CI/Actions/MT5 eseguito.
