@@ -719,3 +719,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit test: `a5349e2f9b0177460f03da9f57203c840b820972` (FVG), `75a937ea4da4472527e72b299a02768c9ab76130` (sessioni), `8ce408aa2f56728186f2c77762084c2dc52b937d` (correzione fixture). Commit mappatura docs18: `91e138d634cb4deaa96104c8775dc8aa22a237e7`.
 - Stato: prima tranche di test causali sulle primitive già implementate completata come scrittura; la copertura complessiva resta parziale e il gate pre-adapter rimane NON CHIUSO.
 - Prossimo passo: proseguire con una seconda tranche soltanto su casi già supportati dai moduli esistenti (data/time invariants e liquidity state transitions), poi affrontare le decisioni aperte del Reference Registry. Non implementare BPR/AMD/TrendSurfer adapter in questa fase.
+
+
+## 2026-11-23 — Seconda tranche test causali: liquidity state tracker
+
+- Esteso `tests/test_liquidity_states.py` con due casi: interazioni antecedenti a `available_at` ignorate; simmetria per pool equal-low con transizione SWEPT → BROKEN.
+- I test verificano il contratto della primitive MIE attuale, non la parity dei detector sweep dei tre Pine.
+- Aggiornata la mappatura in docs/18 §12.
+- Test scritti ma **NON ESEGUITI**. Nessuna modifica runtime, nessuna Actions/CI, nessun replay/backtest o ordine.
+- Commit test: `8b99cec8e86b932e39b529b239ab416c978cb940`; commit mappatura: `764da7ac895a44ffa33522ad2d51faa8bf86058d`.
+- Stato: copertura causale delle primitive esistenti ampliata; copertura cross-source complessiva ancora parziale; gate pre-adapter NON CHIUSO.
+- Prossimo passo: audit delle decisioni ancora aperte in docs/17 §32 e identificazione dei test delle primitive effettivamente implementate. Nessun adapter fino alla chiusura del gate.
