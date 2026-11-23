@@ -216,3 +216,63 @@ La raccolta OHLC non invia ordini, ma `instrument_info()` può chiamare `symbol_
 | P2 | A-011, A-017, A-020 | Completezza timeframe, minimizzazione dati e chiarezza dei side-effect |
 
 Nessuna remediation è stata applicata in questa tranche. Prima di modificare il runtime si deve preparare una modifica per singolo rischio, con contratto e test deterministici aggiornati; i test restano non eseguiti finché il vincolo operativo è attivo.
+
+
+## 11. Pipeline MIE — terza lettura statica (A-021…A-029)
+
+File esaminati integralmente: `features.py`, `structure.py`, `liquidity.py`, `sessions.py`, `regime.py`, `market_state.py`, `multi_timeframe.py`. I rilievi seguenti sono statici.
+
+### A-021 — Market State può includere OHLC successivo ad as_of
+
+In `build_market_state()` il dataframe delle barre viene ordinato e `latest = data.iloc[-1]` viene selezionato prima di filtrare le barre a `as_of`. Le feature vengono invece filtrate a `time <= as_of`. Se il chiamante fornisce barre successive all'as_of, il campo `observations.latest_ohlc` può quindi contenere informazione futura rispetto allo snapshot.  
+**Priorità P0 — rischio lookahead.** Filtrare prima le barre osservabili e applicare la stessa regola temporale a tutte le sezioni; se non esiste una barra disponibile, restituire stato insufficiente.
+
+### A-022 — Sort silenzioso nelle primitive MIE
+
+`features.py`, `structure.py`, `liquidity.py`, `sessions.py`, `regime.py` e `multi_timeframe.py` ordinano i timestamp prima dell'elaborazione. Alcuni moduli rifiutano duplicati, ma nessuno preserva sempre l'evidenza di input out-of-order. Questo può nascondere una violazione del data contract a monte.  
+**Priorità P1.** Stabilire un unico contratto: validare e segnalare l'ordine all'ingresso; eventuale sorting deve essere esplicito e tracciato, non una correzione invisibile.
+
+### A-023 — Mancano controlli uniformi su finitezza e coerenza OHLC
+
+Features e regime controllano NaN e alcune relazioni OHLC, ma non applicano in modo uniforme `isfinite`, prezzi positivi dove richiesti e validazione di high/low/open/close. `liquidity.py` e `sessions.py` controllano solo parte dei campi usati. Il quality gate CLI è più completo ma, come A-009, viene preceduto da normalizzazioni.  
+**Priorità P0/P1.** Centralizzare il contratto di validazione e impedire che funzioni chiamate direttamente accettino input meno rigorosi.
+
+### A-024 — Realized volatility e ATR non hanno formula registry
+
+`features.py` implementa ATR come rolling arithmetic mean del True Range e realized volatility come deviazione standard rolling dei log returns. I nomi/parametri non descrivono pienamente seed, annualizzazione, ddof, warm-up, input source e formula version. Il contratto docs/17 richiede di non confondere ATR RMA/SMA e varianti TrendSurfer.  
+**Priorità P1.** Rendere espliciti formula_id/version, smoothing, warmup, timeframe, price source, unità e convenzioni statistiche prima di riutilizzare queste colonne come primitive condivise.
+
+### A-025 — Pivot swing e structure break hanno semantica limitata
+
+Gli swing usano confronti stretti `>`/`<`: plateau/equal highs-lows non generano pivot con una policy di tie-break dichiarata. `structure.py` conserva solo l'ultimo swing attivo per lato e consuma il livello al primo break. Non rappresenta ancora pool/zone multipli, internal/external structure, reclaim, failed break, acceptance o varianti metodologiche.  
+**Priorità P1.** Non ampliare ora con etichette ICT/Wyckoff/SMC; prima definire pivot identity, equal-price policy, reference lifecycle e primitive/event distinctions.
+
+### A-026 — Liquidity pool clustering dipende dall'ordine e dal centro mobile
+
+`build_swing_liquidity_levels()` assegna ogni pivot al primo cluster il cui centro medio rientra nella tolleranza massima; il centro cambia con l'aggiunta di membri e non c'è una policy canonica per cluster concorrenti, merge/split o stabilità dell'identità. Inoltre non verifica esplicitamente che ogni swing fosse già disponibile rispetto alle barre fornite per il calcolo ATR di tolleranza.  
+**Priorità P1.** Specificare clustering deterministico, point-in-time tolerance snapshot, tie-break, cluster lifecycle e identity versionata prima di trattare pool come Reference Registry.
+
+### A-027 — Session Engine non valida tutti i casi limite del contratto
+
+`build_session_levels()` richiede timezone/start/end e gestisce finestre overnight e DST tramite `zoneinfo`; tuttavia start=end non viene rifiutato esplicitamente, e non verifica batch misti per timeframe/source. La disponibilità è il primo bar open osservato dopo l'end; questo presuppone che la serie contenga quel bar e non descrive ritardi/missing feed.  
+**Priorità P1.** Definire session config schema, intervalli vuoti, DST ambiguous/nonexistent policy, mixed-feed rejection e status quando manca la prima osservazione post-end.
+
+### A-028 — Regime label è euristica e non completamente parametrizzata/versionata
+
+`classify_market_regime()` usa una media rolling TR con finestra `min(14, len(data))`, una mediana rolling baseline e soglie configurabili; non espone però periodo/smoothing ATR come parametro né formula metadata dettagliata. Non produce direzione, contesto sessionale o stato di transizione probabilistico. La documentazione correttamente lo dichiara heuristic/non-calibrated.  
+**Priorità P1.** Conservare l'etichetta come descrittiva; esplicitare tutte le formule e impedire che venga trattata come classificatore validato o segnale.
+
+### A-029 — MTF non ha freshness/staleness contract effettivo
+
+`build_multi_timeframe_context()` dichiara che dati stale non vengono inferiti, ma ogni timeframe con una barra precedente disponibile viene marcato AVAILABLE senza soglia di età o confronto con il calendario/sessione. Inoltre i frame vengono ordinati e non validano OHLC finiti/coerenti; l'ultimo structure event può determinare la direzione anche se molto vecchio.  
+**Priorità P0/P1.** Definire freshness per timeframe e calendario, stati STALE/INSUFFICIENT_DATA, qualità OHLC e staleness separata per struttura; non presentare un vecchio dato come contesto MTF attuale.
+
+## 12. Pipeline MIE — priorità di remediation
+
+| Priorità | Rilievi | Motivazione |
+|---|---|---|
+| P0 | A-021, A-029 | Protezione point-in-time/lookahead e freschezza MTF |
+| P1 | A-022, A-023, A-024 | Data contract uniforme e formule quantitative tracciabili |
+| P1 | A-025, A-026, A-027, A-028 | Semantica delle primitive, lifecycle e limiti del regime |
+
+Questi rilievi non autorizzano adapter metodologici. Le correzioni P0 alle primitive già presenti possono essere considerate soltanto dopo aver definito il contratto e i test deterministici specifici, mantenendo il divieto di esecuzione dei test.
