@@ -271,3 +271,8 @@ Per gli eventi economici costruire dossier pre-evento con consenso e snapshot po
 AI per sintesi/ipotesi/critica; motori deterministici per misure e rischio. Nessun ordine reale e nessuna promessa di accuratezza 100%. La specifica macro è ora formalizzata, ma non implementata.
 
 Priorità tecnica attiva: continuare la matrice Pine funzione-per-funzione, iniziando da Contrarian; nessun adapter finché la tracciabilità non è completa.
+
+
+## Contrarian — prima scomposizione dettagliata
+
+Consultare `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md` e la matrice `docs/13_MATRICE_TRACCIABILITA_PINE.md`. L'analisi statica copre parametri/preset, livelli, approach/touch, strength, proxy pressione OHLC-volume, divergenza MACD, filtri, qualità livello, rejection/break/fake/sweep, MTF, decisione, score, stato trade/statistiche e alert. Non è ancora replica validata: verificare causalità pivot/MTF, gestione stato, collisioni di eventi, priorità decisionale e bias statistici. Proseguire con AMD; nessun adapter prima del confronto completo.
