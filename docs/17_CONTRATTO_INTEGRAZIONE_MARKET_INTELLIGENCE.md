@@ -196,3 +196,26 @@ Nessun adapter prima della matrice completa. Nessun provider esterno è dichiara
 - docs/03_REGISTRO_AVANZAMENTO.md e docs/04_HANDOFF_NUOVE_CHAT.md — avanzamento e ripresa.
 
 Questo documento collega requisiti prodotto e futura architettura tecnica; non dichiara implementate le capacità descritte.
+
+
+## 14. Crosswalk tra evidenze comuni e rischio di doppio conteggio
+
+| Dominio | TrendSurfer | AMD | Contrarian | Regola d'integrazione |
+|---|---|---|---|---|
+| Trend | Master Trend, EMA stack, VIDYA, Butterworth, SuperTrend, MT candles | EMA Master | EMA/HTF/SuperTrend come filtri e bias di arrivo | Una sola famiglia di contesto trend con componenti dipendenti; i voti compositi non sono conferme aggiuntive. |
+| Sweep/liquidità | Sweep 1 e 2 su swing pivot, sweep master window | Sweep di estremi del range di accumulazione | Sweep/reclaim presso livello configurato | Un evento canonico di breach/reclaim può alimentare adapter distinti; preservare definizione, pivot availability, range/level provenance e filtri. |
+| FVG/imbalance | FVG a tre barre come input BPR e BPR lifecycle | FVG con soglia ATR, sequenza e retest | Non è un detector FVG principale | Un solo detector FVG base; soglie, contesto AMD e pairing BPR sono adapter/lifecycle, non copie del detector. |
+| Livelli | PDH/PDL/PDC, session high/low/mid, OB, MT lines | Accumulation high/low e manipulation extreme | Profili/livelli manuali e qualità/touch | Level Registry tipizzato: origine, timeframe, metodo, available_at, lifecycle e gerarchia; non fondere livelli con provenienza diversa. |
+| Rejection/acceptance | OB, session external/midline, EMA750, VIDYA, Butterworth, MT line, anomalous TP line | Retest FVG e conferma di fase | Rejection, fake break, break, reazione al livello | Primitive OHLC comuni, geometrie specifiche per adapter; distinguere touch, wick rejection, body reclaim, acceptance e close confirmation. |
+| Volume | Relative volume, Volume Strength, up/down candle volume | Non è la base della sequenza principale | Proxy pressione OHLC-volume | Conservare feed e semantica; nessuna di queste misure è automaticamente aggressor-side order flow. |
+| Volatilità | ATR score, ATR Mode EMA(TR,750), ATR14 label, VIDYA ATR200 | ATR14 e soglie range/FVG/SL | ATR14 e strength normalization | Feature registry con formula e periodo; non un singolo campo ATR sovrascritto. |
+| Tempo/sessione | time filters, 15m session ranges, LTF 1m reconstruction | tre sessioni con offset UTC fisso | HTF/session filters | Session engine IANA/DST condiviso, ma preserva le finestre e i confini originali come configurazioni distinte. |
+| Momentum/divergence | RSI/Stochastic/MACD/CCI/EMA e TP consensus | non centrale al pattern AMD | MACD divergence e proxy momentum | Cluster di dipendenza prezzo/momentum; quorum per famiglie indipendenti, non numero grezzo di oscillatori. |
+| Trade management | Trade Manager visuale con entry/SL/TP/partial/BE/trailing | gestione trade e piramidazione | simulazione entry/exit proprietaria | Non importare le simulazioni come Risk Engine. Ricostruire solo le osservazioni; Risk/Position Manager unico e indipendente. |
+
+### 14.1 Come il Router userà la crosswalk
+
+Il Router non assegna punti a ogni segnale come se fossero voti. Costruisce un grafo di evidenze: primitive di base, eventi derivati, adapter che li hanno qualificati, dipendenze e controevidenze. Un break di swing osservato da due adapter può essere una sola evidenza di prezzo con due interpretazioni metodologiche; un FVG AMD e una BPR TrendSurfer possono condividere una delle zone sorgente e non devono diventare due prove indipendenti senza dimostrare informazione incrementale.
+
+Le proposte metodologiche restano distinte per timeframe/orizzonte. Per esempio una tesi macro/swing su XAUUSD può essere neutrale o rialzista mentre un setup contrarian intraday è short su un livello; il sistema non deve forzare una media direzionale, ma descrivere la coesistenza, i trigger, le invalidazioni e il rischio di conflitto/esposizione.
+
