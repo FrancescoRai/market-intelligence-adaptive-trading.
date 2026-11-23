@@ -518,3 +518,43 @@ Commit runtime A-018: 734f9271d05ebb1790d42c37233a201d3be49e8a (successivamente 
 Commit test: 0800c0030f01641edf450bd6abf5f7c90ee5f161.
 
 Inventario statico aggiornato: 14 file test, 69 funzioni test_* per nome. Conteggio statico; nessuna suite eseguita.
+
+
+## A-016 — protocollo di recuperabilità: audit e decisione architetturale (23 novembre 2026)
+
+### Evidenza runtime verificata su main
+- `save_parquet()` fonde e sostituisce atomicamente ciascun `date=YYYY-MM-DD/bars.parquet`, ma il batch che interessa più date non è atomico. Un errore nel loop può lasciare alcune partizioni pubblicate e altre non aggiornate.
+- I file temporanei usano il nome fisso `bars.parquet.tmp`: non sono isolati per run e non esiste un inventario persistente degli artefatti temporanei.
+- `cmd_sync()` pubblica le partizioni, aggiorna l'instrument registry, avanza il cursore (se consentito) e registra infine il sync run. Sono transazioni/operazioni distinte.
+- `data_sync_runs` non ha un run ID, un protocol state o una relazione esplicita con le partizioni scritte.
+- `analyze-features` legge direttamente tutte le partizioni Parquet disponibili; non verifica l'esistenza di ingestioni incomplete.
+- Il merge per timestamp rende il retry di parte delle scritture ragionevolmente idempotente, ma non rende il batch atomicamente visibile né dimostra che il contenuto letto appartenga a una sync completata.
+
+### Failure windows
+1. Crash durante il loop Parquet: un sottoinsieme delle partizioni può essere già stato sostituito; il cursore resta precedente.
+2. Crash dopo tutte le partizioni e prima del cursore: i dati sono visibili ma la sync non è registrata come completata.
+3. Crash dopo l'avanzamento del cursore e prima di `record_sync()`: il cursore può superare l'ultimo run registrato.
+4. Errore di `record_sync()` dopo l'avanzamento: A-018 registra il tentativo FAILED con fase `CURSOR_ADVANCED`, ma non ripristina né riconcilia il cursore.
+5. File temporaneo residuo: non esiste oggi un identificatore run-specifico per attribuirlo o decidere in sicurezza se eliminarlo.
+
+### Decisione di progettazione — non ancora implementata
+A-016 richiede un protocollo journaled, idempotente e fail-closed. Prima di modificare il runtime vanno fissati questi invarianti:
+- ogni ingestione ha un `run_id` stabile e un record persistente creato **prima** della prima pubblicazione dati;
+- il record descrive richiesta, cursore iniziale, finestra richiesta, partizioni attese, hash/identità dei file staged, fase e cursore candidato;
+- i file staged sono univoci per run e non diventano input dei reader;
+- il passaggio alla visibilità dei dati deve essere governato da un commit marker/manifest atomico oppure da un meccanismo equivalente che i reader rispettino;
+- cursore e stato terminale del run devono essere aggiornati nella stessa transazione SQLite, solo dopo la prova che tutte le partizioni richieste siano pubblicate;
+- un recovery manager deve riconciliare ogni run non terminale prima che sync successive o analisi leggano il dataset;
+- retry e recovery devono essere idempotenti; nessun cursore può avanzare sulla sola base dell'ultimo timestamp ricevuto;
+- errori, staging residuo, partizioni mancanti/hash discordanti e recovery non determinabile producono stato esplicito e bloccano la lettura/avanzamento, non SUCCESS.
+
+### Dipendenze e cautela
+- A-015 (migrazioni SQLite reali) è prerequisito per introdurre in sicurezza run journal, vincoli e schema versionato. Non aggiungere tabelle con `CREATE TABLE IF NOT EXISTS` fuori da una migrazione applicata.
+- L'attuale layout `date=*/bars.parquet` viene letto direttamente da più funzioni: un manifest/version pointer richiede di aggiornare tutti i reader, non soltanto `cmd_sync()`.
+- Non è ancora selezionata la strategia finale tra manifest atomico e journal con recovery/roll-forward; va scelta dopo aver mappato tutti i reader e le garanzie filesystem supportate su Windows.
+- L'atomicità di `os.replace()` sul singolo file non va descritta come durabilità crash-safe: servono flush/fsync, gestione directory e comportamento esplicito per filesystem/Windows.
+
+**Stato A-016: APERTO — audit e invarianti definiti; nessuna remediation runtime.** Non dichiarare ancora atomicità, consistenza end-to-end o recovery operativo.
+
+### Vincoli della tranche
+Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito. Nessuna modifica runtime. Docs/17 §32.4 resta NON CHIUSO.
