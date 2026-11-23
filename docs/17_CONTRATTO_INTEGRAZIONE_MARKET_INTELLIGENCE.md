@@ -321,3 +321,62 @@ Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve
 - Il tempo dell'evento (event_time/available_at), il suo stato (provisional/confirmed) e la frequenza di delivery sono campi distinti.
 - Le condizioni dichiarate tramite alertcondition non definiscono da sole la frequenza: per i consumer TradingView legacy la frequenza è selezionata dall'utente nella configurazione dell'alert. Le chiamate alert() possono invece avere frequenza codificata nel sorgente.
 - Il MIE non deve retrodatare l'evento all'orario di consegna né confondere “once per bar close” con la disponibilità originaria del dato.
+
+## 22. Cross-source audit — primitive condivise e semantiche non equivalenti
+
+La presenza dello stesso nome nei tre sorgenti non autorizza a unificare formula, evento o lifecycle. La normalizzazione avviene a livello di primitive misurabili e di eventi tipizzati; le regole metodologiche restano negli adapter.
+
+| Famiglia | TrendSurfer Pro | AMD | Contrarian Level Strength PRO | Regola di convergenza |
+|---|---|---|---|---|
+| Trend/context | Master Trend composito, EMA stack, VIDYA, Butterworth, SuperTrend, MT candles | EMA Master e contesto fase | Bias di arrivo, EMA/HTF/SuperTrend come filtri | Feature trend condivise, ma stato, trigger e gate sono distinti. Una tabella composita non è una conferma aggiuntiva rispetto ai suoi componenti. |
+| Swing/liquidity | Pivot swing con barre a destra; sweep same-bar breach/reclaim e delayed close re-entry | Estremi del range di accumulazione; manipolazione entro manLook/sessione | Sweep/reclaim presso livello configurato e soglia ATR | Un solo raw price event; preservare livello target, pivot confirmation, pattern, breach/reclaim e available_at. Le interpretazioni metodologiche restano separate. |
+| FVG/BPR | FVG a tre candele come sorgente; pairing BPR e lifecycle dedicato | FVG con soglia ATR, sequenza e retest/immediate entry | Non è un detector FVG primario | Un FVG canonico con source candle IDs e formula versionata; BPR è un composite zone event che referenzia gli FVG sorgente, non un secondo FVG indipendente. |
+| Order Block/levels | OB price-action da Z-score e breakout close; PDH/PDL/PDC, session levels e MT lines | Accumulation high/low e manipulation extreme | Profili/level presets e livelli di supporto/resistenza | Level Registry comune ma tipizzato. OB, accumulation range e livello manuale non sono lo stesso oggetto. L'etichetta institutional non è un fatto senza dati indipendenti. |
+| Rejection/acceptance | OB, session external/midline, EMA750, VIDYA, BF, MT line e TP anomaly line | Retest FVG e conferma di fase | Wick rejection, fake break, break, sweep e reazione livello | Primitive OHLC comuni; geometrie e stati distinti: touch, penetration, reclaim, wick rejection, body hold, acceptance e close confirmation. |
+| Volume | Relative volume, Volume Strength, candle-direction volume; feed può essere tick volume | Non è base della sequenza principale | Proxy pressione OHLC-volume, non bid/ask delta | Volume feature con feed/source e formula; non chiamare order flow senza aggressor-side data. |
+| Volatilità | ATR score, ATR Mode EMA(TR,750), ATR14, VIDYA ATR200 | ATR14 e soglie per range/FVG/SL | ATR14 e normalizzazioni di forza/soglia | Feature registry per formula, periodo, smoothing, unità e timeframe. Nessun campo ATR universale sovrascritto. |
+| Tempo/sessione | Tre time filters, finestre sessione 15m, ricostruzione LTF 1m, timezone legacy UTC+1 fisso | Tre sessioni con offset UTC fisso | Filtri temporali/session e contesto HTF | Time Engine IANA/DST condiviso; ogni metodologia mantiene session windows, calendario e cutoff originali. |
+| Momentum/divergence | RSI, Stochastic, MACD, CCI, EMA e quorum TP | EMA Master; fase è il nucleo del pattern | MACD divergence e score/pressure proxy | Feature calcolate una volta, dipendenze esplicite e cluster correlati. Il numero di oscillatori non equivale a numero di conferme indipendenti. |
+| Trade management | Simulazione Trade Manager con entry/SL/TP/partial/BE/trailing | Trade lifecycle e piramidazione | Simulazione entry/exit propria | Non importare i tre simulatori come Risk Engine. Conservare le osservazioni storiche, poi un solo Risk/Position Manager deterministico. |
+
+### 22.1 Principio raw event → methodology interpretation
+
+Un medesimo movimento di prezzo può produrre:
+- una raw observation di breach/reclaim su un livello;
+- un evento sweep TrendSurfer con pivot e filtri propri;
+- una fase manipulation AMD rispetto a un accumulation range;
+- una reazione Contrarian su un livello configurato.
+
+Questi eventi possono essere collegati allo stesso raw observation, ma non sommati come tre prove indipendenti. Il Router valuta le interpretazioni, le dipendenze e l'informazione incrementale. Se due adapter osservano lo stesso swing break, l'identità del raw event resta unica; cambiano le qualificazioni e le ipotesi metodologiche.
+
+## 23. Contratto canonico per eventi cross-methodology
+
+Ogni evento derivato da una primitive condivisa deve conservare almeno:
+
+- Identità: event_id, event_type, event_schema_version, raw_observation_id.
+- Contesto: instrument_id, venue/feed, timeframe, session_id, timezone/calendar.
+- Tempo: origin_time, observed_at, available_at, confirmed_at (se applicabile), state provisional/confirmed/invalidated.
+- Geometria: direction, price, zone_top/bottom o level_id, source candle IDs, swing/pivot origin e pivot confirmation.
+- Provenienza: source_indicator, methodology_id, adapter_version, source_event_ids, formula_version e configuration_snapshot_id.
+- Qualificazione: pattern_variant, threshold/ATR normalization, filter_mask per call site, pass/fail/unknown reason, evidence_family e correlation_group.
+- Lifecycle: active_from, expiry, mitigation/invalidation policy, invalidation_time/reason.
+- Qualità: data_quality, missing_features, feed_volume_type, lookahead/repaint risk e confidence_status non probabilistico.
+
+Le regole di identità devono essere deterministiche e versionate. Due adapter che consumano la stessa osservazione non creano automaticamente due raw event; generano due interpretazioni collegate. Se non è possibile dimostrare che una seconda evidenza aggiunge informazione indipendente, il Router deve mantenerla nello stesso correlation group e non sommare il suo peso.
+
+## 24. Gate di completamento prima degli adapter
+
+Prima di scrivere adapter o modificare runtime, la revisione incrociata deve confermare per ogni famiglia:
+
+1. Formula/algoritmo esatto per ciascun sorgente, inclusi parametri hardcoded e default.
+2. Identità della primitive comune e differenze metodologiche che devono restare adapter-specific.
+3. Origin time, available_at, causal confirmation, realtime/provisional behavior e rischio repaint.
+4. Lifecycle completo: creazione, update, mitigazione, invalidazione, expiry e retention.
+5. Filter mask effettiva per detector, alert e consumer downstream.
+6. Dipendenze e correlation groups per prevenire doppio conteggio.
+7. Dati richiesti, missingness, feed semantics e fallback dichiarati.
+8. Separazione compute/display/alert/simulation e mapping di tutti gli input con side effect.
+9. Test case deterministici derivati dal sorgente e piano di replay/validation; i test possono essere scritti ma non eseguiti finché resta il vincolo corrente.
+10. Tracciabilità al sorgente PDF e decisione esplicita: reuse primitive, adapter, oppure non portare una feature.
+
+Il gate non dichiara i sorgenti validi o profittevoli. Stabilisce soltanto che la loro logica è stata compresa abbastanza da poter essere tradotta senza inventare equivalenze o duplicare segnali.
