@@ -536,3 +536,10 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - External Rejection richiede close break del bordo, flag persistente e successivo wick retest con corpo interamente oltre il livello.
 - Midline Rejection è geometria wick/body sulla metà del range e non richiede breakout precedente.
 - Il loop scansiona le linee recenti e restituisce solo il primo match, senza level/session ID. Aggiunti TS-G79…TS-G82 e sezioni 45–46.
+
+
+## 2026-11-23 — TrendSurfer: timezone session mismatch
+
+- Verificato getTimezoneString: con useUTC=true (default) usa UTC+1 fisso; syminfo.timezone viene usato solo con useUTC=false. L'offset fisso non segue DST.
+- Rilevato mismatch con tooltip sessioni che dichiara adattamento automatico al timezone asset. La funzione impatta time filters, sessioni e statistiche.
+- Aggiunto TS-G83 e nota in docs/16 sezione 46.1; la futura architettura deve usare timezone IANA/DST.
