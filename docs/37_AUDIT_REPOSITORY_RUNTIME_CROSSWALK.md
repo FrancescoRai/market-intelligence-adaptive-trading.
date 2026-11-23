@@ -558,3 +558,45 @@ A-016 richiede un protocollo journaled, idempotente e fail-closed. Prima di modi
 
 ### Vincoli della tranche
 Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito. Nessuna modifica runtime. Docs/17 §32.4 resta NON CHIUSO.
+
+
+## A-015 — audit del sistema di migrazioni SQLite (23 novembre 2026)
+
+### Evidenza runtime verificata su main
+- `SQLiteStore.initialize()` esegue `connection.executescript(SCHEMA)`; lo schema contiene `CREATE TABLE IF NOT EXISTS` per le tabelle correnti e gli indici.
+- Lo stesso script esegue incondizionatamente `INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)` e `(2)`.
+- Non esiste un registry di funzioni/script di migrazione numerati, né un dispatch basato sulla versione corrente, né un controllo di versione futura/non supportata.
+- `CREATE TABLE IF NOT EXISTS` non aggiunge colonne o vincoli mancanti a tabelle già esistenti. L'inizializzazione può quindi terminare senza portare un DB legacy allo schema atteso.
+- La presenza delle righe 1 e 2 in `schema_migrations` non prova che due migrazioni siano state applicate: nel codice attuale sono marcatori inseriti dallo schema bootstrap, non esecuzioni di trasformazioni.
+- I test storage correnti verificano inizializzazione su database temporanei nuovi, persistenza cursore e snapshot; non costruiscono fixture di database legacy e non verificano rollback, migrazioni fallite, versione futura o schema incompatibile.
+
+### Rischi concreti
+1. **Falsa attestazione versione:** il DB registra 1 e 2 senza un corrispondente script applicato.
+2. **Schema drift silenzioso:** tabelle preesistenti con colonne mancanti restano invariate, mentre il runtime assume lo schema corrente.
+3. **Bootstrap non atomico come protocollo di migrazione:** non esiste una sequenza versionata con precondizioni, postcondizioni e rollback transazionale verificabile.
+4. **Versione sconosciuta/futura:** non viene bloccato l'avvio se il DB dichiara una versione superiore a quella supportata.
+5. **A-016 dipendente:** introdurre ingestion journal/run ID richiederà schema nuovo; farlo prima di una migrazione affidabile aumenterebbe il rischio di corruzione o falsa compatibilità.
+
+### Decisione di progettazione — baseline prima della migrazione
+Non assegnare ora significato retroattivo alle righe 1 e 2. La prima tranche A-015 deve distinguere:
+- DB nuovo/vuoto: bootstrap controllato allo schema baseline;
+- DB esistente con tabelle correnti ma senza storia attendibile: riconoscimento strutturale rigoroso e adozione baseline solo se tutte le precondizioni sono soddisfatte;
+- DB parziale/incompatibile: errore esplicito, nessuna riparazione automatica distruttiva;
+- DB con versione futura o record migrazione sconosciuti: fail-closed.
+
+Prima di implementare serve inventario esatto delle tabelle/colonne/indici/constraint attesi e confronto con gli schemi storici effettivamente distribuiti. Il repository non consente di conoscere lo stato dei database locali degli utenti: nessuna supposizione sulla loro struttura o backup.
+
+### Contratto minimo per il migration runner
+- Migrazioni numerate, immutabili e forward-only; ogni numero identifica una trasformazione reale.
+- Esecuzione ordinata dalla versione DB alla versione applicativa; ogni migrazione ha precondizioni e postcondizioni strutturali verificabili.
+- Ogni migrazione e il relativo aggiornamento della versione devono appartenere alla stessa transazione SQLite, ove supportato dall'operazione.
+- In caso di errore: rollback, versione precedente preservata, errore propagato; mai marcare una migrazione come applicata prima del completamento.
+- Rilevare schema_migrations malformata, versioni duplicate/impossibili, versione futura, tabelle/colonne inattese o mancanti.
+- Non usare `CREATE TABLE IF NOT EXISTS` come sostituto dell'upgrade di tabelle esistenti.
+- Il bootstrap di un DB nuovo deve seguire lo stesso registro di migrazioni del DB aggiornato, così i due percorsi convergono sul medesimo schema.
+- Test deterministici da scrivere: DB vuoto → latest; DB legacy supportato → latest e dati preservati; migrazione fallita → rollback/versione invariata; versione futura → blocco; schema legacy ambiguo → blocco; rerun → idempotenza senza riapplicare trasformazioni.
+
+**Stato A-015: AUDIT COMPLETATO, REMEDIATION NON ANCORA IMPLEMENTATA.** Il baseline legacy non è ancora autorizzato finché non sono ricostruiti gli schemi storici e le precondizioni. A-015 resta prerequisito bloccante per A-016.
+
+### Vincoli
+Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito. Nessuna modifica runtime o schema DB. Docs/17 §32.4 resta NON CHIUSO.
