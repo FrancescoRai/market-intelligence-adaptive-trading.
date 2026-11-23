@@ -399,3 +399,10 @@ Prossimo: completare inventario input/call-site e catalogo alert completo, inclu
 Consultare docs/16 sezioni 28–29 e docs/13 TS-G44…TS-G48. Catalogate famiglie alert; alertcondition e alert() coesistono e possono duplicare notifiche se entrambi abilitati. Frequenze e gate differiscono; Volume Strength usa once_per_bar_close, PD touch usa once_per_bar nonostante tooltip bar-close. Last Signal Table non è un registro completo. Trade Manager alert sono notifiche di simulazione, non esecuzioni.
 
 Prossimo: inventario completo input/call site e alert residuali, quindi revisione finale della matrice TrendSurfer e confronto con Contrarian/AMD per sovrapposizioni e primitive condivise. Mantenere la visione end-to-end in docs/17 (macro, internet research, social sentiment, Router, scenari e Forecast Ledger).
+
+
+### TrendSurfer — inventario input
+
+Consultare docs/16 sezione 30 e docs/13 TS-G49…TS-G50. L'estrazione ha contato 268 input univoci: 123 bool, 58 color, 44 int, 20 float, 15 string, 6 session e 2 timeframe, suddivisi in 17 gruppi. Il conteggio non chiude la mappatura: ogni input va associato a default, range/enum, call site e impatto su calculation/state/display/alert. I parametri hardcoded vanno censiti separatamente. Non classificare toggle come puramente visuali senza verificarne i call site.
+
+Prossimo: completare mappatura input→funzioni/call site e alert, poi revisione finale di TrendSurfer e confronto incrociato con AMD/Contrarian. Contratto prodotto end-to-end in docs/17: macro, ricerca internet, social listening, Router, scenari e Forecast Ledger sono requisiti centrali.
