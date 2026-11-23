@@ -203,3 +203,130 @@ Questo indice non è esaustivo. La prossima tranche deve ricostruire tutte le di
 7. Aggiornare la matrice 13 prima di qualunque adapter.
 
 Nessun adapter TrendSurfer implementato. Nessun runtime modificato. Nessun test, CI, GitHub Actions, backtest o esecuzione ordini avviati.
+
+
+## 12. Liquidity Sweep — ricostruzione del detector
+
+### 12.1 Pivot e disponibilità
+
+Il detector usa `ta.pivothigh(high, swingLenSweep_TS, swingLenSweep_TS)` e `ta.pivotlow(low, swingLenSweep_TS, swingLenSweep_TS)`, default `swingLenSweep_TS=5`, configurabile 1–50. Quando il pivot viene restituito, salva il prezzo e l'indice originario `bar_index - swingLenSweep_TS`; conserva anche il pivot precedente per high e low.
+
+Il livello è quindi riferito alla barra pivot, ma diventa conoscibile soltanto dopo `swingLenSweep_TS` barre a destra. Qualsiasi evento deve usare il tempo di conferma/disponibilità, non il timestamp retrodatato del pivot.
+
+### 12.2 Due definizioni di sweep
+
+- **Sweep 1, intrabar e reclaim sulla stessa barra:** bearish se `high > lastSH` e `close < lastSH`; bullish se `low < lastSL` e `close > lastSL`.
+- **Sweep 2, rottura precedente e rientro successivo:** per ciascuna delle ultime `sweepLookback_TS` barre (default 1, range 1–10), bearish se una close precedente è sopra l'ultimo swing high e la close corrente torna sotto; bullish speculare sotto l'ultimo swing low e close corrente sopra.
+
+La seconda variante non richiede che la barra corrente tocchi nuovamente il livello con il wick: la condizione è il confronto delle close. Non va quindi fusa semanticamente con lo sweep 1. Il detector non misura volume aggressore, quantità di stop eseguiti o intenzione istituzionale.
+
+### 12.3 Filtri e stato
+
+Il segnale effettivo richiede anche: filtro temporale `isInTimeRange()`; EMA750 direzionale (default attivo); filtri VIDYA e VWAP (default disattivi); Volatility Score; BPR Master Filter; ATR Mode unilaterale; MT Candles Master Filter; SuperTrend Master Filter. Solo dopo tutti questi filtri, se `bullSweep_TS or bearSweep_TS` è vero, `lastSweepBar := bar_index`.
+
+Il Master Filter `passesSweepMasterFilter()` consente gli altri detector entro `sweepMasterFilterBars` barre dall'ultimo sweep qualificato. Non significa che il mercato sia in stato di liquidità confermato in senso universale: è una finestra temporale derivata da un evento specifico e già filtrato.
+
+**Requisiti MIE:** conservare tipo sweep, livello, wick/close, barra di origine, timestamp pivot, timestamp di conferma, variante 1/2, filtri superati e sorgente. Separare evento grezzo da sweep qualificato e dalla finestra di contesto successiva.
+
+## 13. BPR — pairing, lifecycle e limiti MTF
+
+### 13.1 FVG sorgente e pairing
+
+`getBPRFvg()` produce un FVG bullish quando `low > high[2]` e `close[1] > high[2]`; bearish quando `high < low[2]` e `close[1] < low[2]`. Il record conserva tipo, top/bottom e timestamp delle barre usate.
+
+`processBPRDetection()` confronta il nuovo FVG con gli elementi presenti in `bpr_arrFVDD` e usa quattro relazioni geometriche di inclusione/intersezione (c1–c4). Nel blocco di pairing non compare un controllo esplicito `oldfd.Type != bpr_fd.Type`. Questo contrasta con il tooltip che descrive BPR come sovrapposizione di FVG bullish e bearish. La geometria può quindi accettare anche coppie dello stesso tipo. È un'incoerenza tra descrizione e implementazione; prima di replicarla occorre decidere se correggere la semantica o riprodurre fedelmente il codice e registrare il difetto.
+
+Il loop non interrompe il pairing al primo match: può creare più BPR per un singolo FVG se più vecchie zone soddisfano la geometria. La deduplicazione e il criterio di selezione del partner non sono esplicitati.
+
+### 13.2 Mitigazione
+
+La mitigazione usa wick oppure close in base a `bprMitigationTypeWick` (default Close) e una soglia percentuale `bprMitigationPct` (default 100). Per BPR bullish la zona viene rimossa quando la misura di mitigazione scende sotto `maxval - width*pct`; per bearish quando supera `minval + width*pct`. La stessa soglia è applicata anche agli FVG conservati solo per il pairing.
+
+Il significato operativo della percentuale è quindi profondità di penetrazione dal bordo di riferimento, non una percentuale di probabilità. Con 100 il criterio richiede il superamento dell'intera estensione secondo il confronto stretto usato nel codice. Le zone mitigate possono essere conservate graficamente se `showMitigatedBPR`, ma vengono rimosse dagli array attivi.
+
+### 13.3 HTF e causalità
+
+La variante HTF chiama `request.security(syminfo.tickerid, htfBPRTimeframe, getBPRFvg())` e processa il risultato quando cambia `htf_bpr_open_`. Nel sorgente estratto non è dichiarato esplicitamente un contratto `lookahead` né un vincolo che limiti il valore alla candela HTF chiusa. Il controllo del cambio open non dimostra da solo che tutti i campi del tuple siano immutabili e disponibili in tempo reale. Il comportamento storico/realtime e l'eventuale repaint vanno quindi verificati sulla piattaforma, senza assumere equivalenza point-in-time.
+
+La versione HTF è soprattutto visuale: il codice non applica il filtro EMA della BPR normale e non espone un equivalente Master Filter HTF in questo blocco. La fine delle box viene estesa sul timeframe del grafico; il timestamp di creazione e la disponibilità HTF devono restare distinti.
+
+**Requisiti MIE:** un BPR deve contenere i due FVG sorgente, tipo di entrambi, regola di pairing, intervallo sovrapposto, timestamp/available_at per entrambi, timeframe, filtro visibilità, mitigazione e lifecycle. Non inferire un BPR valido dalla sola sovrapposizione senza regola di direzione.
+
+## 14. Session Engine e rejection
+
+### 14.1 Session range
+
+Il sorgente mantiene tre `SessionLiveState` distinti (Tokyo, London, New York), con high, low, start time, box, label e linee live. Le finestre di default sono 15 minuti (02:00–02:15, 08:00–08:15, 14:00–14:15) nel timezone selezionato; non rappresentano l'intera sessione FX/US. Durante la finestra aggiorna high/low. Alla transizione da attiva a non attiva cancella gli oggetti live, disegna il range finale, high/low e midline estesi, e aggiunge una voce a `activeSessionLines`.
+
+La configurazione oraria usa `getTimezoneString()`: se UTC abilitato, offset fisso `UTC±N`; altrimenti `syminfo.timezone`. L'offset fisso non applica DST. Le linee sono estese per un numero di barre configurabile, non per una durata assoluta: la durata effettiva dipende dal timeframe.
+
+### 14.2 External rejection
+
+Per ogni range sessionale ancora entro la finestra di estensione, il codice registra una rottura quando una close supera session high o session low. Dopo la rottura:
+- bullish external rejection: la candela successiva/una successiva richiude con tutto il body sopra session high, il low rientra/tocca il livello e la candela mostra wick inferiore;
+- bearish: body interamente sotto session low, high rientra/tocca il livello e wick superiore.
+
+Richiede inoltre i filtri EMA750/Butterworth, Sweep Master, BPR, Volatility Score, ATR Mode, MT Candles e SuperTrend. Il flag `high_broken/low_broken` è persistente per quella linea; la rejection non è una semplice wick rejection sulla prima barra.
+
+### 14.3 Midline rejection
+
+La midline rejection non richiede una rottura precedente. Bullish: body interamente sopra il midpoint, low raggiunge/supera il midpoint dal basso e resta sotto il body (wick inferiore); bearish speculare. Anche qui i filtri master sono obbligatori. Il codice scorre le linee attive dalla più recente alla meno recente e interrompe al primo match: una sola session line viene attribuita per barra.
+
+**Requisiti MIE:** range sessionale completo e pubblicato solo dopo la chiusura; timezone IANA con DST; definire sessioni per strumento/feed; mantenere high/low/mid, break direction/time, retest/rejection e scadenza. Distinguere session window, session range e rejection. Non assumere che i 15 minuti configurati siano la sessione di mercato.
+
+## 15. TP signals e anomalous TP
+
+Il sistema TP aggrega dieci famiglie di condizioni: RSI, MACD, Stochastic, Bollinger Bands, SuperTrend, CCI, EMA, price action e ulteriori condizioni definite nel blocco TP. Le soglie predefinite includono RSI length 25, OB 55, OS 45; MACD 12/26/9; Stochastic e altre lunghezze/parametri dedicati. `minTPConfirmations=5`: il segnale normale richiede almeno cinque conferme nella stessa direzione, conteggio direzionale maggiore dell'opposto, time filter e filtri VWAP/MT configurati.
+
+Il conteggio di cinque non equivale a cinque evidenze indipendenti: oscillatori e medie sono correlati e spesso derivano dallo stesso prezzo. Il punteggio è una soglia di consenso interno, non una probabilità né un livello di confidenza calibrato.
+
+Le anomalous TP sono segnali contro il filtro EMA750 (TP bull sotto EMA750 o TP bear sopra EMA750) e possono essere escluse dal MT Candles Master Filter con l'opzione dedicata. Le linee anomale generano poi eventi separati di rejection/first touch, usati anche come modalità d'ingresso del Trade Manager. Non vanno confuse con TP normali né considerate automaticamente inversioni valide.
+
+Le modalità di uscita a evento contano i TP normali nella direzione del trade dopo l'ingresso e possono chiudere al primo/secondo/terzo/quarto/quinto segnale, alla prima candela grigia o gialla. I TP anomali non incrementano il conteggio normale in questa semantica.
+
+**Requisiti MIE:** mantenere per ogni conferma il componente, formula, direzione, timeframe, timestamp, dipendenze e cluster di correlazione. Esporre il conteggio grezzo separato dal numero di famiglie indipendenti. Normal/anomalous TP sono eventi diversi; nessun TP deve essere trattato come target/exit reale senza un modello separato.
+
+## 16. Trade Manager — partial, BE, trailing e simulazione
+
+### 16.1 Partial close
+
+Due modalità:
+- **At Fixed RR:** un solo partial quando high/low raggiunge il livello RR precomputato dall'entry e dallo stop iniziale. Default 1R e 50% della posizione.
+- **At every TP signal:** chiude la percentuale configurata a ogni TP normale successivo, solo se la close è in profitto; accumula il peso fino al 100%.
+
+Il partial è negato se la stessa candela tocca lo stop (regola prudenziale). Il contributo netto combina quota già chiusa e gamba residua. Questo è un modello contabile OHLC, non esecuzione simulata con spread, slippage, commissioni, gap, latenza o fill parziali.
+
+### 16.2 Stop Loss, Break Even e trailing
+
+Il codice calcola prima `slHit` e `tpHit` usando OHLC e considera loss se TP e SL sono entrambi toccati nella stessa barra. BE si attiva quando high/low raggiunge il livello RR configurato e sposta lo stop a entry. Il commento nel codice dichiara esplicitamente che BE diventa attivo dalla candela successiva, perché non si conosce la sequenza intrabar.
+
+Trailing: si attiva a un RR configurato, memorizza un high-water/low-water e aggiorna lo stop a distanza fissa `trailStepPips_SW * pipSize`; non usa ATR. Anche il trailing è applicato dalla barra successiva secondo il commento. Questo è un miglioramento di prudenza rispetto all'ambiguità intrabar, ma OHLC non consente comunque di ricostruire il percorso del prezzo tra apertura, massimo, minimo e chiusura.
+
+### 16.3 Exit e metriche
+
+Le uscite includono TP/SL, BE/trailing e modalità a evento TP/candle. Le statistiche distinguono WIN/LOSS/BE, sessione e parziali, ma restano dipendenti dal modello OHLC e dalle assunzioni di fill. Non includono in questo modello un simulatore completo di costi/market microstructure. I trade "Off-Filter" sono contati separatamente e non confluiscono nel totale standard.
+
+**Requisiti MIE:** tenere separati signal/assessment, position sizing, order/fill simulation e performance ledger. Specificare priorità intrabar, gap, costi, spread dinamico, slippage, commissioni e dati mancanti; conservare risultati ambigui come AMBIGUOUS se non è possibile ricostruire l'ordine degli eventi. Nessuna logica del Pine abilita ordini reali.
+
+## 17. Rilievi prioritari TrendSurfer emersi da questa tranche
+
+- **TS-G01 — Sweep 1 e Sweep 2 hanno semantiche diverse:** non collassare wick reclaim e close re-entry in un solo evento indistinto.
+- **TS-G02 — Pivot availability ritardata:** il pivot è retrodatato al bar origine, ma disponibile soltanto dopo le barre right.
+- **TS-G03 — Sweep Master è una finestra temporale:** viene aggiornato solo dopo uno sweep che supera tutti i filtri; non è una misura continua di liquidità.
+- **TS-G04 — BPR pairing non verifica esplicitamente direzione opposta:** possibile conflitto con definizione/tooltip e potenziale creazione da FVG omodirezionali.
+- **TS-G05 — Pairing potenzialmente multiplo:** un singolo FVG può generare BPR con più vecchi FVG; manca una regola esplicita di partner/deduplicazione.
+- **TS-G06 — HTF BPR senza contratto esplicito di barra chiusa:** request.security e trigger su open time non dimostrano da soli assenza di repaint.
+- **TS-G07 — Session windows brevi e timezone fixed-offset:** le tre finestre default sono 15 minuti; UTC offset non gestisce DST.
+- **TS-G08 — Session external rejection è a due fasi:** richiede prima close oltre il range, poi rientro con body/wick; diversa dalla midline rejection.
+- **TS-G09 — Midline rejection attribuisce solo il range più recente che matcha:** loop reverse + break.
+- **TS-G10 — TP consensus correlato:** cinque conferme possono essere indicatori dipendenti, non cinque fonti indipendenti.
+- **TS-G11 — Anomalous TP separato dal normale:** può bypassare MT filter; line rejection/first touch sono eventi distinti.
+- **TS-G12 — Partial/BE/trailing sono simulazione OHLC:** nessun fill realistico o costi completi; BE/trailing dalla barra successiva ma il percorso intrabar resta ignoto.
+- **TS-G13 — Session line extension è in barre:** la durata varia con timeframe.
+- **TS-G14 — TP event exits contano solo segnali normali post-entry:** non confondere anomalous TP e TP normali.
+
+## 18. Stato e prossime verifiche
+
+Questa tranche amplia l'audit statico, ma non conclude la scomposizione funzione-per-funzione. Restano da verificare il codice completo di Order Block, le funzioni TP secondarie, tutti gli input/call site, la semantica esatta delle condizioni di entry, le alertcondition e i casi di cambio timeframe. Per le chiamate HTF serve una verifica mirata in TradingView con barra storica e realtime prima di dichiarare un comportamento definitivo.
+
+Nessun adapter TrendSurfer implementato. Nessun runtime modificato. Nessun test, CI, GitHub Actions, backtest o esecuzione ordini avviati.
