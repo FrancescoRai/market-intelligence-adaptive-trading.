@@ -1255,3 +1255,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit test: `3fb53c15d172f80281437e52e7cea54632060800`.
 - Nessun test/import/lint/CI/Actions eseguito.
 - A-001 (`Path` mancante), A-002 (session levels non consumati), A-010/A-018 (cursor e failure accounting) e A-022/A-023 restano aperti e non sono stati modificati.
+
+
+## 23 novembre 2026 — Remediation A-001 CLI Path
+
+- Aggiunto `from pathlib import Path` in `src/market_intelligence/cli.py` per il ramo `--sessions-config`.
+- Aggiunto controllo AST in `tests/test_cli.py`; non eseguito.
+- Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`.
+- Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
+- Nessun test/import/lint/CI/Actions eseguito. A-002 e gli altri rischi CLI restano aperti.
