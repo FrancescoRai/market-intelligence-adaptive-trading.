@@ -500,3 +500,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Distinta la visibilità EMA della BPR dalla sua membership attiva: zone invisibili possono comunque passare al BPR Master Filter.
 - Distinti lifecycle dei candidati FVG e BPR; bprCount limita box, non il pool FVG; nessuna expiry temporale esplicita dei candidati.
 - HTF BPR con request.security senza lookahead esplicito: la barra HTF realtime può aggiornarsi prima del close. Aggiunti TS-G62…TS-G66 e sezioni 37–38.
+
+
+## 2026-11-23 — TrendSurfer: Sweep inputs e coupling Trade Manager
+
+- Mappati gli input Sweep e i call site: enableLiqSweep, lookback re-entry, pivot swing length, filtri locali EMA750/VIDYA/VWAP e display linee.
+- Separati due pattern: breach+reclaim same-bar e delayed close re-entry dopo precedente close esterna.
+- Confermato pivot causale: origine bar_index-N, available_at dopo N barre a destra.
+- lastSweepBar si aggiorna soltanto per sweep finale che supera i filtri; Sweep Master Filter significa quindi N barre da sweep qualificato, non da qualunque breach.
+- Trovato coupling Swing TP: usa pivot precedente, ma se il prezzo target ricade su fallback RR, tpBar può restare il pivot precedente e produrre linea Swing→TP fuorviante. Aggiunti TS-G67…TS-G71 e sezioni 39–40.
