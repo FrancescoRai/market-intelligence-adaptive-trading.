@@ -359,3 +359,11 @@ Classificazione: PDF TEXT INSPECTION UTILITY, non Source Registry persistente n�
 4. Non iniziare adapter metodologici: docs/17 §32.4 resta NON CHIUSO.
 
 Stato: audit statico esteso, non completo; nessuna modifica runtime, nessun test eseguito.
+
+## 11. Matrice completa dei 97 casi docs/18
+
+La matrice puntuale è stata pubblicata in docs/18 §12.1, con un record per ciascun ID. Esito statico: **7 COPERTO, 9 PARZIALE, 81 ASSENTE / GATE**. Questi conteggi indicano soltanto corrispondenza dei test scritti con le fixture/aspettative del piano; nessun test è stato eseguito.
+
+I test coperti sono FVG-001…004, FVG-010, VSV-006 e VSV-007. I parziali sono FVG-009, FVG-012, SWP-001, REF-001…004 e VSV-004…005. Gli altri 81 ID non hanno un test dedicato corrispondente nel runtime corrente o dipendono da componenti/adapter non implementati e/o bloccati.
+
+Nota di metodo: i test trasversali Data Foundation/MIE (quality, Market State, MTF, structure, regime, methodology, IPDA e PDF registry) restano rilevanti ma non aumentano il conteggio dei 97 se non verificano il caso specifico. La matrice non sostituisce l'audit dei rischi A-001…A-034.
