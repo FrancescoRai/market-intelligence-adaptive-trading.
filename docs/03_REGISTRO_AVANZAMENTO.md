@@ -705,3 +705,17 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ogni caso dichiara condizioni fixture e risultato atteso; il piano separa parity statica da verifiche TradingView/realtime.
 - Collegato in docs/17 §33 e docs/13 §5.42.
 - Stato: piano scritto, test non implementati e non eseguiti. Nessuna modifica runtime/adapter; gate pre-adapter NON CHIUSO.
+
+
+## 2026-11-23 — Prima tranche test causali sulle primitive esistenti
+
+- Prima di scrivere nuovi test è stata verificata la suite esistente: erano già presenti test per FVG, feature/swing, previous-period liquidity, swing liquidity states e sessioni. Evitate duplicazioni.
+- Esteso `tests/test_fvg.py`: uguaglianza dei bordi (nessun gap quando terza low/high coincide con il bordo della prima candela) e rifiuto di OHLC con high<low.
+- Esteso `tests/test_sessions.py`: conversione IANA Europe/Rome attraverso il cambio DST primaverile, aggregazione dell'ora ripetuta al fall-back e attribuzione indipendente di sessioni sovrapposte.
+- Corretta la fixture delle sessioni sovrapposte per riflettere il massimo della finestra EARLY.
+- Aggiornato `docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md` §12 con mappatura Test ID → funzioni presenti e copertura parziale/bloccata. Non tutti i 97 casi sono implementati.
+- File runtime invariati: nessuna modifica a `src/market_intelligence`; nessun adapter introdotto.
+- Test scritti ma **NON ESEGUITI**, come richiesto. Nessuna Actions/CI, TradingView, replay, backtest o ordine.
+- Commit test: `a5349e2f9b0177460f03da9f57203c840b820972` (FVG), `75a937ea4da4472527e72b299a02768c9ab76130` (sessioni), `8ce408aa2f56728186f2c77762084c2dc52b937d` (correzione fixture). Commit mappatura docs18: `91e138d634cb4deaa96104c8775dc8aa22a237e7`.
+- Stato: prima tranche di test causali sulle primitive già implementate completata come scrittura; la copertura complessiva resta parziale e il gate pre-adapter rimane NON CHIUSO.
+- Prossimo passo: proseguire con una seconda tranche soltanto su casi già supportati dai moduli esistenti (data/time invariants e liquidity state transitions), poi affrontare le decisioni aperte del Reference Registry. Non implementare BPR/AMD/TrendSurfer adapter in questa fase.
