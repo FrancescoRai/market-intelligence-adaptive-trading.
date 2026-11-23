@@ -1067,3 +1067,71 @@ Il nome Order Block è una convenzione metodologica del sorgente; la formula non
 - **TS-G103 — Rejection requires wick endpoint inside zone:** low/high completamente oltre il bordo non soddisfa touches_zone.
 - **TS-G104 — OB label is not institutional proof:** formula price-action proxy, nessuna prova di ordini istituzionali.
 
+## 53. Order Blocks — detector, creazione, lifecycle e rejection
+
+### 53.1 Input e separazione tra detector e visualizzazione
+
+Input principali: enableOrderBlocks (default ON), zscore_length=20, zscore_threshold=1.5, ob_lookback=5, show_bullish_ob/show_bearish_ob (ON), prevent_overlap_ob (ON), max_age_ob=100, show_rejections_ob (ON), rejection_threshold_ob=50%, useOBEMAFilter (ON), obEMAPeriod=750. Colori, bordi e midline sono presentation. Tuttavia show_bullish_ob/show_bearish_ob non sono puramente visuali: sono condizioni per chiamare createBullOB/createBearOB e quindi bloccano la creazione delle zone. show_rejections_ob blocca il detector rejection, non soltanto la relativa icona.
+
+### 53.2 Impulso e selezione della candela base
+
+La variazione è close-close[1]; z-score = (variazione − SMA(variazione, N)) / stdev(variazione, N). L'impulso bull richiede z-score > soglia e candela verde; bear richiede z-score < −soglia e candela rossa. Il breakout è valutato rispetto al massimo/minimo delle close delle ob_lookback barre precedenti, escludendo la barra corrente (ta.highest(close, lookback)[1] / ta.lowest(close, lookback)[1]), non rispetto a high/low.
+
+La selezione della candela zona non implementa letteralmente il tooltip “ultima candela opposta”: per bull parte dalla barra precedente e seleziona la barra con il low minimo nel lookback; per bear seleziona quella con l'high massimo. Non verifica che la candela selezionata sia di colore opposto all'impulso. La zona è il range high-low di quella barra. La sua origine è retrodatata a bar_index-base_index, mentre birth_bar è la barra dell'impulso/creazione: distinguere origin_time e available_at.
+
+### 53.3 Gate di creazione e overlap
+
+strong_bull_ob applica: impulso, close breakout, filtro EMA locale (close > obEMA se attivo), ATR Mode, time range, VWAP Master, EMA750 Master, Butterworth Master, Sweep Master, BPR Master e SuperTrend Master. Bear è speculare. Non applica Volatility Score Master né MT Candle Master in questa fase.
+
+In aggiunta, createBullOB richiede base_low > obEMA se il filtro EMA OB è attivo; createBearOB richiede base_high < obEMA. Quindi il filtro EMA è applicato due volte con semantiche diverse: close della barra impulso e intera estremità della zona base. Con prevent_overlap_ob attivo, il controllo confronta solo zone attive della stessa direzione; zone bull e bear sovrapposte possono coesistere.
+
+### 53.4 Lifecycle e invalidazione
+
+La zona viene estesa barra per barra. È mitigata soltanto quando una close attraversa il bordo lontano: bull close < bottom, bear close > top. Un wick oltre il bordo senza close oltre non invalida. Scade quando bar_index-birth_bar > max_age_ob (strettamente maggiore, non maggiore o uguale). Alla disattivazione il box/linea viene fermato sulla barra corrente; l'oggetto resta nello storico array come inattivo. Il MIE deve mantenere lifecycle esplicito: active, mitigated, expired e timestamp di ciascuna transizione.
+
+### 53.5 Rejection
+
+Bull: il low della barra deve essere dentro la zona (low<=top && low>=bottom), candela verde e close-low > zone_height*threshold%. Bear è speculare: high dentro la zona, candela rossa e high-close > zone_height*threshold%. Il prezzo può attraversare parzialmente la zona, ma se il wick oltrepassa completamente il bordo lontano il test “wick dentro zona” fallisce. Non è richiesto un reclaim del bordo opposto né una close oltre il bordo esterno; è una geometria wick/body interna alla zona.
+
+La rejection applica un filtro più ampio della creazione: EMA OB locale, VWAP Master, EMA750 Master, Butterworth Master, time range, Volatility Score, Sweep Master, BPR Master, ATR Mode, MT Candle Master e SuperTrend Master. Il detector restituisce soltanto flag bull/bear aggregati, senza order_block_id, prezzo zona o origine: perdita di provenance da correggere nell'adapter.
+
+## 54. BPR In/Out — eventi di transizione e consumer
+
+bprBullIn/bprBearIn confrontano close[1] e close con i bordi della zona attiva: evento In quando la close precedente era fuori e quella corrente è dentro. Out richiede la close precedente dentro e la corrente fuori dal bordo direzionale: bull close>bTop, bear close<bBtm. Non basta che il range OHLC tocchi la zona: è una transizione close-to-close. Il ciclo è valutato solo nel time range e con bprEmaOk; per ogni tipo richiede anche MT Candle Master e SuperTrend Master. Il controllo EMA usa enableBPREMADisplayFilter, che nel sorgente governa anche l'ammissibilità degli eventi, non solo il rendering.
+
+I flag vengono aggregati scansionando tutte le BPR attive: non restituiscono zona/ID, e più zone possono concorrere nella stessa barra. Gli alert BPR In/Out usano alert.freq_once_per_bar_close, ma sono comunque eventi derivati da close e dai filtri sopra descritti. Il consumer Trade Manager “BPR Out” aggiunge passesAllMasterFilters: time, VWAP, EMA750, Butterworth, Volatility Score, Sweep, BPR Master, ATR Mode, MT Candle e SuperTrend. Quindi il filtro dell'evento e quello dell'entry non coincidono: l'entry è più restrittiva e può richiedere nuovamente BPR Master proprio sulla barra che è uscita dalla zona; se il range della barra non interseca più alcuna BPR, il gate può bloccare l'ingresso.
+
+## 55. Entry Signal Router — modalità e inheritance dei filtri
+
+entrySignalModeSW seleziona una sola famiglia di trigger alla volta. Non esiste una filter mask universale: alcuni detector applicano i propri filtri internamente, altri richiamano passesAllMasterFilters, altri ancora hanno maschere più strette. La matrice seguente è la lettura dei call site, non una raccomandazione di trading.
+
+| Modalità | Provenienza trigger | Filtri/gate principali |
+|---|---|---|
+| Master Trend Signals | masterTrendBull/BearSignal | Gate interno Master Trend; non aggiungere una seconda conferma per la tabella/stato che riusa gli stessi input. |
+| Liquidity Sweep | bullSweep_TS/bearSweep_TS | Gate del detector sweep e relativi filtri locali già descritti; non presumere passesAllMasterFilters. |
+| MT Line Rejection | masterTrendBull/BearRejection | Time, EMA750/BF opzionali, ST e ATR; mask più stretta, senza VolScore/Sweep/BPR/MT Candle Master. |
+| MT Line First Touch | mtTouchBull/Bear | Time, direzione EMA750, BF/ST/ATR; touch intrabar OHLC, non close-confirmed. |
+| Order Block Rejection | bull/bear_rejection_ob | Mask estesa interna alla rejection, inclusi VolScore, Sweep/BPR, ATR, MT Candle e ST. |
+| VIDYA / Butterworth Rejection | Detector dedicati | Time, EMA locale, VWAP/EMA750, ATR, VolScore, Sweep/BPR, MT Candle e ST; non sono la stessa mask del filtro master BF. |
+| Session External / Midline Rejection | Detector sessione dedicati | Condizioni di break/retest o geometria midline e filtri implementati nel rispettivo detector; preservare il tipo evento. |
+| EMA 750 Rejection | Detector dedicato | Condizioni proprie; non inferire automaticamente l'intera mask. |
+| Anomalous TP Signals | TP anomalo del lato opposto | Aggiunge passesAllMasterFilters nella direzione dell'entry. |
+| Anomalous TP Line Rejection / First Touch | Linee TP anomale | checkTPAnomalyLineSignals usa passesAllMasterFilters più controlli linea/direzione; first touch è intrabar. |
+| SuperTrend | Cambio stFilterDir | Time, VWAP, EMA750, BF, VolScore, Sweep/BPR, ATR e MT Candle; il flip stesso è trigger, non equivale al filtro ST Master. |
+| First MT Candle / First Stochastic Candle | Transizione di stato/threshold | Entrambe passano passesAllMasterFilters. |
+| BPR Out | bprBullOut/bprBearOut | Evento BPR In/Out + passesAllMasterFilters; filtro cumulativo più restrittivo. |
+
+Il ramo finale apre la simulazione soltanto se showSweepRR è true e il limite di trade/sessione lo consente. Per i trigger First Touch l'entry price può essere il prezzo della linea; per gli altri è la close corrente. showSweepRR non è quindi un semplice toggle grafico: disabilitandolo si disabilita anche la creazione dei trade simulati gestiti da questo blocco. Separare nel MIE signal_detected, simulation_enabled, risk_model e visualization_enabled.
+
+## 56. Rilievi Order Blocks, BPR ed Entry Router
+
+- **TS-G97 — OB base candle is extreme-range selection, not last opposing candle:** bull seleziona low minimo e bear high massimo nel lookback, senza controllo del colore opposto; tooltip non descrive il codice. Conservare la regola effettiva e la provenienza.
+- **TS-G98 — OB creation has double EMA gate:** close impulso e bordo estremo della zona base devono entrambi stare dal lato EMA750/configurata. Modellare i due test separatamente.
+- **TS-G99 — OB creation/display toggles are coupled:** show_bullish_ob/show_bearish_ob bloccano la creazione; show_rejections_ob blocca il detector. Separare compute e render.
+- **TS-G100 — OB overlap is same-direction only:** zone bull e bear sovrapposte sono ammesse anche con prevent_overlap_ob attivo.
+- **TS-G101 — OB mitigation is close-through and expiry is strict:** wick oltre il bordo non basta; scadenza solo quando age > max_age. Preservare lifecycle e timestamp.
+- **TS-G102 — OB rejection requires wick endpoint inside zone:** geometria non equivale a reclaim esterno; evento aggregato perde zone ID. Esportare order_block_id e livelli.
+- **TS-G103 — OB creation and rejection use different filter masks:** VolScore/MT Candle assenti in creation ma presenti in rejection; non unificare i due stadi.
+- **TS-G104 — BPR In/Out is close-to-close transition:** non è semplice touch; evento dipende da time, EMA BPR, MT Candle e ST.
+- **TS-G105 — BPR Out entry adds a second, broader master-filter gate:** passesAllMasterFilters può bloccare l'entry anche quando alert/evento Out è valido, incluso BPR Master che può non passare dopo l'uscita completa.
+- **TS-G106 — Entry Router filter inheritance is heterogeneous:** ogni modalità ha mask specifica; non aggiungere un filtro universale o contare trigger e gate come evidenze indipendenti.
