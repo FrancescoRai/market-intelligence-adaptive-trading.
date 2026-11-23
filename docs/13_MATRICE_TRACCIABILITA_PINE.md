@@ -711,3 +711,11 @@ Dettagli in docs/16 sezioni 64–65.
 | TS-G130 | Anomalous TP line extension gates entry window | tpAnomalyLineExtension governa anche validità di rejection/first-touch entry. | Durata evento distinta da rendering linea. |
 
 Dettagli in docs/16 sezioni 66–68.
+
+### 5.31 TrendSurfer — Alerts Settings e frequenza delivery (TS-G131)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G131 | alertcondition frequency configured externally | alertcondition() non definisce frequenza Pine; UI TradingView sceglie la frequenza. alert() ha frequenza esplicita nel codice. | Event timing e delivery frequency sono proprietà separate. |
+
+La mappa dei 27 toggle Alerts Settings e i call-site è in docs/16 sezione 69.
