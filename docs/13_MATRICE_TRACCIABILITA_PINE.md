@@ -799,3 +799,14 @@ Decisione: niente trend score universale e niente somma di voti. Separare primit
 | TrendSurfer | First touch / BPR In-Out | Intersezione OHLC linea / transizione close-to-close BPR | Touch e transizione zona non sono rejection |
 
 Decisione: primitive geometriche atomiche e pattern methodology-specific. Acceptance non coincide con una singola close oltre il livello; richiede una regola MIE esplicita di persistenza/retest/hold. Dettagli e payload in docs/17 sezione 30.
+
+### 5.40 Cross-source Volatility, Sessions e Volume
+
+| Sorgente/Repository | Volatilità | Session/timezone | Volume |
+|---|---|---|---|
+| Contrarian | Pine ATR14 per touch/sweep/strength/extension; normalizzazioni ATR | Nessun time/session gate operativo identificato nel detector; MTF 15m | relVol su SMA20; OHLC pressure proxy; fallback relVol=1 e delta=0 quando volume non valido nel sorgente |
+| AMD | Pine ta.atr(14) per accumulation width, FVG threshold, SL e trailing | 06–14 / 14–22 / 22–06; offset UTC fisso +2; OR eligibility, tag priorità TF1→2→3 | Nessun volume gate nella sequenza AMD principale |
+| TrendSurfer | ATR14/SMA ATR adattiva per Volatility Score; EMA(TrueRange,750) per ATR Mode; ATR200 VIDYA | Time filters 06–14/14–22/22–06 con UTC+1 fisso; session windows 15m Tokyo/London/NY; IANA solo se useUTC=false | Triangle volume SMA20×5 hard gate; Volume Strength SMA configurabile; VIDYA candle-direction volume accumulato |
+| Repository | ATR SMA TR in features.py/regime.py; non Pine RMA | sessions.py richiede IANA/DST e definizioni esplicite | Nessuna volume feature canonica/feed-aware ancora presente |
+
+Decisione: ATR Feature Registry con smoothing/periodi distinti; Session Engine IANA con profili legacy versionati; Volume Feature Registry con volume_type (exchange/broker/tick/unknown), missingness e formula. Non equiparare score di volatilità, ATR normalizzato e regime; non chiamare order flow le proxy OHLC/candle-direction. Dettagli in docs/17 sezione 31.
