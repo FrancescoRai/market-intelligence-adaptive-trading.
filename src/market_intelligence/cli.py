@@ -101,7 +101,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .liquidity import build_previous_period_levels
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
-    from .mt5_adapter import utc_now
+    from .mt5_adapter import utc_now\n    from .quality import validate_ohlc
 
     if args.bars < 0:
         print("--bars non può essere negativo", file=sys.stderr)
