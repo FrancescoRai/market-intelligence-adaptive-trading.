@@ -950,3 +950,20 @@ Review cumulativa: Defendi pp.2–70/477; Nison pp.1–65/316; Villahermosa pp.2
 Prossima tranche: continuare Defendi dal cap.2 (grafici, trend, supporti/resistenze e volume); Nison proseguire con altri reversal/continuation patterns; Villahermosa approfondire eventi/fasi e criteri di test. Successivamente consolidare docs/22–23 e verificare duplicati/alias in docs/33 prima di assegnare Source ID canonici. Non forzare chiusura gate docs/17.
 
 Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Quarta tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con review page-level: Defendi PDF pp.71–90, Nison pp.66–85, Villahermosa/Wyckoff pp.71–90. Leggere docs/36 §17–19.
+
+Decisioni da preservare:
+- Le barre OHLC richiedono session template, timezone, boundary e regole di aggregazione esplicite; volume e close daily non sono comparabili automaticamente tra equity, futures e CFD.
+- P&F e Kagi dipendono da box/reversal parameters; Heikin Ashi è trasformazione sintetica e non va usata per prezzi eseguibili, stop o Risk Engine. Le trasformazioni della stessa price stream non sono conferme indipendenti.
+- Nison Stars, Doji Stars, Abandoned Baby, Shooting Star e Inverted Hammer dipendono da gap, sessione, trend context e conferma. Conservare misure e varianti, non solo label.
+- Wyckoff: Spring/Upthrust non obbligatori; reaccumulation vs distribution e redistribution vs accumulation possono restare ambigue. Le narrative su strong/weak hands e professional control sono SOURCE_CLAIM/HYPOTHESIS.
+
+Review cumulativa: Defendi pp.2–90/477; Nison pp.1–85/316; Villahermosa/Wyckoff pp.2–90/248. Incompleta; visual review non sistematica; nessuna validazione empirica. Alias Source ID provvisori, da riconciliare con docs/33.
+
+Prossima tranche: continuare Defendi dal punto raggiunto su Heikin Ashi e poi proseguire su trend/indicatori; Nison da p.86 su Inverted Hammer e pattern successivi; Villahermosa da p.91 per la sequenza dettagliata degli eventi Wyckoff. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
+
+Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
