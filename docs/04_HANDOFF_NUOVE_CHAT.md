@@ -1394,3 +1394,6 @@ A-002 implementato staticamente su `main`:
 - Test deterministico aggiunto/aggiornato in `tests/test_market_state.py`, non eseguito.
 
 Nessun test/import/lint/CI/Actions o runtime avviato. Prossimo: verificare staticamente gli altri call-site di `build_market_state` e i consumer del payload/versione; poi riprendere A-010/A-018 cursor e sync failure. Docs/17 §32.4 resta NON CHIUSO; nessun adapter metodologico.
+
+
+Inventario corrente: 14 file test, 65 funzioni `test_*` per nome (conteggio statico, test non eseguiti). Market State schema `0.2.0`, nuovo campo aggregato `reference_levels`; legacy `liquidity_levels` conservato.
