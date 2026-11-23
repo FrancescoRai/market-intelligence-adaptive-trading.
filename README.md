@@ -52,6 +52,9 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 ## Catalogo generale delle metodologie e Reference Map
 - [Catalogo metodologie e Reference Map](docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md): tassonomia ampia di Price Action/S&R, Wyckoff, ICT/SMC/PD Arrays, CRT, IPDA, VWAP, Volume/Market Profile, livelli istituzionali, order flow, macro/intermarket e altre famiglie. Definisce schede metodologiche, Reference Registry, anti-double-counting e roadmap corpus 86 PDF.
 
+## Price Action e Reference Map
+- [Specifica Price Action e Reference Map](docs/20_PRICE_ACTION_REFERENCE_MAP.md): livelli/zone/range, supporti e resistenze, PDH/PDL, sessioni, Opening Range/Initial Balance, VWAP, Volume/Market Profile, futures/options references, lifecycle e confluence.
+
 ## Operating Intelligence e Macro Surveillance
 - [Specifica Operating Intelligence, Macro Research e Market Surveillance](docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md): briefing mattutini/settimanali, sorveglianza intraday, macro/news/geopolitica, previsioni condizionate degli eventi economici e Forecast Ledger.
 
