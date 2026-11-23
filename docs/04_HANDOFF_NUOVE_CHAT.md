@@ -1525,3 +1525,20 @@ La futura v3 deve:
 
 Commit docs/37: `99f5369c56d1603f2939afaf6df87da5d1b72e30`.
 Commit docs/03: `54eebc707d05ea9f3298f9d760092a0ff7677e69`.
+
+
+## Ripresa A-015 — migration runner iniziale presente (24 novembre 2026)
+
+`src/market_intelligence/storage.py` contiene ora il registry v1/v2/v3 con bootstrap EMPTY, fingerprint read-only, riconoscimento S1/S2/S2+MS, adozione S2+MS tramite marker v3 e migrazioni transazionali con rollback. Le API esistenti di `SQLiteStore` sono mantenute.
+
+Nuovo `tests/test_storage_migrations.py` copre bootstrap, upgrade S1/S2, adozione S2+MS, conservazione dati, idempotenza, schema ambiguo/parziale, marker discordanti, indice inatteso, versione futura e rollback.
+
+**Stato non negoziabile:** i test sono stati scritti ma NON eseguiti. Nessun import, lint o runtime check eseguito. A-015 non è chiuso né validato. Prima della chiusura occorre:
+1. review statica approfondita del runner e delle PRAGMA SQLite;
+2. completare casi limite marker (negativi/non interi/duplicati) e verifiche su oggetti/schema inattesi;
+3. chiedere autorizzazione esplicita per eseguire i test e solo allora eseguirli;
+4. correggere eventuali difetti e ripetere la verifica autorizzata.
+A-016 resta bloccato. A-014 è separato. Docs/17 §32.4 resta NON CHIUSO.
+
+Commit docs/37: `cd6d488e1b25192fb1c111db788cf376899b6b9d`.
+Commit docs/03: `33be258ee8aac69687cf07c3e05d54db4780978f`.
