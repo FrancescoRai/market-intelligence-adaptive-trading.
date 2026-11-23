@@ -504,3 +504,15 @@ Ripartizione per gruppi e range d'indice in docs/16 sezione 30. I parametri hard
 | TS-G53 | JSON escaping limitato | Wrapper sostituisce backslash e doppi apici ma non è serializer JSON completo. | Usare serializer standard per adapter MIE. |
 
 Dettagli in docs/16 sezioni 31–32. Nessun webhook o canale Telegram è stato configurato o attivato.
+
+
+### 5.14 TrendSurfer — Trade Manager entry/risk gate (TS-G54…TS-G57)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G54 | showSweepRR gate | Il ramo Trade Manager apre/gestisce trade simulati solo se showSweepRR=true; non è soltanto un toggle visuale. Default false. | Separare enable simulation da display in un contratto nuovo. |
+| TS-G55 | Entry price | Close per la maggior parte dei trigger; prezzo linea teorico per First Touch. | Trigger observation distinto da fill simulation. |
+| TS-G56 | SL units | Percent/Pips/Wick Buffer; pipSize dipende da syminfo.mintick e tipo forex/non-forex. | Specifiche strumento/feed/broker, niente conversione universale. |
+| TS-G57 | Swing target | Swing Mode usa previous swing high/low se valido, altrimenti fallback RR. | Salvare swing source, origin_time e available_at. |
+
+Dettagli in docs/16 sezioni 33–34. Default non validati e simulazione non eseguibile.
