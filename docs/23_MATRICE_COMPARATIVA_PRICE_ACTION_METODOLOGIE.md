@@ -26,6 +26,7 @@ Le conclusioni restano attribuite alle fonti elencate. Non dimostrano che una me
 |---|---|---|---|
 | SRC-PA-01 | How To Trade Price Action — Galen Woods | PDF pp.114–134 (libro pp.105–125); estratti precedenti pp.17, 120–122, 131 | Bias, struttura, S/R, swing, congestione, livelli psicologici/calcolati, role reversal, HTF, canali |
 | SRC-PA-02 | G. Defendi — L'analisi tecnica e i mercati finanziari | PDF pp.101–129 | S/R statici/dinamici, volumi sui test, trendline/canali, breakout e pullback |
+| SRC-PA-03 | Steve Nison — Japanese Candlestick Charting Techniques (file Library `ultimatecandlestickbible.pdf`) | pagine stampate 185–193 e 201–207; pagina PDF da confermare | Trendline, S/R, test, change of polarity e ruolo di volume/open interest |
 | SRC-WYK-01 | The Wyckoff Methodology in Depth — Rubén Villahermosa Chaves | PDF pp.24–35, 37–44; estratti ulteriori pp.225–226, 232–238 | Onde, pivot, S/R, linea-asse, trendline, canali, range neutrale, schematics e varianti |
 | SRC-WYK-02 | Il metodo di Richard Wyckoff (1873–1934) | PDF pp.8–11 | Varianti delle fasi, Phase C, eventi classici mancanti, requisiti di conferma |
 | SRC-ICT-01 | Ict .pdf | Glossario iniziale; paginazione da confermare | Terminologia ICT preliminare; non sufficiente a congelare regole operative |
@@ -51,14 +52,14 @@ Una corrispondenza al livello 1 o 2 non prova equivalenza al livello 3. Un'inter
 
 | Oggetto / fenomeno | Price Action | Wyckoff | ICT / SMC | CRT | Trattamento MIE |
 |---|---|---|---|---|---|
-| Supporto / resistenza | Aree originate da swing, congestione e altri riferimenti; non necessariamente linee puntuali (SRC-PA-01, PDF pp.123–131, libro pp.114–122); livelli statici e dinamici da trendline (SRC-PA-02, pp.101–103) | Pivot, support/resistance, linea-asse e confini del trading range (SRC-WYK-01, pp.25–35) | Interazione con liquidity references, PD Arrays e POI; definizioni dipendenti dall'autore | Range candle e HTF POI possono delimitare l'area di lavoro (SRC-CRT-01, pp.57–63) | Geometria/reference comune; identità e semantica separate |
+| Supporto / resistenza | Aree originate da swing, congestione e altri riferimenti; non necessariamente linee puntuali (SRC-PA-01, PDF pp.123–131, libro pp.114–122); livelli statici e dinamici da trendline (SRC-PA-02, pp.101–103); Nison definisce le trendline da almeno due reaction lows/highs e collega la forza della linea a test riusciti, volume e durata (SRC-PA-03, pp.185–193) | Pivot, support/resistance, linea-asse e confini del trading range (SRC-WYK-01, pp.25–35) | Interazione con liquidity references, PD Arrays e POI; definizioni dipendenti dall'autore | Range candle e HTF POI possono delimitare l'area di lavoro (SRC-CRT-01, pp.57–63) | Geometria/reference comune; identità e semantica separate |
 | Swing high / low | Turning points e riferimenti S/R; distinguere major/minor | Punti di origine per trendline, canali e struttura delle onde | Possono definire internal/external structure o liquidity pools secondo la variante | Possono contribuire alla selezione della range candle o dell'HTF reference | Pivot con conferma e available_at; ruoli metodologici distinti |
 | Congestione | Area in cui si è sviluppato interesse; S/R come zona (SRC-PA-01, PDF pp.124–125 (libro pp.115–116)) | Trading range che può essere neutrale, accumulation, distribution o altra variante (SRC-WYK-01, pp.33–35) | Può entrare nella costruzione di dealing range o micro-range OB secondo la fonte | Il range della candela o una sequenza di candele è reference specifica del modello | Range primitive condivisa; classificazione non automatica |
 | Livello calcolato | Moving average e Fibonacci ancorato a swing maggiori (SRC-PA-01, PDF pp.126–127 (libro pp.117–118)) | Non assimilare automaticamente un benchmark calcolato a un evento Wyckoff | Premium/discount, equilibrium e midpoint dipendono dal dealing range selezionato | Midpoint del range e DOL secondo la variante | Benchmark/calculated reference con formula, anchor e versione |
-| Livelli psicologici | Round numbers e 52-week high/low (SRC-PA-01, PDF p.126 (libro p.117)) | Le fonti consultate non ne stabiliscono equivalenza con eventi Wyckoff | Possono coincidere con liquidity references senza diventare per questo PD Array | Possono coincidere con un range edge, ma non definiscono da soli CRT | Reference indipendente, non conferma metodologica |
+| Livelli psicologici | Round numbers e 52-week high/low (SRC-PA-01, PDF p.126, libro p.117) | Le fonti consultate non ne stabiliscono equivalenza con eventi Wyckoff | Possono coincidere con liquidity references senza diventare per questo PD Array | Possono coincidere con un range edge, ma non definiscono da soli CRT | Reference indipendente, non conferma metodologica |
 | Livelli HTF proiettati su LTF | Selezione HTF per evitare sovraccarico del grafico (SRC-PA-01, PDF pp.128–129 (libro pp.119–120)) | Contesto delle strutture e delle fasi su più scale | HTF liquidity/PD Array è prerequisito di alcune varianti | HTF liquidity/POI è requisito della variante CRT esaminata | Mapping che conserva ID originario, timeframe e causal availability |
 | Trendline / canali | Geometria dinamica; canali per trend, reversal, range e breakout (SRC-PA-01, PDF pp.132–134 (libro pp.123–125)) | Trendline e canali costruiti da pivot; versioni e anchor vanno conservati (SRC-WYK-01, pp.26–31) | Non sono automaticamente OB, PD Array o MSS | Non costituiscono di per sé CRT | Geometria versionata; break non equivale a reversal |
-| Volume / Profile | Woods lo tratta come contesto; Defendi descrive profili di volume durante test S/R e breakout (SRC-PA-02, pp.103–114), ma le inferenze su apertura/chiusura long/short restano interpretazioni dell'autore, non aggressor flow osservato | Effort vs Result, climax, test e VPOC/VWAP secondo le fonti Wyckoff | Delta/imbalance richiedono dati coerenti con la metrica; tick volume non basta | La variante CRT esaminata enfatizza tempo, range e HTF POI; requisito volume non stabilito | Feature con provenance e qualità; unavailable se il feed non supporta la misura |
+| Volume / Profile | Woods lo tratta come contesto; Defendi descrive profili di volume durante test S/R e breakout (SRC-PA-02, pp.103–114); Nison considera volume e open interest nel valutare la forza dei test/change of polarity (SRC-PA-03, pp.185–193, 201–207). Sono criteri attribuiti alle fonti, non aggressor flow osservato | Effort vs Result, climax, test e VPOC/VWAP secondo le fonti Wyckoff | Delta/imbalance richiedono dati coerenti con la metrica; tick volume non basta | La variante CRT esaminata enfatizza tempo, range e HTF POI; requisito volume non stabilito | Feature con provenance e qualità; unavailable se il feed non supporta la misura |
 
 ## 5. Matrice comparativa degli eventi e delle sequenze
 
@@ -88,7 +89,25 @@ Evidenze consultate in SRC-PA-01:
 
 **Conseguenza MIE:** la Price Action non è un detector di candlestick isolato. Richiede una mappa del contesto e dei riferimenti, e deve conservare separati bias, pattern, trigger e gestione del rischio.
 
-### 6.3 Wyckoff — trading range, eventi e progressione
+### 6.3 SRC-PA-03 — Steve Nison: trendline, S/R e change of polarity
+
+Fonte identificata dal testo interno come *Japanese Candlestick Charting Techniques* di Steve Nison (1991), file Library `ultimatecandlestickbible.pdf`. Le pagine stampate sono identificabili nell'estrazione; la corrispondenza con la numerazione PDF deve ancora essere verificata.
+
+Evidenze:
+- **pp.185–193:** una trendline di supporto ascendente collega almeno due reaction lows; una trendline di resistenza discendente collega almeno due reaction highs. La fonte collega la forza di una linea al numero di test riusciti, al volume osservato durante ciascun test e al tempo per cui la linea è rimasta in vigore.
+- **pp.201–207:** il principio di change of polarity descrive il possibile passaggio di una vecchia resistenza a supporto e viceversa. Nison collega la forza del cambio di polarità al numero di test precedenti e al volume e/o open interest osservato sui test.
+- **pp.205–207:** la spiegazione comportamentale proposta per supporto→resistenza è che compratori rimasti intrappolati possano usare il ritorno al prezzo di carico per uscire; è una spiegazione dell'autore, non un fatto direttamente osservabile dal solo grafico.
+
+**Conseguenze MIE:**
+1. La geometria delle trendline deve conservare i pivot anchor e la regola minima di costruzione della fonte, senza trasformare due punti in una conferma di trend universale.
+2. La qualità del riferimento può includere numero di test, volume e durata come feature separate; non aggregarle in uno score arbitrario.
+3. Volume e open interest devono conservare feed, contratto, sessione, unità e disponibilità temporale. Open interest non è intercambiabile con volume e non è sempre disponibile intraday.
+4. Il change of polarity è una transizione di lifecycle da verificare con interazioni successive, non un semplice flip automatico al primo break.
+5. La narrativa dei trader intrappolati resta una possibile spiegazione, non un attributo certo della reference.
+
+Stato: SOURCE_EXTRACTED_PARTIALLY; paginazione PDF, figure e confronto con le altre fonti ancora da completare.
+
+### 6.4 Wyckoff — trading range, eventi e progressione
 
 Evidenze consultate:
 
@@ -99,7 +118,7 @@ Evidenze consultate:
 
 **Conseguenza MIE:** Wyckoff deve essere rappresentato come processo e ipotesi progressiva sul range, non come classificatore statico di una figura. Lo stato NEUTRAL/UNCLASSIFIED e PARTIALLY_APPLICABLE è necessario. Le fasi e gli eventi non possono essere completati retroattivamente senza conservare quando ciascuna evidenza è diventata disponibile.
 
-### 6.4 ICT / SMC — concetti attribuiti, non glossario universale
+### 6.5 ICT / SMC — concetti attribuiti, non glossario universale
 
 Evidenze consultate:
 
@@ -110,7 +129,7 @@ Evidenze consultate:
 
 **Conseguenza MIE:** POI è una collection/classificazione di reference e zone, non un detector atomico. OB, breaker, mitigation block, FVG, BPR e MSS devono avere definizioni e versioni attribuite. Le narrative sugli ordini istituzionali restano claim dell'autore finché non esiste un dato diretto idoneo.
 
-### 6.5 CRT — range reference e tempo
+### 6.6 CRT — range reference e tempo
 
 Evidenze consultate in SRC-CRT-01 pp.57–72:
 
