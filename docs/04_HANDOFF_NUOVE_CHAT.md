@@ -11,25 +11,25 @@ Sistema personale di Market Intelligence & Adaptive Trading per XAUUSD e Nasdaq 
 4. Non chiedere all'utente di ripetere decisioni già registrate.
 5. Non iniziare codice se fase documentale/contratti non approvati.
 
-## Stato corrente
-- Repository privato creato e verificato.
-- Baseline documentale iniziale inserita.
-- Fase: consolidamento e audit delle fonti originali, definizione contratti.
-- Nessun codice applicativo implementato in questa fase.
-- Nessun test, backtest o trading live eseguito.
+## Stato corrente — checkpoint 23 novembre 2026
+- Repository privato con Data Foundation locale già presente: acquisizione MT5 read-only, storage SQLite/Parquet e moduli quantitativi iniziali (features, structure, regime, liquidity, sessions, FVG, IPDA, Market State/MTF e methodology).
+- La fase corrente è la review cross-source dei tre Pine e la chiusura documentale dei contratti pre-adapter; le sei famiglie sono state confrontate in prima stesura.
+- Nessun adapter dei tre Pine è stato implementato e nessun runtime è stato modificato durante l'audit cross-source.
+- I test non sono stati eseguiti per il vincolo operativo; sono in definizione i test deterministici di replay.
+- Gate pre-adapter NON CHIUSO. Non iniziare nuovi adapter o modifiche runtime prima della review e dell'approvazione documentale.
 
 ## Decisioni vincolanti
 No PR, no branch di lavoro, no merge request, no GitHub Actions; commit diretti su main. Local-first e costi minimi. Risk Engine deterministico e non aggirabile. Nessun live senza validazione, shadow/paper e autorizzazione. LLM event-driven, non a ogni tick. Nessun majority vote. Non cambiare regole dopo una perdita. Forecast versionati e probabilità solo con definizione e calibrazione. Rispettare limiti dei dati CFD.
 
-## Prossime attività
-1. Confrontare puntualmente le specifiche originali disponibili con il consolidamento, conservando ogni requisito non ancora riportato.
-2. Verificare se i due file sorgente relativi a Data Architecture/Local Runtime siano duplicati o documenti distinti.
-3. Completare i documenti 01–08 con requisiti, input/output, failure modes, dipendenze e criteri di accettazione.
-4. Definire contratti JSON, schemi DB, eventi e interfacce.
-5. Solo dopo approvazione, pianificare implementazione locale.
+## Prossime attività — checkpoint corrente
+1. Review complessiva della matrice cross-source e risoluzione delle decisioni aperte elencate in docs/17 §32.
+2. Completare la verifica dei call-site residui e delle fonti Pine canoniche; mantenere esplicite le incertezze realtime/TradingView.
+3. Scrivere i test deterministici causali elencati in docs/17 §32.3, senza eseguirli.
+4. Specificare i contratti definitivi per Reference Registry, FVG/BPR lifecycle, Feature Registry, Session Engine, Volume Registry e acceptance.
+5. Solo dopo chiusura del gate e approvazione documentale, pianificare gli adapter in piccoli incrementi.
 
 ## Prompt di ripresa
-"Riprendi dal repository privato FrancescoRai/market-intelligence-adaptive-trading. Leggi README e tutti i documenti obbligatori, verifica branch main e registro. Rispetta il Prompt Master: nessuna PR, nessuna GitHub Actions e nessun codice finché fase documentale e contratti non sono approvati. Non ripetere attività già completate; aggiorna sempre Registro e Handoff."
+"Riprendi dal repository privato FrancescoRai/market-intelligence-adaptive-trading. Leggi README, docs/17 §22–32, docs/13 §5.22–5.41, Registro e Handoff. Verifica main e stato codice. Le sei famiglie cross-source sono state confrontate in prima stesura; il gate pre-adapter è NON CHIUSO. Procedi dalla review delle decisioni aperte in docs/17 §32, scrivi test deterministici ma non eseguirli. Nessuna PR/branch/Actions/CI, nessuna modifica runtime o adapter prima dell'approvazione. Aggiorna Registro e Handoff a ogni milestone."
 
 
 ## Pubblicazione iniziale GitHub — 2026-11-23
