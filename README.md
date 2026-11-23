@@ -31,3 +31,9 @@ XAUUSD e Nasdaq CFD; MT5 primo adapter; ambiente Windows locale; approccio zero-
 - `data/`: dati operativi locali, esclusi dal versionamento.
 
 Non inserire token, password, credenziali, dati personali o database operativi.
+
+
+## Knowledge & Methodology Engine
+- Specifica: [Knowledge & Methodology Engine](docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md).
+- Contratti iniziali: `knowledge.py`; prima lente IPDA IRL/ERL: `ipda.py`.
+- Corpus Library censito: 86 PDF pertinenti al trading; non ancora importati/studiati integralmente dal runtime locale.
