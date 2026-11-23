@@ -367,3 +367,34 @@ La matrice puntuale è stata pubblicata in docs/18 §12.1, con un record per cia
 I test coperti sono FVG-001…004, FVG-010, VSV-006 e VSV-007. I parziali sono FVG-009, FVG-012, SWP-001, REF-001…004 e VSV-004…005. Gli altri 81 ID non hanno un test dedicato corrispondente nel runtime corrente o dipendono da componenti/adapter non implementati e/o bloccati.
 
 Nota di metodo: i test trasversali Data Foundation/MIE (quality, Market State, MTF, structure, regime, methodology, IPDA e PDF registry) restano rilevanti ma non aumentano il conteggio dei 97 se non verificano il caso specifico. La matrice non sostituisce l'audit dei rischi A-001…A-034.
+
+
+## 12. Remediation A-021 — Market State point-in-time (23 novembre 2026)
+
+**Stato: PATCH APPLICATA SU MAIN — TEST SCRITTI, NON ESEGUITI.**
+
+File modificati:
+- `src/market_intelligence/market_state.py`
+- `tests/test_market_state.py`
+
+Contratto applicato:
+- il timestamp MT5 identifica il bar open;
+- `available_at` della barra è il successivo bar open;
+- `latest_ohlc` può selezionare soltanto barre con `available_at <= as_of`;
+- feature e regime sono allineati alla barra OHLC selezionata;
+- se nessuna barra chiusa è provatamente disponibile, lo snapshot espone `observations.status=INSUFFICIENT_DATA`, `latest_ohlc=null`, regime UNKNOWN e una motivazione in `missing_information`;
+- `as_of` omesso usa l'ultimo open osservato come cutoff, che prova la chiusura della barra precedente, non dell'ultima barra.
+
+La patch ha anche ripristinato le righe contenenti sequenze letterali `\\n` nel solo `market_state.py`, che rendevano malformata la sintassi del file. Non è stata estesa ad altri moduli.
+
+Test aggiunti:
+- selezione della sola barra la cui chiusura è provata dal successivo open;
+- allineamento delle feature alla barra selezionata;
+- stato INSUFFICIENT_DATA quando nessuna barra è chiusa/disponibile.
+
+**Limiti residui:** sorting silenzioso e duplicati delle barre restano A-022 / contratto input separato; semantica temporale di eventi diversi dalle barre non è stata riscritta in questa patch. L'anomalia di sequenze letterali `\\n` è stata osservata anche in `cli.py` e resta da auditare/correggere separatamente; non è stata modificata.
+
+Commit runtime: `3e1352d812e35ccaff02d940b8c1e0765b72a9d0`.
+Commit test: `71aca7b671b9f7686c61b3556d5430dd96c1602a`.
+
+Nessun test, import, lint, replay, backtest, CI/Actions o MT5 è stato eseguito. Docs/17 §32.4 resta NON CHIUSO; nessun adapter metodologico implementato.
