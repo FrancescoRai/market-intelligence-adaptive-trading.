@@ -463,3 +463,18 @@ L'inventario dei file Library e la prima estrazione source-backed sono registrat
 ## Matrice comparativa cross-methodology — 23 novembre 2026
 
 La prima matrice source-backed tra Price Action, Wyckoff, ICT/SMC e CRT è in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). Distingue geometria, evento osservabile, interpretazione metodologica e narrativa causale; conserva le definizioni attribuite alle fonti e impedisce equivalenze automatiche tra false breakout, Spring, liquidity raid e CRT purge. È preliminare: le fonti e le varianti del corpus non sono ancora state completate.
+
+## Estensione istituzionale — Market Structure, Positioning ed Execution
+
+La tassonomia include ora una lente istituzionale distinta dalle sole metodologie grafiche/retail. Il framework operativo di ricerca è in [docs/24_INSTITUTIONAL_MARKET_STRUCTURE_POSITIONING_EXECUTION.md](24_INSTITUTIONAL_MARKET_STRUCTURE_POSITIONING_EXECUTION.md).
+
+Famiglie da censire e confrontare:
+- microstruttura: order book, quote, spread, profondità, aggressor classification, resilienza, adverse selection e market impact;
+- partecipanti e mandati: asset manager, hedge fund/CTA, dealer, swap dealer, market maker, HFT/liquidity provider, hedger commerciali, corporate, sovereign e retail;
+- inventory/risk transfer: apertura/chiusura, hedge, roll, spread, basis, collateral e deleveraging;
+- opzioni: surface, skew, term structure, Greeks, dealer/customer positioning e hedging;
+- futures/positioning: curve, expiry, settlement, OI, COT per categoria e report type;
+- execution: VWAP, TWAP, POV, arrival price, implementation shortfall, spread, fees e market impact;
+- macro/intermarket: tassi nominali/reali, USD, curve, equity futures, volatilità, credito, commodities e flussi cross-asset.
+
+Questa estensione non presume la disponibilità dei dati L2/L3, opzioni o execution proprietaria. Ogni famiglia deve dichiarare prerequisiti, latenza, qualità, mapping dello strumento e livello di inferenza consentito. “Istituzionale” non è un'etichetta assegnabile da una candela o da un volume elevato.
