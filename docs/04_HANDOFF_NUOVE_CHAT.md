@@ -486,3 +486,5 @@ Consultare docs/16 sezioni 53–56 e docs/13 TS-G97…TS-G106. OB: la zona base 
 BPR In/Out è una transizione close-to-close, filtrata da time/BPR EMA/MT Candle/SuperTrend. L'entry BPR Out aggiunge passesAllMasterFilters e può essere respinta anche se l'evento/alert Out è valido. Entry Signal Router ha filter mask differenti per modalità: non introdurre un filtro universale e registrare sempre quali gate hanno qualificato il trigger. showSweepRR abilita il ramo di simulazione, non soltanto la visualizzazione.
 
 Prossimo gate: chiudere il mapping puntuale input→call-site dei restanti gruppi (inclusi alert, display/data gates e parametri hardcoded), poi revisione finale incrociata dei tre sorgenti. Non creare adapter/runtime prima del completamento e della review della matrice.
+
+La sezione 14.2 di docs/17 traduce questi rilievi in vincoli adapter: provenance/lifecycle OB, BPR source IDs e transizioni close-to-close, separazione event validity/entry eligibility, filter mask versionate e stati provisional/confirmed. Consultarla prima di disegnare i contratti evento definitivi.
