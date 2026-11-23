@@ -406,3 +406,10 @@ Prossimo: inventario completo input/call site e alert residuali, quindi revision
 Consultare docs/16 sezione 30 e docs/13 TS-G49…TS-G50. L'estrazione ha contato 268 input univoci: 123 bool, 58 color, 44 int, 20 float, 15 string, 6 session e 2 timeframe, suddivisi in 17 gruppi. Il conteggio non chiude la mappatura: ogni input va associato a default, range/enum, call site e impatto su calculation/state/display/alert. I parametri hardcoded vanno censiti separatamente. Non classificare toggle come puramente visuali senza verificarne i call site.
 
 Prossimo: completare mappatura input→funzioni/call site e alert, poi revisione finale di TrendSurfer e confronto incrociato con AMD/Contrarian. Contratto prodotto end-to-end in docs/17: macro, ricerca internet, social listening, Router, scenari e Forecast Ledger sono requisiti centrali.
+
+
+### TrendSurfer — Telegram webhook wrapper
+
+Consultare docs/16 sezioni 31–32 e docs/13 TS-G51…TS-G53. tgWrap produce testo o JSON per webhook Telegram, ma Pine non effettua HTTP: la delivery dipende da TradingView. Bot token solo nell'URL webhook protetto, mai in sorgente/input/messaggi; chat_id è dato di configurazione. Escaping JSON parziale, non replicare: usare serializer standard e secret store. Nessun webhook configurato.
+
+Prossimo: chiudere inventario call-site/input/alert e revisione incrociata; poi definire contratti comuni e primitive, senza ancora implementare adapter.
