@@ -1,0 +1,305 @@
+# 14 — Operating Intelligence, Macro Research e Market Surveillance
+
+Versione: 1.0 — 23 novembre 2026  
+Stato: specifica funzionale e architetturale; da integrare nel piano di implementazione  
+Dipendenza: Blueprint operativo (doc 11), prompt di ripresa (doc 12), matrice Pine (doc 13)
+
+---
+
+## 1. Principio fondamentale
+
+Market Intelligence & Adaptive Trading non è un indicatore, un segnalatore BUY/SELL o un semplice Expert Advisor. È un sistema di osservazione, ricerca, interpretazione, formulazione di scenari e valutazione continua dei mercati.
+
+Deve operare come un gruppo coordinato di funzioni specialistiche:
+- Macro & Central Bank Analyst;
+- Economic Calendar & Event Research Analyst;
+- Geopolitical & Policy Risk Analyst;
+- Intermarket Analyst;
+- Market Structure & Liquidity Analyst;
+- Methodology Research Analyst;
+- Quantitative Research & Validation;
+- Critical Reviewer / Contradiction Analyst;
+- Briefing & Communication Engine.
+
+Queste funzioni condividono un'unica base di evidenze e un unico stato del mercato. Non sono chatbot indipendenti né fonti che votano BUY/SELL.
+
+## 2. Orizzonti e cadenze di osservazione
+
+Il sistema deve mantenere una sorveglianza multi-orizzonte, distinguendo esplicitamente:
+1. **Strategic / macro:** settimane, mesi e ciclo economico.
+2. **Weekly outlook:** bias condizionato per la settimana, livelli e catalizzatori.
+3. **Daily context:** cosa è accaduto nella sessione precedente, cosa cambia oggi e quali eventi sono attesi.
+4. **Intraday surveillance:** aggiornamenti di prezzo, struttura, liquidità, sessioni, volatilità e news.
+5. **Event window:** preparazione pre-evento, reazione immediata, follow-through e rivalutazione post-evento.
+
+Cadenze funzionali:
+- briefing mattutino prima dell'apertura/sessione configurata;
+- briefing settimanale all'inizio della settimana;
+- aggiornamento pre-evento per eventi macro ad alto impatto;
+- monitoraggio intraday con notifiche solo per cambiamenti significativi;
+- riepilogo di fine giornata e confronto tra scenari attesi e risultati osservati.
+
+Gli orari, le sessioni e il calendario devono essere configurabili per strumento, broker e fuso orario. Nessuna frequenza o orario deve essere codificato assumendo un unico mercato.
+
+## 3. Dominio macroeconomico e monetario
+
+Il Macro Intelligence Engine deve raccogliere e contestualizzare almeno:
+
+- Federal Reserve, ECB, BoE, BoJ e altre banche centrali pertinenti;
+- tassi ufficiali, decisioni, verbali, minutes, conferenze, dichiarazioni e guidance;
+- CPI, core CPI, PCE, PPI, salari, NFP, disoccupazione, richieste sussidi;
+- PIL, consumi, vendite, PMI/ISM, produzione, credito e condizioni finanziarie;
+- Treasury nominali, TIPS, rendimenti reali, curva dei rendimenti e breakeven;
+- DXY e principali valute;
+- liquidità, condizioni di finanziamento e indicatori di stress;
+- revisioni dei dati, sorprese rispetto al consenso e divergenza tra aspettative e dato effettivo.
+
+Il sistema deve distinguere:
+- dato pubblicato;
+- consenso disponibile prima della pubblicazione;
+- precedente e precedente revisionato;
+- nowcast/forecast di terze parti;
+- interpretazione interna;
+- reazione del mercato.
+
+Non confondere inflazione alta con rialzo automatico dei rendimenti o oro ribassista: la reazione dipende da sorpresa rispetto alle attese, composizione del dato, funzione di reazione della banca centrale, posizionamento e condizioni già prezzate.
+
+## 4. Geopolitica, politica pubblica e news intelligence
+
+Il sistema deve osservare eventi con potenziale impatto sui mercati, tra cui:
+- conflitti, escalation, tregue, sanzioni e interruzioni delle catene di approvvigionamento;
+- politiche fiscali, dazi, restrizioni commerciali e decisioni governative;
+- elezioni e cambiamenti istituzionali quando incidono su policy o rischio;
+- energia, materie prime strategiche e infrastrutture;
+- dichiarazioni ufficiali e decisioni documentate di governi e istituzioni.
+
+Ogni elemento deve essere registrato con fonte, autore/ente, timestamp di pubblicazione, timestamp dell'evento, area geografica, strumenti/settori potenzialmente esposti, stato di verifica e aggiornamento.
+
+Regole:
+- separare fatto verificato, dichiarazione attribuita, indiscrezione, analisi e speculazione;
+- verificare le notizie importanti con fonti indipendenti e primarie quando disponibili;
+- gestire breaking news e successive smentite/correzioni;
+- evitare duplicati di agenzia e amplificazione di una stessa notizia;
+- non dedurre automaticamente una direzione di mercato dal tono politico della notizia.
+
+## 5. Economic Event Forecasting — previsione condizionata, non certezza
+
+Per ogni evento (es. CPI, PCE, NFP, FOMC) il sistema costruisce un dossier pre-evento:
+
+1. definizione dell'evento e timestamp ufficiale;
+2. consenso e distribuzione delle stime, con timestamp e fonte;
+3. dato precedente e revisioni;
+4. componenti/indicatori anticipatori pertinenti;
+5. nowcast esterni e loro storico di errore, se disponibile;
+6. condizioni macro correnti e funzione di reazione della banca centrale;
+7. reazioni storiche a sorprese comparabili, con regime e periodo espliciti;
+8. posizionamento/volatilità implicita e aspettative già incorporate, se i dati sono disponibili;
+9. scenari alternativi e cosa li confermerebbe;
+10. impatto potenziale distinto per strumento e orizzonte.
+
+Gli scenari devono includere almeno:
+- dato sopra le attese;
+- dato in linea;
+- dato sotto le attese;
+- dato misto o revisioni che cambiano la lettura;
+- eventuale sorpresa di composizione (es. headline vs core, servizi vs beni).
+
+Per ciascuno si analizzano possibili conseguenze su aspettative tassi, Treasury nominali/reali, USD, oro, Nasdaq e volatilità. La direzione non è una regola meccanica: un dato CPI superiore alle attese può produrre reazioni differenti in base a composizione, posizionamento, guidance e pricing precedente.
+
+Il sistema può stimare distribuzioni o intervalli solo quando dispone di dati, metodo e validazione adeguati. Deve mostrare l'incertezza, il campione, il regime di riferimento, l'errore storico e lo stato di calibrazione. Se mancano questi requisiti, produce scenari qualitativi e dichiara i limiti; non inventa percentuali.
+
+Dopo la pubblicazione:
+- acquisire il dato effettivo e le revisioni;
+- confrontare actual vs consensus e nowcast con snapshot pre-evento;
+- misurare la sorpresa per componente;
+- registrare la reazione su più finestre temporali;
+- distinguere reazione iniziale, follow-through e reversal;
+- aggiornare il modello solo tramite processo di ricerca controllato, non riscrivendo retroattivamente la previsione.
+
+## 6. Historical Analog & Regime Research
+
+Il sistema deve poter cercare episodi storici comparabili, non limitarsi a cercare un anno con numeri simili.
+
+Un analog deve confrontare vettori di condizioni:
+- regime inflazionistico e crescita;
+- politica monetaria e aspettative;
+- rendimenti reali e curva;
+- USD e condizioni di liquidità;
+- volatilità e correlazioni;
+- posizionamento e contesto geopolitico quando osservabili;
+- struttura e regime tecnico dello strumento.
+
+Ogni analog deve riportare periodo, criteri di selezione, differenze, dimensione campione e outcome osservati. Vietato selezionare soltanto analog che confermano la tesi corrente. Gli analog storici sono evidenza condizionata, non una previsione deterministica.
+
+## 7. Intermarket Intelligence
+
+Costruire una rappresentazione aggiornata delle relazioni rilevanti, con particolare attenzione a:
+- XAUUSD: USD, rendimenti reali/nominali, aspettative Fed, inflazione, rischio geopolitico, flussi e domanda ufficiale quando verificabili;
+- Nasdaq: rendimenti reali/nominali, aspettative sui tassi, USD, utili e guidance, breadth, volatilità e concentrazione;
+- relazioni tra oro, Nasdaq, DXY, Treasury, volatilità e altri asset pertinenti.
+
+Le correlazioni devono essere dinamiche, misurate su finestre e regimi differenti. Una correlazione storica non è una legge causale né una relazione stabile. Evidenziare rotture di correlazione e spiegazioni alternative.
+
+## 8. Market Narrative e Scenario Intelligence
+
+Per ogni strumento e orizzonte il sistema mantiene:
+- scenario rialzista;
+- scenario ribassista;
+- scenario laterale/di consolidamento;
+- scenario di transizione/event risk.
+
+Ogni scenario include:
+- tesi e meccanismo causale ipotizzato;
+- evidenze favorevoli;
+- evidenze contrarie;
+- dati mancanti e qualità delle fonti;
+- livelli e condizioni strutturali;
+- catalizzatori macro/eventi;
+- trigger di attivazione;
+- condizioni di invalidazione;
+- orizzonte temporale;
+- prossima verifica richiesta.
+
+Il sistema deve rispondere a domande del tipo:
+- Che cosa è cambiato rispetto al briefing precedente?
+- Perché il bias settimanale è cambiato o resta invariato?
+- Quale informazione supporta la tesi e quale la contraddice?
+- Quale evento potrebbe invalidarla?
+- Il prezzo sta confermando il contesto macro oppure lo sta smentendo?
+- Quale condizione manca per trasformare un contesto interessante in un'opportunità?
+
+Un bias settimanale non è un ordine, una certezza o un invito a entrare. Può restare neutrale o conflittuale.
+
+## 9. Daily Briefing e comunicazione proattiva
+
+Il briefing mattutino deve contenere:
+
+1. **Executive summary:** stato generale e cambiamenti rispetto al giorno precedente.
+2. **Overnight recap:** sessioni, movimenti, volatilità, livelli toccati e reazioni.
+3. **Macro dashboard:** Fed, tassi, rendimenti reali, USD, dati e aspettative.
+4. **News/geopolitics:** eventi verificati, impatto potenziale, fonti e incertezza.
+5. **Economic calendar:** eventi del giorno/settimana, orari, consenso, precedente e rischio.
+6. **Instrument view:** XAUUSD, Nasdaq e altri strumenti abilitati; multi-timeframe e intermarket.
+7. **Scenario board:** bull/base/bear/transition, evidenze pro/contro, trigger e invalidazione.
+8. **Watchlist:** livelli e condizioni da monitorare, non segnali anticipati.
+9. **No-trade / wait conditions:** perché non agire può essere la conclusione corretta.
+10. **Source & freshness footer:** fonti consultate, ultimo aggiornamento, dati mancanti e problemi di feed.
+
+Notifiche intraday solo per cambiamenti di stato significativi: livello raggiunto con reazione, rottura confermata, scenario invalidato, news verificata ad alto impatto, dato macro pubblicato, divergenza macro/prezzo o deterioramento della qualità dei dati. Evitare notifiche ripetitive sullo stesso stato.
+
+Il riepilogo serale confronta ciò che era stato ipotizzato con ciò che è realmente accaduto, inclusi i no-trade.
+
+## 10. Architettura logica proposta
+
+Pipeline funzionale:
+
+1. **Source & Data Ingestion:** prezzi, calendari, banche centrali, statistiche, news, documenti e feed.
+2. **Evidence & Provenance Store:** contenuto originale, URL/documento, publisher, timestamp, acquisizione, hash/versione, affidabilità e stato verifica.
+3. **Macro & Event Engine:** serie macro, policy, consenso, nowcast, surprise e dossier evento.
+4. **Geopolitical & News Engine:** eventi, entità, impatti potenziali, verifica e aggiornamenti.
+5. **Intermarket Engine:** relazioni, sensitività, correlazioni e regime.
+6. **Market Intelligence Engine:** primitive, indicatori adattati, struttura, liquidità, fasi e Market State.
+7. **Historical Analog Engine:** ricerca di periodi comparabili e risultati condizionati.
+8. **Scenario Intelligence:** scenari multi-orizzonte, prove, contraddizioni, trigger e invalidazioni.
+9. **Opportunity Assessment:** valuta se esiste una configurazione tecnica coerente e matura.
+10. **Risk Engine:** deterministico, separato dall'AI, con limiti e controlli espliciti.
+11. **Research & Calibration:** replay point-in-time, forecast log, valutazione, calibrazione e drift.
+12. **Briefing & Alert Engine:** report mattutini/settimanali, aggiornamenti e notifiche.
+
+La pipeline non è un semplice flusso lineare: gli eventi aggiornano lo stato, lo scenario può cambiare e la revisione critica può chiedere nuove evidenze.
+
+## 11. Ruolo dell'AI e separazione dei compiti
+
+L'AI deve:
+- sintetizzare fonti e documenti;
+- estrarre fatti, eventi, aspettative e relazioni;
+- proporre ipotesi e scenari;
+- confrontare evidenze favorevoli e contrarie;
+- identificare informazioni mancanti e contraddizioni;
+- spiegare i cambiamenti in linguaggio comprensibile;
+- suggerire ricerche e test da eseguire.
+
+I motori deterministici devono:
+- calcolare indicatori, feature, livelli, eventi e timestamp;
+- applicare regole point-in-time;
+- calcolare esposizione, sizing, limiti e controlli di rischio;
+- registrare risultati e metriche in modo riproducibile.
+
+L'AI non può inventare dati, alterare prezzi, aggirare il Risk Engine, trasformare una narrativa in autorizzazione all'ordine o dichiarare calibrata una probabilità non validata.
+
+Un modello linguistico può assistere l'analisi, ma non è da solo un modello quantitativo predittivo. Le sue affermazioni devono essere riconducibili a evidenze registrate.
+
+## 12. Forecast Ledger e apprendimento verificabile
+
+Ogni previsione/scenario deve essere salvato prima dell'evento o dell'orizzonte di valutazione, con:
+- forecast_id e versione del modello;
+- timestamp di emissione e cutoff informativo;
+- strumento, evento e orizzonte;
+- scenario e condizioni;
+- evidenze e fonti disponibili in quel momento;
+- consenso/nowcast snapshot;
+- trigger, invalidazione e incertezza;
+- outcome successivo, misurato con definizione preimpostata;
+- errore, score appropriato e note di revisione.
+
+La valutazione deve includere benchmark semplici, baseline, Brier/log loss quando applicabili, calibration curves, errori per regime, copertura degli intervalli, falsi allarmi, stabilità e costi di transazione quando si passa a test di strategia.
+
+Le previsioni non possono essere modificate retroattivamente. Le correzioni sono nuove versioni con audit trail. Registrare anche scenari non attivati e decisioni di attesa/no-trade.
+
+## 13. Gerarchia decisionale e conflitti
+
+Nessuna singola fonte domina sempre. In caso di conflitto:
+- non fare media ingenua tra segnali;
+- mantenere le evidenze separate per dominio e orizzonte;
+- verificare qualità, freschezza, causalità e dipendenze;
+- distinguere conflitto temporale (macro settimanale vs intraday) da conflitto informativo;
+- mantenere più scenari aperti;
+- abbassare la qualità della conclusione o dichiarare INSUFFICIENT_DATA;
+- richiedere conferme specifiche senza inventarle.
+
+Esempio: macro favorevole all'oro ma struttura H1 deteriorata non equivale a BUY. Può significare bias strategico positivo e timing operativo non maturo.
+
+## 14. Requisiti di accuratezza e limiti
+
+L'obiettivo è massimizzare accuratezza, qualità delle evidenze e capacità di aggiornamento. Nessun sistema può garantire funzionamento o previsione al 100% in mercati non stazionari.
+
+Il sistema deve essere progettato per:
+- minimizzare look-ahead, leakage e survivorship bias;
+- conservare snapshot point-in-time di news, consenso e revisioni;
+- dichiarare copertura e freschezza dei feed;
+- distinguere causalità, correlazione e semplice coincidenza;
+- misurare falsi positivi e falsi negativi;
+- evitare overfitting e narrative fitting;
+- includere scenari contrari e condizioni di invalidazione;
+- degradare in modo sicuro quando i dati sono mancanti o contraddittori;
+- non eseguire ordini reali; eventuale paper/demo solo dopo criteri e autorizzazione umana separata.
+
+## 15. Ordine di sviluppo
+
+1. Formalizzare data model comune per evidenze macro, news, eventi e forecast.
+2. Inventariare fonti e disponibilità/costi/licenze/limiti di ciascun feed (zero-cost-first).
+3. Implementare acquisizione, provenance, timestamp e snapshot point-in-time.
+4. Implementare calendario economico e dossier pre/post evento.
+5. Implementare Macro/Intermarket State e relative feature misurabili.
+6. Implementare news/geopolitical event registry con verifica e deduplica.
+7. Integrare questi domini nel Market State e Scenario Intelligence già definiti nel Blueprint.
+8. Implementare Forecast Ledger e benchmark di valutazione.
+9. Implementare Daily/Weekly Briefing e alert significativi.
+10. Integrare le evidenze tecniche dei tre Pine solo dopo la matrice funzione-per-funzione e il contratto comune.
+11. Validare separatamente forecast macro, scenari di mercato e opportunity assessment.
+12. Solo dopo risultati fuori campione valutare paper/demo controllato.
+
+## 16. Criteri di accettazione del prodotto finale
+
+Il sistema è funzionalmente maturo quando può:
+- produrre briefing mattutini e settimanali con fonti, cutoff e dati mancanti;
+- spiegare cosa è successo e perché è rilevante senza spacciare ipotesi per fatti;
+- costruire scenari condizionati per CPI/FOMC/NFP e valutare gli outcome;
+- monitorare macro, geopolitica, intermarket e struttura tecnica insieme;
+- mantenere bias strategico e timing operativo distinti;
+- aggiornare scenari quando cambiano dati, news o prezzo;
+- registrare ogni forecast e ogni no-trade;
+- dimostrare nel tempo, con benchmark e test point-in-time, quali componenti aggiungono valore;
+- non produrre ordini o superare i limiti del Risk Engine.
+
+Questa specifica amplia la visione del prodotto; non dichiara implementate le funzioni sopra elencate.
