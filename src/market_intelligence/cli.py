@@ -1,0 +1,104 @@
+"""Command-line entry point for the local application."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+
+from .settings import settings
+from .storage import SQLiteStore
+
+
+def cmd_status(_: argparse.Namespace) -> int:
+    settings.ensure_directories()
+    store = SQLiteStore(settings.database_path)
+    store.initialize()
+    print(json.dumps({
+        "application": "Market Intelligence & Adaptive Trading",
+        "version": "0.1.0",
+        "runtime": "local",
+        "database": str(settings.database_path),
+        "market_data_dir": str(settings.market_data_dir),
+        "storage": store.counts(),
+        "configured_symbols": list(settings.default_symbols),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_mt5_check(_: argparse.Namespace) -> int:
+    from .mt5_adapter import MT5Adapter
+    adapter = MT5Adapter(settings.mt5_terminal_path)
+    try:
+        adapter.connect()
+        print(json.dumps(adapter.account_context(), indent=2, ensure_ascii=False))
+        return 0
+    finally:
+        adapter.close()
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    from .mt5_adapter import MT5Adapter, save_parquet, utc_now
+    settings.ensure_directories()
+    store = SQLiteStore(settings.database_path)
+    store.initialize()
+    started = utc_now()
+    adapter = MT5Adapter(settings.mt5_terminal_path)
+    try:
+        adapter.connect()
+        info, frame = adapter.fetch_rates(args.symbol, args.timeframe, args.bars)
+        context = adapter.account_context()
+        output = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
+        store.record_instrument(
+            broker=context.get("company") or "MT5", server=context.get("server"),
+            symbol=args.symbol, info=info, observed_at=utc_now(),
+        )
+        store.record_sync((
+            "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
+            frame["time"].iloc[0].isoformat(), frame["time"].iloc[-1].isoformat(),
+            str(output), "SUCCESS", None, started, utc_now(),
+        ))
+        print(json.dumps({
+            "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
+            "requested_bars": args.bars, "received_bars": len(frame),
+            "first_timestamp": frame["time"].iloc[0].isoformat(),
+            "last_timestamp": frame["time"].iloc[-1].isoformat(),
+            "source": "MT5_BROKER_CFD", "parquet": str(output),
+        }, indent=2, ensure_ascii=False))
+        return 0
+    except Exception as exc:
+        try:
+            store.record_sync((
+                "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, 0,
+                None, None, None, "FAILED", str(exc), started, utc_now(),
+            ))
+        except Exception:
+            pass
+        print(f"Sincronizzazione fallita: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        adapter.close()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="miat", description="Market Intelligence & Adaptive Trading — local runtime")
+    sub = parser.add_subparsers(dest="command", required=True)
+    status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
+    status.set_defaults(func=cmd_status)
+    mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
+    mt5.set_defaults(func=cmd_mt5_check)
+    sync = sub.add_parser("sync-candles", help="Scarica OHLC da MT5 e li archivia in Parquet")
+    sync.add_argument("--symbol", required=True, help="Simbolo esatto del broker, ad es. XAUUSD o US100.cash")
+    sync.add_argument("--timeframe", default="M15", help="M1, M5, M15, M30, H1, H4, D1, W1, MN1")
+    sync.add_argument("--bars", type=int, default=1000)
+    sync.set_defaults(func=cmd_sync)
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
