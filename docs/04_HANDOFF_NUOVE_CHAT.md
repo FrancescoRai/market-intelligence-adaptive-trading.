@@ -1113,3 +1113,23 @@ Review cumulativa: Defendi pp.2–230/477; Nison pp.1–205/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.231–250; Nison pp.206–215; Villahermosa/Wyckoff pp.231–240. Continuare poi con riconciliazione Source Registry e matrici. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Tredicesima tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.231–240, Nison pp.206–215, Villahermosa/Wyckoff pp.231–240. Leggere docs/36 §44–46.
+
+Decisioni da preservare:
+- Bollinger: SMA/MA, lookback, deviazione standard (sample/population), multiplier, input, timeframe e warm-up espliciti. Bandwidth/%B derivano dalle stesse bande. Squeeze non dà direzione e non prova short squeeze/long liquidation.
+- DMI/ADX: definire Wilder smoothing, +DM/−DM, TR, DI, DX, ADX, seed e warm-up. ADX misura forza, non direzione; +DI/−DI sono direzionali. Soglie 20/22 source-specific e discrepanza Defendi conservata.
+- Nison scouting parties/beachhead sono metafore per price behavior; non inferire identità/intento di grandi trader da close/penetration.
+- Change of Polarity: reference lifecycle con break, acceptance, retest e response. Non convertire retroattivamente support/resistance. Test count, volume e OI sono feature separate; OI non è volume e non è direzionale.
+- Wyckoff Phase B/C può essere ambiguo; mantenere candidate labels e risolvere con eventi successivi senza look-ahead.
+- Strutture minori legate a parent structure/timeframe/pivot lineage. Volume/Weis Waves/VPOC/gap/momentum separati da absorption/institutional interest/urgency narrative.
+- Gap nei case studies richiede session calendar; non equiparare gap sessionale a FVG.
+
+Review cumulativa: Defendi pp.2–240/477; Nison pp.1–215/316; Villahermosa/Wyckoff pp.2–240/248. Visual review sistematica non eseguita; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.241–260; Nison pp.216–225; Villahermosa/Wyckoff pp.241–248 (ultime pagine). Poi completare la review, fare riconciliazione Source Registry e aggiornare docs/22–23 e Reference Maps. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
