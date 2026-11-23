@@ -12,11 +12,11 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
     features = bars.assign(true_range=[2.0, 2.0, 2.0], atr_2=[None, 2.0, 2.0])
     swings = pd.DataFrame([
         {"pivot_time": times[0], "confirmed_at": times[1], "event_type": "SWING_HIGH", "price": 2.0},
-        {"pivot_time": times[1], "confirmed_at": times[3] if len(times) > 3 else times[-1] + pd.Timedelta(minutes=15), "event_type": "SWING_LOW", "price": 1.0},
+        {"pivot_time": times[1], "confirmed_at": times[-1] + pd.Timedelta(minutes=15), "event_type": "SWING_LOW", "price": 1.0},
     ])
     structure = pd.DataFrame([
         {"event_time": times[2], "event_type": "BREAK_ABOVE_SWING_HIGH", "structure_event": "BULLISH_INITIAL_BREAK"},
-        {"event_time": times[3] if len(times) > 3 else times[-1] + pd.Timedelta(minutes=15), "event_type": "BREAK_BELOW_SWING_LOW", "structure_event": "BEARISH_CHOCH"},
+        {"event_time": times[-1] + pd.Timedelta(minutes=15), "event_type": "BREAK_BELOW_SWING_LOW", "structure_event": "BEARISH_CHOCH"},
     ])
     levels = pd.DataFrame([{
         "level_id": "DAY:2025-12-31:HIGH", "period_type": "DAY",
@@ -33,6 +33,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
     assert len(snapshot["liquidity_levels"]) == 1
+    assert snapshot["observations"]["latest_ohlc"]["time"] == times[1].isoformat()
     target = tmp_path / "market_state.json"
     write_market_state(snapshot, target)
     assert target.exists()
@@ -68,3 +69,43 @@ def test_market_state_history_is_immutable_and_deduplicated(tmp_path):
     store.record_market_state(newer)
     assert store.counts()["market_state_snapshots"] == 2
     assert store.latest_market_state("XAUUSD") == newer
+
+
+def test_market_state_uses_only_bars_with_proven_close_availability():
+    times = pd.date_range("2026-01-01", periods=4, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        "low": [0, 1, 2, 3], "close": [1.5, 2.5, 3.5, 4.5],
+    })
+    features = bars.assign(true_range=[1.0, 2.0, 3.0, 4.0])
+
+    snapshot = build_market_state(
+        bars, features, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(),
+    )
+
+    assert snapshot["observations"]["status"] == "AVAILABLE"
+    assert snapshot["observations"]["latest_ohlc"]["time"] == times[1].isoformat()
+    assert snapshot["observations"]["latest_ohlc"]["available_at"] == times[2].isoformat()
+    assert snapshot["observations"]["latest_ohlc"]["close"] == 2.5
+    assert snapshot["observations"]["quantitative_features"]["true_range"] == 2.0
+
+
+def test_market_state_returns_insufficient_data_without_completed_bar():
+    times = pd.date_range("2026-01-01", periods=2, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2], "high": [2, 3],
+        "low": [0, 1], "close": [1.5, 2.5],
+    })
+
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[0].isoformat(),
+    )
+
+    assert snapshot["observations"]["status"] == "INSUFFICIENT_DATA"
+    assert snapshot["observations"]["latest_ohlc"] is None
+    assert snapshot["market_state"]["regime"] == "UNKNOWN"
+    assert snapshot["missing_information"] == [
+        "No completed OHLC bar is provably available at as_of."
+    ]
