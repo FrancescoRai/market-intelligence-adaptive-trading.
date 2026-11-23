@@ -306,3 +306,11 @@ Introdurre un Router adattivo: lettura macro/swing, Wyckoff, CRT, MSNR, IPDA/AMD
 La matrice `docs/13_MATRICE_TRACCIABILITA_PINE.md` ora include AMD-01…AMD-13, flusso causale, parametri, mapping con primitive esistenti e rilievi AMD-G01…AMD-G12. Punto importante: il Pine dichiara `fvgZones = array.new<FvgZone>()` senza `var`, possibile problema di persistenza da verificare in TradingView. Pending retest senza expiry/invalidation, gestione intrabar e statistiche BE richiedono attenzione. Non implementare adapter né modificare runtime finché l'audit dei tre sorgenti non è completo.
 
 Confronto repository: `src/market_intelligence/fvg.py` è già un detector FVG a tre candele causale, con disponibilità al bar open successivo; AMD va modellato come filtro/contestualizzazione + state machine + zone lifecycle, non come un secondo detector FVG. `sessions.py` gestisce timezone IANA/DST; è preferibile al fixed UTC offset del Pine. `features.py` usa ATR rolling SMA e non replica Pine `ta.atr`.
+
+
+
+### AMD — esito della verifica causale approfondita
+
+La rilettura del Pine completo ha precisato i rischi: `fvgZones` è dichiarato senza `var` (a differenza degli array trade/pending), quindi il lifecycle delle zone FVG non persiste tra barre; il pattern FVG può essere confermato dopo uno sweep pur includendo candele precedenti allo sweep; BE/trailing modificano lo stop con high/low della stessa barra prima del test d'uscita; il limite maxPyramid esclude i pending nonostante il tooltip dichiari il contrario; i breakeven incrementano anche il contatore vittorie; sessioni basate su offset UTC fisso e assegnate con priorità TF1/TF2/TF3; retest assegna un fill teorico sul bordo senza sequenza intrabar dimostrabile. Tutto documentato come AMD-G01 e AMD-G13…G18 in `docs/13_MATRICE_TRACCIABILITA_PINE.md`.
+
+Vincolo per l'implementazione futura: un FVG deve portare i timestamp delle tre candele e l'available_at; lo sweep deve avere un timestamp point-in-time; la regola di sequenza deve essere esplicita. Zone, pending setup e simulazione trade sono lifecycle distinti. Nessun adapter finché non è concluso anche TrendSurfer e la matrice completa.
