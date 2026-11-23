@@ -334,3 +334,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Chiarito che il posizionamento istituzionale è un'ipotesi da corroborare con fonti indipendenti (COT con ritardo, futures OI/volumi, opzioni, flussi/ETF e price-volume); non si deduce l'identità o l'intenzione degli operatori dal solo grafico.
 - Rafforzato il passaggio di challenge/falsificazione: evidenze contrarie, indipendenza delle prove, invalidazione, possibilità di contraddire utente e sistema, no-trade.
 - Specifica documentale soltanto; nessuna modifica runtime, nessun test/Actions/CI/backtest eseguito.
+
+
+## 2026-11-23 — External Research, sentiment retail e Router adattivo
+
+- Formalizzato confronto esterno con studi, economisti, strategist, trader e community: ricerca per stress-test delle ipotesi, fonti datate/citate, distinzione fatti/interpretazioni/previsioni e valutazione di credibilità e limiti.
+- Specificato un modulo retail/social sentiment separato (Reddit e altre piattaforme candidate); Finnhub candidato per news/calendario/dati secondo endpoint disponibili. API, copertura, termini, costi, latenza e retention da verificare; nessuna disponibilità gratuita presunta.
+- Il sentiment contrarian è ipotesi da validare out-of-sample, non segnale automatico né prova di posizionamento istituzionale. Distinguere sentiment retail, analisti, COT, OI, opzioni e flussi.
+- Formalizzato Adaptive Methodology & Opportunity Router: framework diversi possono coesistere su timeframe diversi; confronto, conflitti e doppio conteggio gestiti centralmente; un solo Risk/Position Manager deterministico conserva autorità sul rischio.
+- Richiamato il problema dei vecchi placeholder (es. retail LONG 82% e valori macro/news statici): non sono dati reali e vanno esclusi da ogni inferenza.
+- Aggiornati blueprint e specifica operativa esistenti; nessun nuovo documento creato. Modifica documentale soltanto, nessun test/Actions/CI/backtest.
