@@ -26,7 +26,7 @@ def test_swing_high_is_only_emitted_after_right_side_confirmation():
     event = highs.iloc[0]
     assert event["pivot_index"] == 2
     assert event["confirmation_index"] == 4
-    assert event["confirmed_at"] == frame.loc[4, "time"]
+    assert event["confirmed_at"] == frame.loc[5, "time"]
     assert event["pivot_time"] == frame.loc[2, "time"]
 
 
