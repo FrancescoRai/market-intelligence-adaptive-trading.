@@ -69,3 +69,39 @@ def test_close_beyond_level_marks_broken_instead_of_swept():
     events = track_liquidity_level_states(bars, levels)
     assert events.iloc[0]["state"] == "BROKEN"
     assert events.iloc[0]["reason"] == "CLOSE_BEYOND_LEVEL"
+
+
+
+def test_level_interactions_before_available_at_are_ignored():
+    times = pd.date_range("2026-01-01", periods=5, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times,
+        "high": [10.5, 9.7, 9.8, 9.9, 9.8],
+        "low": [9.8, 9.4, 9.5, 9.6, 9.5],
+        "close": [10.2, 9.6, 9.7, 9.8, 9.7],
+    })
+    levels = pd.DataFrame([{
+        "level_id": "PDH-LATE-1", "level_type": "PREVIOUS_DAY_HIGH",
+        "price": 10.0, "tolerance": 0.05, "available_at": times[2],
+    }])
+    events = track_liquidity_level_states(bars, levels)
+    assert events.empty
+
+
+def test_equal_low_pool_uses_symmetric_sweep_and_break_rules():
+    times = pd.date_range("2026-01-01", periods=5, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times,
+        "high": [10.5, 10.4, 10.3, 10.2, 10.1],
+        "low": [10.1, 9.8, 9.7, 9.6, 9.5],
+        "close": [10.3, 10.1, 10.2, 9.8, 9.7],
+    })
+    levels = pd.DataFrame([{
+        "level_id": "EQL-1", "level_type": "EQUAL_LOWS_POOL",
+        "price": 10.0, "tolerance": 0.05, "available_at": times[1],
+    }])
+    events = track_liquidity_level_states(bars, levels)
+    assert events["state"].tolist() == ["SWEPT", "BROKEN"]
+    assert events.iloc[0]["reason"] == "WICK_BREACH_AND_CLOSE_BACK"
+    assert events.iloc[1]["reason"] == "CLOSE_BEYOND_LEVEL"
+    assert events["event_time"].tolist() == [times[2], times[4]]
