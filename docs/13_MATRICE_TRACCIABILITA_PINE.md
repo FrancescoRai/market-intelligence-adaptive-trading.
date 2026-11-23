@@ -782,3 +782,20 @@ Decisione: Reference Registry tipizzato (PointLevel, RangeReference, ZoneReferen
 | Repository | Directional efficiency, ATR ratio, swing/structure breaks; OHLC/TR/ATR SMA | Nessun engine EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/BF canonico ancora documentato | Feature Registry da specificare; ATR Pine RMA vs ATR SMA non equivalenti |
 
 Decisione: niente trend score universale e niente somma di voti. Separare primitive, context state, trigger event, filter assessment e methodology interpretation. Correlation groups per componenti MT condivisi, EMA750 gate, SuperTrend e momentum/pivot. Dettagli e gate in docs/17 sezione 29.
+
+### 5.39 Cross-source Rejection & Acceptance
+
+| Sorgente | Pattern | Geometria/prerequisito | Cosa NON significa |
+|---|---|---|---|
+| Contrarian | Rejection point level | High oltre livello e close sotto; oppure low sotto e close sopra | Nessuna soglia wick minima; distinto da sweep ATR |
+| Contrarian | Sweep | Stessa wick breach + close reclaim, con superamento minimo 0.05 ATR | Non è fake break multi-bar |
+| Contrarian | Fake break | Close precedente oltre livello, close corrente rientra | Non richiede wick breach corrente |
+| AMD | Manipulation + FVG | Primo wick oltre accumulation boundary; FVG ATR successivo e close rispetto al range | Non richiede reclaim same-bar; non è rejection autonoma |
+| AMD | FVG retest | OHLC overlap zona pending; prezzo simulato al bordo vicino | Non è candle rejection e non è fill osservato |
+| TrendSurfer | MT/BF/VIDYA/EMA750 rejection | Wick touch/cross + body hold o geometria EMA specifica; filter mask per detector | Non è first touch generico e non condivide una mask universale |
+| TrendSurfer | OB rejection | Wick endpoint dentro zona + candle color + close-to-extreme threshold | Non richiede close fuori zona; full traverse può non qualificare |
+| TrendSurfer | Session external rejection | Close break, poi wick retest/hold con body oltre bordo | Pattern sequenziale, non singolo wick rejection |
+| TrendSurfer | Session midline rejection | Wick attraversa midline, body resta da un lato; nessun break precedente richiesto | Non equivale a external rejection |
+| TrendSurfer | First touch / BPR In-Out | Intersezione OHLC linea / transizione close-to-close BPR | Touch e transizione zona non sono rejection |
+
+Decisione: primitive geometriche atomiche e pattern methodology-specific. Acceptance non coincide con una singola close oltre il livello; richiede una regola MIE esplicita di persistenza/retest/hold. Dettagli e payload in docs/17 sezione 30.
