@@ -1319,3 +1319,17 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Definito in docs/37 il contratto minimo per migration runner e la necessità di ricostruire il baseline storico prima di assegnare significato alle righe 1 e 2.
 - **Stato: audit completato; remediation A-015 NON implementata.** Nessuna modifica runtime o schema.
 - A-015 resta prerequisito per A-016. Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
+
+
+## 2026-11-24 — A-015: ricostruzione storica schema SQLite
+
+- Esaminato il log Git completo disponibile per `src/market_intelligence/storage.py` e confrontate le cinque revisioni storiche.
+- Ricostruite tre forme strutturali: S1 (tabelle `instruments` e `data_sync_runs`), S2 (aggiunta `sync_cursors`), S2+MS (aggiunta `market_state_snapshots`).
+- Evidenza critica: `market_state_snapshots` e il relativo indice sono stati aggiunti nel commit `567196114652f2361aa0b0beefac39115981e9f7` senza incrementare `schema_migrations`; il marker massimo è rimasto 2. Non esiste evidenza storica per un marker 3.
+- La correzione di formattazione nel commit `06ee02d9ba9726fe30fc87890627ad591b4ebe39` non ha modificato il DDL.
+- Conseguenza: i marker 1/2 non sono sufficienti a identificare lo schema effettivo; l'adozione legacy dovrà basarsi su fingerprint strutturali completi e fallire in modo esplicito in caso di ambiguità.
+- Matrice preliminare DB vuoto/S1/S2/S2+MS/ambiguo/futuro e decisioni registrate in docs/37, sezione A-015.
+- A-015: ricostruzione Git completata per le revisioni disponibili; fingerprint esatto, migration registry e remediation runtime ancora da definire/implementare.
+- A-016 resta bloccato da A-015. A-014 (UNIQUE con server NULL) resta separato.
+- Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine eseguito. Test futuri solo da scrivere, non eseguire. Docs/17 §32.4 resta NON CHIUSO.
+- Commit documentazione docs/37: `141018abd497b3f42b17fb684a39bfa1b1c4ac59`.
