@@ -58,3 +58,12 @@ I documenti di baseline sono stati pubblicati nel repository privato sul branch 
 Prima di proseguire, consultare `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`: contiene la trascrizione integrale del PDF `Trading note.pdf` di 177 pagine, organizzata con separatori delle pagine originali. Comprende i documenti 00–10 e conserva anche eventuali versioni ripetute presenti nella fonte. Non usare i precedenti riepiloghi come sostituti della fonte.
 
 Il file integrale è già presente su `main`. Il successivo lavoro consiste nel verificare e riallineare gli undici file specialistici separati, preservando tutto il contenuto della fonte, senza ridurli a riassunti. Non avviare sviluppo software finché la chiusura documentale non è verificata.
+
+
+## Ripresa operativa aggiornata — 23 novembre 2026
+
+La fonte integrale `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md` e gli undici file autonomi `docs/00_*_SOURCE.md`–`docs/10_*_SOURCE.md` sono presenti su `main`. I file individuali sono estrazioni testuali delle pagine del PDF, non riscritture sintetiche. Per il Documento 00 sono state mantenute entrambe le versioni presenti nella fonte.
+
+**Prossimo passo obbligatorio:** verificare che ciascun file individuale copra esattamente le pagine assegnate e che il testo corrisponda al pacchetto integrale; quindi confrontare i documenti 00–10 per individuare sovrapposizioni, contraddizioni, dipendenze e decisioni aperte. Non correggere o armonizzare le fonti senza registrare esplicitamente la discrepanza e la decisione approvata.
+
+**Metodo di lavoro:** modifiche dirette ai file su `main`, senza PR, branch, Actions o CI. Prima di lavorare da un secondo PC, sincronizzare con `main`; evitare modifiche simultanee allo stesso file. Ogni batch deve aggiornare questo Handoff e il Registro. Non iniziare lo sviluppo del codice prima della chiusura documentale e dei contratti architetturali.
