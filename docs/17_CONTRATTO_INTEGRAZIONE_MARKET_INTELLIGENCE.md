@@ -1069,3 +1069,14 @@ Applicare [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_A
 ## 43. Contratto financial plumbing, Fed operations e options expiry
 
 Applicare [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md). Separare policy stance, balance-sheet policy e implementation; riserve aggregate non equivalgono a funding capacity distribuita. Treasury issuance, dealer balance sheet, repo e collateral sono canali distinti. Options OI non rivela dealer inventory; expiry deve includere AM/PM, fixing, exercise e settlement. Gamma e hedge demand sono model estimates salvo inventory osservata. Calendario eventi è contesto, non direzione.
+
+
+## 44. Knowledge Acquisition & Research Library — requisito trasversale
+
+La Market Intelligence non può affidarsi alla conoscenza implicita dell'LLM né a ricerche occasionali. La conoscenza persistente deve essere esterna al modello, versionata, interrogabile e auditabile. Il nuovo documento [docs/31 — Knowledge Acquisition, Research Library & Evidence-Grounded Intelligence](31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md) specifica Source Registry, pipeline di acquisizione/studio, Knowledge Records, Evidence Ledger, Knowledge Graph, retrieval ibrido, ricerca istituzionale e criteri di trasferibilità.
+
+Il corpus tecnico iniziale comprende gli 86 PDF censiti in docs/21, ma inventario e ricerca semantica preliminare non equivalgono a lettura completa: review page-level, OCR e visual review restano parziali. Per Fed, Treasury, repo/funding, dealer positioning, opzioni, expiry, auction e microstruttura occorre costruire un corpus specialistico con fonti primarie e ricerca accademica, includendo risultati contrari e limiti metodologici. Le fonti seed raccolte in docs/24–30 non costituiscono ancora una biblioteca istituzionale integralmente acquisita e revisionata.
+
+Ogni affermazione deve distinguere OBSERVED, SOURCE_CLAIM, DERIVED, ESTIMATED, INFERRED, HYPOTHESIS, NARRATIVE e UNKNOWN. Il bot deve poter restituire KNOWLEDGE_GAP, DATA_GAP e NOT_TRANSFERABLE. Documented non significa formalized, implementable o empirically validated. Nessuna regola diventa operativa per il solo fatto di essere stata estratta da un testo.
+
+Questo requisito è parte del gate documentale: non autorizza runtime, adapter, test/CI, ordini o deployment. Il gate pre-adapter resta aperto.
