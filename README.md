@@ -151,3 +151,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — quinta tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.91–110, Nison pp.86–105 e Villahermosa/Wyckoff pp.91–110: Heikin Ashi ricorsivo, trendline/SR/volume, Harami/Tweezers/Belt-Hold e lifecycle Wyckoff PS/PSY/SC/BC. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — sesta tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.111–130, Nison pp.106–125 e Villahermosa/Wyckoff pp.111–130: canali/breakout/pullback, pattern candlestick reversal/continuation e sequenza Wyckoff Automatic Rally/Reaction, Secondary Test e Phase B. Review parziale; nessuna validazione empirica o edge dimostrato.
