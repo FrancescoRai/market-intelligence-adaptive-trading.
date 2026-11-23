@@ -427,3 +427,55 @@ Le pp.150 iniziano Upthrust After Distribution (UTAD), definito come shock rialz
 ## 28. Changelog
 
 - 2026-11-23: settima tranche page-level; Defendi pp.131–150, Nison pp.126–145, Villahermosa/Wyckoff pp.131–150. Aggiunti gap/lap, H&S/Cup&Handle/doppi-tripli, windows Nison, VSA tests e Shakeout/Spring/UTAD.
+
+
+## 29. Ottava tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 29.1 Defendi — PDF pp.151–170
+
+Le pp.151–157 completano doppi/tripli minimi e massimi. La fonte descrive una sequenza di perfezionamento: primo estremo, reazione intermedia, secondo test, rottura di trendline/neckline, eventuale pullback e role reversal. La figura è completata dalla rottura del livello intermedio, non dal semplice doppio test. I volumi e gli oscillatori sono attributi contestuali; i target sono proiezioni geometriche. Il sistema deve registrare swing, tolleranza tra estremi, distanza/durata della reazione, neckline e completion event senza fissare a posteriori i parametri.
+
+Le pp.158–163 introducono Diamond Top, Three Peaks and Dome House e spike top/bottom. Diamond combina espansione e successiva contrazione del range/volatilità prima della rottura; Three Peaks and Dome House è una struttura complessa e fortemente discrezionale (28 punti nella versione didattica citata); spike descrive reversal rapido e ampio, talvolta associato a news. Le spiegazioni su panic selling, short squeeze, liquidazioni e notizie sono ipotesi causali, non inferibili dal solo shape. Il pattern Three Peaks and Dome House va classificato come bassa formalizzabilità finché non si definiscono punti, tolleranze, ordine e invalidazione.
+
+Le pp.163–164 presentano Taylor Cycle e Three Drives. La “regola del tre” è una famiglia di ipotesi/analogie, non una periodicità da assumere; Three Drives usa swing e proporzioni prezzo-tempo, talvolta Fibonacci e divergenze. Richiede anchors confermati, rapporto fra drive, tempo, tolleranze e test robusti contro alternative casuali.
+
+Le pp.165–170 iniziano triangoli e wedge. Triangoli simmetrici/ascendenti/discendenti sono costruiti da trendline convergenti o da un lato piatto; la fonte suggerisce contrazione di range/volatilità e spesso volume, breakout verso circa 2/3 dell'apice. Non adottare 2/3 come legge: è un'euristica da testare. La direzione del breakout non è garantita dal trend precedente; volumi contrari al trend durante la compressione possono essere un warning, non prova di inversione. Wedge è un triangolo irregolare con pendenze differenti e durata potenzialmente più lunga; le soglie di convergenza e durata devono essere esplicite.
+
+### 29.2 Nison — PDF pp.146–165
+
+Le pagine proseguono la trattazione delle windows e delle continuation formations, con enfasi sul contesto di trend e sul comportamento dei gap. Una window (gap) può fungere da supporto/resistenza secondo la direzione, ma la sua persistenza e il suo significato dipendono da sessione e mercato. Le figure di Gapping Side-by-side White Lines distinguono trend ascendente/discendente e la disposizione dei corpi rispetto alla window. Per il sistema, la semantica resta distinta da FVG/imbalance intraday e da un liquidity void: sono definizioni grafiche di barre/sessioni.
+
+La parte finale della tranche entra nel capitolo sui Doji: doji dopo una lunga candela bianca e dopo un advance esteso viene presentato da Nison come possibile avvertimento che il trend rialzista stia terminando; gli esempi mostrano anche passaggio da uptrend a congestione, non necessariamente reversal. Long-legged Doji e Rickshaw Man sono varianti geometriche con shadows estese. La forma deve essere misurata con body/range e shadows, mentre il contesto (trend antecedente, estensione, conferma successiva) resta campo separato. Non inferire indecisione/controllo come fatto psicologico direttamente osservato.
+
+### 29.3 Villahermosa Chaves — PDF pp.151–170
+
+Le pp.151–153 completano minor UTAD, test post-UTAD, Terminal Upthrust e Ordinary Upthrust. Il test post-UTAD non è obbligatorio, ma se presente deve mostrare minore entusiasmo (range/volume ridotti) e non contraddire il reclaim del livello; un test che resta sopra il massimo UTAD o con volume elevato richiede cautela. Terminal Upthrust può avere penetrazione/volume molto elevati; Ordinary Upthrust si sviluppa durante downtrend senza lunga preparazione. Distinguere questi eventi da wick/sweep generici.
+
+Le pp.154–160 definiscono Breakout e secondo Change of Character: l'autore distingue impulso e successivo pullback, e afferma che il breakout da solo è potenziale, non opportunità; la conferma richiede test. Un breakout può verificarsi anche senza aumento marcato di volume se la liquidità opposta disponibile è ridotta (ipotesi della fonte). Gli indizi includono permanenza fuori range, distanza, espansione range/volume nell'impulso e contrazione nel test. Questi sono criteri source-specific da tradurre in feature misurabili e da validare, non leggi universali.
+
+Le pp.161–166 trattano SOS, mSOS, SOS Bar, SOW, mSOW e SOW Bar. SOS/SOW maggiori richiedono rottura del range e origine in Phase C; le versioni minori non rompono la struttura. Le barre SOS/SOW sono descritte tramite range ampio, close vicino all'estremo e volume in aumento (o gap), ma non dimostrano acquisti/vendite istituzionali. La label di evento maggiore deve attendere struttura e conferma; la singola barra è soltanto feature/trigger candidato.
+
+Le pp.167–170 introducono Confirmation (evento 7): breakout rimane potential finché il test non conferma; bullish JAC/SOS è seguito da LPS/BUEC, bearish SOW/FTI da LPSY. Il test dovrebbe essere correttivo, stretto e con volume/range inferiori all'impulso; se rientra nel range o presenta forte volume/range contrario, l'ipotesi di breakout perde supporto e può trattarsi di shake. La conferma è un evento distinto e temporalmente successivo: non retrodatare l'informazione né usare il test futuro per segnali ex ante.
+
+### 29.4 Implicazioni architetturali aggiuntive
+
+1. Double/triple top-bottom: completamento solo su break del livello intermedio/neckline; test ripetuti non sono reversal confermato.
+2. Diamond, Three Peaks/Dome House, spike e Three Drives hanno formalizzabilità diversa; attribuire confidence di definizione, non forza predittiva arbitraria.
+3. Triangoli/wedge: convergenza, anchors, durata, volatility compression, apex e breakout sono misure separate; 2/3 dell'apice è euristica source-specific.
+4. Nison windows restano gap di sessione/barre, non FVG o liquidity void per definizione; doji dopo advance può precedere congestione e richiede follow-through per qualificare l'esito.
+5. Wyckoff breakout/SOS/SOW maggiori richiedono break strutturale; minor SOS/SOW non rompono il range. Le singole SOS/SOW bars non dimostrano institutional flow.
+6. Confirmation test è un evento futuro rispetto al breakout; conservare event time e knowledge/availability time per evitare look-ahead.
+7. Un breakout senza volume eccezionale non è automaticamente invalido; la spiegazione “poca offerta/domanda residua” resta ipotesi se non osserviamo il book/flow.
+
+## 30. Stato aggiornato della review
+
+- Defendi: PDF pp.2–170/477 lette nelle tranche documentate; ancora incompleta.
+- Nison: PDF pp.1–165/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–170/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 31. Changelog
+
+- 2026-11-23: ottava tranche page-level; Defendi pp.151–170, Nison pp.146–165, Villahermosa/Wyckoff pp.151–170. Aggiunti double/triple, diamond/spike/three drives, triangoli/wedge, doji/window e Wyckoff breakout/confirmation.
