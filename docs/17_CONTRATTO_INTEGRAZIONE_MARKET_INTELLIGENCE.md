@@ -587,3 +587,75 @@ Una BPR non crea una seconda osservazione indipendente di gap: è una relazione 
 5. Definire la regola di pairing BPR legacy (anche same-direction) e una eventuale variante corretta separata.
 6. Conservare source_fvg_ids e deduplicare le dipendenze: molte BPR da un FVG non sono molte prove.
 7. Nessuna modifica a fvg.py, BPR, AMD o adapter in questa fase; prima completare le altre famiglie e il gate di review.
+
+## 28. Price Levels, Ranges e Order Blocks — Level Registry senza appiattire i lifecycle
+
+### 28.1 Tre famiglie di riferimenti e una distinzione fondamentale
+
+Il MIE deve distinguere almeno:
+- **Point level:** prezzo singolo, statico o derivato (manuale, previous day, session high/low, swing pivot).
+- **Range reference:** coppia top/bottom con un intervallo e un lifecycle (AMD accumulation range, dealing range).
+- **Zone object:** area derivata da un pattern o da un'origine candela (TrendSurfer Order Block, BPR/FVG zone).
+
+Un'astrazione comune può indicizzare e identificare questi oggetti, ma non deve imporre a tutti lo stesso stato o la stessa regola di invalidazione. Un pivot non è un OB; un livello manuale non è un range di accumulazione; una zona OB non è una singola linea.
+
+### 28.2 Contrarian — livelli manuali profilati e nearest dinamico
+
+CLS carica fino a quattro profili strumento, ciascuno con sei livelli e pesi configurabili. Il mapping simbolo usa substring matching e il primo profilo corrispondente prevale: può produrre collisioni e non identifica univocamente broker/contratto. Il nearest level è il livello non nullo con minima distanza assoluta dal close; in parità prevale il primo nell'ordine del codice. Il livello successivo sopra/sotto è calcolato separatamente.
+
+I livelli non hanno una semantica intrinseca (PDH, session, swing, weekly, volume profile, manuale): il sorgente conserva prezzo e peso utente. Il nearest può cambiare da barra a barra; i conteggi touch e lo stato gestito possono quindi passare a un altro riferimento. Ogni evento deve congelare profile_id, configured_level_id, price, weight, source/config snapshot e nearest-selection timestamp. Il peso è metadata utente, non qualità oggettiva.
+
+### 28.3 AMD — accumulation range come range state, non Level Registry point
+
+AMD calcola highest(high, accLen) e lowest(low, accLen) su finestra rolling. Se l'ampiezza è <= ATR × accWidth e la barra appartiene a una sessione abilitata, sovrascrive accHigh/accLow e accStartBar/accEndBar; i flag di manipolazione vengono resettati mentre la condizione continua. Il range è quindi un candidato rolling che si aggiorna, non un livello consolidato immutabile.
+
+Dopo la fine della condizione, il primo superamento di accHigh o accLow avvia la manipolazione e blocca l'altro lato. Il range può poi essere consumato/azzerato quando si forma un FVG qualificato. Il MIE deve creare un range_id con snapshot/versioni dei bounds, valid_from, available_at, update sequence, session, ATR variant e stato; i due bordi sono figli del range e non due livelli indipendenti. La finestra storica accStartBar/accEndBar non deve retrodatare la disponibilità del range.
+
+### 28.4 TrendSurfer — point levels e zone distinte
+
+TrendSurfer contiene più sorgenti di prezzo:
+- PDH/PDL/PDC da barra giornaliera precedente, tramite request.security con high[1]/low[1]/close[1] e lookahead_on; i dati sono riferiti alla giornata completata e diventano utilizzabili all'inizio del periodo successivo. I touch alert sono range-intersection intrabar/once_per_bar, non close-confirmed break.
+- Session high/low e midline, creati dal Session Engine con finestre session-specific; l'aggiornamento dei livelli dipende dai toggle showTokyo/showLondon/showNewYork, che nel sorgente agiscono anche da data gate. External rejection richiede close break oltre il bordo, flag persistente e successivo wick retest/hold con body interamente oltre il bordo. Midline rejection è un detector diverso e non richiede breakout precedente.
+- Swing high/low, provenienti da pivot confermati con right bars; origine grafica e available_at sono differenti.
+- Order Block, una zona price-action derivata da impulso Z-score e breakout dei close. La base è scelta tramite lowest low (bull) / highest high (bear) nel lookback, senza richiedere candela opposta. L'intera wick range della base diventa zona; la box è retrodatata ma disponibile soltanto alla barra impulso.
+- Master Trend line, TP anomaly line e BPR/FVG sono altri oggetti geometrici con consumer e scadenze proprie; non vanno convertiti automaticamente in point level.
+
+### 28.5 Order Block TrendSurfer — zona con lifecycle dedicato
+
+La creazione richiede impulso close-change Z-score, candela direzionale, breakout dei close precedenti, filtro EMA locale e una specifica filter mask (time, VWAP, EMA750, Butterworth, Sweep, BPR, ATR Mode e SuperTrend; senza Volatility Score e MT Candles Master). La funzione di creazione applica anche un secondo gate EMA sull'estremo della base candle. La rejection ha una mask più ampia e una geometria specifica: wick endpoint dentro la zona, candle color coerente e close-to-extreme superiore alla percentuale della zona. Non richiede close oltre il bordo esterno.
+
+Lifecycle: bull si invalida con close sotto bottom, bear con close sopra top; expiry quando age > max_age_ob. Il semplice touch non mitiga progressivamente la zona. Overlap prevention è same-direction only. show_bullish_ob/show_bearish_ob controllano anche la creazione; show_rejections_ob governa il detector, mentre show_midline_ob è display. Il MIE deve separare zone active/mitigated/expired, creation eligibility, rejection event e rendering.
+
+La formula non prova ordini istituzionali: usare order_block_candidate o impulse_origin_candle_zone, non una dichiarazione fattuale di presenza di ordini bancari.
+
+### 28.6 Stato del repository e riuso possibile
+
+Il modulo src/market_intelligence/liquidity.py contiene oggi:
+- previous day/week/month high/low con available_at all'inizio del periodo successivo;
+- cluster di swing high/low confermati in equal-high/equal-low pools;
+- tracking point-in-time ACTIVE → TESTED → SWEPT/BROKEN, senza inferire INVALIDATED senza regola esplicita.
+
+Il modulo src/market_intelligence/sessions.py costruisce session high/low su finestre locali esplicite con timezone IANA e DST, disponibili al primo bar open dopo la fine sessione.
+
+Questi moduli sono primitive utili ma non costituiscono ancora un Level Registry generale. Mancano profili manuali CLS, range state AMD, zone OB/BPR/FVG e lifecycle per tipologia. Non estendere il tracker puntuale esistente a zone senza introdurre un modello tipizzato.
+
+### 28.7 Decisione architetturale proposta
+
+Introdurre in fase di design un **Reference Registry** tipizzato, non un unico oggetto level monolitico:
+- ReferenceBase: reference_id, instrument/feed, source_methodology, source_config_id, reference_type, origin_time, available_at, timeframe, session/calendar, state e provenance.
+- PointLevel: price, side/role (high/low/close/neutral), weight/source priority, validity window.
+- RangeReference: top/bottom, rolling/frozen, boundary IDs, update sequence, first-side manipulation state.
+- ZoneReference: top/bottom, origin candle/event, selection rule, creation filter mask, active lifecycle, mitigation/expiry/invalidation.
+- Interactions: eventi point/range/zone collegati al reference_id; non duplicare la stessa osservazione OHLC se più riferimenti vengono attraversati nella stessa barra.
+
+Il Registry indicizza e risolve identità, disponibilità e provenienza; i detector mantengono regole di selezione, aggiornamento e invalidazione specifiche. La selezione nearest CLS è una query/adapter, non il comportamento predefinito del Registry. I livelli daily/session e gli swing pools restano generati dai moduli esistenti, con possibilità di registrazione nel Registry.
+
+### 28.8 Decisioni aperte prima del codice
+
+1. Definire la chiave univoca del PointLevel manuale CLS: provider/broker/instrument/contract + profile + slot + version.
+2. Decidere se Reference Registry sia un catalogo sovraordinato ai moduli liquidity/sessions o se questi debbano emettere direttamente oggetti tipizzati.
+3. Definire lifecycle range AMD: rolling_candidate, frozen, manipulated_high/low, consumed, expired/invalidated.
+4. Definire lifecycle zone OB distinto da FVG/BPR e dalla loro mitigazione; non riutilizzare un'unica enum.
+5. Definire come più point levels e zone sovrapposte vengono restituite alla stessa interazione OHLC; non selezionare soltanto il nearest quando il compito è sorveglianza completa.
+6. Decidere la policy per gli effetti dei toggle legacy (es. show session/OB) separando compute_enabled da render_enabled.
+7. Nessuna modifica a liquidity.py, sessions.py o runtime in questa fase.
