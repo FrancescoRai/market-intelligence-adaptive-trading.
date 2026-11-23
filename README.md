@@ -72,3 +72,6 @@ Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G106; completati Order Blocks,
 
 
 Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G110; aggiunti Master Trend state/trigger/rejection, Butterworth, VIDYA, KCandle, Order Blocks e maschere effettive dei Master Filters. Restano inventario dei call-site/input residuali e revisione incrociata dei tre Pine prima degli adapter.
+
+
+Audit TrendSurfer aggiornato fino a TS-G114. Aggiunta matrice comparativa filter mask per detector/alert/Trade Manager e separazione architetturale tra raw observation, detector event, filter assessment, opportunity, alert e paper simulation. Restano call-site/input residuali e revisione incrociata finale.
