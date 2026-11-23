@@ -104,7 +104,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
 def cmd_analyze_features(args: argparse.Namespace) -> int:
     from pathlib import Path
     import pandas as pd
-    from .features import compute_quantitative_features
+    from .features import compute_quantitative_features\n    from .structure import classify_swings, detect_structure_breaks
 
     settings.ensure_directories()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
@@ -127,24 +127,24 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         print(f"Analisi feature fallita: {exc}", file=sys.stderr)
         return 1
 
-    output_dir = settings.market_data_dir / "features" / safe_symbol / args.timeframe
+    swings = classify_swings(swings)\n    structure_events = detect_structure_breaks(features, swings)\n    output_dir = settings.market_data_dir / "features" / safe_symbol / args.timeframe
     output_dir.mkdir(parents=True, exist_ok=True)
     feature_path = output_dir / "feature_bars.parquet"
-    swing_path = output_dir / "swing_events.parquet"
+    swing_path = output_dir / "swing_events.parquet"\n    structure_path = output_dir / "structure_events.parquet"
     feature_temp = feature_path.with_suffix(".parquet.tmp")
-    swing_temp = swing_path.with_suffix(".parquet.tmp")
+    swing_temp = swing_path.with_suffix(".parquet.tmp")\n    structure_temp = structure_path.with_suffix(".parquet.tmp")
     features.to_parquet(feature_temp, index=False)
     swings.to_parquet(swing_temp, index=False)
     feature_temp.replace(feature_path)
     swing_temp.replace(swing_path)
     print(json.dumps({
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
-        "input_bars": len(frame), "confirmed_swings": len(swings),
+        "input_bars": len(frame), "confirmed_swings": len(swings),\n        "structure_events": len(structure_events),
         "parameters": {
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
         },
-        "feature_file": str(feature_path), "swing_file": str(swing_path),
+        "feature_file": str(feature_path), "swing_file": str(swing_path),\n        "structure_file": str(structure_path),
         "temporal_rule": "Swing events are usable only from confirmed_at, never pivot_time.",
     }, indent=2, ensure_ascii=False))
     return 0
