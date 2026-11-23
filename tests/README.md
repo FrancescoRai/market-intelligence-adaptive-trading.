@@ -1,3 +1,10 @@
 # Local tests
 
-Tests will be specified and run locally when implementation is authorized. Do not add GitHub Actions.
+Run tests manually on the Windows workstation; GitHub Actions/CI are intentionally disabled.
+
+```powershell
+pip install -e ".[dev]"
+pytest -q
+```
+
+Tests must be deterministic and must not require a live MT5 terminal, broker credentials, network access, or paid services.
