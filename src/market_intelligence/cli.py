@@ -162,7 +162,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
         "input_bars": len(frame), "confirmed_swings": len(swings),
         "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
-        "latest_regime": str(regime_frame["regime"].iloc[-1]),
+        "latest_regime": str(regime_frame["regime"].iloc[-1]),\n        "snapshot_id": snapshot_id,
         "parameters": {
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
