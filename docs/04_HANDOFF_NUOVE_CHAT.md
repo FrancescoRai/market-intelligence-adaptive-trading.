@@ -464,3 +464,10 @@ Consultare docs/16 sezioni 45–46 e docs/13 TS-G79…TS-G82. I toggle showTokyo
 ### TrendSurfer — timezone mismatch
 
 TS-G83 in docs/13 e docs/16 sez. 46.1: tooltip sessioni suggerisce asset timezone automatico, ma getTimezoneString con useUTC=true default usa UTC+1 fisso senza DST; syminfo.timezone solo se useUTC=false. Impatta time filters/sessioni/statistiche. Non copiare: MIE userà timezone IANA e DST.
+
+
+### TrendSurfer — Master Trend, BF, VIDYA, KCandle (23 novembre)
+
+Consultare docs/16 sezioni 47–52, docs/13 TS-G84…TS-G96 e docs/17 sezione 15. Master Trend state, crossover trigger e Current Trend sono semantiche distinte ma correlate. MT Line Rejection (wick/body close) e First Touch (intersezione OHLC intrabar) sono eventi diversi; Best MT Hour è solo simulazione RR1:1 semplificata. BF/VIDYA rejection hanno detector e filter mask specifiche. VIDYA volume è candle-direction proxy; accumulatori na fino al primo flip. KCandle è body engulfing; showKCandleLines gates anche alert e Golden Area è annidata. Separare sempre calculation/display/alert e registrare filter mask per call site.
+
+Prossimo: completare l'audit Order Blocks (candidatura, selezione candle, overlap, mitigation, rejection e input call-site), poi inventario finale delle funzioni e revisione incrociata. Il Router resta obbligato a integrare macro, news, intermarket, ricerca web e social sentiment: gli indicatori tecnici sono solo un dominio di evidenza.
