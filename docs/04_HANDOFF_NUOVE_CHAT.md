@@ -1018,3 +1018,20 @@ Review cumulativa: Defendi pp.2–150/477; Nison pp.1–145/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.151–170; Nison pp.146–165; Villahermosa pp.151–170. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Ottava tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.151–170, Nison pp.146–165, Villahermosa/Wyckoff pp.151–170. Leggere docs/36 §29–31.
+
+Decisioni da preservare:
+- Double/triple top-bottom completano solo al break del livello intermedio; swing/tolerance/neckline versionati. Diamond, Three Peaks/Dome House, spike e Three Drives hanno formalizzabilità differente; nessuna regola del tre universale.
+- Triangoli/wedge: misure di convergenza, anchors, durata, volatilità e breakout distinte; 2/3 dell'apice è euristica da testare.
+- Nison windows sono gap di barre/sessione, non ICT FVG automaticamente. Doji dopo advance può segnalare perdita di momentum o congestione, non per forza reversal.
+- Wyckoff: UTAD/Upthrust e test; SOS/SOW maggiori rompono range, minori no. Breakout resta potential finché test successivo non conferma. Separare impulso, test, acceptance e knowledge time per evitare look-ahead. SOS/SOW bar non prova institutional flow.
+
+Review cumulativa: Defendi pp.2–170/477; Nison pp.1–165/316; Villahermosa/Wyckoff pp.2–170/248. Incompleta; visual review non sistematica; nessuna validazione empirica. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.171–190; Nison pp.166–185; Villahermosa pp.171–190. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
