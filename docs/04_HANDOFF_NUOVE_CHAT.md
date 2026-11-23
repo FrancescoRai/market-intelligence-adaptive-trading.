@@ -495,3 +495,8 @@ La sezione 14.2 di docs/17 traduce questi rilievi in vincoli adapter: provenance
 Consultare docs/16 sezioni 55–56, docs/13 TS-G105…TS-G110 e docs/17 sezione 17. Default: EMA750 e MT Candles ON; VWAP/BF/BPR/Sweep/SuperTrend/VolScore/ATR Mode OFF. Volatility Score è ATR14 relativo a SMA ATR con periodo adattivo per timeframe, non probabilità. passesAllMasterFilters non è universale: ogni detector ha maschera differente. ST filter passa quando la linea è na; nel MIE missing/unknown non deve diventare pass. Ogni evento deve registrare filter_mask effettiva, call_site e snapshot config/dati.
 
 Prossimo: continuare inventario call-site residui e verificare tutti gli alert/indicatori secondari, poi consolidare la crosswalk dei tre Pine e decisioni semantiche pre-adapter.
+
+
+### TrendSurfer — matrice filter mask cross-call-site
+
+Consultare docs/16 sezione 57, docs/13 TS-G111…TS-G114 e docs/17 sezione 18. Non esiste filter mask universale: Master Trend, MT rejection/first touch, ST flip, OB create/reject, BF/VIDYA, session, EMA750, Sweep, triangoli, Volume Strength, KCandle, BPR alerts e TP consumer hanno combinazioni differenti. ST flip non applica ST Master gate perché l'evento sorgente è proprio il flip. Separare raw observation → detector event → filter assessment per consumer → opportunity → alert → paper simulation.
