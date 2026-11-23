@@ -344,3 +344,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Formalizzato Adaptive Methodology & Opportunity Router: framework diversi possono coesistere su timeframe diversi; confronto, conflitti e doppio conteggio gestiti centralmente; un solo Risk/Position Manager deterministico conserva autorità sul rischio.
 - Richiamato il problema dei vecchi placeholder (es. retail LONG 82% e valori macro/news statici): non sono dati reali e vanno esclusi da ogni inferenza.
 - Aggiornati blueprint e specifica operativa esistenti; nessun nuovo documento creato. Modifica documentale soltanto, nessun test/Actions/CI/backtest.
+
+
+## 2026-11-23 — AMD: scomposizione tecnica prima tranche
+
+- Ricostruiti parametri e flusso AMD dal Pine v6 (PDF pp. 35–38): rolling range highest/lowest su accLen, soglia ATR×accWidth, finestra manLook, sweep di un bordo, FVG 3-candele con soglia ATR, close di rientro, EMA Master, ingresso immediato o retest.
+- Mappata la sovrapposizione con primitive repository: FVG base già causale, ATR attuale SMA vs Pine ta.atr/RMA, regime euristico non equivalente al range AMD, session engine IANA/DST preferibile all'offset fisso UTC.
+- Rilevati punti da verificare: array fvgZones senza var (possibile perdita di persistenza tra barre), range rolling che ridefinisce continuamente il perimetro, pending setup senza scadenza/invalidation, pending rimossi anche se ingresso bloccato, limite piramidazione che non conta pending, ambiguità intrabar BE/trailing, ATR trailing variabile, statistiche BE incluse nel totale wins.
+- Aggiunti AMD-G01…AMD-G12 alla matrice 13, con requisiti e limiti. Stato: prima tranche statica, non replica completa né validazione TradingView.
+- Nessun adapter, nessuna modifica runtime, nessun test/Actions/CI/backtest eseguito.
