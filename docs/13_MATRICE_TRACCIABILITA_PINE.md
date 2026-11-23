@@ -577,3 +577,15 @@ Mappa input/default e dettagli in docs/16 sezioni 41–42. Gli alert Trade Manag
 | TS-G78 | Normal/anomalous consumer split | Classificazione rispetto a EMA750; anomalous TP alimenta entry contrarian incrociata, exit event conta TP normali soltanto. | Evento TP canonico separato da consumer entry/exit. |
 
 Dettagli formule e mapping in docs/16 sezioni 43–44.
+
+
+### 5.20 TrendSurfer — Session Engine e rejection (TS-G79…TS-G82)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G79 | Toggle sessione è data gate | updateSessionLive chiamata solo se showTokyo/London/NewYork true; toggle disattivo impedisce la creazione dei livelli. | Separare compute_enabled da display_enabled. |
+| TS-G80 | External rejection break-retest | Richiede close oltre session high/low, flag persistente, poi wick retest con corpo interamente oltre il bordo. | Break event e retest event collegati per ID. |
+| TS-G81 | Midline rejection indipendente | Wick attraversa midline e corpo resta da un lato; non richiede breakout precedente. | Detector distinto da external rejection. |
+| TS-G82 | Primo match soltanto | Loop dal livello più recente e break al primo match; bool aggregato non espone line/session ID. | Eventi per livello prima dell'aggregazione. |
+
+Dettagli in docs/16 sezioni 45–46.
