@@ -131,3 +131,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Dossier Price Action — aggiornamento 23 novembre 2026
 - [Dossier Galen Woods — How to Trade with Price Action](docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md): review testuale estesa alle PDF pp.2–143; copre bar/candlestick/chart patterns, strategie contestuali, S/R multi-origine, canali e registrazione ex-ante/ex-post. Visual review non sistematica; nessuna validazione empirica o edge dimostrato.
+
+
+## Dossier comparativo fonti Price Action, candlestick e Wyckoff
+- [Dossier Defendi, Nison e Wyckoff](docs/36_DOSSIER_COMPARATIVO_FONTI_DEFENDI_NISON_WYCKOFF.md): prime review page-level di tre fonti Library già disponibili. Defendi pp.2–18, Nison pp.1–18, Villahermosa/Wyckoff pp.2–18. Stato iniziale, non review completa né validazione.
