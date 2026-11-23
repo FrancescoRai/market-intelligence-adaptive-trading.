@@ -898,3 +898,57 @@ Per confrontare gli indicatori su serie identiche occorre allineare feed, bar co
 5. Separare relative volume, candle-direction volume, OHLC pressure proxy e aggressor-side delta (solo se il feed lo supporta davvero).
 6. Progettare test di replay per DST, overnight, session overlap, missing bars, ATR warmup e volume missing/zero; scriverli, non eseguirli nel vincolo attuale.
 7. Nessuna modifica runtime o adapter in questa tranche.
+
+## 32. Review complessiva delle sei famiglie e gate di chiusura
+
+### 32.1 Matrice di stato
+
+| Famiglia | Esito della prima review | Decisione architetturale | Debito aperto |
+|---|---|---|---|
+| Liquidity / Swing / Sweep | Primitive OHLC-reference comuni; tre definizioni sweep non equivalenti | Interaction primitives + adapter qualification; pivot/configured level/accumulation boundary distinti | Level Registry integration, ATR parity, event dedup/replay |
+| FVG / BPR | Geometria 3-bar condivisibile; AMD/TS predicates differenti; CLS non genera FVG | FVG base + predicates versionati; BPR composite con source IDs; pending retest separato | Pine realtime/HTF confirmation, pairing policy versionata, AMD FVG array issue |
+| Levels / Ranges / OB | PointLevel, RangeReference e ZoneReference distinti | Reference Registry tipizzato; lifecycle specifici | Contratto finale Registry, config manuale CLS, zone lifecycle test |
+| Trend / Momentum | Feature primitive e composite state/trigger distinti; correlazioni forti | Feature Registry + methodology states; nessun trend score universale | Implementazioni EMA/RSI/Stoch/MACD/ST/VIDYA/BF e parity Pine |
+| Rejection / Acceptance | Geometrie atomiche; nessuna rejection/acceptance universale | Raw geometry + pattern adapters; acceptance MIE esplicita | Soglie/persistenza acceptance, replay intrabar e reference identity |
+| Volatility / Sessions / Volume | ATR, sessioni e volume hanno varianti/feed/timezone diversi | ATR Feature Registry, Session Engine IANA, Volume Feature Registry feed-aware | ATR RMA/SMA parity, session calendars XAU/NQ/provider, tick vs real volume |
+
+### 32.2 Contraddizioni e limiti da non nascondere
+
+1. **Fonti Pine:** l'analisi deriva da estrazione statica del PDF disponibile, non da compilazione/strumentazione dei file Pine originali. TrendSurfer presenta discrepanza tra titolo 8.6 e dashboard v.8.67; non scegliere arbitrariamente una versione.
+2. **AMD FVG persistence:** la dichiarazione fvgZones senza var è un difetto statico ad alta confidenza, ma la conferma runtime resta aperta. Non replicare il difetto e non patchare il sorgente originale senza verifica mirata.
+3. **Realtime/lookahead:** pivot, FVG, BPR HTF, MTF EMA, alert intrabar e session LTF possono avere disponibilità diverse tra storico e realtime. Ogni adapter deve dichiarare available_at e provisional/confirmed.
+4. **ATR parity:** Pine ta.atr e l'attuale ATR SMA Python non sono equivalenti; il confronto numerico non è ancora eseguito.
+5. **Volume provenance:** i sorgenti Pine non garantiscono volume exchange centralizzato; MT5 può fornire tick_volume o real_volume a seconda del broker/strumento. Nessuna feature deve fingere aggressor-side delta.
+6. **Session definitions:** gli offset fissi UTC+1/UTC+2 e le finestre brevi legacy non vanno convertiti retroattivamente in sessioni IANA standard senza una scelta esplicita per strumento/provider.
+7. **Copertura sorgenti:** Contrarian e AMD restano analisi statiche non validate numericamente; TrendSurfer ha indice 268 input, ma ciò non equivale a verifica di ogni singolo effetto/call-site su TradingView.
+8. **Corpus Library:** gli 86 PDF non risultano ancora importati/studiati integralmente; i concetti non verificati restano UNMAPPED e non possono diventare regole operative.
+9. **Performance:** score, percentuali e statistiche interne dei Pine non sono probabilità calibrate né evidenza di edge. Nessun risultato economico è stato validato.
+
+### 32.3 Test deterministici da scrivere (non eseguire)
+
+Prima di ogni adapter devono essere preparati fixture e test causali per:
+- FVG: geometria 3-bar, middle-close filter TS, soglia ATR AMD, bounds, source candle IDs e available_at;
+- BPR: pairing same/opposite direction, multi-pair, source reuse, overlap cases, wick/close/depth mitigation, display invisibile ma active, HTF provisional/confirmed;
+- Sweep: pivot origin/confirmation, same-bar reclaim, delayed close re-entry, level nearest/tie, range first-side lock, filter masks e correlation IDs;
+- Reference Registry: manual profiles, period levels, session levels, range updates, overlapping zones, OB creation/selection/expiry/invalidation;
+- Trend/Momentum: EMA/RSI/Stochastic/MACD/SuperTrend formulas, warmup, HTF close policy, Butterworth recurrence, VIDYA flip/reset e composite dependency graph;
+- Rejection/Acceptance: wick-only, body hold, close break, failed break, break-retest-hold, zone endpoint inside, multi-reference same-bar e intrabar ambiguity;
+- Volatility: ATR RMA vs SMA, EMA(TrueRange,750), ATR ratio baseline adattiva, warmup e zero denominator;
+- Sessions: DST start/end, overnight, overlap, all filters disabled, session priority vs eligibility, missing LTF bars e fallback;
+- Volume: exchange/tick/real/unknown, zero/missing SMA, candle-direction proxy, OHLC pressure proxy e fallback legacy;
+- Causal ledger: origin_time vs available_at, immutable config snapshot, provisional→confirmed/retracted, no retroactive rewriting.
+
+I test possono essere aggiunti in forma deterministica ma non devono essere eseguiti finché resta il vincolo operativo corrente.
+
+### 32.4 Gate di approvazione prima di qualsiasi adapter
+
+Un adapter può iniziare soltanto quando:
+1. i tre sorgenti sono stati confrontati per la famiglia interessata e le differenze sono registrate;
+2. primitive condivise, predicate metodologici e correlation groups sono definiti;
+3. event schema/version, identity, available_at, lifecycle e filter mask sono completi;
+4. i test deterministici sopra applicabili sono scritti e revisionati;
+5. le ambiguità realtime/Pine non risolte sono marcate e non simulate come certezze;
+6. Registro, Handoff, matrice e README sono allineati;
+7. resta valido il vincolo di non modificare runtime/adapter prima dell'approvazione documentale complessiva.
+
+**Stato corrente:** sei famiglie confrontate in prima stesura; gate NON CHIUSO. Nessun adapter autorizzato, nessuna modifica runtime, nessun test eseguito, nessun ordine.
