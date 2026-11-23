@@ -1231,3 +1231,38 @@ Separare compute_volume_strength, render_label e alert_enabled; non usare un tog
 - **TS-G122 — Volume Strength display toggles gate alerts:** showVolStrengthLabels e vsHideOnSignalBars partecipano a vsShowThisBar, quindi possono sopprimere anche alert.
 - **TS-G123 — Volume Strength direction is candle-derived:** close>=open determina il lato; EMA locale filtra la coerenza, ma non esiste aggressor-side classification.
 - **TS-G124 — Volume ratio has no explicit invalid-data fallback:** volume/SMA non disponibile deve restare unknown/unavailable nel MIE, non diventare zero.
+
+## 66. Time Filters, VWAP Breaking Candles e Chart Customization — call-site
+
+### 66.1 Tre Time Filter
+
+enableTimeFilter / enableTimeFilter2 / enableTimeFilter3 (default tutti ON) controllano tre session windows, default 06:00–14:00, 14:00–22:00 e 22:00–06:00. isInTimeRange() restituisce OR dei range abilitati: le finestre possono sovrapporsi e non hanno precedenza per l'ammissibilità del segnale. Se tutti e tre i toggle sono OFF, la funzione restituisce true (nessun filtro orario), non false.
+
+Le session windows vengono valutate con time(timeframe.period, session, getTimezoneString()). Il tooltip degli input session dichiara adattamento automatico al timezone dell'asset, ma il default useUTC=true porta a UTC+1 fisso senza DST (TS-G83). I toggle showTimeFilter1/2/3Background e i relativi colori non partecipano a isInTimeRange: governano soltanto bgcolor. Se più background sono contemporaneamente attivi, la ternaria assegna precedenza visiva a Filter 1, poi 2, poi 3; questa precedenza non esiste nel gate OR dei segnali.
+
+### 66.2 VWAP Breaking Candles
+
+vwapCloseBull richiede open <= VWAP e close > VWAP; vwapCloseBear richiede open >= VWAP e close < VWAP. È un attraversamento open-to-close della VWAP sulla stessa candela, non un wick touch. showVWAPPurpleCandles abilita soltanto il colore candela; non genera un detector/entry dedicato né un alert autonomo.
+
+La colorazione è soggetta a priorità: KCandle filtrato con showKCandleBarcolor prevale su VWAP break; VWAP break prevale su Master Trend bar color; MT prevale sul colore Stochastic. Un evento VWAP break può quindi essere vero ma non visibile se un overlay con priorità maggiore colora la stessa barra.
+
+### 66.3 Chart Customization e EMA750 Rejection
+
+ema750Color/ema750Thickness e vwapColor/vwapThickness sono display. enableMTBarColor abilita il colore delle barre in base a mtTableAllBull/mtTableAllBear/neutral; i tre colori MT sono presentation. Al contrario, showEMA750Rejection è un toggle del detector: se OFF non viene prodotto ema750BullRejection/ema750BearRejection, non viene disegnata la R e non sono disponibili l'alert dedicato e la modalità entry “EMA 750 Rejection”.
+
+La rejection bull richiede candela verde, low <= EMA750, corpo interamente sopra EMA750, time range, filtri EMA750/BF opzionali, BPR, Sweep, Volatility Score, MT Candle, SuperTrend e ATR Mode. Bear è speculare. Non applica VWAP Master. Il nome del gruppo “Chart customization” non descrive quindi la semantica compute del toggle showEMA750Rejection.
+
+## 67. TP Visual Settings — display vs durata dei segnali linea
+
+tpBullColor/tpBearColor sono colori dei marker TP normali. showTPLabels/showTPAnomalyLabels e tpLabelDistanceATR governano etichette e posizione; la numerazione TP continua anche quando le label sono nascoste. Non cambiano tpBullSignal/tpBearSignal né i contatori.
+
+tpLineExtension controlla l'estensione delle linee TP normali. tpAnomalyLineExtension controlla invece la durata delle linee TP anomale che vengono inserite in activeTPAnomalyLines e consumate da Anomalous TP Line Rejection / First Touch. Il valore zero impedisce la creazione/validità della linea anomala e quindi elimina anche quei trigger di entry; non è solo un'impostazione grafica. tpAnomalyLineColor e tpLineColor sono presentation.
+
+## 68. Rilievi Time Filters, VWAP break, EMA750 e TP visuals
+
+- **TS-G125 — Time filters are a union with permissive all-off behavior:** i tre range sono OR; tutti OFF significa nessun time gate. Non assumere finestre mutuamente esclusive.
+- **TS-G126 — Background priority differs from signal eligibility:** i background hanno precedenza 1→2→3, mentre i segnali usano OR; il rendering non descrive la logica di gate.
+- **TS-G127 — VWAP Breaking Candles is presentation-only:** open/close cross VWAP colora la barra, senza detector/entry/alert autonomo; la priorità barcolor può nasconderlo.
+- **TS-G128 — showEMA750Rejection gates computation:** il toggle nel gruppo Chart Customization abilita/disabilita il detector, alert e entry mode, non solo la R visiva.
+- **TS-G129 — EMA750 rejection omits VWAP Master:** la mask include time/EMA750/BF/BPR/Sweep/VolScore/MT/ ST/ATR, ma non VWAP; non ereditare mask altrui.
+- **TS-G130 — Anomalous TP line extension gates entry window:** tpAnomalyLineExtension determina anche disponibilità temporale di rejection/first-touch entry; separare active-window config da line rendering.
