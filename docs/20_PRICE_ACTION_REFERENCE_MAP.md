@@ -434,3 +434,7 @@ La Reference Map deve ospitare, come classi distinte e versionate, anche:
 Queste reference non vanno confuse con livelli S/R. Una VWAP è un benchmark derivato da transazioni; un settlement è un riferimento contrattuale; una gamma stimata è un output modellato; un COT è un report ritardato. Devono avere type, source, venue/contract, unit, formula/model version, origin/as-of/available time, quality e lifecycle appropriati.
 
 Per XAUUSD e Nasdaq CFD la mappa conserva il CFD broker e i benchmark spot/futures/options separati. Nessun prezzo futures o dato opzioni viene trasferito sul CFD senza mapping esplicito, basis, sessione e conversioni documentate.
+
+## Auction / Value Reference Map
+
+Aggiungere namespace distinti: TPO_POC/TPO_VAH/TPO_VAL e VOLUME_POC/VOLUME_VAH/VOLUME_VAL; session/composite/weekly/monthly; Initial Balance; HVN/LVN; single prints/excess tails; VWAP/anchored VWAP separati. Ogni reference deve contenere session calendar, feed semantics, algorithm version, availability timestamp, parent profile, lifecycle e test history. Non chiamare exchange volume il tick volume CFD. Dettagli in [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md).
