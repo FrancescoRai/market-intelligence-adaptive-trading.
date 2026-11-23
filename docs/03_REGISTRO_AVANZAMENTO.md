@@ -778,3 +778,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiornato docs/22 con classi reference aggiuntive e decisioni/test futuri derivati dalle fonti.
 - Nessun runtime/adapter modificato; nessun test scritto o eseguito in questa tranche.
 - Prossimo: completare i capitoli Price Action/S&R, approfondire VWAP/Profile/auction e poi Wyckoff schematics; procedere al confronto ICT/SMC e CRT tra tutte le fonti pertinenti.
+
+
+## 2026-11-23 — CRT variants e tassonomia SMC Order Block
+
+- Letto `ilide.info-basic-of-crt-pr...` pp.57–72: CRT 3-candle con HTF liquidity/PD Array, range candle, purge della seconda candela, rejection/body-close constraint, time confluence e DOL; la stessa fonte elenca cinque sottotipi CRT (3C, 2C aggressive, multi-candle, inside-bar, third-candle purge/revert).
+- Letto `Smart Money Concept, 4.0 Pro...` pp.152–165, 177–178 e 208–209: OB classico, breaker, primary-impulse OB, micro-range OB, validation con imbalance/non-mitigated, POI composito OB/FVG/liquidity/congestion.
+- Aggiornato docs/22 con methodology IDs candidati e requisiti distinti. Le definizioni restano attribuite agli autori; non sono regole universali o validate.
+- Nessuna modifica runtime/adapter; nessun test scritto/eseguito in questa tranche.
+- Prossimo: confrontare i 4 PDF CRT, più fonti ICT/SMC e i testi Price Action/S&R; completare la matrice delle varianti prima di implementare.
