@@ -36,3 +36,33 @@ def test_sync_cursor_can_advance_when_fetch_is_not_truncated():
 
     assert _cursor_advance_allowed({"cursor_lag_may_be_truncated": False}) is True
     assert _cursor_advance_allowed({}) is True
+
+
+def test_sync_failure_metadata_preserves_fetched_bars_and_persisted_paths():
+    import pandas as pd
+    from market_intelligence.cli import _sync_failure_metadata
+
+    frame = pd.DataFrame({
+        "time": pd.to_datetime(["2026-11-23T10:00:00Z", "2026-11-23T10:15:00Z"])
+    })
+    result = _sync_failure_metadata(
+        frame, [Path("ohlc/date=2026-11-23/bars.parquet")],
+        "PERSISTED", RuntimeError("cursor write failed"),
+    )
+
+    assert result == (
+        2,
+        "2026-11-23T10:00:00+00:00",
+        "2026-11-23T10:15:00+00:00",
+        "ohlc/date=2026-11-23/bars.parquet",
+        "phase=PERSISTED; RuntimeError: cursor write failed",
+    )
+
+
+def test_sync_failure_metadata_marks_failure_before_fetch():
+    from market_intelligence.cli import _sync_failure_metadata
+
+    result = _sync_failure_metadata(None, [], "STARTED", RuntimeError("connect failed"))
+
+    assert result == (0, None, None, None, "phase=STARTED; RuntimeError: connect failed")
+
