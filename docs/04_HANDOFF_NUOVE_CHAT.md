@@ -1506,3 +1506,22 @@ A-016 resta bloccato da A-015. A-014 (UNIQUE con `server NULL`) non va risolto i
 
 Commit docs/37: `141018abd497b3f42b17fb684a39bfa1b1c4ac59`.
 Commit docs/03: `daf4d8249de33a0f21676e67f22b9b4f706be3ec`.
+
+
+## Ripresa A-015 — fingerprint strutturale completato (24 novembre 2026)
+
+docs/37 §A-015 ora specifica il fingerprint read-only completo per S1, S2 e S2+MS, le classi EMPTY/LEGACY_S1/LEGACY_S2/LEGACY_S2_MS_UNVERSIONED/AMBIGUOUS/FUTURE_OR_UNKNOWN e i consumer diretti.
+
+Consumer runtime: `cli.py` attraverso `SQLiteStore`. Consumer test diretti: `tests/test_market_state.py` e `tests/test_quality.py`. La scansione statica non ha trovato altri consumer SQL diretti.
+
+La futura v3 deve:
+- creare `market_state_snapshots` su S2;
+- adottare la tabella già presente su S2+MS soltanto dopo fingerprint esatto, aggiungendo il marker v3 come registrazione attuale dell'adozione;
+- non ricreare, svuotare o riscrivere righe esistenti;
+- usare bootstrap EMPTY attraverso lo stesso registry;
+- fallire chiusa su schema ambiguo, marker discordanti o versioni future.
+
+**Prossima attività:** implementare il riconoscitore read-only e migration registry in `storage.py`, mantenendo le API esistenti; scrivere i test deterministici senza eseguirli. A-016 rimane bloccato. A-014 resta separato. Docs/17 §32.4 resta NON CHIUSO.
+
+Commit docs/37: `99f5369c56d1603f2939afaf6df87da5d1b72e30`.
+Commit docs/03: `54eebc707d05ea9f3298f9d760092a0ff7677e69`.
