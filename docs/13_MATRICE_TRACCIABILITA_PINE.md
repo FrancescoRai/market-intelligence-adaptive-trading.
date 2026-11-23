@@ -206,3 +206,8 @@ La prossima tranche completa la matrice senza scrivere ancora gli adapter:
 - Non sono stati importati o studiati integralmente gli 86 PDF nel runtime locale.
 
 La presente matrice è un inventario tracciabile iniziale, non un audit conclusivo né un'autorizzazione a procedere con implementazioni isolate.
+
+
+## Approfondimento disponibile — Contrarian
+
+La prima scomposizione tecnica dettagliata del Contrarian è stata avviata in `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md`. Include formule, parametri/preset, selezione livelli, proxy OHLC-volume, divergenze MACD, filtri, reaction/sweep, decision tree, score, lifecycle simulato, alert, rischi causali e primitive candidate. Stato ancora parziale: serve verifica numerica Pine↔Python e completamento di tutte le dipendenze prima dell'adapter.
