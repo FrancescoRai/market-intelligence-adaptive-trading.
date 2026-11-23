@@ -518,3 +518,35 @@ Questi valori non rappresentano una configurazione validata né raccomandata. So
 
 Non sono sinonimi. Ad esempio BPR è visibile e calcolato, ma il BPR Master Filter è disattivato; sweep detector e filtro EMA interno sono attivi, mentre Sweep Master Filter è disattivato; numerosi segnali possono essere visualizzati anche se non sono il trigger selezionato dal Trade Manager.
 
+
+
+## 26. Previous Day Levels, triangle signals e Volume Strength
+
+### 26.1 PDH/PDL/PDC
+
+I livelli previous day sono ottenuti con tre chiamate daily a request.security per close[1], high[1] e low[1], con lookahead_on; il valore viene copiato nelle variabili persistenti quando timeframe.change("D") rileva il nuovo giorno. L'uso dell'indice [1] rende il dato riferito alla candela daily precedente e non al massimo/minimo della daily corrente. Il confine del giorno segue il calendario/timezone del simbolo e del feed TradingView, non necessariamente il giorno UTC del sistema MIE.
+
+Il touch è definito come intersezione del range della barra con il livello: high >= level e low <= level. Il controllo può essere vero intrabar. Nonostante il tooltip dica alert "bar close", le chiamate alert usano alert.freq_once_per_bar, non once_per_bar_close: l'avviso può essere emesso alla prima occorrenza intrabar. L'alert è filtrato da isInTimeRange().
+
+### 26.2 Triangle signals
+
+I triangoli derivano dalla variazione di colore di una catena IIR custom (sei stadi) e dal filtro Butterworth. Il colore del filtro è verde quando il valore filtrato sale, rosso quando scende, blu quando resta invariato; colorChange è il cambio di stato rispetto alla barra precedente. Up richiede il cambio verso verde, longRange, candela rialzista, close sopra EMA750, volumeScaled > 5, time filter e volume filter; Down è speculare.
+
+longRange richiede close >= EMA750, close > EMA25 e Stochastic K > 50, oltre al limite ATR Mode se attivo. shortRange richiede close <= EMA750, close < EMA25 e Stochastic K < 50. I master filters aggiuntivi sono applicati singolarmente (VWAP, EMA750, Butterworth, Volatility Score, Sweep, BPR, ATR Mode, MT Candles, SuperTrend). Il volumeScaled è round(volume / SMA(volume,20) × 5), clamp 1–10. Non è volume direzionale aggressore né flusso istituzionale.
+
+Gli input volume filter per i triangoli sono separati da quelli Volume Strength: modalità Singolo o Range; default Range 6–10, ma il segnale richiede comunque volumeScaled > 5. Soglie e gate non vanno fusi con il punteggio Volume Strength.
+
+### 26.3 Volume Strength 1–10
+
+È un sottosistema indipendente dai triangoli. Per ogni barra calcola un valore relativo da volume/SMA(volume, vsVolumeMAPeriod) × 5, con periodo default 20 e clamp 1–10. Le label hanno filtro Range default 7–10, filtro EMA attivo con EMA750 e possono essere nascoste sulle barre con triangolo. Il sottosistema classifica la forza relativa del volume della barra, non la direzione dell'aggressore. La direzione visualizzata dipende dal rapporto prezzo/EMA, non da bid/ask trade classification.
+
+Il volume è quello esposto dal feed TradingView: per CFD può essere tick volume. Nessun dato di questo blocco autorizza a chiamarlo volume centralizzato o order flow.
+
+## 27. Rilievi PD/volume/triangle
+
+- **TS-G39 — PD alert frequency mismatch:** tooltip descrive touch a bar close, ma alert.freq_once_per_bar consente emissione intrabar.
+- **TS-G40 — Daily boundary provider-specific:** PDH/PDL/PDC derivano dalla daily precedente del simbolo/feed; il confine giornaliero non è automaticamente UTC o quello del broker MT5.
+- **TS-G41 — Triangle volume and Volume Strength are separate:** periodi/filtri e semantiche distinte; non unificare i due score.
+- **TS-G42 — Volume direction is inferred:** Volume Strength usa EMA per assegnare contesto long/short, non aggressor-side volume.
+- **TS-G43 — Triangle trigger is a filter chain:** cambio colore IIR/Butterworth + range EMA/Stochastic + candle direction + volume threshold + master filter mask; non è un semplice crossover.
+
