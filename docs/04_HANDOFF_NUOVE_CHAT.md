@@ -437,3 +437,10 @@ In docs/17 sezione 14 è stata aggiunta la matrice TrendSurfer/AMD/Contrarian pe
 ### TrendSurfer — BPR approfondito
 
 Consultare docs/16 sezioni 37–38 e docs/13 TS-G62…TS-G66. Pairing BPR non impone FVG opposti; può creare più BPR dallo stesso FVG e riusare sorgenti. Il filtro EMA è solo display: BPR invisibili restano attive per il master filter. Candidati FVG senza expiry temporale; bprCount limita box BPR. HTF request.security va trattato provisional fino a close HTF. Prima di replicare decidere la semantica BPR attesa e conservare provenance delle FVG sorgente.
+
+
+### TrendSurfer — Sweep input mapping e Swing TP
+
+Consultare docs/16 sezioni 39–40 e docs/13 TS-G67…TS-G71. Due pattern: same-bar wick breach/reclaim e delayed re-entry basato su close precedente fuori e close corrente dentro. Pivot ha origin_time retrodatato ma available_at solo dopo N barre. lastSweepBar si aggiorna solo su sweep finale filtrato; il Master Filter è N barre da sweep qualificato. Filtri locali EMA/VIDYA/VWAP sono distinti dai master globali. Swing TP usa il pivot precedente; se fallback RR, tpBar può restare legato al pivot precedente e la linea grafica essere fuorviante.
+
+Prossimo: proseguire mappatura input→call site e audit delle famiglie rimanenti; poi revisione incrociata. Mantenere docs/17 come specifica di prodotto completa.
