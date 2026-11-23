@@ -111,3 +111,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Knowledge Acquisition & Research Library
 - [Knowledge Acquisition, Research Library & Evidence-Grounded Intelligence](docs/31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md): architettura della conoscenza persistente, corpus tecnico e istituzionale, Source Registry, estrazione/review, Knowledge Records, Evidence Ledger, retrieval ibrido, Knowledge Graph, gap e criteri di completezza. Le 86 fonti censite non sono considerate integralmente studiate; i domini Fed/Treasury/options richiedono una Research Library specialistica strutturata.
+
+
+## Research Acquisition & Curated Bibliography
+- [Research Acquisition Roadmap & Curated Source Bibliography](docs/32_RESEARCH_ACQUISITION_ROADMAP_CURATED_SOURCE_BIBLIOGRAPHY.md): programma di ricerca autonomo per individuare fonti tecniche e istituzionali senza richiedere all'utente di procurare libri; include domini A–I, fonti seed ufficiali, priorità P0–P3, Research Gap Register e regole di acquisizione legale.
