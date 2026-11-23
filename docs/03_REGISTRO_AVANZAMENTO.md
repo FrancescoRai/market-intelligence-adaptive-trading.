@@ -432,3 +432,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ricostruito TP quorum: cinque moduli attivi per default e soglia cinque, quindi quorum completo dei moduli attivi, ma non cinque evidenze indipendenti.
 - Registrati default Trade Manager: entry Master Trend, TP RR fisso, SL percent 0.1%, RR 3, BE/trailing/partial/overlap disattivati e display trade off. Sono default del codice, non parametri validati.
 - Aggiunti TS-G35…TS-G38 alla matrice e sezione 25 al documento 16. Audit ancora statico; nessun runtime, test, TradingView, backtest, Actions/CI o ordine avviato.
+
+
+## 2026-11-23 — TrendSurfer: PD levels, triangoli e Volume Strength
+
+- Analizzati PDH/PDL/PDC: daily precedente via request.security con indice [1] e lookahead_on, aggiornati a timeframe.change("D"); il confine è provider/simbolo-specifico. Il touch usa intersezione OHLC.
+- Rilevata discrepanza: tooltip dichiara alert a bar close ma alert.freq_once_per_bar può emettere intrabar. Aggiunto TS-G39.
+- Ricostruiti i triangoli: cambio stato colore della catena IIR/Butterworth, range EMA/Stochastic, direzione candela, volume relativo >5 e numerosi master filter. VolumeScaled = volume/SMA20 ×5, clamp 1–10.
+- Separato Volume Strength 1–10: modulo indipendente, MA periodo 20, filtro default 7–10, EMA750 per il contesto direzionale; non è aggressor-side order flow.
+- Aggiunti TS-G39…TS-G43 alla matrice 13 e sezioni 26–27 al documento 16. Nessun runtime/test/TradingView/backtest/Actions/CI/ordine avviato.
