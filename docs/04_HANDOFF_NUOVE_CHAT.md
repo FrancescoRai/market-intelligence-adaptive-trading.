@@ -344,3 +344,17 @@ Punto critico: il tooltip descrive l'ultima candela opposta all'impulso, ma il c
 Prossimo: audit di tutte le funzioni residue, input e call site (inclusi TP, alert, session helpers e dipendenze), poi revisione incrociata completa della matrice. Non implementare adapter/runtime prima del completamento. Conservare distinzione tra comportamento del Pine e validità metodologica di un Order Block.
 
 Vincoli invariati: commit diretti su main; niente PR/branch/Actions/CI; test solo scritti, non eseguiti; nessun live trading/ordine.
+
+
+## Requisito prodotto non negoziabile — Market Intelligence oltre i tre indicatori
+
+Non perdere la visione complessiva già formalizzata in docs/11_BLUEPRINT_OPERATIVO_MARKET_INTELLIGENCE.md e docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md. L'obiettivo non è tradurre tre indicatori in un bot di segnali: è una Market Intelligence autonoma che sorveglia XAUUSD/Nasdaq e integra price action/struttura/liquidità/volatilità multi-timeframe, macro/Fed/banche centrali, CPI/PCE/NFP/FOMC, rendimenti nominali/reali e Treasury, USD/DXY, intermarket, geopolitica, news/calendario, ricerca Internet e social/crowd sentiment.
+
+I tre Pine sono adapter/evidence providers specializzati: TrendSurfer (trend, pullback, continuation, sweep/BPR/OB/session/TP), AMD (accumulazione-manipolazione-espansione e FVG sequenziale), Contrarian (livelli, approach, pressione OHLC proxy, sweep/rejection). Non sono tre voti BUY/SELL né il cervello del sistema. Ogni evidenza deve portare provenance, timestamp, available_at, timeframe, formula, filtri e dipendenze; il Router deve evitare doppio conteggio e può scegliere più framework o nessuno. CRT, MSNR, IPDA, Wyckoff e altri concetti estratti dai PDF restano metodologie candidate da formalizzare e validare.
+
+L'Operating Intelligence deve produrre briefing mattutini/settimanali, monitoraggio intraday su cambiamenti significativi, dossier pre/post evento, scenari condizionati, analoghi storici e Forecast Ledger point-in-time immutabile. Per CPI/PCE/NFP/FOMC distinguere previsione del dato, consenso snapshot, pricing, reazione iniziale e follow-through/reversal; non applicare regole meccaniche dato→direzione.
+
+External Research & Crowd Intelligence è parte integrante, non accessoria: cercare fonti ufficiali, accademiche, economisti, strategist, trader e community; raccogliere Reddit/altre piattaforme e valutare Finnhub/provider solo dopo verifica di endpoint, copertura, termini, latenza, storico e costo. Separare attenzione/volume social, direzione, intensità, dispersione, bot/spam/duplicati, qualità campione e timestamp. Non fondere sentiment retail con COT/OI/opzioni/flussi istituzionali e non dedurre intenzioni istituzionali dal sentiment o dal prezzo. L'ipotesi contrarian va validata out-of-sample e non genera ingressi autonomi. Ogni tesi deve subire challenge con argomenti contrari e può concludere no-trade.
+
+AI per ricerca, sintesi, ipotesi, confronto e falsificazione; calcoli, eventi, ledger e rischio con componenti deterministiche. Un solo Risk/Position Manager centrale. Nessun ordine reale. Non dichiarare probabilità calibrate senza validazione. I placeholder statici (es. LONG 82%) sono dati non validi.
+
