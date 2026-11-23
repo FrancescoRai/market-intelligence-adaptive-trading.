@@ -130,3 +130,17 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti: nessuna GitHub Actions/CI; l'esecuzione locale resta da fare sul PC Windows.
 - Precisazione: il meccanismo attuale è un refresh con finestra sovrapposta e merge idempotente, non ancora un download incrementale basato su cursore/ultimo timestamp.
 - Prossimo passo: eseguire installazione e test locali; poi implementare cursor di sincronizzazione e controlli di copertura/gap specifici per timeframe, prima di avviare il Market Intelligence Engine.
+
+
+## 2026-11-23 — Data Foundation: cursore persistente e diagnostica gap
+
+- SQLite esteso con tabella `sync_cursors`, chiave composta da source/symbol/timeframe; il cursore memorizza l'ultimo timestamp chiuso archiviato.
+- La CLI legge il cursore prima del download e lo aggiorna soltanto dopo archiviazione Parquet e registrazione della sincronizzazione riuscite.
+- Per M1–D1 il fetch usa il cursore per stimare una finestra MT5 ridotta, mantenendo un overlap di due barre per riconciliare aggiornamenti tardivi. Il recupero usa ancora la posizione delle barre MT5, non un range temporale esatto.
+- W1/MN1 mantengono il comportamento a finestra `--bars`: durata settimanale/mensile non viene approssimata con secondi fissi.
+- Aggiunta diagnostica gap candidate per M1–D1. I salti sono solo candidati, non gap confermati: manca ancora un calendario sessioni/holiday specifico per simbolo e broker. Il semplice filtro weekend evita il caso comune venerdì-lunedì, ma non sostituisce il calendario.
+- Aggiunti test per persistenza/monotonicità cursore, salto intraday e chiusura weekend.
+- Corretto anche il salvataggio dei metadati strumento includendo `observed_at` nell'INSERT SQLite.
+- Test e runtime non eseguiti; nessuna CI/Actions avviata.
+- Commit di questa tranche: `fa18ada75bc65796fb4e5feac64d88ad2644ad8a`, `251ee3c99385ce3a1c68a005421835a13340cc30`, `d3d98f99dd54b8c558ac8c3aa741ead1c3a482c5`, `e4dac53299afb76c8215e2c0544f7776ecba10fe`, `a0d1ee618fbd2877f3ecd77e9c3d6664fd6c6b42`, `9064eac6a3196aa650f46b8157916c583cc91a9c`, `ad5d26b98ca593622b8b43a99862ea8eb501e919`.
+- Prossimo passo: aggiungere test mirati del fetch incrementale con MT5 simulato e rafforzare la diagnostica di copertura; poi avviare la prima slice del Market Intelligence Engine.
