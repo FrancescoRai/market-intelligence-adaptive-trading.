@@ -159,3 +159,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — settima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.131–150, Nison pp.126–145 e Villahermosa/Wyckoff pp.131–150: gap/lap, pattern grafici, continuation windows e Shakeout/Spring/UTAD. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — ottava tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.151–170, Nison pp.146–165 e Villahermosa/Wyckoff pp.151–170: pattern grafici, triangoli/wedge, Doji/windows e sequenza Wyckoff breakout/SOS/SOW/confirmation. Review parziale; nessuna validazione empirica o edge dimostrato.
