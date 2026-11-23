@@ -629,3 +629,9 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiunto docs/16 sezione 71 l'indice completo di tutte le 268 dichiarazioni input univoche, con gruppo sorgente e sezioni di audit/call-site principali.
 - Verificata la somma per gruppi = 268 e unicità dei nomi estratti dal blocco TrendSurfer del PDF.
 - Collegato l'indice in docs/13 sezione 5.32. Restano la review finale incrociata dei tre sorgenti e la validazione semantica/temporale delle aree che richiedono TradingView; nessun runtime/test è stato eseguito.
+
+## 2026-11-23 — Avvio revisione incrociata dei tre sorgenti
+
+- Estesa docs/17 con sezioni 22–24: confronto delle primitive Trend/AMD/Contrarian, differenze semantiche, raw event → methodology interpretation, contratto canonico cross-methodology e gate pre-adapter.
+- Confermato il principio: un solo raw price event può avere interpretazioni metodologiche multiple collegate; non contare le interpretazioni come conferme indipendenti.
+- Collegata la crosswalk in docs/13 sezione 5.33. Questa è una specifica di audit/design, non implementazione adapter.
