@@ -147,3 +147,13 @@ La prima slice è stata ampliata:
 - `src/README.md` aggiornato con comandi e output.
 - Test aggiunti ma NON eseguiti. Nessun test locale, nessun MT5 reale, nessuna CI/Actions.
 - Prossimo: regime classifier deterministico e liquidity swing-level state machine; successivamente multi-timeframe alignment. No execution/live.
+
+
+## Aggiornamento MIE — regime detection (23 novembre 2026)
+
+- `regime.py`: regime euristico deterministico con directional efficiency e ATR ratio: TREND/RANGE/COMPRESSION/EXPANSION/TRANSITION/UNKNOWN.
+- Parametri CLI: `--regime-efficiency-period` (20) e `--regime-baseline-period` (50); soglie nel modulo sono iniziali, non calibrate.
+- Warm-up insufficiente = UNKNOWN. Market State integra il regime solo se disponibile entro `as_of`; direzione e sessione restano UNKNOWN.
+- `analyze-features` ora applica quality gate ai dati storici e salva `regime_bars.parquet` oltre agli output precedenti.
+- Test aggiunti ma NON eseguiti. Nessuna CI/Actions, nessun runtime MT5 verificato.
+- Prossimo: state machine livelli di liquidità, EQH/EQL con tolleranza tick-size/ATR, test dei livelli, poi multi-timeframe e session calendar.
