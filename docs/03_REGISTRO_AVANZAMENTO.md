@@ -1077,3 +1077,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: LPS/LPSY subtype, fasi A–E, ambiguità nelle transizioni, breakout vs confirmation vs trend fuori range. Phase D non è Phase E.
 - Stato cumulativo: Defendi pp.2–190/477; Nison pp.1–185/316 con estrazione incompleta pp.166–185; Villahermosa pp.2–190/248. Nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Decima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso: Defendi PDF pp.191–210, Nison pp.166–185 (rilettura correttiva con estrazione testuale recuperata), Villahermosa/Wyckoff pp.191–210.
+- Defendi: medie mobili multi-orizzonte, crossover/close cross, Momentum, RSI e introduzione MACD(12,26,9). RSI overbought/oversold non è inversione; divergenza è warning. RSI/MACD/ROC/MA condividono il price series e non sono voti indipendenti.
+- Nison: Long-legged/Rickshaw/Gravestone Doji, High-wave, Doji support/resistance, Tri-star; l'autore dichiara soggettività delle interpretazioni e propone multiple-technique confluence. La MIE deve misurare dipendenza tra swing anchors e indicatori, non contare la confluence come probabilità moltiplicata.
+- Wyckoff: context/structure/trading areas; entry Phase C/D/E; significant SOS/SOW bar con range, volume, close location e break reference. “Institutional presence/intent” resta inferenza source-specific, non fatto ricavabile automaticamente dal grafico.
+- Stato cumulativo: Defendi pp.2–210/477; Nison pp.1–185/316; Villahermosa/Wyckoff pp.2–210/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
