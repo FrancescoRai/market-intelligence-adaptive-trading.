@@ -353,3 +353,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rilevati punti da verificare: array fvgZones senza var (possibile perdita di persistenza tra barre), range rolling che ridefinisce continuamente il perimetro, pending setup senza scadenza/invalidation, pending rimossi anche se ingresso bloccato, limite piramidazione che non conta pending, ambiguità intrabar BE/trailing, ATR trailing variabile, statistiche BE incluse nel totale wins.
 - Aggiunti AMD-G01…AMD-G12 alla matrice 13, con requisiti e limiti. Stato: prima tranche statica, non replica completa né validazione TradingView.
 - Nessun adapter, nessuna modifica runtime, nessun test/Actions/CI/backtest eseguito.
+
+
+
+## 2026-11-23 — AMD: verifica causale approfondita
+
+- Verificata la dichiarazione Pine dell'array `fvgZones`: priva di `var`, a differenza di `activeTrades` e `pendingSetups`. Rilievo G01 promosso da sospetto a difetto statico ad alta confidenza: l'array non mantiene il lifecycle FVG tra barre successive.
+- Aggiunti G13–G18: il pattern FVG può includere candele anteriori allo sweep; BE/trailing aggiornano lo stop usando high/low della stessa barra prima del test di uscita; maxPyramid non somma pending pur dichiarando di farlo; BE è incluso tra le vittorie; offset UTC fisso e priorità esclusiva TF1/TF2/TF3; retest assegna un prezzo teorico al bordo senza prova del fill intrabar.
+- Distinta la conferma temporale del FVG dalla sequenza temporale delle tre candele che lo compongono. Il MIE dovrà conservare first/middle/third candle time e manipulation available_at.
+- Nessun runtime modificato, nessun adapter, nessun test/TradingView/Actions/CI/backtest avviato.
