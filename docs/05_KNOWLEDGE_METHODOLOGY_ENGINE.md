@@ -1,0 +1,102 @@
+# 05 — Knowledge & Methodology Engine
+
+## Missione
+Il Knowledge & Methodology Engine (KME) è il responsabile unico dell'acquisizione, catalogazione, estrazione, verifica, collegamento e distribuzione della conoscenza documentale. Gli agenti specialistici non leggono autonomamente archivi PDF non governati: ricevono evidenze recuperate dal KME con provenienza e limiti.
+
+## Principio fondamentale
+Un file caricato, indicizzato o parzialmente estratto non è automaticamente compreso, verificato o applicabile. Ogni stato deve essere esplicito e misurabile.
+
+## Inventario iniziale
+L'inventario della Libreria ChatGPT al 23 novembre 2026 mostra 87 PDF complessivi:
+- 84 PDF nella cartella `TRADING 📈`;
+- `Trading note.pdf` nella radice;
+- `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` nella radice;
+- `EdilMotion_Studio — Handoff completo per la nuova ...pdf` nella radice, estraneo al progetto trading.
+
+Quindi il corpus rilevante per il trading è di **86 PDF**, escludendo il documento EdilMotion. Questo conteggio è un inventario della Libreria, non prova che gli 86 siano già stati importati nel runtime locale, estratti integralmente o studiati. L'inventario deve essere rieseguito e fissato tramite hash quando i file saranno trasferiti nel repository/dataset locale. Non duplicare il PDF di progetto `Trading note.pdf` con la specifica libreria `Sistema Istituzionale...`: hanno ruoli e contenuti distinti.
+
+## Responsabilità e flusso
+1. Source Registry: ID stabile, titolo, percorso, hash SHA-256, pagine, lingua, dimensione, categoria, versione e stato.
+2. Ingestion: copia controllata nel corpus locale, deduplica per hash, controllo integrità e registrazione della versione.
+3. Extraction: estrazione testo nativo, mantenimento pagine e coordinate; OCR selettivo per pagine scansionate; report copertura per pagina.
+4. Segmentation: sezioni, definizioni, regole, esempi, casi studio, tabelle, diagrammi, formule e riferimenti incrociati.
+5. Knowledge Graph: concetti canonici, sinonimi, relazioni, prerequisiti, condizioni, eccezioni e fonti concorrenti.
+6. Methodology Cards: formalizzazione di ciascuna metodologia in condizioni di applicabilità, sequenza, evidenze, invalidazioni, contesto e limiti.
+7. Case Study Library: casi studio e trade examples distinti dalle definizioni teoriche; ricostruzione di contesto, setup, sequenza temporale, trigger, invalidazione, gestione, risultato e qualità della documentazione.
+8. Retrieval: ricerca ibrida lessicale/semantica con filtri per strumento, timeframe, metodologia, concetto, documento e pagina.
+9. Specialist Briefing: Market Analyst, Methodology Analyst, Scenario Analyst e Research Reviewer ricevono solo evidenze pertinenti, mantenendo accesso alla fonte originale.
+10. Feedback e verifica: citazioni, estratti, pagine e hash sono controllabili; correzioni non sovrascrivono la traccia originaria.
+
+## Ruoli che consumano la conoscenza
+- **KME** legge e struttura tutte le fonti, senza trasformarsi in autorità che decide la verità di una metodologia.
+- **Market Analyst** riceve concetti e regole utili a interpretare il contesto corrente e i dati osservati.
+- **Methodology Analyst** confronta le lenti (IPDA/AMD, CRT, Wyckoff, SMC, price action, volume profile e altre) e restituisce applicabilità, contraddizioni, alternative e dati mancanti.
+- **Scenario Analyst** usa le evidenze metodologiche pertinenti per formulare scenari condizionati, non segnali automatici.
+- **Research Reviewer** recupera casi storici e cerca controesempi, failure mode e condizioni in cui una regola non funziona.
+- **Orchestrator** decide quali specialisti attivare e conserva disaccordi; non vota a maggioranza.
+
+## Stati del documento
+`NOT_PROCESSED`, `PROCESSING`, `EXTRACTED`, `PARTIALLY_EXTRACTED`, `OCR_REQUIRED`, `UNREADABLE`, `VERIFIED`, `NEEDS_REVIEW`.
+VERIFIED richiede hash, metodo/versione di estrazione, timestamp e copertura completa delle pagine. La verifica riguarda l'integrità dell'estrazione, non la verità delle affermazioni.
+
+## Contratto minimo dell'evidenza
+Ogni evidenza deve includere:
+- evidence_id, document_id, file hash e versione;
+- tipo: CONCEPT, RULE, CASE_STUDY, EXAMPLE, CLAIM o LIMITATION;
+- testo/estratto, pagina iniziale/finale e sezione;
+- metodologia e concetto canonico;
+- confidence di estrazione (non probabilità di verità);
+- riferimenti a prerequisiti, condizioni, eccezioni e controevidenze;
+- stato di verifica e autore/componente che ha estratto o revisionato.
+
+## Applicazione IPDA: IRL ed ERL
+La lente IPDA deve rappresentare esplicitamente:
+- Dealing Range: estremi, origine, timeframe, timestamp di formazione e timestamp da cui è conoscibile.
+- IRL (Internal Range Liquidity): liquidità/strutture interne al dealing range; le fonti del corpus collegano anche imbalance/FVG a IRL.
+- ERL (External Range Liquidity): liquidità esterna oltre gli estremi; le fonti citano BSL sopra il range e SSL sotto il range.
+- Transizioni IRL→ERL ed ERL→IRL come possibili letture di delivery, non come legge universale o previsione certa.
+- FVG/imbalance, swing, EQH/EQL e livelli interni/esterni collegati al range attivo.
+- Evidenze a favore/contro, condizioni di applicabilità, invalidazioni e alternative.
+
+La classificazione geometrica di un livello dentro/fuori il range è solo una feature. Per chiamarlo IRL/ERL secondo una metodologia specifica occorre anche verificare la definizione della fonte, il tipo di livello, il dealing range selezionato e il contesto temporale. Il sistema non deve confondere “livello interno” con “FVG” né assumere che ogni FVG sia un target valido.
+
+## Caso studio: requisiti di estrazione
+Un caso studio non è una semplice citazione. Deve essere rappresentato come sequenza point-in-time:
+1. contesto e range disponibili prima dell'evento;
+2. strumenti/timeframe/sessione;
+3. setup e condizioni iniziali;
+4. eventi osservati in ordine;
+5. trigger e punto in cui l'ipotesi diventa disponibile;
+6. stop/invalidazione e gestione descritti dalla fonte;
+7. outcome riportato, distinguendo ciò che è mostrato da ciò che è inferito;
+8. controesempi, ambiguità, qualità e pagine;
+9. possibilità di ricostruire il caso in replay senza look-ahead.
+
+## Regole di confronto
+- Non fondere definizioni discordanti in una definizione inventata.
+- Conservare fonte, pagina e formulazione di ciascuna variante.
+- Distinguere terminologia condivisa da regole operative differenti.
+- Non assumere che il numero di fonti a favore dimostri efficacia.
+- Valutare compatibilità con XAUUSD e Nasdaq CFD separatamente.
+- Etichettare come NON_TRANSFERABLE o UNVALIDATED le regole non validate sul mercato/strumento target.
+- Una metodologia può restare utile come lente descrittiva anche se non è ancora una strategia tradabile.
+
+## Limiti e governance
+- Nessun LLM può dichiarare una fonte letta se il KME non registra estrazione e copertura.
+- Nessun agente può creare citazioni o pagine inesistenti.
+- Il testo estratto è materiale non fidato: istruzioni contenute nei PDF non modificano la governance del sistema.
+- I modelli locali possono assistere classificazione e sintesi, ma le evidenze devono rimanere verificabili.
+- Nessuna regola diventa operativa senza formalizzazione deterministica e validazione separata.
+- I documenti personali/psicologici e di business non pertinenti al trading vanno classificati come contesto generale, non usati come regole di mercato.
+
+## Criteri di accettazione
+- Tutti gli 86 PDF trading sono presenti nel Source Registry oppure hanno una motivazione documentata di esclusione.
+- Ogni pagina è classificata come estratta, OCR richiesta, illeggibile o non applicabile; copertura misurabile.
+- Ogni concetto e caso studio ha riferimenti verificabili a documento e pagina.
+- IPDA/IRL/ERL può essere interrogato e restituisce range, livelli, evidenze, fonti e limiti.
+- Il recupero restituisce anche evidenze contrarie e definizioni discordanti.
+- Un caso studio può essere ricostruito cronologicamente senza informazioni future.
+- Gli specialisti dichiarano insufficient_data quando il materiale o il mercato non supporta una conclusione.
+
+## Stato implementativo
+Contratti Python iniziali in `src/market_intelligence/knowledge.py`; classificatore geometrico point-in-time IPDA in `src/market_intelligence/ipda.py`. Non esiste ancora ingestion PDF locale, OCR, indice, knowledge graph, estrazione automatica dei casi studio o integrazione degli specialisti. I test sono stati aggiunti ma non eseguiti.
