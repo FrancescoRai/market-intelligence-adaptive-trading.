@@ -1,0 +1,20 @@
+{
+  "_instructions": "Copy this file to sessions.json and define actual broker/instrument session windows. Do not use these example placeholders as trading hours.",
+  "sessions": {
+    "ASIA": {
+      "timezone": "Asia/Tokyo",
+      "start": "09:00",
+      "end": "15:00"
+    },
+    "LONDON": {
+      "timezone": "Europe/London",
+      "start": "08:00",
+      "end": "16:30"
+    },
+    "NEW_YORK": {
+      "timezone": "America/New_York",
+      "start": "09:30",
+      "end": "16:00"
+    }
+  }
+}
