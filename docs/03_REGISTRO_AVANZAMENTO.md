@@ -305,3 +305,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit matrice: `dbb728c7e520a756f830eb796f78489f0287ae7b`.
 - Non eseguiti: test, CI/Actions, runtime, backtest; nessun adapter o codice runtime modificato.
 - Prossimo passo: completare la matrice analitica per ciascun blocco (input, formula, output, stato, chiamanti/dipendenze, available_at, repaint/look-ahead, primitive, adapter, test e limiti), poi definire il contratto evento comune. Nessun adapter prima del completamento della tracciabilità.
+
+
+## 2026-11-23 — Specifica Operating Intelligence e Macro Surveillance
+
+- Formalizzata la visione di prodotto come sistema di sorveglianza e analisi multi-dominio: macro, banche centrali, inflazione/lavoro, rendimenti, USD, intermarket, geopolitica, news, calendario economico, prezzo/struttura/liquidità e metodologie.
+- Creato `docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md`: briefing mattutino/settimanale, sorveglianza intraday, dossier pre/post CPI/PCE/NFP/FOMC, scenari condizionati, analoghi storici, Forecast Ledger point-in-time, provenance, gestione conflitti, ruoli AI/deterministico, criteri di validazione.
+- Estesi Blueprint 11 e Prompt 12 per rendere questo requisito non negoziabile; README e Handoff aggiornati.
+- Principio: il sistema deve massimizzare accuratezza misurabile e spiegabilità, ma non può garantire il 100%; nessuna probabilità senza calibrazione, nessuna previsione macro direzionale automatica, nessun ordine reale.
+- Questa è una specifica di prodotto, non una dichiarazione di implementazione. Non sono stati eseguiti test, Actions, CI, runtime o backtest.
+- Commit: specifica 14 `bf11480`; Blueprint `6c7f68f`; Prompt `0a6f35f`.
