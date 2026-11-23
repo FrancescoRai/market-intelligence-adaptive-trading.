@@ -101,12 +101,15 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .liquidity import build_previous_period_levels
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
-    from .mt5_adapter import utc_now\n    from .quality import validate_ohlc
+    from .mt5_adapter import utc_now
+    from .quality import validate_ohlc
 
     if args.bars < 0:
         print("--bars non può essere negativo", file=sys.stderr)
         return 2
     settings.ensure_directories()
+    store = SQLiteStore(settings.database_path)
+    store.initialize()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
     source_dir = settings.market_data_dir / "ohlc" / safe_symbol / args.timeframe
     files = sorted(source_dir.glob("date=*/bars.parquet"))
@@ -162,7 +165,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
         "input_bars": len(frame), "confirmed_swings": len(swings),
         "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
-        "latest_regime": str(regime_frame["regime"].iloc[-1]),\n        "snapshot_id": snapshot_id,
+        "latest_regime": str(regime_frame["regime"].iloc[-1]),
+        "snapshot_id": snapshot_id,
         "parameters": {
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
