@@ -470,3 +470,16 @@ Parametri e interpretazione dettagliata in docs/16_ANALISI_DETTAGLIATA_TRENDSURF
 | TS-G43 | Triangle composite | IIR/Butterworth color transition + EMA/Stochastic range + candle direction + volume >5 + master filters. | Conservare componenti, dipendenze e filter mask; evitare doppio conteggio. |
 
 Dettagli in docs/16 sezioni 26–27. Audit statico; nessuna verifica TradingView o feed equivalence.
+
+
+### 5.11 TrendSurfer — alert, notifiche e storico eventi (TS-G44…TS-G48)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G44 | Delivery duplicata | Molte famiglie sono esposte sia via alertcondition sia via alert(); l'utente può creare entrambi. | Event identity unica e deduplica indipendente dai canali. |
+| TS-G45 | Frequenze diverse | Coesistono once_per_bar e once_per_bar_close; PD touch è intrabar, gran parte dei segnali è close. | Stato provisional/confirmed e available_at per evento. |
+| TS-G46 | Gate non uniforme | Time filter e master filter sono applicati in punti differenti tra detector, alert e Trade Manager. | Filter mask e call-site per ogni tipo evento. |
+| TS-G47 | Last Signal incompleto | Tabella aggiornata su barra confermata e solo per Master Trend, TP e triangoli osservati. | Non usare UI come event ledger completo. |
+| TS-G48 | Alert Trade Manager | Entry/partial/exit sono notifiche di simulazione, con frequenze dipendenti dal ramo e prezzi teorici. | Separare alert, opportunity e fill/execution. |
+
+Dettagli e catalogo famiglie in docs/16 sezioni 28–29. Volume Strength, come la maggior parte dei segnali, usa once_per_bar_close; il caso PD touch resta once_per_bar nonostante il tooltip bar-close.
