@@ -43,3 +43,11 @@ I documenti di baseline sono stati pubblicati nel repository privato sul branch 
 - Regola per la prosecuzione: non comprimere i requisiti in descrizioni generiche. Per ogni sezione documentare scopo, input, elaborazioni/regole, output, provenienza e temporalità, errori/limiti, dipendenze, criteri di accettazione e fase di realizzazione quando presenti nella fonte. Conservare i punti non specificati come TBD, senza inventare parametri.
 - Conflitto architetturale aperto: PostgreSQL/pgvector nella Specifica Madre rispetto a SQLite + Parquet + DuckDB nella specifica Local Runtime. Decisione corrente solo provvisoria.
 - Prossimo punto di ripresa: espandere il documento 01 — Market Intelligence Engine, poi procedere con 02 Macro & Historical, 03 Knowledge & Methodology, 04 Historical Memory, 05 Research, 06 Risk/Trade/Execution, 07 Agent Governance e 08 Local Runtime. Verificare inoltre separatamente il contenuto e la relazione tra le due fonti sorgenti di Data Architecture/Local Runtime.
+
+
+## Aggiornamento 2026-11-23 — Specifica MIE
+- Master Architecture v0.4 pubblicata.
+- Nuovo documento `docs/01_MARKET_INTELLIGENCE_ENGINE.md` pubblicato con specifica sezione per sezione.
+- Commit MIE: `55994bd1be257a56f4b50f0e68eefcb5c629c477`.
+- Il pacchetto resta in completamento: non procedere al codice.
+- Prossima sezione da sviluppare: Macro & Historical Intelligence Engine usando la fonte originale `Testo incollato (5).txt`.
