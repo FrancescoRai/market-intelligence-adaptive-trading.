@@ -614,3 +614,15 @@ Dettagli in docs/16 sezioni 45–46.
 | TS-G92 | KCandle barcolor filter mask | isOrangeFiltered non include Volatility Score né MT Candle Master. | Non riutilizzare mask di un altro detector. |
 
 Dettagli in docs/16 sezioni 47–50.
+
+
+### 5.23 TrendSurfer — KCandle alert coupling e VIDYA volume state (TS-G93…TS-G96)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G93 | KCandle Lines gates alerts | Segnale alert richiede showKCandleLines oltre ai filtri time/VWAP/MT/ST/ATR. | Separare detector_enabled da overlay_enabled. |
+| TS-G94 | Golden Area nested | showGoldenArea è valutato dentro ramo showKCandleLines. | Configurazione overlay indipendente. |
+| TS-G95 | VIDYA volume warmup | accumulatori iniziano na e si azzerano al primo trend flip; prima sono non disponibili. | Stato warmup/missing distinto da zero. |
+| TS-G96 | Delta volume nonstandard | (up candle volume − down candle volume) / media dei due accumuli; non aggressor delta. | Denominare candle-direction volume imbalance proxy. |
+
+Dettagli in docs/16 sezioni 51–52.
