@@ -527,3 +527,8 @@ L'estratto semantico di Advanced Techniques in Day Trading descrive VWAP come be
 6. Trattare VWAP come benchmark di execution/volume, non come prova di intenzione istituzionale.
 
 Stato: SOURCE_EXTRACTED_PARTIALLY; tassonomie e interpretazioni da confrontare con fonti ufficiali e testi di microstruttura.
+
+
+## Integrazione source-backed SRC-024 — Galen Woods
+
+La review parziale di `How To Trade Price Action.pdf` (PDF pp.2–50 e, da precedente tranche, pp.114–134) è documentata in [docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md](35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md). I contenuti rafforzano la necessità di separare primitive OHLC/swing/test da label di pattern e interpretazioni. La fonte descrive wick come buying/selling pressure e pin bar come possibile intrappolamento; nel sistema tali letture restano INFERRED/HYPOTHESIS, non OBSERVED. Review e validazione non complete.
