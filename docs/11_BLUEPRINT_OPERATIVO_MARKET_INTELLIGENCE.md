@@ -303,3 +303,10 @@ Il catalogo, la tassonomia, le schede obbligatorie e la Reference Map sono speci
 VWAP, Volume/Market Profile e livelli istituzionali sono domini di analisi autonomi da formalizzare con formula, sessione, anchor, fonte del volume e provenance. I livelli derivati da opzioni, futures, positioning o order book richiedono provider idonei e timestamp; non vanno simulati con dati CFD incompleti.
 
 I test FVG/session/liquidity già scritti restano una tranche di qualità delle primitive presenti. Non definiscono la priorità né la completezza della roadmap metodologica.
+
+
+## Source-backed domain work — corpus 86 PDF
+
+Il catalogo e la Reference Map sono passati dalla sola tassonomia alla prima verifica su documenti reali. Consultare docs/21 per inventario e docs/22 per estratti con pagina e differenze preliminari tra Price Action, Wyckoff, ICT/SMC, CRT e Volume/VWAP.
+
+La roadmap mantiene due linee parallele: (1) affidabilità tecnica delle primitive già presenti; (2) ampiezza e profondità della conoscenza metodologica, macro/intermarket e research. La prima non deve monopolizzare la seconda. I tre Pine restano fonti specialistiche di evidenze e non delimitano l'universo di conoscenza.
