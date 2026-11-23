@@ -711,3 +711,27 @@ Docs/22 è stato esteso con lettura diretta:
 Non codificare un unico CRT o OB generico. Le varianti hanno selection rule e lifecycle diversi; OB+FVG/POI possono condividere le stesse osservazioni e non vanno contati come conferme indipendenti. Le affermazioni su ordini istituzionali restano narrative attribuite, non fatti dimostrati da OHLC.
 
 Prossimo: confronto completo delle fonti CRT e ICT/SMC, poi Wyckoff/PA e volume/auction. Nessuna modifica runtime o adapter; test non eseguiti.
+
+
+## Checkpoint aggiornato — 23 novembre 2026: matrice comparativa metodologie
+
+### Stato verificato
+- Repository: FrancescoRai/market-intelligence-adaptive-trading. — branch main.
+- Nuovo documento: docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md.
+- Commit di creazione docs/23: 5167812b777493685c0ab2674e5e10f43a35f9cd.
+- La matrice confronta Price Action, Wyckoff, ICT/SMC e CRT su reference/range, eventi, sequenze, prerequisiti, primitive condivisibili e semantiche da non equiparare.
+- Fonti page-level consultate in questa tranche: How To Trade Price Action PDF pp.114–134; Wyckoff in Depth pp.24–35 e 37–44; Il metodo di Richard Wyckoff pp.8–11; Smart Money Concept 4.0 Pro pp.152–165, 177–178 e 208–209; Basic of CRT pp.57–72.
+- README, docs/19, docs/20 e docs/22 collegati alla nuova matrice.
+
+### Decisioni vincolanti
+1. La geometria e gli eventi grezzi possono essere condivisi; la semantica metodologica no, salvo equivalenza dimostrata dalle fonti.
+2. Touch, wick breach, close beyond, reclaim, retest, displacement e mancata prosecuzione restano eventi distinti.
+3. False breakout/reclaim, Spring/UT, liquidity raid/sweep e CRT purge non sono sinonimi.
+4. Un range può restare neutrale/non classificato; non forzare Wyckoff accumulation/distribution.
+5. POI è una categoria composita, non un detector atomico. OB, breaker, micro-range OB e FVG restano definizioni versionate.
+6. La variante CRT esaminata non definisce tutti i CRT: i cinque sottotipi richiedono schede separate.
+7. Il Router può mantenere letture concorrenti, partial applicability, insufficient data o no-opportunity; non usa majority vote.
+8. Nessuna modifica runtime/adapter e nessun test in questa milestone.
+
+### Prossima attività
+Completare il Batch A Price Action/S&R attraverso le fonti tecniche restanti (Murphy, Defendi, Nison, Ross, Supply & Demand e testi pertinenti), fissando pagine, definizioni, varianti e controesempi. Aggiornare docs/23 e docs/22 soltanto con evidenze source-backed. Successivamente completare il confronto multi-fonte Wyckoff, ICT/SMC e CRT, quindi approfondire VWAP/Profile e requisiti dati/provider. Non tornare a una roadmap dominata dai test FVG.
