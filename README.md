@@ -56,7 +56,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 ## Analisi dettagliata indicatori
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.
 
-- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso (Sweep, BPR, sessioni, TP, Trade Manager, OB, entry router, alert e 268 input); mapping puntuale input→call-site e revisione finale ancora aperti.
+- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso (Sweep, BPR, sessioni/rejection, TP, Trade Manager, OB, entry router, alert, timezone e 268 input; rilievi TS-G01…TS-G83); mapping puntuale input→call-site e revisione finale ancora aperti.
 
 
 ## Contratto integrato della Market Intelligence
