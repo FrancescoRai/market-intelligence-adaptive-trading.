@@ -699,3 +699,56 @@ Le pp.227–230 avviano i case studies e dichiarano che strutture reali non sono
 ## 43. Changelog
 
 - 2026-11-23: dodicesima tranche page-level; Defendi pp.221–230, Nison pp.196–205, Villahermosa/Wyckoff pp.221–230. Aggiunti Stochastic Fast/Slow, trendline non standard, stop, Spring/Upthrust, take-profit, liquidity zones, Volume Profile/VPOC/VWAP e case-study caveats.
+
+
+## 44. Tredicesima tranche — Defendi pp.231–240, Nison pp.206–215, Villahermosa/Wyckoff pp.231–240
+
+### 44.1 Defendi — PDF pp.231–240
+
+Le pp.231–236 completano le Bollinger Bands: media centrale (solitamente SMA 20) e bande a ±2 deviazioni standard; la fonte associa la compressione a bassa volatilità e possibile successiva accelerazione, e il contatto/“camminata” sulla banda esterna a trend direzionale. La MIE deve dichiarare media, finestra, deviazione (population/sample), moltiplicatore, input, timeframe e warm-up. Bandwidth e %B sono derivazioni delle stesse bande, non nuove fonti. “Squeeze anticipa breakout” è un'ipotesi condizionata da regime e orizzonte, non una previsione direzionale; la banda esterna può essere raggiunta e seguita da continuazione, non è automaticamente overbought/oversold.
+
+La p.235 attribuisce l'accelerazione dopo compressione anche alla chiusura forzata degli short/long. Questa causalità non è osservabile da Bollinger Bands o OHLC: per affermare short squeeze/long liquidation servono dati di positioning, OI, liquidazioni o flussi; in assenza va classificata come ipotesi narrativa.
+
+Le pp.236–240 introducono Directional Movement / DMI, con +DM/−DM, +DI/−DI e ADX. L'ADX è presentato come forza del trend senza direzione; +DI/−DI forniscono orientamento direzionale. La soglia 22 e i periodi 14 sono convenzioni dell'autore, non universali. Le regole di crossover richiedono anche ADX sopra soglia e crescente; il testo mostra soglie operative non perfettamente uniformi (22 per il caso long, 20 per lo short), quindi la MIE deve preservare la discrepanza e non normalizzare automaticamente. Formalizzare l'algoritmo esatto Wilder (true range, directional movement, smoothing, DX/ADX), seed e warm-up; evitare di trattare ADX e DI come indipendenti, perché condividono il medesimo calcolo.
+
+### 44.2 Nison — PDF pp.206–215
+
+Le pp.206–210 completano esempi di Spring/Upthrust con candlestick e introducono la metafora delle “scouting parties”: tentativi intraday oltre un livello, close che non riesce a mantenersi fuori e successivo rientro nel range. Nison descrive il close sopra resistenza per più giorni come “beachhead” e il mantenimento del livello come condizione di controllo. È una descrizione didattica del comportamento prezzo, non prova che grandi trader/commercial accounts/local abbiano effettivamente inviato ordini per sondare il mercato. Registrare solo penetration, close, durata fuori range, reclaim, retest e follow-through; l'identità/intenzione degli attori resta UNKNOWN senza dati diretti.
+
+Le pp.211–215 trattano il Change of Polarity Principle: vecchia resistenza può diventare supporto e vecchio supporto può diventare resistenza. Nison attribuisce la potency al numero di test e al volume/open interest associato. La spiegazione comportamentale è che operatori entrati su un livello possono aggiungere, rientrare o uscire in pareggio quando il prezzo ritorna; è un'ipotesi plausibile sul comportamento aggregato, non prova delle posizioni individuali. La MIE deve mantenere livello originale, direzione, break event, close acceptance, retest, response e lifecycle. Volume e OI sono feature distinte: OI non è volume e non rivela direzione; confronti richiedono contratto, sessione e fonte coerenti. Il livello non deve essere invertito retroattivamente solo perché viene superato: la conversione è un nuovo stato che richiede evidenza successiva.
+
+### 44.3 Villahermosa Chaves — PDF pp.231–240
+
+Le pp.231–234 presentano casi GBP/USD ed EUR/USD. Il testo usa volume, Weis Waves e Volume Profile per interpretare exhaustion, absorption, loss of momentum, VPOC come supporto/resistenza e minor structures dentro quelle maggiori. Queste sono letture source-specific: il sistema deve registrare le misure sottostanti (volume relativo, wave direction/magnitude, VPOC e interazione, swing structure) separatamente dall'interpretazione di absorption o institutional buying/selling. Un VPOC che coincide con un pivot non dimostra ordini resting.
+
+Le pp.235–236, caso Bitcoin, sono particolarmente importanti per la gestione dell'ambiguità: l'autore ammette che un test in Phase B potrebbe anche essere interpretato come Spring Phase C; la scelta dipende dal successivo sviluppo della struttura minore e dall'evento di breakout. La classificazione di Phase C può dunque restare incerta in tempo reale e deve essere versionata come ipotesi, con successiva risoluzione; non imporre label univoche anticipatamente. In Phase E, un nuovo momentum prezzo con volume inferiore viene letto come possibile perdita di partecipazione, ma l'autore precisa che non implica inversione immediata e che il contesto accumulativo maggiore continua a favorire il bias long fino a una struttura distributiva comparabile. È un esempio di gerarchia timeframe/regime e di cautela nel confondere warning con reversal.
+
+Le pp.237–238, caso Inditex, combinano Buying Climax, Automatic Reaction, Weis Waves/CHoCH, UTAD, VPOC, gap e LPSY. Le attribuzioni di assenza di interesse, urgenza di uscire o aggressività dei venditori sono interpretazioni; il gap richiede session calendar e feed appropriato, e non va confuso con FVG intraday.
+
+Le pp.239–240, caso Google, mostrano distribuzione → trend ribassista → accumulazione → trend rialzista e strutture minori inserite nel contesto maggiore. L'esempio sostiene il principio gerarchico ma non dimostra che i pattern siano replicabili o predittivi. Il sistema deve mantenere relazione parent/child tra range e sotto-strutture, timeframe, origine dei pivot e timestamp delle conferme; le letture minor/major restano candidate finché non si verifica l'esito.
+
+### 44.4 Nuove regole e implicazioni per la MIE
+
+1. Bollinger Bands: parametri completi (MA, lookback, std convention, multiplier, input, timeframe, warm-up); Bandwidth/%B sono trasformazioni derivate. Squeeze non fornisce direzione e non prova squeeze/liquidation di posizioni.
+2. DMI/ADX: specificare Wilder smoothing, +DM/−DM, TR, DI, DX, ADX, seed/warm-up. ADX misura forza, non direzione; +DI/−DI direzione derivata. Soglie 20/22 sono source-specific e la discrepanza testuale va conservata.
+3. “Scouting party”, “beachhead” e attori che sondano livelli sono narrative Nison; il sistema può rilevare price behavior, non identità/intento senza order-level evidence.
+4. Change of polarity è lifecycle del reference: break, acceptance, retest e response; non mutare retroattivamente un livello. Test count, volume e OI restano separati.
+5. OI non è volume e non è direzionale; OI/volume devono essere point-in-time, contract/session-specific.
+6. Wyckoff Phase B vs C può essere ambiguo; mantenere candidate labels e risolvere con eventi successivi senza look-ahead.
+7. Le sotto-strutture Wyckoff devono essere legate a parent structure, timeframe, pivot lineage e conferme; la gerarchia maggiore/minore è un contesto, non un voto indipendente.
+8. Volume, Weis Waves, VPOC, gap e momentum price-volume vanno separati da inferenze come absorption, urgency, institutional interest e exhaustion.
+9. Gap in case studies deve essere classificato con session calendar e data provenance; non equiparare gap sessionale a FVG.
+10. Case studies non sono validazione: le interpretazioni vanno convertite in ipotesi falsificabili e confrontate OOS contro baseline.
+
+## 45. Stato cumulativo della review dopo la tredicesima tranche
+
+- Defendi: PDF pp.2–240/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–215/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–240/248 lette; restano 8 pagine finali e review ancora da consolidare.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 46. Changelog
+
+- 2026-11-23: tredicesima tranche page-level; Defendi pp.231–240, Nison pp.206–215, Villahermosa/Wyckoff pp.231–240. Aggiunti Bollinger Bands, DMI/ADX, Change of Polarity, scouting parties, gerarchia Wyckoff e ambiguità Phase B/C.
