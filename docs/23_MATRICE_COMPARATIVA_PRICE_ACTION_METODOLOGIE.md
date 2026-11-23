@@ -25,6 +25,7 @@ Le conclusioni restano attribuite alle fonti elencate. Non dimostrano che una me
 | Source ID | Documento | Pagine / sezioni utilizzate | Perimetro della lettura |
 |---|---|---|---|
 | SRC-PA-01 | How To Trade Price Action — Galen Woods | PDF pp.114–134 (libro pp.105–125); estratti precedenti pp.17, 120–122, 131 | Bias, struttura, S/R, swing, congestione, livelli psicologici/calcolati, role reversal, HTF, canali |
+| SRC-PA-02 | G. Defendi — L'analisi tecnica e i mercati finanziari | PDF pp.101–129 | S/R statici/dinamici, volumi sui test, trendline/canali, breakout e pullback |
 | SRC-WYK-01 | The Wyckoff Methodology in Depth — Rubén Villahermosa Chaves | PDF pp.24–35, 37–44; estratti ulteriori pp.225–226, 232–238 | Onde, pivot, S/R, linea-asse, trendline, canali, range neutrale, schematics e varianti |
 | SRC-WYK-02 | Il metodo di Richard Wyckoff (1873–1934) | PDF pp.8–11 | Varianti delle fasi, Phase C, eventi classici mancanti, requisiti di conferma |
 | SRC-ICT-01 | Ict .pdf | Glossario iniziale; paginazione da confermare | Terminologia ICT preliminare; non sufficiente a congelare regole operative |
@@ -50,14 +51,14 @@ Una corrispondenza al livello 1 o 2 non prova equivalenza al livello 3. Un'inter
 
 | Oggetto / fenomeno | Price Action | Wyckoff | ICT / SMC | CRT | Trattamento MIE |
 |---|---|---|---|---|---|
-| Supporto / resistenza | Aree originate da swing, congestione e altri riferimenti; non necessariamente linee puntuali (SRC-PA-01, PDF pp.123–131 (libro pp.114–122)) | Pivot, support/resistance, linea-asse e confini del trading range (SRC-WYK-01, pp.25–35) | Interazione con liquidity references, PD Arrays e POI; definizioni dipendenti dall'autore | Range candle e HTF POI possono delimitare l'area di lavoro (SRC-CRT-01, pp.57–63) | Geometria/reference comune; identità e semantica separate |
+| Supporto / resistenza | Aree originate da swing, congestione e altri riferimenti; non necessariamente linee puntuali (SRC-PA-01, PDF pp.123–131, libro pp.114–122); livelli statici e dinamici da trendline (SRC-PA-02, pp.101–103) | Pivot, support/resistance, linea-asse e confini del trading range (SRC-WYK-01, pp.25–35) | Interazione con liquidity references, PD Arrays e POI; definizioni dipendenti dall'autore | Range candle e HTF POI possono delimitare l'area di lavoro (SRC-CRT-01, pp.57–63) | Geometria/reference comune; identità e semantica separate |
 | Swing high / low | Turning points e riferimenti S/R; distinguere major/minor | Punti di origine per trendline, canali e struttura delle onde | Possono definire internal/external structure o liquidity pools secondo la variante | Possono contribuire alla selezione della range candle o dell'HTF reference | Pivot con conferma e available_at; ruoli metodologici distinti |
 | Congestione | Area in cui si è sviluppato interesse; S/R come zona (SRC-PA-01, PDF pp.124–125 (libro pp.115–116)) | Trading range che può essere neutrale, accumulation, distribution o altra variante (SRC-WYK-01, pp.33–35) | Può entrare nella costruzione di dealing range o micro-range OB secondo la fonte | Il range della candela o una sequenza di candele è reference specifica del modello | Range primitive condivisa; classificazione non automatica |
 | Livello calcolato | Moving average e Fibonacci ancorato a swing maggiori (SRC-PA-01, PDF pp.126–127 (libro pp.117–118)) | Non assimilare automaticamente un benchmark calcolato a un evento Wyckoff | Premium/discount, equilibrium e midpoint dipendono dal dealing range selezionato | Midpoint del range e DOL secondo la variante | Benchmark/calculated reference con formula, anchor e versione |
 | Livelli psicologici | Round numbers e 52-week high/low (SRC-PA-01, PDF p.126 (libro p.117)) | Le fonti consultate non ne stabiliscono equivalenza con eventi Wyckoff | Possono coincidere con liquidity references senza diventare per questo PD Array | Possono coincidere con un range edge, ma non definiscono da soli CRT | Reference indipendente, non conferma metodologica |
 | Livelli HTF proiettati su LTF | Selezione HTF per evitare sovraccarico del grafico (SRC-PA-01, PDF pp.128–129 (libro pp.119–120)) | Contesto delle strutture e delle fasi su più scale | HTF liquidity/PD Array è prerequisito di alcune varianti | HTF liquidity/POI è requisito della variante CRT esaminata | Mapping che conserva ID originario, timeframe e causal availability |
 | Trendline / canali | Geometria dinamica; canali per trend, reversal, range e breakout (SRC-PA-01, PDF pp.132–134 (libro pp.123–125)) | Trendline e canali costruiti da pivot; versioni e anchor vanno conservati (SRC-WYK-01, pp.26–31) | Non sono automaticamente OB, PD Array o MSS | Non costituiscono di per sé CRT | Geometria versionata; break non equivale a reversal |
-| Volume / Profile | Volume può contribuire al contesto, ma la fonte PA qui letta non definisce un order-flow detector | Effort vs Result, climax, test e VPOC/VWAP secondo le fonti Wyckoff | Delta/imbalance richiedono dati coerenti con la metrica; tick volume non basta | La variante CRT esaminata enfatizza tempo, range e HTF POI; requisito volume non stabilito | Feature con provenance e qualità; unavailable se il feed non supporta la misura |
+| Volume / Profile | Woods lo tratta come contesto; Defendi descrive profili di volume durante test S/R e breakout (SRC-PA-02, pp.103–114), ma le inferenze su apertura/chiusura long/short restano interpretazioni dell'autore, non aggressor flow osservato | Effort vs Result, climax, test e VPOC/VWAP secondo le fonti Wyckoff | Delta/imbalance richiedono dati coerenti con la metrica; tick volume non basta | La variante CRT esaminata enfatizza tempo, range e HTF POI; requisito volume non stabilito | Feature con provenance e qualità; unavailable se il feed non supporta la misura |
 
 ## 5. Matrice comparativa degli eventi e delle sequenze
 
@@ -87,7 +88,7 @@ Evidenze consultate in SRC-PA-01:
 
 **Conseguenza MIE:** la Price Action non è un detector di candlestick isolato. Richiede una mappa del contesto e dei riferimenti, e deve conservare separati bias, pattern, trigger e gestione del rischio.
 
-### 6.2 Wyckoff — trading range, eventi e progressione
+### 6.3 Wyckoff — trading range, eventi e progressione
 
 Evidenze consultate:
 
@@ -98,7 +99,7 @@ Evidenze consultate:
 
 **Conseguenza MIE:** Wyckoff deve essere rappresentato come processo e ipotesi progressiva sul range, non come classificatore statico di una figura. Lo stato NEUTRAL/UNCLASSIFIED e PARTIALLY_APPLICABLE è necessario. Le fasi e gli eventi non possono essere completati retroattivamente senza conservare quando ciascuna evidenza è diventata disponibile.
 
-### 6.3 ICT / SMC — concetti attribuiti, non glossario universale
+### 6.4 ICT / SMC — concetti attribuiti, non glossario universale
 
 Evidenze consultate:
 
@@ -109,7 +110,7 @@ Evidenze consultate:
 
 **Conseguenza MIE:** POI è una collection/classificazione di reference e zone, non un detector atomico. OB, breaker, mitigation block, FVG, BPR e MSS devono avere definizioni e versioni attribuite. Le narrative sugli ordini istituzionali restano claim dell'autore finché non esiste un dato diretto idoneo.
 
-### 6.4 CRT — range reference e tempo
+### 6.5 CRT — range reference e tempo
 
 Evidenze consultate in SRC-CRT-01 pp.57–72:
 
@@ -120,6 +121,26 @@ Evidenze consultate in SRC-CRT-01 pp.57–72:
 - Il Draw on Liquidity è una destinazione ipotizzata dalla fonte, non un esito garantito.
 
 **Conseguenza MIE:** non esiste, sulla base di questa fonte, un unico detector CRT a tre candele. Ogni sottotipo richiede una scheda e una state machine specifiche. Le regole della seconda candela non vanno generalizzate agli altri autori o sottotipi.
+
+### 6.2 SRC-PA-02 — G. Defendi: S/R, volume, breakout e pullback
+
+Lettura diretta PDF pp.101–129:
+
+- **pp.101–103:** la fonte distingue livelli statici e dinamici; trendline costruite da massimi decrescenti o minimi crescenti funzionano da resistenze/supporti dinamici. Una rottura di un'area statica può accompagnarsi a un'accelerazione.
+- **pp.103–106:** il volume durante la formazione di un minimo/massimo e il test di S/R viene usato per distinguere una pausa dovuta a riduzione della pressione opposta da una reazione accompagnata da maggiore pressione nella direzione del rimbalzo. La fonte distingue quindi la geometria del pivot dalla lettura volumetrica che gli attribuisce significato.
+- **pp.106–115:** il test di supporto/resistenza viene analizzato combinando ampiezza/durata del movimento, pattern e indicatori, e comportamento dei volumi. La fonte descrive quattro possibili sviluppi volumetrici per i test di resistenza e quattro per quelli di supporto.
+- **pp.115–124:** trendline e return line definiscono canali; la fonte attribuisce funzioni differenti alla rottura della trendline principale e alla rottura della return line, inclusa una possibile inversione o accelerazione. L'ampiezza del canale può essere proiettata come target teorico.
+- **pp.124–127:** la fonte descrive il breakout statico anche attraverso la possibile chiusura in stop-loss delle posizioni dalla parte sbagliata e l'ingresso di trend follower.
+- **pp.127–129:** il pullback è il ritorno del prezzo verso la precedente area S/R rotta; il vecchio supporto può diventare resistenza e la vecchia resistenza supporto.
+
+**Conseguenze MIE:**
+
+1. Aggiungere al confronto PA la distinzione tra S/R statici e dinamici e tra geometria e contesto volumetrico.
+2. Il volume può arricchire l'interpretazione del test, ma non trasforma il volume bar in prova diretta di aggressor side, apertura/chiusura di posizioni o identità degli operatori.
+3. Le otto casistiche volumetriche della fonte devono restare attribuite a Defendi; non vanno elevate a regola universale senza confronto e validazione.
+4. Breakout, stop cascade ipotizzata e pullback sono fasi distinte. La spiegazione basata su stop-loss e nuovi ingressi è una narrativa dell'autore, non un evento direttamente osservato da OHLC e volume aggregato.
+5. Il role reversal richiede una sequenza temporale: livello originario → break → eventuale pullback/test → comportamento successivo. Non si cambia ruolo al primo attraversamento senza policy.
+6. Il canale deve conservare trendline principale, return line, pivot anchor e versione geometrica.
 
 ## 7. Primitive condivise e semantiche che devono restare separate
 
