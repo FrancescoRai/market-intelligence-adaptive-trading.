@@ -101,6 +101,55 @@ def cmd_sync(args: argparse.Namespace) -> int:
         adapter.close()
 
 
+def cmd_analyze_features(args: argparse.Namespace) -> int:
+    from pathlib import Path
+    import pandas as pd
+    from .features import compute_quantitative_features
+
+    settings.ensure_directories()
+    safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
+    source_dir = settings.market_data_dir / "ohlc" / safe_symbol / args.timeframe
+    files = sorted(source_dir.glob("date=*/bars.parquet"))
+    if not files:
+        print(f"Nessun archivio OHLC trovato: {source_dir}", file=sys.stderr)
+        return 1
+    frame = pd.concat([pd.read_parquet(path) for path in files], ignore_index=True)
+    frame["time"] = pd.to_datetime(frame["time"], utc=True)
+    frame = frame.sort_values("time").drop_duplicates("time", keep="last")
+    if args.bars:
+        frame = frame.tail(args.bars).reset_index(drop=True)
+    try:
+        features, swings = compute_quantitative_features(
+            frame, swing_left=args.swing_left, swing_right=args.swing_right,
+            atr_period=args.atr_period, volatility_period=args.volatility_period,
+        )
+    except ValueError as exc:
+        print(f"Analisi feature fallita: {exc}", file=sys.stderr)
+        return 1
+
+    output_dir = settings.market_data_dir / "features" / safe_symbol / args.timeframe
+    output_dir.mkdir(parents=True, exist_ok=True)
+    feature_path = output_dir / "feature_bars.parquet"
+    swing_path = output_dir / "swing_events.parquet"
+    feature_temp = feature_path.with_suffix(".parquet.tmp")
+    swing_temp = swing_path.with_suffix(".parquet.tmp")
+    features.to_parquet(feature_temp, index=False)
+    swings.to_parquet(swing_temp, index=False)
+    feature_temp.replace(feature_path)
+    swing_temp.replace(swing_path)
+    print(json.dumps({
+        "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
+        "input_bars": len(frame), "confirmed_swings": len(swings),
+        "parameters": {
+            "swing_left": args.swing_left, "swing_right": args.swing_right,
+            "atr_period": args.atr_period, "volatility_period": args.volatility_period,
+        },
+        "feature_file": str(feature_path), "swing_file": str(swing_path),
+        "temporal_rule": "Swing events are usable only from confirmed_at, never pivot_time.",
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
