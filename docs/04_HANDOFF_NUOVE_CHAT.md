@@ -765,3 +765,15 @@ Nuova fonte parziale SRC-PA-03: Steve Nison, Japanese Candlestick Charting Techn
 Paginazione PDF e figure restano da verificare. Esiste un secondo file Library Nison simile: non dichiarare duplicazione senza hash/confronto. Non convertire test count, volume, OI e durata in uno score composito arbitrario. Nessuna modifica runtime/adapter; nessun test.
 
 Prossimo: completare la lettura delle fonti Price Action/S&R già in Library (Murphy, ulteriori sezioni Defendi, Price Action Breakdown e fonti di Market Profile), verificando i riferimenti pagina. Poi aggiornare la matrice e i criteri di qualità/lifecycle; solo dopo chiudere l'audit Markdown residuo e definire il gate di implementazione.
+
+## Checkpoint istituzionale — 23 novembre 2026
+
+Nuovo documento centrale: docs/24_INSTITUTIONAL_MARKET_STRUCTURE_POSITIONING_EXECUTION.md. La MIE deve ragionare anche da prospettiva istituzionale: partecipanti e mandati differenti, microstruttura, order book/liquidità, inventory e hedging, futures/basis/curve, options/dealer positioning, COT, execution benchmark, market impact e macro/intermarket.
+
+Non ridurre “istituzionale” a ICT/SMC o a etichette smart money. Distinguere osservazione, metrica derivata, inferenza e ipotesi causale. Il solo OHLC/volume CFD non permette di identificare aggressor, dealer inventory, stop run intenzionali o flussi istituzionali. OI aggregato non è direzionale; options OI non dà il segno del dealer gamma; COT è ritardato e deve essere point-in-time; VWAP può essere benchmark di execution ma non prova difesa istituzionale del livello.
+
+Fonti consultate parzialmente: Defendi PDF pp.293–299 (volume/OI/COT) e pp.332–337 (intermarket); I consigli dei grandi trader PDF pp.263–266 (categorie COT e limiti su futures finanziari); estratto preliminare VWAP da Advanced Techniques in Day Trading. Aggiornati docs/19, 20, 21, 22 §19 e 23 §8. Nessuna fonte dichiarata completamente REVIEWED/VERIFIED.
+
+Prossima attività: approfondire fonti primarie e ufficiali su market microstructure, order book, execution/market impact, COT per mercato e options positioning; verificare concretamente quali dati sono ottenibili per il feed MT5/CFD e quali richiedono provider esterni. Poi costruire capability matrix XAUUSD/Nasdaq, mantenendo distinti CFD, spot, futures e options. Proseguire l'audit Markdown residuo e il confronto cross-methodology.
+
+Vincoli invariati: docs/17 gate pre-adapter NON CHIUSO; nessun adapter/runtime; nessun test eseguito; niente Actions/CI; nessun merge/deploy/live.
