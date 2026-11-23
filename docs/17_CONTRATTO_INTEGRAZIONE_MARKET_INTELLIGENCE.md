@@ -289,3 +289,12 @@ Il contratto evento deve separare:
 6. `paper_trade_simulation`: simulazione esplicita, mai ordine reale.
 
 Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve conservare le rispettive filter mask e dipendenze. Un evento non deve cambiare identità perché è consumato da un'altra strategia; un alert non deve trasformarsi in fill; una simulazione non deve essere confusa con execution.
+
+### 14.3 Alert delivery, deduplica e Telegram
+
+- Un evento canonico può essere pubblicato su più canali, ma deve mantenere un solo event_id e una deduplication/idempotency key.
+- Separare detector/event generation, conferma temporale, alert policy, formatter e provider delivery. Un alert intrabar/provisional non diventa confermato perché è stato consegnato.
+- Le famiglie di alert devono avere policy esplicite (once-per-bar, close-confirmed, threshold crossing), con available_at e stato provisional/confirmed.
+- Le notifiche TradingView legacy che espongono contemporaneamente alertcondition e alert() non devono generare doppie notifiche nel MIE.
+- Telegram è un provider opzionale: usare un serializer JSON affidabile, credenziali in secret store e un outbox/log di consegna. Non costruire JSON per concatenazione di stringhe.
+- L'eventuale integrazione Telegram non deve essere confusa con ordini, fill o stato broker. La consegna è un'operazione separata dall'analisi e dal Forecast Ledger.
