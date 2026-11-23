@@ -58,3 +58,9 @@ Ogni artefatto tra moduli deve includere identificatore, schema/versione, timest
 4. Specificare feed, calendario macro, licenze, disponibilità e qualità dati.
 5. Definire criteri quantitativi di accettazione e protocollo shadow/paper.
 6. Specificare limiti Risk Engine e condizioni di autorizzazione live.
+
+
+## Regola di completezza introdotta con v0.4
+Le descrizioni sintetiche sopra riportate sono soltanto l'indice dei domini e non costituiscono specifiche implementabili. Ogni documento 01–08 deve essere portato a una specifica analitica autonoma. Per ogni sezione sorgente devono essere riportati, ove presenti: missione, principi, moduli, input, campi/dati, pipeline, regole di elaborazione, stati, contratti, output, error handling, limiti, dipendenze, criteri di accettazione e fasi. I requisiti non definiti devono restare marcati come TBD. Non si devono inventare soglie, formule, parametri o comportamenti per colmare lacune.
+
+La Master Architecture v0.4 è stata ampliata; il completamento del pacchetto specialistico è ancora in corso. Consultare Registro e Handoff per il punto di ripresa.
