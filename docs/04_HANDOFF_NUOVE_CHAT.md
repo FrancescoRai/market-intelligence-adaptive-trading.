@@ -260,3 +260,14 @@ Leggere anche `docs/13_MATRICE_TRACCIABILITA_PINE.md`. La fonte primaria è `Sis
 La matrice v0.1 è un inventario per famiglie, NON la scomposizione completa funzione per funzione. Il prossimo lavoro è completare la tracciabilità dettagliata di tutti gli input, blocchi, formule, stati, funzioni/chiamanti, output, dipendenze, causalità/repaint, primitive condivise, test e limiti. Non implementare ancora i tre adapter.
 
 Prime cautele già identificate: ATR Pine deve essere confrontato con ATR SMA in `features.py`; Order Flow CLS è stimato da OHLC e non è bid/ask delta; AMD FVG ha soglia ATR, retest e mitigazione oltre al FVG base; TrendSurfer Master Trend è una composizione di filtri già conteggiati; score/probabilità e statistiche Pine non sono calibrati; gestione trade resta separata dalla Market Intelligence. Test, runtime, backtest, CI e Actions non eseguiti.
+
+
+## Ripresa 2026-11-23 — Requisito Operating Intelligence / Macro Surveillance
+
+Leggere obbligatoriamente `docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md`, oltre ai documenti 11–13. Il prodotto deve sorvegliare i mercati e produrre briefing mattutini/settimanali e aggiornamenti intraday, integrando macroeconomia, banche centrali/Fed, CPI/PCE/NFP/FOMC, tassi e rendimenti reali, USD, intermarket, geopolitica, news, calendario, prezzo e struttura.
+
+Per gli eventi economici costruire dossier pre-evento con consenso e snapshot point-in-time, precedenti/revisioni, indicatori anticipatori/nowcast documentati, scenari sopra/in linea/sotto le attese e canali di trasmissione per XAUUSD/Nasdaq; dopo l'evento confrontare actual e consenso e misurare reazione/follow-through/reversal. Non usare regole direzionali automatiche né percentuali non calibrate. Ogni scenario deve avere prove pro/contro, fonti, timestamp, trigger, invalidazione, orizzonte e incertezza. Conservare Forecast Ledger immutabile e no-trade.
+
+AI per sintesi/ipotesi/critica; motori deterministici per misure e rischio. Nessun ordine reale e nessuna promessa di accuratezza 100%. La specifica macro è ora formalizzata, ma non implementata.
+
+Priorità tecnica attiva: continuare la matrice Pine funzione-per-funzione, iniziando da Contrarian; nessun adapter finché la tracciabilità non è completa.
