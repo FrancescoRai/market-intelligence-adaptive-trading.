@@ -406,3 +406,94 @@ Il gate non dichiara i sorgenti validi o profittevoli. Stabilisce soltanto che l
 Una primitive viene condivisa soltanto se coincidono: definizione matematica, unità, timestamp/availability, dati necessari, causalità, trattamento dei missing, lifecycle e significato economico. Se differisce anche una sola proprietà che cambia la semantica dell'evento, si condivide al massimo il calcolo sottostante con parametri/versione espliciti, mantenendo adapter o event type distinti.
 
 Esempio: lo stesso pattern di tre candele può alimentare FVG AMD e FVG TrendSurfer solo se formula, direzione e timestamp coincidono; soglia ATR, fase AMD, retest, BPR pairing e mitigation restano attributi/consumer distinti. Non si deve “normalizzare” cancellando proprio le differenze che rendono riconoscibile la metodologia sorgente.
+
+## 26. Liquidity & Sweep — confronto puntuale dei tre sorgenti
+
+### 26.1 La primitive comune non è un segnale sweep
+
+I tre sorgenti condividono soltanto osservazioni di prezzo rispetto a un riferimento. Il riferimento può essere un pivot swing confermato, un livello manuale configurato o il bordo di un range di accumulazione. Il MIE deve quindi separare:
+
+1. **Reference level:** oggetto tipizzato con ID, origine, prezzo/bounds, timeframe, sessione, validità e available_at.
+2. **Raw interaction:** relazione OHLC/close con il reference level, senza attribuire intenzione o metodologia.
+3. **Pattern geometry:** sequenza misurabile di touch, wick penetration, close-through, reclaim o re-entry.
+4. **Methodology qualification:** regole specifiche del sorgente e relative filter mask.
+5. **Context state:** eventuale finestra temporale successiva (es. Sweep Master) che deriva da un evento già qualificato.
+
+Non esiste un livello universale né un evento raw chiamato liquidità istituzionale. La primitive comune è la misurazione causale delle interazioni prezzo-livello.
+
+### 26.2 TrendSurfer Pro — due varianti di sweep su pivot
+
+Il riferimento è l'ultimo swing high/low generato da pivot con swingLenSweep_TS barre a sinistra e a destra (default 5). L'indice del pivot è retrodatato, ma il livello è disponibile soltanto dopo le barre destre di conferma. L'adapter deve mantenere pivot_origin_time e pivot_available_at distinti.
+
+Il sorgente definisce due pattern separati:
+
+- same_bar_wick_reclaim: bearish high > lastSwingHigh && close < lastSwingHigh; bullish low < lastSwingLow && close > lastSwingLow. La stessa candela attraversa il livello con il wick e chiude nuovamente dall'altro lato.
+- delayed_close_reentry: una delle close precedenti entro sweepLookback_TS era oltre il livello e la close corrente torna al di qua. Non richiede che il wick della barra corrente riattraversi il livello.
+
+Il detector finale applica time filter, EMA750 direzionale (default ON), filtri VIDYA/VWAP locali (default OFF), Volatility Score, BPR Master, ATR Mode, MT Candles Master e SuperTrend Master. Non applica Butterworth né usa direttamente i toggle VWAP/EMA750 Master: i gate locali sweep sono autonomi. lastSweepBar si aggiorna soltanto dopo che il pattern ha superato i filtri; Sweep Master consente poi altri detector entro N barre dall'ultimo sweep qualificato (default 5). Il detector non usa il proprio Sweep Master, evitando dipendenza circolare.
+
+### 26.3 AMD — manipulation rispetto a un accumulation range
+
+AMD non usa il pivot swing né il livello nearest manuale. Costruisce un range rolling da highest(high, accLen) e lowest(low, accLen); il range è candidato ad accumulazione se la sua ampiezza è <= ATR × accWidth (default 2 ATR) e la barra appartiene a una sessione abilitata. Ogni barra che continua a soddisfare la condizione aggiorna/sovrascrive range e confini temporali, resettando i flag di manipolazione.
+
+Dopo la fine dell'accumulazione, entro manLook barre e in sessione:
+- manipulation-high viene attivata dal primo high > accHigh; l'estremo segue poi il massimo successivo;
+- manipulation-low viene attivata dal primo low < accLow; l'estremo segue poi il minimo successivo;
+- il primo lato impedisce l'attivazione dell'altro per quel range.
+
+Questa attivazione non richiede un close reclaim immediato del bordo. Il setup bearish successivo richiede FVG con gap low[2] - high > ATR × fvgThreshold e close < accHigh; il setup bullish richiede low - high[2] > ATR × fvgThreshold e close > accLow, oltre al gate EMA Master se attivo. La sequenza implementata è quindi range compresso → prima escursione oltre un bordo → FVG qualificato con close rientrata rispetto al range. Non è equivalente al wick-sweep/reclaim TrendSurfer o Contrarian.
+
+Ulteriore caveat causale: il sorgente non impone che la prima candela del FVG (bar_index−2) sia successiva alla barra di manipolazione. Conservare i tre timestamp FVG e quello della manipolazione; finché non è verificata la sequenza, classificare il pattern come amd_range_manipulation_fvg_candidate, non come espansione post-manipolazione rigorosamente sequenziale.
+
+### 26.4 Contrarian Level Strength PRO — sweep sul livello configurato più vicino
+
+Il riferimento è il livello non nullo più vicino al close, scelto dai profili utente (fino a quattro profili × sei livelli); in caso di parità prevale il primo livello nell'ordine del codice. Il matching profilo usa sottostringa ticker e può collidere. Il livello nearest può cambiare dinamicamente, quindi ogni evento deve congelare level ID, prezzo, profilo e snapshot di configurazione al momento dell'osservazione.
+
+Sweep bearish: high > level + ATR × sweepATR e close < level; bullish: low < level − ATR × sweepATR e close > level (default sweepATR=0.05). È un wick breach con close reclaim sulla stessa barra, come geometria generale TrendSurfer same-bar, ma cambia il reference level e la soglia. Non dipende da un pivot swing confermato né da una sequenza di accumulazione. La direzione di arrivo/bias è un'altra feature e non è il livello né il trend macro.
+
+La classificazione reaction ha priorità tra assorbimento proxy, divergenza, sweep, fake break, break, rejection, touch e prealert; la stringa può nascondere eventi simultanei. Il MIE deve conservare i flag/eventi simultanei e non importare un singolo enum prioritario come verità esclusiva. Le decisioni raw OF/sweep precedono alcuni filtri di forza, compressione, estensione e qualità: il filtro SuperTrend opzionale interviene dopo la raw decision. Non trasferire questa precedenza come policy universale.
+
+### 26.5 Tassonomia canonica proposta
+
+La Data Foundation deve produrre osservazioni atomiche e non interpretative. Il layer di primitive può esporre:
+
+| Primitive/evento | Definizione neutrale | Campi essenziali |
+|---|---|---|
+| level_touch | Range OHLC interseca il prezzo/bounds del riferimento | reference_id, bar_id, overlap geometry |
+| wick_penetration | High supera un upper level o low scende sotto un lower level | penetration_side, extreme_price, distance |
+| close_through | Close termina oltre il riferimento | close_side, close_price |
+| same_bar_reclaim | Nella stessa barra c'è wick penetration e close di ritorno | penetration + reclaim side, bar_id |
+| delayed_close_reentry | Una close precedente era oltre il livello e una close successiva rientra | outside_bar_id, reentry_bar_id, lookback |
+| range_boundary_excursion | High/low oltrepassa un bordo di range registrato | range_id, boundary, first_side, extremum |
+| range_reentry_close | Close torna all'interno del range dopo un'escursione | excursion_id, reentry_bar_id |
+| qualified_sweep | Interpretazione adapter-specific dopo pattern e filter mask | methodology_id, pattern_variant, filter_assessment |
+
+Questi eventi non sono automaticamente bullish/bearish signal, stop hunt, absorption o prova di ordini. Direzione e significato dipendono dal riferimento e dalla regola adapter.
+
+### 26.6 Contratto evento e causalità
+
+Ogni reference level deve includere reference_id, reference_type (swing_pivot, configured_level, accumulation_boundary, session_level, prior_period_level, altro), source_methodology, source_config_id, origin_time, available_at, price/bounds, timeframe, session/calendar, active_from e expiry/invalidation.
+
+Ogni interazione deve includere interaction_id, reference_id, bar_id, OHLC utilizzato, origin_time, observed_at, available_at, lato penetrato, wick extreme, close side, distanza in prezzo/tick/ATR versionato, pattern_variant, source_event_ids, provisional/confirmed, data_quality e lookahead_risk.
+
+Per pivot confermati, origin_time è la barra del pivot ma available_at è la barra in cui le right bars lo confermano. Per livelli manuali, available_at è il momento in cui la configurazione è stata attivata/versionata. Per range AMD, il boundary è disponibile quando il range candidato è effettivamente definito; il suo inizio storico non deve retrodatare la conoscenza del range.
+
+### 26.7 Regole anti-doppio conteggio
+
+- Un singolo OHLC bar che supera e recupera lo stesso prezzo produce una raw interaction identificata una volta. TrendSurfer e Contrarian possono emettere due qualificazioni metodologiche collegate allo stesso raw_observation_id, non due raw sweeps indipendenti.
+- same_bar_reclaim e delayed_close_reentry sono pattern distinti anche se condividono lo stesso pivot.
+- Una manipolazione AMD è collegata al range_id e non va contata come sweep di swing se il riferimento è il bordo di accumulazione.
+- Il successivo FVG è una nuova osservazione/feature collegata alla manipolazione, non una seconda prova indipendente del medesimo wick breach. La sua sequenza temporale va verificata.
+- Sweep Master TrendSurfer è uno stato derivato da qualified_sweep recente, non un nuovo evento di liquidità.
+- Contrarian absorption proxy, pressure score e sweep possono condividere la stessa candela e lo stesso livello: raggrupparli per correlation group, senza sommare automaticamente i pesi.
+- I tre simulatori trade e le relative statistiche non sono conferme di qualità del liquidity event.
+
+### 26.8 Decisioni aperte prima dell'implementazione
+
+1. Stabilire se il Level Registry esistente in liquidity.py debba ospitare tutti i reference types o se serva un registry generale separato da swing/pool lifecycle.
+2. Specificare la formula ATR per ogni soglia: AMD/Contrarian/TrendSurfer usano parametri Pine con smoothing e periodi che non vanno presunti equivalenti all'ATR SMA attuale.
+3. Definire se le interazioni sono valutate intrabar provisional e confermate a close, mantenendo separati i dati disponibili.
+4. Decidere la policy per più livelli coincidenti o sovrapposti: un wick può interagire con più reference IDs nello stesso bar.
+5. Per AMD, definire una variante stretta che richieda FVG origin successivo alla manipulation availability, senza alterare retroattivamente la variante sorgente.
+6. Definire un event deduplication key deterministico basato su feed/instrument/timeframe/bar/reference/pattern, ma mantenere separati i methodology event IDs.
+7. Non modificare ancora liquidity.py, fvg.py o i detector runtime: prima chiudere le definizioni e i test case causali.
