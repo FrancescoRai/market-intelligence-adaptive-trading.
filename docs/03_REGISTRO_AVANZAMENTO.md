@@ -554,3 +554,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rilevato che showKCandleLines gates anche alert e Golden Area è annidata; accumulatori VIDYA iniziano na fino al primo trend flip. Aggiunti TS-G84…TS-G96 e sezioni 47–52.
 - Esteso docs/17 sezione 15: normalizzazione eventi, provenance e filter masks, collegamento al Router con macro/news/intermarket/social sentiment.
 - Nessuna modifica runtime, test, TradingView, backtest, Actions/CI o ordini.
+
+
+## 2026-11-23 — TrendSurfer: audit Order Blocks
+
+- Ricostruito z-score di close change (SMA/std su 20), soglia ±1.5 e breakout di close rispetto ai close precedenti (lookback 5).
+- Rilevato mismatch tooltip/algoritmo: base candle selezionata per lowest low/highest high, senza verificare che sia candela opposta; zona è intero high-low. Box retrodatata ma disponibile solo alla barra impulso.
+- Mappati filtri di creazione e rejection, diversi tra loro; show_bullish_ob/show_bearish_ob gate di creazione; overlap prevention solo same-direction.
+- Lifecycle invalidazione su close oltre bordo e expiry oltre 100 barre; rejection richiede estremo wick dentro la zona, non full traversal.
+- Aggiunto TS-G97…TS-G104 e sezioni 53–54; docs/17 sezione 16 definisce provenance canonica delle zone e naming neutrale, senza inferenza di ordini istituzionali.
+- Nessuna modifica runtime/test/TradingView/backtest/CI/ordine.
