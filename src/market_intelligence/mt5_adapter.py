@@ -1,12 +1,17 @@
 """Read-only MetaTrader 5 adapter for broker OHLC data."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
 
 TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
+TIMEFRAME_SECONDS = {
+    "M1": 60, "M5": 300, "M15": 900, "M30": 1800,
+    "H1": 3600, "H4": 14400, "D1": 86400,
+}
 SOURCE = "MT5_BROKER_CFD"
+MAX_INCREMENTAL_BARS = 500_000
 
 
 class MT5Unavailable(RuntimeError):
@@ -56,17 +61,29 @@ class MT5Adapter:
             raise RuntimeError(f"Impossibile selezionare {symbol}: {self.mt5.last_error()}")
         return info
 
-    def fetch_rates(self, symbol: str, timeframe: str, bars: int):
+    def fetch_rates(self, symbol: str, timeframe: str, bars: int,
+                    last_closed_bar_time: str | None = None):
         import pandas as pd
 
         if timeframe not in TIMEFRAMES:
             raise ValueError(f"Timeframe non supportato: {timeframe}. Valori: {', '.join(TIMEFRAMES)}")
-        if not 1 <= bars <= 500_000:
-            raise ValueError("bars deve essere compreso tra 1 e 500000")
+        if not 1 <= bars <= MAX_INCREMENTAL_BARS:
+            raise ValueError(f"bars deve essere compreso tra 1 e {MAX_INCREMENTAL_BARS}")
         info = self.instrument_info(symbol)
         tf = getattr(self.mt5, f"TIMEFRAME_{timeframe}")
-        # MT5 position 0 is the still-forming candle; start at 1 for closed bars only.
-        rates = self.mt5.copy_rates_from_pos(symbol, tf, 1, bars)
+        requested = bars
+        incremental = last_closed_bar_time is not None and timeframe in TIMEFRAME_SECONDS
+        if incremental:
+            cursor = pd.Timestamp(last_closed_bar_time)
+            if cursor.tzinfo is None:
+                cursor = cursor.tz_localize("UTC")
+            else:
+                cursor = cursor.tz_convert("UTC")
+            elapsed = max(0, (pd.Timestamp.now(tz="UTC") - cursor).total_seconds())
+            estimated = int(elapsed // TIMEFRAME_SECONDS[timeframe]) + 4
+            requested = min(MAX_INCREMENTAL_BARS, max(4, estimated))
+        # MT5 position 0 is the still-forming candle; position 1 starts at the latest closed bar.
+        rates = self.mt5.copy_rates_from_pos(symbol, tf, 1, requested)
         if rates is None or len(rates) == 0:
             raise RuntimeError(f"Nessuna candela chiusa ricevuta per {symbol}: {self.mt5.last_error()}")
         frame = pd.DataFrame(rates)
@@ -76,7 +93,42 @@ class MT5Adapter:
         frame["source"] = SOURCE
         frame["broker_server"] = self.account_context().get("server")
         frame = frame.sort_values("time").drop_duplicates(subset=["time"]).reset_index(drop=True)
-        return info, frame
+        if incremental:
+            # Re-fetch a small overlap so a just-updated last bar is reconciled safely.
+            overlap_start = cursor - pd.Timedelta(seconds=2 * TIMEFRAME_SECONDS[timeframe])
+            frame = frame.loc[frame["time"] >= overlap_start].reset_index(drop=True)
+        return info, frame, {
+            "incremental": incremental,
+            "requested_from_terminal": requested,
+            "cursor_lag_may_be_truncated": bool(incremental and requested == MAX_INCREMENTAL_BARS),
+            "timeframe_duration_seconds": TIMEFRAME_SECONDS.get(timeframe),
+        }
+
+
+def gap_candidates(frame, timeframe: str) -> list[dict]:
+    """Report suspicious timestamp jumps; not a market-session-aware gap verdict."""
+    import pandas as pd
+
+    seconds = TIMEFRAME_SECONDS.get(timeframe)
+    if seconds is None or len(frame) < 2:
+        return []
+    times = pd.to_datetime(frame["time"], utc=True).sort_values().reset_index(drop=True)
+    candidates = []
+    for previous, current in zip(times.iloc[:-1], times.iloc[1:]):
+        delta = (current - previous).total_seconds()
+        if delta <= seconds * 1.5:
+            continue
+        # A Friday-to-Monday/weekend closure is not reported as a candidate.
+        if previous.weekday() == 4 and current.weekday() in (0, 1):
+            continue
+        candidates.append({
+            "previous_bar": previous.isoformat(),
+            "next_bar": current.isoformat(),
+            "elapsed_seconds": int(delta),
+            "expected_interval_seconds": seconds,
+            "classification": "GAP_CANDIDATE_REQUIRES_SESSION_CALENDAR",
+        })
+    return candidates
 
 
 def utc_now() -> str:
