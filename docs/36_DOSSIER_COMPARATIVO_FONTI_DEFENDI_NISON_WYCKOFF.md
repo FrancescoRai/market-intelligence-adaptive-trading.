@@ -535,3 +535,60 @@ Le pp.189–190 definiscono Phase E dopo conferma: trend fuori dal range, succes
 ## 34. Changelog
 
 - 2026-11-23: nona tranche page-level; Defendi pp.171–190, Nison pp.166–185 (estrazione parziale), Villahermosa/Wyckoff pp.171–190. Aggiunti pattern continuation, oscillatori/momentum/MA e fasi A–E/LPS/LPSY.
+
+
+## 35. Decima tranche — Defendi pp.191–210, Nison pp.166–185, Villahermosa/Wyckoff pp.191–210
+
+### 35.1 Defendi — PDF pp.191–210
+
+Le pp.191–197 completano il confronto tra medie mobili: direzione e pendenza della media, relazione tra media veloce/lenta, distanza e convergenza, incrocio prezzo-media e funzione di supporto/resistenza dinamica o trailing stop. La fonte raccomanda conferma in chiusura e avverte implicitamente contro l'uso isolato del cambio di direzione. Per la MIE questi sono eventi distinti: slope/flattening, fast-slow ordering, crossover, close cross e retest; non condensarli in un unico segnale. Il fascio di medie (es. Guppy) descrive più orizzonti ma non moltiplica le fonti informative: tutte le linee derivano dalla stessa serie prezzi e vanno collegate nel dependency graph.
+
+Le pp.198–200 esplicitano la relazione ciclica tra prezzo, momentum e medie: il momentum può girare prima del prezzo, mentre le medie reagiscono con ritardo. Questa è una descrizione interpretativa della dinamica, non garanzia predittiva. Il capitolo introduce RSI e la formula RSI = 100 − 100/(1+RS), dove RS confronta guadagni e perdite medi su una finestra. Prima di comparare implementazioni RSI occorre precisare metodo di smoothing (Wilder/RMA o variante), periodo, input, warm-up e trattamento dei casi senza perdite/guadagni.
+
+Le pp.201–207 trattano periodo RSI, soglie convenzionali 70/30 e divergenze. L'autore avverte esplicitamente che in trend direzionali forti l'RSI può restare overbought/oversold e che tali condizioni non autorizzano da sole short/long contrarian. In range può aiutare a contestualizzare gli estremi; le divergenze sono segnali di possibile perdita di momentum, non prova di inversione. I pivot del prezzo e dell'oscillatore devono essere accoppiati con regole causali e timestamp di conferma, evitando pivot repaint/look-ahead.
+
+Le pp.208–210 introducono MACD: Differential Line = EMA(12) − EMA(26); Signal Line = EMA(9) della Differential Line. La fonte interpreta il rapporto/crossover e l'allargamento/restringimento delle linee come trend/momentum. Specificare parametri, EMA seed, input, timeframe e sessione; MACD, RSI, momentum e MA condividono la stessa sorgente price-based. L'istogramma, se adottato, va formalizzato separatamente come MACD − Signal e non trattato come evidenza indipendente.
+
+### 35.2 Nison — PDF pp.166–185 (revisione correttiva completata)
+
+La rilettura in chunk più piccoli ha recuperato il testo delle pp.166–185: la precedente nota di estrazione parziale è superata per il testo estratto, pur restando non eseguita la visual review sistematica delle figure.
+
+Le pp.166–175 completano il capitolo Doji: Long-legged Doji/Rickshaw Man, High-wave, Gravestone Doji, Doji come supporto/resistenza e Tri-star. Nison attribuisce maggiore peso al contesto dopo un rally e alla conferma/cluster con altri elementi (es. trendline, tweezer, harami); gravestone è una variante specifica del Doji, distinta dallo Shooting Star per la geometria del real body. I livelli generati da Doji sono zone candidate da sottoporre a lifecycle e retest, non livelli istituzionali osservati.
+
+Le pp.176–180 raccolgono esempi combinati e l'autore dichiara che l'interpretazione dei pattern è soggettiva, con linee non ideali e varianti che possono essere lette diversamente. È un caveat metodologico importante: la MIE deve conservare definizione rigorosa, varianti permissive e confidence separati, senza retro-etichettare pattern a posteriori.
+
+Le pp.182–185 introducono la “Rule of Multiple Technical Techniques”: Nison sostiene che la convergenza di più tecniche nella stessa area possa rafforzare una previsione, mostrando un esempio di zona oro 425–433 ricavata da Fibonacci retracement, measured move di doppio minimo, precedente massimo e conteggio Elliott. La fonte include anche una soglia di invalidazione esplicita (close oltre 433). La MIE deve acquisire l'aspetto utile — reference zone, rationale indipendenti, target e invalidation ex-ante — ma non assumere che quattro label costituiscano quattro prove statisticamente indipendenti: Fibonacci, pattern, Elliott e swing possono condividere anchors e dati. Registrare dependency groups, overlap e incremental value; la confluence è un'ipotesi da testare, non un moltiplicatore di probabilità.
+
+### 35.3 Villahermosa Chaves — PDF pp.191–210
+
+Le pp.191–197 presentano la gerarchia decisionale dell'autore: context (struttura più ampia e ciò che precede), structures (lettura supply/demand nel range) e trading areas. Il principio di operare in favore della struttura maggiore è una regola metodologica source-specific, da formalizzare come bias contestuale e non come divieto universale di controtrend. Le trading areas sono descritte come zone di attrazione della liquidità/counterparty per l'apertura e la chiusura di posizioni. La spiegazione secondo cui grandi operatori debbano portare il prezzo verso tali aree per liquidare inventory è una causal narrative dell'autore: non è dimostrata dal solo chart e richiederebbe dati su ordini, inventory e flussi.
+
+Le pp.198–201 classificano le opportunità per Phase C, D ed E. In Phase C l'entry sullo shake offre potenziale R:R maggiore ma minore maturità strutturale; l'autore preferisce cautela su shake ad alto volume e un test successivo con range/volume in contrazione. L'entry LPS/LPSY può essere riconosciuta solo ex-post dopo la rottura, quindi non è sempre operabile in tempo reale. In Phase D distingue movimento interno al range, test e conferma; non confondere il punto di ingresso ottimale teorico con un evento osservabile senza ritardo.
+
+Le pp.202–207 dettagliano entry Phase D ed E: significant SOS/SOW bar, minor structures, minor shakes, test del breakout, trend fuori range e ordinary shakeout/upthrust. La classificazione dipende dalla posizione rispetto alla struttura maggiore; la stessa geometria può avere significato diverso secondo la fase. La fase E può offrire maggiore conferma ma minore potenziale residuo. Non assumere che una barra SOS/SOW dimostri “professional interest” o identifichi chi ha negoziato.
+
+Le pp.208–210 definiscono una significant bar con range relativamente ampio rispetto alle barre precedenti, volume elevato rispetto al range, close nella metà superiore/inferiore coerente con la direzione e close oltre un precedente livello di resistenza/supporto. L'autore interpreta tali condizioni come intent e presenza istituzionale. Per il sistema, le componenti vanno rese misurabili separatamente: range percentile/ATR, volume relativo con feed e sessione dichiarati, close location value, breach/close oltre reference, e follow-through successivo. “Intent” e “institutional presence” restano inferenze non osservate; non usare questa label come ground truth. Se si aggregano due barre per costruire una significant bar, dichiarare aggregazione, timeframe e timestamp di disponibilità.
+
+### 35.4 Nuove regole e implicazioni per la MIE
+
+1. Distinguere slope/flattening, fast-vs-slow ordering, crossover, close cross e retest delle medie; tutte le MA del medesimo feed appartengono a una famiglia derivata.
+2. RSI richiede formula/smoothing, period, input, warm-up, soglie versionate e pivot pairing causale. Overbought/oversold e divergence non sono trigger di inversione autonomi.
+3. MACD(12,26,9) è una configurazione source-specific; dichiarare EMA seed e formula di signal/histogram. RSI/MACD/ROC/MA non sono conferme indipendenti se derivano dagli stessi prezzi.
+4. Candlestick Doji e cluster possono generare reference zones candidate; zone, lifecycle, retest e conferma restano entità distinte.
+5. La “multiple techniques confluence” va corretta per dipendenza tra swing anchors, price series e trasformazioni; misurare contributo incrementale tramite ablation e OOS.
+6. Wyckoff context/structure/trading area è una lente metodologica, non una causal explanation degli attori. Le fasi determinano il significato contestuale degli eventi.
+7. Significant bar va scomposta in feature osservabili e soglie versionate; institutional intent/identity non sono inferibili automaticamente.
+8. Entry Phase C/D/E deve conservare trade-off tra maturità della struttura, rischio di invalidazione e reward residuo; non convertire le preferenze dell'autore in probabilità senza test.
+
+## 36. Stato cumulativo della review dopo la decima tranche
+
+- Defendi: PDF pp.2–210/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–185/316 lette; la rilettura pp.166–185 ha recuperato il testo precedentemente troncato. Review ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–210/248 lette; review incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 37. Changelog
+
+- 2026-11-23: decima tranche page-level; Defendi pp.191–210, Nison pp.166–185 (rilettura correttiva completa), Villahermosa/Wyckoff pp.191–210. Aggiunti RSI/MACD/medie, confluence anti-double-counting, Doji/tri-star e framework context/structure/trading areas/significant bar.
