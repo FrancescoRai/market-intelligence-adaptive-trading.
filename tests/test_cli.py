@@ -8,3 +8,17 @@ def test_cli_source_is_valid_python_syntax():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
     ast.parse(source, filename=str(source_path))
+
+
+
+def test_cli_imports_path_for_sessions_config():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+    imported_names = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+        if isinstance(node, ast.Import) or node.module == "pathlib"
+    }
+    assert "Path" in imported_names
