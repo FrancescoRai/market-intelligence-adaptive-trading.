@@ -310,3 +310,29 @@ Questa specifica amplia la visione del prodotto; non dichiara implementate le fu
 La conoscenza non deve essere limitata ai tre Pine Script. Il Knowledge/Methodology Engine deve indicizzare, estrarre e confrontare i concetti, le metodologie, le regole, gli esempi e i casi studio presenti negli 86 PDF pertinenti già indicati nel progetto. Per ogni contenuto mantenere documento/pagina, citazione o estratto, definizione, condizioni, controesempi, prerequisiti, limiti e stato di conoscenza. Distinguere ciò che il documento afferma da ciò che il sistema ha verificato e da ciò che è stato validato quantitativamente.
 
 CRT e MSNR (Malaysian Support and Resistance), incluse le varianti di supporto/resistenza e role reversal descritte dall'utente, devono essere considerate metodologie candidate da formalizzare e confrontare con IPDA, Wyckoff e gli altri framework trovati nei PDF. Non assumere che una metodologia sia universalmente valida o superiore: ricostruire regole operative, contesti, invalidazioni e condizioni di applicabilità, poi confrontare in replay e out-of-sample. L'Opportunity Assessment deve poter utilizzare una metodologia selezionata quando il contesto è adatto, senza forzare ogni mercato dentro lo stesso schema.
+
+
+## 18. Memoria temporale multi-orizzonte e analisi ricorsiva
+
+L'intelligence deve mantenere contemporaneamente una lettura giornaliera, settimanale, mensile e di regime/storica. Ogni nuova analisi aggiorna il quadro precedente: non riparte da zero e non sostituisce retroattivamente le valutazioni già registrate.
+
+- **Giornaliera:** analizza l'ultima sessione completa e l'overnight rilevante, includendo eventi, dati, news, livelli raggiunti, reazioni, follow-through/reversal e differenze rispetto alle attese. Deve esplicitare cosa è cambiato rispetto al briefing precedente.
+- **Settimanale:** ricostruisce l'intera settimana di riferimento, non soltanto l'ultima seduta. Il lunedì considera esplicitamente il venerdì precedente e l'intera settimana appena conclusa, con sessioni, driver, eventi e variazioni di regime.
+- **Mensile:** ricostruisce l'intero mese di riferimento, andamento e sorprese dei dati, cambiamenti nelle aspettative di politica monetaria, condizioni finanziarie, rendimenti, dollaro, intermarket, politica e geopolitica.
+- **Regime/storica:** conserva i trend e le transizioni dei mesi e trimestri precedenti, i cicli macro e gli analoghi storici pertinenti. Un singolo dato o una settimana non devono cancellare evidenze strutturali di più lungo periodo.
+
+Ogni briefing deve dichiarare data/ora di cutoff, fuso orario, periodo esaminato, sessioni incluse, fonti disponibili e dati mancanti. Distinguere dati definitivi da sessioni ancora aperte, stime, revisioni e informazioni pubblicate dopo il cutoff. I periodi devono essere espliciti e coerenti con il calendario del mercato: settimana e mese appena conclusi per i report di chiusura; settimana/mese in corso per gli aggiornamenti intermedi.
+
+Il sistema deve confrontare gli orizzonti e segnalare divergenze: ad esempio un impulso giornaliero rialzista in contrasto con un quadro settimanale/mensile deteriorato. Non forzare una sintesi artificiale: mantenere separati bias di breve, scenario swing e regime macro, spiegando quale evidenza pesa su ciascuno. Conservare snapshot e versioni dei briefing per misurare cosa il sistema sapeva in ciascun momento.
+
+## 19. Ricerca di posizionamento e scenari swing pre-evento
+
+Prima di eventi come CPI, PCE, NFP e FOMC, il sistema può formulare scenari swing condizionati (ad esempio per XAUUSD o Nasdaq): cosa è già prezzato, quali catalizzatori sono attesi, quali livelli e strutture contano, quali condizioni renderebbero plausibile un'estensione, un'inversione o una fase laterale, e quali segnali invaliderebbero la tesi. Deve distinguere almeno: previsione del dato; aspettative già incorporate nei prezzi; possibile reazione iniziale; follow-through nei giorni successivi; rischio di reversal e orizzonte della tesi.
+
+La domanda «gli istituzionali si stanno posizionando short?» non può essere risolta leggendo una candela o deducendo intenzioni dal solo prezzo. Il sistema deve trattarla come ipotesi da verificare con evidenze indipendenti e datate: posizionamento CFTC/COT (con ritardo e categorie corrette), open interest e volumi futures, opzioni e skew se disponibili, flussi/ETF, basis e dati di mercato affidabili, oltre a struttura prezzo-volume e reazioni ai livelli. Ogni proxy deve dichiarare copertura, ritardo, limiti e possibili interpretazioni alternative. Non attribuire un'operazione a «istituzionali» senza evidenza identificabile; distinguere hedging, speculazione, copertura dealer e flussi non classificabili.
+
+Una proposta swing è un **Opportunity Assessment**, non un ordine: tesi, orizzonte, catalizzatori, evidenze favorevoli e contrarie, livelli/trigger, invalidazione, condizioni di attesa, rischio evento/gap, liquidità, spread e rapporto rischio/rendimento stimato. La posizione può essere «nessuna opportunità» o «attendere conferma». Prima di qualsiasi futura operatività, la tesi deve essere registrata nel Forecast Ledger e valutata fuori campione. Nessun ordine reale o automatismo esecutivo.
+
+## 20. Revisione critica e falsificazione
+
+Il sistema deve avere un passaggio esplicito di challenge: cercare l'argomento più forte contro lo scenario principale, verificare se le evidenze sono indipendenti o duplicate, distinguere correlazione da causalità e indicare cosa potrebbe dimostrare che la tesi è sbagliata. Deve poter contraddire l'utente e sé stesso, correggere le proprie conclusioni con nuove evidenze e spiegare l'errore senza riscrivere il forecast originario. Il successo non è confermare una direzione, ma migliorare la qualità e la calibrazione delle decisioni, inclusa la capacità di non agire.
