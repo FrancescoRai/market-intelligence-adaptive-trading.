@@ -554,3 +554,14 @@ Dettagli in docs/16 sezioni 37–38. Il pairing same-direction è uno scostament
 | TS-G71 | Swing target/fallback mismatch | Swing TP usa previous pivot; se non valido TP fallback RR, ma tpBar può restare sul pivot precedente e disegnare linea fuorviante. | Target provenance e fallback_reason; non associare pivot scartato. |
 
 Dettagli in docs/16 sezioni 39–40. Nessuna modifica al runtime o al Trade Manager.
+
+
+### 5.18 TrendSurfer — Trade Manager input map e timing (TS-G72…TS-G74)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G72 | Entry alert intrabar | Entry non ha gate close globale; swOpenTrade alert once_per_bar. | Candidate intrabar e confermata distinte; alert già inviato non revocabile. |
+| TS-G73 | R milestone intrabar | Trade Update usa high/low e once_per_bar; segnala excursion, non close/fill. | Evento touch R distinto da close/execuzione. |
+| TS-G74 | Input con effetti diversi | showSweepRR abilita simulazione; enableBE/trailing/partial cambiano stato; show* per lo più display. | Classificare ogni input per effetto e call site. |
+
+Mappa input/default e dettagli in docs/16 sezioni 41–42. Gli alert Trade Manager non sono ordini o conferme broker.
