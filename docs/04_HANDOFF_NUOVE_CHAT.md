@@ -700,3 +700,14 @@ Docs/22 è stato approfondito con lettura diretta:
 Nuove decisioni: il Reference Registry deve distinguere livelli psicologici, calculated levels, dynamic benchmark, HTF mapped references e prior-session levels; i break non sono reversal automatici; range neutrali e schematics incompleti sono stati validi. Test derivati saranno scritti solo dopo formalizzazione, senza esecuzione.
 
 Prossimo: completare il confronto PA/S&R, dettagliare VWAP/Profile/auction, quindi Wyckoff, ICT/SMC e CRT multi-fonte. Continuare in parallelo il workstream macro/intermarket/news/social e Forecast Ledger. Non tornare a concentrare la roadmap su FVG.
+
+
+## Nuovo approfondimento — CRT variants e SMC Order Blocks
+
+Docs/22 è stato esteso con lettura diretta:
+- Basic of CRT PDF pp.57–72: variante 3-candle, HTF POI/liquidity, purge/rejection, vincolo body-close, time element, DOL e cinque sottotipi distinti (3C, 2C aggressive, multiple-candle, inside-bar, third-candle purge/revert).
+- Smart Money Concept 4.0 Pro PDF pp.152–165, 177–178, 208–209: OB classico, breaker, primary impulse OB, micro-range OB, validation imbalance/non-mitigated e POI composito.
+
+Non codificare un unico CRT o OB generico. Le varianti hanno selection rule e lifecycle diversi; OB+FVG/POI possono condividere le stesse osservazioni e non vanno contati come conferme indipendenti. Le affermazioni su ordini istituzionali restano narrative attribuite, non fatti dimostrati da OHLC.
+
+Prossimo: confronto completo delle fonti CRT e ICT/SMC, poi Wyckoff/PA e volume/auction. Nessuna modifica runtime o adapter; test non eseguiti.
