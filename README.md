@@ -155,3 +155,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — sesta tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.111–130, Nison pp.106–125 e Villahermosa/Wyckoff pp.111–130: canali/breakout/pullback, pattern candlestick reversal/continuation e sequenza Wyckoff Automatic Rally/Reaction, Secondary Test e Phase B. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — settima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.131–150, Nison pp.126–145 e Villahermosa/Wyckoff pp.131–150: gap/lap, pattern grafici, continuation windows e Shakeout/Spring/UTAD. Review parziale; nessuna validazione empirica o edge dimostrato.
