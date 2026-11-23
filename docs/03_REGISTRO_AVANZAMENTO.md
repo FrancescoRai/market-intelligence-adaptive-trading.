@@ -1166,3 +1166,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinzioni: BPI non è semplice advancers ratio; VIX spot/IV/futures/realized non intercambiabili; OI non direzionale e non identifica buyer/seller aggressor o dealer inventory; Elliott count è soggettivo e deve essere point-in-time/versionato; Market Profile TPO distinto da Volume Profile/asta formale.
 - Stato cumulativo: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (review testuale).
 - Nessuna validazione empirica/edge; visual review non sistematica. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Diciannovesima tranche comparativa Defendi/Nison
+
+- Consultate direttamente le pagine PDF Defendi 291–310 e Nison 266–275; aggiornata la review source-backed in docs/36 §62–63.
+- Defendi: S&P500/VIX ratio e Bollinger sul VIX (euristiche source-specific); volume/OI matrix (descrittiva, non attribuisce aggressor o intenzione); COT e COT Index (report type, vintage e release timestamp obbligatori); Short Interest/days-to-cover; Margin Debt e feedback collateral/leverage; NAAIM Exposure Index e dispersione; AAII survey.
+- Nison: Market Profile/TPO, Initial Balance, range extension, price probe, extreme, prior value area, initiating/responsive activity; opzioni futures, fattori di pricing e distinzione historical/realized vs implied volatility.
+- Decisioni: separare positioning stock, transaction flow, sentiment survey, option activity e social sentiment; non inferire dealer/institutional intent da COT/OI o da geometrie del prezzo; mantenere TPO distinto da volume-at-price; acceptance/rejection richiede contesto temporale e partecipazione, non una singola candela.
+- La discrepanza/ambiguità sulla definizione della value area (TPO vs 70% volume nel testo Nison) è mantenuta aperta e demandata al contratto AMT/Market Profile; nessuna formula codificata.
+- Le figure Defendi 5.32–5.44 e Nison 17.1–17.3/18.1 non sono ancora sottoposte a visual review sistematica.
+- Stato cumulativo: Defendi pp.2–310/477; Nison pp.1–275/316; Wyckoff pp.2–248/248 (review testuale).
+- Nessuna validazione empirica/edge. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
