@@ -179,3 +179,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — dodicesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.221–230, Nison pp.196–205 e Villahermosa/Wyckoff pp.221–230: Stochastic Fast/Slow, trendline non standard, stop, Spring/Upthrust, take-profit, liquidity zones, Volume Profile/VPOC/VWAP e caveat sui case studies. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — tredicesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.231–240, Nison pp.206–215 e Villahermosa/Wyckoff pp.231–240: Bollinger Bands, DMI/ADX, Change of Polarity, scouting parties, gerarchia Wyckoff e ambiguità Phase B/C. Review parziale; nessuna validazione empirica o edge dimostrato.
