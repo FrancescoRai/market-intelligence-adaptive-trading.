@@ -799,3 +799,15 @@ Leggere [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICR
 Fonti primarie e accademiche: BIS (FX OTC e internalizzazione), FCA (dealer/HFT FX), CME (depth non sufficiente da sola), SEC (execution quality), Ranaldo & Santucci de Magistris (liquidità FX), Andersen & Bondarenko (limiti VPIN). Trasferibilità per asset class da dimostrare: risultati FX OTC ≠ futures Nasdaq ≠ CFD broker.
 
 Aggiornati docs/17 §39, docs/19, docs/24 §14 e README. Non sono stati implementati adapter/runtime né eseguiti test/CI/Actions; nessun ordine o deployment. Il gate pre-adapter di docs/17 resta aperto. Prossimo lavoro: proseguire audit documentale del contratto e delle fonti già censite, quindi preparare una capability checklist read-only per il terminale MT5 senza presumere esiti.
+
+## Ultimo aggiornamento — Dealer positioning, opzioni e price discovery (docs/27)
+
+Leggere [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md). Il documento estende la lente istituzionale su dealer/market maker/HFT, internalizzazione OTC, opzioni e inventory, GEX/DEX/gamma hedging, price discovery cross-market e auction NOII.
+
+**Correzione concettuale da preservare:** OI per strike/expiry non rivela il lato dealer né l'hedge netto. GEX, DEX e gamma flip costruiti da OI sono stime model-based, dipendenti da assunzioni di ownership, sign, expiry, Greeks e cross-hedging. Un dealer può compensare su futures, ETF, altre scadenze o desk affiliate. Non descrivere call wall/put wall come ordini o supporti/resistenze certi. Cboe ha analizzato specificamente SPX 0DTE: non generalizzare risultati a NQ/XAU o altri periodi.
+
+**FX OTC:** BIS 2025 descrive un mercato frammentato con forte internalizzazione dealer; la vista MT5/CFD non è consolidata. FCA OP63 documenta ruoli differenti di HFT e dealer nel campione FX studiato, senza implicare una legge universale.
+
+**Auction:** Nasdaq Opening/Closing Cross e NOII sono processi/feed ufficiali di venue; servono subscription, timestamp, schedule version e campi di imbalance/indicative price. Non presumere disponibilità nel feed MT5/CFD.
+
+Aggiornati docs/17 §40, docs/19, docs/24 §15, docs/26 §14 e README. Prossimo lavoro: continuare audit sistematico delle fonti e definire un piano di capability audit read-only per MT5 e benchmark esterni (GC/NQ/options/NOII), senza ordini né runtime. Nessun provider options o positioning scelto; nessun test/CI/Actions, runtime/adapter, ordine o deployment. Gate pre-adapter docs/17 aperto.
