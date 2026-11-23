@@ -34,3 +34,12 @@ No PR, no branch di lavoro, no merge request, no GitHub Actions; commit diretti 
 
 ## Pubblicazione iniziale GitHub — 2026-11-23
 I documenti di baseline sono stati pubblicati nel repository privato sul branch main. README aggiornato; aggiunti .gitignore e segnaposto README per src/, config/ e tests/. Il codice applicativo non è stato avviato. Consultare il registro per i commit e i limiti della baseline.
+
+
+## Aggiornamento 2026-11-23 — Revisione documentale v0.4
+- La Master Architecture è stata ampliata sulla base della Specifica Tecnica Madre sorgente.
+- Commit: `cac65202d0ad86c85490fecaaed6dce3546a10ae`.
+- Non considerare ancora completato il pacchetto documentale: i documenti specialistici 01–08 devono essere sviluppati in modo analitico, sezione per sezione, dalle rispettive fonti originali.
+- Regola per la prosecuzione: non comprimere i requisiti in descrizioni generiche. Per ogni sezione documentare scopo, input, elaborazioni/regole, output, provenienza e temporalità, errori/limiti, dipendenze, criteri di accettazione e fase di realizzazione quando presenti nella fonte. Conservare i punti non specificati come TBD, senza inventare parametri.
+- Conflitto architetturale aperto: PostgreSQL/pgvector nella Specifica Madre rispetto a SQLite + Parquet + DuckDB nella specifica Local Runtime. Decisione corrente solo provvisoria.
+- Prossimo punto di ripresa: espandere il documento 01 — Market Intelligence Engine, poi procedere con 02 Macro & Historical, 03 Knowledge & Methodology, 04 Historical Memory, 05 Research, 06 Risk/Trade/Execution, 07 Agent Governance e 08 Local Runtime. Verificare inoltre separatamente il contenuto e la relazione tra le due fonti sorgenti di Data Architecture/Local Runtime.
