@@ -375,3 +375,29 @@ Rilievi iniziali da verificare/completare:
 - Sweep pivot deve diventare disponibile soltanto dopo le barre di conferma; Master Trend combina molte condizioni già conteggiate altrove.
 
 Stato: prima tranche statica, non audit completo. Nessun adapter e nessuna modifica runtime.
+
+
+### 5.5 TrendSurfer — seconda tranche: Sweep, BPR, sessioni, TP e Trade Manager
+
+L'analisi dettagliata è estesa in `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md`, sezioni 12–18. Rilievi consolidati:
+
+| ID | Blocco | Evidenza sorgente | Requisito per MIE |
+|---|---|---|---|
+| TS-G01 | Sweep variants | Sweep 1: wick oltre swing e close reclaim sulla stessa barra. Sweep 2: close precedente oltre swing e close corrente di rientro entro `sweepLookback_TS`. | Due eventi distinti, con timestamp, livello e variante |
+| TS-G02 | Pivot | Pivot high/low con left/right `swingLenSweep_TS`; indice retrodatato di right bars. | `pivot_time` separato da `available_at` |
+| TS-G03 | Sweep Master | `lastSweepBar` aggiornato solo dopo sweep che supera tutti i filtri; master filter apre una finestra di barre. | Evento grezzo, evento qualificato e contesto temporaneo distinti |
+| TS-G04 | BPR pairing | Geometria c1–c4 senza controllo esplicito `oldfd.Type != bpr_fd.Type`, nonostante tooltip descriva FVG bullish + bearish. | Chiarire semantica; non replicare implicitamente la contraddizione |
+| TS-G05 | BPR pairing | Loop può associare un nuovo FVG a più vecchie zone; nessuna regola esplicita di partner unico/deduplica. | Provenance dei due FVG e policy partner/deduplica |
+| TS-G06 | HTF BPR | `request.security(..., getBPRFvg())`; processa al cambio open HTF, senza contratto esplicito di barra chiusa/lookahead nel blocco estratto. | Verifica TradingView storico/realtime; available_at HTF esplicito |
+| TS-G07 | Sessioni | Default Tokyo/London/NY 15 minuti; UTC±N fixed offset o `syminfo.timezone`. | IANA/DST e finestre strumento-specifiche |
+| TS-G08 | External rejection | Prima close oltre high/low sessionale, poi body interamente fuori e wick che ritesta il bordo, entro estensione. | Stato break→retest→rejection con timestamp e scadenza |
+| TS-G09 | Midline rejection | Body interamente da un lato, wick raggiunge midline; scansione dal range più recente e primo match. | Attribuzione session range deterministica e provenance |
+| TS-G10 | TP consensus | `minTPConfirmations=5`; componenti oscillatori/trend/price action correlate. | Famiglie indipendenti e dipendenze, non semplice conteggio |
+| TS-G11 | Anomalous TP | TP bull sotto EMA750 / bear sopra; può bypassare MT Candle filter; line rejection e first touch sono eventi separati. | Separare TP normale, anomalia, rejection e touch |
+| TS-G12 | Trade Manager | Partial fixed RR o per TP; BE/trailing attivi dalla barra successiva; gestione OHLC e priorità prudenziale SL se TP+SL stessa barra. | Position/fill simulation separata, costi e casi AMBIGUOUS |
+| TS-G13 | Session lines | Estensione definita in barre, durata dipendente dal timeframe. | Scadenza basata su tempo o semantica esplicita in barre |
+| TS-G14 | TP event exit | Conta TP normali post-entry per modalità 1°–5°; anomalous TP separati. | Conteggio eventi post-entry e tipo evento espliciti |
+
+**Nota di coerenza:** la verifica della seconda tranche ha raffinato la prima descrizione del Trade Manager. Il codice contiene un commento esplicito secondo cui BE e trailing diventano efficaci dalla candela successiva; non descrivere quindi il caso come aggiornamento stop e fill immediato sulla stessa barra. Resta comunque impossibile ricostruire il percorso intrabar dai soli OHLC.
+
+Questi rilievi sono audit statico del sorgente estratto. Non attestano test TradingView, equivalenza Python, assenza/presenza definitiva di repaint in ogni timeframe o edge statistico.
