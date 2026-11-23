@@ -80,3 +80,12 @@ Ogni ciclo di intelligence collega analisi giornaliera (sessione precedente/over
 Prima di CPI/PCE/NFP/FOMC elaborare scenari swing condizionati per oro/Nasdaq distinguendo previsione del dato, pricing, reazione iniziale, follow-through e reversal. Valutare l'ipotesi di posizionamento istituzionale solo con evidenze indipendenti e datate (COT e ritardo, futures OI/volumi, opzioni, flussi/ETF, price-volume); mai dedurre identità o intenzioni dal solo grafico. Produrre un Opportunity Assessment con trigger, invalidazione, rischio evento e possibilità esplicita di no-trade; non inviare ordini.
 
 Comportamento non compiacente obbligatorio: contestare ipotesi deboli, cercare evidenze contrarie, segnalare contraddizioni e dati mancanti, distinguere fatti/proxy/inferenze e spiegare cosa invaliderebbe la tesi. L'obiettivo è migliorare il processo, non confermare l'utente.
+
+
+### Requisito vincolante: ricerca esterna, crowd intelligence e routing adattivo
+
+Il sistema deve confrontare le proprie analisi con ricerca accademica/istituzionale, economisti, strategist, trader e community pubbliche, per cercare conferme, contraddizioni e spiegazioni alternative. Citare fonte, autore, timestamp, strumento/orizzonte e distinguere fatti, interpretazioni e previsioni. Non seguire automaticamente il consenso.
+
+Progettare un modulo separato di retail/social sentiment: Reddit e altre piattaforme sono candidate; Finnhub è candidato per news, calendario e dati finanziari/sentiment secondo endpoint effettivamente disponibili. Verificare API, copertura, termini/licenze, rate limit, latenza, storico, retention e costi prima di integrare; zero-cost-first senza presumere accesso gratuito. Segmentare piattaforma/strumento/finestra, misurare attenzione, direzione, intensità e dispersione, filtrare bot/spam/duplicati/sarcasmo e mostrare copertura e limiti. Non confondere sentiment retail con COT, OI, opzioni, flussi istituzionali o consenso sell-side. L'uso contrarian va testato out-of-sample e non è un segnale automatico.
+
+Il Router deve selezionare contestualmente framework applicabili: macro/swing, Wyckoff, CRT, MSNR, IPDA/AMD, trend e contrarian possono coesistere su timeframe distinti. Separare trigger, invalidazioni e orizzonti; deduplicare evidenze e risolvere conflitti. Un solo Risk/Position Manager deterministico governa rischio ed eventuale operatività. Escludere placeholder storici (es. retail LONG 82%, valori macro/news statici) come dati non reali.
