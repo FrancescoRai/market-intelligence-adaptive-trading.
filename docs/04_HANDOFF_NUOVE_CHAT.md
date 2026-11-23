@@ -358,3 +358,10 @@ External Research & Crowd Intelligence è parte integrante, non accessoria: cerc
 
 AI per ricerca, sintesi, ipotesi, confronto e falsificazione; calcoli, eventi, ledger e rischio con componenti deterministiche. Un solo Risk/Position Manager centrale. Nessun ordine reale. Non dichiarare probabilità calibrate senza validazione. I placeholder statici (es. LONG 82%) sono dati non validi.
 
+
+
+### TrendSurfer — aggiornamento entry router/session LTF (23 novembre 2026)
+
+Consultare docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 21–24 e docs/13_MATRICE_TRACCIABILITA_PINE.md TS-G23…TS-G34. Corretto il conteggio TP: otto componenti possibili, cinque attive di default; minTPConfirmations=5 equivale al quorum completo delle cinque attive. K-Candle è body engulfing, PD level touch è intrabar, i master filter variano per detector, alertcondition e alert() possono avere frequenze differenti. Entry mode del Trade Manager seleziona numerosi detector; Anomalous TP mappa marker bear→entry long e marker bull→entry short. First Stochastic/MT Candle sono transizioni. MT Line First Touch non attende close. Session ranges possono usare intrabar 1m via request.security_lower_tf e fallback OHLC chart.
+
+Prossimo: inventario esaustivo degli input (nome/default/range/effetto), ricostruzione call graph e dipendenze per ogni segnale, alertcondition/alert() con frequenza, poi revisione incrociata dei tre Pine e chiusura matrice. La visione prodotto in cima a questo handoff è requisito non negoziabile e va mantenuta durante tutto il lavoro: Market Intelligence macro/intermarket/news/web/social sentiment, research debate, storico e Forecast Ledger, Router multi-metodologia; i tre Pine sono solo fornitori di evidenze specializzate. Non ridurre il prodotto a indicator bot.
