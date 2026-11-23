@@ -417,3 +417,17 @@ Questi rilievi sono audit statico del sorgente estratto. Non attestano test Trad
 | TS-G22 | Numerica | zscore divide per std_change senza fallback esplicito se deviazione standard nulla. | Gestire warmup/zero variance/NaN in modo deterministico |
 
 L'algoritmo completo, parametri e formule sono riportati nelle sezioni 19–20 di docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md. Non si tratta di una validazione del concetto istituzionale di Order Block: è la descrizione del comportamento del codice sorgente.
+
+
+### 5.7 TrendSurfer — K-Candle, PD levels, filter masks e alert (TS-G23…TS-G28)
+
+| ID | Rilievo | Implicazione per la replica |
+|---|---|---|
+| TS-G23 | TP: 8 componenti possibili, 5 attive default; quorum 5 | Il quorum predefinito richiede tutte le componenti attive; non è 5 evidenze indipendenti. |
+| TS-G24 | TP1/TP2 sono contatori consecutivi per direzione, non target in R | Separare label sequence da target/exit price. |
+| TS-G25 | K-Candle engulfing confronta body open/close e aggiunge EMA; non engulfing wick completo | Preservare definizione esatta e livelli golden come artefatti grafici derivati. |
+| TS-G26 | PDH/PDL/PDC da barra D precedente con lookahead_on e indice [1]; touch alert once_per_bar | Conservare provenienza giorno precedente e distinguere touch intrabar da close event. |
+| TS-G27 | Ogni detector applica una combinazione differente dei master filters | Conservare filter mask per evento; non attribuire un gate uniforme a tutto l'indicatore. |
+| TS-G28 | alertcondition e alert() coesistono; frequenze once_per_bar e once_per_bar_close | Event identity, deduplica e stato provisional/confirmed sono obbligatori nell'adapter. |
+
+Dettaglio formule e contratti in docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md sezioni 21–22. L'audit resta statico; non sono stati creati adapter né testati gli alert su TradingView.
