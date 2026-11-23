@@ -688,3 +688,15 @@ Non dichiarare studiati gli 86 PDF: mancano ancora hash/page count completi, ded
 **Priorità:** completare PA/S&R e Reference Map con confronto delle fonti; approfondire VWAP/Volume Profile e livelli istituzionali; poi Wyckoff, ICT/SMC, CRT e tutte le altre metodologie trovate nel corpus. Proseguire anche con macro/intermarket/news/social/Forecast Ledger: la Market Intelligence non si riduce alla parte tecnica.
 
 Nessuna modifica runtime o adapter; nessun test eseguito; no Actions/CI, backtest o ordini.
+
+
+## Aggiornamento fonti — Price Action e Wyckoff page-level
+
+Docs/22 è stato approfondito con lettura diretta:
+- How To Trade Price Action PDF pp.126–134: round numbers, 52-week extremes, moving average/Fibonacci references, role reversal, HTF S/R, prior-session levels e channels.
+- Wyckoff in Depth PDF pp.24–35 e 37–44: horizontal S/R, axis lines, trendlines, channels, break non conclusivo, neutral ranges e schematics flessibili.
+- IL METODO DI RICHARD WYCKOFF PDF pp.8–11: varianti di accumulazione/distribuzione e casi senza eventi classici.
+
+Nuove decisioni: il Reference Registry deve distinguere livelli psicologici, calculated levels, dynamic benchmark, HTF mapped references e prior-session levels; i break non sono reversal automatici; range neutrali e schematics incompleti sono stati validi. Test derivati saranno scritti solo dopo formalizzazione, senza esecuzione.
+
+Prossimo: completare il confronto PA/S&R, dettagliare VWAP/Profile/auction, quindi Wyckoff, ICT/SMC e CRT multi-fonte. Continuare in parallelo il workstream macro/intermarket/news/social e Forecast Ledger. Non tornare a concentrare la roadmap su FVG.
