@@ -100,3 +100,8 @@ Un caso studio non è una semplice citazione. Deve essere rappresentato come seq
 
 ## Stato implementativo
 Contratti Python iniziali in `src/market_intelligence/knowledge.py`; classificatore geometrico point-in-time IPDA in `src/market_intelligence/ipda.py`. Non esiste ancora ingestion PDF locale, OCR, indice, knowledge graph, estrazione automatica dei casi studio o integrazione degli specialisti. I test sono stati aggiunti ma non eseguiti.
+
+
+## Aggiornamento FVG — 23 novembre 2026
+
+Modulo standalone `src/market_intelligence/fvg.py` e test `tests/test_fvg.py`: pattern bullish/bearish a tre candele, pubblicazione all'apertura successiva alla terza candela, metadati di provenienza. Non ancora integrato nel runtime. Test non eseguiti.
