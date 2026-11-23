@@ -226,3 +226,7 @@ Per interpretare il COT oltre le letture tradizionali e distinguere positioning,
 ## 14. Auction Market Theory vs venue call auctions
 
 Per Market Profile/TPO, Volume Profile, value migration, acceptance/rejection e Initial Balance, vedere [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). Mantenere distinto il continuous auction model dalle aste ufficiali Nasdaq Opening/Closing Cross e NOII. NOII riguarda ordini eleggibili sul Nasdaq Market Center e non è una misura del book consolidato né del futures NQ.
+
+## 15. Options expiry, exercise e hedging dynamics
+
+Per expiry taxonomy, AM/PM, settlement, exercise/assignment, pin risk, cross-expiry netting, Greeks e hedging condizionale, applicare [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md). OI non rivela dealer side; gamma exposure è model-estimated salvo inventory osservata. Nessuna regola universale di pinning o amplificazione.
