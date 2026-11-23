@@ -964,3 +964,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit docs/35: `d3710db7d7651e95b2afce4101112041e14325b7`.
 - Non eseguiti: download binario/hash, visual review delle figure, review completa del libro, test pattern, backtest, CI/Actions o runtime/adapter.
 - Prossimo passo: continuare la lettura page-level di SRC-024 e confrontare le definizioni con Murphy/Defendi/Nison e con le fonti Wyckoff/ICT/CRT; aggiornare docs/20/22/23 solo quando le definizioni sono effettivamente confrontate.
+
+
+## 2026-11-23 — Completamento review testuale SRC-024 Galen Woods
+
+- Repository verificato su branch main; la tranche ha ripreso il dossier docs/35 esistente senza duplicarlo.
+- Recuperata dalla Library la versione 1 di How To Trade Price Action.pdf (SRC-024; 143 pagine; 6,708,431 bytes; Library ID libfile_0fb99a745d808191926f5d5dbdc62af4).
+- Letta la tranche PDF pp.51–80 e pp.81–110, quindi pp.111–143. Insieme alla tranche precedente pp.2–50, la copertura testuale documentata arriva ora a pp.2–143. Le pp.114–134 erano inoltre già segnalate in docs/21 come lette in una tranche precedente.
+- Esteso docs/35 con tassonomia di bar patterns, candlestick e chart patterns; separazione pattern/strategia; market bias; S/R multi-origine; canali; trading records e distinzione ex-ante/ex-post.
+- Risultato metodologico: un pattern è soltanto un componente del setup; la strategia deve specificare contesto, trigger, rischio/invalidazione ed exit. I livelli S/R devono conservare la loro origine (swing, congestion, round number, calcolato, Fibonacci, HTF, sessione) e non essere trattati come ordini osservati.
+- Stato prudenziale: review testuale pp.2–143 completata; visual review delle figure non sistematica; nessuna validazione empirica o prova di edge. Le narrazioni trapped traders restano attribuite all'autore e non osservazioni dirette.
+- Commit dossier: 6d47b1cb3ba57a6ee47e646d61129e5212afa59e. README, Registro e Handoff aggiornati nella tranche corrente.
+- Vincoli invariati: nessun runtime/adapter, test, CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
+- Prossimo passo: confrontare le definizioni source-specific con gli altri testi PA/S&R disponibili in Library e procedere in parallelo sui dossier Wyckoff e ICT/SMC/CRT.
