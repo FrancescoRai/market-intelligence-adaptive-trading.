@@ -474,3 +474,47 @@ Le estensioni delle linee sono convertite da minuti configurati a numero di barr
 - **TS-G33 — Session range dipende da LTF data:** usa intrabar 1m sopra M1 fino a H1, con fallback OHLC del timeframe chart se i dati non sono disponibili.
 - **TS-G34 — Session overlap semantics:** appartenenza per sovrapposizione temporale della barra con finestra, non solo per bar open.
 
+
+
+## 25. Input operativi e configurazione predefinita — profilo sorgente
+
+Questa sezione distingue il comportamento effettivo dalla configurazione iniziale. Gli input sono numerosi e comprendono molte opzioni solo visuali; qui sono registrati i default che cambiano in modo sostanziale l'interpretazione degli eventi e la futura replica.
+
+### 25.1 Timezone e filtri globali
+
+- useUTC = true; utcOffset = +1. L'offset è fisso e non segue automaticamente il DST.
+- I tre filtri orari sono tutti abilitati di default: 06:00–14:00, 14:00–22:00 e 22:00–06:00 nel timezone selezionato. Sono filtri di ammissibilità dei segnali, distinti dalle tre finestre di session range Tokyo/London/New York di 15 minuti.
+- EMA750 Master Filter attivo; MT Candles Master Filter attivo. VWAP, Butterworth, BPR, Sweep, SuperTrend e Volatility Score Master Filter disattivi di default. Il filtro direzionale EMA750 del detector sweep è invece attivo.
+- Volatility Score: ATR period 14, ATR MA base period 5, sensitivity 2.0; soglia minima 40 quando il relativo master filter viene attivato. La lunghezza della media ATR è adattata a scatti al timeframe.
+- ATR Mode disattivato; multiplier 5 se attivato.
+
+### 25.2 Sweep e BPR
+
+- Liquidity Sweep abilitato; swingLenSweep_TS = 5 barre a sinistra/destra; sweepLookback_TS = 1; filtro EMA750 attivo; filtro VWAP disattivo.
+- BPR visibile/abilitato; timeframe vuoto significa timeframe del grafico; mitigazione Close e 100%; filtro di visualizzazione EMA750 attivo; HTF BPR attivo con timeframe 15 minuti e massimo 10 box. Il BPR Master Filter globale è invece disattivato.
+- La visualizzazione BPR e la sua ammissibilità come filtro segnali sono quindi due controlli distinti. Il filtro EMA di display non equivale al BPR Master Filter.
+
+### 25.3 TP consensus
+
+Il sistema TP è attivo di default, applica il filtro temporale e non applica il filtro VWAP. Le cinque componenti attive sono RSI, Stochastic, SuperTrend, CCI e Price Action; MACD, Bollinger Bands ed EMA sono disattivate. minTPConfirmations = 5: nella configurazione predefinita il quorum richiede quindi tutte e cinque le componenti abilitate. Non sono cinque evidenze indipendenti e non sono una probabilità.
+
+Parametri chiave: RSI 25 con soglie 55/45; MACD 12/26/9 (disattivo); Stochastic 14/3 con smoothing 3; Bollinger 20×2 (disattivo); SuperTrend ATR 10 e moltiplicatore 3; CCI 20 con soglie +100/-100; EMA 12/26 (disattiva); price-action lookback 5. TP anomali sono esclusi dal MT Candles Master Filter per default.
+
+### 25.4 Trade Manager: default e semantica
+
+- showSweepRR = false; entrySignalModeSW = Master Trend Signals; tpModeSW = RR Fisso.
+- slModeSW = Percent; stopLossPctSW = 0.1% (Wick Buffer non è il default); stopLossPipsSW = 20 e rrSlPips_SW = 50 sono parametri alternativi non attivi in questa modalità.
+- rrRatio_SW = 3.0; BE disattivato (soglia 1R); trailing disattivato (start 2R, step 500 pips); partial close disattivato (default modalità Fixed RR, 1R, 50% se attivato).
+- Overlap trades disattivato; limite 10 se abilitato.
+
+Questi valori non rappresentano una configurazione validata né raccomandata. Sono default di visualizzazione/simulazione del sorgente. L'entrySignalMode seleziona una sola famiglia di trigger per la simulazione; non rappresenta il Router adattivo della futura Market Intelligence. Il Trade Manager non è un broker execution engine.
+
+### 25.5 Distinzione obbligatoria tra quattro livelli
+
+1. **Detector enabled:** il calcolo/evento può essere generato.
+2. **Display enabled:** l'elemento viene disegnato o mostrato.
+3. **Master filter enabled:** l'evento può essere bloccato/ammesso da un filtro trasversale.
+4. **Entry mode selected:** il trigger è scelto per la simulazione del Trade Manager.
+
+Non sono sinonimi. Ad esempio BPR è visibile e calcolato, ma il BPR Master Filter è disattivato; sweep detector e filtro EMA interno sono attivi, mentre Sweep Master Filter è disattivato; numerosi segnali possono essere visualizzati anche se non sono il trigger selezionato dal Trade Manager.
+
