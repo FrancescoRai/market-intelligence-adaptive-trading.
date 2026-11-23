@@ -1047,3 +1047,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: Automatic Rally/Reaction, Secondary Test, Phase B, UA/UT e test su estremi. Separare action geometry da classificazione metodologica; mantenere ambiguity finché range non risolve.
 - Stato cumulativo: Defendi pp.2–130/477, Nison pp.1–125/316, Villahermosa pp.2–130/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Settima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 aggiornato: Defendi pp.131–150, Nison pp.126–145, Villahermosa/Wyckoff pp.131–150.
+- Defendi: gap vs lap; breakaway/runaway/exhaustion gap; Head & Shoulders, Cup & Handle, doppi/tripli massimi/minimi. Gap dipende dal session calendar; pattern richiedono swing, neckline e soglie versionate.
+- Nison: windows/gaps di continuazione e Gapping Side-by-side White Lines; non equivalgono automaticamente a FVG ICT o imbalance intraday.
+- Wyckoff: No Demand/No Supply vs Secondary Test; Shakeout, Spring/Terminal Shakeout, Ordinary Shakeout e avvio UTAD. Spring/UTAD richiedono contesto strutturale ed esito successivo secondo definizione source-specific; wick/sweep da solo non basta.
+- Stato cumulativo: Defendi pp.2–150/477, Nison pp.1–145/316, Villahermosa pp.2–150/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
