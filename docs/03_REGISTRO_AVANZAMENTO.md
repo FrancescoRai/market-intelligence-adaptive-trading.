@@ -225,3 +225,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti; nessuna CI/Actions e nessuna verifica MT5 reale.
 - Commit: `871a6fdea73549ab10067c4032ea316048754fa7`, `b57702059f32d3e521a3d6ae0a48e5bb5ce130fc`, `ec592cdc67605d8119c6ba069b43170cc6e34b69`, `c44ecf8c61dff91282b2a6ffea22416ab1002188`.
 - Prossimo: MTF context builder causale, con allineamento per timestamp di disponibilità e conservazione separata delle letture di ciascun timeframe.
+
+
+## 2026-11-23 — MIE: contesto multi-timeframe causale
+
+- Aggiunto `multi_timeframe.py`: seleziona per ciascun timeframe l'ultima candela la cui chiusura è dimostrabilmente disponibile entro `as_of`. Il timestamp di disponibilità è l'apertura della candela successiva; l'ultima barra senza successiva resta esclusa.
+- Integra regime, directional efficiency, volatility ratio e ultimo evento strutturale già disponibile per timeframe.
+- L'allineamento direzionale restituisce CONSISTENT_DIRECTIONAL_EVIDENCE, CONFLICTING_TIMEFRAME_EVIDENCE o INSUFFICIENT_DIRECTIONAL_EVIDENCE. Nessun majority vote e nessun timeframe prevale automaticamente.
+- Aggiunto comando `analyze-mtf` con default W1,D1,H4,H1,M15,M5,M1 e timestamp `--as-of` opzionale.
+- Output `multi_timeframe_context.json` con timeframe mancanti espliciti.
+- Test aggiunti per causalità, ultima barra non confermata, conflitti e duplicati.
+- Test non eseguiti; nessuna CI/Actions o verifica locale.
+- Commit: `ad9f44bfd9ce2d3bd055be425c95bf2745e6ae7b`, `d92d3cd9fe433fbe57e107ced9d28749140b2fd6`, `ae9747d1f4325c7c6cb57ab603bc6a6117a6885c`.
+- Prossimo: framework session range configurabile (senza assumere fusi/ore broker) e consolidare MIE output contract con evidenze, interpretazioni, contraddizioni e missing data.
