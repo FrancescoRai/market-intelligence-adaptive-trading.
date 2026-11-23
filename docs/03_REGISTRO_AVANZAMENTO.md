@@ -607,3 +607,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Distinti Triangle volume score (SMA20 hardcoded) e Volume Strength (SMA configurabile); la direzione Volume Strength deriva da close>=open e filtro EMA, non da aggressor-side data.
 - Rilevato che showVolStrengthLabels e vsHideOnSignalBars partecipano al gate alert; separare compute/render/delivery. Volume/SMA senza fallback valido deve restare unknown.
 - Aggiunte docs/16 sezioni 64–65, TS-G119…TS-G124; docs/13 sezione 5.29; docs/17 sezione 19. Nessuna modifica runtime o esecuzione test/TradingView/backtest/CI.
+
+## 2026-11-23 — TrendSurfer: Time Filters, VWAP Breaking Candles e TP visuals
+
+- Mappate le tre finestre orarie come OR; se tutti i toggle sono OFF isInTimeRange restituisce true. I background sono solo rendering e usano precedenza 1→2→3, diversa dall'eligibility OR.
+- Verificato che VWAP Breaking Candles è solo barcolor (open/close attraversano VWAP), senza entry/alert autonomo e con priorità inferiore a KCandle.
+- showEMA750Rejection, pur nel gruppo Chart Customization, abilita/disabilita il detector, label R, alert e modalità entry; la sua filter mask non include VWAP.
+- Distinti TP label/color settings dai line extensions: tpAnomalyLineExtension determina anche la finestra di validità delle entry Anomalous TP Line Rejection/First Touch.
+- Aggiunte docs/16 sezioni 66–68, TS-G125…TS-G130; docs/13 sezione 5.30; docs/17 sezione 20.
+- Nessuna modifica runtime e nessuna esecuzione di test/TradingView/backtest/CI.
