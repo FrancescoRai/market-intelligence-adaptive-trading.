@@ -123,3 +123,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Riconciliazione corpus 86 PDF
 - [Riconciliazione corpus 86 PDF](docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md): verifica dei 86 record SRC-001…SRC-086, unicità degli ID, metadati inventariati e collegamenti Library esplicitamente presenti. Non attesta download, hash o review completa.
+
+
+## Dossier source-backed Price Action
+- [Dossier Galen Woods — How to Trade with Price Action](docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md): review parziale PDF pp.2–50 per definizioni PA, OHLC, swing, S/R, test, pattern bar e limiti epistemici. Non è validazione empirica.
