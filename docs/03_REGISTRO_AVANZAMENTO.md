@@ -1299,3 +1299,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit test: 0800c0030f01641edf450bd6abf5f7c90ee5f161.
 - A-016 resta aperto: Parquet, cursore e registro non costituiscono ancora una transazione atomica/recoverable; scritture multi-partizione parziali richiedono un protocollo dedicato.
 - Inventario statico: 14 file test, 69 funzioni test_*; nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
+
+
+## 23 novembre 2026 — A-016: audit crash-recovery Parquet / SQLite
+
+- Verificati staticamente i failure window tra pubblicazione multi-partizione Parquet, aggiornamento cursore e registrazione `data_sync_runs`.
+- Evidenziato che il layout corrente è letto direttamente dai reader e che non esiste journal/run ID né recovery manager; il retry idempotente per timestamp non garantisce atomicità di visibilità.
+- Definiti in docs/37 gli invarianti richiesti: run ID persistente pre-pubblicazione, staging per-run, commit/manifest rispettato dai reader, cursore + stato terminale nella stessa transazione SQLite, recovery prima di sync/analisi e blocco fail-closed in caso di stato ambiguo.
+- A-015 (migrazioni SQLite reali) è prerequisito per introdurre lo schema journal. Strategia manifest vs journal/roll-forward ancora da decidere dopo mappatura di tutti i reader e delle garanzie filesystem Windows.
+- **Stato: audit/progettazione, A-016 APERTO; nessuna modifica runtime.**
+- Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
