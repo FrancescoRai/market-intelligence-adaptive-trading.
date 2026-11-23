@@ -283,3 +283,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Creato `tests/test_methodology.py`; test aggiunti ma NON eseguiti.
 - Commit: `44eb584` ontologia/contratti; `45fab04` test.
 - Prossimo passo: ampliare l'estrazione e il Source Registry perché il catalogo venga popolato automaticamente dalle fonti reali; poi collegare i concetti ai detector quantitativi e ai casi studio. Non limitarsi a IPDA o a una lista statica di esempi.
+
+
+## 2026-11-23 — Source Registry PDF: prima implementazione
+
+- Creato `src/market_intelligence/pdf_registry.py`: SHA-256 streaming, metadati, page count, estrazione pagina per pagina, copertura e marcatura OCR_REQUIRED; report JSON atomico.
+- Aggiunta dipendenza opzionale `pdf = ["pypdf>=5.0"]` in `pyproject.toml`.
+- Creato `tests/test_pdf_registry.py`; test aggiunti ma NON eseguiti.
+- Commit: `f9800ab` registry; `32f9e80` test; `97465d0` dipendenza.
+- Non ancora realizzato: import batch degli 86 PDF nel runtime, OCR, interpretazione immagini/tabelle, estrazione concetti/casi studio, indicizzazione e retrieval.
+- Nota: i file della Libreria ChatGPT non sono automaticamente disponibili sul filesystem locale del programma; serve una procedura esplicita di trasferimento/esportazione.
