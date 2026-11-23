@@ -448,3 +448,8 @@ Il catalogo non è completo quando contiene un elenco di nomi. È accettabile qu
 - Nessuna modifica runtime, nessun adapter autorizzato, nessun ordine.
 
 La regola guida è: **ampiezza della conoscenza, profondità delle definizioni, precisione della causalità e validazione separata**. Non costruire una macchina che riconosce bene un solo pattern ma non comprende il resto del mercato.
+
+
+## Approfondimento Price Action e Reference Map
+
+La specifica funzionale dettagliata per livelli, zone, range, period/session references, VWAP, Volume/Market Profile, opzioni/futures references, interazioni e lifecycle è in [docs/20_PRICE_ACTION_REFERENCE_MAP.md](20_PRICE_ACTION_REFERENCE_MAP.md). Il catalogo 19 definisce il perimetro metodologico; il documento 20 definisce il primo contratto funzionale per una sua area centrale.
