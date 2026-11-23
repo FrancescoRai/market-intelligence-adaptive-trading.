@@ -70,3 +70,10 @@ La Master Architecture v0.4 è stata ampliata; il completamento del pacchetto sp
 - `00_MASTER_ARCHITECTURE.md`: v0.4, ampliata sulla Specifica Tecnica Madre.
 - `01_MARKET_INTELLIGENCE_ENGINE.md`: v0.4, specifica analitica sviluppata dalla fonte `Testo incollato (2).txt`.
 - I documenti specialistici successivi devono seguire lo stesso livello di dettaglio. Le descrizioni riassuntive nella tabella iniziale restano un indice, non sostituiscono le specifiche.
+
+
+## Fonte integrale originale — documenti 00–10
+
+È stato aggiunto `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`, contenente la trascrizione Markdown integrale del PDF sorgente `Trading note.pdf` (177 pagine), mantenuta con separatori delle pagine originali e con tutte le sezioni dei documenti 00–10. Non è un riassunto.
+
+Il file è il riferimento di consultazione della fonte completa. I documenti specialistici separati 00–10 potranno essere creati o riallineati successivamente a partire da questa base integrale, senza sostituirla con sintesi. Le versioni ripetute o differenti presenti nel PDF sono conservate nel file integrale.
