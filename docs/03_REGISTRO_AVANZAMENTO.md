@@ -873,3 +873,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Aste e NOII sono feed specifici di venue, non automaticamente disponibili via MT5/CFD. OTC FX/metalli sono frammentati e possono includere internalizzazione non visibile.
 - Aggiornati docs/17 §40, docs/19, docs/24 §15, docs/26 §14, README e handoff.
 - Nessuna capability options/NOII/dealer inventory verificata; nessun provider scelto, nessun edge/strategia dichiarato. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter resta aperto.
+
+### Tranche documentale — Institutional positioning, capital flows e intermarket
+
+- Creato docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md: COT taxonomy e release lag, categorie CFTC, OI/spreading, point-in-time/backcasting caveats, metriche candidate, distinzione position/flow/funding/hedging, ETF/fund/official flows, leverage/repo/basis, intermarket XAUUSD/Nasdaq, regime-conditional relationships, Market Profile TPO vs volume-at-price, anti-double-counting e validazione.
+- Fonti ufficiali: CFTC COT/Disaggregated/TFF explanatory notes; Federal Reserve 2026 su Treasury hedge-fund exposures e leverage; IMF GFSR October 2026; BIS CGFS Paper 71; Nasdaq Cross/NOII. Corpus Library: Defendi (COT), Ultimate Candlestick Bible (Market Profile), Wyckoff Methodology in Depth (VP/VWAP), documento Operating Intelligence/Intermarket del progetto.
+- Correzione: “Commercial contrarian” e “Managed Money trend follower” sono euristiche didattiche, non classificazioni direzionali CFTC. Le categorie riflettono business purpose prevalente; la CFTC non conosce le motivazioni specifiche di ogni posizione. COT è snapshot del martedì pubblicato generalmente venerdì; point-in-time al release timestamp. Le classificazioni storiche Disaggregated sono soggette a backcasting.
+- Distinti stock di posizioni, flussi transazionali, funding, hedging e liquidity. Non interpretare aumento AUM come inflow né short futures come direzionale senza analisi delle gambe cash/derivative/funding.
+- Aggiornati docs/17 §41, docs/19, docs/26 §15, docs/27 §13, README e handoff.
+- Nessun provider flows/prime brokerage/dealer inventory scelto; nessuna relazione intermarket dichiarata causale/stabile; nessun edge. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
