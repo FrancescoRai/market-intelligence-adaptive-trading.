@@ -458,3 +458,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ripartite in 17 gruppi: timezone, filtri globali/volatilità/ATR, Trade Manager, sweep, BPR/HTF, triangoli, Volume Strength, OB, Butterworth, VIDYA, K-Candle, time filters, VWAP/PD levels, Master Trend/dashboard, session engine, TP/chart, alert settings.
 - Chiarito che input display e calcolo si sovrappongono: classificazione richiede call-site, non il solo nome. Hardcoded settings restano fuori dal conteggio.
 - Aggiunti TS-G49…TS-G50 alla matrice e sezione 30 al documento 16. Nessun runtime/test/TradingView/backtest/Actions/CI/ordine avviato.
+
+
+## 2026-11-23 — TrendSurfer: Telegram JSON wrapper
+
+- Analizzato tgWrap: il Pine formatta ticker/timeframe/evento e, se attivo, produce JSON chat_id/text per Telegram. Non esegue direttamente richieste HTTP; la consegna dipende dal webhook TradingView configurato dall'utente.
+- Il bot token è previsto soltanto nell'URL webhook protetto, non nel sorgente/input/messaggio. tgChatId è un identificativo di destinazione e non va committato come valore personale.
+- L'escaping JSON è limitato a backslash e doppi apici: il MIE dovrà usare serializer standard e separare evento, payload e delivery provider.
+- Aggiunti TS-G51…TS-G53 e sezioni 31–32. Nessun webhook/Telegram configurato o attivato; nessun runtime/test/CI/ordine.
