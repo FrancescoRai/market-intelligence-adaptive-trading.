@@ -1,1 +1,1 @@
-# market-intelligence-adaptive-trading.
+# market-intelligence-adaptive-trading
