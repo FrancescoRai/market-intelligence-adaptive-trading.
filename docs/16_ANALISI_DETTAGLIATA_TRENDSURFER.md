@@ -1135,3 +1135,52 @@ Il ramo finale apre la simulazione soltanto se showSweepRR è true e il limite d
 - **TS-G104 — BPR In/Out is close-to-close transition:** non è semplice touch; evento dipende da time, EMA BPR, MT Candle e ST.
 - **TS-G105 — BPR Out entry adds a second, broader master-filter gate:** passesAllMasterFilters può bloccare l'entry anche quando alert/evento Out è valido, incluso BPR Master che può non passare dopo l'uscita completa.
 - **TS-G106 — Entry Router filter inheritance is heterogeneous:** ogni modalità ha mask specifica; non aggiungere un filtro universale o contare trigger e gate come evidenze indipendenti.
+
+
+## 55. Master Filters — default, formule e non-universalità
+
+### 55.1 Configurazione default sorgente
+
+| Filtro | Default | Parametri | Semantica |
+|---|---:|---|---|
+| VWAP Master | OFF | VWAP `ta.vwap(hl2)` | Bull close > VWAP, bear close < VWAP. |
+| EMA750 Master | ON | EMA750 | Direzione rispetto a EMA750. |
+| Butterworth Master | OFF | BF length20/poles2 | Bull close > BF, bear close < BF. |
+| BPR Master | OFF | BPR attiva e touch range | Richiede prezzo nella zona BPR attiva e, se display EMA filter attivo, close sul lato EMA della BPR. |
+| MT Candles Master | ON | mtTableAllBull/Bear | Richiede tutte le condizioni EMA/RSI/prezzo della tabella MT. |
+| Liquidity Sweep Master | OFF | default 5 barre | Richiede sweep finale qualificato entro N barre. |
+| SuperTrend Master | OFF | ATR10, multiplier 2.0 | Bull close > linea ST, bear close < linea; se linea `na`, il filtro passa. |
+| Volatility Score Master | OFF | ATR14, ATR MA base 5, sensitivity 2, threshold 40 | Score relativo ATR vs sua SMA adattata al timeframe. |
+| ATR Mode | OFF | EMA750 ± 5 × EMA(True Range,750) | Bull close <= upper band, bear close >= lower band; gate unilaterale. |
+
+Solo EMA750 Master e MT Candles Master sono attivi per default tra i master filters elencati. Il toggle `enableCleanMode` è ON ma solo nasconde alcune linee (VWAP, BF, VIDYA, EMA750, SuperTrend) con trasparenza; non disattiva i calcoli. `enableMobileMode` riduce soltanto le righe della dashboard.
+
+### 55.2 Volatility Score adattivo
+
+Il punteggio usa ATR configurabile (default 14) e SMA dell'ATR con periodo base 5, adattato per timeframe con moltiplicatori/rapporti a scatti: fino a 1m ×5; fino a 2m ×3; fino a 3m ×2; fino a 5m invariato; fino a 15m circa metà; fino a 30m circa un terzo; fino a 1h circa un quinto; fino a 4h ×3; oltre 4h periodo base. Il periodo finale è clampato a minimo 2. Score = clamp(round(50 + ((ATR/ATR_MA)-1) × 100 × sensitivity), 1,100). Default sensitivity 2 e soglia filtro 40.
+
+Non misura direzione, probabilità di successo né volatilità assoluta confrontabile tra strumenti: è ATR relativo alla propria media, con periodo di riferimento che cambia a scatti con il timeframe.
+
+### 55.3 Le maschere globali non sono realmente universali
+
+`passesAllMasterFilters()` contiene time, VWAP, EMA750, BF, Volatility Score, Sweep, BPR, ATR Mode, MT Candle e SuperTrend. È usata da consumer specifici (per esempio Anomalous TP Signals e TP anomaly line checks), non applicata automaticamente a ogni detector. Ogni detector costruisce la propria maschera: Master Trend, MT rejection, MT first touch, BF/VIDYA rejection, KCandle alert, OB creation/rejection, session rejection, sweep e TP hanno combinazioni differenti documentate nelle sezioni precedenti.
+
+La dicitura UI "for all signals" descrive l'intento del master filter ma non sostituisce l'ispezione dei call site. `passesSTMasterFilter()` è permissiva quando la linea SuperTrend è `na`; `passesMTCandleMasterFilter()` è un gate di stato basato su tutte le condizioni della tabella MT. Non presumere che l'assenza di dati equivalga a filtro fallito.
+
+### 55.4 Master Trend settings e side effects
+
+- `showMasterTrend` (true) abilita il trigger Master Trend e la creazione della relativa linea; non disattiva la tabella/altre feature di contesto.
+- `showMasterTrendRejection` (true) governa il detector rejection delle linee.
+- `masterTrendLineExtension` (25 barre) determina finestra di validità per rejection e first touch.
+- `showMasterTrendTable`/`showLastSigTable` sono presentation; `showBestMTHour` mostra la riga statistica, mentre `mtHourWindowSize` cambia il bucket orario della statistica.
+- RSI14, EMA4/5/21, SMA50, EMA55 ed EMA89 sono istanze hardcoded/configurate nel codice; la tabella e il trigger condividono gran parte dei calcoli.
+
+## 56. Rilievi Master Filters e dashboard
+
+- **TS-G105 — Default master filter mask:** solo EMA750 e MT Candles ON; VWAP/BF/BPR/Sweep/SuperTrend/VolScore/ATR Mode OFF.
+- **TS-G106 — Volatility Score is timeframe-adaptive:** ATR14 relativo a SMA ATR con periodo che cambia a scatti; non è volatilità assoluta o probabilità.
+- **TS-G107 — Global filter API is call-site scoped:** passesAllMasterFilters non è applicato automaticamente a ogni detector; ogni famiglia ha filter mask propria.
+- **TS-G108 — SuperTrend missing-line permissive:** se stFilterLine è na, passesSTMasterFilter restituisce true.
+- **TS-G109 — Clean/Mobile are presentation modes:** Clean nasconde plot senza disattivare calcoli; Mobile riduce righe tabella.
+- **TS-G110 — Master Trend toggles have separate scope:** showMasterTrend, showMasterTrendRejection, table toggles e line extension governano oggetti/fasi differenti.
+
