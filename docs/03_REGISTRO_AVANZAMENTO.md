@@ -475,3 +475,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - TP: RR fisso 3R default; Swing Mode usa swing precedente valido o fallback RR; modalità evento non hanno prezzo TP fisso e attendono evento normale post-entry.
 - Registrati gate overlap e distinzione trade fuori time filter; aggiunti TS-G54…TS-G57 e sezioni 33–34.
 - Nessuna modifica runtime, test, TradingView, backtest, CI/Actions o ordini.
+
+
+## 2026-11-23 — TrendSurfer: parametri hardcoded
+
+- Censiti i principali parametri hardcoded distinti dai 268 input: Master Trend EMA4/5/21/SMA50/EMA55/EMA89/EMA750 e RSI14; EMA25/EMA125; ATR Mode EMA(True Range,750); Butterworth length20/poles2; VIDYA length10/momentum20/ATR200/band_distance0; Stochastic K-Candle 10/3 distinto dal TP 14/3/3; volume SMA20×5; istanze SuperTrend differenti.
+- Rilevata semantica VIDYA: band_distance=0.0 collassa upper/lower band sulla linea VIDYA; non replicare come canale con ampiezza positiva.
+- Rilevata omonimia tra istanze ATR/Stochastic/SuperTrend/EMA: adapter dovrà identificare formula e ruolo, non deduplicare per nome.
+- Aggiunti TS-G58…TS-G61 e sezioni 35–36. Nessuna modifica runtime o test eseguiti.
