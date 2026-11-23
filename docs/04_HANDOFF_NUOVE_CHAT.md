@@ -281,3 +281,12 @@ Consultare `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md` e la matrice `docs/13_MAT
 ## Knowledge base metodologica
 
 Non limitare l'intelligenza ai tre Pine Script. Studiare e tracciare gli 86 PDF pertinenti indicati nel progetto, conservando fonte/pagina, definizione, condizioni, controesempi, limiti e stato di validazione. Formalizzare anche CRT e MSNR (Malaysian Support and Resistance, role reversal) come metodologie candidate insieme a IPDA, Wyckoff e ai framework trovati nei documenti. Non assumere superiorità a priori: valutare contesto di applicabilità e risultati in replay/out-of-sample.
+
+
+## Requisito aggiunto — memoria temporale, analisi ricorsiva e swing
+
+Leggere le sezioni 18–20 di docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md. Il sistema deve analizzare ogni volta il giorno precedente, l'intera settimana di riferimento (lunedì include il venerdì precedente), l'intero mese e il regime storico. Gli orizzonti devono essere collegati, con cutoff/timezone/periodo/fonti dichiarati e confronto esplicito con briefing e forecast precedenti. Non ripartire da zero e non riscrivere il passato.
+
+Per CPI/PCE/NFP/FOMC valutare anche scenari swing su oro e Nasdaq, distinguendo dato, pricing, reazione iniziale e follow-through. L'eventuale posizionamento istituzionale è un'ipotesi: richiede proxy indipendenti (COT con ritardo, OI/volumi, opzioni, flussi/ETF, dati price-volume), con limiti e interpretazioni alternative. Non attribuire intenzioni agli istituzionali dal solo prezzo. La proposta swing resta assessment condizionato, può concludere no-trade e richiede challenge/falsificazione. Nessun ordine reale.
+
+L'utente richiede esplicitamente una revisione critica e non compiacente: evidenziare errori, contraddizioni, lacune e assunzioni deboli, anche quando ciò significa dissentire dalla sua ipotesi.
