@@ -279,3 +279,19 @@ Il Router non usa majority vote. Può restituire più interpretazioni concorrent
 - [ ] Definizione dei test dopo la review documentale.
 
 **Nessuna modifica runtime o adapter in questa milestone. Nessun test scritto o eseguito. Nessuna conclusione di redditività.**
+
+## 8. Lente istituzionale: relazione con le metodologie grafiche
+
+La prospettiva istituzionale non costituisce una nuova etichetta da sovrapporre a ogni pattern. È un piano di analisi distinto che può contestualizzare le stesse osservazioni:
+
+| Osservazione tecnica | Lettura istituzionale possibile | Dati necessari | Cosa non si può concludere dal solo grafico |
+|---|---|---|---|
+| Break di un massimo/minimo | Attivazione di ordini, esecuzione, stop/trigger e ricerca liquidità | Trade/quote, depth, venue, aggressor classification | Che sia stato uno stop hunt deliberato o un raid istituzionale |
+| Aumento volume | Maggiore attività/turnover | Exchange volume e contratto/feed | Quale categoria abbia comprato o venduto |
+| Prezzo e OI in aumento | Crescita dei contratti aperti aggregati | OI per contratto e timestamp | Che “i nuovi long” dominino: ogni contratto ha una controparte |
+| Interazione VWAP | Benchmark di prezzo medio e possibile riferimento di execution | Volume affidabile, sessione, benchmark | Che un dealer stia difendendo VWAP |
+| Concentrazione OI opzioni a strike | Concentrazione di contratti aperti | OI, trade classification, dealer/customer attribution, Greeks | Segno dealer gamma o gamma wall certa |
+| Estremo COT | Posizionamento aggregato secondo categorie del report | Report type, category, as-of e release time | Direzione intraday o intenzione univoca degli istituzionali |
+| Oro e Nasdaq divergono | Possibile regime/canale intermarket | Serie sincronizzate, yields, USD, volatilità e contesto | Una causalità permanente o un segnale immediato |
+
+La matrice resta quindi a quattro livelli: geometria → evento → interpretazione metodologica → ipotesi su partecipanti/causalità. Le evidenze istituzionali hanno un proprio livello di provenienza e non aumentano automaticamente il numero di conferme indipendenti.
