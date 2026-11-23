@@ -105,3 +105,33 @@ Contratti Python iniziali in `src/market_intelligence/knowledge.py`; classificat
 ## Aggiornamento FVG — 23 novembre 2026
 
 Modulo standalone `src/market_intelligence/fvg.py` e test `tests/test_fvg.py`: pattern bullish/bearish a tre candele, pubblicazione all'apertura successiva alla terza candela, metadati di provenienza. Non ancora integrato nel runtime. Test non eseguiti.
+
+
+## Regola trasversale: nessuna metodologia privilegiata
+
+IPDA è un esempio concreto, non il perimetro del KME. La stessa pipeline deve essere applicata a **ogni concetto, tecnica, metodologia, indicatore, modello di mercato, caso studio e regola** presente nelle fonti. Il catalogo non deve essere costruito soltanto a partire dalle parole che l'utente cita o dagli esempi già implementati.
+
+### Ontologia iniziale trasversale
+Il catalogo seme copre almeno:
+- Struttura: swing, HH/HL/LH/LL, BOS, CHoCH, MSS.
+- Liquidità: EQH/EQL, BSL/SSL, IRL/ERL, sweep e target.
+- Imbalance: FVG e volume imbalance.
+- Supply/demand: Order Block, Breaker, Mitigation, supply/demand zones.
+- Range e tempo: dealing range, premium/discount, equilibrium, sessioni, kill zones, AMD, Quarterly Theory.
+- Wyckoff: accumulation, distribution, spring/upthrust, climax, SOS/SOW.
+- Volume: volume profile, POC, VAH/VAL, VWAP.
+- Price action: candele, support/resistance, trendline, canali e pattern classici.
+- Quantitativo: ATR, volatilità, momentum, efficienza direzionale e regimi.
+- Risk: position sizing, stop/invalidation, expectancy, R-multiple e drawdown.
+- Macro: tassi, rendimenti, inflazione, banche centrali e calendario.
+- Intermarket: DXY, real yields e correlazioni cross-asset.
+
+Questo è un vocabolario di scoperta, NON una dichiarazione che ogni concetto sia presente negli 86 PDF o che abbia una definizione universalmente condivisa. Ogni voce parte da UNMAPPED e passa a stati successivi soltanto quando è collegata a estratti reali, pagine e hash delle fonti.
+
+### Contratto universale per ogni metodologia
+Ogni regola deve registrare prerequisiti, condizioni, contesto/strumenti/timeframe, trigger, invalidazione, eccezioni, evidenze favorevoli e contrarie, fonti, stato implementativo e stato di validazione. Ogni valutazione sul mercato deve produrre APPLICABLE, PARTIALLY_APPLICABLE, NOT_APPLICABLE, INSUFFICIENT_DATA, CONFLICTING_DEFINITIONS o UNVALIDATED, con motivazioni e informazioni mancanti.
+
+Una metodologia non può essere applicata solo perché il nome di un pattern è stato rilevato. Il sistema deve valutare se tutti i prerequisiti sono soddisfatti e se le condizioni sono temporalmente disponibili. Le definizioni discordanti restano versionate e attribuite alle rispettive fonti.
+
+### Criterio di completezza del corpus
+Per ogni PDF e pagina il KME deve registrare copertura, qualità di estrazione, OCR, sezioni, tabelle/figure, concetti, regole e casi studio trovati. Il report di copertura deve mostrare anche pagine senza testo, pagine non leggibili e contenuti visivi non ancora interpretati. Un documento non diventa VERIFIED solo perché l'estrazione testuale termina senza errori.
