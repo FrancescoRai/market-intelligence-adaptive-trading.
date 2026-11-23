@@ -393,3 +393,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rejection richiede wick estremo dentro la zona e distanza close-extreme superiore alla soglia; non è una misura wick-only. La funzione non impone esplicitamente barstate.isconfirmed, mentre gli alert sono once_per_bar_close.
 - Aggiunti TS-G15…TS-G22 alla matrice 13 e sezioni 19–20 al documento 16.
 - Nessuna modifica runtime, adapter, test, TradingView, backtest, CI/Actions o ordini. Restano da chiudere input/call site, funzioni secondarie, alert e revisione incrociata finale.
+
+
+## 2026-11-23 — TrendSurfer: TP, K-Candle, livelli PD e alert
+
+- Precisato il TP System: otto componenti potenziali (RSI, MACD, Stochastic, Bollinger, SuperTrend, CCI, EMA, Price Action), cinque attive di default; soglia hard-coded 5. Corretto il riepilogo precedente che parlava genericamente di dieci famiglie. In default il quorum richiede tutte le cinque componenti attive, correlate e non indipendenti.
+- Ricostruite le condizioni direzionali: RSI >55/<45; Stochastic cross con K>80/<20; SuperTrend direction; CCI ±100; Price Action close rispetto a close[5]. MACD/Bollinger/EMA crossover disattivi di default. TP anomalo può bypassare MT filter; label TP1/TP2 sono contatori, non target R.
+- K-Candle: engulfing del body open/close, filtro EMA e zone golden ricavate dal range della candela. Non equivale a engulfing wick completo.
+- PDH/PDL/PDC provengono dalla barra giornaliera precedente con [1] e lookahead_on; touch alert su intersezione OHLC e once_per_bar.
+- Distinti master filters applicati ai vari call site e alertcondition/alert() con frequenze diverse; introdotto requisito filter mask, provisional/confirmed, event identity e deduplica.
+- Aggiunti TS-G23…TS-G28 alla matrice 13 e sezioni 21–22 al documento 16.
+- Nessuna modifica runtime, nessun adapter, test, TradingView, backtest, CI/Actions o ordine avviato. Proseguire con revisione esaustiva di input/call site, funzioni secondarie e coerenza finale.
