@@ -506,3 +506,9 @@ Consultare docs/16 sezione 57, docs/13 TS-G111…TS-G114 e docs/17 sezione 18. N
 Consultare docs/16 sezioni 28–32 e 62–63, docs/13 TS-G118 e docs/17 sezione 14.3. Molte famiglie duplicano la stessa condizione tra alertcondition() e alert(); TradingView può quindi inviare due notifiche se vengono creati entrambi i tipi di alert. Frequenze once_per_bar e once_per_bar_close hanno semantiche diverse. tgWrap/tgJsonSW coprono solo Trade Manager entry/lifecycle/update, non gli alert indicator-level. MIE deve separare evento canonico, policy temporale, formatter e provider; deduplica per event_id/idempotency key, JSON serializer reale, secret store e delivery log. Nessun alert è un fill o un ordine.
 
 Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G118. Restano inventario/call-site input residui, verifica finale dei tre Pine e review dei contratti evento. Nessun adapter/runtime prima del gate di audit completo.
+
+### TrendSurfer — Triangle Signals e Volume Strength
+
+Consultare docs/16 sezioni 64–65, docs/13 TS-G119…TS-G124 e docs/17 sezione 19. Il trigger triangolo usa IIR custom a sei stadi; Butterworth è un gate separato. Il detector mantiene un hard gate EMA750 anche se il Master EMA750 è OFF e richiede volumeScaled > 5 anche con il volume filter configurabile OFF. Triangle score e Volume Strength sono feature distinte. Volume Strength usa candle direction close>=open + filtro EMA, non aggressor-side; showVolStrengthLabels e hide-on-triangle sopprimono anche alert. Volume/SMA non disponibile = unknown, non zero.
+
+Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G124. Prossimo: completare la mappatura input/call-site residua (soprattutto display/data gates e alert secondari), poi review finale incrociata dei tre Pine e dei contratti evento. Nessun adapter/runtime prima del gate completo.
