@@ -47,12 +47,12 @@ def cmd_sync(args: argparse.Namespace) -> int:
     adapter = MT5Adapter(settings.mt5_terminal_path)
     try:
         adapter.connect()
-        info, frame = adapter.fetch_rates(args.symbol, args.timeframe, args.bars)
+        cursor = store.get_sync_cursor("MT5_BROKER_CFD", args.symbol, args.timeframe)\n        info, frame, fetch_meta = adapter.fetch_rates(\n            args.symbol, args.timeframe, args.bars, last_closed_bar_time=cursor\n        )
         quality = validate_ohlc(frame)
         if not quality.accepted:
             raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
         context = adapter.account_context()
-        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
+        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)\n        if frame.empty:\n            raise ValueError("Nessuna nuova candela disponibile dopo il filtro del cursore")
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
             symbol=args.symbol, info=info, observed_at=utc_now(),
@@ -69,7 +69,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": frame["time"].iloc[-1].isoformat(),
             "source": "MT5_BROKER_CFD", "parquet_partitions": [str(p) for p in output_paths],
-            "quality": quality.to_dict(),
+            "            "quality": quality.to_dict(), "fetch": fetch_meta,\n            "gap_candidates": __import__("market_intelligence.mt5_adapter", fromlist=["gap_candidates"]).gap_candidates(frame, args.timeframe),\n            "sync_cursor": last_closed,
         }, indent=2, ensure_ascii=False))
         return 0
     except Exception as exc:
