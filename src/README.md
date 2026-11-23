@@ -1,23 +1,35 @@
 # Source code
 
-The first implementation slice is the **Data Foundation / MT5 read-only ingestion**.
+The local application now includes the first Data Foundation and Market Intelligence Engine slices.
 
-## Implemented entry points
+## CLI entry points
 
-- `python -m market_intelligence status`: initializes SQLite metadata storage and reports local runtime paths.
-- `python -m market_intelligence mt5-check`: checks a running MetaTrader 5 terminal/account connection.
-- `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`: downloads broker-provided OHLC bars and stores them as Parquet, with instrument and sync metadata in SQLite.
+- `python -m market_intelligence status`: initializes SQLite metadata storage and reports runtime paths.
+- `python -m market_intelligence mt5-check`: checks a running MT5 terminal/account connection.
+- `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`: downloads closed broker OHLC, validates it, and stores daily Parquet partitions.
+- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, and a versioned Market State snapshot.
 
-## Design boundaries
+## MIE output files
 
-- MT5 integration is read-only; no order placement or account modification exists.
-- Ingestion starts from the last closed candle (MT5 position 1), excluding the still-forming candle.
-- Deterministic OHLC validation rejects malformed timestamps, duplicate/out-of-order bars, invalid OHLC ranges, negative tick volume and mixed provenance.
-- Parquet uses daily partitions and overlap-safe merges, replacing corrected timestamps instead of duplicating them.
-- The broker's CFD feed is labelled `MT5_BROKER_CFD`; it is not represented as centralized underlying-market volume.
-- SQLite stores operational metadata; Parquet stores quantitative bars.
+Under `data/market/features/<symbol>/<timeframe>/`:
+
+- `feature_bars.parquet`
+- `swing_events.parquet`
+- `structure_events.parquet`
+- `previous_period_levels.parquet`
+- `market_state.json`
+
+## Current implementation boundaries
+
+- MT5 integration remains read-only. No order placement or account modification exists.
+- OHLC input is expected to contain closed candles. MT5 timestamps identify candle opens.
+- Swing events are usable only from `confirmed_at`, not from `pivot_time`.
+- Structure breaks are timestamped when the relevant closed candle becomes observable at the next bar open.
+- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
+- Market State schema is versioned at `0.1.0`. Regime, direction, volatility regime and session remain `UNKNOWN` until dedicated classifiers are implemented.
+- CFD tick volume is not represented as centralized underlying-market volume.
+- SQLite stores operational metadata; Parquet stores bars and quantitative outputs.
 - No LLM is required for these commands.
-- Exact broker symbol names must be confirmed from the user's Market Watch before ingestion.
 
 ## Setup
 
@@ -32,6 +44,4 @@ python -m market_intelligence status
 python -m market_intelligence mt5-check
 ```
 
-Use `python -m market_intelligence sync-candles --symbol XAUUSD --timeframe M15 --bars 1000` only after confirming the exact symbol exposed by the broker.
-
-This is an initial implementation, not a validated trading system. No signals, risk sizing, or order execution are implemented.
+The implementation and tests have been committed but are not yet declared locally executed or validated. No CI/GitHub Actions are used.
