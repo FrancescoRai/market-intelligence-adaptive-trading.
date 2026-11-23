@@ -98,7 +98,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     import pandas as pd
     from .features import compute_quantitative_features
     from .structure import classify_swings, detect_structure_breaks
-    from .liquidity import (\n        build_previous_period_levels, build_swing_liquidity_levels,\n        track_liquidity_level_states,\n    )
+    from .liquidity import (\n        build_previous_period_levels, build_swing_liquidity_levels,\n        track_liquidity_level_states,\n    )\n    from .sessions import build_session_levels
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -133,6 +133,17 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         swings = classify_swings(swings)
         structure_events = detect_structure_breaks(features, swings)
         previous_levels = build_previous_period_levels(frame)\n        atr_column = f"atr_{args.atr_period}"\n        swing_pools = build_swing_liquidity_levels(\n            features, swings, tick_size=args.tick_size,\n            tolerance_ticks=args.liquidity_tolerance_ticks,\n            atr_column=atr_column, tolerance_atr=args.liquidity_tolerance_atr,\n        )\n        liquidity_states = track_liquidity_level_states(features, swing_pools)
+        session_config = {}
+        if args.sessions_config:
+            config_path = Path(args.sessions_config)
+            if not config_path.exists():
+                raise ValueError(f"Session config not found: {config_path}")
+            session_payload = json.loads(config_path.read_text(encoding="utf-8"))
+            session_config = session_payload.get("sessions", {})
+        session_levels = build_session_levels(frame, session_config)
+        all_reference_levels = pd.concat(
+            [previous_levels, session_levels], ignore_index=True, sort=False
+        )
         regime_frame = classify_market_regime(
             features, efficiency_period=args.regime_efficiency_period,
             volatility_baseline_period=args.regime_baseline_period,
@@ -154,7 +165,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "feature_file": (features, "feature_bars.parquet"),
         "swing_file": (swings, "swing_events.parquet"),
         "structure_file": (structure_events, "structure_events.parquet"),
-        "previous_period_levels_file": (previous_levels, "previous_period_levels.parquet"),\n        "swing_liquidity_pools_file": (swing_pools, "swing_liquidity_pools.parquet"),\n        "liquidity_state_events_file": (liquidity_states, "liquidity_state_events.parquet"),
+        "previous_period_levels_file": (previous_levels, "previous_period_levels.parquet"),\n        "session_levels_file": (session_levels, "session_levels.parquet"),\n        "swing_liquidity_pools_file": (swing_pools, "swing_liquidity_pools.parquet"),\n        "liquidity_state_events_file": (liquidity_states, "liquidity_state_events.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
     written = {}
@@ -172,7 +183,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     print(json.dumps({
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
         "input_bars": len(frame), "confirmed_swings": len(swings),
-        "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),\n        "swing_liquidity_pools": len(swing_pools), "liquidity_state_events": len(liquidity_states),
+        "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),\n        "swing_liquidity_pools": len(swing_pools), "liquidity_state_events": len(liquidity_states),\n        "session_levels": len(session_levels),
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
@@ -253,7 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--atr-period", type=int, default=14)
     analyze.add_argument("--volatility-period", type=int, default=20)
     analyze.add_argument("--regime-efficiency-period", type=int, default=20)
-    analyze.add_argument("--regime-baseline-period", type=int, default=50)\n    analyze.add_argument("--tick-size", type=float, default=None, help="Tick size esatto dello strumento, se noto")\n    analyze.add_argument("--liquidity-tolerance-ticks", type=float, default=2.0)\n    analyze.add_argument("--liquidity-tolerance-atr", type=float, default=0.05)
+    analyze.add_argument("--regime-baseline-period", type=int, default=50)\n    analyze.add_argument("--tick-size", type=float, default=None, help="Tick size esatto dello strumento, se noto")\n    analyze.add_argument("--liquidity-tolerance-ticks", type=float, default=2.0)\n    analyze.add_argument("--liquidity-tolerance-atr", type=float, default=0.05)\n    analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
     analyze.set_defaults(func=cmd_analyze_features)
     return parser
 
