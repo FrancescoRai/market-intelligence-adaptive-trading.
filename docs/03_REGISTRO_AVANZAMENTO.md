@@ -83,3 +83,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit: `55994bd1be257a56f4b50f0e68eefcb5c629c477`.
 - Nessun parametro non presente nella fonte è stato inventato; i dettagli mancanti sono elencati come TBD.
 - Prossima attività: specifica analitica Macro & Historical Intelligence Engine dalla fonte `Testo incollato (5).txt`, poi Knowledge, Memory, Research, Risk/Execution, Governance e Local Runtime.
+
+
+## Aggiornamento documentale — 23 novembre 2026
+
+- Importato in repository `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md`.
+- Fonte: `Trading note.pdf`, 177 pagine.
+- Contenuto: trascrizione Markdown integrale con separatori di pagina e sezioni 00–10; non un riassunto.
+- Commit di importazione: `00abb849e1891c095fe5f3b0f455cbfe5c1bf6c2`.
+- Indice aggiornato per indicare il pacchetto integrale.
+- Stato: fonte completa presente nel repository; riallineamento dei singoli documenti specialistici e verifica incrociata restano attività successive. Non dichiarare chiusa la documentazione.
