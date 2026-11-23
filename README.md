@@ -37,3 +37,6 @@ Non inserire token, password, credenziali, dati personali o database operativi.
 - Specifica: [Knowledge & Methodology Engine](docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md).
 - Contratti iniziali: `knowledge.py`; prima lente IPDA IRL/ERL: `ipda.py`.
 - Corpus Library censito: 86 PDF pertinenti al trading; non ancora importati/studiati integralmente dal runtime locale.
+
+## Cross-methodology intelligence
+The Knowledge & Methodology Engine is designed to process all concepts, rules, methods and case studies found in the complete trading corpus—not only IPDA. The initial cross-domain ontology is in `src/market_intelligence/methodology.py`; unverified seed concepts remain UNMAPPED until grounded in source evidence. See `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
