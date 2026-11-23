@@ -572,7 +572,7 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Rejection OB richiede wick endpoint dentro zona e bounce body/range threshold; evento aggregato perde ID e livelli della zona.
 - Ricostruiti BPR In/Out come transizioni close-to-close, con filtri time/BPR EMA/MT Candle/SuperTrend; il Trade Manager BPR Out aggiunge un secondo gate passesAllMasterFilters e può respingere un evento Out valido.
 - Mappata l'eterogeneità di filter inheritance delle modalità Entry Signal: non esiste una master filter mask universale. showSweepRR abilita la simulazione e non è solo display.
-- Aggiunte docs/16 sezioni 53–56 e TS-G97…TS-G106; aggiornata docs/13 sezioni 5.24–5.25. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
+- Aggiunte docs/16 sezioni 53–54 (Order Blocks, TS-G97…TS-G104) e docs/13 sezione 5.24. Le analisi Master Filters e filter mask sono registrate separatamente in docs/16 sezioni 55–58 (TS-G105…TS-G114). BPR/Entry Router sono consolidati in docs/16 sezioni 59–61 (TS-G115…TS-G117) e docs/13 sezione 5.27. Nessuna modifica runtime, nessun test/TradingView/backtest/Actions/CI.
 
 - Aggiornata anche docs/17 sezione 14.2: requisiti adapter per provenance e lifecycle OB, eventi BPR con source IDs, separazione event validity/entry eligibility e filter mask versionate per Entry Router.
 
@@ -592,3 +592,10 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Evidenziato che detector, alert e Trade Manager possono valutare lo stesso tipo di evento con filtri diversi; SuperTrend flip esclude il proprio ST Master gate per evitare una condizione circolare.
 - Aggiunta matrice TS-G111…TS-G114 in docs/13 e sezione 57 in docs/16; docs/17 sezione 18 separa raw observation, detector event, filter assessment, opportunity, alert e paper simulation.
 - Questa matrice è la base per costruire filter mask versionate e non ereditate implicitamente.
+
+## 2026-11-23 — TrendSurfer: consolidamento sezioni e alert delivery
+
+- Riconciliata la documentazione concorrente che aveva prodotto sezioni duplicate e ID TS sovrapposti: mantenuta una sola sequenza sezioni 53–61 e finding IDs univoci fino a TS-G117.
+- Completato audit Telegram delivery: tgWrap/tgJsonSW sono limitati agli alert del Trade Manager, non alle famiglie alert() indicator-level. Il sorgente Pine estratto contiene 26 alertcondition() e 40 alert() nel blocco TrendSurfer.
+- Aggiornati docs/16 sezione 62–63 (TS-G118), docs/13 sezione 5.28 e docs/17 sezione 14.3 con separazione event → policy → formatter → provider, deduplica/idempotenza, serializer JSON e delivery log.
+- Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito.
