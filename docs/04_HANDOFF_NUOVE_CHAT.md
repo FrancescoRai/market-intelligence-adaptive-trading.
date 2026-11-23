@@ -1070,3 +1070,24 @@ Review cumulativa: Defendi pp.2–210/477; Nison pp.1–185/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.211–230; Nison pp.186–205; Villahermosa/Wyckoff pp.211–230. Poi proseguire fino a completamento, riconciliare docs/33 e aggiornare docs/22–23. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Undicesima tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.211–220, Nison pp.186–195, Villahermosa/Wyckoff pp.211–220. Leggere docs/36 §38–40.
+
+Decisioni da preservare:
+- MACD: Differential/Signal cross, zero-line cross, divergence, histogram e price-structure confirmation sono eventi separati. Histogram = Differential − Signal, quindi non è una fonte indipendente.
+- Nison confluence: una singola candela può produrre più label (shooting star/harami/tweezer ecc.); collegare a stessa barra/swing/reference area e non moltiplicare la prova.
+- Trendline: anchor selection/fitting, tolerance, timeframe, lifecycle dei test e volume normalization espliciti. Touch count non prova resting liquidity.
+- “Market is never wrong” è filosofia source-specific, non dogma statistico.
+- Wyckoff significant-bar reversal: rottura dell'estremo della barra che rappresenta il controllo; è trigger potenziale, non regime reversal automatico.
+- Risk 1% suggerito dall'autore e R:R positivo non sono default universali. Position sizing deve usare tick value, contract multiplier, conversione valuta, spread, commissioni, slippage e gap risk.
+- Entry, protective stop, target, scenario invalidation e trailing policy sono distinti. Market/stop/limit dipendono da semantica broker/venue; fill e prezzo non sono garantiti.
+- Nessun ordine o execution test è stato eseguito.
+
+Review cumulativa: Defendi pp.2–220/477; Nison pp.1–195/316; Villahermosa/Wyckoff pp.2–220/248. Visual review sistematica non eseguita; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.221–240; Nison pp.196–205; Villahermosa/Wyckoff pp.221–230. Continuare il dossier e poi riconciliare Source Registry e matrici. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
