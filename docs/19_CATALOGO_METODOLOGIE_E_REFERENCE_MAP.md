@@ -458,3 +458,8 @@ La specifica funzionale dettagliata per livelli, zone, range, period/session ref
 ## Avvio verifica sulle fonti reali
 
 L'inventario dei file Library e la prima estrazione source-backed sono registrati in [docs/21 — Inventario corpus 86 PDF](21_INVENTARIO_CORPUS_86_PDF.md) e [docs/22 — Analisi preliminare delle fonti PA/Wyckoff/ICT/CRT](22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md). Docs/21 censisce 86 PDF candidati; docs/22 collega i primi estratti a documenti e pagine. Il censimento non equivale a studio completo: hash/page count, deduplica, review integrale e formalizzazione restano aperti.
+
+
+## Matrice comparativa cross-methodology — 23 novembre 2026
+
+La prima matrice source-backed tra Price Action, Wyckoff, ICT/SMC e CRT è in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). Distingue geometria, evento osservabile, interpretazione metodologica e narrativa causale; conserva le definizioni attribuite alle fonti e impedisce equivalenze automatiche tra false breakout, Spring, liquidity raid e CRT purge. È preliminare: le fonti e le varianti del corpus non sono ancora state completate.
