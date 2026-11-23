@@ -274,3 +274,18 @@ L'audit (docs/16 sezioni 55–56; docs/13 TS-G105…TS-G110) dimostra che i filt
 Un dato mancante (es. linea SuperTrend non ancora disponibile) non deve diventare automaticamente `pass`. Nel MIE lo stato `unknown` deve rimanere distinto da `pass`; il Router decide se una metodologia può operare con dati incompleti e lo dichiara nello scenario. Analogamente, warmup, feed missing e feature non calcolabile non devono essere sostituiti implicitamente con zero.
 
 Ogni briefing, scenario e forecast deve conservare uno snapshot versionato delle configurazioni e dei dati disponibili al momento della valutazione. Cambiare soglia, timeframe, timezone, filtro o adapter non può riscrivere retroattivamente gli eventi o le previsioni già registrate.
+
+
+## 18. Detector, consumer e filter mask non universali
+
+La matrice call-site TrendSurfer in docs/16 sezione 57 (rilievi TS-G111…TS-G114 in docs/13) mostra che non esiste un unico filtro globale applicato a tutti i segnali. La stessa famiglia di evento può avere condizioni diverse nel detector, nell'alert, nell'entry router e nel Trade Manager. Perciò ogni consumer deve dichiarare la propria policy, senza ereditare implicitamente la mask di un altro modulo.
+
+Il contratto evento deve separare:
+1. `raw_observation`: fenomeno prezzo/volume/tempo osservato;
+2. `detector_event`: evento qualificato da geometria e stato del detector;
+3. `filter_assessment`: valutazione per una specifica metodologia/consumer;
+4. `opportunity_candidate`: eventuale opportunità derivata;
+5. `alert_delivery`: notifica;
+6. `paper_trade_simulation`: simulazione esplicita, mai ordine reale.
+
+Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve conservare le rispettive filter mask e dipendenze. Un evento non deve cambiare identità perché è consumato da un'altra strategia; un alert non deve trasformarsi in fill; una simulazione non deve essere confusa con execution.
