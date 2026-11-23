@@ -1166,3 +1166,20 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinzioni: BPI non è semplice advancers ratio; VIX spot/IV/futures/realized non intercambiabili; OI non direzionale e non identifica buyer/seller aggressor o dealer inventory; Elliott count è soggettivo e deve essere point-in-time/versionato; Market Profile TPO distinto da Volume Profile/asta formale.
 - Stato cumulativo: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (review testuale).
 - Nessuna validazione empirica/edge; visual review non sistematica. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Audit repository runtime ↔ documentazione ↔ test (tranche 1)
+
+- Riferimento: `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+- Branch auditato: `main`; tree SHA iniziale `6bc23b63aef5134ad1efb7a9d63d6cbcecea97be`.
+- Inventario statico: 17 moduli runtime Python e 13 file test; 61 funzioni `test_*` individuate per nome (conteggio statico, non esecuzione).
+- Rilievi iniziali: uso di `Path` senza import visibile nel ramo `--sessions-config` di cli.py; `all_reference_levels` calcolato ma non consumato; FVG/IPDA non collegati alla CLI/Market State; Market State ancora limitato; storage SQLite non è Evidence Registry; Knowledge/PDF registry non realizza docs/31; assenti runtime macro/news/intermarket/scenario/forecast/risk/execution.
+- Distinzione fondamentale: i moduli esistenti costituiscono Data Foundation/MIE iniziale, non il sistema end-to-end previsto dai documenti.
+- Docs/17 §32.4: gate pre-adapter NON CHIUSO. Nessun adapter TrendSurfer/AMD/Contrarian autorizzato.
+- File creati/modificati: `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`, README (link audit), questo Registro e Handoff.
+- Commit audit: `6a58e5ba60aac6ec5f8cb425bdbdf4f50481a6ba`; commit README: `edf55089edb479d2b994c973635b071a440dab61`.
+- Verifiche eseguite: lettura statica tree, moduli, test e sezioni documentali. Nessuna esecuzione di codice.
+- Non eseguiti: import, test, lint, replay, backtest, Actions/CI, MT5, ordini.
+- Nessuna modifica ai moduli runtime.
+- Prossima attività: audit riga-per-riga Data Foundation (mt5_adapter, quality, storage, settings, CLI) e mappatura dei requisiti docs/00–02/11/17/25 contro implementazione e test. Poi audit pipeline MIE (features, structure, liquidity, sessions, regime, Market State, MTF).
+- Stato: AUDIT IN CORSO; nessun componente dichiarato validato; gate pre-adapter aperto.
