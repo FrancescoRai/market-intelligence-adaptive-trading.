@@ -178,3 +178,14 @@ La prima slice è stata ampliata:
 - Parametri CLI: `--tick-size`, `--liquidity-tolerance-ticks`, `--liquidity-tolerance-atr`. Impostare tick-size solo dopo aver letto le specifiche reali del simbolo broker.
 - Test aggiunti ma NON eseguiti. No CI/Actions, no runtime reale.
 - Prossimo: MTF context builder point-in-time; ogni timeframe deve contribuire solo con informazioni già disponibili all'istante di analisi.
+
+
+## Aggiornamento MIE — multi-timeframe context (23 novembre 2026)
+
+- `multi_timeframe.py` costruisce contesto point-in-time da archivi feature per timeframe.
+- Regola: timestamp OHLC = apertura; una barra contribuisce solo dal successivo bar open. L'ultima barra di ciascun file senza successiva è esclusa anche se il suo timestamp è precedente ad `as_of`.
+- Direzione per timeframe deriva dall'ultimo evento BOS/CHoCH già disponibile; regime/efficiency/volatility sono letti dalla stessa barra completata.
+- Output alignment: evidenza coerente, conflitto, o evidenza insufficiente. Nessun voto di maggioranza e nessuna scelta automatica di direzione.
+- CLI: `python -m market_intelligence analyze-mtf --symbol XAUUSD --timeframes W1,D1,H4,H1,M15,M5,M1`; output `multi_timeframe_context.json`.
+- Test aggiunti, NON eseguiti. Prima di questo comando occorre aver eseguito `analyze-features` sui singoli timeframe.
+- Prossimo: framework sessioni configurabile per broker/strumento e output contract MIE più ricco. Nessun trading execution.
