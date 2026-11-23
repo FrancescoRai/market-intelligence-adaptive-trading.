@@ -11,6 +11,9 @@ The first implementation slice is the **Data Foundation / MT5 read-only ingestio
 ## Design boundaries
 
 - MT5 integration is read-only; no order placement or account modification exists.
+- Ingestion starts from the last closed candle (MT5 position 1), excluding the still-forming candle.
+- Deterministic OHLC validation rejects malformed timestamps, duplicate/out-of-order bars, invalid OHLC ranges, negative tick volume and mixed provenance.
+- Parquet uses daily partitions and overlap-safe merges, replacing corrected timestamps instead of duplicating them.
 - The broker's CFD feed is labelled `MT5_BROKER_CFD`; it is not represented as centralized underlying-market volume.
 - SQLite stores operational metadata; Parquet stores quantitative bars.
 - No LLM is required for these commands.
