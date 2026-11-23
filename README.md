@@ -94,3 +94,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 ## Institutional intelligence & data capabilities
 - [Institutional Market Structure, Positioning & Execution](docs/24_INSTITUTIONAL_MARKET_STRUCTURE_POSITIONING_EXECUTION.md): partecipanti, microstruttura, inventory/hedging, opzioni, COT, execution e intermarket.
 - [Data Capability Matrix MT5/Broker/Institutional](docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md): separa API disponibili, feed effettivi, provider esterni e inferenze consentite.
+
+## Microstruttura ed execution istituzionale
+- [Microstructure & Institutional Execution Research](docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md): tassonomia di quote, book, order flow, liquidità, price impact, VPIN, execution algorithms, capability e validazione.
