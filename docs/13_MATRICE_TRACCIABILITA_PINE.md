@@ -493,3 +493,14 @@ Dettagli e catalogo famiglie in docs/16 sezioni 28–29. Volume Strength, come l
 | TS-G50 | Input display e calcolo mescolati | 58 input color e molti show/enable sono UI, ma alcuni toggle influenzano detector/lifecycle; non basta il nome per classificarli. | Classificazione per effetto: calculation/state/display/alert e dipendenze. |
 
 Ripartizione per gruppi e range d'indice in docs/16 sezione 30. I parametri hardcoded sono fuori dal conteggio e richiedono un inventario separato.
+
+
+### 5.13 TrendSurfer — Telegram webhook wrapper (TS-G51…TS-G53)
+
+| ID | Rilievo | Dettaglio | Implicazione MIE |
+|---|---|---|---|
+| TS-G51 | Delivery esterna | tgWrap genera testo/JSON per alert; Pine non chiama direttamente Telegram. La consegna dipende da webhook TradingView configurato dall'utente. | Evento e delivery provider separati. |
+| TS-G52 | Segreti | tgChatId è input di destinazione; il bot token deve restare soltanto nel webhook URL protetto, non in Pine o messaggi. | Secret store e nessuna credenziale nel repository/log. |
+| TS-G53 | JSON escaping limitato | Wrapper sostituisce backslash e doppi apici ma non è serializer JSON completo. | Usare serializer standard per adapter MIE. |
+
+Dettagli in docs/16 sezioni 31–32. Nessun webhook o canale Telegram è stato configurato o attivato.
