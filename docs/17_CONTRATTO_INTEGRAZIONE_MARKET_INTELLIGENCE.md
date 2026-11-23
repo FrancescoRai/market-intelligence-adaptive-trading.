@@ -380,3 +380,29 @@ Prima di scrivere adapter o modificare runtime, la revisione incrociata deve con
 10. Tracciabilità al sorgente PDF e decisione esplicita: reuse primitive, adapter, oppure non portare una feature.
 
 Il gate non dichiara i sorgenti validi o profittevoli. Stabilisce soltanto che la loro logica è stata compresa abbastanza da poter essere tradotta senza inventare equivalenze o duplicare segnali.
+
+## 25. Decision register — reuse, adapter-specific state e legacy da non importare
+
+| Componente | Decisione | Perché |
+|---|---|---|
+| OHLCV bars, timestamp, symbol metadata | Reuse come Data Foundation canonica | È il substrato comune; ogni feed mantiene venue, timezone, session e volume semantics. |
+| True Range / ATR | Reuse engine parametrico con varianti nominate | Periodo e smoothing diversi (ATR14, EMA(TR,750), ATR200 ecc.) devono coesistere; non sovrascrivere una singola colonna ATR. |
+| Swing/pivot | Reuse detector causale parametrico | Conservare left/right bars e available_at dopo la conferma; adapter consuma pivot con policy proprie. |
+| Level Registry | Reuse modello, non algoritmo di generazione | PD levels, session ranges, AMD accumulation bounds, Contrarian manual levels e TS OB hanno origine/lifecycle differenti. |
+| FVG primitive | Reuse detector base solo se la formula canonica copre le varianti; altrimenti detector versionati | TS e AMD condividono pattern a tre candele ma soglie, contesto, retest, availability e lifecycle non coincidono. |
+| BPR pairing/lifecycle | Adapter TrendSurfer specifico | È un composite di FVG con pairing, mitigazione e filtri propri; non è un FVG generico. |
+| AMD accumulation/manipulation/expansion | Adapter AMD specifico | È una state machine sequenziale con range, finestra, primo lato manipolato e sessione; non riducibile a sweep generico. |
+| Contrarian level quality/decision score | Adapter Contrarian specifico, score non probabilistico | Profili, nearest level, touch count, quality e decision tree sono dipendenti da livelli configurati e non sono una strategia universale. |
+| Sweep raw observation | Reuse evento base breach/reclaim; adapter per qualificazione | Le tre metodologie qualificano target, pivot, range, soglie e sequenza in modo differente. |
+| Trend features | Reuse feature primitive, adapter per composite state | EMA, RSI, Stochastic, SuperTrend, Butterworth, VIDYA non sono voti indipendenti; i composite state restano source-specific. |
+| Volume features | Reuse normalizzazione feed-aware, adapter per proxy | Candle ratio, candle direction volume e OHLC pressure proxy non sono bid/ask delta. |
+| Session/time engine | Reuse motore IANA/DST, configurazioni adapter-specific | Sostituire offset fissi con timezone corrette non deve alterare retroattivamente le sessioni storiche originali. |
+| Pine scores/probabilities | Legacy-only per confronto | Non sono calibrati e non possono essere importati come probabilità MIE. |
+| Pine alerts/dashboard/colors | Presentation/delivery legacy | Non sono eventi canonici; i side effect dei toggle devono essere separati nel MIE. |
+| Pine trade simulations | Legacy-only per analisi dei limiti | Non sono un Risk Engine validato e non devono diventare ordini o sizing operativo. |
+
+### 25.1 Criterio per condividere una primitive
+
+Una primitive viene condivisa soltanto se coincidono: definizione matematica, unità, timestamp/availability, dati necessari, causalità, trattamento dei missing, lifecycle e significato economico. Se differisce anche una sola proprietà che cambia la semantica dell'evento, si condivide al massimo il calcolo sottostante con parametri/versione espliciti, mantenendo adapter o event type distinti.
+
+Esempio: lo stesso pattern di tre candele può alimentare FVG AMD e FVG TrendSurfer solo se formula, direzione e timestamp coincidono; soglia ATR, fase AMD, retest, BPR pairing e mitigation restano attributi/consumer distinti. Non si deve “normalizzare” cancellando proprio le differenze che rendono riconoscibile la metodologia sorgente.
