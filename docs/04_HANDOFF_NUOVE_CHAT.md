@@ -567,3 +567,11 @@ CLS: point levels manuali profilati 4×6, nearest dinamico, pesi utente e matchi
 liquidity.py contiene previous-period levels, swing pools e tracker point-level; sessions.py session highs/lows IANA. Sono primitive utili, ma non ancora un Registry generale. Nessun runtime modificato.
 
 Prossima famiglia: Trend e Momentum. Confrontare feature primitive (EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/Butterworth) con composite states/trigger e distinguere dipendenze/correlation groups.
+
+### Cross-source audit 4/6 — Trend e Momentum
+
+Completata la quarta famiglia. Consultare docs/17 sezione 29 e docs/13 sezione 5.38. TrendSurfer Master Trend table, trigger crossover e Current Trend condividono input e non sono conferme separate. BF è IIR custom, VIDYA usa CMO/volume candle-direction, KCandle è body engulfing; Stochastic TP e Master usano istanze differenti. CLS usa SuperTrend come contesto (blocco OFF di default), MTF EMA9/21 e MACD divergence con pivot confermati. AMD usa EMA750 solo come gate direzionale, non ha un motore trend/momentum autonomo.
+
+Runtime attuale: features/regime/structure coprono OHLC/TR/ATR SMA, realized vol, range/body, swing causali, efficiency/ATR ratio e structure breaks; EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/BF non sono ancora Feature Engine canonici. Nessun trend score universale; specificare Feature Registry e correlation groups prima di implementare.
+
+Prossima famiglia: Rejection e Acceptance. Distinguere touch, wick rejection, body hold, close reclaim, break/acceptance e fake break tra i tre sorgenti; preservare geometrie e timing.
