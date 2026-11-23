@@ -218,7 +218,11 @@ Non-decisioni:
 - Nessun adapter/runtime autorizzato.
 - Nessun test eseguito.
 
-## 12. Prossimi passi
+## 12. Capability e fonti ufficiali
+
+La matrice di capacità effettive MT5/broker e dei benchmark esterni è in [docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md](25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md). MetaQuotes espone in Python anche `market_book_add/get`, ma la presenza dell'API non prova la disponibilità o copertura del DOM del broker. La CFTC distingue Disaggregated e TFF; il COT non va ridotto a Commercial vs Noncommercial.
+
+## 13. Prossimi passi
 1. Auditare le fonti istituzionali/microstructure in Library su order book, market impact, execution e dealer inventory.
 2. Verificare COT ufficiale: report type, categorie per mercato, publication calendar, historical vintages e mapping GC/NQ.
 3. Formalizzare il data-source capability matrix per feed MT5/CFD e fonti esterne.
