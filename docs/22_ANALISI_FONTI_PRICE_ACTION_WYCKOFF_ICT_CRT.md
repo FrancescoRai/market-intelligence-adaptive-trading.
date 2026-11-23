@@ -461,3 +461,28 @@ La sequenza va scomposta in eventi distinti: livello disponibile → break → e
 6. La rottura di trendline principale e return line deve restare distinta: la fonte attribuisce loro interpretazioni diverse.
 
 Stato: SOURCE_EXTRACTED_PARTIALLY; confronto multi-fonte e validazione non completati.
+
+
+## 18. Nuova fonte Price Action — SRC-PA-03 Steve Nison
+
+Fonte identificata dal testo interno come *Japanese Candlestick Charting Techniques* di Steve Nison (1991), file Library ultimatecandlestickbible.pdf. La ricerca semantica ha restituito il testo dei capitoli con pagine stampate; la paginazione PDF e la review delle figure restano da verificare.
+
+### 18.1 Trendline e S/R — pagine stampate 185–193
+
+- La trendline di supporto ascendente collega almeno due reaction lows; quella di resistenza discendente collega almeno due reaction highs.
+- La fonte collega la forza di una linea al numero di test riusciti, al volume presente durante i test e alla durata temporale della linea.
+- I pattern candlestick possono aggiungere contesto alla reazione sul livello, ma non sostituiscono la geometria della reference.
+
+### 18.2 Change of polarity — pagine stampate 201–207
+
+Nison descrive il principio per cui una vecchia resistenza può diventare supporto e un vecchio supporto può diventare resistenza. La forza del cambio di polarità è collegata al numero di test precedenti e al volume e/o open interest osservato sui test. La fonte propone anche una spiegazione comportamentale basata su posizioni rimaste in perdita e potenziali uscite al ritorno del prezzo: questa resta una narrativa dell'autore, non un fatto dimostrato dal solo grafico.
+
+### 18.3 Implicazioni per il sistema
+
+1. Conservare pivot anchor e regola di costruzione delle trendline.
+2. Registrare numero di test, volume e durata come feature separate; non combinarle in uno score arbitrario.
+3. Volume e open interest devono conservare feed, contratto, sessione, unità e available_at; non sono intercambiabili.
+4. Change of polarity è una transizione candidata del lifecycle che richiede osservazioni successive, non un flip automatico al primo break.
+5. Separare l'osservazione del test dalla narrativa sui partecipanti intrappolati.
+
+Stato: SOURCE_EXTRACTED_PARTIALLY; PDF page mapping, figure review e confronto multi-fonte ancora aperti.
