@@ -605,3 +605,9 @@ Priorità successive:
 6. Riallineare Registro, Handoff, matrice e README a ogni milestone.
 
 Vincoli invariati: niente merge/PR/branch, niente Actions/CI, niente test eseguiti, niente ordini reali. Nessuna modifica runtime o adapter è stata effettuata in questa fase.
+
+### Piano test causali cross-source
+
+Creato docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md con casi deterministici per tutte le sei famiglie e per provenance/idempotenza. Consultare anche docs/17 §33 e docs/13 §5.42. Il piano è scritto; test non implementati e non eseguiti. Le parity Pine richiedono sorgenti canoniche/fixture TradingView. Il gate §32 resta NON CHIUSO.
+
+Prossimo lavoro: review dei casi docs/18 e decisione dei contratti aperti, poi scrittura dei test (senza esecuzione) prima degli adapter. Nessuna modifica runtime/adapter fino all'approvazione.
