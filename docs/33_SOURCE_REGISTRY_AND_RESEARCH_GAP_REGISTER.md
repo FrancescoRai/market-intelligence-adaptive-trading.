@@ -190,3 +190,8 @@ Ogni Knowledge Record deve referenziare `source_id`, versione/hash quando dispon
 ## 11. Riconciliazione del corpus PDF
 
 I Source ID canonici SRC-001…SRC-086 del corpus utente restano quelli assegnati in docs/21. La prima riconciliazione metadata-only (86 record, ID univoci e continui) è in [docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md](34_RICONCILIAZIONE_CORPUS_86_PDF.md). Non creare ID paralleli per gli stessi file. I record istituzionali esterni mantengono gli ID descrittivi della sezione 3.
+
+
+## 12. Prima review approfondita di fonte tecnica
+
+SRC-024 è collegato al dossier source-backed [docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md](35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md). La Library ha restituito versione 1, 143 pagine e il testo delle PDF pp.2–50 è stato revisionato; docs/21 già riportava pp.114–134 come lettura parziale precedente. Stato complessivo resta PARTIAL/PAGE_REVIEW, non VERIFIED o REVIEWED. Il dossier conserva definizioni e localizzatori, senza promuovere le interpretazioni dell'autore a fatti o edge.
