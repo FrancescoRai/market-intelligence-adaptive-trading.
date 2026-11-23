@@ -290,3 +290,12 @@ Leggere le sezioni 18–20 di docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.
 Per CPI/PCE/NFP/FOMC valutare anche scenari swing su oro e Nasdaq, distinguendo dato, pricing, reazione iniziale e follow-through. L'eventuale posizionamento istituzionale è un'ipotesi: richiede proxy indipendenti (COT con ritardo, OI/volumi, opzioni, flussi/ETF, dati price-volume), con limiti e interpretazioni alternative. Non attribuire intenzioni agli istituzionali dal solo prezzo. La proposta swing resta assessment condizionato, può concludere no-trade e richiede challenge/falsificazione. Nessun ordine reale.
 
 L'utente richiede esplicitamente una revisione critica e non compiacente: evidenziare errori, contraddizioni, lacune e assunzioni deboli, anche quando ciò significa dissentire dalla sua ipotesi.
+
+
+## Requisito aggiunto — ricerca esterna, sentiment e routing adattivo
+
+Consultare le sezioni 21–22 di docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md e il capitolo corrispondente nel Blueprint. Integrare confronto critico con ricerca accademica/istituzionale, economisti, strategist, trader e community; citare fonti e timestamp, distinguere fatti/interpretazioni/previsioni e cercare attivamente argomenti contrari.
+
+Progettare un modulo separato per retail/social sentiment (Reddit e altre piattaforme candidate) e valutare Finnhub per news/calendario/dati in base agli endpoint effettivi. Non presumere API gratuite, copertura o licenze: verificare termini, limiti, latenza, storico e costo prima degli adapter. Il contrarian retail è un'ipotesi da validare out-of-sample, mai una regola automatica o prova di flussi istituzionali. Attenzione ai vecchi placeholder statici (es. LONG 82%): non sono dati reali e vanno esclusi.
+
+Introdurre un Router adattivo: lettura macro/swing, Wyckoff, CRT, MSNR, IPDA/AMD, trend e contrarian possono coesistere su timeframe diversi, con trigger/invalidazioni distinti e deduplicazione delle evidenze. Un unico Risk/Position Manager deterministico mantiene autorità sul rischio. Nessun ordine reale.
