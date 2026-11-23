@@ -892,3 +892,38 @@ Il marker TP e l'eventuale proposta contrarian sono quindi entità differenti; a
 - **TS-G77 — Bull precedence on dual quorum:** `not tpBullSignal` sopprime TP bearish se bullish già true sulla stessa barra.
 - **TS-G78 — Normal/anomalous is EMA-side classification:** TP contro EMA750 è anomalo; mapping contrarian in entry e conteggio normale in exit sono consumer distinti.
 
+
+
+## 45. Session Engine — call-site e semantica delle rejection
+
+### 45.1 Toggle sessione e produzione dei livelli
+
+Le funzioni `updateSessionLive()` vengono chiamate soltanto sotto i rispettivi toggle `showTokyoSession`, `showLondonSession` e `showNewYorkSession`. Questi input non sono puramente display: se disattivati, il relativo stato live non viene aggiornato, non viene creata la SessionLine definitiva e non esistono livelli da usare per Session External/Midline Rejection. La UI toggle è quindi anche un gate del dato metodologico.
+
+Il motore calcola range sessionale solo su timeframe intraday fino a H1. Sopra M1 fino a H1 tenta ricostruzione da intrabar 1m; su M1 e sotto usa le barre del grafico. La barra chart è considerata attiva se si sovrappone temporalmente alla finestra. Quando gli intrabar sono disponibili ma nessun minuto ricade nella finestra, sessionBarHL restituisce na e non aggiorna il range; se i dati LTF non sono disponibili (array vuoto), usa high/low della barra chart come fallback. La copertura LTF deve essere registrata.
+
+Le linee high/low/mid vengono estese di `extensionLength` minuti convertiti in barre sul timeframe corrente. Il valore è arrotondato, quindi la scadenza effettiva dipende dal timeframe e dalla granularità del grafico. Le sessioni configurate sono finestre di 15 minuti, non sessioni complete di mercato.
+
+### 45.2 External Rejection
+
+Per ogni SessionLine, `high_broken` diventa true quando una barra chiude sopra il session high; `low_broken` diventa true quando una barra chiude sotto il session low. Una volta impostati, i flag restano true per la vita della linea: non vengono azzerati se il prezzo rientra nel range. Entro la durata della linea, il bullish external rejection richiede che il low tocchi/attraversi il session high, ma il corpo resti interamente sopra il livello (`min(open,close) > sessionHigh`) e la geometria del wick sia coerente; il bearish è speculare sul session low.
+
+È quindi una sequenza break-on-close → wick retest/hold oltre il livello. Il break può essere avvenuto su una barra precedente; il flag è persistente. Non è sufficiente un semplice tocco del livello e non è richiesto un nuovo close sopra/sotto nella barra di rejection.
+
+### 45.3 Midline Rejection
+
+La midline rejection non richiede il flag `high_broken` o `low_broken` né un precedente breakout. Bullish: corpo interamente sopra la midline e low che raggiunge/scende sotto la midline (wick di rifiuto); bearish: corpo interamente sotto e high che raggiunge/supera la midline. Si applicano i master filter direzionali, time filter, sweep/BPR/volatility, ATR mode, MT Candles e SuperTrend.
+
+External Rejection e Midline Rejection sono dunque due famiglie distinte: la prima richiede una precedente accettazione/break del bordo esterno; la seconda è una reazione geometrica alla metà del range senza prerequisito di breakout.
+
+### 45.4 Limiti e stato
+
+Le SessionLine vengono scansionate dal più recente verso il più vecchio e, dopo una rejection, il loop esegue `break`: su una barra che qualifica più livelli viene restituito soltanto il primo trovato. Il bool aggregato non espone quale sessione/linea ha generato l'evento. Il MIE deve emettere eventi per singolo livello con `session_id`, `level_id`, `break_event_id`, `touch/rejection geometry` e timestamp, prima di aggregarli.
+
+## 46. Rilievi Session Engine aggiuntivi
+
+- **TS-G79 — Session visibility toggle is also data gate:** showTokyo/London/NewYork controllano la chiamata al motore e quindi la creazione dei livelli, non solo la visibilità.
+- **TS-G80 — External rejection requires prior close break:** flag high_broken/low_broken persistono per la vita della linea e abilitano il successivo wick retest/hold.
+- **TS-G81 — Midline rejection has no breakout prerequisite:** è geometria wick/body rispetto alla metà del range, non external break-and-retest.
+- **TS-G82 — Rejection loop returns only first match:** scansiona linee recenti e fa break al primo evento; non espone tutte le linee qualificate.
+
