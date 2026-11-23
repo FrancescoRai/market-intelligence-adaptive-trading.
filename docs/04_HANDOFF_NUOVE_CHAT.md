@@ -1294,3 +1294,25 @@ Non confondere queste primitive con adapter TrendSurfer/AMD/Contrarian o con un 
 Commit docs/37: `dff9f6062087fb914dd5da4234f96127fd017f7a`; Registro: `7dcffb3cda3b531723191cfdbce1bbd0e76f4bfa`.
 
 Prossimo lavoro: verificare copertura test dei rilievi P0/P1, audit dei moduli methodology/knowledge/pdf_registry e confronto con docs/05, docs/19, docs/31, docs/33; nessun test eseguito.
+
+## Ripresa operativa — audit test coverage e Knowledge/Methodology (23 novembre 2026)
+
+Leggere docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md §10 e riprendere da qui.
+
+### Risultati
+- La mappatura esplicita di docs/18 §12 copre solo una porzione del piano: FVG-001…004/009…010/parte 012; SWP-001 parziale; REF-001…004 parziale; VSV-004…007. BPR, sweep adapters, OB, trend/momentum parity, rejection/acceptance, gran parte volume/ATR e event graph restano senza implementazione o bloccati.
+- Il test Market State non chiude A-021: verifica il filtro eventi futuri, non l'assenza di OHLC futuro nello snapshot.
+- MTF non ha ancora una policy di freshness/staleness dimostrata: A-029 aperto.
+- methodology.py è tassonomia/contratto seed, non Methodology Router.
+- knowledge.py contiene record minimi, non KME completo; provenance/version/hash/localizzatori/review/controevidenze sono incompleti.
+- pdf_registry.py è utility locale di estrazione testo; non fa OCR, layout/figure, ingestion batch, review o retrieval. Ha inoltre punti di robustezza da progettare (doppio hash, source_id libero, path assoluto, temp file fisso, assenza fsync/recovery).
+- Nuovi rilievi: A-030…A-034. Consultare docs/37 §10.7 per dettaglio.
+
+### Vincoli
+- Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+- Nessuna modifica runtime durante l'audit.
+- Docs/17 §32.4: gate pre-adapter NON CHIUSO. Non implementare adapter TrendSurfer/AMD/Contrarian o altre logiche metodologiche bloccate.
+- Ogni futura correzione deve essere singola, motivata da requisito/rischio, accompagnata da test deterministico scritto e mappatura documentale; i test non si eseguono.
+
+### Prossimo passo
+Completare la matrice puntuale di tutti i 97 Test ID docs/18 e verificare i contratti Source Registry/Evidence Registry rispetto a docs/05, docs/31 e docs/33. Poi ordinare la remediation per severità, senza saltare direttamente a nuovi detector.
