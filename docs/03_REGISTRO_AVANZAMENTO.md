@@ -926,3 +926,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Le fonti sono identificate, non dichiarate tutte acquisite o lette integralmente. Bibliografia seed non è corpus assimilato.
 - Commit docs/32: `1e658cb482ed10a4a78fb3cdcbbac4d5e5479f8a`.
 - Prossimo passo: Source Registry unificato e Research Gap Register con stato e priorità per ogni domanda; proseguire con la matrice causale XAUUSD/NQ. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## 2026-11-23 — Source Registry & Research Gap Register (docs/33)
+
+- Creato `docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md`.
+- Definiti Source ID stabili, metadati obbligatori e stati indipendenti per acquisizione, integrità/hash, estrazione, review e lifecycle.
+- Inseriti seed istituzionali Fed, NY Fed, BIS, CME, CFTC, Cboe e survey fixed-income con stato prudenziale DISCOVERED; identificati anche gap bibliografici da riconciliare prima di promuovere i record.
+- Creato Research Gap Register per tutti i domini A–I: 22 gap su definizioni PA, Wyckoff, ICT/SMC/CRT, AMT/Profile/VWAP, microstruttura/execution, opzioni/dealer/expiry, Fed/Treasury/funding, positioning/COT/flows e macro/intermarket.
+- Assegnate priorità P0–P3, decisioni dipendenti, dati richiesti, fonti candidate e criteri di chiusura. Nessun gap è dichiarato chiuso; i riferimenti identificati non equivalgono a fonti acquisite o studiate.
+- Commit docs/33: `684c9fc1d546a7f2828f38b9b9a364bc71bfd25a`.
+- Non eseguiti: acquisizione locale, hashing, OCR, review page-level, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
+- Stato: registro iniziale pubblicato; gate docs/17 pre-adapter aperto.
+- Prossimo passo: riconciliare individualmente gli 86 PDF di docs/21 e verificare locator/versioni dei seed istituzionali; poi affrontare i gap P0 con dossier source-backed e controevidenze.
