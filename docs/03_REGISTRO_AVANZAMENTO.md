@@ -1117,3 +1117,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: case studies multi-asset e multi-timeframe; ambiguità Phase B/C esplicitata dall'autore, strutture minori nel contesto maggiore, Volume Profile/Weis Waves. Absorption/institutional interest restano interpretazioni, non fatti osservati.
 - Stato cumulativo: Defendi pp.2–240/477; Nison pp.1–215/316; Villahermosa/Wyckoff pp.2–240/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Quattordicesima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso: Defendi PDF pp.241–250, Nison pp.216–225, Villahermosa/Wyckoff pp.241–248.
+- Defendi: completamento DMI/ADX con setup alternativi sotto/sopra soglia; Parabolic SAR e uso trailing stop; avvio Market Breadth/Advance-Decline Line. Breadth richiede universo constituent point-in-time e non è applicabile direttamente a XAUUSD CFD.
+- Nison: Change of Polarity, retracement 50/38/62 e avvio moving averages. Swing anchors causali, zone width e dependency lineage necessari; 50% è convenzione, non Fibonacci ratio.
+- Wyckoff: review testuale pp.2–248/248 completata; ultimo case study AUD/USD M15, fractality/multi-timeframe, bibliografia e riferimento a Wyckoff 2.0. Visual review non sistematica e nessuna validazione empirica/edge.
+- Stato cumulativo: Defendi pp.2–250/477; Nison pp.1–225/316; Villahermosa/Wyckoff pp.2–248/248.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
