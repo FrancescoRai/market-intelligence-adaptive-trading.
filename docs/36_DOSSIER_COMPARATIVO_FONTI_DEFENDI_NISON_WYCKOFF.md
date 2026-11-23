@@ -802,3 +802,46 @@ Le pp.245–248 contengono acknowledgements, profilo autore e presentazione del 
 ## 49. Changelog
 
 - 2026-11-23: quattordicesima tranche page-level; Defendi pp.241–250, Nison pp.216–225, Villahermosa/Wyckoff pp.241–248. Completata la review testuale del volume Wyckoff; aggiunti Parabolic SAR, Market Breadth, Change of Polarity, retracement e bibliografia/research leads.
+
+
+## 50. Quindicesima tranche — Defendi pp.251–260, Nison pp.226–235
+
+### 50.1 Defendi — PDF pp.251–260
+
+Le pp.251–254 approfondiscono Advance-Decline Line e Advance-Decline Ratio. La A/D Line è cumulativa: advances meno declines per sessione, ma universi diversi (NYSE, S&P 500, Nasdaq) producono linee diverse e non intercambiabili. Le divergenze tra indice e A/D Line possono indicare breadth deterioration/improvement, ma non anticipano deterministicamente un top/bottom. L'AD Ratio usa una media mobile del rapporto advances/declines: definire denominatore zero, universo, equal weighting, session calendar, constituent history e trattamento di IPO/delistings/sospensioni. Non confondere A/D Line (net issues cumulati) con ratio (rapporto normalizzato).
+
+Le pp.254–258 introducono AD Volume Line, cumulativa della differenza tra volume dei titoli advancing e declining. È un aggregato di volume azionario cross-sectional e non equivale a futures delta, CVD o aggressor flow: dipende dalla definizione di up/down issue, dal mercato e dal volume source. La sua media mobile e i cross sono derivazioni della stessa linea. Per Nasdaq o S&P occorre specificare se il volume è consolidato, venue-specific, share volume o altro; confrontare solo serie coerenti.
+
+Le pp.258–260 introducono New High–New Low: numero di titoli a nuovi massimi meno titoli a nuovi minimi su finestra tipicamente 12 mesi, giornaliera o settimanale. L'indicatore è sensibile alla definizione di lookback, universo, calendario, adjustment, inclusione di titoli nuovi e survivorship. La divergenza rispetto all'indice è una misura di partecipazione/dispersione, non prova di distribuzione/accumulazione istituzionale. Questi indicatori sono applicabili al Nasdaq solo se è chiaro se si parla di Nasdaq exchange breadth, Nasdaq Composite constituents o Nasdaq-100 constituents. Per il trading NQ/Nasdaq 100 la scelta dell'universo deve essere coerente con il benchmark e point-in-time.
+
+### 50.2 Nison — PDF pp.226–235
+
+Le pp.226–229 completano moving averages: SMA, weighted MA e EMA; la WMA usa pesi scelti dall'analista, la EMA incorpora tutte le osservazioni precedenti con pesi esponenzialmente decrescenti. MACD è presentato come differenza tra EMA 12 e 26 e signal EMA 9. Nison elenca prezzo vs MA, MA come support/resistance, envelopes, slope e dual MA systems. Tutte queste feature sono trasformazioni della stessa price series; MACD e MA crossover non sono fonti indipendenti. Definire input price, session/timeframe, warm-up, seed, missing data, smoothing, pesi e gestione dei corporate actions.
+
+Le pp.230–233 descrivono differenza tra due medie mobili, cross (golden/dead cross), divergenza del differenziale e histogram. Un cross è un evento ritardato e non garantisce inversione; la contrazione del differenziale mentre il prezzo sale è un warning sul momentum relativo, non una previsione certa. L'autore precisa che overbought non dovrebbe automaticamente essere shortato: può risolversi lateralmente. Questo rafforza la necessità di distinguere warning, regime, trigger e trade decision.
+
+Le pp.234–235 presentano MACD e candlestick come conferme combinate. La terminologia dell'estrazione presenta ambiguità tra signal line e linea MACD (la descrizione delle linee nel testo va verificata contro figure e formula canonica prima di codificare); non assumere nomenclatura invertita senza visual review. Le conferme candlestick e MACD possono derivare dagli stessi prezzi e sono quindi dipendenti.
+
+### 50.3 Nuove regole e implicazioni per la MIE
+
+1. Market Breadth richiede universi separati e point-in-time: NYSE, S&P 500, Nasdaq exchange, Nasdaq Composite e Nasdaq-100 non sono sinonimi.
+2. A/D Line, A/D Ratio, A/D Volume Line e New High–New Low misurano dimensioni diverse; non combinarli in un unico score senza validazione.
+3. A/D Volume Line non è CVD/delta di un singolo future: è aggregato cross-sectional di volume per advancing/declining issues.
+4. Breadth divergence è warning di partecipazione, non prova di accumulazione/distribuzione istituzionale né top/bottom certo.
+5. Market breadth su NQ va legato esplicitamente all'universo Nasdaq-100 o a un altro benchmark dichiarato; conservare constituent history e survivorship control.
+6. MA/SMA/WMA/EMA/MACD/differential/histogram/cross condividono la stessa price series; lineage e ablation obbligatori.
+7. Dual MA spread e cross sono eventi derivati, non segnali indipendenti. Overbought/oversold può risolversi lateralmente.
+8. Prima di formalizzare MACD da Nison, visual review delle figure e verifica della nomenclatura signal/main line; non propagare un possibile refuso di estrazione.
+9. Ogni indicatore richiede input, period, smoothing, seed, warm-up, session, timezone e missing-data policy.
+
+## 51. Stato cumulativo della review dopo la quindicesima tranche
+
+- Defendi: PDF pp.2–260/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–235/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 52. Changelog
+
+- 2026-11-23: quindicesima tranche page-level; Defendi pp.251–260, Nison pp.226–235. Aggiunti A/D Line, A/D Ratio, A/D Volume Line, New High–New Low, moving averages, MACD/differential e dipendenze.
