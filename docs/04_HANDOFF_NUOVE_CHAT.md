@@ -244,3 +244,10 @@ Nuovo modulo `src/market_intelligence/methodology.py`:
 Test: `tests/test_methodology.py`, aggiunti ma non eseguiti.
 
 **Prossimo obiettivo:** Source Registry e ingestion dei PDF, estrazione esaustiva pagina per pagina e popolamento dell'ontologia dai documenti reali. La lista seed non sostituisce la scoperta automatica dei concetti presenti nelle fonti.
+
+
+## Source Registry — implementazione iniziale
+
+Nuovo modulo `src/market_intelligence/pdf_registry.py` con hash SHA-256, metadati PDF, estrazione pagina per pagina tramite pypdf e report copertura/OCR_REQUIRED. Extra di installazione: `pip install -e ".[pdf]"`. Test in `tests/test_pdf_registry.py`, non eseguiti.
+
+Il registry non equivale ancora all'importazione degli 86 PDF. I documenti della Libreria ChatGPT non sono automaticamente file locali: per l'ingestion completa servirà trasferirli nel corpus locale e poi lanciare una scansione batch. OCR e analisi semantica non sono ancora implementati.
