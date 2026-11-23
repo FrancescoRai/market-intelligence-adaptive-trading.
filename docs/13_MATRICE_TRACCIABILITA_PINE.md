@@ -826,3 +826,7 @@ Decisione: ATR Feature Registry con smoothing/periodi distinti; Session Engine I
 ### 5.41 Review complessiva e gate pre-adapter
 
 La review trasversale delle sei famiglie, i limiti sorgente, le contraddizioni aperte, la lista dei test causali da scrivere e il gate di approvazione sono in docs/17 sezione 32. Stato: prima review documentale completata; gate NON CHIUSO. Non implementare adapter/runtime finché non sono soddisfatti i criteri della sezione 32.4.
+
+### 5.42 Piano test causali cross-source
+
+I casi deterministici per FVG/BPR, sweep, reference registry/OB, trend/momentum, rejection/acceptance, volatilità/sessioni/volume e event graph sono specificati in docs/18. Il piano è scritto ma i test non sono implementati né eseguiti. La review e il gate pre-adapter restano aperti.
