@@ -845,3 +845,20 @@ Leggere [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL
 **Opzioni:** OI non rivela dealer side. GEX/gamma flip sono stime model-based se non esiste inventory diretta. Gamma può attenuare o amplificare a seconda del segno, netting, cross-hedging e liquidità. Evidenze 0DTE sono discordanti e specifiche SPX/SPY; non generalizzare a NDX/NQ o Gold. Expiry richiede AM/PM, fixing, last trade, exercise, assignment e settlement.
 
 Aggiornati docs/17 §43, docs/19, docs/24 §17, docs/27 §15, docs/28 §14, README e registro. Prossimo lavoro: costruire matrice unificata di causal mechanisms e ipotesi falsificabili per XAUUSD/NQ, preservando OB/SR/Wyckoff/ICT/SMC/CRT/AMT/VWAP e aggiungendo Fed/funding/options/expiry/dealer/auction. Poi capability audit read-only delle fonti reali. Nessun runtime/adapter, test, CI/Actions, ordine o deployment; gate docs/17 resta aperto.
+
+
+## Ultimo aggiornamento — Knowledge Acquisition & Research Library (docs/31)
+
+Leggere [docs/31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md](31_KNOWLEDGE_ACQUISITION_RESEARCH_LIBRARY_EVIDENCE_GROUNDED_INTELLIGENCE.md). È stato formalizzato il modo in cui il sistema deve acquisire, conservare, interrogare e applicare conoscenza tecnica e istituzionale. Il principio fondamentale è che il modello AI non è la knowledge base: la conoscenza persistente deve essere esterna, versionata, citabile e auditabile.
+
+**Corpus tecnico:** gli 86 PDF censiti in docs/21 sono il corpus iniziale fornito dall'utente. Inventario e ricerca semantica non equivalgono a studio completo: page-level review, OCR, figure e casi studio restano parziali. Il sistema non può dichiarare di conoscere integralmente Wyckoff, ICT/SMC, CRT, Price Action o altre famiglie finché la copertura non è misurata e revisionata.
+
+**Corpus istituzionale:** docs/24–30 definiscono i domini da studiare (microstruttura, dealer/inventory, opzioni/Greeks/expiry, COT/flows, AMT/Profile, Fed/repo/Treasury/financial plumbing), ma le ricerche web seed non costituiscono ancora una biblioteca completa assimilata. Occorre costruire Source Registry con fonti primarie (Fed/NY Fed/Treasury/BIS/CFTC/SEC/CME/venue), letteratura accademica e working papers distinti, risultati contrari, campioni, limiti e versioni.
+
+**Contratto epistemico:** distinguere OBSERVED, SOURCE_CLAIM, DERIVED, ESTIMATED, INFERRED, HYPOTHESIS, NARRATIVE e UNKNOWN. La pipeline deve poter restituire KNOWLEDGE_GAP, DATA_GAP e NOT_TRANSFERABLE. Una regola documentata non è automaticamente formalizzata, implementabile, testata o validata.
+
+Aggiornati docs/31, README e docs/17 §44. Commit docs/31 `5f2645545d50cfe3017cbe776995ca3da077938f`; README `bb59f50f7f9dd17de321c3a327dd840c79e0f0a5`; docs/17 `7b3707062bc9d772a0272cf363ccb859ae3abff7`. Registro e handoff aggiornati nella tranche corrente.
+
+**Vincoli invariati:** nessuna nuova modifica runtime/adapter; nessun test/CI/Actions; nessun ordine o deployment. Gate pre-adapter docs/17 aperto.
+
+**Prossime attività:** (1) Source Registry unificato e piano di studio page-level degli 86 PDF; (2) registro bibliografico istituzionale docs/24–30; (3) Knowledge Record schema e ontology cross-domain; (4) matrice unificata di meccanismi causali/ipotesi falsificabili per XAUUSD e NQ. Conservare tutte le metodologie tecniche classiche (OB, S/R, Wyckoff, ICT/SMC, CRT, IPDA, VWAP, AMT/Profile) e collegarle ai meccanismi istituzionali senza confondere correlazione e causalità.
