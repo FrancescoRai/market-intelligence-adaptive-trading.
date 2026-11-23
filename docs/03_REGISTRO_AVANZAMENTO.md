@@ -315,3 +315,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Principio: il sistema deve massimizzare accuratezza misurabile e spiegabilità, ma non può garantire il 100%; nessuna probabilità senza calibrazione, nessuna previsione macro direzionale automatica, nessun ordine reale.
 - Questa è una specifica di prodotto, non una dichiarazione di implementazione. Non sono stati eseguiti test, Actions, CI, runtime o backtest.
 - Commit: specifica 14 `bf11480`; Blueprint `6c7f68f`; Prompt `0a6f35f`.
+
+
+## 2026-11-23 — Contrarian: scomposizione tecnica prima tranche
+
+- Creato `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md` con ricostruzione statica dei parametri, preset, selezione livelli, arrivo, forza, proxy order-flow OHLC-volume, MACD divergence, compression/extension, touch quality, reaction/sweep, MTF, bias, decision tree, score, gestione stato simulato, statistiche, alert e dashboard.
+- Rilevati rischi specifici: order-flow è un proxy OHLC-volume; pivot MACD devono essere disponibili solo alla conferma e l'accoppiamento pivot prezzo/istogramma va verificato; touch quality conta close vicini e non interazioni distinte; eventi concomitanti vengono compressi nella stringa reaction; OF/sweep precedono i filtri di forza/qualità; score e percentuali long/short non sono probabilità calibrate; target e invalidazione nella stessa barra hanno priorità win; gestione trade non simula esecuzione reale.
+- Commit analisi Contrarian: `37b1859`.
+- Nessuna modifica runtime, nessun test eseguito.
+- Prossimo passo: verifica ulteriore delle dipendenze e confronto numerico con Pine, poi passare ad AMD; non implementare ancora adapter.
