@@ -46,7 +46,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 
 ## Tracciabilità sorgenti Pine
-- [Matrice di tracciabilità dei tre Pine Script](docs/13_MATRICE_TRACCIABILITA_PINE.md). Inventario iniziale parziale dei tre sorgenti, delle primitive condivise e dei gap; completare l'analisi funzione per funzione prima degli adapter.
+- [Matrice di tracciabilità dei tre Pine Script](docs/13_MATRICE_TRACCIABILITA_PINE.md). Matrice delle primitive e delle differenze metodologiche, con confronto cross-source delle sei famiglie (sezioni 5.22–5.40); restano review finale e gate pre-adapter.
 
 
 ## Operating Intelligence e Macro Surveillance
@@ -56,15 +56,15 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 ## Analisi dettagliata indicatori
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.
 
-- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso (Master Trend, BF/VIDYA/KCandle, Sweep, BPR, sessioni/rejection, TP, Trade Manager, Order Blocks, Entry Router, alert, timezone e inventario 268 input; rilievi TS-G01…TS-G131). Il mapping puntuale input→call-site e la revisione finale incrociata restano aperti.
+- [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — audit statico esteso fino a TS-G131; inventario completo dei 268 input (sezione 71), con mappatura dei principali call-site. La verifica di ogni dipendenza/call-site e la validazione realtime restano soggette a review e replay.
 
 
 ## Contratto integrato della Market Intelligence
 - [Contratto di integrazione della Market Intelligence](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md): collega il ruolo operativo dei tre sorgenti Pine alla sorveglianza macro/intermarket, ricerca internet, social sentiment, Scenario Intelligence, Forecast Ledger e Adaptive Methodology Router. Specifica target, non funzionalità già implementate.
 
 
-### Stato audit TrendSurfer — 23 novembre 2026
+### Stato audit TrendSurfer e cross-source — 23 novembre 2026
 
-Audit statico esteso fino a **TS-G118**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters e presentation/data gates e mappatura alert settings. Documenti di dettaglio: docs/16 sezioni 47–71 (indice input 268 completo); matrice: docs/13 sezioni 5.22–5.33; contratto adapter/delivery e cross-source: docs/17 sezioni 14.2–31.
+Audit statico TrendSurfer esteso fino a **TS-G131**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters e presentation/data gates e mappatura alert settings. Documenti di dettaglio: docs/16 sezioni 47–71 (indice input 268 completo); matrice: docs/13 sezioni 5.22–5.33; contratto adapter/delivery e cross-source: docs/17 sezioni 14.2–31.
 
-Revisione incrociata delle sei famiglie completata in prima stesura: completate tutte le 6 famiglie: Liquidity/Sweep, FVG/BPR, Levels/Ranges/Order Blocks, Trend/Momentum, Rejection/Acceptance, Volatilità/Sessioni/Volume. La fase corrente è la review complessiva e la definizione del gate pre-adapter. La validazione causale/replay e il gate pre-adapter restano aperti. Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito. Non creare adapter/runtime prima del gate di audit completo.
+Revisione incrociata in prima stesura completata per tutte le sei famiglie: Liquidity/Sweep, FVG/BPR, Levels/Ranges/Order Blocks, Trend/Momentum, Rejection/Acceptance, Volatilità/Sessioni/Volume. La fase corrente è la review complessiva, la chiusura delle decisioni residue e la definizione del gate pre-adapter. La validazione causale/replay e il gate pre-adapter restano aperti. Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito. Non creare adapter/runtime prima del gate di audit completo.
