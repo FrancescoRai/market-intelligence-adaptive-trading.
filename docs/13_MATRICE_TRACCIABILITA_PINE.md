@@ -698,3 +698,16 @@ Dettagli in docs/16 sezione 62; il catalogo generale e il rischio di duplicazion
 | TS-G124 | Volume invalid-data fallback absent | Volume/SMA non disponibile senza fallback esplicito. | Stato unknown/unavailable, mai zero sintetico. |
 
 Dettagli in docs/16 sezioni 64–65.
+
+### 5.30 TrendSurfer — Time Filters, VWAP break, EMA750 rejection e TP visuals (TS-G125…TS-G130)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G125 | Time filters union/all-off | Tre session windows sono OR; tutti OFF restituisce true. | Time policy esplicita, finestre sovrapponibili e stato disabled distinto. |
+| TS-G126 | Background priority differs | Background 1→2→3, segnali OR; rendering non equivale al gate. | Separare eligibility e rendering. |
+| TS-G127 | VWAP break color only | Open/close cross colora barra, senza entry/alert autonomo; può essere nascosto da overlay prioritari. | Bar annotation non promossa a detector event. |
+| TS-G128 | EMA750 rejection toggle gates detector | showEMA750Rejection abilita detector, R, alert e entry mode. | Detector enable separato da display. |
+| TS-G129 | EMA750 rejection mask omits VWAP | La mask usa time/EMA/BF/BPR/Sweep/VolScore/MT/ST/ATR, non VWAP. | Filter mask per detector. |
+| TS-G130 | Anomalous TP line extension gates entry window | tpAnomalyLineExtension governa anche validità di rejection/first-touch entry. | Durata evento distinta da rendering linea. |
+
+Dettagli in docs/16 sezioni 66–68.
