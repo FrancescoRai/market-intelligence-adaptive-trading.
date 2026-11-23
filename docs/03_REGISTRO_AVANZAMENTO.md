@@ -199,3 +199,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test aggiunti per warm-up e validazione parametri. Test non eseguiti; nessuna CI/Actions.
 - Commit: `9eea8e8666f78facd46973496e8bdbddddd1f8e4`, `23bc4ad817a89e31281fe5986478a104f7129c34`, `87b858e1d949f438ee5482d5c6ba88fe36e4137f`, `dad80dad4790bd92f42ff8cc221b22601894e248`, `b539e1be49aba50932b5e1e4eea8ab82bebffe7e`, `47290e9a91faad5d149247df45c0354d842646fd`, `6a451408cc43238fda70cbdfdedc64b293b684c0`.
 - Prossimo sviluppo: Liquidity Level State Machine (active/tested/swept/broken/invalidated), equal highs/lows con tolleranza basata su tick size/ATR e conteggio test, poi MTF alignment e livelli/sessioni broker-aware.
+
+
+## 2026-11-23 — MIE: regime classifier e storico snapshot immutabile
+
+- Aggiunto `regime.py`: regime euristico deterministico basato su directional efficiency e rapporto ATR/baseline. Stati: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION, UNKNOWN.
+- Parametri lookback esposti nella CLI; soglie iniziali esplicite, non calibrate. Warm-up insufficiente restituisce UNKNOWN.
+- Market State integra regime e stato volatilità derivati entro `as_of`; direzione e sessione restano UNKNOWN.
+- Aggiunta tabella SQLite `market_state_snapshots`, con snapshot JSON immutabili, ID SHA-256, indice per strumento/tempo e deduplicazione per contenuto. Il file `market_state.json` resta la vista latest, mentre SQLite conserva la cronologia.
+- CLI `analyze-features` applica quality gate anche allo storico Parquet prima dell'elaborazione e registra ogni snapshot nel database.
+- Test aggiunti per regime, warm-up, parametri, persistenza/deduplicazione e recupero ultimo snapshot. Test non eseguiti.
+- Aggiornato `src/README.md`.
+- Commit: `9eea8e8666f78facd46973496e8bdbddddd1f8e4`, `23bc4ad817a89e31281fe5986478a104f7129c34`, `87b858e1d949f438ee5482d5c6ba88fe36e4137f`, `dad80dad4790bd92f42ff8cc221b22601894e248`, `b539e1be49aba50932b5e1e4eea8ab82bebffe7e`, `47290e9a91faad5d149247df45c0354d842646fd`, `6a451408cc43238fda70cbdfdedc64b293b684c0`, `567196114652f2361aa0b0beefac39115981e9f7`, `164e60bb92ea5f5eb039ce256abd9bfa3038b824`, `5bd2c4aa0147c2df1f6befc23c9b77fec15dabc9`, `06ee02d9ba9726fe30fc87890627ad591b4ebe39`, `81cd14f1c4dd68bf6f9eb5d86edf998ff6a0ee03`.
+- Prossimo: liquidity state machine per swing levels (active/tested/swept/broken/invalidated), equal highs/lows con tolleranze esplicite; quindi multi-timeframe context e session calendar.
