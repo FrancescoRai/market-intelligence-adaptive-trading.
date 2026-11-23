@@ -135,3 +135,17 @@ Una metodologia non può essere applicata solo perché il nome di un pattern è 
 
 ### Criterio di completezza del corpus
 Per ogni PDF e pagina il KME deve registrare copertura, qualità di estrazione, OCR, sezioni, tabelle/figure, concetti, regole e casi studio trovati. Il report di copertura deve mostrare anche pagine senza testo, pagine non leggibili e contenuti visivi non ancora interpretati. Un documento non diventa VERIFIED solo perché l'estrazione testuale termina senza errori.
+
+
+## Source Registry: prima implementazione locale
+
+Aggiunto `src/market_intelligence/pdf_registry.py`:
+- SHA-256 a streaming e identità sorgente stabile;
+- metadati file, dimensione, numero pagine e percorso;
+- estrazione testo pagina per pagina tramite dipendenza opzionale pypdf;
+- copertura pagine con testo e pagine OCR_REQUIRED;
+- output JSON atomico con testo per pagina e stato EXTRACTED/PARTIALLY_EXTRACTED/OCR_REQUIRED.
+
+Installazione extra: `pip install -e ".[pdf]"`.
+
+Limiti: il modulo non esegue OCR, non importa in batch automaticamente i file della Libreria ChatGPT, non interpreta immagini/tabelle e non estrae ancora concetti/casi studio. L'estrazione testuale è un primo inventario tecnico; la comprensione semantica resta fase successiva. Non dichiarare letti i PDF finché non esiste un report per ciascun file.
