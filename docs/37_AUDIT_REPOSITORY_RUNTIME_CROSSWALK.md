@@ -197,6 +197,8 @@ La tabella `instruments` dichiara UNIQUE(broker, server, symbol), ma SQLite cons
 Nel blocco `except` della CLI la sync run FAILED viene registrata con `received_bars=0`, anche se l'errore può avvenire dopo il fetch e dopo una scrittura Parquet parziale. Il record non distingue fetch fallito, quality rejected, persistence partial o cursor update failed.  
 **Azione richiesta:** usare fasi/stati di ingestione e contatori reali; registrare il punto di fallimento e l'esito della persistenza senza dichiarare il batch vuoto.
 
+**Stato remediation (23 novembre 2026): CORRETTO STATICAMENTE.** Vedere la sezione "Remediation A-018" più avanti: la CLI conserva fase e metadati osservati, e registra l'esito finale dopo l'operazione sul cursore. A-016 resta aperto per atomicità/recovery multi-risorsa. Test aggiunti ma non eseguiti.
+
 ### A-019 — Gap candidate è diagnostica incompleta, non calendario di mercato
 
 `gap_candidates()` ignora in blocco il passaggio da venerdì a lunedì (e a martedì), ma non consulta sessioni, festività, maintenance break o calendario specifico broker/strumento. La funzione lo dichiara nel nome di classificazione, ma la regola weekday può sia nascondere gap reali sia classificare male chiusure legittime.  
