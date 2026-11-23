@@ -157,3 +157,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Non eseguiti test o runtime; nessuna CI/Actions.
 - Commit: `ae234f3d75a2bbf0a117955b3188e16b6828389f`, `875217c84d86f80ac865f527fc2c3ba3daccb089`, `3de3a67933507acae64a7a34f7cb6c64bb3dff14`, `16e9d056d2db33ca6f72adbd5a1dae761183781f`, `ea7c42ba947d476216354385feeaf88ca755aaaf`, `35661b837e54f78eaf0cde76eaec5f6710ad93fe`, `337e55ad369bc484279ce167e29f6fec8df572f0`.
 - Prossimo sviluppo: swing structure state (HH/HL/LH/LL), break of structure e change of character con timestamp di conferma; poi livelli PDH/PDL e session highs/lows, mantenendo distinzione tra fatto e interpretazione.
+
+
+## 2026-11-23 — MIE: struttura swing e primi break strutturali
+
+- Aggiunto `structure.py`: classificazione swing high/low in FIRST_HIGH/FIRST_LOW, HH, HL, LH, LL, EQH ed EQL.
+- Aggiunto rilevamento di close-crossing degli ultimi swing confermati, con etichette iniziali BULLISH/BEARISH_INITIAL_BREAK e successive BOS/CHoCH rispetto allo stato direzionale precedente.
+- Correzione temporale importante: i timestamp OHLC MT5 identificano l'apertura della candela. Uno swing che richiede barre a destra diventa disponibile soltanto all'apertura successiva alla chiusura dell'ultima barra di conferma. `confirmed_at` è stato spostato a quel momento; la candela finale non può confermare un pivot.
+- Anche i break sono timestampati all'apertura della barra successiva, quando la close che ha superato il livello è effettivamente conoscibile.
+- CLI `analyze-features` ora salva anche `structure_events.parquet` e classifica gli swing.
+- Test aggiunti per classificazione HH/HL, break causale e swing non ancora confermato.
+- Test non eseguiti; nessun runtime MT5 verificato.
+- Commit: `3f862dca8e58eebfb87175ece4a0d7afe73938aa`, `09493a3f4fc4b744b758b2514e7d57f87d2ba1e5`, `215aa6a5b1683fbe1de30935cfef1ba0f060cd20`, `bfd70e8a96ddc3c42a88c46b8c07c9dad7cf0711`, `d9d85f32553335e90183d879b99c9336894f4f03`.
+- Prossimo sviluppo: testare l'intera pipeline feature/structure e costruire un Market State snapshot versionato, poi livelli PDH/PDL e session ranges.
