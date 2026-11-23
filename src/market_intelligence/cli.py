@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
 
 from .settings import settings
 from .storage import SQLiteStore
@@ -39,6 +38,8 @@ def cmd_mt5_check(_: argparse.Namespace) -> int:
 
 def cmd_sync(args: argparse.Namespace) -> int:
     from .mt5_adapter import MT5Adapter, save_parquet, utc_now
+    from .quality import validate_ohlc
+
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
     store.initialize()
@@ -47,23 +48,28 @@ def cmd_sync(args: argparse.Namespace) -> int:
     try:
         adapter.connect()
         info, frame = adapter.fetch_rates(args.symbol, args.timeframe, args.bars)
+        quality = validate_ohlc(frame)
+        if not quality.accepted:
+            raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
         context = adapter.account_context()
-        output = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
+        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
             symbol=args.symbol, info=info, observed_at=utc_now(),
         )
+        output_label = ";".join(str(path) for path in output_paths)
         store.record_sync((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
             frame["time"].iloc[0].isoformat(), frame["time"].iloc[-1].isoformat(),
-            str(output), "SUCCESS", None, started, utc_now(),
+            output_label, "SUCCESS", None, started, utc_now(),
         ))
         print(json.dumps({
             "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
             "requested_bars": args.bars, "received_bars": len(frame),
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": frame["time"].iloc[-1].isoformat(),
-            "source": "MT5_BROKER_CFD", "parquet": str(output),
+            "source": "MT5_BROKER_CFD", "parquet_partitions": [str(p) for p in output_paths],
+            "quality": quality.to_dict(),
         }, indent=2, ensure_ascii=False))
         return 0
     except Exception as exc:
@@ -87,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
-    sync = sub.add_parser("sync-candles", help="Scarica OHLC da MT5 e li archivia in Parquet")
+    sync = sub.add_parser("sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia in Parquet")
     sync.add_argument("--symbol", required=True, help="Simbolo esatto del broker, ad es. XAUUSD o US100.cash")
     sync.add_argument("--timeframe", default="M15", help="M1, M5, M15, M30, H1, H4, D1, W1, MN1")
     sync.add_argument("--bars", type=int, default=1000)
