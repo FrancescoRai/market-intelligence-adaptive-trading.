@@ -1206,3 +1206,18 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit docs/37: `dff9f6062087fb914dd5da4234f96127fd017f7a`.
 - Prossimo: review test per verificare quali invarianti P0/P1 sono effettivamente coperti, poi audit di metodologia/knowledge/PDF registry e dei documenti di architettura. Le correzioni P0 point-in-time dovranno essere progettate come interventi singoli con fixture/test scritti, non eseguiti.
 - Stato: audit in corso; gate docs/17 §32.4 NON CHIUSO.
+
+## 2026-11-23 — Audit test coverage e Knowledge/Methodology (quarta tranche statica)
+
+- Riletto docs/18 §12 e confrontati i Test ID esplicitamente mappati con i test reali in tests/.
+- Copertura esplicita limitata a FVG-001…004/009…010/parte 012, SWP-001 parziale, REF-001…004 parziale e VSV-004…007. Gli altri gruppi del piano restano non implementati o bloccati; i 61 nomi test_* non equivalgono a 61 casi del piano.
+- A-021 non è chiuso: il test Market State filtra eventi futuri ma non dimostra la selezione OHLC causalmente corretta rispetto ad as_of. A-029 resta aperto: manca prova di freshness/staleness MTF.
+- Audit statico methodology.py: seed multi-dominio e contratti iniziali; mancano risoluzione delle evidenze, versioning/provenance completa e validazione runtime degli stati.
+- Audit statico knowledge.py: record documentali/evidenze incompleti rispetto a docs/05/31; VERIFIED e verified non distinguono adeguatamente estrazione, review visuale e review semantica.
+- Audit statico pdf_registry.py: utility hash + estrazione testuale pagina per pagina, non pipeline KME; rilevati doppio hashing, source_id non governato, path assoluto, assenza OCR/layout/review, temp file fisso senza protocollo crash-safe.
+- Nuovi rilievi A-030…A-034 registrati in docs/37.
+- Confronto effettuato con docs/05, docs/19, docs/31 e docs/33. Nessuna patch runtime.
+- Non eseguiti: import, test, lint, replay, backtest, CI/Actions, MT5, ordini o deployment.
+- File aggiornati in questa tranche: docs/37, Registro, Handoff.
+- Prossimo: completare la matrice puntuale di tutti i 97 Test ID e verificare i contratti Source/Evidence Registry prima di qualsiasi implementazione; mantenere docs/17 §32.4 NON CHIUSO.
+- Stato: audit statico esteso ma non completo.
