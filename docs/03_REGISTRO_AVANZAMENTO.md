@@ -1014,3 +1014,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Stato review: Defendi pp.2–70/477, Nison pp.1–65/316, Villahermosa pp.2–70/248. Non completa; visual review non sistematica; nessuna validazione empirica o prova di edge.
 - Commit docs/36: f5d78a719594367fa90634033eea6697e2a9391e.
 - Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Quarta tranche comparativa Defendi/Nison/Wyckoff
+
+- Esteso docs/36 con review page-level: Defendi PDF pp.71–90, Nison pp.66–85, Villahermosa/Wyckoff pp.71–90.
+- Defendi: timeframe/session aggregation e OHLC; candlestick geometriche; Point & Figure, Kagi e introduzione Heikin Ashi. Parametri box/reversal sono versionati; trasformazioni derivate non sono evidenze indipendenti; Heikin Ashi non è prezzo eseguibile.
+- Nison: Morning/Evening Star, Doji Stars, Abandoned Baby, Shooting Star e Inverted Hammer; gap, sessione, contesto e conferma sono parametri distinti. Le varianti non ideali non vanno generalizzate senza test.
+- Villahermosa: accumulazione, reaccumulation, distribution, redistribution e avvio della tassonomia eventi. Spring/Upthrust non sono obbligatori; le attribuzioni a strong/weak hands e professional control restano source claims, non osservazioni dirette.
+- Regole aggiunte: temporal data contract; dependency lineage tra OHLC/P&F/Kagi/Heikin Ashi; separazione warning/confirmation/invalidation; stati UNKNOWN/AMBIGUOUS per range non risolti.
+- Stato review: Defendi pp.2–90/477, Nison pp.1–85/316, Villahermosa pp.2–90/248. Incompleta; visual review non sistematica; nessuna validazione empirica o edge.
+- Commit docs/36: 6d175e2bd8755f9d988673639b13059d7ba7dffb.
+- Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
