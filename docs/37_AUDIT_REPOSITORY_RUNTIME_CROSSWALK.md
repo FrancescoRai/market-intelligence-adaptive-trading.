@@ -470,3 +470,28 @@ A-002 è corretto a livello di flusso e contratto del payload. Resta necessaria 
 - Funzioni nominate `test_*`: 65 (conteggio statico, non eseguito).
 - Il conteggio include il test A-035 CLI syntax, il controllo A-001 sull'import `Path` e il nuovo test A-002 per i reference levels aggregati/PIT.
 - Market State schema: `0.2.0`; il payload introduce `reference_levels`, mentre `liquidity_levels` resta disponibile.
+
+
+## Remediation A-010 — blocco cursore su fetch incrementale potenzialmente troncato (23 novembre 2026)
+
+### Evidenza statica
+`MT5Adapter.fetch_rates()` imposta `cursor_lag_may_be_truncated=True` quando il numero di barre richiesto raggiunge `MAX_INCREMENTAL_BARS`. Prima della correzione, `cmd_sync()` ignorava il flag e avanzava sempre il cursore all'ultima barra restituita. Un batch potenzialmente incompleto poteva quindi rendere irrecuperabili le barre non ancora scaricate.
+
+### Correzione
+- Introdotto `_cursor_advance_allowed(fetch_meta)` in `cli.py`, con comportamento fail-closed sul flag di possibile troncamento.
+- Le barre ricevute e accettate dal quality gate vengono comunque persistite in Parquet.
+- La sync run viene registrata con stato `PARTIAL_CURSOR_HELD` e motivazione esplicita quando il fetch raggiunge il cap.
+- In tale condizione il cursore non viene avanzato; l'output espone il cursore precedente e il comando restituisce codice 2 per distinguere la sincronizzazione incompleta da SUCCESS.
+- Se il flag è falso o assente, il comportamento precedente di avanzamento resta invariato.
+
+### Test e limiti
+- Aggiunti due test deterministici per la decisione di avanzamento del cursore in `tests/test_cli.py`.
+- Test scritti ma **NON eseguiti**; nessun import, lint, test suite, CI/Actions o MT5 avviato.
+- La guardia dipende dalla correttezza del metadato prodotto dall'adapter. Non prova che tutti i casi di history gap siano rilevati: il calendario broker e la completezza effettiva del feed restano problemi separati.
+- A-018 resta aperto: il ramo eccezioni registra ancora `received_bars=0` e non conserva la fase/quantità effettiva se il fallimento avviene dopo fetch o persistenza parziale.
+- La persistenza Parquet e il cursore non sono ancora una transazione atomica/recoverable (A-016).
+
+Commit runtime: `eb8c6af79dab39a2b2d8f686ef2c3c831e58bddc`. Commit test: `e247baa13fa4cb000510b24aacf8526a070ccae1`.
+
+### Inventario statico
+14 file test; 67 funzioni `test_*` per nome. Conteggio statico, nessuna suite eseguita.
