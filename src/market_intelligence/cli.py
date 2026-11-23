@@ -46,10 +46,6 @@ def cmd_status(_: argparse.Namespace) -> int:
 def cmd_mt5_check(_: argparse.Namespace) -> int:
     from .mt5_adapter import MT5Adapter
     adapter = MT5Adapter(settings.mt5_terminal_path)
-    frame = None
-    output_paths = []
-    phase = "STARTED"
-    sync_recorded = False
     try:
         adapter.connect()
         print(json.dumps(adapter.account_context(), indent=2, ensure_ascii=False))
@@ -67,6 +63,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
     store.initialize()
     started = utc_now()
     adapter = MT5Adapter(settings.mt5_terminal_path)
+    frame = None
+    output_paths = []
+    phase = "STARTED"
+    sync_recorded = False
     try:
         adapter.connect()
         cursor = store.get_sync_cursor("MT5_BROKER_CFD", args.symbol, args.timeframe)
