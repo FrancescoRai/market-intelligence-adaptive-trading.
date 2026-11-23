@@ -65,16 +65,16 @@ def compute_quantitative_features(
     data["body_size"] = (data["close"] - data["open"]).abs()
 
     swings: list[dict] = []
-    for pivot in range(swing_left, len(data) - swing_right):
+    for pivot in range(swing_left, len(data) - swing_right - 1):
         left = data.iloc[pivot - swing_left:pivot]
         right = data.iloc[pivot + 1:pivot + swing_right + 1]
         current = data.iloc[pivot]
-        confirmation = data.iloc[pivot + swing_right]
+        confirmation = data.iloc[pivot + swing_right]\n        # OHLC timestamps mark candle opens: the confirmation candle is only\n        # fully known at the following candle open. The final row cannot confirm a swing.\n        available = data.iloc[pivot + swing_right + 1]
         is_high = current["high"] > left["high"].max() and current["high"] > right["high"].max()
         is_low = current["low"] < left["low"].min() and current["low"] < right["low"].min()
         common = {
             "pivot_time": current["time"],
-            "confirmed_at": confirmation["time"],
+            "confirmed_at": available["time"],
             "pivot_index": pivot,
             "confirmation_index": pivot + swing_right,
             "left_bars": swing_left,
