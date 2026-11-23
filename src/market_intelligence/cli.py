@@ -10,6 +10,11 @@ from .settings import settings
 from .storage import SQLiteStore
 
 
+def _cursor_advance_allowed(fetch_meta: dict) -> bool:
+    """Fail closed when the adapter warns that incremental history may be truncated."""
+    return not bool(fetch_meta.get("cursor_lag_may_be_truncated", False))
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
@@ -62,25 +67,30 @@ def cmd_sync(args: argparse.Namespace) -> int:
             symbol=args.symbol, info=info, observed_at=utc_now(),
         )
         last_closed = frame["time"].iloc[-1].isoformat()
+        cursor_advance_allowed = _cursor_advance_allowed(fetch_meta)
+        sync_status = "SUCCESS" if cursor_advance_allowed else "PARTIAL_CURSOR_HELD"
         store.record_sync((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
             frame["time"].iloc[0].isoformat(), last_closed,
-            ";".join(str(path) for path in output_paths), "SUCCESS", None, started, utc_now(),
+            ";".join(str(path) for path in output_paths), sync_status,
+            None if cursor_advance_allowed else "Incremental fetch reached the adapter cap; cursor was not advanced.",
+            started, utc_now(),
         ))
-        store.advance_sync_cursor(
-            "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
-        )
+        if cursor_advance_allowed:
+            store.advance_sync_cursor(
+                "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
+            )
         print(json.dumps({
-            "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
+            "status": sync_status, "symbol": args.symbol, "timeframe": args.timeframe,
             "requested_bars": args.bars, "received_bars": len(frame),
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": last_closed, "source": "MT5_BROKER_CFD",
             "parquet_partitions": [str(path) for path in output_paths],
             "quality": quality.to_dict(), "fetch": fetch_meta,
             "gap_candidates": gap_candidates(frame, args.timeframe),
-            "sync_cursor": last_closed,
+            "sync_cursor": last_closed if cursor_advance_allowed else cursor,
         }, indent=2, ensure_ascii=False))
-        return 0
+        return 0 if cursor_advance_allowed else 2
     except Exception as exc:
         try:
             store.record_sync((
