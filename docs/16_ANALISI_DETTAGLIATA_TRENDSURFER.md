@@ -276,7 +276,7 @@ La midline rejection non richiede una rottura precedente. Bullish: body interame
 
 ## 15. TP signals e anomalous TP
 
-Il sistema TP aggrega dieci famiglie di condizioni: RSI, MACD, Stochastic, Bollinger Bands, SuperTrend, CCI, EMA, price action e ulteriori condizioni definite nel blocco TP. Le soglie predefinite includono RSI length 25, OB 55, OS 45; MACD 12/26/9; Stochastic e altre lunghezze/parametri dedicati. `minTPConfirmations=5`: il segnale normale richiede almeno cinque conferme nella stessa direzione, conteggio direzionale maggiore dell'opposto, time filter e filtri VWAP/MT configurati.
+Il sistema TP prevede otto componenti: RSI, MACD, Stochastic, Bollinger Bands, SuperTrend, CCI, EMA crossover e Price Action breakout. Nella configurazione hard-coded sono attive di default cinque componenti (RSI, Stochastic, SuperTrend, CCI, Price Action); MACD, Bollinger ed EMA sono disattivate. `minTPConfirmations=5`: in configurazione predefinita il segnale normale richiede quindi il quorum di tutte e cinque le componenti attive nella stessa direzione, count direzionale maggiore dell'opposto, time filter e filtri VWAP/MT configurati. Le formule esatte sono riportate nella correzione di precisione successiva.
 
 Il conteggio di cinque non equivale a cinque evidenze indipendenti: oscillatori e medie sono correlati e spesso derivano dallo stesso prezzo. Il punteggio è una soglia di consenso interno, non una probabilità né un livello di confidenza calibrato.
 
