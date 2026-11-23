@@ -332,3 +332,80 @@ La fonte conferma che l'assenza di un evento classico non esclude sempre il mode
 6. Le varianti Wyckoff senza Spring/SC/ST classici restano possibili ma con requisiti e confidenza distinti secondo la fonte.
 7. I test futuri devono includere round-number increments specifici per strumento, HTF projection causale, prior-session calendar, channel anchor revision, range neutral vs accumulation candidate e Wyckoff incomplete sequence.
 8. Questi test vanno progettati dopo il contratto; non vengono implementati o eseguiti in questa tranche.
+
+
+## 15. Approfondimento page-level — CRT e SMC Order Blocks
+
+### 15.1 SRC-CRT-01 — Basic of CRT, PDF pp.57–72
+
+La lettura diretta delle pagine 57–72 precisa la variante iniziale:
+
+- **p.57:** la fonte descrive CRT come reversal model basato sull'anatomia di una struttura a tre candele, combinato con PO3 e Turtle Soup/HTF POI. Sostiene che il tempo, oltre al prezzo, è necessario per confermare il reversal; colloca il pattern presso HTF liquidity/HTF PD Array.
+- **p.59:** selezione di HTF liquidity o PD Array; individuazione della range candle vicino/dentro HTF POI; la seconda candela dovrebbe manipolare uno dei due estremi del range. La fonte afferma che la seconda candela deve mostrare rejection dal POI e non deve chiudere con il body oltre la range candle.
+- **pp.60–61:** esempi grafici distinti per purge bullish e bearish.
+- **pp.62–63:** definizione del Draw on Liquidity (DOL) e relazione con la direzione del bias; nel caso bullish descritto, dopo purge del range low, il 50% del range è indicato come livello intermedio e il range high come primo DOL.
+- **pp.66–67:** esempi di CRT bullish e bearish.
+- **p.70:** introduce una parte dedicata a tempo e Turtle Soup.
+- **p.71:** la fonte dichiara esplicitamente che CRT non si forma sempre con la stessa struttura a tre candele.
+- **p.72:** elenca cinque sottotipi: 3 Candle CRT (Classic), 2 Candle CRT (Aggressive), Multiple Candle CRT (LP), Inside Bar CRT (HP), 3rd Candle Purge & Revert (Rare).
+
+Decisioni MIE:
+1. CRT non può essere implementata con un solo pattern fisso a tre candele.
+2. Ogni sottotipo deve avere un methodology_id/version separato e una propria state machine.
+3. Range candle, HTF POI/liquidity, purge candle, time window, body-close constraint e DOL sono input/condizioni esplicite.
+4. La geometria del purge può condividere una primitive wick/close/reclaim, ma la sequenza e il vincolo temporale sono CRT-specifici.
+5. Il DOL è una target hypothesis secondo la fonte, non un livello di destinazione garantito.
+6. La seconda candela che non deve body-close oltre il range è una regola attribuita a questa variante, non universale a tutti i CRT.
+7. La presenza di HTF POI e time confluence va registrata con IDs e available_at; non deve essere dedotta retroattivamente.
+
+Scheda provvisoria CRT-3C-TIMON:
+- Source: SRC-CRT-01, pp.57–72.
+- Preconditions: HTF liquidity/PD Array identificato; range candle definita.
+- Sequence: range candle → second candle purge/manipulation → rejection/body constraint → expansion verso opposing-side DOL.
+- Time: elemento esplicito; policy precisa di session/time window ancora da estrarre.
+- Variants: 3C classic; 2C aggressive; multiple candle; inside bar; third candle purge/revert.
+- Invalidations: da completare con le pagine/figure e gli altri CRT PDF.
+- Status: SOURCE_EXTRACTED_PARTIALLY; NOT_IMPLEMENTED; UNVALIDATED.
+
+### 15.2 SRC-SMC-01 — Smart Money Concept 4.0 Pro, PDF pp.152–165
+
+La lettura diretta precisa le varianti OB descritte dall'autore:
+- **Bullish OB classico:** ultima candela ribassista prima di un forte movimento rialzista.
+- **Bearish OB classico:** ultima candela rialzista prima di un forte movimento ribassista.
+- **Breaker block (pp.156–157):** un OB che non produce la reazione attesa e viene superato con forza; la fonte interpreta il pullback sulla zona rotta come possibile continuazione nella direzione del break.
+- **Primary impulse OB (pp.159–160):** la prima candela dell'impulso può essere selezionata come base in una variante specifica, anche se il colore/size non coincide con la regola dell'ultima candela opposta.
+- **Micro-range OB (pp.161–162):** una compressione/range ristretto diventa zona OB secondo la fonte quando il prezzo ne esce con forza; sono indicati body ampio e/o volume crescente come conferma.
+- **Validation (pp.164–165):** la fonte richiede imbalance/displacement successivo e assenza di mitigazione preventiva; una penetrazione completa/invalidazione della zona può far perdere validità all'OB.
+
+Queste sono definizioni distinte, non quattro modi equivalenti di disegnare la stessa candela. Il runtime attuale non deve assumere che il suo detector OB coincida con una di esse.
+
+### 15.3 SRC-SMC-01 — Imbalance/FVG e POI, PDF pp.177–178 e 208–209
+
+- **pp.177–178:** l'autore separa l'uso degli OB in trend consolidati da quello degli imbalance/FVG in breakout/impulse; propone di combinare OB e imbalance come confluenza.
+- **pp.208–209:** POI è una categoria composita che può includere OB, FVG/imbalance, massimi/minimi di liquidità e congestion zones; l'esempio unisce OB HTF, imbalance e conferma CHoCH su timeframe inferiore.
+
+Decisioni MIE:
+- POI non è un detector atomico: è una classificazione/collection di reference e zone.
+- OB + FVG non sono due prove indipendenti se derivano dallo stesso impulso/base candles; collegare source IDs e correlation group.
+- Breaker è un OB fallito che cambia interpretazione secondo questa fonte; il vecchio OB e il nuovo breaker mantengono relazione parent/derived.
+- Micro-range OB richiede un range detector e un break/impulse event; non coincide con “ultima candela opposta”.
+- Mitigation policy deve specificare wick/body/close, partial/full penetration, lifecycle e invalidazione.
+- La narrativa “ordini istituzionali accumulati nel blocco” resta attribuita all'autore: OHLC non prova gli ordini reali.
+
+## 16. Nuove varianti da aggiungere al catalogo operativo
+
+| Methodology ID candidato | Fonte/pagine | Definizione distinta | Input chiave |
+|---|---|---|---|
+| CRT_3C_CLASSIC_TIMON | SRC-CRT-01 pp.57–67 | Range candle + second-candle purge/rejection + time/HTF POI | HTF POI, range candle, purge, time, DOL |
+| CRT_2C_AGGRESSIVE_TIMON | SRC-CRT-01 p.72 | Variante a due candele | Da estrarre dalle pagine/figure specifiche |
+| CRT_MULTI_CANDLE_LP_TIMON | SRC-CRT-01 p.72 | Variante multiple-candle | Da estrarre |
+| CRT_INSIDE_BAR_HP_TIMON | SRC-CRT-01 p.72 | Variante inside-bar | Da estrarre |
+| CRT_3RD_CANDLE_PURGE_REVERT_TIMON | SRC-CRT-01 p.72 | Purge/revert sulla terza candela | Da estrarre |
+| SMC_OB_CLASSIC_GOMEZ | SRC-SMC-01 pp.152–155 | Ultima candela opposta prima dell'impulso | Candela base, impulso, bounds |
+| SMC_BREAKER_GOMEZ | SRC-SMC-01 pp.156–158 | OB superato con forza e retest dal lato opposto | OB parent, break, pullback |
+| SMC_PRIMARY_IMPULSE_OB_GOMEZ | SRC-SMC-01 pp.159–160 | Prima candela dell'impulso come base | Impulse sequence e candle selection |
+| SMC_MICRO_RANGE_OB_GOMEZ | SRC-SMC-01 pp.161–162 | Micro-range seguito da break forte | Range, compression, break/displacement |
+| SMC_OB_VALIDATION_GOMEZ | SRC-SMC-01 pp.164–165 | Imbalance + non-mitigated status | Impulse evidence, mitigation lifecycle |
+| SMC_POI_COMPOSITE_GOMEZ | SRC-SMC-01 pp.208–209 | POI che raccoglie OB/FVG/liquidity/congestion | Reference/zone IDs e HTF/LTF |
+
+Le voci sono candidate IDs per il catalogo e devono essere confrontate con gli altri PDF ICT/SMC/CRT prima di congelare i nomi canonici.
