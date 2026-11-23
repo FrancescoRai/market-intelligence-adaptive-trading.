@@ -16,7 +16,7 @@ def bars(highs, lows=None):
 
 
 def test_swing_high_is_only_emitted_after_right_side_confirmation():
-    frame = bars([1, 2, 5, 3, 2, 4, 1])
+    frame = bars([1, 2, 5, 3, 2, 4, 6])
     _, swings = compute_quantitative_features(
         frame, swing_left=2, swing_right=2, atr_period=3, volatility_period=3
     )
