@@ -1035,3 +1035,13 @@ La lettura page-level di docs/22 aggiunge varianti attribuite che il KME deve ma
 Non esiste un CRT o OB universale derivabile da queste etichette. Le regole sono source-specific; OB/FVG/POI che dipendono dallo stesso impulso devono condividere dependency/correlation graph e non essere contati come conferme indipendenti. Le narrative su ordini istituzionali non sono provate dalla sola geometria OHLC.
 
 Stato: estrazione parziale; confronto degli altri PDF CRT/ICT/SMC ancora aperto; nessun adapter/runtime implementato.
+
+## 38. Capability contract per Market Depth e dati istituzionali
+
+La capability matrix e i requisiti point-in-time sono definiti in [docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md](25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md); la prospettiva partecipanti/inventory/execution è in docs/24.
+
+La Python API MT5 espone `market_book_add/get/release`, ma ciò non dimostra che il broker esponga DOM per XAUUSD o Nasdaq CFD, né che il book sia consolidato o rappresentativo di una venue. Prima di usare imbalance, absorption, replenishment o liquidity vacuum occorre verificare sorgente, copertura, timestamp, profondità e semantica. Snapshot DOM non equivale a MBO o queue history.
+
+Il COT deve essere mappato al report e mercato corretti: Disaggregated per categorie commodity e TFF per financial futures. As-of e release time sono distinti; il Router non può usare il dato prima della pubblicazione. Il piano CFTC di pubblicazione semi-settimanale annunciato nel 2026 non è generalizzato ai mercati finanziari senza conferma ufficiale.
+
+Stati capability: AVAILABLE_VERIFIED, AVAILABLE_LIMITED, BROKER_DEPENDENT_UNVERIFIED, EXTERNAL_PROVIDER_REQUIRED, NOT_AVAILABLE, STALE_OR_INCOMPLETE, LICENSE_RESTRICTED. In assenza del requisito minimo la metodologia è INSUFFICIENT_DATA o PARTIALLY_APPLICABLE. Questo contratto è documentale: nessun adapter autorizzato e nessuna modifica runtime.
