@@ -93,3 +93,13 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit di importazione: `00abb849e1891c095fe5f3b0f455cbfe5c1bf6c2`.
 - Indice aggiornato per indicare il pacchetto integrale.
 - Stato: fonte completa presente nel repository; riallineamento dei singoli documenti specialistici e verifica incrociata restano attività successive. Non dichiarare chiusa la documentazione.
+
+
+## 2026-11-23 — Separazione dei documenti sorgente 00–10
+
+- Creati su `main` gli undici file Markdown autonomi `docs/00_*_SOURCE.md`–`docs/10_*_SOURCE.md`, estratti dal pacchetto integrale e suddivisi per intervalli di pagina del PDF `Trading note.pdf`.
+- Il Documento 00 conserva entrambe le versioni presenti nella fonte (pagine 1–55); i documenti 01–10 mantengono i rispettivi intervalli: 56–72, 73–90, 91–102, 103–112, 113–127, 128–137, 138–146, 147–157, 158–168 e 169–177.
+- Il pacchetto integrale `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md` resta invariato e costituisce la copia di riferimento completa.
+- Indice ufficiale e Handoff aggiornati con i percorsi dei nuovi file.
+- Nessun codice, test, CI/Actions, backtest o operatività demo/live avviati.
+- Stato: separazione documentale eseguita; verifica di integrità e confronto incrociato ancora da eseguire. Non dichiarare chiusa la documentazione.
