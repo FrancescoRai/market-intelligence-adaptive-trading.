@@ -589,3 +589,11 @@ Dettagli formule e mapping in docs/16 sezioni 43–44.
 | TS-G82 | Primo match soltanto | Loop dal livello più recente e break al primo match; bool aggregato non espone line/session ID. | Eventi per livello prima dell'aggregazione. |
 
 Dettagli in docs/16 sezioni 45–46.
+
+
+### 5.21 TrendSurfer — timezone tooltip mismatch (TS-G83)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G83 | Session timezone tooltip mismatch | Tooltip sessioni dice auto asset timezone; getTimezoneString usa UTC+1 fisso per default (useUTC=true), senza DST; syminfo.timezone solo se useUTC=false. | Timezone IANA, DST e cutoff espliciti; non copiare offset fisso. |
+
