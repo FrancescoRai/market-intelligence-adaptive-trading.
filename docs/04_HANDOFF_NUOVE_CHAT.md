@@ -1133,3 +1133,21 @@ Review cumulativa: Defendi pp.2–240/477; Nison pp.1–215/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.241–260; Nison pp.216–225; Villahermosa/Wyckoff pp.241–248 (ultime pagine). Poi completare la review, fare riconciliazione Source Registry e aggiornare docs/22–23 e Reference Maps. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Quattordicesima tranche e completamento review testuale Wyckoff
+
+Docs/36 aggiornato con Defendi pp.241–250, Nison pp.216–225, Villahermosa/Wyckoff pp.241–248. Leggere docs/36 §47–49.
+
+Decisioni da preservare:
+- DMI/ADX: il testo presenta setup non perfettamente coerenti (ADX crescente sotto 22 vs sopra 22). Mantenerli come ipotesi distinte da testare, non appianare.
+- Parabolic SAR: specificare EP/AF, update/reset/clamp/reversal/warm-up; sempre-long/short non è regime classifier. Separare linea SAR, stop teorico e protective order broker.
+- Market Breadth richiede universe/constituents point-in-time, survivorship control, corporate actions, sessione e feed. Non applicarlo impropriamente a XAUUSD spot/CFD; distinguere Nasdaq-100, Nasdaq Composite e exchange-wide breadth.
+- Change of Polarity: zone width e lifecycle; Fibonacci retracement richiede swing anchors causali. 50% è convenzione, non rapporto Fibonacci. Candlestick/SR/Fibonacci possono condividere gli stessi prezzi.
+- Multi-timeframe/fractality non equivale a indipendenza: mantenere lineage tra stesso mercato, swing e viste temporali.
+- Review testuale Villahermosa/Wyckoff pp.2–248/248 completata; visual review figure non sistematica. Bibliografia genera research leads, non fonti già studiate. Wyckoff 2.0 non acquisito.
+- Review complessiva ancora in corso: Defendi pp.2–250/477; Nison pp.1–225/316; Wyckoff pp.2–248/248.
+
+Prossima tranche: Defendi pp.251–270; Nison pp.226–235. Poi completare Nison e Defendi, fare visual review mirata, riconciliare Source Registry docs/33 e aggiornare docs/22–23 e Reference Maps. Non assegnare ancora Source ID canonici agli alias provvisori.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 resta aperto.
