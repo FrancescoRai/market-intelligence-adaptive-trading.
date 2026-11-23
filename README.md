@@ -25,9 +25,9 @@ XAUUSD e Nasdaq CFD; MT5 primo adapter; ambiente Windows locale; approccio zero-
 
 ## Struttura prevista
 - `docs/`: documenti e governance.
-- `src/`: codice sorgente, da iniziare solo dopo approvazione documentale.
+- `src/`: codice applicativo Python in sviluppo, con Data Foundation MT5 read-only v0.1.0.
 - `config/`: configurazioni non segrete.
-- `tests/`: test locali.
+- `tests/`: test locali, da eseguire manualmente senza CI.
 - `data/`: dati operativi locali, esclusi dal versionamento.
 
 Non inserire token, password, credenziali, dati personali o database operativi.
