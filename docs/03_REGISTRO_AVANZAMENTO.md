@@ -730,3 +730,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit test: `8b99cec8e86b932e39b529b239ab416c978cb940`; commit mappatura: `764da7ac895a44ffa33522ad2d51faa8bf86058d`.
 - Stato: copertura causale delle primitive esistenti ampliata; copertura cross-source complessiva ancora parziale; gate pre-adapter NON CHIUSO.
 - Prossimo passo: audit delle decisioni ancora aperte in docs/17 §32 e identificazione dei test delle primitive effettivamente implementate. Nessun adapter fino alla chiusura del gate.
+
+
+## 2026-11-23 — Estensione del perimetro: catalogo metodologie e Reference Map
+
+- Rilevata e corretta una distorsione di priorità: i test tecnici sulle primitive FVG/session/liquidity non devono restringere la roadmap né diventare il focus esclusivo.
+- Creato `docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md`: tassonomia iniziale ampia che include Price Action/S&R, struttura, Wyckoff e schematics, ICT/SMC/PD Arrays, CRT, IPDA, Auction Market Theory, Volume/Market Profile, VWAP, livelli istituzionali, supply/demand/OB, liquidità/microstruttura/order flow, volatilità, sessioni, indicatori, macro/intermarket/positioning/sentiment, risk ed evaluation.
+- Il documento definisce livelli osservazione→primitive→pattern→interpretazione→contesto→scenari→opportunity→risk/validation, scheda obbligatoria per metodologia, stati separati di documentazione/implementazione/validazione, anti-double-counting, requisiti Reference Registry e roadmap di studio degli 86 PDF.
+- Aggiornati docs/17 §34, docs/05, docs/11 per rendere il catalogo parte del contratto KME e del Blueprint; aggiornamento README e Handoff.
+- Decisione: procedere in parallelo su qualità tecnica delle primitive e ampiezza metodologica. La fase successiva non sarà un'altra sequenza di test FVG: priorità a inventario corpus, Price Action/S&R e Reference Map (livelli multi-timeframe, sessioni, VWAP, Volume/Market Profile), poi Wyckoff, ICT/SMC/IPDA, CRT e gli altri domini.
+- Limiti: tassonomia iniziale non equivale a inventario verificato degli 86 PDF; nessuna definizione è dichiarata universale o validata. VWAP/Volume Profile e livelli istituzionali non sono ancora implementati come registry condiviso.
+- Nessuna modifica runtime; nessun adapter; test scritti ma non eseguiti; nessuna Actions/CI, replay, backtest o ordine.
+- Commit: catalogo `a75a10b2df4154d1b50dad01641ae1248a988761`; docs17 `6d24db00f54ce5c401c1257de7b99fc0ca92aefe`; docs05 `3d202b75b268fbe39fb4aef1e515f0f0c58577b7`; docs11 `36c87dc46b92d18e8a1e630927c4391c7d85688c`.
+- Stato: ampliamento del perimetro documentato; il catalogo richiede ancora estrazione e verifica contro fonti/corpus. Gate implementativo resta NON CHIUSO.
