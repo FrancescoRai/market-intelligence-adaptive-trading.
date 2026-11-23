@@ -881,7 +881,7 @@ Leggere [docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md](33_SOURCE_REGISTR
 
 **Source Registry:** schema di Source ID stabili e metadati per provenienza, autore/ente, versione, mercato, locator, accesso, acquisizione, hash, estrazione, review, limiti e relazioni. I seed Fed/NY Fed/BIS/CME/CFTC/Cboe e la survey fixed-income sono marcati in modo prudenziale DISCOVERED: non è attestata acquisizione o assimilazione. Gli 86 PDF restano censiti in docs/21 e devono essere riconciliati uno per uno con Library ID e metadati effettivi.
 
-**Research Gap Register:** 22 domande A–I, con priorità, decisioni dipendenti, fonti candidate, dati richiesti e criteri di chiusura. Priorità immediata: definizioni PA e ICT/SMC/CRT, standardizzazione AMT/Profile, osservabilità microstrutturale, limiti delle inferenze options/dealer, specifiche expiry, meccanismi Fed/repo e metodologia COT. Nessuna lacuna è dichiarata chiusa e nessun edge è dimostrato.
+**Research Gap Register:** 23 domande A–I, con priorità, decisioni dipendenti, fonti candidate, dati richiesti e criteri di chiusura. Priorità immediata: definizioni PA e ICT/SMC/CRT, standardizzazione AMT/Profile, osservabilità microstrutturale, limiti delle inferenze options/dealer, specifiche expiry, meccanismi Fed/repo e metodologia COT. Nessuna lacuna è dichiarata chiusa e nessun edge è dimostrato.
 
 Commit docs/33: `684c9fc1d546a7f2828f38b9b9a364bc71bfd25a`. Prossimo lavoro: riconciliazione dei 86 PDF e verifica dei locator/versioni dei seed; poi dossier source-backed sui gap P0, con evidenze contrarie e mapping separato XAUUSD/GC e Nasdaq/NQ.
 
