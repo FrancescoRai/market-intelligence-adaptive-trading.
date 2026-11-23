@@ -71,3 +71,12 @@ Per ogni evento: acquisire consenso e snapshot disponibili prima della pubblicaz
 Ogni scenario deve includere evidenze pro/contro, fonti e timestamp, trigger, invalidazione, orizzonte, incertezza e dati mancanti. Conservare un Forecast Ledger immutabile point-in-time, compresi no-trade e previsioni non attivate. L'AI sintetizza e critica; calcoli e Risk Engine restano deterministici. Nessun ordine reale. Non promettere accuratezza al 100%; validare con benchmark e dati fuori campione.
 
 La priorità tecnica immediata resta completare la matrice Pine funzione per funzione prima degli adapter, mentre la specifica macro-surveillance definisce il dominio prodotto da implementare in seguito con ordine e contratti coerenti.
+
+
+### Requisito vincolante: analisi temporale ricorsiva e critica
+
+Ogni ciclo di intelligence collega analisi giornaliera (sessione precedente/overnight), settimanale (intera settimana appena conclusa; il lunedì include il venerdì) e mensile (intero mese), oltre al regime storico di mesi/trimestri. Dichiarare sempre cutoff, timezone, periodo, sessioni, fonti e dati mancanti. Confrontare ogni aggiornamento con briefing e forecast precedenti, senza ripartire da zero né riscrivere snapshot storici.
+
+Prima di CPI/PCE/NFP/FOMC elaborare scenari swing condizionati per oro/Nasdaq distinguendo previsione del dato, pricing, reazione iniziale, follow-through e reversal. Valutare l'ipotesi di posizionamento istituzionale solo con evidenze indipendenti e datate (COT e ritardo, futures OI/volumi, opzioni, flussi/ETF, price-volume); mai dedurre identità o intenzioni dal solo grafico. Produrre un Opportunity Assessment con trigger, invalidazione, rischio evento e possibilità esplicita di no-trade; non inviare ordini.
+
+Comportamento non compiacente obbligatorio: contestare ipotesi deboli, cercare evidenze contrarie, segnalare contraddizioni e dati mancanti, distinguere fatti/proxy/inferenze e spiegare cosa invaliderebbe la tesi. L'obiettivo è migliorare il processo, non confermare l'utente.
