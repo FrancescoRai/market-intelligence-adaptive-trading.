@@ -483,3 +483,13 @@ Dettagli in docs/16 sezioni 26–27. Audit statico; nessuna verifica TradingView
 | TS-G48 | Alert Trade Manager | Entry/partial/exit sono notifiche di simulazione, con frequenze dipendenti dal ramo e prezzi teorici. | Separare alert, opportunity e fill/execution. |
 
 Dettagli e catalogo famiglie in docs/16 sezioni 28–29. Volume Strength, come la maggior parte dei segnali, usa once_per_bar_close; il caso PD touch resta once_per_bar nonostante il tooltip bar-close.
+
+
+### 5.12 TrendSurfer — inventario input (TS-G49…TS-G50)
+
+| ID | Rilievo | Evidenza | Implicazione MIE |
+|---|---|---|---|
+| TS-G49 | Input surface ampia | Estratte 268 dichiarazioni input univoche: 123 bool, 58 color, 44 int, 20 float, 15 string, 6 session, 2 timeframe. | Inventario completo per gruppi; ogni input deve essere legato a default, range/enum e call site. |
+| TS-G50 | Input display e calcolo mescolati | 58 input color e molti show/enable sono UI, ma alcuni toggle influenzano detector/lifecycle; non basta il nome per classificarli. | Classificazione per effetto: calculation/state/display/alert e dipendenze. |
+
+Ripartizione per gruppi e range d'indice in docs/16 sezione 30. I parametri hardcoded sono fuori dal conteggio e richiedono un inventario separato.
