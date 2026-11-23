@@ -287,3 +287,8 @@ Un Router centrale deve confrontare opportunità e strategie candidate, rilevare
 ### Vincolo di integrità dei dati social
 
 Nelle analisi preliminari sono stati rilevati placeholder di sentiment retail (esempio fisso LONG 82%) e valori macro/news non alimentati da dati reali: tali valori non devono essere trattati come osservazioni. Ogni campo sentiment deve avere fonte, timestamp, metodo, copertura e stato (reale, stimato, mancante, placeholder). Placeholder e dati mancanti devono essere esclusi da score, forecast e decisioni. Anche proxy di order flow ricavati da OHLC/tick volume non devono essere presentati come aggressione bid/ask o flusso istituzionale reale.
+
+
+## Contratto architetturale integrato — riferimento normativo
+
+La visione descritta in questo Blueprint è collegata al contratto operativo in [docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md](17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md). Il documento 17 esplicita la pipeline end-to-end, il ruolo dei tre Pine come adapter di evidenze (non voti BUY/SELL), il contratto point-in-time, la ricerca web e il confronto esterno, il social/crowd sentiment, il Router adattivo, la challenge delle ipotesi e il Forecast Ledger. Deve essere letto insieme alla specifica macro-surveillance in docs/14. L'audit dei sorgenti Pine resta un gate preliminare e non riduce né sostituisce questa visione di prodotto.
