@@ -149,3 +149,10 @@ Aggiunto `src/market_intelligence/pdf_registry.py`:
 Installazione extra: `pip install -e ".[pdf]"`.
 
 Limiti: il modulo non esegue OCR, non importa in batch automaticamente i file della Libreria ChatGPT, non interpreta immagini/tabelle e non estrae ancora concetti/casi studio. L'estrazione testuale è un primo inventario tecnico; la comprensione semantica resta fase successiva. Non dichiarare letti i PDF finché non esiste un report per ciascun file.
+
+
+## Catalogo metodologico e Reference Map
+
+La tassonomia generale e il contratto delle schede metodologiche sono definiti in [docs/19 — Catalogo generale delle metodologie e delle famiglie di evidenze](19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md). IPDA è soltanto una lente di esempio: il KME deve trattare allo stesso modo Price Action, supporti/resistenze, Wyckoff, ICT/SMC, CRT, Auction Market Theory, Volume/Market Profile, VWAP, livelli istituzionali, order flow, macro/intermarket e ogni altra metodologia scoperta nel corpus.
+
+Il KME deve conservare definizioni concorrenti, varianti, prerequisiti, sequenze, trigger, invalidazioni, controesempi e provenienza. Un concetto non diventa una regola operativa solo perché è stato estratto o riconosciuto semanticamente.
