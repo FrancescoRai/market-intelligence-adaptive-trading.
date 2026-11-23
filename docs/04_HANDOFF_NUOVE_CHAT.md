@@ -899,3 +899,14 @@ I possibili duplicati/versioni (Wyckoff, Trading in the Zone, Murphy e Nison) re
 Commit docs/34 corretto: `63fe3312a180babb35ab05ec935cb91e986219a8`. Prossimo passo: ottenere accesso autorizzato ai file Library tramite i relativi strumenti, completare la mappatura dei Library ID e acquisire/estrarre per batch, iniziando dalle fonti PA/S&R e poi Wyckoff/ICT/SMC/CRT. Non chiedere all'utente di procurare testi già presenti nella sua Libreria.
 
 Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
+
+
+## Ultimo aggiornamento — Dossier source-backed Price Action Galen Woods (docs/35)
+
+Leggere [docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md](35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md). È stata recuperata dalla Library la fonte SRC-024: `How To Trade Price Action.pdf`, Library ID `libfile_0fb99a745d808191926f5d5dbdc62af4`, versione 1, 143 pagine. Testo letto in questa tranche: PDF pp.2–50; docs/21 riporta una precedente lettura parziale pp.114–134. Totale non significa review completa: le pagine intermedie restano da coprire e le figure non sono state sottoposte a visual review sistematica.
+
+La fonte è utile per una tassonomia ampia di PA: OHLC, range/body/wicks, swing, S/R, trendline/channel, pattern di barra, contesto a due/tre barre, test dei livelli e failure of expectation. Il punto importante è che l'autore stesso avverte contro il pattern-label fixation: il sistema deve descrivere prima geometria e sequenza, poi assegnare interpretazioni metodologiche. Le affermazioni su buying/selling pressure da wick e “trapped traders” sono interpretazioni dell'autore, non dati diretti su aggressor side o posizioni.
+
+Commit docs/35: `d3710db7d7651e95b2afce4101112041e14325b7`. Prossimo lavoro: continuare review page-level SRC-024 e confrontare PA/S&R con Murphy, Defendi, Nison, Wyckoff e ICT/SMC/CRT. Nessun pattern è validato e nessun edge è dimostrato.
+
+Vincoli: nessun runtime/adapter, test, CI/Actions, backtest, ordine o deployment; gate docs/17 pre-adapter aperto.
