@@ -935,3 +935,18 @@ Prossima tranche: leggere Defendi cap.1–2 (Dow, grafici, S/R, trend, volumi), 
 Docs/36 aggiornato con lettura page-level: Defendi pp.19–45, Nison pp.19–40, Villahermosa/Wyckoff pp.19–45. Regole da preservare: un reversal pattern è solo potential trend change; Nison riconosce definizioni soggettive/versioni diverse; Wyckoff range può essere non classificabile; Spring/UTAD richiedono struttura e fase, non sono sinonimi di wick/sweep; trendline/canali devono mantenere anchors e fitting rule; volume va contestualizzato al feed. La narrative di intenti professionali resta source claim/ipotesi senza dati diretti.
 
 Review parziali, non validazione: Defendi pp.2–45/477, Nison pp.1–40/316, Villahermosa pp.2–45/248. Prossima tranche: continuare Defendi cap.2 (grafici, trend, S/R, volumi), Nison pattern di reversal e Villahermosa tre leggi/eventi/fasi; poi consolidare le definizioni in docs/22–23 e verificare Source Registry docs/33. Vincoli invariati, gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Terza tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con review page-level: Defendi PDF pp.46–70, Nison pp.41–65, Villahermosa/Wyckoff pp.46–70. Punti da preservare:
+- Gann angles dipendono da scala/normalizzazione prezzo-tempo; Fibonacci/AB=CD/Gartley/Three Drives condividono swing e non sono conferme indipendenti.
+- Hammer/Hanging Man condividono geometria ma dipendono dal trend precedente; Nison richiede particolare conferma per Hanging Man. Engulfing ha varianti/tolleranze e non deve diventare label rigida senza definizione versionata.
+- Wyckoff distingue passive liquidity, aggressive execution e liquidity withdrawal. Book snapshot non prova assorbimento; volume aggregato non identifica partecipanti o aggressor side.
+- Cause/effect, Point & Figure count ed effort/result sono framework/proiezioni da testare; non tutti i range sono campagne, né volume alto prova “professional money”.
+
+Review cumulativa: Defendi pp.2–70/477; Nison pp.1–65/316; Villahermosa pp.2–70/248. Review incompleta; visual review non sistematica; nessuna validazione empirica. Leggere docs/36 §14–16.
+
+Prossima tranche: continuare Defendi dal cap.2 (grafici, trend, supporti/resistenze e volume); Nison proseguire con altri reversal/continuation patterns; Villahermosa approfondire eventi/fasi e criteri di test. Successivamente consolidare docs/22–23 e verificare duplicati/alias in docs/33 prima di assegnare Source ID canonici. Non forzare chiusura gate docs/17.
+
+Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate pre-adapter docs/17 aperto.
