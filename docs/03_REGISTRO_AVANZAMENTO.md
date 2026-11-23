@@ -1002,3 +1002,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Review ancora parziale: Defendi pp.2–45/477; Nison pp.1–40/316; Villahermosa pp.2–45/248. Nessuna review visiva sistematica e nessuna validazione empirica.
 - Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
 - Commit docs/36: 701eea70cb3edfa7f36883888b3d372568b0781a.
+
+
+## 2026-11-23 — Terza tranche comparativa Defendi/Nison/Wyckoff
+
+- Esteso docs/36 con lettura page-level: Defendi PDF pp.46–70, Nison pp.41–65, Villahermosa/Wyckoff pp.46–70.
+- Defendi: Gann e rapporti prezzo/tempo; Fibonacci, AB=CD, Gartley e Three Drives; ciclo di mercato e analogie newtoniane. Gann richiede scala/normalizzazione esplicita; pattern armonici condividono swing e non sono evidenze indipendenti; analogie fisiche sono claim interpretativi, non leggi letterali.
+- Nison: Hammer/Hanging Man e conferme; Engulfing, criteri e tolleranze. La geometria è misurabile, ma l'etichetta dipende da trend context e definizione versionata; la conferma successiva resta evento separato.
+- Villahermosa: ordini passivi/aggressivi e ritiro liquidità; causa-effetto e Point & Figure; effort/result su candela, movimenti, onde e livelli. Distinte osservazioni microstrutturali da narrative su partecipazione professionale; book snapshot e volume aggregato non provano assorbimento/intento.
+- Aggiunte regole di design su dipendenze condivise, feature geometriche continue, feed/venue/session provenance, mapping CFD/futures e validazione out-of-sample delle proiezioni.
+- Stato review: Defendi pp.2–70/477, Nison pp.1–65/316, Villahermosa pp.2–70/248. Non completa; visual review non sistematica; nessuna validazione empirica o prova di edge.
+- Commit docs/36: f5d78a719594367fa90634033eea6697e2a9391e.
+- Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
