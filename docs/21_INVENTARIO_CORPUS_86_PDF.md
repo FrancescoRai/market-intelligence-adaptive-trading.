@@ -219,3 +219,22 @@ Tutti i restanti PDF, inclusi statistica, macroeconomia, intermarket, risk, psic
 ## 9. Prossima attività
 
 Completare il Batch A (Price Action e support/resistance) con lettura delle fonti specifiche e matrice fonte→definizione→variante→prerequisiti→invalidazione. In parallelo avviare Batch B (Wyckoff) e Batch C/D (ICT/SMC/CRT) usando gli specifici PDF identificati. Aggiornare questo registro con hash, pagine e stati reali; non trasformare estratti semantici in schede formalizzate senza review.
+
+
+## 10. Aggiornamento page-level — fonti Price Action
+
+Questa sezione aggiorna lo stato di conoscenza delle fonti effettivamente consultate. La tabella inventario iniziale conserva la fotografia originaria del censimento; lo stato corrente è quello qui riportato e nei documenti source-backed docs/22 e docs/23.
+
+| Source ID | File / Library ID | Pagine effettivamente lette in questa fase | Stato aggiornato | Limite |
+|---|---|---|---|---|
+| SRC-PA-01 | How To Trade Price Action.pdf — libfile_0fb99a745d808191926f5d5dbdc62af4, version 1 | PDF pp.114–134 | TEXT_EXTRACTED; DOMAIN_CLASSIFIED parzialmente; PAGE_REVIEW parziale | Non è review completa dell'intero libro né dei contenuti grafici |
+| SRC-PA-02 | G. Defendi - L'analisi tecnica e i mercati finanziari.pdf — libfile_604036d8ff1081919103de6398a79ed5, version 1 | PDF pp.101–129 | TEXT_EXTRACTED; DOMAIN_CLASSIFIED parzialmente; PAGE_REVIEW parziale | Non è review completa del volume; le inferenze dell'autore su flussi/posizioni non sono dati diretti |
+
+### Regole di stato
+
+- Le due fonti non sono dichiarate REVIEWED o VERIFIED.
+- Gli estratti e le pagine lette sono registrati in docs/22; il confronto metodologico è in docs/23.
+- Gli hash SHA-256 dei PDF originali non sono stati calcolati in questa fase; non assegnare hash inventati.
+- Le pagine PDF e la numerazione stampata del libro devono restare distinte.
+- Le pagine con grafici/figure non sono considerate semanticamente comprese solo perché il testo circostante è stato estratto.
+- Prossimo controllo: confronto con Murphy, Defendi nelle sezioni restanti, Nison, Ross e gli altri testi Price Action/S&R candidati.
