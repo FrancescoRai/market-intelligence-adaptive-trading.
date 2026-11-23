@@ -37,7 +37,7 @@ def cmd_mt5_check(_: argparse.Namespace) -> int:
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    from .mt5_adapter import MT5Adapter, save_parquet, utc_now
+    from .mt5_adapter import MT5Adapter, gap_candidates, save_parquet, utc_now
     from .quality import validate_ohlc
 
     settings.ensure_directories()
@@ -69,7 +69,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": frame["time"].iloc[-1].isoformat(),
             "source": "MT5_BROKER_CFD", "parquet_partitions": [str(p) for p in output_paths],
-            "            "quality": quality.to_dict(), "fetch": fetch_meta,\n            "gap_candidates": __import__("market_intelligence.mt5_adapter", fromlist=["gap_candidates"]).gap_candidates(frame, args.timeframe),\n            "sync_cursor": last_closed,
+            "            "quality": quality.to_dict(), "fetch": fetch_meta,\n            "gap_candidates": gap_candidates(frame, args.timeframe),\n            "sync_cursor": last_closed,
         }, indent=2, ensure_ascii=False))
         return 0
     except Exception as exc:
