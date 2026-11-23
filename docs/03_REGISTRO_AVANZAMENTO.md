@@ -799,3 +799,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Stato: matrice documentale preliminare; fonti del corpus ancora da completare; nessuna validazione empirica.
 - Verifiche: commit di creazione docs/23 = 5167812b777493685c0ab2674e5e10f43a35f9cd. Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
 - Prossimo passo: completare le fonti Price Action/S&R (Murphy, Defendi, Nison, Ross e testi dedicati), poi aggiornare la matrice con differenze, prerequisiti, invalidazioni e controesempi verificati.
+
+
+## 2026-11-23 — Correzione riferimenti pagina Price Action
+
+- Durante la verifica della matrice docs/23 è stata uniformata la distinzione tra indice pagina PDF e numerazione stampata nel libro How To Trade Price Action.
+- I riferimenti della sezione S/R ora indicano le pagine PDF 123–134 e, tra parentesi, le pagine libro 114–125; market bias PDF pp.114–117 (libro pp.105–108).
+- Commit di correzione docs/23: 877f4f90351d984f7c87b6dae927a54b95326f89.
+- Nessun cambiamento di interpretazione, runtime, adapter o test.
