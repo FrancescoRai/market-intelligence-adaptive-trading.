@@ -8,6 +8,18 @@ SHA-256 della copia materializzata per l'analisi: `0ffb602f8f2ff4434ee50e0b8e180
 
 ---
 
+## Checkpoint di aggiornamento — 23 novembre 2026
+
+La matrice iniziale è stata estesa con:
+- analisi dettagliate Contrarian (docs/15) e TrendSurfer (docs/16, TS-G01…TS-G131; inventario nomi dei 268 input);
+- ricostruzione AMD in §4.3–4.7 e rilievi AMD-G01…G14;
+- confronto cross-source delle sei famiglie in §5.35–5.40;
+- review complessiva e gate pre-adapter in §5.41, con rinvio a docs/17 §32.
+
+Le etichette di stato nelle tabelle di inventario iniziali descrivono la fase in cui furono create e non certificano il completamento attuale. La matrice resta PARZIALE finché non saranno completati call graph/dipendenze residue, verifica delle fonti Pine canoniche, test causali/replay e risoluzione dei limiti realtime. Non autorizza ancora adapter o modifiche runtime.
+
+---
+
 ## 1. Scopo e regole di lettura
 
 Questo documento avvia la tracciabilità dei tre script sorgente. Serve a impedire che una traduzione Python riduca il comportamento originale a pochi indicatori o che lo stesso calcolo venga implementato più volte.
