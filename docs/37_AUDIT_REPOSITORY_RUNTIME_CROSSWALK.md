@@ -821,3 +821,12 @@ I test non sono stati eseguiti, in conformità al vincolo dell'utente. Non dichi
 **Review statica ancora necessaria prima della chiusura A-015:** verificare la compatibilità effettiva delle PRAGMA SQLite sull'ambiente target e l'esatto fingerprint contro fixture legacy rappresentative; valutare failure injection in ogni fase e schema marker non interi/duplicati/negativi. Il test su schema futuro copre il marker 4 su struttura S2+MS, non ogni possibile schema futuro.
 
 A-016 resta bloccato fino a validazione autorizzata e chiusura A-015. A-014 resta separato. Docs/17 §32.4 resta NON CHIUSO.
+
+
+### Nota di review statica — marker e oggetti SQLite
+
+La query di inventario degli oggetti applicativi usa ora il prefisso interno SQLite letterale (`GLOB 'sqlite_*'`) invece del pattern `LIKE`, il cui underscore sarebbe un wildcard. È stato aggiunto il test per marker negativo.
+
+Con la fingerprint attesa, `schema_migrations.version` è `INTEGER PRIMARY KEY`: valori duplicati e valori testuali non sono rappresentabili in una tabella conforme; una tabella con tipo/PK differente viene rifiutata dal fingerprint. Il caso negativo è invece rappresentabile e deve fallire per discordanza marker/struttura. Non dichiarare coperti test di marker duplicati o testuali.
+
+Questa è una review statica del codice sorgente e dei test scritti; non sostituisce l'esecuzione autorizzata né la verifica sull'ambiente SQLite target.
