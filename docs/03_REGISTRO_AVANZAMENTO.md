@@ -1067,3 +1067,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: UTAD tests, Terminal/Ordinary Upthrust, breakout, SOS/SOW major/minor e Confirmation. Breakout è potential fino al test; test e conferma hanno timestamp successivo, evitando look-ahead.
 - Stato cumulativo: Defendi pp.2–170/477, Nison pp.1–165/316, Villahermosa pp.2–170/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Nona tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 aggiornato: Defendi pp.171–190, Nison pp.166–185 (estrazione parziale), Villahermosa/Wyckoff pp.171–190.
+- Defendi: flag/pennant/rectangle; overbought/oversold, divergenze, Momentum/ROC e SMA/WMA/EMA. Oscillatori e MA sono derivazioni price-based, non voti indipendenti; divergenza è warning e non inversione.
+- Nison: Doji, Long-legged Doji/Rickshaw Man e contesto dopo advance; estrazione parziale da completare.
+- Wyckoff: LPS/LPSY subtype, fasi A–E, ambiguità nelle transizioni, breakout vs confirmation vs trend fuori range. Phase D non è Phase E.
+- Stato cumulativo: Defendi pp.2–190/477; Nison pp.1–185/316 con estrazione incompleta pp.166–185; Villahermosa pp.2–190/248. Nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
