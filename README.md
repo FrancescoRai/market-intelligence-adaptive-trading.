@@ -63,8 +63,11 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 - [Contratto di integrazione della Market Intelligence](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md): collega il ruolo operativo dei tre sorgenti Pine alla sorveglianza macro/intermarket, ricerca internet, social sentiment, Scenario Intelligence, Forecast Ledger e Adaptive Methodology Router. Specifica target, non funzionalità già implementate.
 
 
+## Piano test causali
+- [Piano test causali cross-source](docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md): fixture e aspettative deterministiche per le sei famiglie; scritto, non implementato/eseguito.
+
 ### Stato audit TrendSurfer e cross-source — 23 novembre 2026
 
-Audit statico TrendSurfer esteso fino a **TS-G131**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters, presentation/data gates e alert settings. Documenti di dettaglio: docs/16 sezioni 47–71 (indice input 268 completo); matrice: docs/13 sezioni 5.22–5.41 (v0.2, parziale); contratto adapter/delivery e cross-source: docs/17 sezioni 14.2–32.
+Audit statico TrendSurfer esteso fino a **TS-G131**. Coperti Master Trend, Butterworth, VIDYA, KCandle, Order Blocks, BPR, Sweep, sessioni/rejection, TP, Trade Manager, Entry Router, filter mask, alert, Telegram delivery, Triangle Signals, Volume Strength, Time Filters, presentation/data gates e alert settings. Documenti di dettaglio: docs/16 sezioni 47–71 (indice input 268 completo); matrice: docs/13 sezioni 5.22–5.42 (v0.2, parziale); contratto adapter/delivery e cross-source: docs/17 sezioni 14.2–33.
 
 Revisione incrociata in prima stesura completata per tutte le sei famiglie: Liquidity/Sweep, FVG/BPR, Levels/Ranges/Order Blocks, Trend/Momentum, Rejection/Acceptance, Volatilità/Sessioni/Volume. La fase corrente è la review complessiva, la chiusura delle decisioni residue e la definizione del gate pre-adapter. La validazione causale/replay e il gate pre-adapter restano aperti. Nessuna modifica runtime; nessun test, TradingView, backtest, webhook, Actions/CI o ordine è stato eseguito. Non creare adapter/runtime prima del gate di audit completo.
