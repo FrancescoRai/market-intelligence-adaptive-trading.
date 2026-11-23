@@ -1127,3 +1127,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: review testuale pp.2–248/248 completata; ultimo case study AUD/USD M15, fractality/multi-timeframe, bibliografia e riferimento a Wyckoff 2.0. Visual review non sistematica e nessuna validazione empirica/edge.
 - Stato cumulativo: Defendi pp.2–250/477; Nison pp.1–225/316; Villahermosa/Wyckoff pp.2–248/248.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Quindicesima tranche comparativa Defendi/Nison
+
+- Docs/36 esteso: Defendi PDF pp.251–260, Nison pp.226–235.
+- Defendi: A/D Line, A/D Ratio, A/D Volume Line, New High–New Low; breadth divergence come warning di partecipazione, non prova di accumulazione/distribuzione. Universi NYSE, S&P500, Nasdaq exchange, Composite e Nasdaq-100 non intercambiabili.
+- Nison: SMA/WMA/EMA, dual MA, MACD, differenziale e histogram. Tutte derivazioni della stessa price series; possibili ambiguità estrattive nella nomenclatura MACD da verificare con figure.
+- Stato cumulativo: Defendi pp.2–260/477; Nison pp.1–235/316; Wyckoff pp.2–248/248 (review testuale).
+- Visual review non sistematica; nessuna validazione empirica/edge. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
