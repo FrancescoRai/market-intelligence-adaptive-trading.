@@ -230,3 +230,17 @@ Prossimo obiettivo: costruire il Source Registry locale e la pipeline di importa
 Aggiunti `src/market_intelligence/fvg.py` e `tests/test_fvg.py`. Il detector identifica imbalance a tre candele bullish/bearish e rende l'evento disponibile solo all'apertura della candela successiva alla terza, evitando look-ahead. È ancora standalone: non integrato in CLI, Market State, lifecycle di mitigazione o IRL/ERL. Test aggiunti ma non eseguiti.
 
 Prossimo passo immediato: integrare FVG nel pipeline MIE e nello snapshot per timeframe; poi aggiungere lifecycle mitigated/filled con definizioni esplicite e test point-in-time. Non classificare automaticamente ogni FVG come target valido o IRL senza dealing range e contesto.
+
+## Aggiornamento operativo — ontologia universale (23 novembre 2026)
+
+Correzione architetturale importante: IPDA/IRL/ERL è soltanto un caso di applicazione. Il KME deve catalogare e applicare la stessa procedura a ogni metodologia e concetto contenuto nelle fonti, anche quelli non ancora emersi nelle conversazioni.
+
+Nuovo modulo `src/market_intelligence/methodology.py`:
+- Ontologia seed multi-dominio (struttura, liquidità, imbalance, supply/demand, range/time, Wyckoff, volume, price action, quantitativo, risk, macro, intermarket).
+- Contratti per concetto, regola metodologica e assessment point-in-time.
+- Stati espliciti: una voce parte da UNMAPPED e non diventa conoscenza verificata senza evidenze sorgente.
+- Assessment con evidenze pro/contro, prerequisiti, condizioni, invalidazioni, alternative e missing inputs.
+
+Test: `tests/test_methodology.py`, aggiunti ma non eseguiti.
+
+**Prossimo obiettivo:** Source Registry e ingestion dei PDF, estrazione esaustiva pagina per pagina e popolamento dell'ontologia dai documenti reali. La lista seed non sostituisce la scoperta automatica dei concetti presenti nelle fonti.
