@@ -566,7 +566,7 @@ CLS: point levels manuali profilati 4×6, nearest dinamico, pesi utente e matchi
 
 liquidity.py contiene previous-period levels, swing pools e tracker point-level; sessions.py session highs/lows IANA. Sono primitive utili, ma non ancora un Registry generale. Nessun runtime modificato.
 
-Prossima famiglia: Trend e Momentum. Confrontare feature primitive (EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/Butterworth) con composite states/trigger e distinguere dipendenze/correlation groups.
+Passaggio completato nella famiglia 4/6: Trend e Momentum (docs/17 §29; docs/13 §5.38).
 
 ### Cross-source audit 4/6 — Trend e Momentum
 
@@ -574,7 +574,7 @@ Completata la quarta famiglia. Consultare docs/17 sezione 29 e docs/13 sezione 5
 
 Runtime attuale: features/regime/structure coprono OHLC/TR/ATR SMA, realized vol, range/body, swing causali, efficiency/ATR ratio e structure breaks; EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/BF non sono ancora Feature Engine canonici. Nessun trend score universale; specificare Feature Registry e correlation groups prima di implementare.
 
-Prossima famiglia: Rejection e Acceptance. Distinguere touch, wick rejection, body hold, close reclaim, break/acceptance e fake break tra i tre sorgenti; preservare geometrie e timing.
+Passaggio completato nella famiglia 5/6: Rejection e Acceptance (docs/17 §30; docs/13 §5.39).
 
 ### Cross-source audit 5/6 — Rejection e Acceptance
 
@@ -582,7 +582,7 @@ Completata la quinta famiglia. Consultare docs/17 sezione 30 e docs/13 sezione 5
 
 Primitive geometriche atomiche: wick_touch, wick_penetration, body_side, close_side, same_bar_reclaim, close_break, failed_break/reentry, break_retest_hold, zone_endpoint_inside. Acceptance non è una close oltre il livello: serve una regola esplicita di persistenza/retest/hold nel MIE. Preservare reference IDs, line/zone IDs, sequenze e filter mask per detector/alert/entry. Nessun runtime modificato.
 
-Prossima e ultima famiglia: Volatilità, Sessioni e Volume. Verificare ATR variants/smoothing, feed volume, session/timezone e interazione con le primitive già esaminate.
+Passaggio completato nella famiglia 6/6: Volatilità, Sessioni e Volume (docs/17 §31; docs/13 §5.40).
 
 ### Cross-source audit 6/6 — Volatilità, Sessioni e Volume
 
@@ -591,3 +591,17 @@ Completata la sesta famiglia. Consultare docs/17 sezione 31 e docs/13 sezione 5.
 Decisioni: ATR Feature Registry con varianti nominate; Session Engine IANA con profili legacy versionati; Volume Feature Registry con exchange/broker/tick/unknown e missingness esplicita. I fallback legacy CLS non devono diventare neutral score sintetici nel dato canonico. Nessun runtime modificato.
 
 **Le sei famiglie di confronto sono state documentate.** Prossimo gate: review complessiva della matrice e dei contratti, identificazione delle contraddizioni/decisioni residue, definizione di test causali deterministici (scrittura soltanto, non esecuzione) e approvazione documentale prima di qualsiasi adapter.
+
+## Review complessiva e gate pre-adapter — stato corrente
+
+Le sei famiglie sono state confrontate in prima stesura. La review consolidata è in docs/17 sezione 32 e docs/13 sezione 5.41. **Il gate NON è chiuso**: non iniziare adapter o runtime.
+
+Priorità successive:
+1. Risolvere/registrare decisioni residue per Reference Registry, FVG/BPR lifecycle e pairing, Feature Registry, acceptance semantics, ATR variants, Session Engine profiles e Volume Feature Registry.
+2. Completare il controllo delle dipendenze/call-site residui dei tre sorgenti e chiarire la copertura statica dei PDF vs sorgenti Pine canonici.
+3. Scrivere test deterministici per i casi elencati in docs/17 §32.3, senza eseguirli.
+4. Definire fixture/replay e policy provisional/confirmed; verifiche TradingView mirate (AMD-G01, HTF/realtime) restano esplicitamente non eseguite.
+5. Studiare progressivamente il corpus 86 PDF; concetti senza fonte restano UNMAPPED.
+6. Riallineare Registro, Handoff, matrice e README a ogni milestone.
+
+Vincoli invariati: niente merge/PR/branch, niente Actions/CI, niente test eseguiti, niente ordini reali. Nessuna modifica runtime o adapter è stata effettuata in questa fase.
