@@ -298,3 +298,12 @@ Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve
 - Le notifiche TradingView legacy che espongono contemporaneamente alertcondition e alert() non devono generare doppie notifiche nel MIE.
 - Telegram è un provider opzionale: usare un serializer JSON affidabile, credenziali in secret store e un outbox/log di consegna. Non costruire JSON per concatenazione di stringhe.
 - L'eventuale integrazione Telegram non deve essere confusa con ordini, fill o stato broker. La consegna è un'operazione separata dall'analisi e dal Forecast Ledger.
+
+## 19. Volume, candle proxies e qualità del dato
+
+- Separare tick volume, exchange volume, broker volume e aggressor-side bid/ask delta. Non chiamare order flow una misura basata soltanto su volume della candela o posizione close nel range.
+- Ogni feature volume deve dichiarare formula, periodo SMA, feed/source, sessione, strumento, timeframe e stato di disponibilità. Volume/SMA non disponibile o denominatore nullo produce unknown/unavailable, mai zero sintetico.
+- Tenere distinti i due score TrendSurfer: Triangle volume score con SMA(20) hardcoded e Volume Strength con periodo SMA configurabile. Stessa formula apparente e default coincidente non li rendono la stessa feature.
+- Il lato bull/bear derivato da close/open è candle-direction proxy; un filtro EMA aggiuntivo non lo trasforma in classificazione aggressor-side.
+- La catena IIR custom dei triangoli e il filtro Butterworth sono feature diverse; se entrambe sono presenti nello stesso detector, registrare dipendenza/gate e non contarle come due osservazioni indipendenti di order flow.
+- Presentation e alert non devono essere accoppiati: showVolStrengthLabels e hide-on-triangle sono stati di rendering legacy, non condizioni per calcolare o pubblicare l'evidenza canonica.
