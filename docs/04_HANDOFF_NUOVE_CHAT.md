@@ -777,3 +777,17 @@ Fonti consultate parzialmente: Defendi PDF pp.293–299 (volume/OI/COT) e pp.332
 Prossima attività: approfondire fonti primarie e ufficiali su market microstructure, order book, execution/market impact, COT per mercato e options positioning; verificare concretamente quali dati sono ottenibili per il feed MT5/CFD e quali richiedono provider esterni. Poi costruire capability matrix XAUUSD/Nasdaq, mantenendo distinti CFD, spot, futures e options. Proseguire l'audit Markdown residuo e il confronto cross-methodology.
 
 Vincoli invariati: docs/17 gate pre-adapter NON CHIUSO; nessun adapter/runtime; nessun test eseguito; niente Actions/CI; nessun merge/deploy/live.
+
+## Checkpoint Data Capability MT5 e fonti ufficiali — 23 novembre 2026
+
+Creato docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md e collegato da README, docs/17 §38, docs/19 e docs/24.
+
+Punto tecnico verificato: MetaQuotes Python API espone `market_book_add/get/release`, oltre a copy_ticks/copy_rates. Questo rende possibile testare il DOM del simbolo sul terminale, ma non prova che il broker fornisca profondità per XAUUSD/Nasdaq CFD o che il book sia exchange-consolidated. DOM snapshot ≠ MBO/queue history; tick volume CFD ≠ exchange volume; quote update ≠ aggressor trade classification.
+
+Punto COT aggiornato: CFTC distingue Disaggregated (commodity) da TFF (financial futures). Le categorie TFF includono Dealer/Intermediary, Asset Manager/Institutional, Leveraged Funds, Other Reportables e Nonreportables. CFTC definisce OI aggregato long uguale a OI short; combined options/futures usa futures-equivalent via delta. La pubblicazione tipica tradizionale è venerdì 15:30 ET su dati martedì, ma il comunicato CFTC 9316-26 annuncia piano semiweekly entro fine 2026 per dati lunedì/mercoledì riferendosi ai mercati agricoli: non assumere rollout identico per TFF/metalli.
+
+CME references: Gold GC = 100 troy oz; MGC = 10 oz; E-mini Nasdaq NQ = $20 × Nasdaq-100, tick 0.25. CFD broker, spot, futures e opzioni restano mapping distinti.
+
+Prossimo lavoro: verificare la capability effettiva sul terminale MT5 (simboli, specifiche, tick coverage, DOM subscription/levels/update frequency, timezone/sessioni) in sola lettura, senza ordini. Se il terminale non è accessibile in chat, non inventare esiti: predisporre una checklist/diagnostic locale e attendere output dell'utente. Successivamente definire il data-source capability matrix per ogni benchmark esterno e passare alle fonti microstructure/execution più profonde.
+
+Vincoli: nessuna modifica runtime/adapter; gate docs/17 ancora aperto; nessun test/CI/Actions; nessun ordine live.
