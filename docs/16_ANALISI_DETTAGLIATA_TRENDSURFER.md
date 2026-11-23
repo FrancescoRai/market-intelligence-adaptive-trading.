@@ -1196,3 +1196,38 @@ I canali devono essere modellati separatamente: evento canonico → policy/frequ
 ## 63. Rilievi alert delivery aggiuntivi
 
 - **TS-G118 — Telegram JSON wrapper is Trade Manager scoped:** tgJsonSW/tgWrap si applicano agli alert del Trade Manager, non alle famiglie alert() generali dell'indicatore. Il MIE deve separare provider formatting e event generation.
+
+## 64. Triangle Signals e Volume Strength — call-site audit approfondito
+
+### 64.1 Triangle Signals: sorgente del cambio colore
+
+Il trigger usa la catena ricorsiva custom a sei stadi (i1…i6) con parametri sm e cd per calcolare bfr e il colore bfrC. Il cambio segnale è colorChange = bfrC != bfrC[1]; Up richiede passaggio verso verde, Down verso rosso. Questo filtro IIR custom non è la linea Butterworth bf: sono due calcoli distinti. Il Master Butterworth, se abilitato, è un ulteriore gate close > bf / close < bf; non è la sorgente del colore del triangolo.
+
+### 64.2 Condizioni effettive del triangolo
+
+Up richiede contemporaneamente: enableUpSignal, cambio colore IIR verso verde, longRange, candela verde, close > EMA750, volumeScaled > 5, time range, volume filter e master filters direzionali (VWAP, EMA750, BF, Volatility Score, Sweep, BPR, ATR Mode, MT Candle, SuperTrend). longRange aggiunge close >= EMA750, close > EMA25, Stochastic K > 50 e ATR upper-band gate se attivo. Down è speculare con close < EMA750, close < EMA25 e Stochastic K < 50.
+
+Il controllo close > EMA750 / close < EMA750 è hardcoded nel segnale oltre al toggle EMA750 Master: disabilitare enableEMA750MasterFilter non rimuove il vincolo direzionale EMA750 dei triangoli. Il volume score è round(volume / SMA(volume,20) × 5), clamp 1–10. volumeScaled > 5 resta obbligatorio anche se enableVolumeFilter è disattivato; il filtro configurabile Singolo/Range è un gate aggiuntivo, non sostitutivo. Default Range 6–10 rende il gate coerente con >5 ma non lo rende ridondante in tutte le configurazioni.
+
+La condizione plotshape può cambiare intrabar; gli alert triangolo sono invece inviati once_per_bar_close. Il MIE deve conservare candidate/provisional e confirmed separati, e registrare la configurazione del volume filter oltre al gate hardcoded.
+
+### 64.3 Volume Strength 1–10: formula e gate
+
+Volume Strength usa una SMA volume separata e configurabile (default 20), distinta dal calcolo hardcoded dei triangoli, anche se i due periodi iniziali coincidono. Score = clamp(round(volume / SMA(volume, vsVolumeMAPeriod) × 5), 1, 10). Non è un flusso direzionale; il lato visualizzato deriva da vsIsBull = close >= open, mentre il filtro EMA locale (default 750) richiede close sopra EMA per barre bull e sotto EMA per barre bear. Non è aggressor-side volume.
+
+La disponibilità dipende dal feed: su CFD il campo volume può rappresentare tick volume; se volume o SMA non sono disponibili/validi, il valore deve essere unknown/unavailable, non zero o un punteggio inventato. Il sorgente non definisce un fallback esplicito per SMA nulla/non disponibile.
+
+### 64.4 Coupling tra label e alert Volume Strength
+
+vsShowThisBar include showVolStrengthLabels, quindi il toggle “Enable Volume Strength Labels” governa anche la condizione alert. Inoltre vsHideOnSignalBars elimina la label sulle barre con Up/Down Triangle e, poiché è dentro vsShowThisBar, sopprime anche l'alert Volume Strength su quelle barre. Il filtro EMA, il filtro volume, time, Sweep/BPR/VolScore/ATR/MT Candle/ST sono ulteriori gate. La direzione viene derivata dal colore candela e verificata rispetto all'EMA locale.
+
+Separare compute_volume_strength, render_label e alert_enabled; non usare un toggle grafico come gate dell'evento analitico o della delivery.
+
+## 65. Rilievi Triangle Signals e Volume Strength
+
+- **TS-G119 — Triangle hard EMA750 gate survives master toggle:** close>EMA750 / close<EMA750 è richiesto direttamente; disattivare EMA750 Master non rimuove il vincolo del detector.
+- **TS-G120 — Triangle volume threshold is always active:** volumeScaled > 5 resta obbligatorio anche se il volume filter configurabile è OFF.
+- **TS-G121 — Triangle IIR and Butterworth are distinct:** il colore deriva da una catena custom a sei stadi; bf/Butterworth è un gate separato e opzionale.
+- **TS-G122 — Volume Strength display toggles gate alerts:** showVolStrengthLabels e vsHideOnSignalBars partecipano a vsShowThisBar, quindi possono sopprimere anche alert.
+- **TS-G123 — Volume Strength direction is candle-derived:** close>=open determina il lato; EMA locale filtra la coerenza, ma non esiste aggressor-side classification.
+- **TS-G124 — Volume ratio has no explicit invalid-data fallback:** volume/SMA non disponibile deve restare unknown/unavailable nel MIE, non diventare zero.
