@@ -69,3 +69,6 @@ Audit statico del sorgente esteso fino ai rilievi TS-G106. Coperti Master Trend,
 
 
 Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G106; completati Order Blocks, BPR In/Out ed Entry Router. Restano inventario/call-site residuali e revisione incrociata finale prima di qualsiasi adapter/runtime.
+
+
+Audit TrendSurfer aggiornato: rilievi TS-G01…TS-G110; aggiunti Master Trend state/trigger/rejection, Butterworth, VIDYA, KCandle, Order Blocks e maschere effettive dei Master Filters. Restano inventario dei call-site/input residuali e revisione incrociata dei tre Pine prima degli adapter.
