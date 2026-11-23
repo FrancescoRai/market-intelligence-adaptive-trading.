@@ -185,6 +185,51 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_analyze_mtf(args: argparse.Namespace) -> int:
+    import pandas as pd
+    from .multi_timeframe import build_multi_timeframe_context, write_multi_timeframe_context
+    from .mt5_adapter import utc_now
+
+    settings.ensure_directories()
+    safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
+    as_of = args.as_of or utc_now()
+    frames, events = {}, {}
+    missing = []
+    for timeframe in [item.strip().upper() for item in args.timeframes.split(",") if item.strip()]:
+        folder = settings.market_data_dir / "features" / safe_symbol / timeframe
+        feature_path = folder / "regime_bars.parquet"
+        structure_path = folder / "structure_events.parquet"
+        if not feature_path.exists():
+            missing.append(timeframe)
+            continue
+        frames[timeframe] = pd.read_parquet(feature_path)
+        events[timeframe] = (
+            pd.read_parquet(structure_path) if structure_path.exists() else pd.DataFrame()
+        )
+    if not frames:
+        print("Nessun archivio feature disponibile per i timeframe richiesti", file=sys.stderr)
+        return 1
+    try:
+        context = build_multi_timeframe_context(frames, as_of=as_of, structure_events=events)
+    except ValueError as exc:
+        print(f"Analisi multi-timeframe fallita: {exc}", file=sys.stderr)
+        return 1
+    context["instrument"] = args.symbol
+    context["missing_timeframes"] = missing
+    target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
+    write_multi_timeframe_context(context, target)
+    print(json.dumps({
+        "status": "SUCCESS", "instrument": args.symbol, "as_of": context["as_of"],
+        "alignment": context["alignment"],
+        "available_timeframes": [
+            timeframe for timeframe, state in context["timeframes"].items()
+            if state["status"] == "AVAILABLE"
+        ],
+        "missing_timeframes": missing, "output_file": str(target),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
