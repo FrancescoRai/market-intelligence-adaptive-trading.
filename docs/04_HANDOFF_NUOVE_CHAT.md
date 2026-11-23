@@ -518,3 +518,9 @@ Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G124. Prossimo: completare 
 Consultare docs/16 sezioni 66–68, docs/13 TS-G125…TS-G130 e docs/17 sezione 20. I tre Time Filter sono un OR; tutti OFF equivale a nessun filtro. I background sono solo display e hanno priorità 1→2→3. VWAP Breaking Candles colora soltanto la barra quando open/close attraversano VWAP; non è un entry detector. showEMA750Rejection è invece un gate del detector (oltre a label/alert/entry) e non applica VWAP Master. tpAnomalyLineExtension governa anche la validità temporale delle entry sulle linee TP anomale; non trattarlo come puro display.
 
 Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G130. Prossimo: completare il call-site mapping residuo delle 268 dichiarazioni input, in particolare input di presentation con side effect e alert settings, quindi review incrociata finale dei tre Pine.
+
+### TrendSurfer — Alerts Settings input map
+
+Consultare docs/16 sezioni 28–32 e 69–70, docs/13 TS-G131 e docs/17 sezione 21. I 27 toggle Alerts Settings sono mappati ai rispettivi detector e canali. enablePDAlert è un input separato (PD touch once_per_bar); entryAlertSW/alertSweepTPSL/tradeUpdateAlertSW appartengono al Trade Manager. alertcondition() non contiene una frequenza Pine: è la UI TradingView a configurare la frequenza; alert() ha frequenza esplicita nel codice. Separare event_time/available_at da delivery time/frequency.
+
+Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G131. Restano input/call-site residui e review incrociata dei tre Pine prima degli adapter.
