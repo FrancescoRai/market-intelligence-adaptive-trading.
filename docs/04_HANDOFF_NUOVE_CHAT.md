@@ -449,3 +449,8 @@ Prossimo: proseguire mappatura input→call site e audit delle famiglie rimanent
 ### TrendSurfer — Trade Manager input map e alert timing
 
 Consultare docs/16 sezioni 41–42 e docs/13 TS-G72…TS-G74. showSweepRR è gate della simulazione; show* per lo più UI, enableBE/trailing/partial modificano stato. Entry non ha gate close globale e alert è once_per_bar: può notificare trigger intrabar poi ritirato. Trade Update misura high/low excursion e non close/fill. BE/trailing diventano efficaci dalla barra successiva. Non trasferire la simulazione nel Risk Engine.
+
+
+### TrendSurfer — TP System
+
+Consultare docs/16 sezioni 43–44 e docs/13 TS-G75…TS-G78. Otto componenti hardcoded; cinque ON e quorum 5 (tutte le attive), non probabilità né prove indipendenti. TP ha filter mask propria (time/VWAP/MT Candle, anomalous bypass) e non eredita tutti i master filters. Dual quorum favorisce bullish per `not tpBullSignal` nel ramo bear. Anomalous TP è usato come entry contrarian incrociata; exit event conta soltanto TP normali. Conservare evento TP e consumer distinti.
