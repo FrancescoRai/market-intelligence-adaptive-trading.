@@ -756,3 +756,18 @@ Dettagli, payload e decisioni aperte in docs/17 sezione 26. Nessun runtime modif
 Decisione: una geometria base FVG condivisa con predicate versionati (fvg_geometry_3bar, trendsurfer_bpr_source_fvg, amd_atr_context_fvg). BPR è un composite che referenzia source_fvg_ids, non un secondo FVG. Separare FVG zone, BPR zone e AMD pending retest. Il detector Python attuale resta conservativo su available_at (open barra successiva alla terza); i sorgenti Pine possono essere provisional intrabar. Non alterare la causalità per imitare alert anticipati.
 
 AMD-G01: array FVG senza var è un difetto statico ad alta confidenza ma non ancora verificato su TradingView; non replicare. Dettagli e decisioni in docs/17 sezione 27.
+
+### 5.37 Cross-source Levels, Ranges e Order Blocks
+
+| Sorgente/Modulo | Oggetto | Origine e selezione | Lifecycle e availability |
+|---|---|---|---|
+| Contrarian | Point levels manuali profilati (4×6) con pesi | Matching ticker per substring, primo profilo; nearest non nullo per distanza close, tie first | Config snapshot; nearest può cambiare. Touch/quality conteggiati sul close e legati al nearest corrente |
+| AMD | Accumulation range | Highest/lowest rolling su accLen; ampiezza <= ATR×accWidth in sessione; bounds aggiornati finché il range resta qualificato | Range candidate aggiornato; primo breach high/low blocca il lato opposto; può essere consumato dopo FVG |
+| TrendSurfer | PDH/PDL/PDC | OHLC della barra D precedente tramite security e [1] | Livelli del periodo chiuso, utilizzabili nel periodo successivo; touch alert OHLC/once_per_bar |
+| TrendSurfer | Session high/low/midline | Session Engine, finestre e timezone sorgente | Toggle show session è anche data gate; external rejection break-close → wick retest/body hold; midline rejection indipendente |
+| TrendSurfer | Swing levels/pools | Pivot left/right confermato; cluster equal highs/lows in primitive Python | Origin pivot distinto da available_at; pool disponibile all'ultima conferma membro |
+| TrendSurfer | OB zone | Impulso Z-score + breakout close; base selezionata lowest low/highest high nel lookback; intera wick range | Disponibile alla barra impulso, non alla base candle; invalidazione close-through o age > max; overlap same-side |
+| Repository | Previous period levels | DAY/WEEK/MONTH high/low | Disponibili al primo bar del periodo successivo |
+| Repository | Swing liquidity pools | Cluster di pivot confermati entro tolleranza tick/ATR | available_at ultima conferma; lifecycle point-level ACTIVE/TESTED/SWEPT/BROKEN |
+
+Decisione: Reference Registry tipizzato (PointLevel, RangeReference, ZoneReference) con detector/lifecycle specifici. liquidity.py e sessions.py sono primitive riutilizzabili, ma non un Registry completo. Non trattare OB, BPR/FVG, accumulation range e point level come lo stesso oggetto. Dettagli e decisioni aperte in docs/17 sezione 28.
