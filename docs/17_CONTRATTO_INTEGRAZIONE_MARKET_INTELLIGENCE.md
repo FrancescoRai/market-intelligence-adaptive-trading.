@@ -497,3 +497,93 @@ Per pivot confermati, origin_time è la barra del pivot ma available_at è la ba
 5. Per AMD, definire una variante stretta che richieda FVG origin successivo alla manipulation availability, senza alterare retroattivamente la variante sorgente.
 6. Definire un event deduplication key deterministico basato su feed/instrument/timeframe/bar/reference/pattern, ma mantenere separati i methodology event IDs.
 7. Non modificare ancora liquidity.py, fvg.py o i detector runtime: prima chiudere le definizioni e i test case causali.
+
+## 27. FVG & BPR — confronto dei sorgenti e contratto di zona
+
+### 27.1 La geometria base FVG e le varianti non coincidono
+
+La geometria minima a tre candele è:
+- Bullish gap: low della terza candela > high della prima; zona tra first.high e third.low.
+- Bearish gap: high della terza candela < low della prima; zona tra third.high e first.low.
+
+Questa geometria è già implementata in src/market_intelligence/fvg.py. Il detector Python richiede barre ordinate, timestamp univoci e OHLC validi; considera la terza candela completata e assegna available_at all'apertura della barra successiva. Non implementa soglia ATR, close filter sulla candela centrale, contesto di range, pairing, mitigazione o retest.
+
+**TrendSurfer BPR source FVG** aggiunge un vincolo: bullish richiede anche close della candela centrale > high della prima; bearish richiede close della candela centrale < low della prima. Quindi il suo insieme di FVG è più selettivo della geometria base Python. Il BPR non è il FVG: è un composite zone derivato dal pairing del nuovo FVG con FVG candidati precedenti.
+
+**AMD FVG** usa la geometria del gap a tre candele con ampiezza strettamente maggiore di ATR × fvgThreshold (default 0.1 ATR), e aggiunge il contesto: manipolazione precedente del bordo accumulation e close della barra corrente rientrata rispetto al bordo del range (bear close < accHigh; bull close > accLow). Non richiede il filtro close della candela centrale presente nel detector FVG di TrendSurfer. Il gap deve inoltre essere ricondotto a un pattern AMD, non classificato come FVG generico qualificato.
+
+**Contrarian Level Strength PRO** non implementa un detector FVG/BPR primario. Può produrre sweep/rejection/quality presso livelli manuali; la futura Market Intelligence potrà osservare un FVG come contesto indipendente, ma non attribuirlo al sorgente Contrarian.
+
+### 27.2 FVG come primitive geometrica parametrica
+
+Decisione: mantenere un'unica base geometrica causale a tre candele, senza imporre un unico set di filtri metodologici. L'evento base deve registrare:
+- fvg_id deterministico, direction, lower/upper/midpoint;
+- first/middle/third candle IDs e timestamp;
+- source instrument/feed/timeframe e formula_version;
+- origin_time (prima candela) e detected_at/available_at (fine della terza candela, o timestamp effettivo di conferma);
+- gap_size assoluto, tick-normalized e ATR-normalized con identificazione esatta della variante ATR;
+- state provisional/confirmed e data_quality.
+
+Le varianti devono essere nominate e versionate:
+- fvg_geometry_3bar: solo gap geometrico;
+- trendsurfer_bpr_source_fvg: gap geometrico + middle candle close filter;
+- amd_atr_context_fvg: gap geometrico + soglia ATR + riferimento al range/manipulation AMD.
+
+Non duplicare il calcolo OHLC del gap in tre moduli; implementare predicate/qualificazioni versionate sopra la geometria comune. Se un predicate cambia la direzione, i confini, l'available_at o il significato dell'evento, deve produrre un event type/version distinto.
+
+### 27.3 Causalità e realtime
+
+La disponibilità non coincide con l'origine grafica del FVG. Le tre candele devono essere registrate separatamente; il gap non è noto alla prima candela. Il detector Python attuale attende l'apertura della barra successiva alla terza, quindi è conservativo e causalmente stabile.
+
+I sorgenti Pine possono valutare condizioni con la barra terza ancora in formazione: il gap può apparire/scomparire intrabar. TrendSurfer BPR HTF usa request.security senza un contratto esplicito di HTF bar chiusa; la zona HTF in formazione è provisional. AMD invia alert FVG once_per_bar e il suo pattern usa OHLC della barra corrente: non equiparare il primo alert a conferma close. Il MIE deve poter registrare candidate/provisional, confirmed-at-close e HTF-confirmed senza retrodatare available_at.
+
+Per AMD, il pattern stretto di sequenza richiede che la prima candela FVG sia successiva alla manipulation availability. Il Pine sorgente non impone tale condizione: mantenere la variante fedele come source-compatible candidate e definire una variante strict_sequential separata. Non correggere retroattivamente il sorgente.
+
+### 27.4 BPR TrendSurfer: composite pairing, non secondo FVG
+
+Il BPR deve referenziare uno o più FVG sorgente tramite source_fvg_ids. Il codice usa quattro relazioni geometriche di inclusione/intersezione; non impone che i due FVG abbiano direzioni opposte, benché il tooltip lo suggerisca. Un nuovo FVG può generare più BPR e gli FVG precedenti possono essere riutilizzati finché non mitigati. Quindi più BPR possono dipendere dallo stesso FVG e non sono evidenze indipendenti.
+
+Il BPR eredita la direzione del FVG più recente. La sua identità deve comprendere ordinamento e identità dei source FVG, formula di pairing, bounds dell'intersezione e versione del detector. Se in futuro si decide di imporre FVG opposti, la regola dovrà essere una nuova versione di pairing, non una modifica silenziosa alla definizione legacy.
+
+### 27.5 Lifecycle: FVG, BPR e pending setup sono tre oggetti
+
+Non fondere i tre lifecycle:
+
+**FVG source zone**
+- AMD: opzioni wick, close o touch; wick/close mitigano quando oltrepassano il bordo opposto, touch al primo overlap.
+- TrendSurfer: FVG candidati sono rimossi secondo la regola di mitigazione collegata al processo BPR; non c'è expiry temporale esplicito nel pool candidati.
+- Il difetto statico AMD-G01 (array fvgZones senza var) può impedire persistenza del tracking; non replicarlo. Va confermato su TradingView prima di proporre una patch al Pine.
+
+**BPR composite zone**
+- Mitigazione configurabile Wick o Close e percentuale di profondità; la zona mitigata viene rimossa dagli array attivi, mentre il box può restare congelato come display.
+- Filtro EMA BPR governa la visibilità, non la validità o la membership attiva. Una BPR invisibile può ancora qualificare il BPR Master Filter.
+- HTF BPR deve conservare timeframe sorgente e stato provisional/confirmed.
+
+**AMD pending retest**
+- È un setup in attesa, non una FVG zone né un BPR.
+- Il touch è OHLC overlap e il prezzo d'ingresso simulato è fissato al bordo vicino; non è prova che il mercato abbia eseguito a quel prezzo.
+- Il pending sorgente non ha creation/expiry/invalidation/provenance sufficienti; al touch viene rimosso prima del gate EMA/capacità, quindi può essere perso come blocked. Il MIE deve usare stati espliciti created, eligible, touched, blocked, consumed, expired e invalidated.
+
+### 27.6 Contratto BPR e relazioni di dipendenza
+
+BPR payload minimo:
+- bpr_id, direction, top/bottom, midpoint, pairing_version;
+- source_fvg_ids (almeno due), source directions, source origin/available times;
+- overlap/intersection case e geometria di calcolo;
+- timeframe, session/calendar, feed, config snapshot;
+- created_at/available_at, state provisional/confirmed/active/mitigated/expired;
+- mitigation type, threshold/depth, event time e invalidation reason;
+- display state separato da active validity;
+- filter assessment BPR Master separato dal detector e dal consumer entry.
+
+Una BPR non crea una seconda osservazione indipendente di gap: è una relazione composita tra FVG. Le dipendenze devono essere esplicite nel grafo evidenze e nei correlation groups.
+
+### 27.7 Decisioni prima del runtime
+
+1. Mantenere fvg.py come base geometrica; estendere solo dopo test causali e senza rimuovere l'attuale contratto disponibile_at.
+2. Implementare le varianti TS/AMD come predicate versionati con parametri e contesto espliciti, non duplicando il detector base.
+3. Separare FVG source lifecycle, BPR pairing/lifecycle e AMD pending retest lifecycle.
+4. Decidere e documentare la policy di conferma intrabar vs close per ogni feed/timeframe.
+5. Definire la regola di pairing BPR legacy (anche same-direction) e una eventuale variante corretta separata.
+6. Conservare source_fvg_ids e deduplicare le dipendenze: molte BPR da un FVG non sono molte prove.
+7. Nessuna modifica a fvg.py, BPR, AMD o adapter in questa fase; prima completare le altre famiglie e il gate di review.
