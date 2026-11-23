@@ -919,3 +919,12 @@ La review testuale di How To Trade Price Action.pdf (SRC-024; Library ID libfile
 Decisioni da preservare: pattern ≠ strategia; market bias/context separato dal pattern; S/R come zone con provenance e lifecycle; wick e trapped traders non provano aggressor side o posizioni; le interpretazioni vanno attribuite alla fonte; i record ex-ante devono essere separati dagli outcome ex-post. Non equiparare automaticamente pattern PA a Spring/UTAD, sweep/MSS o CRT.
 
 Prossime attività: confronto con le altre fonti PA/S&R in Library (Murphy, Defendi, Nison e testi correlati), quindi dossier Wyckoff e ICT/SMC/CRT; mantenere aggiornati README, Registro e Handoff. Nessun test, Actions/CI, backtest, runtime/adapter, ordine o deployment. Gate docs/17 ancora aperto.
+
+
+## Checkpoint 2026-11-23 — Dossier comparativo iniziale Defendi/Nison/Wyckoff
+
+Creato docs/36_DOSSIER_COMPARATIVO_FONTI_DEFENDI_NISON_WYCKOFF.md. Fonti Library identificate: Defendi (477 pp., Library ID libfile_604036d8ff1081919103de6398a79ed5; lette pp.2–18); Steve Nison (316 pp., Library ID libfile_80534675c3f88191bc91b758f0a46a8d; lette pp.1–18, p.15 non restituita dall'estrazione); Villahermosa Chaves (248 pp., Library ID libfile_5f7404cdf660819180a208173e981f35; lette pp.2–18). Sono review iniziali, non complete.
+
+Defendi collega grafici, volume, breadth, COT/OI, sentiment, trading-system evaluation e intermarket/macro. Wyckoff/Villahermosa struttura onde, trend/range, fasi ed eventi; le narrative su operatori professionali e intenti non sono osservazioni dirette. Nison è la fonte specialistica per candlestick, da leggere nei capitoli specifici. Alias Source ID nel dossier sono provvisori e non ancora canonizzati in docs/33.
+
+Prossima tranche: leggere Defendi cap.1–2 (Dow, grafici, S/R, trend, volumi), Nison capitoli sui pattern candlestick e Villahermosa capitoli su trading ranges/strutture/leggi/eventi. Poi aggiornare docs/22–23 e il Source Registry, dopo controllo duplicati. Vincoli invariati; gate docs/17 aperto.
