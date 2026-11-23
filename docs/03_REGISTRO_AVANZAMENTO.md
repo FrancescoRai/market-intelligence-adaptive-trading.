@@ -650,3 +650,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Formalizzati pivot origin vs available_at, livello nearest congelato per evento, range_id AMD, filtri per call-site, eventi simultanei e correlation groups.
 - Rilevato caveat AMD: non è imposto che la prima candela del FVG sia successiva alla manipulation; il pattern resta candidate finché la sequenza non viene verificata.
 - Aggiornati docs/17 sezione 26 e docs/13 sezione 5.35. Nessun codice runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Cross-source audit 2/6: FVG e BPR
+
+- Confrontata la primitive Python fvg.py con i FVG sorgente: base geometry 3-candle, TrendSurfer aggiunge middle-close filter per il FVG che alimenta BPR; AMD aggiunge soglia ATR, range boundary e precedente manipulation.
+- Contrarian non ha un detector FVG/BPR primario: non attribuire al sorgente un evento che non genera.
+- Definito FVG base parametrico con predicate versionati (geometria base, TrendSurfer BPR source, AMD ATR/context) e available_at causale; i Pine possono produrre stato provisional intrabar mentre fvg.py attende la barra successiva.
+- Separati tre lifecycle: FVG source zone, BPR composite zone e AMD pending retest. BPR deve mantenere source_fvg_ids, pairing version, geometria, mitigazione e display validity distinti.
+- Documentati pairing BPR same-direction possibile, multi-pair/source reuse, display EMA non validity, HTF provisional e difetto statico AMD-G01 da confermare su TradingView.
+- Aggiornati docs/17 sezione 27 e docs/13 sezione 5.36. Nessun runtime modificato e nessun test eseguito.
