@@ -1372,3 +1372,12 @@ Continuare l'audit statico della CLI, poi affrontare separatamente:
 4. Normalizzazione silenziosa in `cmd_analyze_features`, in relazione ad A-022/A-023.
 
 Una sola correzione per volta, con test deterministico scritto ma non eseguito. Docs/17 §32.4 resta NON CHIUSO: nessun adapter metodologico.
+
+
+## Ripresa operativa — A-001 CLI Path import (23 novembre 2026)
+
+A-001 corretto staticamente su `main`: `cli.py` importa ora `Path` da `pathlib`, necessario per il ramo `--sessions-config`. Aggiunto test AST in `tests/test_cli.py`, non eseguito.
+
+Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`. Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
+
+Prossimo: audit mirato A-002 e contratto di composizione dei livelli sessionali nel Market State. Non passare a nuove metodologie/adapter; docs/17 §32.4 resta NON CHIUSO. Nessun test/import/lint/CI/Actions.
