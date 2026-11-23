@@ -855,3 +855,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Aggiornati docs/24 (tassonomie COT e capability), docs/19 (link matrix), docs/17 §38 (capability contract), README (nuovi documenti) e handoff.
 - Commit docs/25: a3a577ec9b3c14765b1ae2e886c2d27f09e78496; docs/24: 433f78c626c9b7736f8870acd268ebf1ba588eba; docs/19: ceccc841ebe2d8e00bc8e32bf18d6c118481a876; docs/17: 46dceed01a81a19f10e22fa3f809617a7bac0e79; README: bee4155188abbe7a5071436dd4e2c507733e7176.
 - Nessun accesso al terminale broker in questa fase, quindi nessuna capability reale è stata dichiarata AVAILABLE_VERIFIED. Nessun runtime/adapter, test, CI/Actions, ordine o deployment.
+
+### Tranche documentale — Microstruttura ed execution istituzionale
+
+- Creato docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md: distinzione market structure/microstructure; tassonomia quote, spread, depth, order flow, imbalance, resiliency, absorption e adverse selection; misure Amihud/Kyle; cautela su VPIN; execution VWAP/TWAP/POV, arrival price e implementation shortfall; execution quality ledger; capability L0–L6; mapping specifico XAUUSD/Nasdaq; anti-double-counting e piano di validazione futuro.
+- Fonti consultate: BIS su struttura OTC/internalizzazione FX; FCA su ruolo HFT/dealer nel mercato FX; CME su limiti della depth isolata; SEC su execution quality; ricerca accademica su liquidità FX e limiti VPIN.
+- Aggiornati docs/17 §39, docs/19, docs/24 §14 e README con collegamenti e vincoli coerenti.
+- Distinzione fondamentale: market structure descrive prezzo/asta; market microstructure descrive meccanica di quote, ordini, trade e matching. OHLC non dimostra order flow, absorption o intenzione istituzionale.
+- Nessuna capability broker verificata in questa tranche; nessuna soglia operativa, provider, strategia o edge approvato.
+- Nessuna modifica runtime/adapter, test eseguito, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter ancora aperto.
