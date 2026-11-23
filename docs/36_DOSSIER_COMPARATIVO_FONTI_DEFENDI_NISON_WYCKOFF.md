@@ -80,3 +80,76 @@ Ogni metodo deve specificare mercato, strumento, timeframe, sessione, feed, defi
 ## 8. Changelog
 
 - 2026-11-23: recuperate e lette prime pagine di tre fonti Library; creato dossier iniziale comparativo. Defendi pp.2–18; Nison pp.1–18 (pagina 15 non restituita nell'estrazione); Villahermosa pp.2–18. Nessuna review integrale, nessuna deduplicazione binaria, nessuna validazione empirica.
+
+
+## 9. Seconda tranche di lettura — Defendi, Nison, Villahermosa/Wyckoff
+
+Data: 2026-11-23. Review page-level parziale, non validazione empirica.
+
+### 9.1 Defendi — PDF pp.19–45
+
+Defendi presenta il prezzo come risultato dell'interazione tra domanda/offerta, trend e cambiamenti di forza relativa; elenca investitori istituzionali, fondi pensione/assicurazioni, hedge fund e privati (pp.19–20). Discute catalizzatori come earnings, broker research, rotture di supporti/resistenze, macro releases, tassi, geopolitica e relazioni tra mercati (pp.21–23).
+
+La fonte espone i tre presupposti classici dell'analisi tecnica e i sei principi Dow: prezzi/indici, tre gradi di trend, fasi del trend primario, conferma tra indici, volume e trend persistence (pp.24–37). Gli orizzonti temporali classici vengono dichiarati da riadattare al comportamento moderno dei mercati (p.28), avvertenza utile per non codificare durate rigide universali. La conferma tra indici viene collegata a breadth/divergenza settoriale (p.34).
+
+La regola esposta è che il volume dovrebbe espandersi nella direzione del trend primario e contrarsi nelle correzioni (pp.34–36). È un claim da testare su mercato, sessione, feed e strumento specifici; non va trasferito da azioni con volume consolidato a tick volume CFD. La rappresentazione di accumulazione/distribuzione a p.36 è una lettura ciclica basata su prezzo/volume e sentiment, non prova diretta di inventory istituzionale.
+
+Il testo introduce Elliott 5+3, gerarchia delle onde, regole di invalidazione e proporzioni Fibonacci (pp.38–45). Queste regole sono esposte a discrezionalità nella selezione del grado e degli anchor: un'eventuale formalizzazione deve specificare swing confirmation, wave degree, regole di conteggio e invalidazione, oltre a misurare l'accordo tra annotatori. Non assegnare un conteggio Elliott dopo aver osservato l'outcome.
+
+### 9.2 Nison — PDF pp.19–40
+
+Nison afferma che le candlestick usano gli stessi dati OHLC dei bar chart, ma offrono un diverso linguaggio visivo. Le figure illustrate sono esempi rappresentativi, non template rigidi. Nison riconosce esplicitamente soggettività e definizioni discordanti tra fonti (pp.20–22), incluso il caso Dark Cloud Cover. La soglia di conferma (intraday penetration vs close oltre il livello) può dipendere dalla filosofia operativa; il sistema deve trasformare ogni variante in una definizione parametrica esplicita.
+
+Nison avverte che i segnali candlestick non forniscono target di prezzo, devono essere contestualizzati con l'azione precedente e con altre evidenze, e non sono infallibili (p.23). Conferma la separazione pattern/setup/strategy già adottata nel dossier Galen Woods.
+
+Il real body è open-close; le shadows indicano gli estremi high/low; corpo nero/bianco indica close sotto/sopra open (pp.36–37). Spinning tops e doji sono descritti attraverso la dimensione del body (p.37). Nison attribuisce particolare importanza a open e close e discute il loro contesto di sessione (pp.38–39). Non assumere però che open e close siano sempre comparabili tra sessioni, soprattutto su strumenti 24h, CFD, futures con pause e aggregazioni diverse.
+
+A p.40 Nison precisa che “reversal pattern” è un nome potenzialmente fuorviante: il segnale può indicare che il trend precedente sta cambiando, ma non prova che si invertirà. Il trend può fermarsi, lateralizzare, riprendere o invertirsi. Questa distinzione va incorporata nei possibili outcome del Forecast Ledger.
+
+### 9.3 Villahermosa Chaves — PDF pp.19–45
+
+La fonte costruisce trendline da pivot e canali da linee parallele; discute overbought/oversold lines, linee invertite e convergenti. Avverte che una rottura della trendline da sola non è conclusiva: va interpretata secondo modalità e condizioni della rottura (pp.26–32). Il metodo di costruzione delle linee resta in parte discrezionale; la formalizzazione dovrà conservare pivot anchors, algoritmo, slope, offset, timeframe e revisioni.
+
+Le trading ranges (pp.33–35) possono essere di accumulazione, distribuzione o semplice equilibrio senza campagna identificabile. Questo terzo caso è essenziale: il Router deve poter restituire RANGE_UNCLASSIFIED / INSUFFICIENT_EVIDENCE, invece di forzare una narrativa di accumulazione/distribuzione. L'affermazione che la durata del range sia proporzionale al movimento successivo (cause/effect) è un claim metodologico da sottoporre a test, non una legge da assumere.
+
+Villahermosa presenta schemi ideali di accumulazione e distribuzione ma precisa che le strutture reali non sono identiche e che gli schemi non si manifestano sempre nella stessa forma (p.37). Elenca eventi e fasi: PS/SC/AR/ST, UA, Spring, LPS, TSO, SOS/JAC, BU/BUEC; nel lato distributivo PSY/BC/AR/ST, UT, UTAD, SOW, LPSY (pp.38–44). Presenta anche varianti in cui il test di fase C non raggiunge l'estremo del range (pp.41, 44–45).
+
+Il testo attribuisce a grandi operatori l'assorbimento, la distribuzione e il controllo della liquidità (pp.38, 41–44). Senza dati su posizioni, flussi o ordini attribuibili, tali affermazioni sono SOURCE_CLAIM/HYPOTHESIS. Un Spring è una classificazione Wyckoff di una sequenza contestuale, non sinonimo automatico di wick sotto un minimo o di ICT liquidity sweep.
+
+## 10. Sintesi comparativa aggiornata
+
+| Tema | Evidenza dalle fonti | Regola per Market Intelligence |
+|---|---|---|
+| OHLC/candlestick | Nison specifica body e shadows; Galen Woods distingue geometrie e pattern | una sola base dati; pattern e misure derivate non sono evidenze indipendenti |
+| Trend multi-timeframe | Dow/Defendi e Wyckoff/Villahermosa trattano gradi/onde annidate | timeframe e swing degree espliciti; nessuna durata rigida universale |
+| Volume | Defendi/Dow propone conferma del trend; Wyckoff usa effort/result | feed e unità obbligatori; tick volume CFD non equivale a exchange volume |
+| Reversal | Nison dice che può significare stop, range, ripresa o inversione | outcome multi-classe, non etichetta binaria reversal=reverse |
+| Accumulation/distribution | Dow/Defendi e Wyckoff offrono letture cicliche | classificazione contestuale, alternativa neutrale e stato incerto obbligatori |
+| Spring/UTAD | Eventi Wyckoff richiedono range, fase e test | non equivalgono a wick breach o sweep generico |
+| Trendline/channel | costruzione da pivot con discrezionalità e possibili break falsi | provenance degli anchor e algoritmo di costruzione versionati |
+| Pattern definitions | Nison riconosce definizioni variabili e soggettive | definizioni versionate e varianti separate; mai un nome privo di parametri |
+| Operator intent | narrative di professionali, forti/deboli, absorption e campaign | claim attribuito, non OBSERVED senza dati diretti |
+
+## 11. Regole di design da riportare in docs/17 e docs/20–23
+
+1. Pattern reversal produce POTENTIAL_TREND_CHANGE, non TREND_REVERSED; conferma strutturale successiva è un evento distinto.
+2. Wyckoff Router deve prevedere RANGE_UNCLASSIFIED / INSUFFICIENT_EVIDENCE oltre a accumulation/distribution/reaccumulation/redistribution.
+3. Un evento Wyckoff richiede contesto e sequenza: range boundary, prior trend, phase hypothesis, test/response e successiva conferma; non basta una wick.
+4. Candlestick definitions devono essere versionate per fonte e variante (es. Dark Cloud Cover open threshold, close confirmation).
+5. Ogni trendline/channel deve mantenere anchors, timeframe, fitting rule, slope, parallel offset, creation time e revision history.
+6. Volume confirmation è valutabile solo quando source, venue, session, unit, aggregation e instrument mapping sono noti.
+7. Elliott/Fibonacci restano metodologia separata, con wave degree/anchor selection e invalidation espliciti; non usarli per forzare una lettura.
+8. Nessuna di queste fonti dimostra edge netto su XAUUSD/GC o Nasdaq/NQ.
+
+## 12. Stato della review
+
+- Defendi: review PDF pp.2–45; ancora incompleta (477 pagine).
+- Nison: review PDF pp.1–40, con pp.15 non restituite nella prima estrazione; ancora incompleta (316 pagine).
+- Villahermosa/Wyckoff: review PDF pp.2–45; ancora incompleta (248 pagine).
+- Visual review delle figure: non sistematica.
+- Nessuna validazione empirica, nessun test e nessuna prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 13. Changelog
+
+- 2026-11-23: seconda tranche page-level; Defendi pp.19–45, Nison pp.19–40, Villahermosa pp.19–45. Aggiornate sintesi, limiti epistemici e regole di design.
