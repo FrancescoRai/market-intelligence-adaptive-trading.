@@ -43,3 +43,7 @@ Non inserire token, password, credenziali, dati personali o database operativi.
 
 ## Cross-methodology intelligence
 The Knowledge & Methodology Engine is designed to process all concepts, rules, methods and case studies found in the complete trading corpus—not only IPDA. The initial cross-domain ontology is in `src/market_intelligence/methodology.py`; unverified seed concepts remain UNMAPPED until grounded in source evidence. See `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
+
+
+## Tracciabilità sorgenti Pine
+- [Matrice di tracciabilità dei tre Pine Script](docs/13_MATRICE_TRACCIABILITA_PINE.md). Inventario iniziale parziale dei tre sorgenti, delle primitive condivise e dei gap; completare l'analisi funzione per funzione prima degli adapter.
