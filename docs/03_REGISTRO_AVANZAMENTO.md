@@ -807,3 +807,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - I riferimenti della sezione S/R ora indicano le pagine PDF 123–134 e, tra parentesi, le pagine libro 114–125; market bias PDF pp.114–117 (libro pp.105–108).
 - Commit di correzione docs/23: 877f4f90351d984f7c87b6dae927a54b95326f89.
 - Nessun cambiamento di interpretazione, runtime, adapter o test.
+
+
+## 2026-11-23 — Estensione Price Action source-backed con G. Defendi
+
+- Recuperata e letta direttamente la fonte Library G. Defendi, L'analisi tecnica e i mercati finanziari, PDF pp.101–129.
+- Nuovo Source ID: SRC-PA-02. Le pagine trattano S/R statici/dinamici, volume durante formazione e test, otto casistiche volumetriche, trendline/canali/return line, breakout e pullback.
+- Integrati docs/22 §17 e docs/23 con la comparazione della seconda fonte Price Action.
+- Aggiornato docs/21 §10 con i Library IDs e gli stati parziali di SRC-PA-01 e SRC-PA-02. Hash SHA-256 non calcolati; nessuna fonte dichiarata REVIEWED/VERIFIED.
+- Decisione: le inferenze di Defendi su apertura/chiusura di posizioni e pressione compratori/venditori restano interpretazioni source-specific; volume aggregato non prova aggressor side né identità degli operatori.
+- Commit: docs/23 3681183270254954c29d75b300feed006350f95f; docs/22 054ea55bbeb9356305cd92369d20178aeeedd2cc; docs/21 543276a2aa58c31f00de2e379bcd5e33ba411abf.
+- Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
