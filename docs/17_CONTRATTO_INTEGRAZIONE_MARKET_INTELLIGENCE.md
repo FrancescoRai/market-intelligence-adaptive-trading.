@@ -819,3 +819,82 @@ Per un evento intrabar, conservare eventuali aggiornamenti provisional e il valo
 5. Conservare reference/zone/line ID e relazioni break→retest→hold.
 6. Mantenere filter mask distinte per detector, alert e consumer entry.
 7. Non implementare ancora detector o runtime; completare prima volatilità, sessioni e volume e la review del gate.
+
+## 31. Volatility, Sessions & Volume — varianti sorgente e qualità dei dati
+
+### 31.1 ATR non è una singola colonna universale
+
+Le implementazioni usano più definizioni e consumatori:
+- **AMD:** Pine ta.atr(14) (RMA/Wilder) per larghezza accumulation (2 ATR), soglia FVG (0.1 ATR), stop iniziale (2 ATR) e trailing step (0.25 ATR corrente).
+- **Contrarian:** Pine ta.atr(14) per touch/prealert, strength normalization, sweep threshold (0.05 ATR), compression/extension e stop/target. Il sorgente usa anche EMA50 per estensione e ATR14 per normalizzare.
+- **TrendSurfer Volatility Score:** ta.atr(14) diviso per SMA dell'ATR con periodo base 5 adattato a scatti per timeframe; score centrato a 50, sensitivity e clamp 1–100. È volatilità relativa alla propria media, non volatilità assoluta né probabilità.
+- **TrendSurfer ATR Mode:** EMA750 del True Range, moltiplicata per 5 e aggiunta/sottratta a EMA750 del prezzo. I gate sono unilaterali (bull close <= upper band; bear close >= lower band), non un semplice test simmetrico "dentro il canale".
+- **TrendSurfer VIDYA:** ATR(200) parte della costruzione delle bande; con band_distance=0 le bande collassano sulla VIDYA. Non è intercambiabile con ATR14.
+- **Repository:** features.py e regime.py calcolano ATR via rolling SMA del True Range; non equivalgono a Pine ta.atr con RMA/Wilder.
+
+Decisione: un ATR Feature Registry con varianti nominate (true_range, atr_rma, atr_sma, ema_true_range, atr_ratio, atr_normalized_distance), ciascuna con smoothing, periodo, seed/warmup, timeframe, input series e formula_version. Nessun adapter deve sovrascrivere una colonna ATR generica se le varianti differiscono.
+
+### 31.2 Volatility Score e regime non sono la stessa cosa
+
+TrendSurfer score confronta ATR14 con una SMA ATR adattiva per timeframe e trasforma il rapporto in scala 1–100. Contrarian usa ATR per normalizzare la forza locale, distanza dal livello e soglie; non produce lo stesso score. AMD usa ATR come unità per range/FVG/stop. Il regime repository usa directional efficiency e ATR ratio con mediana baseline per etichettare TREND/RANGE/COMPRESSION/EXPANSION/TRANSITION.
+
+Questi output misurano proprietà diverse:
+- volatilità assoluta (prezzo per barra);
+- volatilità relativa alla propria baseline;
+- distanza/soglia normalizzata ATR;
+- compressione del range locale;
+- regime euristico con efficienza direzionale.
+
+Non sommare o sostituire questi campi. Ogni feature deve indicare unità, baseline e finalità.
+
+### 31.3 Sessions e timezone: tre semantiche sorgente
+
+**Contrarian:** non emerge un time/session gate operativo nel detector analizzato; usa contesto MTF e dati barra, ma non va aggiunto un filtro sessionale attribuendolo al sorgente.
+
+**AMD:** tre finestre 06:00–14:00, 14:00–22:00 e 22:00–06:00, tutte abilitate per default. Il default usa offset UTC fisso +2; non applica DST. Le finestre abilitate sono combinate con OR, mentre la session tag per statistiche assegna priorità TF1, poi TF2, poi TF3. Quindi eligibility e session attribution hanno semantiche diverse.
+
+**TrendSurfer:** time filters generali 06:00–14:00, 14:00–22:00 e 22:00–06:00, default UTC+1 fisso senza DST; tutti OFF equivale a nessuna restrizione. Il Session Engine usa invece finestre brevi di 15 minuti (Tokyo 02:00–02:15, London 08:00–08:15, New York 14:00–14:15) nel timezone selezionato; non sono l'intera sessione di mercato. Quando useUTC=false usa syminfo.timezone. Il motore ricostruisce range con dati LTF 1m per chart da 3m a 1h e usa fallback OHLC chart se l'intrabar non è disponibile. I toggle showTokyo/showLondon/showNewYork agiscono anche come data gate.
+
+**Repository:** sessions.py richiede definizioni esplicite di timezone IANA, start/end e gestisce DST tramite ZoneInfo; pubblica high/low al primo bar open dopo la fine finestra. Non presume sessioni broker o orari standard. Non include ancora un calendario completo di festività/early close.
+
+Decisione: Session Engine IANA/DST con calendario/provider e session definition versionata; mantenere configurazioni legacy come profili distinti, senza reinterpretare gli offset fissi storici come timezone IANA o retrocorreggere i timestamp. Separare session eligibility, session identity/tagging, range generation e display.
+
+### 31.4 Volume: tre sorgenti, tre semantiche
+
+**Contrarian:** usa volume per relative volume, strength e OHLC pressure proxy. relVol = volume / SMA(volume, volLen) (default 20); se la media non è positiva il sorgente usa fallback 1.0. Il proxy distribuisce volume in base alla posizione close nel range candela (buyPressure/sellPressure) e non osserva bid/ask aggressor. Il campo delta percent può tornare 0 quando volume non è positivo. Questi fallback legacy non devono far sembrare disponibile un dato assente: nel MIE registrare feed type e data_quality; preservare i fallback solo nella riproduzione source-compatible.
+
+**TrendSurfer:** almeno tre misure distinte:
+- Triangle volume score: volume/SMA(volume,20) ×5, clamp 1–10; volumeScaled >5 è hard gate anche se il filtro configurabile è OFF.
+- Volume Strength: rapporto analogo ma SMA configurabile; close>=open determina il lato visualizzato, con filtro EMA locale.
+- VIDYA up/down volume: accumulo del volume delle candele verdi/rosse tra flip VIDYA; warmup iniziale na fino al primo flip; delta normalizzato rispetto alla media dei due accumulatori. Non è aggressor-side volume.
+Il feed TradingView può esporre tick volume per CFD; il codice sorgente non dimostra che sia volume exchange centralizzato.
+
+**AMD:** il detector accumulation/manipulation/FVG non usa volume come input della sequenza principale; non attribuire un volume confirmation gate al sorgente.
+
+**Repository:** features.py, liquidity.py e sessions.py non implementano attualmente una feature engine volume canonica né distinguono exchange volume, broker volume e tick volume.
+
+Decisione: Volume Feature Registry feed-aware con volume_type (exchange, broker, tick, unknown), provider, unità, sessione, timeframe, formula, SMA baseline, availability e missingness. Le feature candle-direction e OHLC pressure proxy devono avere nomi espliciti. Volume mancante/zero/invalid produce unknown/unavailable nella feature canonica, non un neutral score sintetico.
+
+### 31.5 Data quality e confronto inter-sorgente
+
+Ogni valore ATR/volume/session deve includere:
+- instrument_id, venue/provider/feed e timeframe;
+- formula_version, input source e parametri;
+- unità, smoothing/seed, warmup e baseline;
+- event_time, available_at e provisional/confirmed;
+- timezone IANA oppure fixed_utc_offset legacy esplicitamente dichiarato;
+- session_definition_id e calendario;
+- volume_type e volume availability;
+- data_quality e fallback_used.
+
+Per confrontare gli indicatori su serie identiche occorre allineare feed, bar construction, timezone, session boundaries, missing bars, ATR smoothing, volume semantics e timestamp. Un valore numericamente uguale non è equivalente se la serie sottostante o il significato differiscono.
+
+### 31.6 Decisioni prima del runtime
+
+1. Definire ATR variants e confrontare Pine RMA con l'attuale SMA TR; nessuna sostituzione automatica.
+2. Definire le configurazioni sessioni per XAUUSD, Nasdaq e ogni feed/broker, usando IANA e calendario esplicito.
+3. Preservare le finestre AMD/TrendSurfer legacy come configurazioni versionate; non attribuire loro il significato di sessioni istituzionali complete.
+4. Definire il contratto volume MT5 (tick_volume vs real_volume) e i dati disponibili per ciascun provider.
+5. Separare relative volume, candle-direction volume, OHLC pressure proxy e aggressor-side delta (solo se il feed lo supporta davvero).
+6. Progettare test di replay per DST, overnight, session overlap, missing bars, ATR warmup e volume missing/zero; scriverli, non eseguirli nel vincolo attuale.
+7. Nessuna modifica runtime o adapter in questa tranche.
