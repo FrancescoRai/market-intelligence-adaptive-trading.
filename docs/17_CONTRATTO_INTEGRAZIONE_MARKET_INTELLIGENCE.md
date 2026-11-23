@@ -1013,3 +1013,14 @@ La prima specifica di dominio successiva al catalogo è `docs/20_PRICE_ACTION_RE
 La Reference Map deve essere la base condivisa per Price Action, Wyckoff, ICT/SMC, CRT, IPDA e Auction Market Theory. Non è un motore di segnali. Le reference conservano identità e provenienza distinte; i cluster non generano conferme indipendenti. Il sistema non usa l'etichetta “istituzionale” senza provider o benchmark verificabile.
 
 Stato: specifica prima stesura; inventario fonti, provider, formule e varianti ancora da verificare. Nessun runtime/adapter implementato.
+
+
+## 36. Source Registry del corpus e prime evidenze metodologiche
+
+Il corpus Library è stato ricensito: 87 PDF complessivi, di cui 84 in `/TRADING 📈/` e 3 nella root. Escluso il PDF EdilMotion restano 86 PDF candidati al corpus trading. L'inventario con nomi, percorsi, classificazione preliminare per titolo e possibili duplicati è in docs/21. L'inventario non dichiara i file studiati; hash, page count, estrazione pagina per pagina, OCR e review restano stati separati.
+
+La prima estrazione source-backed è in docs/22. Sono emerse evidenze preliminari da Price Action, Wyckoff, ICT/SMC, CRT e Volume Profile/VWAP. I risultati sono attribuiti alle fonti e alle pagine; non sono assunti come fatti universali. In particolare: Wyckoff descrive schematics come modelli ideali e flessibili, non pattern rigidi; i range possono essere neutrali; support/resistance e role reversal hanno varianti; i claim su VWAP/VPOC come magneti/ordini pendenti restano ipotesi dell'autore; gli acronimi ICT e le definizioni SMC/CRT richiedono schede e versioni separate.
+
+La prossima formalizzazione non sarà un altro batch di test FVG. Continuerà con Price Action/S&R e Reference Map, poi approfondirà Wyckoff, ICT/SMC e CRT, includendo VWAP/Profile e requisiti di dati/provider. La linea macro/intermarket/news/social e Forecast Ledger resta parte integrante del prodotto e procede come workstream separato.
+
+Stato: inventory + prima estrazione avviati; review completa degli 86 PDF NON completata; nessun adapter/runtime autorizzato; nessun test eseguito in questa milestone.
