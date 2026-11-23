@@ -934,3 +934,65 @@ Le SessionLine vengono scansionate dal più recente verso il più vecchio e, dop
 `getTimezoneString()` restituisce `UTC±offset` quando `useUTC=true` (default) e soltanto in alternativa `syminfo.timezone`. Il default `utcOffset=+1` è un offset fisso e non applica automaticamente DST. I tooltip dei campi Tokyo/London/New York affermano che la sessione si adatta automaticamente al timezone dell'asset, ma questo avviene solo se l'utente disattiva `useUTC`; con il default il riferimento è UTC+1 fisso. La stessa funzione è usata da time filters, session detection, orari delle statistiche e finestre operative.
 
 **TS-G83 — Timezone tooltip mismatch:** documentazione UI suggerisce asset timezone automatico, mentre default effettivo è UTC+1 fisso senza DST. MIE deve usare timezone IANA e regole DST esplicite; non copiare l'offset statico.
+
+
+## 47. Master Trend — formula, trigger e contesto tabellare
+
+### 47.1 Stato di contesto e segnale evento sono due cose diverse
+
+`mtTableAllBull`/`mtTableAllBear` descrivono uno stato congiunto: EMA4 sopra/sotto EMA5, RSI14 sopra/sotto 50, close simultaneamente sopra/sotto EMA21, SMA50, EMA55, EMA89 ed EMA750. La tabella `allBullish/allBearish` espone condizioni sostanzialmente corrispondenti come stato di contesto; non è di per sé il segnale Master Trend.
+
+Il segnale evento richiede anche il crossover EMA4/EMA5 sulla barra corrente, RSI14 >50/<50, prezzo oltre tutte le medie, gate candle (Stochastic K >52/<48 oppure breakout EMA89 confermato in time filter oppure engulfing KCandle valido), time filter, VWAP/EMA750/Butterworth opzionali, Volatility Score, Sweep Master, BPR Master, MT Candle Master e SuperTrend Master. È quindi un trigger di transizione con una serie di conferme e filtri, non la semplice condizione “trend rialzista”.
+
+Il Master Trend Table e `mtTableAllBull` sono correlati: il primo visualizza in gran parte gli stessi ingredienti. Non contarli come due conferme. `Current Trend` nella tabella usa un'altra regola ancora: VERY BULL/BEAR con tutti i componenti, BULL/BEAR se close ed EMA750/VIDYA sono concordi, altrimenti neutral. La UI contiene dunque almeno tre semantiche: stato completo, trigger crossover e trend sintetico.
+
+### 47.2 Linea Master Trend e rejection
+
+Quando scatta un segnale, il codice crea una linea orizzontale al prezzo `open` della candela segnale, estesa per `masterTrendLineExtension` (default 25 barre). La rejection successiva richiede una candela con wick che attraversa la linea e open/close entrambi dalla parte corretta: bullish `low <= linePrice`, `open > linePrice`, `close > linePrice`; bearish speculare. La condizione viene valutata a barra corrente, con time filter, EMA750/Butterworth opzionali, SuperTrend e ATR Mode; non eredita Volatility Score, Sweep Master, BPR Master o MT Candle Master.
+
+Il loop scansiona le linee dalla più recente alla più vecchia e interrompe alla prima rejection. Su una barra che soddisfa più linee, l'evento aggregato non conserva il riferimento esplicito alla linea. Il MIE deve registrare `master_trend_line_id`, prezzo open sorgente, barra/time origine, expiry e filtro applicato.
+
+### 47.3 First touch è distinto da rejection
+
+`checkMTLineFirstTouch()` considera touch qualsiasi intersezione del range OHLC con la linea entro la sua estensione. Non richiede wick rejection, close dalla parte corretta né chiusura barra. La direzione è determinata dalla posizione della close rispetto a EMA750 e dai filtri EMA750/Butterworth/SuperTrend/ATR Mode. La linea viene marcata `touchedForEntry` solo se il touch è direzionalmente valido. Con overlap disattivato segnala una volta per linea; con overlap attivo la stessa linea può produrre nuovi ingressi a ogni successivo touch. Il consumer Trade Manager può quindi ricevere un prezzo teorico linea durante la barra.
+
+### 47.4 Best MT Hour — statistica distinta e limitata
+
+Il segnale Master Trend crea una simulazione oraria separata: entry = close della barra segnale; TP e SL = distanza pari all'intero range high-low della barra, quindi RR 1:1. Si inizia a valutare dalla barra successiva. Se TP e SL sono entrambi toccati nella stessa barra, è classificata come perdita. Il bucket orario usa `hour(time, getTimezoneString())`; con UTC+1 fisso la classifica eredita lo stesso limite timezone/DST. Non sono inclusi spread, slippage, commissioni o fill model e il test non prova la sequenza intrabar. È una statistica descrittiva interna, non validazione robusta della strategia.
+
+## 48. Butterworth e VIDYA — detector di rejection
+
+### 48.1 Butterworth
+
+Il filtro è un IIR ricorsivo a due poli per default (lunghezza 20, sorgente close); la variante a tre poli esiste ma non è il default. La rejection bullish richiede: candela verde, low <= BF, corpo interamente sopra BF (`min(open,close)>BF`), close sopra EMA locale BF (default EMA5), VWAP opzionale, EMA750 opzionale, ATR Mode e i filtri Volatility Score, Sweep Master, BPR Master, MT Candle Master e SuperTrend Master. Bearish speculare.
+
+È un pattern wick-touch + body hold sulla linea filtrata, non un crossover del filtro. `showBFRejection` governa la produzione del detector; `enableButterworthFilter` governa il filtro master per altri segnali e il plot, ma non sostituisce il toggle `showBFRejection`. La rejection può quindi essere attiva anche se la linea BF non è visualizzata (a seconda di Clean Mode/plot settings).
+
+### 48.2 VIDYA
+
+`vidya_calc` usa momentum 20, CMO assoluto come coefficiente adattivo, alpha base da length 10 e restituisce una SMA(15) del valore ricorsivo. La linea cambia regime con close crossover/crossunder rispetto alla VIDYA; con `band_distance=0.0`, le bande coincidono con la linea, quindi non esiste margine ATR positivo. Al cambio trend la linea viene interrotta e i volumi up/down accumulati vengono azzerati.
+
+Il cosiddetto Buy/Sell Volume è volume delle candele close>open e close<open accumulato dal flip VIDYA, non classificazione aggressor-side. `avg_volume_delta` normalizza la differenza tra i due accumuli; non equivale a delta bid/ask.
+
+VIDYA rejection usa il valore `vidya_value` (non il punto visibile della linea `vidya_plot_value` che può essere `na` sul flip), con wick touch e corpo interamente dall'altro lato, candela direzionale, EMA locale default 5, VWAP/EMA750/ATR Mode e gli stessi master filters di BF. Detector abilitato da `showVidyaRejection`, indipendentemente dal display `showVidyaLine`.
+
+## 49. KCandle / Engulfing — semantica effettiva
+
+Bullish KCandle: candela precedente bearish, candela corrente bullish, open corrente <= close precedente e close corrente >= open precedente. Bearish è speculare. È engulfing del corpo, non obbliga a inglobare high/low/wick precedenti. Validità direzionale richiede close sopra EMA configurabile `emaLen` (default 750) per bull e sotto per bear.
+
+L'evento engulfing viene riusato come componente del gate candle Master Trend e come possibile prima candela di un nuovo stato. Le linee 25/50/75 e la Golden Area sono solo overlay; la loro creazione richiede `showKCandleLines`, time filter e alcuni master filters. `showGoldenArea` controlla il box, non l'esistenza dell'engulfing. Il bar color KCandle richiede `showKCandleBarcolor` e `isOrangeFiltered`, che applica Sweep/BPR/VWAP/EMA750/Butterworth/SuperTrend/ATR Mode ma non Volatility Score né MT Candle Master. Questi overlay non sono segnali indipendenti.
+
+Lo Stochastic per bar color e first stochastic candle è K = SMA(Stoch(10),3), D = SMA(K,3); K>52 è stato bullish, K<48 bearish, zona stretta 47–53 gialla. Tra 48 e 52 il colore può restare `na`/non classificato. La prima candela Stochastic scatta quando si entra per la prima volta sopra 52 o sotto 48, e passa `passesAllMasterFilters()`.
+
+## 50. Rilievi Master Trend, BF, VIDYA e KCandle
+
+- **TS-G84 — Master Trend state/trigger/UI are distinct:** stato tabellare, crossover trigger e Current Trend hanno semantiche diverse ma condividono indicatori; deduplicare.
+- **TS-G85 — MT rejection filter mask is narrower:** non eredita Volatility Score, Sweep/BPR Master e MT Candle Master; non assumere filter mask universale.
+- **TS-G86 — MT line first touch is intrabar:** basta intersezione OHLC, senza close confirmation; overlap può consentire ritocchi ripetuti sulla stessa linea.
+- **TS-G87 — Best MT Hour is simplified RR1:1 simulation:** entry close, stop/target = range barra, same-bar ambiguity loss; nessun costo/fill model.
+- **TS-G88 — BF rejection is wick/body hold:** detector distinto dal master filter BF; dipende da showBFRejection, non solo da enableButterworthFilter.
+- **TS-G89 — VIDYA Buy/Sell Volume is candle-body proxy:** accumulo volume per segno candela tra trend flip, non order flow.
+- **TS-G90 — VIDYA detector vs plotted line:** rejection usa vidya_value anche quando vidya_plot_value è na sul flip; display toggle indipendente.
+- **TS-G91 — KCandle engulfing is body-only:** non richiede engulfing di high/low; overlay lines/golden area non sono conferme separate.
+- **TS-G92 — KCandle bar-color filter mask differs:** isOrangeFiltered non include Volatility Score né MT Candle Master; non generalizzare il gate.
+
