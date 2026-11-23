@@ -357,3 +357,21 @@ Alla formazione l'ingresso simulato usa il `close` della barra che conferma il p
 
 AMD-G01, G13, G14, G15, G16, G17 e G18 sono rilievi prioritari per la futura replica. G01 riguarda il lifecycle delle zone; G13 la validità della sequenza; G14/G18 l'affidabilità della simulazione; G15/G16 la coerenza di capacità e metriche; G17 la corretta attribuzione temporale. L'AMD può restare una metodologia candidata, ma il suo output non va trattato come prova indipendente o segnale operativo finché queste semantiche non sono rese esplicite.
 
+
+
+
+### 5.4 TrendSurfer — prima tranche di analisi dettagliata
+
+È stato creato `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md` con la prima scomposizione di filtri globali, MT Candles, Volatility Score, ATR Mode, Butterworth, VIDYA/volume, sweep, BPR, OB, Master Trend, sessioni e mapping ai moduli repository.
+
+Rilievi iniziali da verificare/completare:
+- MT Candles Master Filter richiede una pila simultanea EMA4/5, RSI, EMA21, SMA50, EMA55, EMA89, EMA750: fortemente correlata al Master Trend e non evidenza indipendente.
+- Volatility Score misura ATR relativo alla sua media, non direzione né probabilità; il periodo di calibrazione cambia a scatti con il timeframe.
+- ATR Mode applica un limite unilaterale (bull: close ≤ upperBand; bear: close ≥ lowerBand), non un test simmetrico dentro il canale.
+- Volume direzionale VIDYA classifica volume per candela positiva/negativa; Volume Strength è volume/SMA(volume) × 5; nessuno dei due è aggressor-side order flow.
+- BPR pairing usa sovrapposizioni geometriche c1–c4 senza controllo esplicito del tipo FVG precedente; verificare se same-direction pairing è intenzionale.
+- BPR HTF usa request.security senza un contratto esplicito di barra HTF chiusa/lookahead; richiede audit storico/realtime.
+- OB deriva da z-score di variazione close e seleziona una candela estrema nel lookback; non è definizione universale di order block.
+- Sweep pivot deve diventare disponibile soltanto dopo le barre di conferma; Master Trend combina molte condizioni già conteggiate altrove.
+
+Stato: prima tranche statica, non audit completo. Nessun adapter e nessuna modifica runtime.
