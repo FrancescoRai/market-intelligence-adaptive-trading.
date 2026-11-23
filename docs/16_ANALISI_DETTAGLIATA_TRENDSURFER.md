@@ -443,3 +443,34 @@ Non trattare un alert come evento confermato a close senza controllare la sua fr
 - **TS-G27 — Filter masks differenti:** ogni famiglia applica un sottoinsieme diverso di master filters; non esiste un singolo filtro globale uniforme.
 - **TS-G28 — Alert duplication/timing:** alertcondition e alert() coesistono; frequenze per-bar e per-bar-close differiscono e possono duplicare notifiche.
 
+
+
+## 23. Entry-mode router e session LTF
+
+### 23.1 Entry modes
+
+Il Trade Manager non riceve un singolo segnale fisso: `entrySignalModeSW` seleziona tra Master Trend Signals, MT Line Rejection, MT Line First Touch, Order Block Rejection, VIDYA Rejection, Butterworth Rejection, Session External Rejection, Session Midline Rejection, EMA750 Rejection, Anomalous TP Signals, Anomalous TP Line Rejection, Anomalous TP Line First Touch, SuperTrend, First MT Candle, First Stochastic Candle, BPR Out e, come fallback, Liquidity Sweep.
+
+La selezione avviene tramite catena condizionale: una sola modalità è valutata come trigger primario per ciascuna direzione. I filtri non sono uniformi: alcune modalità incorporano i master filters nel proprio detector, altre li applicano con `passesAllMasterFilters()`, altre ancora ereditano soltanto una parte. Perciò l'entry mode e il filter mask devono essere registrati separatamente.
+
+**Anomalous TP Signals:** la mappatura è intenzionalmente incrociata nel router: ingresso long è attivato da `tpBearAnomaly`, ingresso short da `tpBullAnomaly`, entrambi con master filters della direzione di ingresso. Non scambiare la direzione del marker TP anomalo con quella dell'eventuale entry candidate. L'Anomalous TP Line Rejection/First Touch sono invece eventi distinti calcolati sulle linee create da quei marker.
+
+**First Stochastic Candle:** scatta quando Stochastic K passa sopra 52 o sotto 48 rispetto alla barra precedente; non è un cross K/D. **First MT Candle:** è la prima barra in cui la tabella MT passa da non-bull a bull o da non-bear a bear. Questi eventi di transizione non sono equivalenti al Master Trend Signal, che richiede il proprio set completo di condizioni.
+
+**MT Line First Touch:** il commento dichiara che non richiede conferma a chiusura; l'intersezione OHLC può avvenire intrabar. La linea può essere marcata touchedForEntry e non riutilizzabile quando overlap trades è disattivato. Il prezzo d'ingresso simulato è il livello della linea, non necessariamente un fill verificato dal percorso intrabar.
+
+### 23.2 Session lower-timeframe reconstruction
+
+Su timeframe intraday fino a H1, quando il grafico è sopra M1, il sorgente usa `request.security_lower_tf` a 1 minuto per ricostruire high/low delle finestre Tokyo/London/New York. La barra del grafico appartiene alla sessione se si sovrappone temporalmente alla finestra, non soltanto se la sua apertura cade al suo interno. Se gli intrabar sono disponibili ma nessun minuto ricade nella finestra, la funzione restituisce `na`; se i dati intrabar non sono disponibili, ricade sul range della barra grafico. Questo fallback rende la precisione del range dipendente dalla copertura intrabar.
+
+Le estensioni delle linee sono convertite da minuti configurati a numero di barre sul timeframe corrente. I livelli definitivi restano quindi soggetti a granularità e disponibilità del feed lower timeframe. Non replicare con un semplice confronto dell'orario di apertura barra.
+
+## 24. Rilievi entry/session
+
+- **TS-G29 — Entry mode è un router discreto:** numerose famiglie sono selezionabili, con filtri diversi; registrare modalità e filter mask per ogni proposta.
+- **TS-G30 — Anomalous TP direction mapping:** entry long da tpBearAnomaly e short da tpBullAnomaly; separare direzione del marker e direzione del setup.
+- **TS-G31 — First Stochastic/MT Candle sono transizioni:** K threshold 52/48 e cambio stato MT, non segnali equivalenti ai rispettivi indicatori completi.
+- **TS-G32 — MT Line First Touch intrabar:** nessuna conferma close; livello teorico di ingresso non prova fill eseguibile.
+- **TS-G33 — Session range dipende da LTF data:** usa intrabar 1m sopra M1 fino a H1, con fallback OHLC del timeframe chart se i dati non sono disponibili.
+- **TS-G34 — Session overlap semantics:** appartenenza per sovrapposizione temporale della barra con finestra, non solo per bar open.
+
