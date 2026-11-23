@@ -597,3 +597,20 @@ Dettagli in docs/16 sezioni 45–46.
 |---|---|---|---|
 | TS-G83 | Session timezone tooltip mismatch | Tooltip sessioni dice auto asset timezone; getTimezoneString usa UTC+1 fisso per default (useUTC=true), senza DST; syminfo.timezone solo se useUTC=false. | Timezone IANA, DST e cutoff espliciti; non copiare offset fisso. |
 
+
+
+### 5.22 TrendSurfer — Master Trend, Butterworth, VIDYA e KCandle (TS-G84…TS-G92)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G84 | Master Trend state/trigger/UI distinti | Stato tabellare EMA/RSI, trigger crossover EMA4/5 con gate aggiuntivi, Current Trend sintetico. | Esportare feature e trigger separati, non contare tabella come conferma. |
+| TS-G85 | MT rejection filter mask ridotta | MT Line Rejection non eredita Volatility/Sweep/BPR/MT Candle Master. | Filter mask per detector e per call site. |
+| TS-G86 | MT first touch intrabar | Intersezione OHLC, senza close confirmation; overlap consente ritocchi ripetuti. | Touch provisional distinto da rejection confirmed. |
+| TS-G87 | Best MT Hour semplificato | Entry close, TP/SL = range candela, RR1:1, stessa barra ambigua = loss, senza costi. | Solo diagnostica, non performance validata. |
+| TS-G88 | BF rejection wick/body | Wick tocca BF, corpo interamente oltre, filtri dedicati; toggle detector separato dal BF master/display. | Detector e master filter distinti. |
+| TS-G89 | VIDYA Buy/Sell Volume proxy | Volume di candele verdi/rosse accumulato tra flip VIDYA, non aggressor flow. | Feature `candle_direction_volume_proxy`. |
+| TS-G90 | VIDYA value vs plotted value | Rejection usa vidya_value anche quando vidya_plot_value è na sul flip; display toggle indipendente. | Stato calcolato separato da rendering. |
+| TS-G91 | KCandle body engulfing | Corpo inglobante senza requisito di superare high/low precedenti; overlay non sono segnali separati. | Pattern geometry esplicita e provenance unica. |
+| TS-G92 | KCandle barcolor filter mask | isOrangeFiltered non include Volatility Score né MT Candle Master. | Non riutilizzare mask di un altro detector. |
+
+Dettagli in docs/16 sezioni 47–50.
