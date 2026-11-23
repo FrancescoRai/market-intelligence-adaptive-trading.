@@ -478,3 +478,7 @@ Famiglie da censire e confrontare:
 - macro/intermarket: tassi nominali/reali, USD, curve, equity futures, volatilità, credito, commodities e flussi cross-asset.
 
 Questa estensione non presume la disponibilità dei dati L2/L3, opzioni o execution proprietaria. Ogni famiglia deve dichiarare prerequisiti, latenza, qualità, mapping dello strumento e livello di inferenza consentito. “Istituzionale” non è un'etichetta assegnabile da una candela o da un volume elevato.
+
+## Matrice di capacità dei dati e prerequisiti istituzionali
+
+La capability matrix MT5/broker/provider è in [docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md](25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md). La disponibilità delle API MT5 non garantisce la presenza di DOM, OI, volume exchange o dati opzioni sul singolo simbolo. Ogni metodologia deve rispettare gli stati AVAILABLE_VERIFIED, AVAILABLE_LIMITED, BROKER_DEPENDENT_UNVERIFIED, EXTERNAL_PROVIDER_REQUIRED, NOT_AVAILABLE, STALE_OR_INCOMPLETE e LICENSE_RESTRICTED.
