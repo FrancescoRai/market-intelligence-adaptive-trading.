@@ -236,3 +236,7 @@ Il framework operativo di microstruttura, misure di liquidità, order flow, limi
 ## 15. Dealer positioning, opzioni e price discovery
 
 Per dealer inventory, opzioni, gamma hedging, FX internalisation, auction mechanics e price discovery cross-market si applica [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md). OI per strike/expiry non identifica il lato dealer né le coperture aggregate; GEX/DEX/gamma flip sono stime model-based a meno di dati participant-classified diretti. Le aste e NOII sono specifiche di venue e richiedono feed e schedule verificati.
+
+## 16. Auction/value framework
+
+Per la lettura dell'asta continua, TPO/Market Profile e Volume Profile consultare [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). Distinguere tempo a prezzo, volume a prezzo, order book/microstructure e call auction formale. Responsive/initiative sono interpretazioni contestuali, non identificazione di partecipanti o mandati istituzionali.
