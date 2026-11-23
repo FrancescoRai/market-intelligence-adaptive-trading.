@@ -967,3 +967,21 @@ Review cumulativa: Defendi pp.2–90/477; Nison pp.1–85/316; Villahermosa/Wyck
 Prossima tranche: continuare Defendi dal punto raggiunto su Heikin Ashi e poi proseguire su trend/indicatori; Nison da p.86 su Inverted Hammer e pattern successivi; Villahermosa da p.91 per la sequenza dettagliata degli eventi Wyckoff. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
 
 Vincoli invariati: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Quinta tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con review page-level: Defendi PDF pp.91–110, Nison pp.86–105, Villahermosa/Wyckoff pp.91–110. Leggere docs/36 §20–22.
+
+Decisioni da preservare:
+- Heikin Ashi è ricorsiva e smussata: mantenere raw OHLC e HA derived con formula/versione/seed distinti; mai usarla come prezzo eseguibile.
+- Trendline: pivot anchors, fitting, tolleranze e confirmation time espliciti. Break geometrico non equivale a reversal. S/R statiche/dinamiche sono reference zone, non prova di pressione/intent.
+- Volume aggregato non dimostra nuove aperture/chiusure, aggressor side o identità. Tenere source, venue, unità, sessione e comparabilità.
+- Nison: Inverted Hammer richiede contesto downtrend e conferma; Harami non è Inside Day; Harami Cross è variante; Tweezers richiedono matching tolerance e contesto; Belt-Hold iniziato a p.105, da proseguire.
+- Wyckoff: PS/PSY/SC/BC sono candidate/potential prima della conferma Phase A; reazione e Secondary Test sono successivi e necessari per confermare. Climax non è automaticamente estremo finale; exhaustion va distinta come variante/ipotesi. Attribuzioni a professional traders restano source claims.
+
+Review cumulativa: Defendi pp.2–110/477; Nison pp.1–105/316; Villahermosa/Wyckoff pp.2–110/248. Incompleta; visual review non sistematica; nessuna validazione empirica. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.111–130 (scenari support/resistance e indicatori/volume); Nison pp.106–125 (Belt-Hold, continuation patterns); Villahermosa pp.111–130 (climax, Automatic Rally/Reaction, Secondary Test e sequenza Phase A). Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
