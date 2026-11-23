@@ -42,14 +42,14 @@ Sono presenti 17 moduli Python applicativi:
 
 ## 3. Inventario test rilevato
 
-Sono presenti 13 file e 61 funzioni `test_*` (conteggio statico dei nomi, non esecuzione):
+Sono presenti 13 file e 63 funzioni `test_*` (conteggio statico dei nomi, non esecuzione):
 
 - `test_features.py`: 4
 - `test_fvg.py`: 6
 - `test_ipda.py`: 3
 - `test_liquidity.py`: 4
 - `test_liquidity_states.py`: 6
-- `test_market_state.py`: 3
+- `test_market_state.py`: 5
 - `test_methodology.py`: 4
 - `test_multi_timeframe.py`: 4
 - `test_pdf_registry.py`: 3
