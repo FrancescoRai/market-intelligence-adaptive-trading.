@@ -996,3 +996,29 @@ Lo Stochastic per bar color e first stochastic candle è K = SMA(Stoch(10),3), D
 - **TS-G91 — KCandle engulfing is body-only:** non richiede engulfing di high/low; overlay lines/golden area non sono conferme separate.
 - **TS-G92 — KCandle bar-color filter mask differs:** isOrangeFiltered non include Volatility Score né MT Candle Master; non generalizzare il gate.
 
+
+
+## 51. KCandle alerts, VIDYA volume initialization e stato UI
+
+### 51.1 KCandle alert toggle è accoppiato al disegno
+
+`kCandleBullSignalFiltered`/`kCandleBearSignalFiltered` richiedono `showKCandleLines=true`, oltre a time filter, VWAP, MT Candle Master, SuperTrend Master e ATR Mode. Non richiedono Volatility Score, Sweep Master, BPR Master, EMA750 Master o Butterworth Master. Il toggle chiamato "Show KCandle Lines" governa quindi anche la disponibilità dei segnali alert e non soltanto le linee. Inoltre `showGoldenArea` è valutato dentro lo stesso ramo `if ... showKCandleLines`: attivare Golden Area da solo, lasciando KCandle Lines off, non crea il box. Questo accoppiamento UI/calcolo va separato nel MIE.
+
+### 51.2 VIDYA volume accumulator: stato iniziale
+
+`up_trend_volume` e `down_trend_volume` sono dichiarate `var float` con valore iniziale `na`. Sono portate a zero soltanto quando `vidyaTrendFlip` è vero; altrimenti il codice somma volume a `na`, che resta `na`. Fino al primo flip VIDYA, i valori della dashboard Buy/Sell Volume e il delta derivato possono quindi risultare `na`/non disponibili. Il MIE deve rappresentare `not_initialized`/`warmup`, non trasformare automaticamente un valore mancante in zero. Il testo `delta_volume_percent` converte la differenza tra volumi candle-up/down in percentuale rispetto alla loro media aritmetica; non è delta bid/ask e può arrivare a ±200% secondo questa normalizzazione.
+
+### 51.3 Detector e presentation coupling
+
+- `showBFRejection` e `showVidyaRejection` sono toggle del detector, non solo display.
+- `showVidyaLine` governa soltanto il plot; VIDYA rejection può funzionare con linea nascosta.
+- `enableButterworthFilter` governa plot/filtro master, ma il detector BF ha toggle dedicato `showBFRejection`.
+- `showKCandleBarcolor` governa colorazione, mentre `showKCandleLines` governa anche linee, Golden Area e KCandle alert signal.
+
+## 52. Rilievi KCandle/VIDYA aggiuntivi
+
+- **TS-G93 — KCandle lines toggle gates alerts:** `showKCandleLines` è condizione del segnale KCandle alert, non solo display.
+- **TS-G94 — Golden Area nested under KCandle Lines:** `showGoldenArea=true` non basta se `showKCandleLines=false`.
+- **TS-G95 — VIDYA volume accumulators start as na:** dashboard volume/delta non inizializzati fino al primo VIDYA trend flip; distinguere warmup da zero.
+- **TS-G96 — Candle volume delta is nonstandard normalization:** differenza up/down candle volume divisa per media aritmetica, non aggressor delta.
+
