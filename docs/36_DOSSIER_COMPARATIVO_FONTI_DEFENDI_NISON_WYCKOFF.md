@@ -313,3 +313,62 @@ La fonte attribuisce il flusso di controparte e il climax a professional traders
 ## 22. Changelog
 
 - 2026-11-23: quinta tranche page-level; Defendi pp.91–110, Nison pp.86–105, Villahermosa/Wyckoff pp.91–110. Aggiunte regole su Heikin Ashi ricorsivo, trendline/SR/volume, Harami/Tweezers/Belt-Hold e lifecycle Wyckoff PS/PSY/SC/BC.
+
+
+## 23. Sesta tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 23.1 Defendi — PDF pp.111–130
+
+Le pp.111–115 completano gli scenari volume-price sui test di supporto e la costruzione dei canali. La fonte associa variazioni di volume a ipotesi su pressione, chiusura short, nuove posizioni long e assorbimento; tali attribuzioni non sono osservabili dal solo volume aggregato. Gli scenari vanno codificati come combinazioni misurabili di direzione/range/volume relativo e risposta al livello, lasciando le motivazioni come ipotesi. I canali derivano da trendline primaria e return line parallela; entrambe necessitano di anchor/pivot, fitting e revisione versionati.
+
+Le pp.116–124 descrivono strategie trend-following sui ritracciamenti verso i bordi del canale, rottura della trendline principale, accelerazione oltre return line e proiezione del target pari all'ampiezza del canale. Sono ipotesi operative della fonte, non regole da assumere valide: breakout, acceleration e target devono essere eventi distinti, con parametri, invalidazione e test OOS. Un target geometrico non è un prezzo atteso certo.
+
+Le pp.124–127 spiegano breakout statici come possibile accelerazione dovuta a stop di posizioni contrarie e ingresso trend-following. È una narrativa plausibile ma non deducibile dal solo superamento del livello: senza order-level/account positioning non si conoscono stop, inventory o partecipanti. Rilevare separatamente boundary breach, close beyond, displacement, range/volume response, follow-through e retest. La causal story su stop-loss/short squeeze resta SOURCE_CLAIM/HYPOTHESIS.
+
+Le pp.127–130 descrivono pullback e role reversal: supporto ceduto che può diventare resistenza e resistenza superata che può diventare supporto. Il sistema deve conservare l'identità del reference originario e creare un nuovo stato/lifecycle (broken, retest candidate, role-reversed confirmed, invalidated), non cancellare o riscrivere la storia del livello. Il retest non è obbligatorio né garantito.
+
+### 23.2 Nison — PDF pp.106–125
+
+Le pp.106–108 completano Belt-Hold: lunghezza del body, rarità/recenza e close oltre il livello della candela precedente sono considerati dalla fonte per valutare la configurazione. Codificare open-near-extreme, body/range, shadow, contesto e follow-through come feature distinte; la forza attribuita dall'autore è da verificare.
+
+Le pp.109–112 introducono Upside-Gap Two Crows e Mat-Hold. La prima è una configurazione di reversal in uptrend con gap fra real bodies e due candele nere; la seconda è una variante di continuazione che richiede una successiva candela di conferma secondo le condizioni descritte. Sono pattern rari e la definizione deve preservare la distinzione body-gap vs session-gap, numero di barre e condizione di conferma.
+
+Le pp.112–113 descrivono Three Black Crows: tre candele ribassiste consecutive, close vicino ai minimi e aperture entro il real body precedente; la fonte la contestualizza dopo un advance maturo o a prezzi elevati. La variante Identical Three Crows è più restrittiva e rara. Misurare le geometrie e il contesto senza assumere un esito futuro.
+
+Le pp.114–117 descrivono Counterattack Lines: candele opposte con close uguale o quasi uguale, precedute da apertura fortemente nella direzione del trend e successivo ritorno al close precedente. La fonte le considera meno forti di Piercing/Dark Cloud perché non penetrano altrettanto nel body precedente. Il testo esplicita un punto cruciale: un reversal indicator può segnalare la fine del trend precedente senza produrre inversione direzionale; può seguire una fase laterale.
+
+Le pp.118–123 iniziano Three Mountains/Three Rivers e Three Buddha/inverted Three Buddha, analoghi rispettivamente a triple top/bottom e head-and-shoulders. L'autore riconosce definizioni differenti: tre tentativi di nuovi massimi/minimi oppure test ripetuti di una stessa fascia. La conferma dei Three Rivers richiede close sopra i picchi intermedi. La pluralità di definizioni va conservata in profili versionati, non risolta con una singola geometria universale. Non assumere che il numero tre abbia significato statistico intrinseco.
+
+### 23.3 Villahermosa Chaves — PDF pp.111–130
+
+Le pp.111–116 completano Automatic Rally (AR) e Automatic Reaction (AR nel contesto distributivo; mantenere namespace non ambiguo, ad esempio AUTOMATIC_RALLY vs AUTOMATIC_REACTION). La fonte considera l'ampiezza della reazione rispetto ai movimenti precedenti, progressiva contrazione di range e volume, e il punto finale della reazione per delimitare il range: Automatic Rally definisce il limite alto dopo Selling Climax, Automatic Reaction il limite basso dopo Buying Climax. Non sono regole meccaniche: l'autore ammette giudizio e assenza di soglie fisse. La reazione può aiutare a riconoscere retrospettivamente il climax autentico e il change of character; il timestamp di conferma va conservato.
+
+Le pp.117–120 descrivono AR e Automatic Reaction e propongono spiegazioni quali exhaustion of supply/demand, short/long covering e ingresso di nuovi partecipanti. Sono ipotesi causali dell'autore, non facts osservabili da OHLCV. Il motore deve registrare prezzo, range, volume normalizzato e sequenza; non inferire posizioni chiuse o nuove posizioni senza dati di inventory/flow indipendenti.
+
+Le pp.121–125 trattano Secondary Test (ST), quarto evento e conclusione della Phase A. La fonte privilegia contrazione di range e volume rispetto al climax, ma non impone necessariamente che il test resti oltre l'estremo del climax. La posizione del test all'interno del range fornisce contesto, non classificazione definitiva. Una volta iniziata Phase B, ulteriori test possono verificarsi su entrambi gli estremi; finché il range non rompe, accumulation/distribution può rimanere ambigua. Il sistema deve poter etichettare ST in Phase B senza forzare UA/UT/SOW/mSOW prima della conferma direzionale.
+
+Le pp.126–130 descrivono test sul bordo superiore/inferiore, UA/UT, ST as SOW/mSOW e test generici. La stessa azione può ricevere label diverse in base all'ipotesi di accumulation/reaccumulation vs distribution/redistribution, ma l'autore riconosce che l'etichetta corretta si conosce solo dopo la risoluzione del range. Il sistema deve distinguere action geometry da event classification, conservare l'ipotesi corrente e permettere UNKNOWN/AMBIGUOUS. Il test dopo Spring/Upthrust (Phase C) e il test dopo breakout (Phase D) sono contesti diversi e non vanno confusi.
+
+### 23.4 Implicazioni architetturali aggiuntive
+
+1. Canali: trendline primaria e return line devono essere oggetti geometrici distinti, con anchor, parallel offset, timeframe, fitting rule, lifecycle e invalidazione.
+2. Breakout: separare breach, close acceptance, displacement, follow-through, acceleration e pullback. Non inferire stop cascade o short squeeze senza dati diretti.
+3. Role reversal: conservare reference lineage e stati storici; un livello rotto può diventare candidato a ruolo opposto solo dopo retest/risposta, non automaticamente.
+4. Candlestick patterns: Belt-Hold, Upside-Gap Two Crows, Mat-Hold, Three Black Crows, Counterattack, Three Mountains/Rivers e Buddha hanno profili definitori versionati e dipendenze condivise con gli stessi OHLC/swing.
+5. Tre montagne/fiumi: consentire definizioni alternative (three pushes vs repeated tests), senza attribuire valore intrinseco al numero tre.
+6. Wyckoff AR/Automatic Reaction hanno namespace distinti; misura della reazione e contrazione range/volume sono feature, non regole meccaniche universali.
+7. ST Phase A e test Phase B/C/D hanno contesto e funzione distinti. Prima della risoluzione del range mantenere label ambigue e ipotesi concorrenti.
+8. Tutte le narrazioni su covering, professional traders, absorption e inventory restano claim/ipotesi senza flussi o posizionamento osservabili.
+
+## 24. Stato aggiornato della review
+
+- Defendi: PDF pp.2–130/477 lette nelle tranche documentate; ancora incompleta.
+- Nison: PDF pp.1–125/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–130/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 25. Changelog
+
+- 2026-11-23: sesta tranche page-level; Defendi pp.111–130, Nison pp.106–125, Villahermosa/Wyckoff pp.111–130. Aggiunti breakout/pullback/role reversal, pattern Nison di reversal/continuation e sequenza Wyckoff AR/AR/ST/Phase B.
