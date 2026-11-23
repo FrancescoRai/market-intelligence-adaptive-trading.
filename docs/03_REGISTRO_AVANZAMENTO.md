@@ -1037,3 +1037,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Stato cumulativo: Defendi pp.2–110/477, Nison pp.1–105/316, Villahermosa pp.2–110/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
 - Commit docs/36: 5a29565bba519d2d2e41c124006ad0551e7dd4c1.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Sesta tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 aggiornato con review page-level: Defendi PDF pp.111–130, Nison pp.106–125, Villahermosa/Wyckoff pp.111–130.
+- Defendi: scenari volume-price su supporti/resistenze, canali, breakout, target geometrici, pullback e role reversal. Stop/short squeeze e nuove aperture non deducibili dal solo OHLCV.
+- Nison: Belt-Hold, Upside-Gap Two Crows, Mat-Hold, Three Black Crows, Counterattack Lines, Three Mountains/Rivers e Buddha. Definizioni versionate; reversal non implica inversione direzionale.
+- Wyckoff: Automatic Rally/Reaction, Secondary Test, Phase B, UA/UT e test su estremi. Separare action geometry da classificazione metodologica; mantenere ambiguity finché range non risolve.
+- Stato cumulativo: Defendi pp.2–130/477, Nison pp.1–125/316, Villahermosa pp.2–130/248. Review incompleta, figure non verificate sistematicamente, nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
