@@ -538,3 +538,14 @@ Prossimo: verificare ciascuna famiglia congiuntamente sui tre documenti sorgente
 ### Cross-source decision register
 
 Consultare docs/17 sezione 25 e docs/13 sezione 5.34. Ogni famiglia è classificata come primitive riutilizzabile, adapter/state machine specifica o output legacy da non importare. La condivisione richiede equivalenza di formula, unità, causalità, available_at, dati richiesti, missingness e lifecycle; il nome comune non è sufficiente. Prossimo: trasformare questa matrice in una lista di decisioni aperte/chiuse per ciascuna primitive e definire test causali di replay prima del codice adapter.
+
+### Cross-source audit 1/6 — Liquidity, Swing e Sweep
+
+Completata la prima famiglia. Consultare docs/17 sezione 26 e docs/13 sezione 5.35. Non unificare i tre pattern:
+- TrendSurfer: pivot swing confermato; same-bar wick reclaim oppure delayed close re-entry.
+- Contrarian: livello profilo nearest; wick breach ATR 0.05 + close reclaim same-bar.
+- AMD: range rolling compresso; prima escursione oltre un bordo; FVG successivo con close rientrata, ma la prima candela FVG può precedere la manipulation.
+
+La primitive condivisa è la misurazione OHLC-reference con eventi atomici, non un booleano sweep. Conservare reference type/ID, origin_time, available_at, pattern variant, filter mask, source events e correlation group. Sweep Master TrendSurfer è stato derivato da sweep qualificato, non nuova evidenza. Nessun runtime modificato.
+
+Prossima famiglia: FVG e BPR, confrontando primitive FVG base, soglia ATR AMD, retest/mitigation e pairing BPR TrendSurfer. Dopo ogni famiglia aggiornare docs/17, docs/13, Registro e Handoff.
