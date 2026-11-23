@@ -14,7 +14,8 @@ Questo documento avvia la fase source-backed. A differenza della tassonomia docs
 
 | Source ID | Documento Library | Pagine recuperate | Dominio | Stato |
 |---|---|---:|---|---|
-| SRC-PA-01 | How To Trade Price Action.pdf | indice p.5; estratti pp.17, 120–122, 131 | Price Action, S/R, swing, trendline, canali, bias | Estratti semantici e pagine individuate; review completa non eseguita |
+| SRC-PA-01 | How To Trade Price Action.pdf | indice p.5; estratti pp.17, 120–122, 131; lettura diretta PDF pp.114–134 | Price Action, S/R, swing, trendline, canali, bias | Lettura page-level pp.114–134; review completa del libro/corpus non eseguita |
+| SRC-PA-02 | G. Defendi - L'analisi tecnica e i mercati finanziari.pdf | PDF pp.101–129 | S/R statici/dinamici, volume, trendline/canali, breakout e pullback | Lettura page-level parziale; review completa non eseguita |
 | SRC-WYK-01 | the_wyckoff_methodology_in_depth_how_to_trade_financial_markets.pdf — Rubén Villahermosa Chaves | PDF pp.12–18, 20–35, 37–44, 225–226, 232–238 | Onde, trend, S/R, range, Wyckoff phases/events, VPOC/VWAP, case studies | Estratto pagine; review selettiva |
 | SRC-WYK-02 | IL METODO DI RICHARD WYCKOFF (1873-1934).pdf | pp.8–11 | Fasi accumulazione/distribuzione e trading range | Estratti semantici; review completa non eseguita |
 | SRC-ICT-01 | Ict .pdf | glossario iniziale, pagina da confermare | Terminologia ICT | Glossario preliminare estratto |
@@ -414,3 +415,49 @@ Le voci sono candidate IDs per il catalogo e devono essere confrontate con gli a
 ## Matrice comparativa cross-methodology
 
 Il confronto iniziale tra le fonti consultate è stato separato in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). La matrice non sostituisce questa analisi source-backed: ne organizza le evidenze in termini di geometria, eventi, prerequisiti, sequenze e semantiche non equivalenti. Le lacune indicate in entrambi i documenti restano aperte.
+
+
+## 17. Nuova fonte Price Action — SRC-PA-02 G. Defendi
+
+Documento: G. Defendi, L'analisi tecnica e i mercati finanziari.pdf. Lettura diretta delle pagine PDF 101–129.
+
+### 17.1 Supporti e resistenze statici/dinamici — pp.101–103
+
+La fonte distingue aree statiche e dinamiche. Le trendline che uniscono massimi decrescenti o minimi crescenti funzionano rispettivamente come resistenza o supporto dinamico. Una rottura di un'area statica può essere seguita da accelerazione, ma la geometria del livello e la successiva interpretazione restano separate.
+
+### 17.2 Volume durante la formazione e il test di S/R — pp.103–115
+
+Defendi propone di osservare il volume quando si forma un minimo o un massimo e durante il successivo test:
+- un pivot accompagnato da volumi ridotti può riflettere una temporanea riduzione della pressione nella direzione precedente, senza prova di una nuova pressione opposta;
+- volumi elevati durante la formazione del pivot vengono interpretati dalla fonte come maggiore pressione nella direzione del rimbalzo;
+- per il test di resistenza e supporto vengono descritte quattro casistiche volumetriche per lato, combinando il comportamento dei volumi durante l'avvicinamento e durante la reazione.
+
+La fonte interpreta alcuni casi in termini di chiusura di posizioni long/short e apertura di nuove posizioni. Questa spiegazione va mantenuta come interpretazione dell'autore: volume aggregato e OHLC non identificano da soli aggressor side, apertura/chiusura o tipologia dell'operatore.
+
+### 17.3 Trendline, canali e return line — pp.115–124
+
+Il canale è costruito con trendline principale e return line parallela. La fonte distingue:
+- uptrend: trendline principale sui minimi crescenti, return line sui massimi crescenti;
+- downtrend: trendline principale sui massimi decrescenti, return line sui minimi decrescenti;
+- rottura della trendline principale come possibile segnale di inversione;
+- rottura della return line come possibile accelerazione del movimento in corso;
+- proiezione dell'ampiezza del canale come target teorico.
+
+Sono regole e letture attribuite alla fonte, non esiti garantiti.
+
+### 17.4 Breakout e pullback — pp.124–129
+
+La fonte descrive il breakout di un supporto/resistenza statico anche attraverso la possibile chiusura forzata in stop-loss delle posizioni dalla parte sbagliata e l'ingresso di nuovi trend follower. Il pullback è definito come ritorno verso la precedente zona di supporto/resistenza superata o ceduta: il vecchio supporto può diventare resistenza e la vecchia resistenza può diventare supporto.
+
+La sequenza va scomposta in eventi distinti: livello disponibile → break → eventuale accelerazione → ritorno/test → hold o failure. Non assegnare role reversal al solo primo attraversamento.
+
+### 17.5 Decisioni MIE derivate
+
+1. La Reference Map deve distinguere S/R statici e dinamici, conservando pivot anchor e formula delle trendline.
+2. La qualità del livello può includere misure volumetriche, ma il volume deve essere qualificato per feed e granularità.
+3. Le otto casistiche di test volumetrico descritte da Defendi restano una variante source-specific, da confrontare con Wyckoff e Auction Market Theory.
+4. Non inferire aggressor flow, posizioni long/short aperte o chiuse, né identità istituzionale dal solo volume aggregato.
+5. Breakout, pullback e role reversal devono essere eventi separati con timestamp e lifecycle.
+6. La rottura di trendline principale e return line deve restare distinta: la fonte attribuisce loro interpretazioni diverse.
+
+Stato: SOURCE_EXTRACTED_PARTIALLY; confronto multi-fonte e validazione non completati.
