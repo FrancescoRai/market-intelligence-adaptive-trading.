@@ -498,3 +498,7 @@ OI pubblico non rivela quale partecipante detiene ciascun lato. GEX non è stati
 ## Institutional positioning, capital flows e intermarket transmission
 
 Famiglie: COT (Legacy, Disaggregated, TFF; futures-only/combined), OI/positioning, ETF/ETP creations-redemptions e fund flows, holdings, official-sector flows, futures basis/curve, repo/funding/leverage, prime-broker/dealer positioning quando accessibile, intermarket lead-lag/conditional correlations, regime-conditioned cross-asset, Auction Market Theory/Market Profile (TPO separato da volume-at-price). Requisiti, limiti, point-in-time e validazione in [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md).
+
+## Auction Market Theory e Market Profile
+
+Famiglie: TPO/Market Profile, Volume Profile, session/composite profiles, Initial Balance/range extension, value migration, acceptance/rejection, balance/imbalance, responsive/initiative interpretation, day-type classification, HVN/LVN, naked POC, VWAP/anchored VWAP (famiglia distinta), venue call auctions/NOII. Requisiti, metric namespaces, mapping GC/XAUUSD e NQ/Nasdaq, Router e validazione in [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md).
