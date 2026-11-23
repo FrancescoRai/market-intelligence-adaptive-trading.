@@ -135,3 +135,15 @@ La prima slice è stata ampliata:
 - Temporalità: MT5 usa timestamp di apertura barra. Swing confermato soltanto all'apertura successiva alla chiusura della barra destra; break disponibile all'apertura successiva alla candela che ha chiuso oltre il livello. Non usare pivot_time come disponibilità dell'informazione.
 - `analyze-features` salva feature bars, swing events classificati e structure events.
 - Test aggiunti, non eseguiti. Prossimo: test end-to-end, snapshot Market State versionato, livelli giornalieri/sessione. No ordini/live.
+
+
+## Aggiornamento MIE — liquidity e Market State v0.1 (23 novembre 2026)
+
+- Nuovo `liquidity.py`: Previous Day/Week/Month High/Low, calcolati da periodi UTC completati. I livelli hanno `available_at` e non vengono esposti prima del primo dato del periodo successivo.
+- Limite: periodi UTC provvisori, non rollover/session calendar del broker; session highs/lows, holiday calendar e POC/VAH/VAL non implementati.
+- Nuovo `market_state.py`: snapshot JSON schema `0.1.0`, con latest OHLC, feature, swing/eventi confermati, livelli già disponibili, data quality, incertezze e missing information.
+- CLI `analyze-features` produce anche `previous_period_levels.parquet` e `market_state.json`.
+- Regime/direzione/volatilità/sessione sono deliberatamente `UNKNOWN` fino ai moduli di classificazione dedicati.
+- `src/README.md` aggiornato con comandi e output.
+- Test aggiunti ma NON eseguiti. Nessun test locale, nessun MT5 reale, nessuna CI/Actions.
+- Prossimo: regime classifier deterministico e liquidity swing-level state machine; successivamente multi-timeframe alignment. No execution/live.
