@@ -404,3 +404,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Distinti master filters applicati ai vari call site e alertcondition/alert() con frequenze diverse; introdotto requisito filter mask, provisional/confirmed, event identity e deduplica.
 - Aggiunti TS-G23…TS-G28 alla matrice 13 e sezioni 21–22 al documento 16.
 - Nessuna modifica runtime, nessun adapter, test, TradingView, backtest, CI/Actions o ordine avviato. Proseguire con revisione esaustiva di input/call site, funzioni secondarie e coerenza finale.
+
+
+## 2026-11-23 — TrendSurfer: entry-mode router e session LTF
+
+- Ricostruito il router dei trigger del Trade Manager: Master Trend, MT line rejection/first touch, OB, VIDYA, Butterworth, session rejection, EMA750, anomalous TP/line, SuperTrend, First MT/Stochastic Candle, BPR Out e Liquidity Sweep.
+- Rilevata la mappatura contrarian delle anomalous TP: entry long da tpBearAnomaly e short da tpBullAnomaly; marker TP e direzione proposta non coincidono.
+- First Stochastic Candle è una transizione K sopra 52/sotto 48; First MT Candle è un cambio di stato della tabella, non il segnale Master Trend completo.
+- MT Line First Touch non richiede close confirmation e assegna il prezzo della linea come entry teorica.
+- Session engine ricostruisce i range con request.security_lower_tf a 1m sopra M1 fino a H1, quando disponibile; fallback al range della barra chart. La finestra usa overlap temporale della barra.
+- Aggiunti TS-G29…TS-G34 alla matrice 13 e sezioni 23–24 al documento 16.
+- Nessuna modifica runtime, adapter, test/TradingView/backtest/Actions/CI o ordini. Resta da completare inventario totale input/call site, verificare alert e svolgere revisione incrociata conclusiva.
