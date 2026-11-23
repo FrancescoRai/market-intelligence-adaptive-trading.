@@ -927,3 +927,10 @@ Le SessionLine vengono scansionate dal più recente verso il più vecchio e, dop
 - **TS-G81 — Midline rejection has no breakout prerequisite:** è geometria wick/body rispetto alla metà del range, non external break-and-retest.
 - **TS-G82 — Rejection loop returns only first match:** scansiona linee recenti e fa break al primo evento; non espone tutte le linee qualificate.
 
+
+
+### 46.1 Nota timezone: tooltip e comportamento reale
+
+`getTimezoneString()` restituisce `UTC±offset` quando `useUTC=true` (default) e soltanto in alternativa `syminfo.timezone`. Il default `utcOffset=+1` è un offset fisso e non applica automaticamente DST. I tooltip dei campi Tokyo/London/New York affermano che la sessione si adatta automaticamente al timezone dell'asset, ma questo avviene solo se l'utente disattiva `useUTC`; con il default il riferimento è UTC+1 fisso. La stessa funzione è usata da time filters, session detection, orari delle statistiche e finestre operative.
+
+**TS-G83 — Timezone tooltip mismatch:** documentazione UI suggerisce asset timezone automatico, mentre default effettivo è UTC+1 fisso senza DST. MIE deve usare timezone IANA e regole DST esplicite; non copiare l'offset statico.
