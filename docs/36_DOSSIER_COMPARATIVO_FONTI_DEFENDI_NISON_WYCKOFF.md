@@ -890,3 +890,52 @@ L'ultima pagina della tranche avvia Momentum come differenza tra close corrente 
 ## 55. Changelog
 
 - 2026-11-23: sedicesima tranche; Defendi pp.261–270, Nison pp.236–245. Aggiunti McClellan, Summation Index, Hindenburg Omen, TRICK vs TRIN, RSI, Stochastic e Momentum.
+
+
+## 56. Diciassettesima tranche — Defendi pp.271–280, Nison pp.246–255
+
+### 56.1 Defendi — PDF pp.271–280
+
+Le pp.271–273 completano TRIN/Arms Index: rapporto Advance/Decline diviso per Up/Down Volume ratio. Valori sotto/sopra 1 indicano rispettivamente maggiore volume relativo sui titoli advancing/declining secondo la formula descritta. L'autore cita una media mobile a 10 periodi e soglie 0,90/1,20, ma queste soglie dipendono dall'universo e dalla metodologia; non vanno trasferite come costanti universali. TRIN è un breadth-volume ratio cross-sectional, non order flow aggressor di un singolo strumento.
+
+Le pp.274–278 trattano Total, Equity e Index Put/Call Ratio, come rapporto tra volume put e call. Separare rigorosamente:
+- Total Put/Call: universo aggregato definito dal provider;
+- Equity Put/Call: opzioni su singole azioni;
+- Index Put/Call: opzioni su indici.
+Il volume put/call non rivela da solo apertura/chiusura, buyer/seller, trade initiation, delta, strike distribution, expiry, moneyness, spread/complex trades, customer/dealer side o finalità. La lettura “retail specula / istituzionali coprono” è una generalizzazione attribuita all'autore, non osservabile dal solo ratio. Put volume elevato non prova acquisto netto di protezione: può includere vendita put, closing, rolls, spread e market making. Le soglie 0,5, 0,7, 1,0–1,2 sono source-specific e sensibili a composizione, scadenze e mix di prodotto. Medie mobili riducono rumore ma non aggiungono indipendenza informativa.
+
+Le pp.279–280 introducono market breadth basata sulla quota/numero di titoli sopra SMA 20/50/200 e soglie 80–85% / 15–20%. Sono misure cross-sectional di partecipazione e regime, non direttamente applicabili a XAUUSD; per Nasdaq serve un constituent universe point-in-time coerente (es. Nasdaq-100 se si analizza NQ). Le tre breadth line condividono la stessa price history dei componenti e le medie sono trasformazioni correlate; non contarle come tre conferme indipendenti.
+
+### 56.2 Nison — PDF pp.246–255
+
+Le pp.246–248 completano Momentum: differenza tra close corrente e close N periodi prima, zero-line, decelerazione e livelli estremi. La scala dipende da strumento, tick size, periodo e unità; livelli assoluti esemplificati per singoli futures storici non sono trasferibili. La nota distingue RSI (relative strength index) dalla relative strength equity vs benchmark: evitare ambiguità di nomenclatura. L'autore cita session-specific candles Tokyo/US per FX 24h: scelta della sessione modifica open/high/low/close e quindi pattern; registrare session template e timezone.
+
+Le pp.249–251 aprono volume e open interest. Nison descrive volume come misura ausiliaria dell'intensità, ma avverte di ritardi di reporting, spread trading e distorsioni su singoli contract month; opzioni e arbitraggio possono incidere sui volumi futures. I casi candlestick-volume (test a basso volume, engulfing ad alto volume) sono esempi interpretativi source-specific, non regole causali universali.
+
+Le pp.252–253 descrivono On-Balance Volume (OBV): volume aggiunto se close > close precedente, sottratto se close < precedente, invariato in caso di parità (specifica da fissare). OBV è una trasformazione cumulativa di volume e direzione close-to-close; non è aggressor delta, non identifica buyer/seller istituzionali e non osserva accumulazione reale. Divergenze OBV/prezzo sono feature candidate, dipendenti dal medesimo feed OHLCV.
+
+Le pp.253–255 introducono Tick Volume™ come numero di trade per intervallo, non numero di contratti/azioni scambiati. Un conteggio di tick/trade non rivela size, aggressor side, venue coverage o quantità negoziata. È distinto da MT5 “tick volume” in alcuni feed broker, che può rappresentare conteggio di aggiornamenti quote/ticks e non necessariamente eseguiti: il significato va verificato per broker e simbolo. Non equiparare automaticamente trade count, quote update count, contract volume e exchange volume. Esempi di divergenza tra prezzo e tick count non costituiscono prova di pressione buy/sell.
+
+### 56.3 Nuove regole e implicazioni per la MIE
+
+1. TRIN deve essere definito con formula, universo, volume source, sessione e trattamento di zero advances/declines o zero volume. Distinto da TRICK e da futures delta.
+2. Put/Call Ratio è volume-based sentiment/flow descriptor, non posizionamento netto né dealer gamma. Servono product taxonomy, exchange/provider, option class, expiry, timestamp, trade condition e revision policy.
+3. Non inferire retail vs institutional, hedging vs speculation, buyer vs seller o direzione dal solo put/call volume. Attribuzione richiede dataset con participant/customer classification affidabile, quando disponibile.
+4. Total, Equity e Index Put/Call non sono confrontabili senza universo e metodologia omogenei; le soglie storiche sono candidate features da validare, non regole.
+5. Breadth sopra SMA20/50/200 richiede constituent membership point-in-time, corporate actions e survivorship control; per NQ preferire universo esplicito Nasdaq-100 se coerente con il target.
+6. OBV è cumulative close-direction × volume; non è CVD/delta e non prova accumulazione/distribuzione.
+7. Distinguere exchange volume, contract volume, trade count, quote/tick update count e MT5 tick volume specifico del broker.
+8. Per futures, verificare timestamp di pubblicazione volume e dati per contract month; spread/roll/option arbitrage possono contaminare il dato.
+9. Session template e timezone fanno parte del data contract delle candele, specialmente per FX/futures con sessioni multiple.
+
+## 57. Stato cumulativo dopo la diciassettesima tranche
+
+- Defendi: PDF pp.2–280/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–255/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+
+## 58. Changelog
+
+- 2026-11-23: diciassettesima tranche; Defendi pp.271–280, Nison pp.246–255. Aggiunti TRIN, Put/Call taxonomy, breadth sopra medie, Momentum, OBV, volume e tick volume.
