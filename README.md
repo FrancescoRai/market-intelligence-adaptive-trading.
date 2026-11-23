@@ -119,3 +119,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Source Registry & Research Gap Register
 - [Source Registry & Research Gap Register](docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md): schema unificato di provenienza/stato delle fonti, seed istituzionali conservativi e lacune di ricerca prioritarie per i nove domini A–I. Gli stati DISCOVERED/SOURCES_IDENTIFIED non attestano acquisizione o assimilazione.
+
+
+## Riconciliazione corpus 86 PDF
+- [Riconciliazione corpus 86 PDF](docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md): verifica dei 86 record SRC-001…SRC-086, unicità degli ID, metadati inventariati e collegamenti Library esplicitamente presenti. Non attesta download, hash o review completa.
