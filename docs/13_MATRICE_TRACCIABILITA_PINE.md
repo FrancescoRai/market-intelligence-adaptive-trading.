@@ -1,0 +1,208 @@
+# 13 — Matrice di tracciabilità dei tre Pine Script
+
+Versione: 0.1 — inventario sorgente iniziale  
+Data: 2026-11-23  
+Stato: **PARZIALE — inventario e mappatura per famiglie; non equivale ancora a scomposizione completa funzione per funzione**  
+Fonte primaria: `Sistema Istituzionale di Trading Oro-Nasdaq.pdf`, 67 pagine, Libreria ChatGPT  
+SHA-256 della copia materializzata per l'analisi: `0ffb602f8f2ff4434ee50e0b8e1803008e3965028ba8dc963fcdc4408ad40cdc`
+
+---
+
+## 1. Scopo e regole di lettura
+
+Questo documento avvia la tracciabilità dei tre script sorgente. Serve a impedire che una traduzione Python riduca il comportamento originale a pochi indicatori o che lo stesso calcolo venga implementato più volte.
+
+Regole:
+
+1. Il Pine Script è la fonte primaria per stabilire cosa fa l'indicatore; il Blueprint definisce invece come riutilizzare le sue evidenze nel sistema.
+2. Ogni logica deve essere classificata come misura, detector, filtro, stato, gestione trade, statistica o presentazione.
+3. Una formula presente nel Pine non diventa automaticamente una regola approvata del Market Intelligence Engine.
+4. I nomi BUY/SELL e gli score dell'indicatore non sono una decisione del sistema né una probabilità calibrata.
+5. Ogni comportamento che dipende da barra corrente, pivot confermato, `request.security`, sessione o stato persistente deve essere verificato per causalità e repaint prima della replica.
+6. Non si rimuove una logica perché sembra accessoria: si documenta prima la sua funzione e poi si decide se appartiene al Market State, all'Opportunity Assessment, al Trade Management o soltanto alla UI.
+7. La matrice resta PARZIALE finché tutte le espressioni, dipendenze, input, reset e transizioni dei tre script non sono state tracciate.
+
+## 2. Identificazione dei sorgenti
+
+| Script | Versione dichiarata nel sorgente | Posizione nella fonte PDF | Estensione del blocco estratto* | Stato |
+|---|---|---:|---:|---|
+| Contrarian Level Strength PRO v20 FIX | Pine v5 | pp. 17–21 | 388 righe di testo estratto | Inventario iniziale |
+| Accumulazione Manipolazione Distribuzione (AMD) | Pine v6, AMD v1.0 nella dashboard | pp. 35–38 | 266 righe di testo estratto | Inventario iniziale |
+| TrendSurfer Pro 8.6 | Pine v6; dashboard riporta anche v.8.67 | pp. 38–57 | 1.546 righe di testo estratto | Inventario iniziale |
+
+*Le righe sono quelle prodotte dall'estrazione testuale del PDF, non il conteggio delle righe originali nell'editor TradingView. La versione TrendSurfer va chiarita: titolo 8.6 e dashboard 8.67 non coincidono. La fonte contiene anche descrizioni/release notes MagoForce, ma in questo documento non vengono confuse con un quarto Pine Script completo.
+
+## 3. Contrarian Level Strength PRO v20 FIX
+
+### 3.1 Famiglie di logica individuate
+
+| ID | Famiglia sorgente | Elementi presenti nel codice | Destinazione candidata | Stato analisi |
+|---|---|---|---|---|
+| CLS-01 | Configurazione e profili | preset Manuale/Scalping/Intraday/Conservativo; profili simbolo; fino a 6 livelli e relativi pesi per ciascuno di 4 profili | Configuration / Level Registry | Da scomporre |
+| CLS-02 | Selezione livello | profilo attivo, livelli configurati, livello più vicino, peso, livello successivo sopra/sotto | Level Registry / Level Context | Da scomporre |
+| CLS-03 | Avvicinamento | distanza in ATR, direzione di arrivo su lookback, pre-alert e touch | Level Approach Detector | Da scomporre |
+| CLS-04 | Forza di arrivo | movimento assoluto/ATR, range medio/ATR, volume relativo; score composto 40/30/30 | Arrival Dynamics Measurement | Da scomporre |
+| CLS-05 | Order flow stimato | pressione buy/sell stimata dalla posizione della close nel range OHLC; delta percentuale, climax e assorbimento presso il livello | Candle Pressure Proxy / Reaction Evidence | Da scomporre |
+| CLS-06 | Divergenza MACD | MACD, pivot prezzo e istogramma, confronto pivot precedenti, filtro di prossimità al livello | Momentum Divergence Detector + Swing Primitive | Da scomporre |
+| CLS-07 | Filtri di contesto | compressione, estensione da EMA in ATR, SuperTrend, EMA HTF/EMA lenta | Regime / Trend Context | Da scomporre |
+| CLS-08 | Qualità del livello | conteggio tocchi nel lookback e classificazione FRESCO/USATO/DEBOLE | Level Interaction Lifecycle | Da scomporre |
+| CLS-09 | Reazione e sweep | classificazione test/rifiuto/rottura; sweep long/short e condizioni di rientro | Sweep / Rejection / Acceptance Detectors | Da scomporre |
+| CLS-10 | Bias e decisione proprietaria | bias MEGLIO LONG/SHORT, decisione raw, filtri e blocchi | Non trasferire come decisione; scomporre in evidenze | Da scomporre |
+| CLS-11 | Score probabilistico | score qualità, score long/short e campo denominato probabilità | Research-only finché non ricostruito e calibrato | Rischio noto |
+| CLS-12 | Gestione livello/trade | livello usato/invalidato, direzione trade attiva, prezzo entrata, protezione, stop/target/EMA uscita | Trade Management Evidence, non MIE entry | Da scomporre |
+| CLS-13 | Statistiche e UI | win/loss, win rate, dashboard, label, plot, alertcondition | UI/Research reporting; separare dal motore | Da scomporre |
+
+### 3.2 Osservazioni tecniche già verificabili
+
+- Il cosiddetto Order Flow è esplicitamente stimato: buy/sell pressure deriva dal volume totale e dalla posizione della close nel range della candela. Non è bid/ask delta né order flow centralizzato.
+- La forza di arrivo è un composito deterministico di movimento, range e volume relativo. I pesi 40/30/30 e le soglie preset sono parametri sorgente, non pesi validati.
+- La qualità del livello è basata sul numero di tocchi nel lookback. La semantica dei tocchi, il trattamento dei tocchi multipli ravvicinati e il lifecycle del livello richiedono verifica puntuale.
+- Il codice espone un valore chiamato probabilità e percentuali LONG/SHORT: non vanno esposti nel sistema come probabilità statistiche finché formula, normalizzazione e calibrazione non sono state verificate.
+- La divergenza MACD dipende da pivot prezzo e MACD: la disponibilità deve essere ritardata fino alla conferma del pivot, non attribuita retroattivamente alla barra pivot.
+- I livelli sono forniti tramite profili manuali/automatici nel sorgente. Non sono equivalenti ai livelli strutturali, sessionali o di liquidità già costruiti nel MIE.
+
+## 4. AMD — Accumulazione Manipolazione Distribuzione
+
+### 4.1 Famiglie di logica individuate
+
+| ID | Famiglia sorgente | Elementi presenti nel codice | Destinazione candidata | Stato analisi |
+|---|---|---|---|---|
+| AMD-01 | Parametri fase | lunghezza range, ampiezza massima in ATR, finestra di ricerca manipolazione, soglia minima FVG/ATR | AMD Adapter configuration | Da scomporre |
+| AMD-02 | Finestre temporali | timezone UTC/offset, tre filtri orari/sessioni | Session Context condiviso | Da scomporre |
+| AMD-03 | Range di accumulazione | range high/low e confronto con ATR; stato di accumulazione | Compression / Range Primitive + AMD state | Da scomporre |
+| AMD-04 | Manipolazione | superamento di uno degli estremi del range, flag direzionali ed estremo della manipolazione | Liquidity Sweep / AMD transition | Da scomporre |
+| AMD-05 | FVG | gap a tre candele, soglia minima proporzionale ad ATR, direzione | FVG Primitive condivisa + parametri AMD | Da scomporre |
+| AMD-06 | Sequenza e finestra | ricerca di manipolazione e FVG entro manLook dalla fase di accumulazione | AMD State Machine | Da scomporre |
+| AMD-07 | Entry mode | ingresso alla formazione FVG oppure setup pendente fino al retest | Opportunity lifecycle sperimentale, non ordine | Da scomporre |
+| AMD-08 | Lifecycle FVG | zone estese, mitigazione configurabile per wick/close/touch, rimozione/visualizzazione | FVG Zone Lifecycle condiviso | Da scomporre |
+| AMD-09 | Filtro EMA | EMA Master e autorizzazione long sopra / short sotto | Trend Context filter | Da scomporre |
+| AMD-10 | Trade state | trade attivi e setup pendenti in array; gestione sovrapposizione/piramidazione | Trade Management separato | Da scomporre |
+| AMD-11 | SL/TP/BE/trailing | ATR stop, RR, break-even, trailing, high-water mark e sessione | Risk/Trade Management research-only | Da scomporre |
+| AMD-12 | Statistiche | trade per sessione, win rate, punti/R, best session, contatori | Research reporting | Da scomporre |
+| AMD-13 | Presentazione | box, label, tabella, alert | UI / alert adapter | Da scomporre |
+
+### 4.2 Osservazioni tecniche già verificabili
+
+- Il sorgente AMD non è soltanto un detector di fase: include un sistema operativo completo di pending setup, trade attivi, piramidazione e gestione SL/TP/BE/trailing.
+- La sequenza deve essere ricostruita in modo causale: il range candidato deve essere noto prima della rottura; la manipolazione non può essere confermata usando informazioni future; FVG e retest hanno timestamp di disponibilità distinti.
+- Il sorgente permette ingresso alla formazione o al retest FVG. Le due modalità devono restare varianti sperimentali distinte.
+- La mitigazione FVG può dipendere da wick, close o touch: il detector FVG già presente nel repository non implementa ancora l'intero lifecycle AMD.
+- La logica di gestione trade non deve essere incorporata nella state machine descrittiva AMD né diventare autorizzazione all'esecuzione.
+
+## 5. TrendSurfer Pro 8.6
+
+### 5.1 Famiglie di logica individuate
+
+| ID | Famiglia sorgente | Elementi presenti nel codice | Destinazione candidata | Stato analisi |
+|---|---|---|---|---|
+| TS-01 | Timezone e finestre | UTC/offset e tre filtri temporali | Session Context condiviso | Da scomporre |
+| TS-02 | Volatilità | ATR configurabile, volatility score, ATR mode e filtri di range | Volatility Measurements / Regime | Da scomporre |
+| TS-03 | Liquidità | liquidity sweep, livelli PD, session levels e filtri sweep | Liquidity / Sweep lifecycle | Da scomporre |
+| TS-04 | BPR | rilevamento imbalance/FVG sovrapposti, BPR corrente e MTF/HTF BPR, ingresso/uscita zona | BPR Primitive + BPR lifecycle | Da scomporre |
+| TS-05 | Volume | filtri volume, volume strength 1–10, volume up/down e relativi alert | Volume Measurements, con limiti feed | Da scomporre |
+| TS-06 | Filtri trend | EMA multiple, EMA750, VWAP, Butterworth 2/3 poli, VIDYA e SuperTrend | Trend/Regime Context | Da scomporre |
+| TS-07 | K-Candle / Boost | pattern candlestick/engulfing e filtri di conferma | Candle Pattern Primitive | Da scomporre |
+| TS-08 | Order Block | rilevamento OB, creazione zone bullish/bearish, overlap e rejection | OB Detector + Zone Lifecycle | Da scomporre |
+| TS-09 | Master Trend | segnali compositi, filtri VWAP/EMA/Butterworth/volume/sweep/BPR/MT candle/SuperTrend | TrendSurfer Adapter; non copiare il voto composito | Da scomporre |
+| TS-10 | Rejection | reazioni su Butterworth, VIDYA, VWAP, session external/midline, EMA750 e Master Trend | Rejection Primitive + Context Adapter | Da scomporre |
+| TS-11 | Session engine | Tokyo/London/New York, high/low, midline, finestre, estensioni, overlap barra-sessione | Session Engine condiviso | Da scomporre |
+| TS-12 | Sweep trade manager | trade aperti, stop/target, partial close, BE, trailing, uscita e gestione di più trade | Trade Management separato | Da scomporre |
+| TS-13 | TP anomaly | segnali TP e anomalie/condizioni di uscita | Management Evidence / Research | Da scomporre |
+| TS-14 | Statistiche | statistiche per sessione, win/loss, R, parziali, streak e best hour | Research reporting | Da scomporre |
+| TS-15 | Dashboard/alert/plot | Master Trend Table, last signal, tabelle, plotshape, linee, box, alert | UI / alert adapter | Da scomporre |
+
+### 5.2 Funzioni Pine esplicite individuate
+
+Il sorgente contiene, tra le altre, queste funzioni da tracciare singolarmente:
+
+- Tempo/sessioni: `getTimezoneString`, `isInTimeRange`, `sessionOverlapsBar`, `sessionBarHL`, `sessionMinutesLeft`, `maxNa`, `minNa`.
+- Filtri e contesto: `passesVolScoreFilter`, `passesSweepMasterFilter`, `passesBPRMasterFilter`, `passesMTCandleMasterFilter`, `passesSTMasterFilter`, `passesAllMasterFilters`.
+- Filtri matematici: `get2PoleBF`, `get3PoleBF`, `vsPassesATRMode`, `vsPassesEMADirection`, `vsPassesVolumeFilter`.
+- BPR: `bprImbalanceDetection`, `getBPRFvg`, `processBPRDetection`, `processHTFBPRDetection`, `extendHTFBPRBoxes`.
+- Order Block e reazioni: `is_overlapping`, `createBullOB`, `checkOBRejections`, `checkMTLineFirstTouch`, `checkSuperTrendFlip`, `checkTPAnomalyLineSignals`.
+- Segnali e gestione: `bull`, `bear`, `swOpenTrade`, `tpEventSignal`, `countInSessionTrades`, `checkFirstCandleSignals`.
+- Presentazione/statistiche: `cleanC`, `manageLabelArray`, `vsManageLabelArray`, `drawSweepStatsTable`, `drawMasterTrendTable`, `mtBestHour`, `sw_bestSession`, `tgWrap`.
+
+L'elenco è un indice iniziale estratto staticamente: firma, chiamanti, input, output e dipendenze di ogni funzione devono ancora essere verificati nel contesto completo.
+
+### 5.3 Osservazioni tecniche già verificabili
+
+- TrendSurfer non è soltanto un indicatore direzionale. Contiene più famiglie di detector e filtri (BPR, OB, sweep, session rejection, volume, K-Candle) e una consistente gestione di trade/statistiche.
+- Il Master Trend è un filtro composito che riutilizza molte delle stesse famiglie di evidenze. Non va copiato come un singolo segnale né contato come prova indipendente rispetto ai detector che lo compongono.
+- Le misure di volume del sorgente devono essere confrontate con la disponibilità effettiva dei dati MT5. Tick volume CFD non è volume centralizzato; VWAP/volume strength richiedono una semantica esplicita del feed.
+- Le funzioni Butterworth, VIDYA e SuperTrend devono essere replicate matematicamente e confrontate su serie identiche prima di essere considerate equivalenti alle primitive Python.
+- Le sessioni e i filtri orari hanno configurazioni specifiche del sorgente: non assumere che coincidano con i calendari broker-aware già presenti nel repository.
+- Le statistiche di win rate e best hour sono statistiche interne dell'indicatore, non validazione out-of-sample e non evidenza di edge.
+
+## 6. Primitive condivise candidate
+
+La tabella identifica possibili riusi. Non autorizza ancora a implementare tutti i moduli: ogni riga deve essere confrontata con le formule originali, le definizioni già presenti e i contratti del Market State.
+
+| Primitive / dominio | Sorgenti che la usano | Presenza attuale nel repository | Decisione provvisoria |
+|---|---|---|---|
+| OHLC, range, body, wick | CLS, AMD, TS | Data Foundation / features | Riutilizzare dati canonici; ampliare misure senza duplicare |
+| ATR / true range | CLS, AMD, TS | features.py | Confrontare SMA ATR attuale con ATR Wilder/RMA di Pine; non dichiarare equivalenza |
+| EMA / SMA | CLS, AMD, TS | Parzialmente presente nei moduli/indicatori sorgente | Una primitive parametrica; periodi e semantica per adapter |
+| Swing / pivot confermato | CLS MACD divergence, TS structure/OB/sweep | features.py, structure.py | Riutilizzare timestamp causale; controllare differenze pivot Pine |
+| Livelli e touch | CLS, TS, AMD range | liquidity.py, sessions.py, Market State | Separare livello, interazione e lifecycle |
+| Sweep / breach / reclaim | CLS, AMD, TS | Liquidity candidate parziale | Un evento canonico parametrizzato; preservare definizioni specifiche |
+| Rejection / acceptance | CLS, TS | Non ancora primitive completa | Costruire dopo matrice formule e test causali |
+| FVG e mitigazione | AMD, TS BPR | fvg.py (FVG base) | Riutilizzare FVG base; lifecycle e soglie adapter-specific |
+| BPR | TS | Non ancora presente come modulo canonico | Definizione esatta da estrarre prima dell'implementazione |
+| Order Block | TS; riferimenti nel contesto generale | Non ancora presente come detector canonico | Definire formula, origine, invalidazione e mitigazione dalla fonte |
+| Compression / expansion | CLS, AMD, TS | regime.py, features.py | Confrontare formule e non duplicare regime heuristics |
+| VWAP / volume relativo / pressione | CLS, TS | Feed con tick_volume; implementazione da verificare | Separare proxy OHLC, tick volume e volume reale |
+| SuperTrend | CLS, TS | Non ancora primitive canonica | Un calcolo solo; parametri separati |
+| Butterworth / VIDYA | TS | Non presenti | Implementare solo dopo confronto formula-per-formula |
+| MACD / divergence | CLS | Non presente come primitive canonica | Riutilizzare swing causali e introdurre momentum feature |
+| Sessioni / timezone | AMD, TS | sessions.py | Un motore condiviso, mantenendo finestre originali configurabili |
+| Stato trade / BE / trailing / partial | CLS, AMD, TS | Risk/Trade Management non completo | Separare completamente dalla Market Intelligence |
+
+## 7. Discrepanze e rischi da risolvere prima degli adapter
+
+1. **ATR:** il modulo attuale calcola una media mobile semplice del True Range; Pine `ta.atr` usa la propria semantica di smoothing. La traduzione non può riutilizzare il nome ATR dando per scontata l'equivalenza.
+2. **Volume:** CLS costruisce un delta stimato da OHLC; TrendSurfer usa volume/tick-volume per più filtri e misure. Non sono misure intercambiabili.
+3. **FVG:** il modulo Python corrente rileva il gap a tre candele e la sua disponibilità alla barra successiva; AMD aggiunge soglia ATR, retest, mitigazione e stato delle zone.
+4. **Pivot:** la divergenza MACD CLS e altri detector TrendSurfer dipendono da pivot che diventano noti dopo barre successive. Il timestamp del pivot non è il timestamp di disponibilità.
+5. **Sweep:** i tre sorgenti possono usare definizioni e soglie differenti. Una primitive condivisa dovrà esporre parametri e provenance; non appiattire tutte le varianti in una definizione arbitraria.
+6. **Master Trend:** è una composizione di condizioni già presenti in altri moduli. Contarlo anche come nuova evidenza produrrebbe doppio conteggio.
+7. **Probability/score:** tutti gli score e win rate originali restano metriche proprietarie non validate; non diventano probabilità o ranking quantitativi del MIE.
+8. **Trade management:** stop, target, BE, trailing, partial close e piramidazione vanno estratti e documentati, ma non entrano nel motore descrittivo del mercato né autorizzano ordini.
+9. **Versioning:** TrendSurfer ha titolo 8.6 e dashboard v.8.67; va mantenuta la discrepanza come metadato finché non è chiarita dalla fonte.
+10. **Causalità intrabar:** alert `once_per_bar`, `once_per_bar_close`, stati persistenti e calcoli realtime devono essere mappati separatamente. La prima replica storica userà solo eventi disponibili point-in-time.
+
+## 8. Mappatura ai moduli già presenti
+
+| Modulo repository | Ruolo esistente verificato staticamente | Collegamento sorgenti | Gap residuo |
+|---|---|---|---|
+| `features.py` | true range, ATR SMA, volatilità realizzata, range/body e swing con conferma | CLS pivot; AMD ATR; TS ATR/volatilità | ATR Pine-compatible, EMA/SMA, wick, momentum e altre misure |
+| `structure.py` | swing labels HH/HL/LH/LL/EQH/EQL e break causali | CLS MACD pivots; TS struttura e OB | Confronto definizioni e detector sorgente |
+| `regime.py` | regime euristico via directional efficiency e ATR ratio | CLS compression; AMD range; TS volatility score | Evitare duplicati; aggiungere solo misure distinte supportate |
+| `liquidity.py` | previous period levels e pool da swing | CLS livelli; AMD manipulation; TS sweep/session liquidity | Lifecycle test/sweep/break/reclaim e provenienza |
+| `sessions.py` | high/low sessionali con timezone e disponibilità | AMD e TS finestre/session engine | Allineare session overlap, intrabar e finestre originali |
+| `fvg.py` | FVG a tre candele point-in-time | AMD FVG; TS BPR input | Soglia ATR, mitigazione, retest, BPR |
+| `ipda.py` | classificazione IRL/ERL rispetto a dealing range | Contesto e liquidità | Non è un detector sweep/rejection |
+| `market_state.py` / `multi_timeframe.py` | snapshot e contesto MTF | destinazione degli output adapter | Contratto eventi uniforme e integrazione lifecycle |
+| `methodology.py` / KME | ontologia cross-methodology e stati di conoscenza | tracciabilità fonti/metodologie | Evidenze con pagine/hash e rule cards complete |
+
+## 9. Prossima tranche obbligatoria
+
+La prossima tranche completa la matrice senza scrivere ancora gli adapter:
+
+1. Contrarian: tracciare ogni input, blocco di calcolo, stato, decisione, score, alert e piano trade; documentare espressioni esatte e dipendenze.
+2. AMD: formalizzare transizioni accumulazione → manipolazione → FVG → pending/retest e tutti i rami long/short; ricostruire il lifecycle di FVG e trade.
+3. TrendSurfer: scomporre ogni funzione esplicita, detector, filtro master, session engine, sweep trade manager e statistiche; mappare i chiamanti e le dipendenze.
+4. Per ciascun blocco compilare: sorgente/pagina, input, output, formula, stato, dipendenze, available_at, repaint/look-ahead, primitive condivisa, adapter, test e limiti.
+5. Solo dopo la matrice completa definire il contratto comune evento e il piano di integrazione nel Market State.
+
+## 10. Cosa NON è stato fatto
+
+- Non è stata completata la scomposizione funzione per funzione.
+- Non è stata verificata equivalenza matematica Pine ↔ Python.
+- Non sono stati implementati i tre adapter.
+- Non sono stati modificati i moduli runtime in questa tranche.
+- Non sono stati eseguiti test, CI, Actions, backtest o runtime.
+- Non è stata dichiarata alcuna efficacia economica o probabilità calibrata.
+- Non sono stati importati o studiati integralmente gli 86 PDF nel runtime locale.
+
+La presente matrice è un inventario tracciabile iniziale, non un audit conclusivo né un'autorizzazione a procedere con implementazioni isolate.
