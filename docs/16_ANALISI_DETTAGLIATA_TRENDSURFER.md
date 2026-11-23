@@ -626,3 +626,21 @@ Il conteggio non significa che ogni input sia un parametro di calcolo. Gli input
 
 Per il porting, la matrice deve associare ogni input a: default, range/enum, call site, funzione influenzata, effetto su calcolo/stato/display/alert, dipendenze, eventuale duplicazione con altri input e se è necessario conservarlo nel contratto adapter. I parametri hardcoded (Butterworth length/poles, VIDYA length/momentum, TP component switches/thresholds, ecc.) vanno registrati separatamente dagli input utente.
 
+
+
+## 31. Telegram JSON wrapper e confine di delivery
+
+Il Trade Manager può formattare i messaggi tramite tgWrap(). Il messaggio contiene ticker, timeframe e testo dell'evento; quando tgJsonSW è attivo, il wrapper produce un JSON con chat_id e text usando tgChatId. Il sorgente commenta che il bot token non deve essere inserito nell'input: viene configurato soltanto nell'URL webhook di TradingView che punta all'API Telegram sendMessage.
+
+Pine non effettua direttamente una chiamata HTTP a Telegram. Produce il payload dell'alert; la consegna dipende dalla configurazione esterna dell'alert/webhook in TradingView e dai permessi del bot. tgChatId è un identificativo di destinazione, non un token; non va comunque committato un valore personale reale in repository/config pubblica. Il bot token è una credenziale segreta e non deve mai essere inserito in codice, input Pine, messaggi o log.
+
+Il wrapper sostituisce backslash e doppi apici con slash/apostrofo, ma non costituisce un encoder JSON generale per tutti i caratteri di controllo Unicode/newline. Un adapter MIE dovrebbe serializzare JSON con libreria affidabile e tenere segreti in un secret store, non costruire JSON tramite concatenazione di stringhe.
+
+**Requisito MIE:** separare evento, payload e delivery provider; mantenere canali opzionali (desktop/email/Telegram) indipendenti dalla logica analitica. Nessun invio deve avvenire senza configurazione e consenso esplicito. La delivery non deve essere confusa con esecuzione broker.
+
+## 32. Rilievi Telegram/webhook
+
+- **TS-G51 — Telegram is external webhook delivery:** Pine costruisce il payload, ma non invia HTTP direttamente; dipende da alert/webhook TradingView.
+- **TS-G52 — Secret separation:** bot token deve restare nell'URL webhook protetto, mai nel sorgente o nei messaggi; chat_id non è token ma è comunque dato di configurazione da non pubblicare.
+- **TS-G53 — JSON escaping is partial:** tgWrap sostituisce solo backslash e doppi apici; non è un encoder JSON robusto per ogni carattere di controllo. Il MIE deve usare serializer standard e secret store.
+
