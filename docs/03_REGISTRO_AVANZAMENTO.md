@@ -818,3 +818,8 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Decisione: le inferenze di Defendi su apertura/chiusura di posizioni e pressione compratori/venditori restano interpretazioni source-specific; volume aggregato non prova aggressor side né identità degli operatori.
 - Commit: docs/23 3681183270254954c29d75b300feed006350f95f; docs/22 054ea55bbeb9356305cd92369d20178aeeedd2cc; docs/21 543276a2aa58c31f00de2e379bcd5e33ba411abf.
 - Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
+
+
+## Nota di perimetro audit Markdown — 23 novembre 2026
+
+La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti per la milestone (README, Master Architecture, MIE, KME, Blueprint, Operating Intelligence, contratto MIE, catalogo, Reference Map, inventario e analisi fonti) è stata avviata e utilizzata per la matrice docs/23. Non dichiarare completato l'audit integrale di ogni file Markdown del repository: i documenti archivistici SOURCE 00–10 e il pacchetto integrale richiedono ancora una lettura sistematica e un controllo di coerenza con i documenti operativi correnti.
