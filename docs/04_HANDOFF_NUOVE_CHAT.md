@@ -1547,3 +1547,8 @@ Commit docs/03: `33be258ee8aac69687cf07c3e05d54db4780978f`.
 ### Correzione casi marker A-015
 
 È stato aggiunto un test per marker negativo. Poiché la tabella conforme definisce `version INTEGER PRIMARY KEY`, duplicati e valori testuali non sono rappresentabili in uno schema conforme; un DDL che li consentisse deve essere rifiutato dal fingerprint. Non dichiarare coperti test separati per marker duplicati/testuali. La query di inventario usa il prefisso SQLite interno letterale con GLOB.
+
+
+### Ulteriore review statica fingerprint A-015
+
+Il fingerprint è stato esteso a `PRAGMA table_list` (rowid/STRICT) e `PRAGMA index_xinfo` (ordine e collation); è stato aggiunto un test per collation inattesa e uno per marker negativo. Test NON eseguiti. La compatibilità PRAGMA sull'ambiente target rimane da verificare con autorizzazione esplicita. A-015 non è chiuso.
