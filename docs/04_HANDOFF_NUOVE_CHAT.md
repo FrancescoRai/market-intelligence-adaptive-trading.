@@ -15,7 +15,7 @@ Sistema personale di Market Intelligence & Adaptive Trading per XAUUSD e Nasdaq 
 - Repository privato con Data Foundation locale già presente: acquisizione MT5 read-only, storage SQLite/Parquet e moduli quantitativi iniziali (features, structure, regime, liquidity, sessions, FVG, IPDA, Market State/MTF e methodology).
 - La fase corrente è la review cross-source dei tre Pine e la chiusura documentale dei contratti pre-adapter; le sei famiglie sono state confrontate in prima stesura.
 - Nessun adapter dei tre Pine è stato implementato e nessun runtime è stato modificato durante l'audit cross-source.
-- I test non sono stati eseguiti per il vincolo operativo; sono in definizione i test deterministici di replay.
+- La suite esistente è stata estesa con test causali per FVG, sessioni e liquidity state tracker; nessun test è stato eseguito.
 - Gate pre-adapter NON CHIUSO. Non iniziare nuovi adapter o modifiche runtime prima della review e dell'approvazione documentale.
 
 ## Decisioni vincolanti
@@ -24,7 +24,7 @@ No PR, no branch di lavoro, no merge request, no GitHub Actions; commit diretti 
 ## Prossime attività — checkpoint corrente
 1. Review complessiva della matrice cross-source e risoluzione delle decisioni aperte elencate in docs/17 §32.
 2. Completare la verifica dei call-site residui e delle fonti Pine canoniche; mantenere esplicite le incertezze realtime/TradingView.
-3. Scrivere i test deterministici causali elencati in docs/17 §32.3, senza eseguirli.
+3. Proseguire la mappatura dei test già presenti rispetto ai 97 casi docs/18; scrivere soltanto i test mancanti per primitive esistenti, senza eseguirli.
 4. Specificare i contratti definitivi per Reference Registry, FVG/BPR lifecycle, Feature Registry, Session Engine, Volume Registry e acceptance.
 5. Solo dopo chiusura del gate e approvazione documentale, pianificare gli adapter in piccoli incrementi.
 
@@ -626,3 +626,14 @@ Mappatura aggiornata in `docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md` §12. La ma
 Commit: `a5349e2f9b0177460f03da9f57203c840b820972`, `75a937ea4da4472527e72b299a02768c9ab76130`, `8ce408aa2f56728186f2c77762084c2dc52b937d`, `91e138d634cb4deaa96104c8775dc8aa22a237e7`, `c41bfbaee4b84043bf4002c000b8f1fa06aee655`.
 
 Prossimo: seconda tranche di test solo per comportamenti già presenti e poi decisioni architetturali residue; niente adapter finché il gate non sarà chiuso.
+
+
+## Aggiornamento checkpoint — 23 novembre 2026: liquidity state tracker
+
+Aggiunti in `tests/test_liquidity_states.py`:
+- `test_level_interactions_before_available_at_are_ignored`: non conteggiare interazioni antecedenti alla disponibilità causale del livello.
+- `test_equal_low_pool_uses_symmetric_sweep_and_break_rules`: verifica la transizione low-side SWEPT → BROKEN.
+
+La mappatura è in docs/18 §12. Questi test coprono la primitive MIE, non sono parity dei tre Pine. Test scritti ma non eseguiti; nessuna modifica runtime; gate pre-adapter NON CHIUSO.
+
+Commit: `8b99cec8e86b932e39b529b239ab416c978cb940`, `764da7ac895a44ffa33522ad2d51faa8bf86058d`, `42915055a3586dfc39410c879d32711508d1f045`.
