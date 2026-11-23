@@ -741,3 +741,13 @@ Completare il Batch A Price Action/S&R attraverso le fonti tecniche restanti (Mu
 
 La matrice docs/23 distingue ora esplicitamente pagina PDF e pagina stampata del libro Price Action. I riferimenti S/R, livelli calcolati, role reversal, proiezione HTF e canali sono stati ricontrollati sulle pagine PDF 123–134 (libro pp.114–125); market bias su PDF pp.114–117 (libro pp.105–108). Commit di correzione: 877f4f90351d984f7c87b6dae927a54b95326f89.
 
+
+## Checkpoint Price Action aggiornato — fonte Defendi
+
+Nuova fonte parzialmente letta: G. Defendi, L'analisi tecnica e i mercati finanziari, PDF pp.101–129 (SRC-PA-02). Aggiunti in docs/22 §17 e docs/23 i riferimenti a S/R statici/dinamici, lettura volumetrica dei test, canali, breakout e pullback. Aggiornato docs/21 §10 con Library IDs e stato parziale. Non dichiarare il libro completo, VERIFIED o REVIEWED; hash SHA-256 non calcolato.
+
+Punto metodologico da preservare: la spiegazione dell'autore su posizioni long/short, stop-loss e pressione dei compratori/venditori è una sua interpretazione del volume, non una misura diretta dell'aggressor flow. Il sistema deve conservare questa distinzione.
+
+Commit principali: docs/23 3681183270254954c29d75b300feed006350f95f; docs/22 054ea55bbeb9356305cd92369d20178aeeedd2cc; docs/21 543276a2aa58c31f00de2e379bcd5e33ba411abf.
+
+Prossimo: completare il confronto con Murphy, Nison, Ross e le restanti fonti Price Action/S&R; aggiornare la matrice solo con evidenze page-level.
