@@ -38,5 +38,8 @@ Non inserire token, password, credenziali, dati personali o database operativi.
 - Contratti iniziali: `knowledge.py`; prima lente IPDA IRL/ERL: `ipda.py`.
 - Corpus Library censito: 86 PDF pertinenti al trading; non ancora importati/studiati integralmente dal runtime locale.
 
+## Blueprint operativo
+- [Blueprint operativo — Market Intelligence e integrazione dei tre indicatori](docs/11_BLUEPRINT_OPERATIVO_MARKET_INTELLIGENCE.md). Questo documento definisce il ruolo di TrendSurfer Pro, AMD e Contrarian Level Strength PRO nel sistema complessivo, la pipeline comune, le regole anti-overtrading e il piano d'implementazione. Consultarlo prima di aggiungere nuovi detector o adapter.
+
 ## Cross-methodology intelligence
 The Knowledge & Methodology Engine is designed to process all concepts, rules, methods and case studies found in the complete trading corpus—not only IPDA. The initial cross-domain ontology is in `src/market_intelligence/methodology.py`; unverified seed concepts remain UNMAPPED until grounded in source evidence. See `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
