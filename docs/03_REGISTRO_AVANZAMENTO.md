@@ -293,3 +293,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Commit: `f9800ab` registry; `32f9e80` test; `97465d0` dipendenza.
 - Non ancora realizzato: import batch degli 86 PDF nel runtime, OCR, interpretazione immagini/tabelle, estrazione concetti/casi studio, indicizzazione e retrieval.
 - Nota: i file della Libreria ChatGPT non sono automaticamente disponibili sul filesystem locale del programma; serve una procedura esplicita di trasferimento/esportazione.
+
+
+## 2026-11-23 — Recupero sorgenti Pine e matrice di tracciabilità v0.1
+
+- Recuperata dalla Libreria ChatGPT la fonte primaria `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` (67 pagine); copia materializzata per analisi statica, SHA-256 `0ffb602f8f2ff4434ee50e0b8e1803008e3965028ba8dc963fcdc4408ad40cdc`.
+- Identificati i tre blocchi Pine: Contrarian Level Strength PRO v20 FIX (pp. 17–21, Pine v5), AMD (pp. 35–38, Pine v6) e TrendSurfer Pro 8.6 (pp. 38–57, Pine v6; dashboard indica anche v.8.67).
+- Creato `docs/13_MATRICE_TRACCIABILITA_PINE.md` con inventario per famiglie, funzioni TrendSurfer individuate, primitive candidate, collegamenti ai moduli MIE esistenti, discrepanze e prossima tranche. Documento esplicitamente PARZIALE: non è ancora la scomposizione completa funzione per funzione.
+- Confermata staticamente la presenza di primitive già implementate: feature OHLC/ATR SMA/swing, structure, regime euristico, liquidity levels/pools, session levels, FVG base, IPDA lens e KME ontology. Non è stata dichiarata equivalenza con le formule Pine.
+- Rischi emersi: ATR Pine vs ATR SMA attuale; order flow CLS è un proxy OHLC e non bid/ask delta; FVG AMD include soglia/retest/mitigazione non coperti dal detector base; Master Trend TrendSurfer riusa filtri e detector e non deve essere contato come evidenza indipendente; score/probabilità originali non calibrati; TrendSurfer title 8.6 vs dashboard 8.67.
+- Commit matrice: `dbb728c7e520a756f830eb796f78489f0287ae7b`.
+- Non eseguiti: test, CI/Actions, runtime, backtest; nessun adapter o codice runtime modificato.
+- Prossimo passo: completare la matrice analitica per ciascun blocco (input, formula, output, stato, chiamanti/dipendenze, available_at, repaint/look-ahead, primitive, adapter, test e limiti), poi definire il contratto evento comune. Nessun adapter prima del completamento della tracciabilità.
