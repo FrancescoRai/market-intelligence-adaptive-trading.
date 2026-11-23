@@ -453,3 +453,8 @@ La regola guida è: **ampiezza della conoscenza, profondità delle definizioni, 
 ## Approfondimento Price Action e Reference Map
 
 La specifica funzionale dettagliata per livelli, zone, range, period/session references, VWAP, Volume/Market Profile, opzioni/futures references, interazioni e lifecycle è in [docs/20_PRICE_ACTION_REFERENCE_MAP.md](20_PRICE_ACTION_REFERENCE_MAP.md). Il catalogo 19 definisce il perimetro metodologico; il documento 20 definisce il primo contratto funzionale per una sua area centrale.
+
+
+## Avvio verifica sulle fonti reali
+
+L'inventario dei file Library e la prima estrazione source-backed sono registrati in [docs/21 — Inventario corpus 86 PDF](21_INVENTARIO_CORPUS_86_PDF.md) e [docs/22 — Analisi preliminare delle fonti PA/Wyckoff/ICT/CRT](22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md). Docs/21 censisce 86 PDF candidati; docs/22 collega i primi estratti a documenti e pagine. Il censimento non equivale a studio completo: hash/page count, deduplica, review integrale e formalizzazione restano aperti.
