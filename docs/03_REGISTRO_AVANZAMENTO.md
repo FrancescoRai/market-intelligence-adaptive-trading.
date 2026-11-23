@@ -939,3 +939,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Non eseguiti: acquisizione locale, hashing, OCR, review page-level, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
 - Stato: registro iniziale pubblicato; gate docs/17 pre-adapter aperto.
 - Prossimo passo: riconciliare individualmente gli 86 PDF di docs/21 e verificare locator/versioni dei seed istituzionali; poi affrontare i gap P0 con dossier source-backed e controevidenze.
+
+
+## 2026-11-23 — Riconciliazione metadata-only del corpus 86 PDF (docs/34)
+
+- Riletto e parsato `docs/21_INVENTARIO_CORPUS_86_PDF.md`, limitando il conteggio alle righe canoniche `SRC-001`…`SRC-086` (escluse le tabelle di estrazioni successive con ID differenti).
+- Verificati 86 record, 86 ID univoci e nessuna lacuna nella sequenza SRC-001…SRC-086.
+- Creato `docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md` con la matrice completa di filename, percorso inventariato, famiglia candidata, stato originario e Library ID esplicitamente riportati.
+- Riconciliati come riferimenti Library espliciti 5 record già citati in docs/21 (SRC-005, SRC-022, SRC-024, SRC-025, SRC-084); non significa che gli altri file non siano accessibili, ma che il documento consultato non riporta un collegamento individuale per essi.
+- Evidenziati gruppi candidati a duplicato/versione senza unire file: SRC-018/019, SRC-068/069/070, SRC-074/075 e altri possibili casi.
+- Corretto il perimetro di parsing: le righe SRC-PA/SRC-MKT/SRC-EXEC delle sezioni successive non sono ulteriori PDF e non vanno conteggiate nei 86.
+- Commit docs/34: `63fe3312a180babb35ab05ec935cb91e986219a8` (prima bozza `002d32c1505ac5dbe84ce21fc093f297c7a0533f` sostituita da versione corretta).
+- Non eseguiti: accesso/download dei PDF, hash, page count, deduplicazione binaria, OCR, nuove review, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
+- Stato: riconciliazione dell'inventario metadata-only completata; acquisizione e studio restano aperti. Gate docs/17 pre-adapter aperto.
