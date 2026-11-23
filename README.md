@@ -167,3 +167,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — nona tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.171–190, Nison pp.166–185 (estrazione parziale) e Villahermosa/Wyckoff pp.171–190: continuation patterns, oscillatori/medie mobili e fasi Wyckoff A–E con LPS/LPSY. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — decima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.191–210, Nison pp.166–185 (rilettura correttiva) e Villahermosa/Wyckoff pp.191–210: medie/RSI/MACD, Doji/tri-star e confluence anti-double-counting, context/structure/trading areas e significant bar. Review parziale; nessuna validazione empirica o edge dimostrato.
