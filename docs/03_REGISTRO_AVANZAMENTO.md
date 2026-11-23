@@ -743,3 +743,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Nessuna modifica runtime; nessun adapter; test scritti ma non eseguiti; nessuna Actions/CI, replay, backtest o ordine.
 - Commit: catalogo `a75a10b2df4154d1b50dad01641ae1248a988761`; docs17 `6d24db00f54ce5c401c1257de7b99fc0ca92aefe`; docs05 `3d202b75b268fbe39fb4aef1e515f0f0c58577b7`; docs11 `36c87dc46b92d18e8a1e630927c4391c7d85688c`.
 - Stato: ampliamento del perimetro documentato; il catalogo richiede ancora estrazione e verifica contro fonti/corpus. Gate implementativo resta NON CHIUSO.
+
+
+## 2026-11-23 — Specifica Price Action e Reference Map
+
+- Creato `docs/20_PRICE_ACTION_REFERENCE_MAP.md` come approfondimento funzionale del catalogo generale.
+- Formalizzate le classi PointLevel, ZoneReference, RangeReference, BenchmarkReference e ClusterReference; categorie Price Action/S&R, period/session, Opening Range/Initial Balance, VWAP, Volume/Market Profile, futures/options/positioning references.
+- Definite interazioni atomiche prezzo-reference, lifecycle distinti, confluence/anti-double-counting, dimensioni descrittive della qualità S/R, output MIE e requisiti separati XAUUSD/Nasdaq CFD.
+- Chiarito che “livello istituzionale” richiede una fonte/benchmark verificabile e che CFD tick volume non equivale a volume exchange.
+- Collegati docs/19 e docs/17 §35. Documento funzionale, non implementazione.
+- Nessuna modifica runtime, nessun adapter; test non scritti per questa specifica e nessun test eseguito.
+- Commit: docs/20 `9082bdf23b2e8fcd58d7308faa8ed93a39786400`; docs/19 link `20515dd9c0e7a19ca0cd00802ac3224b8e954569`; docs/17 §35 `05fc21791bc419b75af78e33ad0ddf54267f2da5`.
+- Prossimo passo: confronto delle definizioni Price Action/S&R presenti nelle fonti del corpus e costruzione della matrice fonte→definizione→variante→prerequisiti→invalidazione; poi dettaglio VWAP/Profile e i livelli per strumento/feed.
