@@ -727,3 +727,7 @@ L'indice completo dei 268 input univoci, raggruppati per gruppo sorgente e colle
 ### 5.33 Cross-source audit gate
 
 La crosswalk estesa delle primitive condivise e delle semantiche non equivalenti dei tre Pine è in docs/17 sezioni 22–24. Il principio vincolante è raw event unico → interpretazioni metodologiche collegate, non somma di segnali duplicati. La sezione 24 definisce il gate minimo per completare la revisione prima di qualsiasi adapter/runtime.
+
+### 5.34 Decisioni cross-source — reuse vs adapter
+
+La decisione per ogni famiglia (primitive riutilizzabile, state machine adapter-specifica o output legacy da non importare) è formalizzata in docs/17 sezione 25. Il criterio è l'equivalenza di formula, unità, causalità, available_at, dati richiesti, missingness e lifecycle; il solo nome comune non basta.
