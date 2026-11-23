@@ -678,3 +678,15 @@ Dettagli e call-site mapping in docs/16 sezioni 53–56.
 | TS-G110 | Master Trend toggles distinti | showMasterTrend, rejection, table e line extension governano fasi differenti. | Detector, state, rendering e expiry distinti. |
 
 Dettagli in docs/16 sezioni 55–56.
+
+
+### 5.26 TrendSurfer — filter mask cross-call-site (TS-G111…TS-G114)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G111 | Mask varia per consumer | Detector, alert e Trade Manager possono usare filtri diversi sullo stesso tipo di evento. | Mask versionata per consumer/call-site. |
+| TS-G112 | SuperTrend flip esclude ST Master | Flip detector usa gli altri filtri, non il filtro sulla propria linea ST. | Non applicare gate circolari; evento sorgente e filtri esterni distinti. |
+| TS-G113 | Filtri locali non equivalgono ai Master | BF/VIDYA/Session/Sweep hanno geometrie e mask selettive; alcuni omettono VWAP o BF master. | Feature level e filter gates distinti. |
+| TS-G114 | Display/signal paths divergono | Toggle grafici (es. KCandle Lines, OB sides) possono governare calcolo/alert/creazione. | Separare compute_enabled, detector_enabled, display_enabled e alert_enabled. |
+
+Matrice completa dei call-site in docs/16 sezione 57; requisiti architetturali in docs/17 sezioni 17–18.
