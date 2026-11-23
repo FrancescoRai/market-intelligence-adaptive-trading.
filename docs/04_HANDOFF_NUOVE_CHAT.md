@@ -471,3 +471,10 @@ TS-G83 in docs/13 e docs/16 sez. 46.1: tooltip sessioni suggerisce asset timezon
 Consultare docs/16 sezioni 47–52, docs/13 TS-G84…TS-G96 e docs/17 sezione 15. Master Trend state, crossover trigger e Current Trend sono semantiche distinte ma correlate. MT Line Rejection (wick/body close) e First Touch (intersezione OHLC intrabar) sono eventi diversi; Best MT Hour è solo simulazione RR1:1 semplificata. BF/VIDYA rejection hanno detector e filter mask specifiche. VIDYA volume è candle-direction proxy; accumulatori na fino al primo flip. KCandle è body engulfing; showKCandleLines gates anche alert e Golden Area è annidata. Separare sempre calculation/display/alert e registrare filter mask per call site.
 
 Prossimo: completare l'audit Order Blocks (candidatura, selezione candle, overlap, mitigation, rejection e input call-site), poi inventario finale delle funzioni e revisione incrociata. Il Router resta obbligato a integrare macro, news, intermarket, ricerca web e social sentiment: gli indicatori tecnici sono solo un dominio di evidenza.
+
+
+### TrendSurfer — Order Blocks
+
+Consultare docs/16 sezioni 53–54, docs/13 TS-G97…TS-G104 e docs/17 sezione 16. Detector: z-score close-change su 20, threshold 1.5, breakout close; base candle selezionata per lowest low/highest high nel lookback, senza requisito di colore opposto (tooltip non corrisponde). Zona intero high-low, box retrodatata ma disponibile solo alla barra impulso. Side visibility toggle gates creation; overlap check same-side only. Invalidation close oltre bordo, expiry 100 barre. Rejection richiede low/high dentro zona, non wick oltre bordo. Creation/rejection filter mask differiscono. Non trattare OB come prova di ordini istituzionali; preservare provenance/available_at.
+
+Prossimo: audit finale di funzioni/call site residui e matrice input completa; poi crosswalk dei tre Pine, decisioni semantiche e design adapter. Nessun runtime/test/CI.
