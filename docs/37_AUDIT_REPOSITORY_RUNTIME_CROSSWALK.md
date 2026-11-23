@@ -600,3 +600,78 @@ Prima di implementare serve inventario esatto delle tabelle/colonne/indici/const
 
 ### Vincoli
 Nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito. Nessuna modifica runtime o schema DB. Docs/17 §32.4 resta NON CHIUSO.
+
+
+## A-015 — ricostruzione storica dello schema SQLite (24 novembre 2026)
+
+**Stato: RICOSTRUZIONE DELLA STORIA GIT COMPLETATA PER LE REVISIONI DISPONIBILI; baseline legacy identificato a livello di repository; nessuna migrazione runtime implementata.**
+
+### Metodo ed evidenze Git
+
+È stato interrogato il log Git limitato a `src/market_intelligence/storage.py` e confrontato il contenuto del file nelle cinque revisioni che lo hanno modificato. La storia disponibile nel branch `main` restituisce:
+
+| Commit | Data UTC | Modifica schema osservata | Interpretazione |
+|---|---|---|---|
+| `663b1f6ce5ac733169e0b2b51105c3ae2d77464c` | 23-11-2026 07:19:44 | Prima introduzione di `schema_migrations`, `instruments`, `data_sync_runs` e `idx_sync_symbol_time`; inserimento marker 1 | Prima forma strutturale osservabile (S1); marker 1 inserito dal bootstrap, non da un runner |
+| `fa18ada75bc65796fb4e5feac64d88ad2644ad8a` | 23-11-2026 07:31:46 | Aggiunta `sync_cursors` con PK composta; inserimento marker 2; aggiunti metodi cursor | Evoluzione strutturale S2; il codice non esegue una migrazione numerata, ma crea la tabella con `CREATE TABLE IF NOT EXISTS` e inserisce il marker |
+| `e4dac53299afb76c8215e2c0544f7776ecba10fe` | 23-11-2026 07:32:05 | Correzione dei valori passati a `record_instrument()`; nessuna modifica DDL | Nessuna nuova versione schema |
+| `567196114652f2361aa0b0beefac39115981e9f7` | 23-11-2026 07:46:22 | Aggiunta `market_state_snapshots` e relativo indice; i marker restano 1 e 2 | Evoluzione strutturale S2+MS non versionata: non esiste evidenza Git di un marker 3 |
+| `06ee02d9ba9726fe30fc87890627ad591b4ebe39` | 23-11-2026 07:46:56 | Correzione di una sequenza letterale `\\n` nel dizionario di `counts()`; nessuna modifica DDL | Solo correzione di formattazione/sintassi |
+
+Non risultano altre revisioni Git di `storage.py` nel log interrogato. Questa conclusione riguarda la storia disponibile nella repository, non eventuali database modificati manualmente o copie locali non presenti nel repository.
+
+### Forme strutturali ricostruite
+
+**S1 — schema iniziale (commit 663b1f6):**
+- `schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT ...)`;
+- `instruments`: `id` PK; `broker` NOT NULL; `server` nullable; `symbol` NOT NULL; campi descrittivi/contrattuali nullable; `observed_at` NOT NULL; vincolo UNIQUE `(broker, server, symbol)`;
+- `data_sync_runs`: `id` PK; source/symbol/timeframe/requested_bars/received_bars/status/started_at NOT NULL; timestamp, output_path, error e completed_at nullable;
+- indice `idx_sync_symbol_time(symbol, timeframe, started_at)`;
+- marker 1 inserito incondizionatamente dallo script schema.
+
+**S2 — aggiunta cursori (commit fa18ada):**
+- tutte le strutture S1;
+- `sync_cursors(source, symbol, timeframe, last_closed_bar_time, updated_at)`, tutti NOT NULL, PK composta `(source, symbol, timeframe)`;
+- marker 2 aggiunto allo script, ancora senza un migration runner o un dispatch di trasformazioni.
+
+**S2+MS — aggiunta snapshot (commit 5671961):**
+- tutte le strutture S2;
+- `market_state_snapshots(snapshot_id TEXT PRIMARY KEY, instrument TEXT NOT NULL, as_of TEXT NOT NULL, schema_version TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL)`;
+- indice `idx_market_state_instrument_time(instrument, as_of)`;
+- nessun incremento del marker oltre 2 e nessuna migrazione numerata registrata per questa aggiunta.
+
+### Conseguenza: i marker storici non sono una prova sufficiente
+
+I valori 1 e 2 descrivono l'intenzione storica degli script di bootstrap, ma non attestano che una trasformazione sia stata applicata a ogni database. Le revisioni S1/S2/S2+MS dimostrano l'evoluzione del DDL nel repository; non dimostrano lo stato di ciascun database locale. In particolare:
+- un DB S1 può avere soltanto marker 1;
+- un DB S2 può avere marker 1 e 2;
+- un DB S2+MS può avere ancora marker 1 e 2, perché la tabella snapshot è stata aggiunta senza marker 3;
+- un DB con marker e struttura non coerenti, oggetti parziali, colonne/indici inattesi o vincoli diversi non può essere promosso sulla sola base del numero di versione.
+
+La tabella `instruments` conserva inoltre il vincolo storico UNIQUE con `server` nullable. La semantica SQLite per valori NULL non garantisce unicità delle righe quando `server IS NULL`; questo resta il rilievo A-014 separato e non va corretto incidentalmente durante la baseline A-015.
+
+### Matrice preliminare di riconoscimento
+
+| Stato osservato | Trattamento candidato del migration runner | Motivazione |
+|---|---|---|
+| DB vuoto, senza oggetti applicativi | Bootstrap attraverso il registro numerato fino allo schema latest | Percorso nuovo e legacy devono convergere |
+| S1 esatto con marker coerente | Riconoscere la baseline S1 e applicare in ordine le trasformazioni successive | DDL dimostrato dal commit iniziale |
+| S2 esatto con marker coerente | Riconoscere S2 e applicare le trasformazioni successive | DDL cursori dimostrato dal commit fa18ada |
+| S2+MS esatto con marker 1/2 | Riconoscere l'estensione snapshot non versionata solo tramite fingerprint strutturale completo; adottare la baseline corrispondente senza fingere che un marker 3 fosse storicamente scritto | DDL snapshot dimostrato dal commit 5671961 |
+| Marker e DDL discordanti, schema parziale/ambiguo, indici o constraint non attesi | Fail closed, nessuna riparazione automatica | La storia Git non autorizza a inferire o ricostruire dati mancanti |
+| Versione dichiarata futura o record di migrazione sconosciuti | Fail closed | Evitare downgrade o interpretazioni non supportate |
+
+La matrice è preliminare: prima del codice occorre fissare fingerprint esatti tramite `PRAGMA table_info`, `PRAGMA index_list`, `PRAGMA index_info`, `PRAGMA foreign_key_list` e lettura dei DDL in `sqlite_master`, includendo vincoli UNIQUE e PK. Le verifiche dovranno distinguere gli indici espliciti dagli autoindici dei vincoli.
+
+### Decisioni e limiti
+
+1. Non attribuire retroattivamente una migrazione 3 al commit 5671961: storicamente non è stata registrata.
+2. Il futuro schema registry potrà introdurre una versione 3 canonica per l'aggiunta di `market_state_snapshots`, ma dovrà prevedere un percorso di adozione legacy S2+MS verificato strutturalmente, distinto dall'esecuzione della trasformazione su S2.
+3. Il bootstrap di un DB vuoto dovrà eseguire lo stesso registro numerato del percorso upgrade, senza un secondo DDL parallelo.
+4. Nessuna migrazione deve usare `CREATE TABLE IF NOT EXISTS` come prova di upgrade; precondizioni e postcondizioni vanno verificate esplicitamente.
+5. La correzione A-014 (unicità con server NULL) è fuori da questa tranche: va pianificata come trasformazione separata, con politica di deduplicazione e conservazione dati approvata.
+6. Non è stata eseguita alcuna query su database locali dell'utente e non si presume che esistano o che siano in uno specifico stato.
+
+**Prossimo passo A-015:** completare la specifica del fingerprint strutturale atteso per S1, S2 e S2+MS; verificare i consumer del database e i test storage esistenti; quindi definire le migrazioni canoniche e i casi di adozione legacy prima di modificare `storage.py`.
+
+**Vincoli rispettati:** nessun test, import, lint, backtest, replay, GitHub Actions/CI, MT5 o ordine eseguito. Nessuna modifica runtime o schema database. Docs/17 §32.4 resta NON CHIUSO.
