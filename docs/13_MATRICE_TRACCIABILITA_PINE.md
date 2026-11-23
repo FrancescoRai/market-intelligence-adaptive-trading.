@@ -1,8 +1,8 @@
 # 13 — Matrice di tracciabilità dei tre Pine Script
 
-Versione: 0.1 — inventario sorgente iniziale  
+Versione: 0.2 — matrice estesa e confronto cross-source in prima stesura  
 Data: 2026-11-23  
-Stato: **PARZIALE — inventario e mappatura per famiglie; non equivale ancora a scomposizione completa funzione per funzione**  
+Stato: **PARZIALE — analisi statica dettagliata per famiglie e prima crosswalk delle sei aree; non equivale a call graph esaustivo, parity numerica o validazione realtime**  
 Fonte primaria: `Sistema Istituzionale di Trading Oro-Nasdaq.pdf`, 67 pagine, Libreria ChatGPT  
 SHA-256 della copia materializzata per l'analisi: `0ffb602f8f2ff4434ee50e0b8e1803008e3965028ba8dc963fcdc4408ad40cdc`
 
