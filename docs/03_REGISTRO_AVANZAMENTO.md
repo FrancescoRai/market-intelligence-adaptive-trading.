@@ -186,3 +186,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test non eseguiti; nessuna CI/Actions e nessun runtime MT5 verificato.
 - Commit principali: `09f02ae2d3f35c240483a05c382620f6c9268651`, `0254716d49e68529a608850790c822fc72f9da9d`, `859abceabe64db8b123d831cc97eeb0b12225b47`, `c6096a218964d418c86eeaa00fde14ecfe913db9`, `a2ca264e8ad74f5535571c0939f6b937e702ee9c`, `7f7ec29f81859f342730bebd6e511eb47cea534a`, `23172c4f73e2b84f1f0484f43ed63b382c821bb8`.
 - Prossimo sviluppo: costruire Market Regime Detection deterministico (Trend/Range/Compression/Expansion/Transition/Unknown) con feature esplicite e nessuna soglia presentata come calibrata; poi livelli swing/equal highs-lows e gestione stati active/tested/swept/broken.
+
+
+## 2026-11-23 — MIE: primo classificatore di regime
+
+- Aggiunto `regime.py` con classificazione deterministica euristica: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION, UNKNOWN.
+- Metriche: directional efficiency su lookback configurabile e rapporto tra ATR corrente e baseline mediana. Le soglie sono esplicite, configurabili e dichiarate euristiche iniziali, non calibrate e non utilizzabili come probabilità.
+- Il warm-up insufficiente produce UNKNOWN; non viene forzata una classificazione.
+- Market State integra il regime disponibile al timestamp `as_of`; direction resta UNKNOWN e la sessione resta UNKNOWN. Volatility state è una descrizione accessoria derivata dal rapporto ATR, non una previsione.
+- CLI `analyze-features` applica ora il quality gate anche ai Parquet prima di avviare il MIE e salva `regime_bars.parquet`.
+- Aggiornato `src/README.md` con il nuovo output e i limiti delle euristiche.
+- Test aggiunti per warm-up e validazione parametri. Test non eseguiti; nessuna CI/Actions.
+- Commit: `9eea8e8666f78facd46973496e8bdbddddd1f8e4`, `23bc4ad817a89e31281fe5986478a104f7129c34`, `87b858e1d949f438ee5482d5c6ba88fe36e4137f`, `dad80dad4790bd92f42ff8cc221b22601894e248`, `b539e1be49aba50932b5e1e4eea8ab82bebffe7e`, `47290e9a91faad5d149247df45c0354d842646fd`, `6a451408cc43238fda70cbdfdedc64b293b684c0`.
+- Prossimo sviluppo: Liquidity Level State Machine (active/tested/swept/broken/invalidated), equal highs/lows con tolleranza basata su tick size/ATR e conteggio test, poi MTF alignment e livelli/sessioni broker-aware.
