@@ -64,7 +64,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 
 ## Piano test causali
-- [Piano test causali cross-source](docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md): fixture e aspettative deterministiche per le sei famiglie; scritto, non implementato/eseguito.
+- [Piano test causali cross-source](docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md): 97 casi specificati; prima tranche di test scritti per FVG e sessioni con mappatura di copertura in §12. Test non eseguiti; copertura parziale.
 
 ### Stato audit TrendSurfer e cross-source — 23 novembre 2026
 
