@@ -166,5 +166,6 @@ class SQLiteStore:
             return {
                 "instruments": db.execute("SELECT COUNT(*) FROM instruments").fetchone()[0],
                 "sync_runs": db.execute("SELECT COUNT(*) FROM data_sync_runs").fetchone()[0],
-                "sync_cursors": db.execute("SELECT COUNT(*) FROM sync_cursors").fetchone()[0],\n                "market_state_snapshots": db.execute("SELECT COUNT(*) FROM market_state_snapshots").fetchone()[0],
+                "sync_cursors": db.execute("SELECT COUNT(*) FROM sync_cursors").fetchone()[0],
+                "market_state_snapshots": db.execute("SELECT COUNT(*) FROM market_state_snapshots").fetchone()[0],
             }
