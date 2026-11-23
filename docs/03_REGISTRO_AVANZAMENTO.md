@@ -659,3 +659,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Separati tre lifecycle: FVG source zone, BPR composite zone e AMD pending retest. BPR deve mantenere source_fvg_ids, pairing version, geometria, mitigazione e display validity distinti.
 - Documentati pairing BPR same-direction possibile, multi-pair/source reuse, display EMA non validity, HTF provisional e difetto statico AMD-G01 da confermare su TradingView.
 - Aggiornati docs/17 sezione 27 e docs/13 sezione 5.36. Nessun runtime modificato e nessun test eseguito.
+
+## 2026-11-23 — Cross-source audit 3/6: Price Levels, Ranges e Order Blocks
+
+- Confrontati i livelli CLS manuali/profilati (4×6, pesi, nearest dinamico), il range rolling AMD (highest/lowest, ATR width, first-side manipulation), i livelli TrendSurfer (PDH/PDL/PDC, session, swing, Master Trend line) e la zona OB derivata da impulso.
+- Ispezionati i moduli esistenti liquidity.py e sessions.py: previous period levels, cluster swing pools e tracking ACTIVE/TESTED/SWEPT/BROKEN; session high/low con timezone IANA. Sono primitive utili, ma non un Reference Registry completo.
+- Decisione architetturale: Reference Registry tipizzato con PointLevel, RangeReference e ZoneReference; identità/provenance comuni ma lifecycle distinti. OB non è un point level e accumulation range non è una coppia di livelli indipendenti.
+- Formalizzati i limiti CLS nearest/ticker substring, AMD rolling range/available_at e TS OB selection/availability/close-through/expiry.
+- Aggiornati docs/17 sezione 28 e docs/13 sezione 5.37. Nessun runtime modificato e nessun test eseguito.
