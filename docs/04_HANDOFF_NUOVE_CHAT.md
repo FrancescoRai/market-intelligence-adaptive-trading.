@@ -833,3 +833,15 @@ Leggere [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUC
 Separare continuous double auction/CLOB, Market Profile e call auction formale. Nasdaq NOII riguarda Opening/Closing Cross dei titoli eleggibili sul Nasdaq Market Center, con feed in abbonamento; non è consolidato e non è un proxy diretto per NQ futures o CFD. Le aste dei componenti non sono un unico book Nasdaq-100.
 
 Aggiornati docs/17 §42, docs/19, docs/20, docs/24 §16, docs/26 §16, docs/27 §14, README e registro. Prossimo lavoro: costruire una matrice completa di ipotesi falsificabili per XAUUSD e Nasdaq, legando Price Action, Wyckoff, ICT/SMC/CRT, AMT/Profile, VWAP, order flow, positioning e macro/intermarket senza doppio conteggio; poi capability audit read-only su feed/MT5. Nessuna capability verificata; nessun adapter/runtime, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter resta aperto.
+
+## Ultimo aggiornamento — Financial Plumbing, Fed, Treasury Supply & Options Expiry (docs/30)
+
+Leggere [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md). Nuova tranche: separazione policy stance / balance sheet policy / implementation; reserves, TGA, ON RRP, SRF, repo, collateral e MMF; Treasury supply, refunding, auctions, buybacks e dealer capacity; opzioni e expiry complete (AM/PM, fixing, exercise, settlement, pin risk); Greeks, hedge demand, 0DTE e risultati empirici non univoci; sovrapposizione calendari e meccanismi non-classici.
+
+**Punto di vista da preservare:** non trasformare la ricerca in narrativa “istituzionali cacciano stop”. Studiare vincoli economici osservabili: chi deve finanziare, coprire, ridurre, consegnare, regolare o riequilibrare una posizione, su quale mercato e in quale finestra. Nessuna intenzionalità coordinata senza evidenza. Le strutture tecniche (OB, S/R, FVG, Wyckoff, ICT/SMC/CRT, VWAP, AMT) restano importanti come osservazioni/interpretazioni, ma non sono spiegazioni causali automatiche.
+
+**Fed:** non confondere riserve aggregate con liquidità distribuibile/capacità repo. La nota Fed Aug 2026 trova associazioni tra emissione/dealer holdings e repo spreads nel proprio campione; non è segnale diretto XAU/NQ. La Fed Oct 2026 mostra che issuance aumenta dealer balance sheet per inventory e financing, con persistenza differente.
+
+**Opzioni:** OI non rivela dealer side. GEX/gamma flip sono stime model-based se non esiste inventory diretta. Gamma può attenuare o amplificare a seconda del segno, netting, cross-hedging e liquidità. Evidenze 0DTE sono discordanti e specifiche SPX/SPY; non generalizzare a NDX/NQ o Gold. Expiry richiede AM/PM, fixing, last trade, exercise, assignment e settlement.
+
+Aggiornati docs/17 §43, docs/19, docs/24 §17, docs/27 §15, docs/28 §14, README e registro. Prossimo lavoro: costruire matrice unificata di causal mechanisms e ipotesi falsificabili per XAUUSD/NQ, preservando OB/SR/Wyckoff/ICT/SMC/CRT/AMT/VWAP e aggiungendo Fed/funding/options/expiry/dealer/auction. Poi capability audit read-only delle fonti reali. Nessun runtime/adapter, test, CI/Actions, ordine o deployment; gate docs/17 resta aperto.
