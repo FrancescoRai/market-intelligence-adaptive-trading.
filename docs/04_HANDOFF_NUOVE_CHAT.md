@@ -575,3 +575,11 @@ Completata la quarta famiglia. Consultare docs/17 sezione 29 e docs/13 sezione 5
 Runtime attuale: features/regime/structure coprono OHLC/TR/ATR SMA, realized vol, range/body, swing causali, efficiency/ATR ratio e structure breaks; EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/BF non sono ancora Feature Engine canonici. Nessun trend score universale; specificare Feature Registry e correlation groups prima di implementare.
 
 Prossima famiglia: Rejection e Acceptance. Distinguere touch, wick rejection, body hold, close reclaim, break/acceptance e fake break tra i tre sorgenti; preservare geometrie e timing.
+
+### Cross-source audit 5/6 — Rejection e Acceptance
+
+Completata la quinta famiglia. Consultare docs/17 sezione 30 e docs/13 sezione 5.39. Non esiste un rejection event universale: CLS usa wick breach/reclaim, fake break multi-bar e sweep con soglia; AMD usa manipulation + FVG e retest OHLC (non rejection); TrendSurfer ha detector distinti MT/BF/VIDYA/EMA750/OB/session external/session midline, first touch e BPR In/Out.
+
+Primitive geometriche atomiche: wick_touch, wick_penetration, body_side, close_side, same_bar_reclaim, close_break, failed_break/reentry, break_retest_hold, zone_endpoint_inside. Acceptance non è una close oltre il livello: serve una regola esplicita di persistenza/retest/hold nel MIE. Preservare reference IDs, line/zone IDs, sequenze e filter mask per detector/alert/entry. Nessun runtime modificato.
+
+Prossima e ultima famiglia: Volatilità, Sessioni e Volume. Verificare ATR variants/smoothing, feed volume, session/timezone e interazione con le primitive già esaminate.
