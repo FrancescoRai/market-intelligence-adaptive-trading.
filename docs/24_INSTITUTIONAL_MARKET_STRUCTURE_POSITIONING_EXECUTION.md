@@ -228,3 +228,7 @@ La matrice di capacità effettive MT5/broker e dei benchmark esterni è in [docs
 3. Formalizzare il data-source capability matrix per feed MT5/CFD e fonti esterne.
 4. Integrare le lenti istituzionali nella Reference Map e nel contratto docs/17 senza chiudere artificialmente il gate pre-adapter.
 5. Confrontare il valore incrementale di ciascuna lente in validazione separata prima di qualsiasi uso operativo.
+
+## 14. Approfondimento microstruttura ed execution
+
+Il framework operativo di microstruttura, misure di liquidità, order flow, limiti VPIN, execution algorithms, execution quality ledger, capability L0–L6 e validazione è sviluppato in [docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md](26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md). La distinzione essenziale è tra struttura dell'asta/prezzo e meccanica di negoziazione. Non inferire absorption o intenzione istituzionale da sole candele OHLC.
