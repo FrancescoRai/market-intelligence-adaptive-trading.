@@ -224,3 +224,115 @@ Stato operativo della milestone: **test scritti, non eseguiti**. Nessuna modific
 - Test eseguiti: **no**.
 - TradingView / realtime / backtest / Actions / CI: **non eseguiti**.
 - Adapter/runtime autorizzati: **no**.
+
+## 12.1 Matrice completa dei 97 Test ID — audit statico repository
+
+Legenda: COPERTO = esiste un test che verifica il requisito descritto; PARZIALE = esiste una verifica affine ma manca una parte esplicita della fixture/semantica; ASSENTE / GATE = nessun test dedicato nel runtime corrente oppure requisito dipendente da componenti non implementati/bloccati. Nessun test è stato eseguito. La matrice valuta la presenza e la corrispondenza statica dei test, non la loro correttezza runtime.
+
+| Test ID | Stato | Evidenza / gap |
+|---|---|---|
+| FVG-001 | COPERTO | test_fvg.py::test_detects_bullish_fvg_only_after_third_candle_closes |
+| FVG-002 | COPERTO | test_fvg.py::test_detects_bearish_fvg |
+| FVG-003 | COPERTO | test_fvg.py::test_touching_gap_boundaries_do_not_form_fvg |
+| FVG-004 | COPERTO | test_fvg.py::test_touching_gap_boundaries_do_not_form_fvg |
+| FVG-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| FVG-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| FVG-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| FVG-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| FVG-009 | PARZIALE | test_fvg.py::test_does_not_publish_unconfirmed_last_pattern; manca lifecycle realtime provisional |
+| FVG-010 | COPERTO | test_fvg.py::test_detects_bullish_fvg_only_after_third_candle_closes |
+| FVG-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| FVG-012 | PARZIALE | test_fvg.py duplicate timestamps + invalid extremes; matrice input invalido incompleta |
+| BPR-001 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-004 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| BPR-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-001 | PARZIALE | test_features.py::test_swing_high_is_only_emitted_after_right_side_confirmation; right_bars=2, non parity Pine |
+| SWP-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-004 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-012 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-013 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-014 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| SWP-015 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-001 | PARZIALE | test_liquidity.py previous-period levels; PointLevel manual/config identity assente |
+| REF-002 | PARZIALE | test_liquidity_states.py state machine; nearest CLS selection snapshot assente |
+| REF-003 | PARZIALE | test_liquidity_states.py pool build; AMD rolling-range lifecycle assente |
+| REF-004 | PARZIALE | test_liquidity_states.py test/sweep state; AMD manipulation transition assente |
+| REF-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-012 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-013 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-014 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| REF-015 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-001 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-004 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| TRM-012 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-001 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-004 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| RJA-012 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-001 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-004 | PARZIALE | test_sessions.py Europe/Rome DST offset; policy per orario locale inesistente assente |
+| VSV-005 | PARZIALE | test_sessions.py repeated hour aggregation; policy esplicita di ambiguità assente |
+| VSV-006 | COPERTO | test_sessions.py overnight session date |
+| VSV-007 | COPERTO | test_sessions.py overlapping session attribution |
+| VSV-008 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-009 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-010 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-011 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-012 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-013 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| VSV-014 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-001 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-002 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-003 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-004 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-005 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-006 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+| EVT-007 | ASSENTE / GATE | Nessun test dedicato; test generici non equivalgono al caso richiesto. |
+
+### Riepilogo conteggi
+- COPERTO: 7.
+- PARZIALE: 9.
+- ASSENTE / GATE: 81.
+- Totale: 97 Test ID.
+
+I test trasversali in tests/test_quality.py, test_market_state.py, test_multi_timeframe.py, test_structure.py, test_regime.py, test_methodology.py, test_ipda.py e test_pdf_registry.py sono importanti per la fondazione, ma non vanno conteggiati come copertura automatica dei 97 casi Pine/cross-source se non verificano la specifica fixture e il risultato atteso. Restano inoltre fuori dai 97 casi diversi invarianti Data Foundation e MIE registrati in docs/37.
