@@ -408,3 +408,15 @@ La prima estrazione source-backed di Price Action, support/resistance, Wyckoff, 
 ## Matrice comparativa delle interpretazioni
 
 La matrice cross-methodology iniziale è in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). La Reference Map fornisce la geometria e gli eventi condivisibili; la matrice conserva le interpretazioni Price Action, Wyckoff, ICT/SMC e CRT come oggetti separati e attribuiti alle fonti.
+
+
+## Integrazione source-backed — Nison e Defendi
+
+Le prime evidenze comparative sono registrate in docs/22 §17–18 e nella matrice docs/23.
+
+- Defendi distingue S/R statici e dinamici e analizza volume durante formazione/test, breakout, canali e pullback. Le sue inferenze sul comportamento delle posizioni restano interpretazioni attribuite.
+- Nison descrive trendline da almeno due reaction lows/highs e collega la forza della linea a test riusciti, volume e durata; per il change of polarity considera numero di test e volume/open interest.
+
+**Conseguenza per la Reference Map:** mantenere distinti i campi osservabili (pivot anchor, touch/test count, durata, volume, OI, break, retest) senza convertirli automaticamente in un unico Strength Score. Volume e OI richiedono provenance, feed, contratto, unità e available_at. Il cambio di ruolo deve essere una transizione versionata e non un flip al primo attraversamento.
+
+Questa integrazione è documentale e source-specific; non autorizza ancora un algoritmo universale di qualità dei livelli o un adapter runtime.
