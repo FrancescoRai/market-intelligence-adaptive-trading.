@@ -1024,3 +1024,14 @@ La prima estrazione source-backed è in docs/22. Sono emerse evidenze preliminar
 La prossima formalizzazione non sarà un altro batch di test FVG. Continuerà con Price Action/S&R e Reference Map, poi approfondirà Wyckoff, ICT/SMC e CRT, includendo VWAP/Profile e requisiti di dati/provider. La linea macro/intermarket/news/social e Forecast Ledger resta parte integrante del prodotto e procede come workstream separato.
 
 Stato: inventory + prima estrazione avviati; review completa degli 86 PDF NON completata; nessun adapter/runtime autorizzato; nessun test eseguito in questa milestone.
+
+
+## 37. Varianti source-backed CRT e SMC Order Block
+
+La lettura page-level di docs/22 aggiunge varianti attribuite che il KME deve mantenere distinte:
+- CRT Timon: 3-candle classic, 2-candle aggressive, multiple-candle, inside-bar, third-candle purge/revert; la variante esaminata usa HTF liquidity/PD Array, range candle, purge/rejection della seconda candela, time element e DOL. I sottotipi richiedono schede separate e ulteriori estrazioni.
+- SMC Gomez: classic OB, breaker block, primary-impulse OB, micro-range OB e validation tramite imbalance/non-mitigated. Il POI è una categoria composita che può includere OB, FVG, liquidity e congestion.
+
+Non esiste un CRT o OB universale derivabile da queste etichette. Le regole sono source-specific; OB/FVG/POI che dipendono dallo stesso impulso devono condividere dependency/correlation graph e non essere contati come conferme indipendenti. Le narrative su ordini istituzionali non sono provate dalla sola geometria OHLC.
+
+Stato: estrazione parziale; confronto degli altri PDF CRT/ICT/SMC ancora aperto; nessun adapter/runtime implementato.
