@@ -466,3 +466,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Il bot token è previsto soltanto nell'URL webhook protetto, non nel sorgente/input/messaggio. tgChatId è un identificativo di destinazione e non va committato come valore personale.
 - L'escaping JSON è limitato a backslash e doppi apici: il MIE dovrà usare serializer standard e separare evento, payload e delivery provider.
 - Aggiunti TS-G51…TS-G53 e sezioni 31–32. Nessun webhook/Telegram configurato o attivato; nessun runtime/test/CI/ordine.
+
+
+## 2026-11-23 — TrendSurfer: entry, SL/TP e gate Trade Manager
+
+- Ricostruita la costruzione entry: close per la maggior parte dei segnali, prezzo teorico della linea per le modalità First Touch; il ramo simulazione parte solo con showSweepRR=true (default false).
+- Documentate le tre modalità SL: Percent (default 0.1%), Pips e Wick Buffer; pipSize dipende da syminfo.mintick e distinzione forex/non-forex, non necessariamente equivalente alle specifiche CFD/MT5.
+- TP: RR fisso 3R default; Swing Mode usa swing precedente valido o fallback RR; modalità evento non hanno prezzo TP fisso e attendono evento normale post-entry.
+- Registrati gate overlap e distinzione trade fuori time filter; aggiunti TS-G54…TS-G57 e sezioni 33–34.
+- Nessuna modifica runtime, test, TradingView, backtest, CI/Actions o ordini.
