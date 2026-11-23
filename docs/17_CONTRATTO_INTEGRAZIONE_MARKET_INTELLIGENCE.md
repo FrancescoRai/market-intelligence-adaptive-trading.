@@ -958,3 +958,49 @@ Un adapter può iniziare soltanto quando:
 La specifica eseguibile dei casi deterministici è in docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md. Include fixture/aspettative per FVG/BPR, sweep, Reference Registry/OB, trend/momentum, rejection/acceptance, ATR, sessioni, volume, event graph e idempotenza.
 
 Il piano non equivale a test implementati. Stato: test plan scritto; test non implementati e non eseguiti. La parity Pine richiede fonti canoniche e/o fixture TradingView di riferimento. Il gate §32 resta NON CHIUSO.
+
+
+## 34. Estensione obbligatoria: catalogo generale delle metodologie e Reference Map
+
+La tassonomia non può essere limitata ai tre Pine, a FVG o ai detector già implementati. Il catalogo generale e il piano di formalizzazione sono in `docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md`.
+
+Il perimetro comprende almeno Price Action e supporti/resistenze; struttura e trend; Wyckoff e schematics; ICT/SMC/PD Arrays/IPDA; CRT; liquidità; supply/demand e zone; Auction Market Theory; Volume/Market Profile; VWAP session/anchored; livelli istituzionali e multi-sessione; order flow e microstruttura; volatilità e modelli quantitativi; sessioni/ciclicità; indicatori classici; macro/intermarket/positioning/news/social; risk, execution e validazione.
+
+### 34.1 Conseguenza architetturale
+
+I tre Pine sono soltanto sorgenti di logiche da integrare. Non definiscono l'universo delle metodologie. Il KME deve scoprire e formalizzare anche le metodologie contenute nei documenti e nel corpus di 86 PDF, comprese quelle non nominate in questo elenco. Le fonti esterne ampliano la ricerca ma non sostituiscono il corpus.
+
+### 34.2 Reference Map unificata
+
+Il sistema dovrà gestire livelli e aree tramite un Reference Registry tipizzato, non con un unico array di prezzi. Le categorie includono:
+- price action: swing, horizontal S/R, trendline, range e role reversal;
+- period/session: PDH/PDL/PWH/PWL/PMH/PML, opens, overnight, session highs/lows, opening range e initial balance;
+- auction/volume: POC, VAH/VAL, HVN/LVN, single prints e profili developing/completed;
+- benchmark: session/weekly/monthly/anchored VWAP e bands;
+- methodology: dealing range, premium/discount, IRL/ERL, OB/supply-demand/PD Arrays, Wyckoff range events e CRT range;
+- external/market data: futures settlement, options-derived levels, positioning e macro event references, solo se feed e metodologia sono verificabili.
+
+Ogni riferimento conserva fonte, formula, strumento/feed, session template, timezone, timeframe, origin_time, available_at, lifecycle, invalidazione, confidence type e dipendenze. Un livello non viene chiamato istituzionale per il solo nome: il sistema dichiara se è un benchmark osservato, un riferimento derivato o un'ipotesi metodologica.
+
+### 34.3 VWAP, Volume Profile e dati istituzionali
+
+VWAP e Volume/Market Profile sono famiglie di prima classe, non semplici indicatori decorativi. Devono essere formalizzate con reset/anchor, sessione, algoritmo, fonte e qualità del volume. CFD tick volume non è volume exchange consolidato. Futures, opzioni, COT e order book richiedono provider e frequenze specifiche; senza dati il sistema espone unavailable e non inventa livelli.
+
+### 34.4 Priorità di lavoro aggiornata
+
+La priorità passa dalla sola estensione dei test delle primitive a una fase parallela di domain inventory e formalizzazione:
+1. inventario completo dei concetti nei documenti 00–10 e negli 86 PDF;
+2. Price Action e supporti/resistenze;
+3. Reference Map: livelli multi-timeframe/istituzionali, sessioni, VWAP, Volume/Market Profile;
+4. Wyckoff e schematics;
+5. ICT/SMC/PD Arrays/IPDA;
+6. CRT e varianti documentate;
+7. Auction/Order Flow/positioning;
+8. macro/intermarket/news/social e integrazione scenari;
+9. test e primitive tecniche, assegnati alle definizioni effettivamente formalizzate.
+
+L'ordine è documentale e architetturale, non una graduatoria di redditività. Le due linee di lavoro (qualità tecnica delle primitive e ampiezza metodologica) procedono entrambe; i test non devono monopolizzare la roadmap.
+
+### 34.5 Stato
+
+Catalogo iniziale scritto in docs/19. Inventario esaustivo e schede verificate ancora da completare. Nessun nuovo adapter o runtime autorizzato; nessun test eseguito. Gate di implementazione resta soggetto ai criteri di docs/17 §32.
