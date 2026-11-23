@@ -69,7 +69,7 @@ def _expected_columns() -> dict[str, tuple]:
     return {
         "schema_migrations": (
             ("version", "INTEGER", 0, None, 1),
-            ("applied_at", "TEXT", 1, "strftime('%Y-%m-%dT%H:%M:%fZ','now')", 0),
+            ("applied_at", "TEXT", 1, "strftime('%y-%m-%dT%H:%M:%fZ','now')", 0),
         ),
         "instruments": (
             ("id", "INTEGER", 0, None, 1),
