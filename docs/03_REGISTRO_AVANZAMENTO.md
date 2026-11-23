@@ -144,3 +144,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Test e runtime non eseguiti; nessuna CI/Actions avviata.
 - Commit di questa tranche: `fa18ada75bc65796fb4e5feac64d88ad2644ad8a`, `251ee3c99385ce3a1c68a005421835a13340cc30`, `d3d98f99dd54b8c558ac8c3aa741ead1c3a482c5`, `e4dac53299afb76c8215e2c0544f7776ecba10fe`, `a0d1ee618fbd2877f3ecd77e9c3d6664fd6c6b42`, `9064eac6a3196aa650f46b8157916c583cc91a9c`, `ad5d26b98ca593622b8b43a99862ea8eb501e919`.
 - Prossimo passo: aggiungere test mirati del fetch incrementale con MT5 simulato e rafforzare la diagnostica di copertura; poi avviare la prima slice del Market Intelligence Engine.
+
+
+## 2026-11-23 — Prima slice Market Intelligence Engine
+
+- Aggiunto `src/market_intelligence/features.py` con calcolo deterministico di true range, ATR a media mobile, volatilità realizzata su log-return, range e body delle candele.
+- Implementato rilevamento swing high/low con finestre sinistra/destra esplicite. Ogni evento conserva `pivot_time` e `confirmed_at`: in replay e analisi causale l'evento è utilizzabile soltanto da `confirmed_at`, mai retrodatato al pivot.
+- Aggiunto comando CLI `analyze-features` che legge OHLC Parquet, calcola feature e salva `feature_bars.parquet` e `swing_events.parquet`.
+- Parametri iniziali configurabili e versionabili; non sono soglie di trading né parametri calibrati.
+- Aggiunti test per conferma ritardata swing, warm-up ATR, timestamp duplicati e input OHLC non valido; test adapter MT5 simulato aggiunti nella suite qualità.
+- Corretto il fixture del test swing per evitare un secondo pivot non intenzionale.
+- Non eseguiti test o runtime; nessuna CI/Actions.
+- Commit: `ae234f3d75a2bbf0a117955b3188e16b6828389f`, `875217c84d86f80ac865f527fc2c3ba3daccb089`, `3de3a67933507acae64a7a34f7cb6c64bb3dff14`, `16e9d056d2db33ca6f72adbd5a1dae761183781f`, `ea7c42ba947d476216354385feeaf88ca755aaaf`, `35661b837e54f78eaf0cde76eaec5f6710ad93fe`, `337e55ad369bc484279ce167e29f6fec8df572f0`.
+- Prossimo sviluppo: swing structure state (HH/HL/LH/LL), break of structure e change of character con timestamp di conferma; poi livelli PDH/PDL e session highs/lows, mantenendo distinzione tra fatto e interpretazione.
