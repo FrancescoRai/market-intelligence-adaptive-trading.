@@ -1172,3 +1172,22 @@ Review cumulativa: Defendi pp.2–260/477; Nison pp.1–235/316; Wyckoff pp.2–
 Prossima tranche: Defendi pp.261–280; Nison pp.236–245. Continuare fino a completamento dei due testi, poi visual review mirata, riconciliazione Source Registry e aggiornamento docs/22–23/Reference Maps. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Sedicesima tranche Defendi/Nison
+
+Docs/36 aggiornato con Defendi pp.261–270 e Nison pp.236–245; leggere §53–55.
+
+Nuovi punti metodologici:
+- McClellan Oscillator = differenza EMA 19/39 applicata a breadth net advances/declines normalizzata; formula nel PDF presenta ambiguità/refuso, verificare prima di codificare.
+- Summation Index è cumulazione del McClellan, quindi dipendente e non indipendente.
+- Hindenburg Omen è regola composita/warning da sottoporre a base-rate, falsi positivi, lead time e OOS; non assumere crash prediction.
+- New High/Low, McClellan, Summation e Omen richiedono universe point-in-time, constituent history, delistings, corporate actions, denominatore, sessione.
+- TRICK = breadth intraday uptick minus downtick; non confondere con TRIN/Arms Index.
+- RSI, Stochastic, Momentum e candlestick sono price-derived. Overbought/oversold dipende dal regime; un trend nuovo può restare estremo.
+- Stochastic richiede specifica variante Fast/Slow/Full, smoothing e ordine dei calcoli; le piattaforme possono differire.
+- Futures FX session gaps influenzano candlestick: definire session/timezone e distinguere gap sessionali da eventi intraday.
+
+Review cumulativa: Defendi pp.2–270/477; Nison pp.1–245/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
+
+Prossima tranche: Defendi pp.271–290; Nison pp.246–255. Continuare senza runtime/adapter, test/CI/Actions, backtest, ordini o deployment. Gate docs/17 aperto.
