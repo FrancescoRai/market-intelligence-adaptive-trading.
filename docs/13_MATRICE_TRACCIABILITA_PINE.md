@@ -743,3 +743,16 @@ La decisione per ogni famiglia (primitive riutilizzabile, state machine adapter-
 Decisione: condividere la misurazione causale di interazione OHLC-reference, non una definizione unica di sweep. Primitive candidate: level_touch, wick_penetration, close_through, same_bar_reclaim, delayed_close_reentry, range_boundary_excursion e range_reentry_close. Le qualificazioni methodology-specific restano distinte. Sweep Master TrendSurfer è contesto derivato, non un secondo evento.
 
 Dettagli, payload e decisioni aperte in docs/17 sezione 26. Nessun runtime modificato.
+
+### 5.36 Cross-source FVG & BPR — confronto e decisione
+
+| Sorgente | Definizione FVG | Qualificazione | Lifecycle/consumer |
+|---|---|---|---|
+| Primitive Python esistente | Gap 3-bar: third.low > first.high (bull) / third.high < first.low (bear) | Nessun middle-close filter o soglia ATR; disponibile all'open della barra dopo la terza | Detector geometrico soltanto; niente mitigazione, pairing o retest |
+| AMD | Stessa geometria gap 3-bar | Gap > ATR × 0.1 default; manipulation su bordo accumulation già attivata; close rientrata rispetto al range; EMA Master opzionale | Wick/close/touch mitigation; immediate o pending retest; pending separato da FVG |
+| TrendSurfer BPR | Gap 3-bar più middle close: bull close[1] > high[2], bear close[1] < low[2] | Il FVG è candidato a pairing; BPR deriva da relazioni geometriche c1–c4 con FVG precedenti | Pairing può accettare same-direction, multi-pair e riuso source FVG; mitigation BPR separata; HTF provisional |
+| Contrarian | Nessun detector FVG/BPR sorgente | Non attribuire FVG al CLS; può essere contesto MIE indipendente | Nessun lifecycle FVG nel sorgente |
+
+Decisione: una geometria base FVG condivisa con predicate versionati (fvg_geometry_3bar, trendsurfer_bpr_source_fvg, amd_atr_context_fvg). BPR è un composite che referenzia source_fvg_ids, non un secondo FVG. Separare FVG zone, BPR zone e AMD pending retest. Il detector Python attuale resta conservativo su available_at (open barra successiva alla terza); i sorgenti Pine possono essere provisional intrabar. Non alterare la causalità per imitare alert anticipati.
+
+AMD-G01: array FVG senza var è un difetto statico ad alta confidenza ma non ancora verificato su TradingView; non replicare. Dettagli e decisioni in docs/17 sezione 27.
