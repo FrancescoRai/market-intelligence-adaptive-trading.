@@ -1381,3 +1381,16 @@ A-001 corretto staticamente su `main`: `cli.py` importa ora `Path` da `pathlib`,
 Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`. Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
 
 Prossimo: audit mirato A-002 e contratto di composizione dei livelli sessionali nel Market State. Non passare a nuove metodologie/adapter; docs/17 §32.4 resta NON CHIUSO. Nessun test/import/lint/CI/Actions.
+
+
+## Ripresa operativa — A-002 Reference Levels (23 novembre 2026)
+
+A-002 implementato staticamente su `main`:
+- CLI passa `all_reference_levels` (previous-period + session levels) al Market State.
+- Snapshot aggiunge `reference_levels`, con filtro PIT su `available_at <= as_of`.
+- `liquidity_levels` rimane invariato per compatibilità.
+- Versione schema snapshot: `0.2.0`.
+- SQLite conserva il payload JSON completo senza necessità di alterare la tabella.
+- Test deterministico aggiunto/aggiornato in `tests/test_market_state.py`, non eseguito.
+
+Nessun test/import/lint/CI/Actions o runtime avviato. Prossimo: verificare staticamente gli altri call-site di `build_market_state` e i consumer del payload/versione; poi riprendere A-010/A-018 cursor e sync failure. Docs/17 §32.4 resta NON CHIUSO; nessun adapter metodologico.
