@@ -238,3 +238,13 @@ Questa sezione aggiorna lo stato di conoscenza delle fonti effettivamente consul
 - Le pagine PDF e la numerazione stampata del libro devono restare distinte.
 - Le pagine con grafici/figure non sono considerate semanticamente comprese solo perché il testo circostante è stato estratto.
 - Prossimo controllo: confronto con Murphy, Defendi nelle sezioni restanti, Nison, Ross e gli altri testi Price Action/S&R candidati.
+
+
+## 11. Nuova estrazione parziale Price Action — SRC-PA-03
+
+| Source ID | File / Library ID | Evidenza recuperata | Stato | Limite |
+|---|---|---|---|---|
+| SRC-PA-03 | ultimatecandlestickbible.pdf — libfile_80534675c3f88191bc91b758f0a46a8d | Steve Nison, Japanese Candlestick Charting Techniques (1991), pagine stampate 185–193 e 201–207 | TEXT_EXTRACTED; DOMAIN_CLASSIFIED parzialmente | PDF page mapping e review figure non completati; non dichiarare REVIEWED/VERIFIED |
+
+La ricerca del testo ha identificato il titolo/autore e i passaggi su trendline, support/resistance, test, volume/open interest e change of polarity. Esiste anche un altro file Library intitolato Japanese Candlestick Charting Techniques by Steve Nison.pdf: non dichiararlo duplicato senza confronto di hash e contenuto.
+
