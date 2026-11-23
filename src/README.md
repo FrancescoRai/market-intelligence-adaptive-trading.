@@ -7,7 +7,7 @@ The local application now includes the first Data Foundation and Market Intellig
 - `python -m market_intelligence status`: initializes SQLite metadata storage and reports runtime paths.
 - `python -m market_intelligence mt5-check`: checks a running MT5 terminal/account connection.
 - `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`: downloads closed broker OHLC, validates it, and stores daily Parquet partitions.
-- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, and a versioned Market State snapshot.
+- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: validates archived OHLC, calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, heuristic regime labels, and a versioned Market State snapshot.
 
 ## MIE output files
 
@@ -25,8 +25,8 @@ Under `data/market/features/<symbol>/<timeframe>/`:
 - OHLC input is expected to contain closed candles. MT5 timestamps identify candle opens.
 - Swing events are usable only from `confirmed_at`, not from `pivot_time`.
 - Structure breaks are timestamped when the relevant closed candle becomes observable at the next bar open.
-- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
-- Market State schema is versioned at `0.1.0`. Regime, direction, volatility regime and session remain `UNKNOWN` until dedicated classifiers are implemented.
+- Regime labels: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION and UNKNOWN. Lookback/threshold parameters are configurable and must be validated per instrument/timeframe.\n- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
+- Market State schema is versioned at `0.1.0`. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
 - CFD tick volume is not represented as centralized underlying-market volume.
 - SQLite stores operational metadata; Parquet stores bars and quantitative outputs.
 - No LLM is required for these commands.
