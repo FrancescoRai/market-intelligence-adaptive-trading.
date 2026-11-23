@@ -1022,3 +1022,48 @@ Lo Stochastic per bar color e first stochastic candle è K = SMA(Stoch(10),3), D
 - **TS-G95 — VIDYA volume accumulators start as na:** dashboard volume/delta non inizializzati fino al primo VIDYA trend flip; distinguere warmup da zero.
 - **TS-G96 — Candle volume delta is nonstandard normalization:** differenza up/down candle volume divisa per media aritmetica, non aggressor delta.
 
+
+
+## 53. Order Blocks — formula di creazione e scelta della candela base
+
+### 53.1 Impulso e breakout
+
+Il detector calcola `price_change = close - close[1]`, la media mobile e deviazione standard su `zscore_length` (default 20), quindi `zscore = (price_change - avg_change) / std_change`. Bullish impulse richiede z-score > 1.5 e candela verde; bearish richiede z-score < -1.5 e candela rossa. In aggiunta, close deve superare il massimo/minimo dei close delle precedenti `ob_lookback` barre (default 5). Non è un breakout del massimo/minimo wick: è breakout dei close.
+
+La deviazione standard nulla può rendere il rapporto non definito; il sorgente non espone un fallback esplicito nel calcolo z-score. Il MIE deve gestire il caso `std_change <= 0` come feature non disponibile/insufficiente, non come impulso.
+
+### 53.2 Selezione base candle: tooltip e algoritmo non coincidono
+
+Il tooltip parla di "last opposing candle" prima dell'impulso. L'algoritmo bullish inizializza la zona sulla barra precedente e poi sceglie la barra con il LOW più basso tra tutte le ultime `ob_lookback` barre; non verifica che la candela selezionata sia bearish/opposta. Il bearish seleziona la barra con HIGH più alto, senza verificare che sia bullish/opposta. La zona è l'intero high-low della candela selezionata, non solo corpo o open-close.
+
+La box viene disegnata retrodatata all'indice della candela scelta, ma `birth_bar` dell'OrderBlock è la barra corrente d'impulso. La zona diventa quindi conoscibile solo dopo il breakout/impulso; non deve essere resa disponibile al sistema nel timestamp storico della candela base.
+
+### 53.3 Gate di creazione e overlap
+
+La creazione richiede `enableOrderBlocks`, `show_bullish_ob`/`show_bearish_ob`, impulso, breakout close, filtro EMA locale e filtri direzionali: ATR Mode, time, VWAP, EMA750 Master, Butterworth Master, Sweep Master, BPR Master e SuperTrend Master. Non applica Volatility Score Master né MT Candle Master. La funzione di creazione applica inoltre un secondo controllo EMA sulla candela base: bull `base_low > obEMA`, bear `base_high < obEMA`. È più restrittivo del solo controllo sul close della barra impulso.
+
+`show_bullish_ob` e `show_bearish_ob` sono presentati come "Show Zones", ma sono nel gate di creazione: disattivarli impedisce la creazione di nuove zone di quel lato. `show_midline_ob` è invece solo display. `prevent_overlap_ob` confronta la nuova zona soltanto con zone attive della stessa direzione; OB bull e bear possono sovrapporsi.
+
+### 53.4 Lifecycle, invalidazione e rejection
+
+Una zona bull resta attiva finché non c'è close sotto il suo bottom oppure `bar_index - birth_bar > max_age_ob` (default 100 barre). Bear: close sopra top o age oltre limite. Il controllo usa close, non wick, per invalidare. La zona viene congelata al bordo temporale quando invalidata/scaduta.
+
+Bull rejection: low corrente deve cadere dentro la zona (`bottom <= low <= top`), candela verde e `close - low` maggiore della soglia percentuale dell'altezza zona (default 50%). Bear rejection: high dentro la zona (`bottom <= high <= top`), candela rossa e `high - close` oltre soglia. Non è richiesta una close fuori dalla zona né una candela che attraversi il bordo esterno. Un wick che attraversa completamente la zona (low sotto bottom per bull / high sopra top per bear) non soddisfa il test di touch, anche se visivamente ha attraversato il blocco.
+
+Il rejection detector applica un filter mask più ampia della creazione: EMA locale, VWAP, EMA750 Master, Butterworth Master, time, Volatility Score, Sweep Master, BPR Master, ATR Mode, MT Candle Master e SuperTrend Master. `show_rejections_ob` governa la produzione delle rejection; disattivandolo le zone continuano a essere mantenute ma non generano il flag.
+
+### 53.5 Implicazioni semantiche
+
+Il nome Order Block è una convenzione metodologica del sorgente; la formula non dimostra la presenza di ordini istituzionali, flussi bancari o attività di un singolo operatore. Per il MIE va classificato come `impulse_origin_candle_zone` o `order_block_candidate` con algoritmo dichiarato, non come footprint istituzionale verificato. Conservare `impulse_event_id`, `base_candle_time`, `available_at`, `zone_top/bottom`, `selection_rule`, `filter_mask`, `birth_bar`, expiry e invalidation reason.
+
+## 54. Rilievi Order Block aggiuntivi
+
+- **TS-G97 — Z-score zero-variance handling absent:** nessun fallback esplicito se std_change è zero/non disponibile.
+- **TS-G98 — Base candle not required to oppose impulse:** selezione per lowest low/highest high, non ultima candela di colore opposto come tooltip.
+- **TS-G99 — Wick-extreme zone and delayed availability:** zona intero high-low; box retrodatata ma disponibile solo alla barra impulso.
+- **TS-G100 — OB side visibility toggles gate creation:** show_bullish_ob/show_bearish_ob impediscono anche il calcolo/creazione.
+- **TS-G101 — Same-direction overlap only:** prevenzione overlap confronta solo zone dello stesso lato.
+- **TS-G102 — Creation and rejection filter masks differ:** creazione senza Volatility Score e MT Candle Master; rejection li applica.
+- **TS-G103 — Rejection requires wick endpoint inside zone:** low/high completamente oltre il bordo non soddisfa touches_zone.
+- **TS-G104 — OB label is not institutional proof:** formula price-action proxy, nessuna prova di ordini istituzionali.
+
