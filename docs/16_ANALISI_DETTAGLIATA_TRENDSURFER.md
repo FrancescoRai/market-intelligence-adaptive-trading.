@@ -596,3 +596,33 @@ Ogni alert deve essere prodotto a partire da un evento canonico con event_id, so
 - **TS-G47 — Last Signal is not an event ledger:** tabella aggiornata a barra confermata e solo per un sottoinsieme di segnali.
 - **TS-G48 — Dynamic Trade Manager alerts:** entry/partial/exit sono messaggi di simulazione con prezzi teorici e frequenze per ramo; non sono conferme di esecuzione broker.
 
+
+
+## 30. Inventario input — copertura e gruppi
+
+L'estrazione del blocco TrendSurfer Pro 8.6 dal PDF restituisce **268 dichiarazioni input univoche** prima delle funzioni. Tipi: 123 bool, 58 color, 44 int, 20 float, 15 string, 6 session e 2 timeframe. Il conteggio è sul testo Pine estratto dalla fonte PDF; non è una verifica di compilazione TradingView. L'inventario è suddiviso per blocchi contigui del sorgente:
+
+| Range indice | Gruppo | N. input | Variabili / perimetro |
+|---:|---|---:|---|
+| 1–2 | Timezone | 2 | useUTC, utcOffset |
+| 3–21 | Global Signals Filters, Volatility Score, ATR Mode | 19 | clean/mobile, VWAP/EMA/Butterworth/BPR/MT/sweep/SuperTrend master filters, ATR score e bande |
+| 22–55 | Trade Manager System | 34 | entry mode, TP/SL mode, RR, BE, trailing, partial, overlap, statistiche, alert e Telegram options |
+| 56–62 | Liquidity Sweep | 7 | enable, linee, lookback, swing length, EMA/VIDYA/VWAP filters |
+| 63–89 | BPR/HTF BPR | 27 | timeframe, mitigazione, EMA display, HTF, quantità box e colori/label |
+| 90–100 | Triangle Signals | 11 | up/down, smoothing, volume filter, label cap e VWAP proximity |
+| 101–117 | Volume Strength | 17 | volume MA, label, range/single filter, EMA, colori e cap |
+| 118–136 | Order Blocks | 19 | z-score, impulse lookback, zone, overlap, age, rejection ed EMA |
+| 137–142 | Butterworth | 6 | enable, display, rejection, EMA filter e stile |
+| 143–149 | VIDYA | 7 | display, rejection, EMA filter e stile |
+| 150–161 | K-Candle/Boost | 12 | EMA, estensioni, golden area, linee e colori |
+| 162–173 | Time Filters | 12 | tre session windows e relativi background |
+| 174–184 | VWAP display / Previous Day Levels | 11 | VWAP candles e livelli PDH/PDL/PDC/alert |
+| 185–199 | Master Trend / Dashboard | 15 | colori/linea, rejection, tabelle, Best MT Hour, Last Signal |
+| 200–219 | Session Engine | 20 | Tokyo/London/NY windows, range, estensioni, linee e rejection |
+| 220–241 | TP System / Chart Customization | 22 | TP enable/filters/labels/lines, EMA750, VWAP e MT bar colors |
+| 242–268 | Alerts Settings | 27 | alert toggle per famiglie di segnali |
+
+Il conteggio non significa che ogni input sia un parametro di calcolo. Gli input colore, label, linee, dimensioni, trasparenza e dashboard sono presentazione; toggle come show/enable possono invece governare anche il calcolo o il lifecycle e vanno controllati nei call site. Non classificare un input soltanto dal suo nome.
+
+Per il porting, la matrice deve associare ogni input a: default, range/enum, call site, funzione influenzata, effetto su calcolo/stato/display/alert, dipendenze, eventuale duplicazione con altri input e se è necessario conservarlo nel contratto adapter. I parametri hardcoded (Butterworth length/poles, VIDYA length/momentum, TP component switches/thresholds, ecc.) vanno registrati separatamente dagli input utente.
+
