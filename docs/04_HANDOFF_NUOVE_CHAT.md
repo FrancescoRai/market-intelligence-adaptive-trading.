@@ -444,3 +444,8 @@ Consultare docs/16 sezioni 37–38 e docs/13 TS-G62…TS-G66. Pairing BPR non im
 Consultare docs/16 sezioni 39–40 e docs/13 TS-G67…TS-G71. Due pattern: same-bar wick breach/reclaim e delayed re-entry basato su close precedente fuori e close corrente dentro. Pivot ha origin_time retrodatato ma available_at solo dopo N barre. lastSweepBar si aggiorna solo su sweep finale filtrato; il Master Filter è N barre da sweep qualificato. Filtri locali EMA/VIDYA/VWAP sono distinti dai master globali. Swing TP usa il pivot precedente; se fallback RR, tpBar può restare legato al pivot precedente e la linea grafica essere fuorviante.
 
 Prossimo: proseguire mappatura input→call site e audit delle famiglie rimanenti; poi revisione incrociata. Mantenere docs/17 come specifica di prodotto completa.
+
+
+### TrendSurfer — Trade Manager input map e alert timing
+
+Consultare docs/16 sezioni 41–42 e docs/13 TS-G72…TS-G74. showSweepRR è gate della simulazione; show* per lo più UI, enableBE/trailing/partial modificano stato. Entry non ha gate close globale e alert è once_per_bar: può notificare trigger intrabar poi ritirato. Trade Update misura high/low excursion e non close/fill. BE/trailing diventano efficaci dalla barra successiva. Non trasferire la simulazione nel Risk Engine.
