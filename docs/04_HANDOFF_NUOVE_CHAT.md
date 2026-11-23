@@ -488,3 +488,10 @@ BPR In/Out è una transizione close-to-close, filtrata da time/BPR EMA/MT Candle
 Prossimo gate: chiudere il mapping puntuale input→call-site dei restanti gruppi (inclusi alert, display/data gates e parametri hardcoded), poi revisione finale incrociata dei tre sorgenti. Non creare adapter/runtime prima del completamento e della review della matrice.
 
 La sezione 14.2 di docs/17 traduce questi rilievi in vincoli adapter: provenance/lifecycle OB, BPR source IDs e transizioni close-to-close, separazione event validity/entry eligibility, filter mask versionate e stati provisional/confirmed. Consultarla prima di disegnare i contratti evento definitivi.
+
+
+### TrendSurfer — Master Filters e filter masks
+
+Consultare docs/16 sezioni 55–56, docs/13 TS-G105…TS-G110 e docs/17 sezione 17. Default: EMA750 e MT Candles ON; VWAP/BF/BPR/Sweep/SuperTrend/VolScore/ATR Mode OFF. Volatility Score è ATR14 relativo a SMA ATR con periodo adattivo per timeframe, non probabilità. passesAllMasterFilters non è universale: ogni detector ha maschera differente. ST filter passa quando la linea è na; nel MIE missing/unknown non deve diventare pass. Ogni evento deve registrare filter_mask effettiva, call_site e snapshot config/dati.
+
+Prossimo: continuare inventario call-site residui e verificare tutti gli alert/indicatori secondari, poi consolidare la crosswalk dei tre Pine e decisioni semantiche pre-adapter.
