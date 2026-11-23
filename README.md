@@ -97,3 +97,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Microstruttura ed execution istituzionale
 - [Microstructure & Institutional Execution Research](docs/26_MICROSTRUCTURE_AND_INSTITUTIONAL_EXECUTION_RESEARCH.md): tassonomia di quote, book, order flow, liquidità, price impact, VPIN, execution algorithms, capability e validazione.
+
+## Dealer positioning, options e price discovery
+- [Dealer Positioning, Options Hedging & Price Discovery](docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md): inventory dealer, OI/GEX, gamma hedging, OTC internalisation, futures price discovery e auction/NOII.
