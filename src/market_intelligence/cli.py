@@ -162,6 +162,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         )
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
+            reference_levels=all_reference_levels,
             instrument=args.symbol, as_of=utc_now(), regime_frame=regime_frame,
             broker=str(frame["broker_server"].iloc[-1]) if "broker_server" in frame.columns else None,
             data_quality="PASSED_LOCAL_OHLC_VALIDATION",
