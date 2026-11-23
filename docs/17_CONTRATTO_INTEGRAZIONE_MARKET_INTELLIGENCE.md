@@ -307,3 +307,11 @@ Il Router può chiedere a più metodologie di valutare lo stesso evento, ma deve
 - Il lato bull/bear derivato da close/open è candle-direction proxy; un filtro EMA aggiuntivo non lo trasforma in classificazione aggressor-side.
 - La catena IIR custom dei triangoli e il filtro Butterworth sono feature diverse; se entrambe sono presenti nello stesso detector, registrare dipendenza/gate e non contarle come due osservazioni indipendenti di order flow.
 - Presentation e alert non devono essere accoppiati: showVolStrengthLabels e hide-on-triangle sono stati di rendering legacy, non condizioni per calcolare o pubblicare l'evidenza canonica.
+
+## 20. Time eligibility e presentation state
+
+- Il Time Engine deve rappresentare finestre temporali come intervalli espliciti con timezone IANA, DST, calendario e confini; non assumere che più finestre siano mutuamente esclusive.
+- Nessuna finestra abilitata può significare “nessuna restrizione temporale” soltanto se tale comportamento è esplicitamente configurato; non inferire fail/pass da una lista vuota.
+- Separare session eligibility, session identity, session range visualization e bar-color overlays. Il colore di una candela non è un evento di mercato autonomo se non esiste un detector con semantica e provenance.
+- Un parametro di estensione grafica può essere anche una finestra di validità di un detector/entry: modellare separatamente object rendering lifetime e event/entry eligibility lifetime.
+- I toggle UI devono essere classificati per call site: presentation-only, detector enable, data/lifecycle gate, alert delivery o combinazioni; il nome del controllo non basta.
