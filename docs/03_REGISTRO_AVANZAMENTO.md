@@ -1244,3 +1244,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Anomalia analoga osservata in `cli.py`: resta aperta e non modificata. A-022 (sorting/duplicati) e A-029 (freshness MTF) restano aperti.
 - Nessun import/lint/test/replay/backtest/Actions/CI/MT5/ordine/deployment eseguito. Docs/17 §32.4 resta NON CHIUSO.
 - Prossimo: audit statico della corruzione letterale in `cli.py` e dei relativi confini; poi A-029 secondo priorità, senza mescolare rischi.
+
+
+## 23 novembre 2026 — Remediation CLI: integrità sintattica
+
+- Ripristinati 21 newline reali in `src/market_intelligence/cli.py` al posto di sequenze letterali `\\n` che compromettevano la struttura del sorgente.
+- Aggiunto `tests/test_cli.py`: controllo statico con `ast.parse`, scritto ma non eseguito.
+- Inventario test statico: 14 file, 64 funzioni `test_*` per nome.
+- Commit runtime: `0990932a42a4cef05ca107309e6c1f395d5cafd1`.
+- Commit test: `3fb53c15d172f80281437e52e7cea54632060800`.
+- Nessun test/import/lint/CI/Actions eseguito.
+- A-001 (`Path` mancante), A-002 (session levels non consumati), A-010/A-018 (cursor e failure accounting) e A-022/A-023 restano aperti e non sono stati modificati.
