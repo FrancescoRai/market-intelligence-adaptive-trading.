@@ -1,10 +1,12 @@
-"""Read-only MetaTrader 5 adapter for instrument metadata and OHLC bars."""
+"""Read-only MetaTrader 5 adapter for broker OHLC data."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+import os
 
 TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
+SOURCE = "MT5_BROKER_CFD"
 
 
 class MT5Unavailable(RuntimeError):
@@ -17,7 +19,7 @@ class MT5Adapter:
             import MetaTrader5 as mt5
         except ImportError as exc:
             raise MT5Unavailable(
-                "Pacchetto MetaTrader5 non installato. Installa con: pip install -e ".[mt5]""
+                'MetaTrader5 non installato. Installa con: pip install -e ".[mt5]"'
             ) from exc
         self.mt5 = mt5
         self.terminal_path = terminal_path
@@ -63,14 +65,15 @@ class MT5Adapter:
             raise ValueError("bars deve essere compreso tra 1 e 500000")
         info = self.instrument_info(symbol)
         tf = getattr(self.mt5, f"TIMEFRAME_{timeframe}")
-        rates = self.mt5.copy_rates_from_pos(symbol, tf, 0, bars)
+        # MT5 position 0 is the still-forming candle; start at 1 for closed bars only.
+        rates = self.mt5.copy_rates_from_pos(symbol, tf, 1, bars)
         if rates is None or len(rates) == 0:
-            raise RuntimeError(f"Nessuna candela ricevuta per {symbol}: {self.mt5.last_error()}")
+            raise RuntimeError(f"Nessuna candela chiusa ricevuta per {symbol}: {self.mt5.last_error()}")
         frame = pd.DataFrame(rates)
         frame["time"] = pd.to_datetime(frame["time"], unit="s", utc=True)
         frame["symbol"] = symbol
         frame["timeframe"] = timeframe
-        frame["source"] = "MT5_BROKER_CFD"
+        frame["source"] = SOURCE
         frame["broker_server"] = self.account_context().get("server")
         frame = frame.sort_values("time").drop_duplicates(subset=["time"]).reset_index(drop=True)
         return info, frame
@@ -80,13 +83,34 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def save_parquet(frame, directory: Path, symbol: str, timeframe: str) -> Path:
-    directory.mkdir(parents=True, exist_ok=True)
-    safe_symbol = "".join(c if c.isalnum() or c in "-_" else "_" for c in symbol)
-    target_dir = directory / "ohlc" / safe_symbol / timeframe
-    target_dir.mkdir(parents=True, exist_ok=True)
-    first = frame["time"].iloc[0].strftime("%Y%m%dT%H%M%SZ")
-    last = frame["time"].iloc[-1].strftime("%Y%m%dT%H%M%SZ")
-    output = target_dir / f"{first}_{last}.parquet"
-    frame.to_parquet(output, index=False)
-    return output
+def _safe_symbol(symbol: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_" else "_" for c in symbol)
+
+
+def save_parquet(frame, directory: Path, symbol: str, timeframe: str) -> list[Path]:
+    """Merge overlapping downloads into daily Parquet partitions, atomically."""
+    import pandas as pd
+
+    if frame.empty:
+        return []
+    written: list[Path] = []
+    frame = frame.copy()
+    frame["time"] = pd.to_datetime(frame["time"], utc=True)
+    frame["partition_date"] = frame["time"].dt.strftime("%Y-%m-%d")
+    base = directory / "ohlc" / _safe_symbol(symbol) / timeframe
+    for day, incoming in frame.groupby("partition_date", sort=True):
+        folder = base / f"date={day}"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / "bars.parquet"
+        if target.exists():
+            previous = pd.read_parquet(target)
+            combined = pd.concat([previous, incoming.drop(columns=["partition_date"])], ignore_index=True)
+        else:
+            combined = incoming.drop(columns=["partition_date"])
+        combined["time"] = pd.to_datetime(combined["time"], utc=True)
+        combined = combined.sort_values("time").drop_duplicates(subset=["time"], keep="last")
+        temp = target.with_suffix(".parquet.tmp")
+        combined.to_parquet(temp, index=False)
+        os.replace(temp, target)
+        written.append(target)
+    return written
