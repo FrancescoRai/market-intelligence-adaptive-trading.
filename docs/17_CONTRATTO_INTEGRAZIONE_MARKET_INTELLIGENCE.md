@@ -265,3 +265,12 @@ L'adapter TrendSurfer non deve appiattire Order Block e BPR in semplici booleani
 - Il Router deve ricevere eventi tipizzati e valutarne dipendenze/correlazioni; non può sommare il trigger e i suoi filtri come prove indipendenti.
 - Tenere separati signal_detected, scenario_compatibility, entry_eligibility, risk_eligibility, paper_execution e visualization. Un trigger Pine non è una raccomandazione né un ordine.
 - Conservare le differenze tra close-confirmed e intrabar/provisional. Nessun first-touch OHLC va promosso a rejection confermata.
+
+
+## 17. Contratto di filter mask e stato dati
+
+L'audit (docs/16 sezioni 55–56; docs/13 TS-G105…TS-G110) dimostra che i filtri dichiarati "Master" non sono applicati uniformemente a tutti i detector. Il MIE deve salvare per ogni evento una `filter_mask` effettiva, con campi `filter_id`, enabled, result (`pass`/`fail`/`unknown`/`not_applicable`), input snapshot, feature value, reason e call_site. La configurazione globale da sola non permette di ricostruire perché un segnale sia passato.
+
+Un dato mancante (es. linea SuperTrend non ancora disponibile) non deve diventare automaticamente `pass`. Nel MIE lo stato `unknown` deve rimanere distinto da `pass`; il Router decide se una metodologia può operare con dati incompleti e lo dichiara nello scenario. Analogamente, warmup, feed missing e feature non calcolabile non devono essere sostituiti implicitamente con zero.
+
+Ogni briefing, scenario e forecast deve conservare uno snapshot versionato delle configurazioni e dei dati disponibili al momento della valutazione. Cambiare soglia, timeframe, timezone, filtro o adapter non può riscrivere retroattivamente gli eventi o le previsioni già registrate.
