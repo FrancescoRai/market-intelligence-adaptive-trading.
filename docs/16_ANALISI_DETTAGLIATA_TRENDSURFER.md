@@ -1184,3 +1184,40 @@ La dicitura UI "for all signals" descrive l'intento del master filter ma non sos
 - **TS-G109 — Clean/Mobile are presentation modes:** Clean nasconde plot senza disattivare calcoli; Mobile riduce righe tabella.
 - **TS-G110 — Master Trend toggles have separate scope:** showMasterTrend, showMasterTrendRejection, table toggles e line extension governano oggetti/fasi differenti.
 
+
+
+## 57. Matrice comparativa delle filter mask per call site
+
+Legenda: T=time, V=VWAP, E=EMA750, B=Butterworth, VS=Volatility Score, SW=Sweep Master, BR=BPR Master, A=ATR Mode, MT=MT Candles Master, ST=SuperTrend Master, L=EMA/VIDYA locale. "—" significa che il gate non compare nel call site esaminato; non che la condizione sia stata verificata altrove.
+
+| Detector / consumer | Filtri effettivi principali | Note distintive |
+|---|---|---|
+| Master Trend signal | T,V,E,B,VS,SW,BR,A,MT,ST | Trigger crossover EMA4/5 e gate candle; formula completa in §47. |
+| Master Trend line rejection | T,E,B,A,ST | Non applica V,VS,SW,BR,MT. |
+| Master Trend line first touch | T,E (direzione close> / < EMA750 hard gate),B,A,ST | Touch intrabar; non applica V,VS,SW,BR,MT. |
+| SuperTrend flip | T,V,E,B,VS,SW,BR,A,MT | Non applica ST Master perché il flip ST è l'evento sorgente. |
+| OB creation | T,V,E,B,SW,BR,A,ST,L(OB EMA) | Non applica VS né MT; EMA locale verificata anche sulla base candle. |
+| OB rejection | T,V,E,B,VS,SW,BR,A,MT,ST,L(OB EMA) | Mask più ampia della creazione. |
+| BF rejection | T,V,E,VS,SW,BR,A,MT,ST,L(BF EMA) | Non usa B come master filter sul proprio detector; usa BF come livello geometrico e EMA locale. |
+| VIDYA rejection | T,V,E,VS,SW,BR,A,MT,ST,L(VIDYA EMA) | Livello geometrico VIDYA, EMA locale separata. |
+| Session external/midline rejection | T,E,B,VS,SW,BR,A,MT,ST | Non applica VWAP. |
+| EMA750 rejection | T,E,B,VS,SW,BR,A,MT,ST | E ridondante rispetto a body-side geometry, ma il toggle è comunque consultato. |
+| Liquidity Sweep | T,VS,BR,A,MT,ST,L(EMA750/VIDYA/VWAP locali) | Non applica B; non usa direttamente VWAP/EMA750 Master toggle. |
+| Triangle signal | T,V,E,B,VS,SW,BR,A,MT,ST + volume filter | VolumeScaled >5 è ulteriore condizione obbligatoria. |
+| Volume Strength labels | T,VS,SW,BR,A,MT,ST,L(EMA direzionale) + volume filter | Non applica V/B; local EMA default750. |
+| KCandle alert | T,V,MT,ST,A + `showKCandleLines` | Non applica VS/SW/BR/B/E; il toggle grafico è anche gate. |
+| KCandle bar color | V,E,B,SW,BR,A,ST | Non applica T/VS/MT. |
+| BPR In/Out alerts | T,BR-local EMA,MT,ST | BPR Master globale non è il medesimo filtro; verifica transizione inside/outside. |
+| TP signal | T, V opzionale, MT con eccezione anomalous | Non eredita VS/SW/BR/A/ST e altri master globali. |
+| Anomalous TP Signals entry | `passesAllMasterFilters`: T,V,E,B,VS,SW,BR,A,MT,ST | Il consumer applica la mask completa, oltre alla condizione TP anomalous. |
+| BPR Out Trade Manager entry | `passesAllMasterFilters`: T,V,E,B,VS,SW,BR,A,MT,ST | Il segnale BPR Out da alert e il consumer entry hanno mask differenti. |
+
+La tabella è una mappa del codice attuale e non una proposta di configurazione ottimale. La stessa famiglia può avere mask diverse in detector, alert e Trade Manager. La progettazione MIE deve conservare `filter_mask` a livello di evento/consumer e non inferirla dal nome del modulo.
+
+## 58. Rilievi cross-call-site
+
+- **TS-G111 — Filter mask varies by consumer:** un medesimo evento (es. BPR Out o anomalous TP) può avere mask diversa tra detector, alert e Trade Manager.
+- **TS-G112 — SuperTrend flip excludes its own master gate:** il detector del flip applica gli altri filtri ma non `passesSTMasterFilter`; è corretto rispetto alla semantica dell'evento sorgente.
+- **TS-G113 — BF/VIDYA/Session filters omit VWAP or BF master selectively:** non assumere che un filtro locale o una geometria rispetto a una linea equivalga al relativo master filter.
+- **TS-G114 — Display and signal paths diverge:** KCandle, OB e altri toggle grafici possono governare anche il calcolo; il porting deve introdurre toggle compute/display indipendenti.
+
