@@ -1,82 +1,368 @@
-"""SQLite metadata store. Market bars remain in versioned Parquet files."""
+"""SQLite metadata store with a forward-only, fingerprinted schema registry.
+
+Market bars remain in versioned Parquet files. Existing public store methods are
+kept stable; initialize() is the only schema-management entry point.
+"""
 from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from typing import Callable
 
-SCHEMA = """
-PRAGMA foreign_keys = ON;
-CREATE TABLE IF NOT EXISTS schema_migrations (
-    version INTEGER PRIMARY KEY,
-    applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-CREATE TABLE IF NOT EXISTS instruments (
-    id INTEGER PRIMARY KEY,
-    broker TEXT NOT NULL,
-    server TEXT,
-    symbol TEXT NOT NULL,
-    description TEXT,
-    currency_base TEXT,
-    currency_profit TEXT,
-    currency_margin TEXT,
-    contract_size REAL,
-    tick_size REAL,
-    tick_value REAL,
-    volume_min REAL,
-    volume_max REAL,
-    volume_step REAL,
-    digits INTEGER,
-    trade_mode INTEGER,
-    observed_at TEXT NOT NULL,
-    UNIQUE(broker, server, symbol)
-);
-CREATE TABLE IF NOT EXISTS data_sync_runs (
-    id INTEGER PRIMARY KEY,
-    source TEXT NOT NULL,
-    symbol TEXT NOT NULL,
-    timeframe TEXT NOT NULL,
-    requested_bars INTEGER NOT NULL,
-    received_bars INTEGER NOT NULL,
-    first_timestamp TEXT,
-    last_timestamp TEXT,
-    output_path TEXT,
-    status TEXT NOT NULL,
-    error TEXT,
-    started_at TEXT NOT NULL,
-    completed_at TEXT
-);
-CREATE TABLE IF NOT EXISTS sync_cursors (
-    source TEXT NOT NULL,
-    symbol TEXT NOT NULL,
-    timeframe TEXT NOT NULL,
-    last_closed_bar_time TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    PRIMARY KEY (source, symbol, timeframe)
-);
-CREATE INDEX IF NOT EXISTS idx_sync_symbol_time ON data_sync_runs(symbol, timeframe, started_at);
-CREATE TABLE IF NOT EXISTS market_state_snapshots (
-    snapshot_id TEXT PRIMARY KEY,
-    instrument TEXT NOT NULL,
-    as_of TEXT NOT NULL,
-    schema_version TEXT NOT NULL,
-    payload_json TEXT NOT NULL,
-    created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_market_state_instrument_time
-    ON market_state_snapshots(instrument, as_of);
-INSERT OR IGNORE INTO schema_migrations(version) VALUES (1);
-INSERT OR IGNORE INTO schema_migrations(version) VALUES (2);
-"""
+
+LATEST_SCHEMA_VERSION = 3
+
+
+def _normalize_default(value: object) -> str | None:
+    if value is None:
+        return None
+    normalized = "".join(str(value).lower().split())
+    while normalized.startswith("(") and normalized.endswith(")"):
+        normalized = normalized[1:-1]
+    return normalized
+
+
+def _table_columns(connection: sqlite3.Connection, table: str) -> tuple:
+    rows = connection.execute(f'PRAGMA table_info("{table}")').fetchall()
+    return tuple(
+        (
+            row[1], str(row[2]).upper(), int(row[3]),
+            _normalize_default(row[4]), int(row[5]),
+        )
+        for row in rows
+    )
+
+
+def _index_columns(connection: sqlite3.Connection, index: str) -> tuple:
+    rows = connection.execute(f'PRAGMA index_info("{index}")').fetchall()
+    return tuple(row[2] for row in sorted(rows, key=lambda row: row[0]))
+
+
+def _table_indexes(connection: sqlite3.Connection, table: str) -> tuple:
+    rows = connection.execute(f'PRAGMA index_list("{table}")').fetchall()
+    return tuple(
+        sorted(
+            (
+                row[1], int(row[2]), row[3], int(row[4]),
+                _index_columns(connection, row[1]),
+            )
+            for row in rows
+        )
+    )
+
+
+def _table_foreign_keys(connection: sqlite3.Connection, table: str) -> tuple:
+    return tuple(connection.execute(f'PRAGMA foreign_key_list("{table}")').fetchall())
+
+
+def _application_objects(connection: sqlite3.Connection) -> tuple:
+    rows = connection.execute(
+        """SELECT type, name, tbl_name FROM sqlite_master
+           WHERE name NOT LIKE 'sqlite_%'
+           ORDER BY type, name"""
+    ).fetchall()
+    return tuple((row[0], row[1], row[2]) for row in rows)
+
+
+def _expected_columns() -> dict[str, tuple]:
+    # Each tuple is (name, declared type, notnull, normalized default, pk ordinal).
+    return {
+        "schema_migrations": (
+            ("version", "INTEGER", 0, None, 1),
+            ("applied_at", "TEXT", 1, "strftime('%y-%m-%dT%H:%M:%fZ','now')", 0),
+        ),
+        "instruments": (
+            ("id", "INTEGER", 0, None, 1),
+            ("broker", "TEXT", 1, None, 0),
+            ("server", "TEXT", 0, None, 0),
+            ("symbol", "TEXT", 1, None, 0),
+            ("description", "TEXT", 0, None, 0),
+            ("currency_base", "TEXT", 0, None, 0),
+            ("currency_profit", "TEXT", 0, None, 0),
+            ("currency_margin", "TEXT", 0, None, 0),
+            ("contract_size", "REAL", 0, None, 0),
+            ("tick_size", "REAL", 0, None, 0),
+            ("tick_value", "REAL", 0, None, 0),
+            ("volume_min", "REAL", 0, None, 0),
+            ("volume_max", "REAL", 0, None, 0),
+            ("volume_step", "REAL", 0, None, 0),
+            ("digits", "INTEGER", 0, None, 0),
+            ("trade_mode", "INTEGER", 0, None, 0),
+            ("observed_at", "TEXT", 1, None, 0),
+        ),
+        "data_sync_runs": (
+            ("id", "INTEGER", 0, None, 1),
+            ("source", "TEXT", 1, None, 0),
+            ("symbol", "TEXT", 1, None, 0),
+            ("timeframe", "TEXT", 1, None, 0),
+            ("requested_bars", "INTEGER", 1, None, 0),
+            ("received_bars", "INTEGER", 1, None, 0),
+            ("first_timestamp", "TEXT", 0, None, 0),
+            ("last_timestamp", "TEXT", 0, None, 0),
+            ("output_path", "TEXT", 0, None, 0),
+            ("status", "TEXT", 1, None, 0),
+            ("error", "TEXT", 0, None, 0),
+            ("started_at", "TEXT", 1, None, 0),
+            ("completed_at", "TEXT", 0, None, 0),
+        ),
+        "sync_cursors": (
+            ("source", "TEXT", 1, None, 1),
+            ("symbol", "TEXT", 1, None, 2),
+            ("timeframe", "TEXT", 1, None, 3),
+            ("last_closed_bar_time", "TEXT", 1, None, 0),
+            ("updated_at", "TEXT", 1, None, 0),
+        ),
+        "market_state_snapshots": (
+            ("snapshot_id", "TEXT", 0, None, 1),
+            ("instrument", "TEXT", 1, None, 0),
+            ("as_of", "TEXT", 1, None, 0),
+            ("schema_version", "TEXT", 1, None, 0),
+            ("payload_json", "TEXT", 1, None, 0),
+            ("created_at", "TEXT", 1, None, 0),
+        ),
+    }
+
+
+def _expected_indexes() -> dict[str, tuple]:
+    # Index tuples: (name, unique, origin, partial, ordered columns).
+    return {
+        "schema_migrations": (),
+        "instruments": (
+            ("sqlite_autoindex_instruments_1", 1, "u", 0, ("broker", "server", "symbol")),
+        ),
+        "data_sync_runs": (
+            ("idx_sync_symbol_time", 0, "c", 0, ("symbol", "timeframe", "started_at")),
+        ),
+        "sync_cursors": (
+            ("sqlite_autoindex_sync_cursors_1", 1, "pk", 0, ("source", "symbol", "timeframe")),
+        ),
+        "market_state_snapshots": (
+            ("idx_market_state_instrument_time", 0, "c", 0, ("instrument", "as_of")),
+            ("sqlite_autoindex_market_state_snapshots_1", 1, "pk", 0, ("snapshot_id",)),
+        ),
+    }
+
+
+def _fingerprint_matches(connection: sqlite3.Connection, version: int) -> bool:
+    expected_columns = _expected_columns()
+    expected_indexes = _expected_indexes()
+    tables_by_version = {
+        1: {"schema_migrations", "instruments", "data_sync_runs"},
+        2: {"schema_migrations", "instruments", "data_sync_runs", "sync_cursors"},
+        3: {"schema_migrations", "instruments", "data_sync_runs", "sync_cursors", "market_state_snapshots"},
+    }
+    expected_tables = tables_by_version[version]
+    actual_tables = {
+        row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    }
+    if actual_tables != expected_tables:
+        return False
+
+    expected_objects = {
+        ("table", name, name) for name in expected_tables
+    }
+    expected_objects.update(
+        ("index", index[0], table)
+        for table in expected_tables
+        for index in expected_indexes[table]
+        if not index[0].startswith("sqlite_autoindex_")
+    )
+    if set(_application_objects(connection)) != expected_objects:
+        return False
+
+    for table in expected_tables:
+        if _table_columns(connection, table) != expected_columns[table]:
+            return False
+        if _table_indexes(connection, table) != expected_indexes[table]:
+            return False
+        if _table_foreign_keys(connection, table):
+            return False
+    return True
+
+
+def _read_versions(connection: sqlite3.Connection) -> tuple[int, ...]:
+    rows = connection.execute(
+        "SELECT version FROM schema_migrations ORDER BY version"
+    ).fetchall()
+    versions = []
+    for row in rows:
+        value = row[0]
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise RuntimeError("schema_migrations contains a non-integer version")
+        versions.append(value)
+    return tuple(versions)
+
+
+def _classify_schema(connection: sqlite3.Connection) -> str:
+    objects = _application_objects(connection)
+    if not objects:
+        return "EMPTY"
+
+    tables = {
+        row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    }
+    if "schema_migrations" not in tables:
+        raise RuntimeError("Unrecognized SQLite database: schema_migrations is missing")
+
+    if not _fingerprint_matches(connection, 1) and not _fingerprint_matches(connection, 2) and not _fingerprint_matches(connection, 3):
+        raise RuntimeError("Ambiguous SQLite schema fingerprint; refusing automatic migration")
+
+    versions = _read_versions(connection)
+    if versions and versions[-1] > LATEST_SCHEMA_VERSION:
+        raise RuntimeError("Database schema version is newer than this application")
+    if versions == (1,) and _fingerprint_matches(connection, 1):
+        return "LEGACY_S1"
+    if versions == (1, 2) and _fingerprint_matches(connection, 2):
+        return "LEGACY_S2"
+    if versions == (1, 2) and _fingerprint_matches(connection, 3):
+        return "LEGACY_S2_MS_UNVERSIONED"
+    if versions == (1, 2, 3) and _fingerprint_matches(connection, 3):
+        return "CURRENT"
+    raise RuntimeError("SQLite schema markers and structural fingerprint disagree")
+
+
+def _migration_v1(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """CREATE TABLE schema_migrations (
+            version INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+        )"""
+    )
+    connection.execute(
+        """CREATE TABLE instruments (
+            id INTEGER PRIMARY KEY,
+            broker TEXT NOT NULL,
+            server TEXT,
+            symbol TEXT NOT NULL,
+            description TEXT,
+            currency_base TEXT,
+            currency_profit TEXT,
+            currency_margin TEXT,
+            contract_size REAL,
+            tick_size REAL,
+            tick_value REAL,
+            volume_min REAL,
+            volume_max REAL,
+            volume_step REAL,
+            digits INTEGER,
+            trade_mode INTEGER,
+            observed_at TEXT NOT NULL,
+            UNIQUE(broker, server, symbol)
+        )"""
+    )
+    connection.execute(
+        """CREATE TABLE data_sync_runs (
+            id INTEGER PRIMARY KEY,
+            source TEXT NOT NULL,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            requested_bars INTEGER NOT NULL,
+            received_bars INTEGER NOT NULL,
+            first_timestamp TEXT,
+            last_timestamp TEXT,
+            output_path TEXT,
+            status TEXT NOT NULL,
+            error TEXT,
+            started_at TEXT NOT NULL,
+            completed_at TEXT
+        )"""
+    )
+    connection.execute(
+        "CREATE INDEX idx_sync_symbol_time ON data_sync_runs(symbol, timeframe, started_at)"
+    )
+    connection.execute("INSERT INTO schema_migrations(version) VALUES (1)")
+
+
+def _migration_v2(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """CREATE TABLE sync_cursors (
+            source TEXT NOT NULL,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            last_closed_bar_time TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (source, symbol, timeframe)
+        )"""
+    )
+    connection.execute("INSERT INTO schema_migrations(version) VALUES (2)")
+
+
+def _migration_v3(connection: sqlite3.Connection) -> None:
+    existing = {
+        row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    }
+    if "market_state_snapshots" not in existing:
+        connection.execute(
+            """CREATE TABLE market_state_snapshots (
+                snapshot_id TEXT PRIMARY KEY,
+                instrument TEXT NOT NULL,
+                as_of TEXT NOT NULL,
+                schema_version TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )"""
+        )
+        connection.execute(
+            """CREATE INDEX idx_market_state_instrument_time
+               ON market_state_snapshots(instrument, as_of)"""
+        )
+    # If the exact legacy table already exists, this is an adoption marker,
+    # not a claim that the historical commit recorded migration 3.
+    connection.execute("INSERT INTO schema_migrations(version) VALUES (3)")
+
+
+_MIGRATIONS: tuple[tuple[int, Callable[[sqlite3.Connection], None]], ...] = (
+    (1, _migration_v1),
+    (2, _migration_v2),
+    (3, _migration_v3),
+)
 
 
 class SQLiteStore:
     def __init__(self, path: Path):
-        self.path = path
+        self.path = Path(path)
 
     def initialize(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path) as connection:
-            connection.executescript(SCHEMA)
+        connection = sqlite3.connect(self.path)
+        try:
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            state = _classify_schema(connection)
+            if state == "CURRENT":
+                connection.commit()
+                return
+
+            completed = 0 if state == "EMPTY" else (
+                1 if state == "LEGACY_S1" else 2
+            )
+            for version, migration in _MIGRATIONS:
+                if version <= completed:
+                    continue
+                migration(connection)
+                if not _fingerprint_matches(connection, version):
+                    raise RuntimeError(
+                        f"SQLite migration {version} failed its structural postcondition"
+                    )
+                expected_versions = tuple(range(1, version + 1))
+                if _read_versions(connection) != expected_versions:
+                    raise RuntimeError(
+                        f"SQLite migration {version} produced unexpected version markers"
+                    )
+            if not _fingerprint_matches(connection, LATEST_SCHEMA_VERSION):
+                raise RuntimeError("SQLite schema does not match the latest registered fingerprint")
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def record_instrument(self, *, broker: str, server: str | None, symbol: str,
                           info: dict, observed_at: str) -> None:
