@@ -262,3 +262,8 @@ Limiti: non è una review completa delle fonti né una validazione delle interpr
 ## 13. Riconciliazione ID e metadati
 
 La riconciliazione metadata-only dei record canonici SRC-001…SRC-086 è documentata in [docs/34_RICONCILIAZIONE_CORPUS_86_PDF.md](34_RICONCILIAZIONE_CORPUS_86_PDF.md). Sono stati verificati 86 ID univoci e la continuità della sequenza. Non sono stati calcolati hash/page count né eseguiti download o deduplicazione binaria.
+
+
+## 14. Aggiornamento review source-backed — SRC-024
+
+SRC-024 (`How To Trade Price Action.pdf`, Library ID `libfile_0fb99a745d808191926f5d5dbdc62af4`, version 1, 143 pagine) è stato ulteriormente revisionato nel testo delle PDF pp.2–50. Le pagine PDF pp.114–134 erano già riportate come consultate in §10. La review rimane parziale: non tutte le pagine sono coperte e non è stata eseguita una visual review sistematica delle figure. Dossier: [docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md](35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md).
