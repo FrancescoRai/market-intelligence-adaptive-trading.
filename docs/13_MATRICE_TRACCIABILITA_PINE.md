@@ -771,3 +771,14 @@ AMD-G01: array FVG senza var è un difetto statico ad alta confidenza ma non anc
 | Repository | Swing liquidity pools | Cluster di pivot confermati entro tolleranza tick/ATR | available_at ultima conferma; lifecycle point-level ACTIVE/TESTED/SWEPT/BROKEN |
 
 Decisione: Reference Registry tipizzato (PointLevel, RangeReference, ZoneReference) con detector/lifecycle specifici. liquidity.py e sessions.py sono primitive riutilizzabili, ma non un Registry completo. Non trattare OB, BPR/FVG, accumulation range e point level come lo stesso oggetto. Dettagli e decisioni aperte in docs/17 sezione 28.
+
+### 5.38 Cross-source Trend & Momentum
+
+| Sorgente | Contesto/trend | Momentum/trigger | Decisione di integrazione |
+|---|---|---|---|
+| TrendSurfer | MT table (EMA4/5, RSI14, close vs EMA21/SMA50/EMA55/EMA89/EMA750); Current Trend; EMA stack | Crossover EMA4/5 + RSI + gate Stochastic/EMA89/KCandle; BF IIR; VIDYA custom; KCandle body engulfing; first Stochastic transition | Feature base riutilizzabili solo a parità di formula/periodo/source/TF; composite state e trigger restano TS-specific. MT/table/trigger non sono conferme separate |
+| Contrarian | SuperTrend ATR10 factor3, MTF EMA9/21 su 15m; arrival direction separata | MACD 12/26/9 histogram divergence su pivot 5 left/right | SuperTrend default è contesto/score, blockAgainstST OFF; pivot divergence available_at dopo right bars; bias arrival non è trend macro |
+| AMD | EMA750 Master direzionale, default ON | Nessun motore momentum autonomo; EMA è gate di setup FVG | Non creare un adapter trend AMD; registrare EMA gate nella qualificazione AMD |
+| Repository | Directional efficiency, ATR ratio, swing/structure breaks; OHLC/TR/ATR SMA | Nessun engine EMA/RSI/Stochastic/MACD/SuperTrend/VIDYA/BF canonico ancora documentato | Feature Registry da specificare; ATR Pine RMA vs ATR SMA non equivalenti |
+
+Decisione: niente trend score universale e niente somma di voti. Separare primitive, context state, trigger event, filter assessment e methodology interpretation. Correlation groups per componenti MT condivisi, EMA750 gate, SuperTrend e momentum/pivot. Dettagli e gate in docs/17 sezione 29.
