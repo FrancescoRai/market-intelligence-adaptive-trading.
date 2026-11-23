@@ -1255,3 +1255,19 @@ Docs/17 §32.4: gate pre-adapter **NON CHIUSO**. Non implementare adapter TrendS
 - Audit doc: `6a58e5ba60aac6ec5f8cb425bdbdf4f50481a6ba`.
 - README: `edf55089edb479d2b994c973635b071a440dab61`.
 - Registro: `57e68e58aaa95b1ecd55310e811751d502a964f9`.
+
+
+## Aggiornamento audit — Data Foundation, seconda tranche (23 novembre 2026)
+
+Docs/37 §9–10 aggiunge i rilievi statici A-009…A-020 su `settings.py`, `storage.py`, `mt5_adapter.py`, `quality.py` e `cli.py`.
+
+Priorità da non perdere:
+- P0 integrità: non nascondere duplicati/ordine feed prima del quality gate; non avanzare cursor se il backfill è potenzialmente troncato; rifiutare NaN/inf; risolvere unicità strumenti con server NULL; migrazioni SQLite reali; protocollo crash-recovery per Parquet + sync + cursor.
+- P1 correttezza/audit: Path mancante nella CLI; session levels non consumati nel Market State; freschezza dato separata da evaluation as_of; ingest failure con fase/contatori reali; calendario broker per gap.
+- P2: W1/MN1 cursor policy, minimizzazione account login, side-effect symbol_select e terminal/account info.
+
+Non applicare patch multiple in un unico blocco. Ogni rischio deve avere contratto, modifica focalizzata, test deterministico scritto e mapping nel registro. Non eseguire test/import/lint finché il vincolo è attivo.
+
+Commit docs/37: `813f087dccb81245a0cda4f73e33f1f675d9f65c`; Registro aggiornato con commit `be0b92125872fb90da7c8e20c0f440d96672c86e`.
+
+Prossimo: audit statico completo della pipeline MIE e dei test associati; mantenere chiuso il lavoro sugli adapter Pine fino alla chiusura formale di docs/17 §32.4.
