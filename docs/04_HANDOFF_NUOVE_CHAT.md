@@ -1351,3 +1351,24 @@ Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment. Docs/1
 
 ### Prossimo passo
 Audit statico mirato della struttura e integrità di `cli.py` (senza eseguirlo), poi ripresa di A-029 o del P0 con priorità più alta secondo le dipendenze emerse. Non dichiarare validata la patch finché i test restano non eseguiti.
+
+
+## Ripresa operativa — CLI syntax remediation (23 novembre 2026)
+
+Stato su `main`:
+- `src/market_intelligence/cli.py`: ripristinati 21 newline reali che erano memorizzati come sequenze letterali `\\n`.
+- `tests/test_cli.py`: aggiunto test statico di parsabilità tramite `ast.parse`; non eseguito.
+- Inventario: 14 file test, 64 funzioni `test_*` per nome.
+- Commit runtime: `0990932a42a4cef05ca107309e6c1f395d5cafd1`.
+- Commit test: `3fb53c15d172f80281437e52e7cea54632060800`.
+
+Non considerare il file validato: non sono stati eseguiti test, import, lint, CI/Actions.
+
+### Prossimo lavoro obbligatorio
+Continuare l'audit statico della CLI, poi affrontare separatamente:
+1. A-001 — import `Path` mancante nel ramo `--sessions-config`.
+2. A-002 — session levels concatenati ma non consumati dal Market State.
+3. A-010/A-018 — gestione cursor/backfill troncato e contatori/phase delle sync failure.
+4. Normalizzazione silenziosa in `cmd_analyze_features`, in relazione ad A-022/A-023.
+
+Una sola correzione per volta, con test deterministico scritto ma non eseguito. Docs/17 §32.4 resta NON CHIUSO: nessun adapter metodologico.
