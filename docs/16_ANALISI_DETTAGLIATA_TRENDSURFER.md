@@ -1266,3 +1266,37 @@ tpLineExtension controlla l'estensione delle linee TP normali. tpAnomalyLineExte
 - **TS-G128 — showEMA750Rejection gates computation:** il toggle nel gruppo Chart Customization abilita/disabilita il detector, alert e entry mode, non solo la R visiva.
 - **TS-G129 — EMA750 rejection omits VWAP Master:** la mask include time/EMA750/BF/BPR/Sweep/VolScore/MT/ ST/ATR, ma non VWAP; non ereditare mask altrui.
 - **TS-G130 — Anomalous TP line extension gates entry window:** tpAnomalyLineExtension determina anche disponibilità temporale di rejection/first-touch entry; separare active-window config da line rendering.
+
+## 69. Alerts Settings — input-to-call-site map (27 toggle)
+
+I 27 input del gruppo Alerts Settings controllano il gate di pubblicazione delle rispettive famiglie. Non sono un'unica opzione globale. La maggior parte delle famiglie ha sia alertcondition() sia alert() dinamico; Up/Down Triangle usa alert() dinamico, mentre il wrapper Telegram resta limitato al Trade Manager (TS-G118). I default sono ON salvo BPR In e Volatility Score.
+
+| Input | Default | Condizione/call-site | Canale Pine e timing del ramo alert() |
+|---|---:|---|---|
+| enableUpTriangleAlert | ON | upSignal | alert() dinamico, once_per_bar_close |
+| enableDownTriangleAlert | ON | downSignal | alert() dinamico, once_per_bar_close |
+| enableVolStrengthAlert | ON | vsShowThisBar | alertcondition + alert(); alert() close-confirmed; eredita i gate UI di TS-G122 |
+| enableKCandleBullAlert / enableKCandleBearAlert | ON / ON | kCandleBullSignalFiltered / Bear | alertcondition + alert(); alert() close-confirmed; showKCandleLines è anche gate |
+| enableMasterTrendBullAlert / enableMasterTrendBearAlert | ON / ON | masterTrendBullSignal / BearSignal + time | alertcondition + alert(); alert() close-confirmed |
+| enableBullOBRejectionAlert / enableBearOBRejectionAlert | ON / ON | bull_rejection_ob / bear_rejection_ob | alertcondition + alert(); alert() close-confirmed |
+| enableMasterTrendRejectionAlert | ON | masterTrendBullRejection / BearRejection + time | alertcondition + alert() per entrambi i lati; alert() close-confirmed |
+| enableSessionBullERAlert / enableSessionBearERAlert | ON / ON | sessionBullishER / sessionBearishER + time | alertcondition + alert(); alert() close-confirmed |
+| enableEMA750BullRejectionAlert / enableEMA750BearRejectionAlert | ON / ON | ema750BullRejection / BearRejection + time | alertcondition + alert(); alert() close-confirmed |
+| enableSessionMidlineBullRejectionAlert / enableSessionMidlineBearRejectionAlert | ON / ON | sessionMidlineBullRejection / BearRejection + time | alertcondition + alert(); alert() close-confirmed |
+| enableTPBullAlert / enableTPBearAlert | ON / ON | tpBullSignal / tpBearSignal | alertcondition + alert(); alert() close-confirmed |
+| enableBFBullRejectionAlert / enableBFBearRejectionAlert | ON / ON | bfBullRejection / bfBearRejection + time | alertcondition + alert(); alert() close-confirmed |
+| enableVidyaBullRejectionAlert / enableVidyaBearRejectionAlert | ON / ON | vidyaBullRejection / vidyaBearRejection + time | alertcondition + alert(); alert() close-confirmed |
+| enableBullSweepAlert_TS / enableBearSweepAlert_TS | ON / ON | bullSweep_TS / bearSweep_TS | alertcondition + alert(); alert() close-confirmed; detector dipende da enableLiqSweep |
+| enableBPRInAlert | OFF | bprBullIn / bprBearIn aggregati | alertcondition + alert(); alert() close-confirmed |
+| enableBPROutAlert | ON | bprBullOut / bprBearOut aggregati | alertcondition + alert(); alert() close-confirmed |
+| enableVolScoreAlert | OFF | atrVolScore >= volScoreMinThreshold + time | alertcondition + alert(); alert() close-confirmed |
+
+Altri input di alert non appartengono a questo gruppo: enablePDAlert governa i touch PDH/PDL/PDC (alert() once_per_bar); entryAlertSW, alertSweepTPSL e tradeUpdateAlertSW governano gli eventi della simulazione Trade Manager (frequenze once_per_bar nei rispettivi rami). Non confondere l'attivazione di un alert con l'abilitazione del detector: per esempio enableBullSweepAlert_TS non crea sweep se enableLiqSweep è OFF.
+
+### 69.1 Semantica alertcondition vs alert
+
+alertcondition() dichiara una condizione selezionabile nell'interfaccia TradingView, ma non contiene un parametro Pine di frequenza: la frequenza dell'alert creato dall'utente è configurata nella UI TradingView. Le chiamate alert() invece specificano nel codice alert.freq_once_per_bar o alert.freq_once_per_bar_close. La documentazione deve quindi attribuire il timing soltanto alla chiamata alert() e registrare separatamente la delivery frequency scelta per alertcondition. Se entrambi i canali sono configurati sullo stesso evento, rimane il rischio duplicazione già descritto in §28–29.
+
+## 70. Rilievo frequenza alertcondition
+
+- **TS-G131 — alertcondition frequency is configured externally:** alertcondition() non specifica la frequenza nel codice Pine; l'utente la sceglie nella UI TradingView. La frequenza esplicita nel sorgente riguarda le chiamate alert(). MIE deve separare event timing da delivery frequency.
