@@ -1107,3 +1107,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: take-profit via climax/Phase A/liquidity zones; VPOC, VWAP e Volume Profile. Swing levels non sono ordini osservati; VPOC è volume storico eseguito, VWAP benchmark, nessuno dei due prova resting orders o difesa istituzionale.
 - Stato cumulativo: Defendi pp.2–230/477; Nison pp.1–205/316; Villahermosa/Wyckoff pp.2–230/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Tredicesima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso: Defendi PDF pp.231–240, Nison pp.206–215, Villahermosa/Wyckoff pp.231–240.
+- Defendi: Bollinger Bands (SMA20 ± 2 DS), squeeze/expansion, %B/Bandwidth e DMI/ADX. Squeeze non dà direzione né prova short squeeze; ADX misura forza e DI direzione. Parametri Wilder e soglie 20/22 source-specific, con discrepanza preservata.
+- Nison: Spring/Upthrust con candlestick, scouting parties/beachhead e Change of Polarity. Identità/intenzione degli attori non inferibile dal solo prezzo; conversione S/R richiede lifecycle break/acceptance/retest/response. Volume e OI separati.
+- Wyckoff: case studies multi-asset e multi-timeframe; ambiguità Phase B/C esplicitata dall'autore, strutture minori nel contesto maggiore, Volume Profile/Weis Waves. Absorption/institutional interest restano interpretazioni, non fatti osservati.
+- Stato cumulativo: Defendi pp.2–240/477; Nison pp.1–215/316; Villahermosa/Wyckoff pp.2–240/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
