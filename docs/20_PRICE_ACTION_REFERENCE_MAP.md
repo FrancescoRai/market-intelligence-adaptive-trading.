@@ -403,3 +403,8 @@ Non trasferire automaticamente livelli futures al CFD senza basis, contract roll
 ## Collegamento alle fonti effettivamente consultate
 
 La prima estrazione source-backed di Price Action, support/resistance, Wyckoff, VWAP/VPOC, ICT/SMC e CRT è registrata in [docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md](22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md). L'inventario completo dei file candidati è in docs/21. Le definizioni del presente documento restano contratti di dominio da verificare contro tutte le fonti; non sono ancora schede metodologiche complete né implementazioni.
+
+
+## Matrice comparativa delle interpretazioni
+
+La matrice cross-methodology iniziale è in [docs/23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md](23_MATRICE_COMPARATIVA_PRICE_ACTION_METODOLOGIE.md). La Reference Map fornisce la geometria e gli eventi condivisibili; la matrice conserva le interpretazioni Price Action, Wyckoff, ICT/SMC e CRT come oggetti separati e attribuiti alle fonti.
