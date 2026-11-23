@@ -502,3 +502,7 @@ Famiglie: COT (Legacy, Disaggregated, TFF; futures-only/combined), OI/positionin
 ## Auction Market Theory e Market Profile
 
 Famiglie: TPO/Market Profile, Volume Profile, session/composite profiles, Initial Balance/range extension, value migration, acceptance/rejection, balance/imbalance, responsive/initiative interpretation, day-type classification, HVN/LVN, naked POC, VWAP/anchored VWAP (famiglia distinta), venue call auctions/NOII. Requisiti, metric namespaces, mapping GC/XAUUSD e NQ/Nasdaq, Router e validazione in [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md).
+
+## Financial plumbing, Fed operations e options expiry
+
+Famiglie: Fed policy/implementation, reserves/TGA/ON RRP/SRF, repo/funding/collateral, Treasury issuance/refunding/auctions/buybacks, dealer balance sheet/intermediation, basis and margin dynamics, options expiry taxonomy, AM/PM settlement, exercise/assignment/pin risk, Greeks/vol surface/hedge demand, 0DTE and cross-expiry hedging, calendar confluence. Requisiti, modelli, limiti e falsificazione in [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md).
