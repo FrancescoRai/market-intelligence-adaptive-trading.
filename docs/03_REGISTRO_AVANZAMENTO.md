@@ -892,3 +892,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Separati continuous auction, Market Profile e call auction formale. Nasdaq NOII è venue-specific, subscription data e non è feed NQ/CFD né order flow consolidato.
 - Aggiornati docs/17 §42, docs/19, docs/20, docs/24 §16, docs/26 §16, docs/27 §14, README e handoff.
 - Nessuna capability broker/feed verificata, nessun profilo/soglia approvata, nessun edge. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
+
+### Tranche documentale — Financial plumbing, Fed, Treasury supply e options expiry
+
+- Creato docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md: Fed policy vs balance sheet vs implementation; reserves/TGA/ON RRP/SRF/repo; Treasury supply e auction lifecycle; dealer balance-sheet capacity; options contract/expiry taxonomy, AM/PM, exercise/assignment, Greeks, hedge demand, 0DTE evidence non univoca; event-calendar confluence; meccanismi non-classici; mapping XAUUSD/GC e Nasdaq/NQ; causal graph e falsificazione.
+- Fonti Fed: Repo Markets and Fed Balance Sheet (26 Aug 2026), Beyond Reserves (June 2026), Treasury Issuance and Dealer Balance Sheets (30 Oct 2026), Central Bank Balance-Sheet Trilemma, NY Fed implementation, Decomposing Hedge Funds' Treasury Exposures. Fonti Treasury: Quarterly Refunding e buybacks. Opzioni: Cboe 0DTE papers, Adams et al. working paper SSRN, Elms working paper SSRN, CME AM/PM expiry.
+- Risultato da contestualizzare: Fed Aug 2026 stima associazioni tra emissioni/dealer holdings e repo spreads nel proprio modello; non è un segnale diretto XAU/NQ. Fed Oct 2026 documenta aumento medio dei dealer balance sheet di circa 21 centesimi per dollaro emesso nel campione, con componente financing e inventory distinta.
+- Evidenze 0DTE non univoche: Cboe stima net gamma hedge flows modesti rispetto a SPX liquidity nel proprio dataset; paper SSRN 2026 trova possibile volatility dampening in SPX; altro SSRN segnala assenza di pinning nel campione 2016–25. Nessuno è regola universale, e i working papers non sono peer-reviewed.
+- Aggiornati docs/17 §43, docs/19, docs/24 §17, docs/27 §15, docs/28 §14, README e handoff.
+- Nessun composite liquidity score, gamma feed o dealer inventory provider approvato; nessuna causalità/edge dichiarato. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter aperto.
