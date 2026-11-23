@@ -54,22 +54,17 @@ def cmd_sync(args: argparse.Namespace) -> int:
         quality = validate_ohlc(frame)
         if not quality.accepted:
             raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
-        if frame.empty:
-            raise ValueError("Nessuna nuova candela disponibile dopo il filtro del cursore")
-
         context = adapter.account_context()
         output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
             symbol=args.symbol, info=info, observed_at=utc_now(),
         )
-        output_label = ";".join(str(path) for path in output_paths)
         last_closed = frame["time"].iloc[-1].isoformat()
-        # Advance only after Parquet persistence and successful sync-run recording.
         store.record_sync((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
             frame["time"].iloc[0].isoformat(), last_closed,
-            output_label, "SUCCESS", None, started, utc_now(),
+            ";".join(str(path) for path in output_paths), "SUCCESS", None, started, utc_now(),
         ))
         store.advance_sync_cursor(
             "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
@@ -78,11 +73,9 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
             "requested_bars": args.bars, "received_bars": len(frame),
             "first_timestamp": frame["time"].iloc[0].isoformat(),
-            "last_timestamp": last_closed,
-            "source": "MT5_BROKER_CFD",
+            "last_timestamp": last_closed, "source": "MT5_BROKER_CFD",
             "parquet_partitions": [str(path) for path in output_paths],
-            "quality": quality.to_dict(),
-            "fetch": fetch_meta,
+            "quality": quality.to_dict(), "fetch": fetch_meta,
             "gap_candidates": gap_candidates(frame, args.timeframe),
             "sync_cursor": last_closed,
         }, indent=2, ensure_ascii=False))
@@ -102,10 +95,14 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
 
 def cmd_analyze_features(args: argparse.Namespace) -> int:
-    from pathlib import Path
     import pandas as pd
-    from .features import compute_quantitative_features\n    from .structure import classify_swings, detect_structure_breaks
+    from .features import compute_quantitative_features
+    from .structure import classify_swings, detect_structure_breaks
+    from .liquidity import build_previous_period_levels
 
+    if args.bars < 0:
+        print("--bars non può essere negativo", file=sys.stderr)
+        return 2
     settings.ensure_directories()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
     source_dir = settings.market_data_dir / "ohlc" / safe_symbol / args.timeframe
@@ -123,29 +120,39 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             frame, swing_left=args.swing_left, swing_right=args.swing_right,
             atr_period=args.atr_period, volatility_period=args.volatility_period,
         )
+        swings = classify_swings(swings)
+        structure_events = detect_structure_breaks(features, swings)
+        previous_levels = build_previous_period_levels(frame)
     except ValueError as exc:
-        print(f"Analisi feature fallita: {exc}", file=sys.stderr)
+        print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
         return 1
 
-    swings = classify_swings(swings)\n    structure_events = detect_structure_breaks(features, swings)\n    output_dir = settings.market_data_dir / "features" / safe_symbol / args.timeframe
+    output_dir = settings.market_data_dir / "features" / safe_symbol / args.timeframe
     output_dir.mkdir(parents=True, exist_ok=True)
-    feature_path = output_dir / "feature_bars.parquet"
-    swing_path = output_dir / "swing_events.parquet"\n    structure_path = output_dir / "structure_events.parquet"
-    feature_temp = feature_path.with_suffix(".parquet.tmp")
-    swing_temp = swing_path.with_suffix(".parquet.tmp")\n    structure_temp = structure_path.with_suffix(".parquet.tmp")
-    features.to_parquet(feature_temp, index=False)
-    swings.to_parquet(swing_temp, index=False)
-    feature_temp.replace(feature_path)
-    swing_temp.replace(swing_path)
+    outputs = {
+        "feature_file": (features, "feature_bars.parquet"),
+        "swing_file": (swings, "swing_events.parquet"),
+        "structure_file": (structure_events, "structure_events.parquet"),
+        "previous_period_levels_file": (previous_levels, "previous_period_levels.parquet"),
+    }
+    written = {}
+    for key, (data, filename) in outputs.items():
+        target = output_dir / filename
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        data.to_parquet(temporary, index=False)
+        temporary.replace(target)
+        written[key] = str(target)
+
     print(json.dumps({
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
-        "input_bars": len(frame), "confirmed_swings": len(swings),\n        "structure_events": len(structure_events),
+        "input_bars": len(frame), "confirmed_swings": len(swings),
+        "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
         "parameters": {
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
         },
-        "feature_file": str(feature_path), "swing_file": str(swing_path),\n        "structure_file": str(structure_path),
-        "temporal_rule": "Swing events are usable only from confirmed_at, never pivot_time.",
+        **written,
+        "temporal_rule": "All derived events/levels are usable only from their available_at timestamp.",
     }, indent=2, ensure_ascii=False))
     return 0
 
@@ -159,13 +166,20 @@ def build_parser() -> argparse.ArgumentParser:
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
-    sync = sub.add_parser(
-        "sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia in Parquet"
-    )
-    sync.add_argument("--symbol", required=True, help="Simbolo esatto del broker, ad es. XAUUSD o US100.cash")
-    sync.add_argument("--timeframe", default="M15", help="M1, M5, M15, M30, H1, H4, D1, W1, MN1")
+    sync = sub.add_parser("sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia")
+    sync.add_argument("--symbol", required=True)
+    sync.add_argument("--timeframe", default="M15")
     sync.add_argument("--bars", type=int, default=1000)
     sync.set_defaults(func=cmd_sync)
+    analyze = sub.add_parser("analyze-features", help="Calcola feature, struttura e livelli precedenti")
+    analyze.add_argument("--symbol", required=True)
+    analyze.add_argument("--timeframe", default="M15")
+    analyze.add_argument("--bars", type=int, default=0, help="Ultime N barre; 0 usa tutto lo storico")
+    analyze.add_argument("--swing-left", type=int, default=2)
+    analyze.add_argument("--swing-right", type=int, default=2)
+    analyze.add_argument("--atr-period", type=int, default=14)
+    analyze.add_argument("--volatility-period", type=int, default=20)
+    analyze.set_defaults(func=cmd_analyze_features)
     return parser
 
 
