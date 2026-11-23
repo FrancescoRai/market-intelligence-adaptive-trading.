@@ -240,3 +240,7 @@ Per dealer inventory, opzioni, gamma hedging, FX internalisation, auction mechan
 ## 16. Auction/value framework
 
 Per la lettura dell'asta continua, TPO/Market Profile e Volume Profile consultare [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md). Distinguere tempo a prezzo, volume a prezzo, order book/microstructure e call auction formale. Responsive/initiative sono interpretazioni contestuali, non identificazione di partecipanti o mandati istituzionali.
+
+## 17. Financial plumbing e balance-sheet constraints
+
+Aggiungere a market structure istituzionale la capacità di funding/intermediazione: riserve distribuite, repo, collateral, dealer balance sheet, Treasury issuance, MMF e vincoli di fine trimestre. Distinguere policy stance, balance sheet policy e implementation. Framework e fonti in [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md).
