@@ -320,3 +320,16 @@ Vincolo per l'implementazione futura: un FVG deve portare i timestamp delle tre 
 ### TrendSurfer — stato audit
 
 È iniziata l'analisi dettagliata in `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md`. La prima tranche copre filtri globali, MT Candles, score volatilità, ATR Mode, Butterworth, VIDYA/volume, sweep, BPR, OB, Master Trend e sessioni. Da verificare con particolare attenzione: pairing BPR tra FVG dello stesso/opposto tipo; request.security HTF e disponibilità causale; doppio conteggio dei filtri compositi; semantica reale di volume e sessioni. La scomposizione funzione-per-funzione non è conclusa: nessun adapter prima del completamento dell'audit.
+
+
+### TrendSurfer — seconda tranche audit completata (23 novembre 2026)
+
+Consultare le sezioni 12–18 di docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md e la matrice docs/13_MATRICE_TRACCIABILITA_PINE.md (TS-G01…TS-G14).
+
+Risultati: ricostruiti Sweep 1 (wick breach + close reclaim) e Sweep 2 (close oltre swing e successivo rientro), timestamp causale dei pivot, aggiornamento lastSweepBar solo dopo filtri; BPR pairing c1–c4 senza controllo esplicito della direzione opposta e possibile pairing multiplo; HTF BPR request.security senza contratto esplicito di barra chiusa/lookahead; Session Engine con range default di 15 minuti, external rejection a due fasi e midline rejection; TP consensus a cinque conferme correlate, anomalous TP separati; Trade Manager con partial, BE/trailing dalla barra successiva e assunzioni OHLC.
+
+Correzione importante: il codice commenta esplicitamente che BE e trailing sono attivi dalla candela successiva. Non affermare che lo stop appena aggiornato possa essere colpito nella stessa candela; resta però impossibile ricostruire la sequenza intrabar dai soli OHLC. Il modello non include un fill engine realistico e costi completi.
+
+Prossimo lavoro: completare audit Order Block (creazione, lifecycle, invalidazione, overlap, rejection, MTF e call site), funzioni TP secondarie, input/call site e alertcondition. Poi fare una revisione incrociata finale dei tre script e chiudere la matrice prima di qualsiasi adapter. Non modificare runtime e non creare adapter finché la tracciabilità non è completa.
+
+Vincoli invariati: commit diretti su main; niente PR/branch/merge/Actions/CI; aggiungere test ma non eseguirli; nessun live trading o invio ordini; niente probabilità calibrate senza validazione. Registro aggiornato in docs/03_REGISTRO_AVANZAMENTO.md.
