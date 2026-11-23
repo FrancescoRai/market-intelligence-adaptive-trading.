@@ -372,3 +372,58 @@ Le pp.126–130 descrivono test sul bordo superiore/inferiore, UA/UT, ST as SOW/
 ## 25. Changelog
 
 - 2026-11-23: sesta tranche page-level; Defendi pp.111–130, Nison pp.106–125, Villahermosa/Wyckoff pp.111–130. Aggiunti breakout/pullback/role reversal, pattern Nison di reversal/continuation e sequenza Wyckoff AR/AR/ST/Phase B.
+
+
+## 26. Settima tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 26.1 Defendi — PDF pp.131–150
+
+Le pp.131–136 distinguono gap e lap: gap-up/down richiede separazione fra range giornalieri consecutivi (high/low precedente vs low/high corrente), mentre lap descrive la distanza fra close precedente e open successivo senza necessariamente lasciare un vuoto fra gli estremi delle sessioni. Defendi distingue breakaway, runaway e exhaustion gap. Queste categorie dipendono dal contesto e dall'evoluzione successiva, non solo dalla barra di apertura: un exhaustion gap è in parte una classificazione ex post. La nozione di gap deve includere strumento, venue, session template, calendario, corporate actions (per azioni), continuous vs session trading, overnight, timezone e feed. Nei mercati 24/5/24/7 o CFD sintetici il gap daily può essere artefatto del boundary scelto; distinguere session gap, discontinuity del feed e true no-trade interval.
+
+Le pp.137–143 introducono figure grafiche di continuazione/inversione e Head & Shoulders. La variante bottom usa due spalle e una testa, neckline fra i massimi intermedi, higher low della spalla destra e successivo break della neckline; la variante top è speculare. La fonte associa volumi a punti specifici e propone target pari alla distanza testa-neckline proiettata dal breakout. Per il sistema: pattern candidate richiede swing/pivot identificati e ordinati, neckline (orizzontale o inclinata) con metodo di fitting, tolerance, timeframe e confirmation time. Break della neckline, break dello swing intermedio e nuova sequenza di swing sono eventi distinti. Target è projection, non forecast certo. Le interpretazioni di accumulo/distribuzione e posizioni degli operatori sono ipotesi.
+
+Le pp.144–146 descrivono Cup & Handle, con rounded cup, handle, higher low e breakout sopra il bordo/resistenza della tazza. La geometria è sensibile alla durata, profondità, simmetria e tolleranza; la fonte non stabilisce parametri universali. La label deve essere source-specific e i parametri sottoposti a sensitivity analysis. La conferma è il breakout, non la semplice forma arrotondata.
+
+Le pp.147–150 introducono doppi/tripli massimi/minimi: estremi approssimativamente coincidenti, reazione intermedia e completamento solo con superamento/rottura del livello intermedio (neckline). Le tolleranze di uguaglianza degli estremi devono essere definite in tick, percentuale o volatilità normalizzata e non devono essere scelte dopo aver visto il risultato.
+
+### 26.2 Nison — PDF pp.126–145
+
+Questa tranche prosegue le formazioni di continuazione del capitolo 7. Le finestre (windows/gaps) sono trattate come pattern di continuazione e supporto/resistenza: la direzione del gap è bullish/bearish nel contesto descritto, ma il gap non va confuso con un imbalance ICT/FVG o con un vuoto di liquidità intraday. Nison discute rising/falling windows e loro funzione durante il trend; le successive finestre possono agire come supporto/resistenza. La review va considerata page-level testuale e non visual audit delle figure.
+
+Le pagine lette includono inoltre Gapping Side-by-side White Lines in uptrend/downtrend e altre configurazioni di continuazione. Le definizioni dipendono da colore, gap tra corpi, apertura/chiusura e direzione del trend. La stessa geometria in un trend diverso può avere lettura diversa. Conservare definizione, contesto, gap-type, session calendar e conferma separati; non generalizzare le etichette giapponesi a gap di strumenti senza sessione comparabile.
+
+### 26.3 Villahermosa Chaves — PDF pp.131–150
+
+Le pp.131–133 completano test di trend, No Demand/No Supply e distinguono il test generico VSA dal Secondary Test Wyckoff: l'azione può essere simile (contrazione range/volume) ma la funzione strutturale è diversa. No Demand/No Supply richiede definizioni specifiche di candela, volume e confronto con le barre precedenti; i confronti “due barre precedenti” sono convenzioni source-specific e vanno versionati, non assunti universali.
+
+Le pp.134–142 introducono Shaking/Shakeout e i criteri per potenziale Spring/UTAD. L'autore afferma che lo shake avviene dopo stop del trend e costruzione di una causa/Phase B; descrive un break dell'area di liquidità che rientra nel range e distingue forme a una candela, più candele o struttura minore multi-timeframe. Il sistema deve distinguere penetration, reclaim, durata fuori range, displacement e microstructure response. La classificazione Spring/UTAD richiede, secondo la definizione rigorosa dell'autore, che lo shake origin(i) il successivo breakout direzionale del range; una wick che rientra senza successiva risoluzione non basta. Questa è una definizione source-specific e non deve essere fusa con ogni sweep ICT/SMC o stop run.
+
+L'autore propone narrative di grandi operatori che assorbono ordini, espellono breakout traders e accumulano posizioni. Sono SOURCE_CLAIM/HYPOTHESIS: il matching di un ordine non rivela l'identità o il motivo delle controparti. Il fatto che ogni trade abbia buyer e seller non dimostra che un gruppo specifico stia assorbendo un altro.
+
+Le pp.143–149 distinguono Spring/Terminal Shakeout, tre intensità e Ordinary Shakeout. La classificazione dipende da profondità, volume e range: Terminal Shakeout è più profondo/volume elevato; Spring moderato; Spring #3 è lieve, con volume e range in diminuzione. L'autore richiede test successivo per alcune varianti, mentre Spring #3 è eccezione; il test di qualità è caratterizzato da contrazione range/volume e tenuta sopra il livello del Spring. L'Ordinary Shakeout avviene durante reaccumulation in uptrend, non nella struttura classica di accumulazione post-downtrend: location e prior trend sono quindi parte della definizione.
+
+Le pp.150 iniziano Upthrust After Distribution (UTAD), definito come shock rialzista in Phase C di distribution/redistribution. La classificazione dipende dal contesto di distribuzione precedente e dall'esito successivo; non basta un massimo marginale o una wick sopra il range.
+
+### 26.4 Implicazioni architetturali aggiuntive
+
+1. Gap engine: separare session gap, lap, overnight discontinuity, feed gap e FVG/imbalance intraday; ogni gap richiede calendario/session boundary e source provenance.
+2. Gap class (breakaway/runaway/exhaustion) è una hypothesis classification che richiede contesto e outcome successivo; non label determinata da singola candela.
+3. Head & Shoulders, Cup & Handle e double/triple tops/bottoms richiedono swing graph, neckline/threshold fitting, tolerance versionata, completion event e target projection separata.
+4. Nison windows e Gapping Side-by-side sono pattern di continuazione source-specific; non equivalgono automaticamente a ICT FVG o a liquidità non eseguita.
+5. VSA No Demand/No Supply e Wyckoff Secondary Test condividono alcune feature ma non la funzione metodologica; mantenere method namespace e context.
+6. Spring/UTAD non sono sinonimi di wick sweep: distinguere shake candidate, reclaim, test e successivo range breakout; applicare la definizione scelta e conservarne la fonte.
+7. Ordinary Shakeout richiede contesto reaccumulation/uptrend; non classificarlo come Spring classico post-downtrend.
+8. Volume, wick e trade matching non identificano professional actors, stop orders o inventory.
+
+## 27. Stato aggiornato della review
+
+- Defendi: PDF pp.2–150/477 lette nelle tranche documentate; ancora incompleta.
+- Nison: PDF pp.1–145/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–150/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 28. Changelog
+
+- 2026-11-23: settima tranche page-level; Defendi pp.131–150, Nison pp.126–145, Villahermosa/Wyckoff pp.131–150. Aggiunti gap/lap, H&S/Cup&Handle/doppi-tripli, windows Nison, VSA tests e Shakeout/Spring/UTAD.
