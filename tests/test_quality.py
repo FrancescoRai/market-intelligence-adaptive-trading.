@@ -113,3 +113,55 @@ def test_gap_candidates_ignore_friday_to_monday_closure():
         "time": pd.to_datetime(["2026-01-02T21:45:00Z", "2026-01-05T00:00:00Z"], utc=True)
     })
     assert gap_candidates(frame, "M15") == []
+
+
+def test_mt5_fetch_uses_closed_bars_and_cursor_overlap(monkeypatch):
+    import sys
+    import types
+    from datetime import datetime, timezone
+    from market_intelligence.mt5_adapter import MT5Adapter
+
+    now = int(datetime.now(timezone.utc).timestamp())
+    rows = [
+        {"time": now - 1800, "open": 1, "high": 2, "low": 0, "close": 1, "tick_volume": 1},
+        {"time": now - 900, "open": 1, "high": 2, "low": 0, "close": 1, "tick_volume": 1},
+        {"time": now, "open": 1, "high": 2, "low": 0, "close": 1, "tick_volume": 1},
+    ]
+    calls = {}
+
+    fake = types.SimpleNamespace(
+        TIMEFRAME_M15=15,
+        symbol_info=lambda symbol: types.SimpleNamespace(visible=True),
+        copy_rates_from_pos=lambda symbol, tf, start, count: (
+            calls.update({"start": start, "count": count}) or rows
+        ),
+        terminal_info=lambda: types.SimpleNamespace(connected=True, name="Test"),
+        account_info=lambda: types.SimpleNamespace(company="Broker", server="Demo", login=1, currency="USD"),
+        last_error=lambda: (0, "ok"),
+    )
+    monkeypatch.setitem(sys.modules, "MetaTrader5", fake)
+    adapter = MT5Adapter()
+    _, frame, meta = adapter.fetch_rates(
+        "XAUUSD", "M15", 100, last_closed_bar_time=pd.Timestamp.now(tz="UTC").isoformat()
+    )
+
+    assert calls["start"] == 1
+    assert calls["count"] >= 4
+    assert meta["incremental"] is True
+    assert frame["time"].is_monotonic_increasing
+    assert frame["time"].dt.tz is not None
+
+
+def test_mt5_fetch_rejects_unsupported_timeframe(monkeypatch):
+    import sys
+    import types
+    from market_intelligence.mt5_adapter import MT5Adapter
+
+    monkeypatch.setitem(sys.modules, "MetaTrader5", types.SimpleNamespace())
+    adapter = MT5Adapter()
+    try:
+        adapter.fetch_rates("XAUUSD", "Q5", 100)
+    except ValueError as exc:
+        assert "Timeframe non supportato" in str(exc)
+    else:
+        raise AssertionError("Unsupported timeframe should fail")
