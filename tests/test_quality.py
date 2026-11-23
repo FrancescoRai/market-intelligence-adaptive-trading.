@@ -73,3 +73,43 @@ def test_daily_parquet_partition_merges_overlapping_downloads(tmp_path):
 
     assert len(stored) == 2
     assert stored.loc[1, "close"] == 103.5
+
+
+def test_sync_cursor_is_persisted_and_monotonic(tmp_path):
+    from market_intelligence.storage import SQLiteStore
+
+    store = SQLiteStore(tmp_path / "metadata.sqlite")
+    store.initialize()
+    assert store.get_sync_cursor("MT5_BROKER_CFD", "XAUUSD", "M15") is None
+
+    store.advance_sync_cursor(
+        "MT5_BROKER_CFD", "XAUUSD", "M15",
+        "2026-11-23T10:15:00+00:00", "2026-11-23T10:16:00+00:00",
+    )
+    assert store.get_sync_cursor("MT5_BROKER_CFD", "XAUUSD", "M15") == "2026-11-23T10:15:00+00:00"
+
+    store.advance_sync_cursor(
+        "MT5_BROKER_CFD", "XAUUSD", "M15",
+        "2026-11-23T10:00:00+00:00", "2026-11-23T10:17:00+00:00",
+    )
+    assert store.get_sync_cursor("MT5_BROKER_CFD", "XAUUSD", "M15") == "2026-11-23T10:15:00+00:00"
+
+
+def test_gap_candidates_identify_intraday_jump_without_claiming_market_gap():
+    from market_intelligence.mt5_adapter import gap_candidates
+
+    frame = valid_frame()
+    frame.loc[1, "time"] = pd.Timestamp("2026-01-01T01:00:00Z")
+    candidates = gap_candidates(frame, "M15")
+
+    assert len(candidates) == 1
+    assert candidates[0]["classification"] == "GAP_CANDIDATE_REQUIRES_SESSION_CALENDAR"
+
+
+def test_gap_candidates_ignore_friday_to_monday_closure():
+    from market_intelligence.mt5_adapter import gap_candidates
+
+    frame = pd.DataFrame({
+        "time": pd.to_datetime(["2026-01-02T21:45:00Z", "2026-01-05T00:00:00Z"], utc=True)
+    })
+    assert gap_candidates(frame, "M15") == []
