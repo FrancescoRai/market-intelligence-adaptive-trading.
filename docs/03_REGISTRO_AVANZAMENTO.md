@@ -701,7 +701,7 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 
 ## 2026-11-23 — Piano test causali cross-source
 
-- Creato docs/18 con 100+ casi deterministici per FVG/BPR, sweep, reference registry/OB, trend/momentum, rejection/acceptance, volatilità/sessioni/volume ed event graph.
+- Creato docs/18 con 97 casi deterministici per FVG/BPR, sweep, reference registry/OB, trend/momentum, rejection/acceptance, volatilità/sessioni/volume ed event graph.
 - Ogni caso dichiara condizioni fixture e risultato atteso; il piano separa parity statica da verifiche TradingView/realtime.
 - Collegato in docs/17 §33 e docs/13 §5.42.
 - Stato: piano scritto, test non implementati e non eseguiti. Nessuna modifica runtime/adapter; gate pre-adapter NON CHIUSO.
