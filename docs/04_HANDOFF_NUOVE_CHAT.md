@@ -1431,3 +1431,31 @@ Limiti da preservare:
 - Inventario statico: 14 file test, 69 funzioni test_*; nessun test eseguito.
 
 Prossimo passo: riprendere A-016 con audit statico del protocollo crash-recovery tra scrittura Parquet, sync ledger e cursore. Non implementare adapter metodologici: docs/17 §32.4 resta NON CHIUSO. Nessun test/import/lint/CI/Actions/MT5/replay/backtest.
+
+
+## Ripresa operativa — A-016 crash-recovery ingestione (23 novembre 2026)
+
+Leggere docs/37 sezione **A-016 — protocollo di recuperabilità**.
+
+Audit fresh di main:
+- `save_parquet()` pubblica le partizioni una per volta; i file temporanei hanno nome fisso.
+- Il cursore SQLite e `data_sync_runs` sono aggiornati in operazioni separate.
+- Non esistono run ID/journal persistente o recovery manager.
+- `analyze-features` legge direttamente il layout Parquet e non filtra ingestioni incomplete.
+- A-018 migliora il failure accounting, ma non ripristina un cursore già avanzato e non recupera partizioni parzialmente pubblicate.
+
+### Invarianti A-016
+1. Journal/run ID persistente prima della prima pubblicazione.
+2. Staging univoco per run, non leggibile dai consumer.
+3. Commit marker/manifest atomico o equivalente, rispettato da tutti i reader.
+4. Cursore e stato terminale del run nella stessa transazione SQLite, dopo verifica di tutte le partizioni.
+5. Recovery idempotente obbligatorio prima di nuove sync e letture analitiche.
+6. Stati ambigui o artefatti incoerenti bloccano fail-closed; mai avanzare il cursore per inferenza.
+
+### Prossima sequenza
+- Prima audit e remediation A-015: migrazioni SQLite effettive, versionate e atomiche.
+- Poi mappare tutti i reader Parquet e definire il protocollo compatibile con layout/Windows.
+- Solo dopo implementare A-016 in patch piccole: journal/schema, staging, publish/commit, recovery/read barrier, test deterministici scritti ma NON eseguiti.
+- Non implementare una soluzione parziale che lasci `analyze-features` leggere dati non committed.
+
+Vincoli: nessun test/import/lint/CI/Actions/MT5/replay/backtest; nessuna operazione di trading; docs/17 §32.4 gate pre-adapter NON CHIUSO.
