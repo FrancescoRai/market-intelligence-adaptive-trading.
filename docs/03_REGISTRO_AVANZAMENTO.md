@@ -933,7 +933,7 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Creato `docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md`.
 - Definiti Source ID stabili, metadati obbligatori e stati indipendenti per acquisizione, integrità/hash, estrazione, review e lifecycle.
 - Inseriti seed istituzionali Fed, NY Fed, BIS, CME, CFTC, Cboe e survey fixed-income con stato prudenziale DISCOVERED; identificati anche gap bibliografici da riconciliare prima di promuovere i record.
-- Creato Research Gap Register per tutti i domini A–I: 22 gap su definizioni PA, Wyckoff, ICT/SMC/CRT, AMT/Profile/VWAP, microstruttura/execution, opzioni/dealer/expiry, Fed/Treasury/funding, positioning/COT/flows e macro/intermarket.
+- Creato Research Gap Register per tutti i domini A–I: 23 gap su definizioni PA, Wyckoff, ICT/SMC/CRT, AMT/Profile/VWAP, microstruttura/execution, opzioni/dealer/expiry, Fed/Treasury/funding, positioning/COT/flows e macro/intermarket.
 - Assegnate priorità P0–P3, decisioni dipendenti, dati richiesti, fonti candidate e criteri di chiusura. Nessun gap è dichiarato chiuso; i riferimenti identificati non equivalgono a fonti acquisite o studiate.
 - Commit docs/33: `684c9fc1d546a7f2828f38b9b9a364bc71bfd25a`.
 - Non eseguiti: acquisizione locale, hashing, OCR, review page-level, test, CI/Actions, runtime/adapter, backtest, ordini o deployment.
