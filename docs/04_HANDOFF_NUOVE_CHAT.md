@@ -420,3 +420,10 @@ Prossimo: chiudere inventario call-site/input/alert e revisione incrociata; poi 
 Consultare docs/16 sezioni 33–34 e docs/13 TS-G54…TS-G57. showSweepRR è il gate del ramo di simulazione (default false), non solo display. Entry = close per la maggior parte dei trigger, prezzo linea teorico per First Touch. SL: Percent default 0.1%, Pips o Wick Buffer; pipSize deriva da syminfo e può divergere dal broker/CFD MT5. TP: RR fisso default 3R, Swing Mode usa previous swing valido o fallback, modalità a evento non hanno TP price. Non trasferire questi default nel Risk Engine.
 
 Prossimo: completare call-site/parametri hardcoded e revisione finale dei tre Pine; preservare visione prodotto in docs/17.
+
+
+### TrendSurfer — parametri hardcoded
+
+Consultare docs/16 sezioni 35–36 e docs/13 TS-G58…TS-G61. Non tutti i periodi sono input: Master Trend EMA4/5/21/SMA50/EMA55/EMA89/EMA750 + RSI14; ATR Mode usa EMA(TR,750), Butterworth 20/2, VIDYA 10/20 con ATR200 e band_distance=0 (bande collassate), K-Candle Stochastic 10/3 vs TP Stochastic 14/3/3, volume SMA20×5 e SuperTrend istanze separate. Non unificare ATR/Stochastic/SuperTrend solo per nome.
+
+Prossimo: call-site mapping completo dei 268 input, parametri hardcoded e alert; quindi revisione finale TrendSurfer e crosswalk tra tre indicatori. Contratto di prodotto in docs/17 resta vincolante.
