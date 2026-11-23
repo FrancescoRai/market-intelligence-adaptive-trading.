@@ -752,3 +752,53 @@ Le pp.239–240, caso Google, mostrano distribuzione → trend ribassista → ac
 ## 46. Changelog
 
 - 2026-11-23: tredicesima tranche page-level; Defendi pp.231–240, Nison pp.206–215, Villahermosa/Wyckoff pp.231–240. Aggiunti Bollinger Bands, DMI/ADX, Change of Polarity, scouting parties, gerarchia Wyckoff e ambiguità Phase B/C.
+
+
+## 47. Quattordicesima tranche — Defendi pp.241–250, Nison pp.216–225, Villahermosa/Wyckoff pp.241–248
+
+### 47.1 Defendi — PDF pp.241–250
+
+Le pp.241–242 completano il DMI/ADX: l'autore descrive fasi con ADX sotto 22 come congestione e ADX in salita oltre 22 come possibile avvio di trend, con +DI/−DI a determinare la direzione. In queste pagine il testo aggiunge che i migliori segnali possono arrivare quando ADX è sotto 22 e inizia a salire, in apparente tensione con la regola di conferma sopra 22 esposta prima. La MIE deve conservare i due setup come condizioni distinte da testare, non fonderle in una regola arbitraria.
+
+Le pp.243–248 trattano Parabolic SAR: trend-following con Extreme Point (PE) e Acceleration Factor (AF), formula ricorsiva SAR(next) = SAR(now) + AF × (EP − SAR(now)); valori iniziali 0,02 e massimo 0,20 sono indicazioni dell'autore. I parametri e le regole di reset/EP update, clamp rispetto ai massimi/minimi precedenti e reversal vanno fissati secondo una specifica canonica di implementazione. Il SAR è sempre posizionato long o short, quindi non è un classificatore neutrale di regime; la fonte lo propone soprattutto come trailing stop, non come entry autonomo, e avverte dei falsi segnali in laterale. Per la MIE, segnale SAR, posizione sintetica, stop teorico e ordine protettivo effettivo sono entità diverse.
+
+Le pp.249–250 avviano il capitolo Market Breadth: partecipazione di titoli in rialzo/ribasso, volumi up/down, nuovi massimi/minimi a 52 settimane e quota di titoli sopra/sotto medie mobili. Introduce Advance-Decline Line cumulativa come somma della differenza Advances − Declines. Questo è un cambio di livello informativo: non è derivato solo dal prezzo dell'indice, ma richiede un universo azionario definito, constituent history point-in-time, corporate actions, session calendar e breadth feed. Non è direttamente disponibile per XAUUSD e Nasdaq CFD come singolo strumento; per Nasdaq serve chiarire universo (Nasdaq Composite, Nasdaq-100, exchange-listed, constituents point-in-time) e benchmark associato.
+
+### 47.2 Nison — PDF pp.216–225
+
+Le pp.216–218 completano esempi di Change of Polarity con candlestick e relative note. Il principio rimane source-specific: un livello convertito può essere una fascia e il suo valore dipende da ripetuti test e risposta successiva. Non imporre precisione puntuale se il mercato tratta una zona; definire zone width e price normalization, e mantenere il livello originale e la sua nuova funzione come stati/versioni collegate.
+
+Le pp.219–224 introducono retracement levels con 50%, 38% e 62% (approssimazione di 38,2% e 61,8%), combinati con candlestick di conferma. Nison tratta il 50% come livello popolare e lo collega a più tradizioni; ciò non lo rende rapporto Fibonacci matematico né prova di efficacia. Ogni retracement richiede swing anchors, direzione, metodo di selezione, precisione/tolleranza, rapporto esatto vs arrotondato e timestamp in cui gli anchors sono conoscibili. Le confluence tra Fibonacci, vecchio S/R e candlestick possono condividere gli stessi swing e prezzi: dependency groups e ablation sono obbligatori. La stessa sezione mostra che livelli 50% di movimenti minori possono fallire e che il contesto di swing più ampio può essere più rilevante: la gerarchia multi-swing va conservata senza selezione retrospettiva.
+
+La p.225 apre il capitolo Moving Averages: medie come trend-following e lagging, utili soprattutto in mercati direzionali. La pagina introduce SMA; proseguire la lettura per tipi, segnali e combinazioni. Nessuna regola operativa completa va dedotta dall'introduzione.
+
+### 47.3 Villahermosa Chaves — PDF pp.241–248 (review testuale completata)
+
+Le pp.241–242 presentano l'ultimo case study su AUD/USD M15 e sostengono la fractality della metodologia: strutture analoghe su timeframe diversi, strutture minori dentro campagne maggiori, eventi Phase A–E e lettura di contesto/strutture/trading areas. L'autore stesso riconosce che leggere correttamente in real time è difficile. La trasferibilità multi-timeframe non autorizza a copiare le stesse soglie o a trattare i campioni come indipendenti: stesso mercato, stessi swing e stessa price stream devono mantenere lineage; timeframe diversi sono viste correlate. La pendenza dei range come indicatore di forza/debolezza resta un'interpretazione da formalizzare e testare.
+
+Le pp.243–244 contengono bibliografia: Al Brooks, Anna Coulling, Bruce Fraser, David Weis, Enrique Díaz Valdecantos, Gavin Holmes, Hank Pruden, Wyckoff Analytics e altre fonti. Questi riferimenti costituiscono piste per Source Registry e acquisizione legale, non contenuti già studiati o validati. Priorità di approfondimento dovranno essere assegnate tramite research gap e non per semplice presenza in bibliografia.
+
+Le pp.245–248 contengono acknowledgements, profilo autore e presentazione del successivo *Wyckoff 2.0*, con Volume Profile, Order Flow e trading ecosystem. Non sono una trattazione tecnica completa di quei temi; il testo segnala però una fonte successiva potenzialmente rilevante da ricercare in accesso legale/open access. Non assumere di aver studiato il libro solo perché citato.
+
+### 47.4 Nuove regole e implicazioni per la MIE
+
+1. DMI/ADX: preservare setup alternativi (ADX in aumento sotto soglia vs sopra soglia) come ipotesi separate; non appianare contraddizioni della fonte.
+2. Parabolic SAR: formula e parametri, EP/AF update, reset, clamp, reversal e warm-up devono essere specificati; sempre-long/short non equivale a market regime. Separare SAR line, stop teorico e broker protective order.
+3. Market Breadth è un dominio di dati cross-sectional, non un indicatore price-only: universo, constituent history, survivorship, corporate actions, sessione e feed sono necessari. Non applicarlo impropriamente a XAUUSD spot/CFD.
+4. Advance-Decline Line e breadth divergences sono derivazioni dell'universo di componenti; non confondere Nasdaq-100 con Nasdaq Composite o exchange-wide breadth.
+5. Change of Polarity: livelli possono essere zone, non singoli tick; versionare zone width, test, break, acceptance e response.
+6. Fibonacci retracement richiede swing anchors causali e versionati; 50% è rapporto convenzionale, non Fibonacci ratio. Confluence S/R + candlestick + Fibonacci non è indipendenza statistica.
+7. Multi-timeframe/fractality: collegare gli stessi eventi/swing attraverso viste temporali; non contare timeframe multipli come conferme indipendenti.
+8. Bibliografia Wyckoff finale genera research leads, non source evidence già acquisita. *Wyckoff 2.0* resta da acquisire/studiare, senza acquisti o abbonamenti automatici.
+
+## 48. Stato cumulativo della review dopo la quattordicesima tranche
+
+- Defendi: PDF pp.2–250/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–225/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; review testuale del volume completata. Visual review sistematica delle figure non eseguita; nessuna validazione empirica o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+- Le letture page-level sono dossier di analisi, non certificazione della completezza di tutte le figure, tabelle e note del volume.
+
+## 49. Changelog
+
+- 2026-11-23: quattordicesima tranche page-level; Defendi pp.241–250, Nison pp.216–225, Villahermosa/Wyckoff pp.241–248. Completata la review testuale del volume Wyckoff; aggiunti Parabolic SAR, Market Breadth, Change of Polarity, retracement e bibliografia/research leads.
