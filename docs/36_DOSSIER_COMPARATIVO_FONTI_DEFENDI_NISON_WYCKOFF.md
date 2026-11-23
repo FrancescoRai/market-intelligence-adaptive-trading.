@@ -642,3 +642,60 @@ Le pp.217–220 dettagliano stop per shake, shake test, minor structure e breako
 ## 40. Changelog
 
 - 2026-11-23: undicesima tranche page-level; Defendi pp.211–220, Nison pp.186–195, Villahermosa/Wyckoff pp.211–220. Aggiunti MACD histogram/crossover, confluence candlestick e trendline, reversal significant-bar, position sizing, order semantics e stop/trailing policies.
+
+
+## 41. Dodicesima tranche — Defendi pp.221–230, Nison pp.196–205, Villahermosa/Wyckoff pp.221–230
+
+### 41.1 Defendi — PDF pp.221–230
+
+Le pp.221–224 introducono lo Stochastic Oscillator, basato sulla posizione del close rispetto al massimo/minimo del lookback. La fonte descrive %K(5) = 100 × (C − L5)/(H5 − L5) e %D(3) come rapporto tra somme dei numeratori e denominatori delle ultime tre osservazioni; la formulazione va conservata esattamente come claim della fonte e confrontata con le convenzioni standard delle implementazioni (non correggerla implicitamente). Fast e Slow Stochastic hanno smoothing differenti: il contratto deve specificare lookback, smoothing di %K, periodo e formula di %D, input e gestione del denominatore nullo/missing data.
+
+La fonte utilizza livelli 80/20, cross %K/%D e divergenze. Sono soglie e trigger source-specific, non confini universali. Le pp.225–228 esplicitano il rischio di segnali prematuri: in trend forti l'oscillatore può restare in estremo e i cross contrari possono indurre uscite anticipate o trade controtrend. L'autore propone di contestualizzare il segnale con direzione primaria (es. MACD), pullback e ripresa del prezzo. Questa combinazione è una strategia candidata da formalizzare, non prova che la confluenza migliori il risultato. MACD, RSI e Stochastic sono trasformazioni della stessa serie OHLC e non tre fonti indipendenti.
+
+La p.230 avvia le Bollinger Bands e il tema della contrazione/espansione della volatilità dopo range stretti. La sola premessa introduttiva non basta a definire ancora squeeze, breakout o bande: proseguire nelle pagine successive prima di formalizzare parametri e regole.
+
+### 41.2 Nison — PDF pp.196–205
+
+Le pp.196–198 completano l'uso di candlestick con trendline e supporti/resistenze. Nison mostra linee di supporto/resistenza testate in più occasioni, candlestick di conferma e stop collocati oltre i minimi/massimi dei pattern o la trendline. I casi includono anche resistenze formate da più pattern e fallimenti di rally vicino alla stessa linea. Le geometrie e i livelli devono avere origine, anchor, tolerance e lifecycle espliciti; il pattern che coincide con la linea è un evento congiunto, non una conferma indipendente se entrambi dipendono dagli stessi prezzi.
+
+Le pp.199–200 sono dedicate ai protective stops: collocazione al momento dell'ingresso, uscita se l'azione del prezzo contraddice o non conferma l'ipotesi e preservazione del capitale. È un principio di disciplina, ma la collocazione tecnica dello stop e la sua esecuzione effettiva sono diverse: gap, slippage, liquidità, broker e ordine condizionato possono produrre perdite superiori al livello nominale. Non assumere fill al prezzo di stop.
+
+Le pp.201–203 descrivono trendline non standard: upward-sloping resistance line e downward-sloping support line, usate come aree di reazione/avviso. Una trendline può essere costruita su massimi crescenti o minimi decrescenti e non va limitata alle sole due geometrie più comuni. Le pagine introducono quindi springs e upthrusts in mercati laterali, attribuendoli alla tradizione Wyckoff. L'autore indica che i mercati trascorrono molto tempo in congestione, ma la percentuale del 70% è un'affermazione riportata, non un parametro universale.
+
+Le pp.204–205 definiscono l'upthrust come penetrazione di una resistenza che non riesce a mantenersi e rientra sotto il vecchio massimo; lo spring è la penetrazione di un supporto seguita dal recupero sopra il vecchio minimo. L'autore propone target verso il lato opposto del trading range e stop oltre l'estremo della falsa rottura. Queste sono definizioni source-specific: distinguere penetration, close/reclaim, tempo fuori range, retest e follow-through; una wick isolata non basta. Il target opposto è una proiezione metodologica e va testato con fill/costi e condizioni di invalidazione. Non equiparare automaticamente questi pattern alla tassonomia Wyckoff stretta, ICT liquidity sweep o CRT.
+
+### 41.3 Villahermosa Chaves — PDF pp.221–230
+
+Le pp.221–223 trattano take-profit: possibile esaurimento/climax, completamento Phase A e segnali di arresto della struttura precedente. Sono trigger di riduzione/uscita proposti dall'autore; il successivo trend può riprendere nella direzione precedente, per cui l'uscita non prova un reversal. La regola temporale che richiede alla nuova struttura di svilupparsi sul timeframe in cui era stata identificata la precedente deve essere formalizzata come vincolo metodologico e non applicata senza definire timeframe e sincronizzazione.
+
+Le pp.224–226 definiscono liquidity zones come precedenti swing high/low, estremi di eventi Wyckoff, livelli di Volume Profile (VPOC, HVN/LVN, VAH/VAL) e VWAP session/weekly/monthly. La fonte afferma che nei livelli di liquidità ci sono sempre molti ordini in attesa e che VPOC/VWAP hanno magnetismo o pending orders istituzionali: queste affermazioni non sono dimostrate dai dati aggregati del grafico. Un precedente massimo/minimo è un riferimento di prezzo; non rivela quantità, lato, tipo o persistenza degli ordini. Un VPOC misura volume storico eseguito per prezzo secondo un feed/algoritmo, non resting orders. VWAP è benchmark medio ponderato per volume e può essere usato per execution/analisi, ma non prova ordini pendenti o difesa istituzionale.
+
+La stessa fonte riconosce che i livelli vanno aggiornati quando il mercato crea nuovi swing e che session, range e composite profile sono oggetti distinti. La MIE deve pertanto conservare profile type, session/calendar, feed, venue, price binning, volume type, timezone, calculation window e version; separare VPOC storico, naked VPOC, POC corrente, VWAP ancorato e VWAP di sessione. Non trasferire automaticamente livelli da futures centralizzati a CFD/spot o tra strumenti correlati.
+
+Le pp.227–230 avviano i case studies e dichiarano che strutture reali non sono copie identiche degli schemi teorici; l'autore raccomanda dati di volume da mercato centralizzato. L'esempio S&P 500 illustra reaccumulation, climax/exhaustion, Phase A–E, test, minor/major SOS, LPS e interpretazione del breakout Phase E con volume in calo. Il calo del volume è interpretato dall'autore come possibile assenza di supply, ma non dimostra da solo assenza di venditori o domanda istituzionale: è un'ipotesi da testare con feed, order flow e contesto.
+
+### 41.4 Nuove regole e implicazioni per la MIE
+
+1. Stochastic Fast/Slow richiede formula completa, lookback, smoothing, soglie versionate, input, zero-range/missing-data policy. Conservare eventuali discrepanze tra formula stampata e implementazioni standard come source claim da riconciliare.
+2. Overbought/oversold e cross %K/%D non sono inversioni automatiche; nei trend forti possono produrre segnali controtrend prematuri.
+3. RSI/MACD/Stochastic/MA condividono la stessa sorgente OHLC; confluence e ablation devono tenere conto della dipendenza.
+4. Bollinger Bands: non formalizzare squeeze/breakout finché non sono state lette le pagine successive e fissate formula, deviazione standard, finestra e input.
+5. Trendline include geometrie non standard; trendline + candlestick + S/R sulla stessa area vanno trattati come evento composto con lineage, non tre conferme indipendenti.
+6. Spring/Upthrust di Nison sono definizioni source-specific; distinguere dal Wyckoff strict e dalle tassonomie ICT/CRT. Penetration/reclaim/acceptance/retest restano eventi separati.
+7. Precedenti swing high/low non sono ordini osservati. VPOC non è resting liquidity; VWAP non dimostra pending orders o difesa istituzionale.
+8. Profile/VWAP data contract deve specificare feed, venue, session, volume type, window, binning, anchor, timezone e algorithm version; i livelli non sono trasferibili automaticamente tra CFD, spot e futures.
+9. Take-profit basato su climax/Phase A o liquidity zones è una policy candidata, non regola universale. Uscita, riduzione, target e reversal classification sono stati distinti.
+10. I case studies illustrano la metodologia ma non forniscono prova statistica; l'interpretazione di volume decrescente come assenza di supply è ipotesi da falsificare.
+
+## 42. Stato cumulativo della review dopo la dodicesima tranche
+
+- Defendi: PDF pp.2–230/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–205/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–230/248 lette; review incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 43. Changelog
+
+- 2026-11-23: dodicesima tranche page-level; Defendi pp.221–230, Nison pp.196–205, Villahermosa/Wyckoff pp.221–230. Aggiunti Stochastic Fast/Slow, trendline non standard, stop, Spring/Upthrust, take-profit, liquidity zones, Volume Profile/VPOC/VWAP e case-study caveats.
