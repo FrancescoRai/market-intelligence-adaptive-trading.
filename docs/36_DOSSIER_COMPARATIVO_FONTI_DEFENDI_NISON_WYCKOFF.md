@@ -479,3 +479,59 @@ Le pp.167–170 introducono Confirmation (evento 7): breakout rimane potential f
 ## 31. Changelog
 
 - 2026-11-23: ottava tranche page-level; Defendi pp.151–170, Nison pp.146–165, Villahermosa/Wyckoff pp.151–170. Aggiunti double/triple, diamond/spike/three drives, triangoli/wedge, doji/window e Wyckoff breakout/confirmation.
+
+
+## 32. Nona tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 32.1 Defendi — PDF pp.171–190
+
+Le pp.171–176 completano flag, pennant e rettangoli. Flag/pennant sono pause dopo un impulso; rettangolo è range delimitato da due reference orizzontali. La fonte propone contrazione di volatilità e volume durante la pausa, con breakout nella direzione del trend precedente; aumento di volume dentro il range può suggerire accumulazione/distribuzione. Queste sono ipotesi da testare: volume basso non prova profit-taking o controllo di una parte; volume alto non prova accumulation/distribution. Separare impulso antecedente, geometria della pausa, range/volatility contraction, volume relativo, breakout e outcome.
+
+Le pp.177–180 introducono oscillatori: overbought/oversold e divergenze. La fonte avverte che in trend forti l'oscillatore può restare in zona estrema mentre il prezzo continua; divergenza è warning e non inversione. L'inversione deve essere confermata dal prezzo con struttura di swing coerente. Per la MIE, ogni divergenza deve dichiarare algoritmo, input price, lookback, smoothing, pivot pairing, tolerance e timestamp di conferma; non contare RSI/MACD/Stochastic correlati come voti indipendenti senza misurare dipendenza.
+
+Le pp.181–185 introducono Momentum/ROC, differenza assoluta e variazioni percentuali rispetto al prezzo di n periodi prima. Linea di equilibrio diversa secondo formula (0 o 100); appiattimento/crossing sono eventi distinti. L'interpretazione della fonte associa momentum a pressione/controllo dei compratori o venditori, ma un oscillatore derivato dal prezzo non misura direttamente aggressor flow o inventory. Divergenze e crossing sono trasformazioni dello stesso price series e devono appartenere a dependency group comune.
+
+Le pp.186–190 introducono medie mobili semplici, ponderate ed esponenziali. SMA attribuisce peso uguale; WMA enfatizza dati recenti con pesi espliciti; EMA usa coefficiente 2/(n+1) e dipende dal valore precedente/seed. Conservare formula, input, period, timeframe, sessione, seed/warm-up e handling dati mancanti. Le medie mobili sono filtri/trasformazioni del prezzo, non nuove fonti di evidenza indipendenti. Non confrontare valori su timeframe o session template differenti senza mapping.
+
+### 32.2 Nison — PDF pp.166–185
+
+La tranche prosegue la sezione sui Doji e sul loro contesto, includendo Long-legged Doji/Rickshaw Man e letture dopo candele ampie. Nison considera un doji dopo una lunga candela bianca o un advance prolungato un possibile segnale di perdita di equilibrio, ma gli esempi comprendono congestione e prosecuzione prima di una conferma. Conservare geometria e contesto separati; la candela successiva e la struttura successiva sono eventi distinti. Le interpretazioni psicologiche dell'autore non sono misure dirette del posizionamento.
+
+Nota di copertura: l'estrazione page-level della tranche è stata parzialmente troncata dal limite di output; non attribuire a queste pagine una review esaustiva di ogni figura o sottoparagrafo. Riprendere il testo mancante nella prossima tranche prima di considerare il capitolo coperto.
+
+### 32.3 Villahermosa Chaves — PDF pp.171–190
+
+Le pp.171–177 affrontano trigger d'ingresso, LPS e LPSY. L'autore riconosce esplicitamente la soggettività dell'approccio discrezionale e suggerisce di quantificare il trigger (pattern di barre, soglie, medie mobili, POC/VAH/VAL/VWAP, delta). Questa indicazione supporta il passaggio da narrative a feature misurabili, ma l'aggiunta di variabili non garantisce edge. Il documento ricorda data quality, spread/commissioni/swap, slippage, latency e ottimizzazione nel backtest. LPS può essere dopo Spring, dentro il range o dopo breakout; LPSY ha analoghe varianti in distribuzione. La stessa sigla quindi richiede subtype e contesto.
+
+Le pp.178–183 definiscono le cinque fasi: A arresto trend, B costruzione causa, C test/shake, D trend dentro range e breakout/confirmation, E trend fuori range. Phase A raccoglie PS/PSY, climax, reaction e secondary test; Phase B include test ripetuti ai due estremi. La durata relativa B>A/C è proposta come guideline, non vincolo rigido; V-turn e strutture rapide sono eccezioni. Il router deve classificare la fase con evidenze sequenziali e poter restare incerto.
+
+Le pp.184–185 descrivono Phase C come shake e test, Spring/Shakeout o UTAD. L'autore ammette shake che non raggiungono gli estremi del range e propone label minor/funzionali; ciò va mantenuto come variante della sua tassonomia, non confuso con la definizione più rigorosa discussa nelle pp.142–150. Le definizioni alternative devono essere versionate e la scelta del profilo metodologico dichiarata.
+
+Le pp.186–188 definiscono Phase D con breakout e confirmation. Il breakout può fallire o trasformarsi in nuovo shake; occorre attendere il test. Il mercato può incontrare resistenza sul Creek/Ice, ritracciare dentro il range o tentare nuovamente. Non assumere un solo percorso deterministico.
+
+Le pp.189–190 definiscono Phase E dopo conferma: trend fuori dal range, successione di impulsi e reazioni, SOS/SOW e LPS/LPSY. Il passaggio a Phase E dipende dalla conferma, non dal primo spike oltre il range. Le affermazioni su “absolute control” e professionisti posizionati sono narrative dell'autore, non fatti ricavabili dai soli prezzi.
+
+### 32.4 Implicazioni architetturali aggiuntive
+
+1. Flag/pennant/rectangle: separare impulso, pausa, volatilità/volume, breakout e successivo outcome; nessuna lettura automatica di profit-taking/accumulation.
+2. Oscillatori: overbought/oversold non sono reversal; divergenza è warning. Conferma price structure è evento separato.
+3. Momentum, ROC, RSI, MACD e medie mobili sono derivazioni del prezzo; dependency graph obbligatorio per evitare doppio conteggio.
+4. SMA/WMA/EMA richiedono formula, input, timeframe/session, seed, warm-up e missing-data policy.
+5. LPS/LPSY devono avere subtype (post-shake, in-range, post-breakout) e fase; non sono un singolo pattern generico.
+6. Fasi A–E sono stati sequenziali, ma la durata non è rigida e le transizioni possono essere ambigue o fallire.
+7. Esistono varianti source-specific per Spring/UTAD minor vs strict; non fondere definizioni incompatibili.
+8. Phase D breakout non equivale a Phase E; il test di conferma è causalmente e temporalmente successivo.
+9. Feature aggiuntive (VWAP, Profile, delta, MA, candle trigger) non dimostrano edge per accumulo di complessità; servono ablation e out-of-sample.
+
+## 33. Stato aggiornato della review
+
+- Defendi: PDF pp.2–190/477 lette nelle tranche documentate; ancora incompleta.
+- Nison: PDF pp.1–185/316 lette nelle tranche documentate, ma pp.166–185 da completare per estrazione troncata; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–190/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 34. Changelog
+
+- 2026-11-23: nona tranche page-level; Defendi pp.171–190, Nison pp.166–185 (estrazione parziale), Villahermosa/Wyckoff pp.171–190. Aggiunti pattern continuation, oscillatori/momentum/MA e fasi A–E/LPS/LPSY.
