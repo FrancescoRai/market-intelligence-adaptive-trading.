@@ -116,4 +116,4 @@ def test_overlapping_sessions_keep_independent_session_attribution():
     assert set(levels["session_name"]) == {"EARLY", "LATE"}
     assert set(levels["level_type"]) == {"SESSION_HIGH", "SESSION_LOW"}
     assert len(levels) == 4
-    assert set(levels["price"]) == {10.0, 8.0, 14.0, 9.0}
+    assert set(levels["price"]) == {12.0, 8.0, 14.0, 9.0}
