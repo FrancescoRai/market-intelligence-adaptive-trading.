@@ -183,3 +183,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — tredicesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.231–240, Nison pp.206–215 e Villahermosa/Wyckoff pp.231–240: Bollinger Bands, DMI/ADX, Change of Polarity, scouting parties, gerarchia Wyckoff e ambiguità Phase B/C. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — quattordicesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.241–250, Nison pp.216–225 e Villahermosa/Wyckoff pp.241–248. Review testuale Wyckoff completata (248/248); restano visual review e validazione non eseguite. Aggiunti Parabolic SAR, Market Breadth, Change of Polarity, retracement e research leads.
