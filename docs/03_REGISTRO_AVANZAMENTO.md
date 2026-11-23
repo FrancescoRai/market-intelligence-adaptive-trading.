@@ -1289,3 +1289,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit test: `e247baa13fa4cb000510b24aacf8526a070ccae1`.
 - A-018 (failure accounting), A-016 (atomicità/recovery Parquet-cursor) e rilevazione gap basata su calendario broker restano aperti.
 - Inventario statico: 14 file test, 67 funzioni `test_*`; nessun test/import/lint/CI/Actions/MT5 eseguito.
+
+## 23 novembre 2026 — Remediation A-018: failure accounting delle sincronizzazioni
+
+- cmd_sync() conserva la fase raggiunta (STARTED/FETCHED/VALIDATED/PERSISTED/CURSOR_ADVANCED/CURSOR_HELD) e registra nei record FAILED barre, timestamp e percorsi Parquet già disponibili.
+- La registrazione finale SUCCESS / PARTIAL_CURSOR_HELD avviene dopo l'operazione sul cursore, evitando il falso successo seguito da failure in caso di errore nell'avanzamento.
+- Aggiunto helper _sync_failure_metadata() e due test deterministici in tests/test_cli.py per failure pre-fetch e post-persistenza. Test scritti ma NON eseguiti.
+- Commit runtime: 734f9271d05ebb1790d42c37233a201d3be49e8a; correzione collocazione inizializzazione: 4e236cb161b1052abe60ad0a837325338a3918fe.
+- Commit test: 0800c0030f01641edf450bd6abf5f7c90ee5f161.
+- A-016 resta aperto: Parquet, cursore e registro non costituiscono ancora una transazione atomica/recoverable; scritture multi-partizione parziali richiedono un protocollo dedicato.
+- Inventario statico: 14 file test, 69 funzioni test_*; nessun test/import/lint/CI/Actions/MT5/replay/backtest eseguito.
