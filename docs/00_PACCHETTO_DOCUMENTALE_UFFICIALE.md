@@ -7,7 +7,7 @@ Questo file raccoglie l'indice e i requisiti comuni degli undici documenti. Non 
 | ID | Documento | Ambito |
 |---|---|---|
 | 00 | Master Architecture | Missione, principi, architettura e vincoli |
-| 01 | Market Intelligence Engine | Dati e analisi quantitativa/strutturale |
+| 01 | [Market Intelligence Engine](01_MARKET_INTELLIGENCE_ENGINE.md) | Specifica analitica: pipeline, market state, timeframe, liquidità, metodologie, scenari e contratti |
 | 02 | Macro & Historical Intelligence Engine | Macro, intermarket e storia |
 | 03 | Knowledge & Methodology Engine | Fonti e formalizzazione metodologica |
 | 04 | Historical Intelligence & Memory Engine | Memoria e integrità temporale |
@@ -64,3 +64,9 @@ Ogni artefatto tra moduli deve includere identificatore, schema/versione, timest
 Le descrizioni sintetiche sopra riportate sono soltanto l'indice dei domini e non costituiscono specifiche implementabili. Ogni documento 01–08 deve essere portato a una specifica analitica autonoma. Per ogni sezione sorgente devono essere riportati, ove presenti: missione, principi, moduli, input, campi/dati, pipeline, regole di elaborazione, stati, contratti, output, error handling, limiti, dipendenze, criteri di accettazione e fasi. I requisiti non definiti devono restare marcati come TBD. Non si devono inventare soglie, formule, parametri o comportamenti per colmare lacune.
 
 La Master Architecture v0.4 è stata ampliata; il completamento del pacchetto specialistico è ancora in corso. Consultare Registro e Handoff per il punto di ripresa.
+
+
+## Stato di dettaglio dei documenti
+- `00_MASTER_ARCHITECTURE.md`: v0.4, ampliata sulla Specifica Tecnica Madre.
+- `01_MARKET_INTELLIGENCE_ENGINE.md`: v0.4, specifica analitica sviluppata dalla fonte `Testo incollato (2).txt`.
+- I documenti specialistici successivi devono seguire lo stesso livello di dettaglio. Le descrizioni riassuntive nella tabella iniziale restano un indice, non sostituiscono le specifiche.
