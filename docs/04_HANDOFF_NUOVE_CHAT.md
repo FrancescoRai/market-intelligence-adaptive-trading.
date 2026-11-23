@@ -67,3 +67,27 @@ La fonte integrale `docs/PACCHETTO_DOCUMENTALE_INTEGRALE_00-10.md` e gli undici 
 **Prossimo passo obbligatorio:** verificare che ciascun file individuale copra esattamente le pagine assegnate e che il testo corrisponda al pacchetto integrale; quindi confrontare i documenti 00–10 per individuare sovrapposizioni, contraddizioni, dipendenze e decisioni aperte. Non correggere o armonizzare le fonti senza registrare esplicitamente la discrepanza e la decisione approvata.
 
 **Metodo di lavoro:** modifiche dirette ai file su `main`, senza PR, branch, Actions o CI. Prima di lavorare da un secondo PC, sincronizzare con `main`; evitare modifiche simultanee allo stesso file. Ogni batch deve aggiornare questo Handoff e il Registro. Non iniziare lo sviluppo del codice prima della chiusura documentale e dei contratti architetturali.
+
+
+## Stato implementazione aggiornato — 23 novembre 2026
+
+Il progetto è passato dalla preparazione documentale allo sviluppo del primo componente operativo: **Data Foundation / acquisizione MT5 read-only**.
+
+File aggiunti:
+- `pyproject.toml`
+- `src/market_intelligence/__init__.py`
+- `src/market_intelligence/__main__.py`
+- `src/market_intelligence/settings.py`
+- `src/market_intelligence/storage.py`
+- `src/market_intelligence/mt5_adapter.py`
+- `src/market_intelligence/cli.py`
+- `.env.example`
+
+Comandi previsti:
+- `python -m market_intelligence status`
+- `python -m market_intelligence mt5-check`
+- `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`
+
+Lo storage operativo usa SQLite; le candele OHLC sono archiviate in Parquet. L'adapter MT5 è read-only. Nessun invio ordini, Risk Engine o LLM è implementato in questa slice. Il codice non è ancora stato eseguito sul PC dell'utente: l'installazione e la verifica MT5 sono il prossimo checkpoint pratico.
+
+**Metodo aggiornato:** non ripetere audit generali dei Markdown. Consultare la fonte solo quando serve a implementare un componente o risolvere una decisione tecnica. Priorità allo sviluppo incrementale di capacità funzionanti, con verifiche mirate e aggiornamento del Registro/Handoff a ogni milestone.
