@@ -6,7 +6,7 @@ Library ID: `libfile_0fb99a745d808191926f5d5dbdc62af4`
 Version Library: 1  
 File: `How To Trade Price Action.pdf`  
 Metadati osservati: PDF, 6,708,431 bytes, 143 pagine.  
-Stato: **PAGE_REVIEW PARZIALE — PDF pp. 2–50 lette; figure non revisionate sistematicamente; nessuna validazione empirica**.  
+Stato: **TEXT_REVIEW_COMPLETE pp.2–143; VISUAL_REVIEW non sistematica; nessuna validazione empirica**.  
 Autore indicato nel documento: Galen Woods; copyright 2014; First Edition October 2014.
 
 ## 1. Perimetro della review
@@ -124,3 +124,94 @@ Le definizioni del libro sono source-specific. Il registry deve consentire più 
 ## 8. Changelog
 
 - 2026-11-23: review pagine PDF 2–50; aggiornamento source-backed di SRC-024. Nessuna acquisizione binaria, hash, OCR o validazione quantitativa eseguiti.
+
+
+## 9. Estensione della review: pattern di barra, candlestick e chart patterns
+
+Nuova tranche letta: PDF pp.51–110 (pagine stampate 42–101). La review delle pp.111–143 è stata effettuata separatamente e sintetizzata nelle sezioni 10–13. Le pp.114–134 erano già state lette in precedenza secondo docs/21; questa tranche ne ha riconfermato il contenuto essenziale. La review testuale ora copre le pp.2–143, ma non equivale a visual audit sistematico delle figure.
+
+| Famiglia | Definizione/claim della fonte | Locator PDF |
+|---|---|---|
+| Three-bar pullback | Tre barre consecutive contro il trend vengono trattate come pullback; la fonte propone un trigger sulla barra successiva | pp.51–52 |
+| Inside bar | High più basso e low più alto della barra precedente; contrazione locale del range, direzione non determinata dalla sola geometria | pp.53–54 |
+| Outside bar | High superiore e low inferiore alla barra precedente; espansione del range, direzione non determinata automaticamente | pp.55–56 |
+| NR7 | La barra corrente ha il range minore di una sequenza di sette; contrazione di range, non previsione direzionale autonoma | pp.57–59 |
+| Candlestick patterns | Doji, Marubozu, Harami, Engulfing, Piercing/Dark Cloud, Hammer/Hanging Man, Inverted Hammer/Shooting Star, Morning/Evening Star, Soldiers/Crows, Hikkake | pp.60–82 |
+| Chart patterns | Head & Shoulders, double/triple top-bottom, rounding, island reversal, rectangle, wedge, triangle, flag, cup & handle | pp.83–110 |
+
+### 9.1 Distinzioni da preservare
+
+- Inside bar e NR7 sono condizioni di contrazione del range; non sono, da sole, segnali di breakout imminente né indicano quale lato vincerà.
+- Outside bar descrive espansione bilaterale del range; la direzione richiede close location, sequenza successiva e contesto.
+- Doji e Marubozu sono estremi geometrici del rapporto body/range; “indecisione” e “forza” sono interpretazioni contestuali.
+- Harami/Engulfing confrontano i body, non necessariamente gli interi high-low range.
+- Hammer/Hanging Man e Inverted Hammer/Shooting Star condividono geometria e si distinguono per posizione nel contesto; i racconti di short-covering/trapped buyers sono ipotesi narrative, non dati osservati.
+- Morning/Evening Star richiedono una sequenza di tre candele e gap tra body nella definizione descritta; la stessa fonte osserva che ciò li rende poco frequenti su timeframe intraday senza gap.
+- Hikkake è presentato dall'autore come pattern interessante ma non classico; non attribuirgli status universale.
+- I chart patterns dipendono da swing degree, scelta degli anchor e disegno delle trendline; l'autore riconosce esplicitamente la variabilità tra operatori.
+
+### 9.2 Rappresentazione dati
+
+Per ogni pattern registrare la definizione versionata e i parametri, non solo il nome:
+- primitive OHLC e range/body/wicks;
+- numero e ordine delle barre;
+- confronto tra body o tra high/low, specificando quale;
+- gap rule e session/calendar semantics;
+- swing anchors e algoritmo di conferma;
+- timeframe, feed, sessione, timestamp di disponibilità;
+- contesto di trend/range separato dal pattern;
+- trigger, invalidazione e outcome come campi distinti.
+
+Non convertire l'insieme dei pattern in un punteggio unico. Le famiglie possono condividere primitive e dipendenze, quindi devono appartenere a dependency group comuni quando descrivono la stessa sequenza.
+
+## 10. Strategie: pattern non equivale a sistema
+
+Nelle pp.113–122 (stampate 104–113) la fonte separa esplicitamente pattern e strategia. Una strategia completa deve definire almeno:
+1. market bias / contesto;
+2. setup e condizioni di ingresso;
+3. exit plan.
+
+La fonte attribuisce al contesto un peso superiore al singolo pattern e discute higher timeframe, market structure, trendline, S/R e volume come strumenti per stimare il bias (pp.114–118). Il setup serve anche a localizzare il rischio/stop (pp.118–119); gli exit possono basarsi su S/R o measured move (pp.120–121).
+
+Nota epistemica: l'esempio storico dell'autore mostra pattern bullish che falliscono e bearish che funzionano in un contesto ribassista selezionato retrospettivamente (pp.114–117). È un'illustrazione didattica, non una stima out-of-sample dell'effetto del bias. Qualsiasi vantaggio del contesto va misurato point-in-time, senza look-ahead e contro una baseline.
+
+## 11. Supporti e resistenze: ampliamento della tassonomia
+
+Le pp.123–131 (stampate 114–122) ampliano le fonti possibili di S/R:
+- swing highs/lows;
+- aree di congestione;
+- numeri psicologici/round numbers e 52-week extremes;
+- valori calcolati come moving averages e Fibonacci retracements;
+- flip support/resistance dopo un break;
+- livelli ricavati da timeframe superiori;
+- high/low della sessione precedente.
+
+La fonte afferma che S/R è meglio inteso come zona, anche quando il grafico usa una linea per comodità (PDF p.124, stampata 115). Nel nostro Reference Map ciò richiede namespace separati: SWING_REFERENCE, CONGESTION_ZONE, ROUND_NUMBER, CALCULATED_DYNAMIC_REFERENCE, FIBONACCI_DERIVED, PRIOR_SESSION_REFERENCE, HTF_REFERENCE. Non fondere riferimenti di origine diversa in un unico livello senza conservare provenance.
+
+La spiegazione domanda/offerta proposta dall'autore è un modello interpretativo generale. La presenza di un livello non prova ordini resting, inventory o interesse attuale; la zona può essere obsoleta o già consumata. Il flip dopo break è una regola interpretativa da verificare, non una trasformazione garantita.
+
+## 12. Canali e trading records
+
+Le pp.132–136 (stampate 123–127) descrivono quattro usi dei canali: trend pullback, reversal, range e breakout. La fonte avverte che un break del canale può essere difficile da classificare; cita volume e range della barra come elementi aggiuntivi. Per la nostra architettura, il canale va registrato come oggetto geometrico derivato da anchor, slope, parallel offset, timeframe e metodo di costruzione. Non inferire esaurimento solo perché il prezzo oltrepassa la trendline.
+
+Le pp.137–141 (stampate 128–132) propongono registrazioni in tempo reale dell'analisi, delle aspettative e della discrezionalità. Particolarmente rilevante la distinzione ex-ante vs ex-post:
+- registrare bias, scenario, aspettativa, invalidazione e orizzonte prima dell'outcome;
+- conservare separatamente ciò che è stato osservato dopo;
+- etichettare la componente discrezionale prima di conoscere il risultato;
+- valutare successivamente se la discrezionalità aggiunge valore rispetto alle regole.
+
+Questo principio è coerente con il Forecast Ledger e l'Evidence Ledger di docs/14 e docs/31: impedisce hindsight bias e consente audit di calibrazione. Non costituisce prova che il journaling produca edge; è un requisito di integrità della ricerca.
+
+## 13. Chiusura della copertura testuale e limiti
+
+La lettura testuale del PDF è ora stata estesa fino a pagina 143. Copertura documentata:
+- pp.2–50: prima tranche già registrata;
+- pp.51–110: nuova tranche;
+- pp.111–143: nuova tranche;
+- pp.114–134: anche precedentemente segnalate in docs/21, senza considerarle una review indipendente aggiuntiva.
+
+Stato corretto: TEXT_REVIEW_COMPLETE_FOR_PDF_PAGES_2_143; VISUAL_REVIEW_PARTIAL/NOT_SYSTEMATIC; EMPIRICAL_VALIDATION_NONE. Le pagine front matter e l'eventuale materiale non testuale non sono oggetto di una nuova verifica completa. Non si dichiara che i pattern abbiano edge.
+
+## 14. Changelog
+
+- 2026-11-23: estesa review testuale alle PDF pp.51–143; aggiunte tassonomie bar/candlestick/chart patterns, strategia contestuale, S/R multi-origine, canali e registrazione ex-ante/ex-post. Nessun test empirico o visual audit sistematico.
