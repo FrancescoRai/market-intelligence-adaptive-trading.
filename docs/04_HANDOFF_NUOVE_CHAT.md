@@ -528,3 +528,9 @@ Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G131. Restano input/call-si
 ### TrendSurfer — indice completo dei 268 input
 
 Consultare docs/16 sezione 71 e docs/13 sezione 5.32. Sono elencati tutti i 268 input univoci con gruppo sorgente e sezioni audit/call-site principali; conteggio gruppi verificato = 268. Questo chiude l'indice delle dichiarazioni, non la review finale semantica di ogni side effect né la verifica Pine realtime. Prossimo gate: revisione incrociata Contrarian/AMD/TrendSurfer, identificazione primitive condivise e decisione dei contratti evento/adapter. Non implementare adapter/runtime prima della review.
+
+### Revisione incrociata dei tre sorgenti — avviata
+
+Consultare docs/17 sezioni 22–24 e docs/13 sezione 5.33. La crosswalk distingue primitive comuni da definizioni non equivalenti: trend, sweep/liquidità, FVG/BPR, livelli/OB, rejection, volume, volatilità, sessioni, momentum e trade management. Il modello deve mantenere un raw event unico e collegare le interpretazioni metodologiche, senza doppio conteggio. La sezione 24 contiene il gate di completamento pre-adapter.
+
+Prossimo: verificare ciascuna famiglia congiuntamente sui tre documenti sorgente (Contrarian docs/15, AMD docs/13 + PDF source, TrendSurfer docs/16), registrare conflitti e primitive riutilizzabili, poi finalizzare il contratto evento. Nessun adapter/runtime fino alla chiusura del gate.
