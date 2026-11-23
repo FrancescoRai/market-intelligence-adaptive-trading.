@@ -306,3 +306,7 @@ Non-decisioni:
 - nessuna relazione intermarket dichiarata stabile o causale;
 - nessuna soglia COT extreme o regime approvata;
 - nessun adapter/runtime, test, CI/Actions, ordine o deployment autorizzato.
+
+## 14. Financial plumbing e Treasury intermediation
+
+Integrare repo, TGA, ON RRP, SRF, reserves distribution, Treasury issuance, dealer balance-sheet capacity e collateral come canali condizionali, non come un singolo liquidity score. Per la causal chain e le fonti Fed/Treasury vedere [docs/30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md](30_FINANCIAL_PLUMBING_FED_TREASURY_OPTIONS_EXPIRY.md).
