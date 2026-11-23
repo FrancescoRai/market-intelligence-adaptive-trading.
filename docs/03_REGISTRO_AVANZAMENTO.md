@@ -362,3 +362,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiunti G13–G18: il pattern FVG può includere candele anteriori allo sweep; BE/trailing aggiornano lo stop usando high/low della stessa barra prima del test di uscita; maxPyramid non somma pending pur dichiarando di farlo; BE è incluso tra le vittorie; offset UTC fisso e priorità esclusiva TF1/TF2/TF3; retest assegna un prezzo teorico al bordo senza prova del fill intrabar.
 - Distinta la conferma temporale del FVG dalla sequenza temporale delle tre candele che lo compongono. Il MIE dovrà conservare first/middle/third candle time e manipulation available_at.
 - Nessun runtime modificato, nessun adapter, nessun test/TradingView/Actions/CI/backtest avviato.
+
+
+
+## 2026-11-23 — TrendSurfer: prima tranche di audit
+
+- Avviata scomposizione dettagliata del Pine TrendSurfer Pro 8.6 (pp. 38–57): filtri globali, MT Candles, Volatility Score, ATR Mode, Butterworth, VIDYA/volume, liquidity sweep, BPR, Order Block, Master Trend e sessioni.
+- Registrate criticità: doppio conteggio tra Master Trend e filtri componenti; volume classificato per colore candela non equivale a order flow; BPR pairing non verifica esplicitamente il tipo del FVG precedente; BPR HTF richiede verifica point-in-time di request.security; sessioni con offset fisso; ATR Mode è un filtro unilaterale.
+- Creato `docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md` come prima tranche; matrice 13 aggiornata senza dichiarare completata la scomposizione funzione-per-funzione.
+- Nessun adapter, runtime, test, CI/Actions o backtest eseguito.
