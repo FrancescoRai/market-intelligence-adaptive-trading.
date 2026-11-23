@@ -437,3 +437,28 @@ Aggiunto in `tests/test_cli.py` un controllo AST che verifica la presenza dell'i
 Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`. Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
 
 A-002 resta aperto: `all_reference_levels` è calcolato ma non consumato. Nessun test/import/lint/CI/Actions eseguito.
+
+
+## Remediation A-002 — Reference Levels nello snapshot Market State (23 novembre 2026)
+
+### Contratto e compatibilità
+La CLI calcolava `all_reference_levels = concat(previous_levels, session_levels)` ma passava allo snapshot soltanto `previous_levels`. La separazione dei file Parquet resta invariata; la composizione è esposta nello snapshot tramite un nuovo campo `reference_levels`, che conserva i campi specifici di ciascuna famiglia (es. `reference_period` per livelli precedenti, `session_name/timezone/session_date` per livelli sessionali) oltre ai campi comuni `level_id`, `level_type`, `price`, `available_at`, `source_timeframe`, `source`.
+
+- `liquidity_levels` è mantenuto per compatibilità e continua a contenere i livelli già passati dal chiamante.
+- `reference_levels` è il nuovo insieme aggregato e viene filtrato point-in-time su `available_at <= as_of`.
+- La CLI passa ora `all_reference_levels` a `build_market_state()`.
+- La versione dello snapshot è stata incrementata da `0.1.0` a `0.2.0` per rendere esplicita l'estensione del contratto.
+- I file Parquet separati e la tabella SQLite restano invariati: SQLite conserva il payload JSON completo, quindi il nuovo campo è persistito senza migrazione SQL.
+
+### Test aggiunto
+In `tests/test_market_state.py` aggiunto un caso deterministico con un livello previous-period, un session level disponibile entro `as_of` e un session level futuro. Le aspettative verificano:
+1. schema `0.2.0`;
+2. conservazione del vecchio campo `liquidity_levels`;
+3. presenza dei due livelli noti in `reference_levels`;
+4. esclusione del livello futuro;
+5. mantenimento dei metadati specifici di origine.
+
+Test scritto ma **NON eseguito**. Non sono stati eseguiti test/import/lint/CI/Actions né replay/backtest/MT5.
+
+### Stato
+A-002 è corretto a livello di flusso e contratto del payload. Resta necessaria la verifica statica di eventuali consumer esterni del JSON; nessuna migrazione SQL è richiesta dallo schema SQLite attuale, che archivia il payload integralmente come JSON.
