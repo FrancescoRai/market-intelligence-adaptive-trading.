@@ -304,3 +304,56 @@ Questi sono rilievi statici. AMD-G01 è un sospetto concreto derivato dalla dich
 ### 4.6 Stato di questa tranche
 
 Analisi statica AMD avviata e dettagliata per parametri, sessioni, compressione rolling, manipolazione, FVG, retest, mitigazione, EMA, gestione trade e statistiche. Non è ancora una replica completa funzione-per-funzione: resta da verificare il comportamento Pine della persistenza FVG, la semantica intrabar e il confronto numerico. Nessun adapter o modifica runtime autorizzata.
+
+### 4.7 AMD — verifica causale approfondita e rilievi aggiuntivi
+
+La rilettura del blocco Pine completo (in particolare dichiarazioni di stato, rilevamento FVG, gestione pending e trade) consente di precisare alcuni rilievi precedenti.
+
+#### AMD-G01 — persistenza dell'array FVG: difetto concreto nel sorgente
+
+La dichiarazione è `array<FvgZone> fvgZones = array.new<FvgZone>()`, senza `var`. Nello stesso blocco `activeTrades` e `pendingSetups` sono invece dichiarati con `var array`. In Pine, una variabile senza `var` viene inizializzata nuovamente a ogni esecuzione di barra. Di conseguenza l'array delle zone FVG non conserva l'elenco delle zone tra barre successive: il ciclo che dovrebbe estendere e mitigare le zone vede normalmente un array vuoto all'inizio della barra successiva. Le box disegnate restano oggetti grafici, ma il loro lifecycle non è più governato dall'array persistente. Questo compromette la funzione dichiarata di estensione/mitigazione e rende inefficaci le opzioni di visualizzazione delle zone mitigate nel modo atteso.
+
+Classificazione aggiornata: **difetto statico ad alta confidenza**, da confermare comunque con un test minimo su TradingView prima di proporre una correzione del sorgente originale. Non replicare questo comportamento nel MIE.
+
+#### AMD-G13 — ordine temporale FVG/manipolazione non vincolato
+
+Il codice rileva il gap bearish con `low[2] - high` e quello bullish con `low - high[2]`, mentre la condizione di manipolazione viene valutata sulla barra corrente. Non esiste una condizione che imponga che la prima candela del pattern FVG (barra `bar_index - 2`) sia successiva alla barra in cui è stata osservata la manipolazione.
+
+Il FVG può quindi essere confermato dopo lo sweep ma includere una o due candele antecedenti allo sweep; in alcuni casi sweep e conferma FVG possono avvenire sulla stessa barra. Il timestamp di conferma del gap è successivo, ma la sequenza delle evidenze sottostanti non è necessariamente accumulazione → manipolazione → nuova espansione.
+
+**Requisito MIE:** conservare i timestamp di tutte e tre le candele FVG e quello dello sweep. Per un pattern sequenziale stretto imporre e verificare esplicitamente `fvg_first_candle_time > manipulation_available_at` (o una regola alternativa formalmente scelta). Se si vuole consentire un gap iniziato prima dello sweep, classificarlo come variante distinta, non come la stessa sequenza AMD.
+
+#### AMD-G14 — gestione intrabar: priorità worst-case applicata solo a TP/SL
+
+Il commento sorgente dichiara che se TP e SL vengono toccati nella stessa candela viene assunto lo SL per primo. Tuttavia BE e trailing sono aggiornati prima del controllo finale `slHit/tpHit`, usando high/low della medesima candela. In una barra che attraversa sia il trigger BE/trailing sia il nuovo stop, il codice può prima spostare lo stop e poi considerare colpito il nuovo livello, senza conoscere l'ordine intrabar. La regola conservativa TP-vs-SL non risolve questa ambiguità di sequenza.
+
+**Requisito MIE:** non aggiornare retroattivamente lo stop e testarlo sulla stessa barra senza un modello intrabar. Usare dati granulari, una convenzione next-bar esplicita o etichettare l'esito come ambiguo/non determinabile.
+
+#### AMD-G15 — limite di piramidazione non rispetta la semantica dichiarata
+
+Il tooltip di `maxPyramid` descrive il numero massimo di operazioni **aperte + in attesa**. Quando `overlapTrades=true`, il gate effettivo è però `array.size(activeTrades) < maxPyramid`, che non somma `pendingSetups`. Poiché più pending possono essere aggiunti mentre il numero di trade aperti resta sotto soglia, i setup pendenti possono superare il limite dichiarato. Al momento del retest, il controllo usa di nuovo solo il numero di trade attivi.
+
+**Requisito MIE:** capacità esplicita e atomica su posizioni attive + setup pendenti riservati, con regole di rilascio/consumo e log degli eventuali rifiuti.
+
+#### AMD-G16 — breakeven conteggiato come vittoria nelle statistiche
+
+Nel ramo `isBE` il codice incrementa sia `totWins` sia `totBEs`; il denominatore `totTrades` include poi tutti gli esiti. Di conseguenza `totWins / totTrades` e le metriche per sessione che incrementano `tfN_w` per il BE includono i pareggi tra le vittorie. Il dato mostrato come win rate non è quindi il tasso di trade con profitto positivo. La visualizzazione `pureWins` può correggere una presentazione specifica, ma non modifica tutti i contatori e i ranking.
+
+**Requisito MIE:** esiti mutuamente esclusivi WIN, LOSS, BREAKEVEN, AMBIGUOUS e metriche con denominatore dichiarato; non riutilizzare il win rate proprietario.
+
+#### AMD-G17 — offset UTC e classificazione sessione
+
+`getTimezoneString()` restituisce `UTC±N` quando il filtro UTC è attivo e stringa vuota altrimenti. L'offset numerico resta fisso; il commento dell'input stesso avverte che l'Italia alterna UTC+1 e UTC+2. Inoltre `curSession` assegna una sola etichetta con priorità TF1 → TF2 → TF3 in caso di sovrapposizione. Le statistiche per sessione non rappresentano quindi necessariamente sessioni indipendenti o multi-label.
+
+**Requisito MIE:** configurazione IANA con DST, definizione esplicita dei confini e possibilità di tag multipli o priorità dichiarata. Non dedurre la sessione da un offset fisso.
+
+#### AMD-G18 — prezzo di ingresso e disponibilità del setup non coincidono nelle due modalità
+
+Alla formazione l'ingresso simulato usa il `close` della barra che conferma il pattern. In modalità retest il pending memorizza solo direzione e bordi FVG; quando una barra futura interseca la zona, l'ingresso è assegnato al bordo più vicino alla direzione (bull: `top`, bear: `bottom`), anche se l'OHLC della barra non consente di dimostrare che quel prezzo sia stato effettivamente negoziabile nell'ordine ipotizzato. Il pending non conserva timestamp di creazione, timeframe sorgente, ATR al segnale, barra di sweep o motivazione di invalidazione.
+
+**Requisito MIE:** separare setup observation, retest observation e fill simulation; memorizzare provenance completa e non attribuire un fill al bordo senza modello intrabar.
+
+#### Sintesi della verifica
+
+AMD-G01, G13, G14, G15, G16, G17 e G18 sono rilievi prioritari per la futura replica. G01 riguarda il lifecycle delle zone; G13 la validità della sequenza; G14/G18 l'affidabilità della simulazione; G15/G16 la coerenza di capacità e metriche; G17 la corretta attribuzione temporale. L'AMD può restare una metodologia candidata, ma il suo output non va trattato come prova indipendente o segnale operativo finché queste semantiche non sono rese esplicite.
+
