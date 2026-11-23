@@ -823,3 +823,14 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 ## Nota di perimetro audit Markdown — 23 novembre 2026
 
 La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti per la milestone (README, Master Architecture, MIE, KME, Blueprint, Operating Intelligence, contratto MIE, catalogo, Reference Map, inventario e analisi fonti) è stata avviata e utilizzata per la matrice docs/23. Non dichiarare completato l'audit integrale di ogni file Markdown del repository: i documenti archivistici SOURCE 00–10 e il pacchetto integrale richiedono ancora una lettura sistematica e un controllo di coerenza con i documenti operativi correnti.
+
+
+## 2026-11-23 — Price Action: seconda fonte S/R — Steve Nison
+
+- Ricerca Library ha identificato il testo interno come Steve Nison, Japanese Candlestick Charting Techniques (1991), file ultimatecandlestickbible.pdf, Library ID libfile_80534675c3f88191bc91b758f0a46a8d.
+- Evidenze recuperate: pagine stampate 185–193 (trendline da almeno due reaction lows/highs; forza della linea associata a test riusciti, volume e durata); pp.201–207 (change of polarity e ruolo di numero test e volume/open interest).
+- Aggiornati docs/22 §18, docs/23 §2/4/6 e docs/21 §11; docs/20 collega le implicazioni al contratto Reference Map.
+- Limiti: paginazione PDF e figure non verificate; esiste un altro file Library Nison dal titolo simile, non dichiarato duplicato senza hash/confronto. Fonte parziale, non REVIEWED/VERIFIED.
+- Decisione: test count, durata, volume e open interest sono feature separate; niente score arbitrario. Change of polarity richiede lifecycle e osservazioni successive, non flip al primo break.
+- Commit docs/23 24ca470030f1c9905bb8ae7c6e145d80412ebd48; docs/22 1461d857d626cc52268b3a9c1ee5afc743a5fb3d; docs/21 68145cdbaf6bb3195f1284fed904204354646fa4; docs/20 a6013f8520c61bb30e73b15ac69973a18d41944b.
+- Nessuna modifica runtime/adapter; nessun test scritto o eseguito.
