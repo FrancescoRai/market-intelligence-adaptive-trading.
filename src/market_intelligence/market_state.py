@@ -20,7 +20,7 @@ def build_market_state(
     *,
     instrument: str,
     broker: str | None = None,
-    data_quality: str = "NOT_ASSESSED",
+    as_of: str | None = None,\n    data_quality: str = "NOT_ASSESSED",
     missing_information: list[str] | None = None,
 ) -> dict:
     if bars.empty:
@@ -33,7 +33,7 @@ def build_market_state(
     data["time"] = pd.to_datetime(data["time"], utc=True)
     data = data.sort_values("time").reset_index(drop=True)
     latest = data.iloc[-1]
-    as_of = latest["time"].isoformat()
+    as_of = pd.Timestamp(as_of).tz_convert("UTC").isoformat() if as_of else latest["time"].isoformat()
 
     def records(frame: pd.DataFrame, time_column: str, limit: int = 20) -> list[dict]:
         if frame.empty or time_column not in frame.columns:
