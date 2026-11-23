@@ -199,3 +199,27 @@ La prima slice è stata ampliata:
 - CLI: `analyze-features --sessions-config config/sessions.json`; output `session_levels.parquet` e livelli nello snapshot.
 - Test aggiunti, NON eseguiti.
 - Prossimo: output contract MIE con gerarchia Facts/Measurements/Events/Interpretations/Hypotheses/Conditions e snapshot per timeframe.
+
+
+## Aggiornamento operativo — Knowledge Engine e corpus PDF (23 novembre 2026)
+
+Il corpus della Libreria è stato contato: 87 PDF totali, di cui 86 pertinenti al trading (84 nella cartella TRADING 📈, più Trading note.pdf e Sistema Istituzionale di Trading Oro-Nasdaq.pdf); un PDF EdilMotion è escluso. Questo è un inventario Library, NON una prova che i file siano presenti sul PC o già studiati dal runtime.
+
+Il componente responsabile della lettura è il **Knowledge & Methodology Engine (KME)**. Deve acquisire i PDF, verificare hash e pagine, estrarre testo/OCR, isolare definizioni, regole, esempi e casi studio, indicizzare e fornire evidenze citabili agli specialisti. Market Analyst, Methodology Analyst, Scenario Analyst e Research Reviewer sono consumatori distinti; nessun singolo agente deve improvvisare una lettura totale del corpus.
+
+Fonti consultate per IPDA: `Market_Maker_Secrets_e_Book_compressed.pdf` e `ilide.info-basic-of-crt-pr_...`. Le fonti descrivono Dealing Range, IRL, ERL, BSL/SSL e imbalance. Non trattare le transizioni IRL↔ERL come certezza o regola universale.
+
+Nuovi file su main:
+- `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`
+- `src/market_intelligence/knowledge.py`
+- `src/market_intelligence/ipda.py`
+- `tests/test_ipda.py`
+
+Il classificatore IPDA è una prima lente geometrica point-in-time, non un sistema completo IPDA e non un segnale. Mancano ingestion/OCR del corpus, casi studio strutturati, FVG, range selection e integrazione agenti. Test non eseguiti; nessun test runtime o PC dichiarato.
+
+### Prompt per la prossima chat
+Riprendi il repository privato `FrancescoRai/market-intelligence-adaptive-trading.` sul branch main. Rispetta sempre: italiano, commit diretti su main, niente PR/branch/Actions/CI, non eseguire test ora (aggiungerli sì), non dichiarare verifiche non svolte, nessun live trading o invio ordini. Non ripetere audit documentali generali: sviluppa il sistema concretamente.
+
+Stato: Data Foundation MT5 read-only e prime feature MIE presenti; swing/struttura/regime/liquidità EQH-EQL/sessioni/MTF implementati con test non eseguiti. Nuovi moduli KME e IPDA: `knowledge.py`, `ipda.py`, test `test_ipda.py`; specifica `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`. Corpus Library: 86 PDF pertinenti al trading (84 nella cartella TRADING 📈 + Trading note.pdf + Sistema Istituzionale di Trading Oro-Nasdaq.pdf); il conteggio non implica che siano importati/estratti localmente.
+
+Prossimo obiettivo: costruire il Source Registry locale e la pipeline di importazione PDF con SHA-256, deduplica, page count, estrazione testo, OCR selettivo e report di copertura per ogni pagina. Ogni definizione, regola e caso studio deve conservare documento, hash, pagina, sezione, testo sorgente e stato di verifica. Distinguere CASE_STUDY da EXAMPLE e da CONCEPT. Poi implementare FVG/imbalance causalmente e collegare dealing range, IRL/ERL, BSL/SSL, swing, EQH/EQL e FVG. Non confondere una classificazione dentro/fuori range con la validità metodologica del livello. Per ogni regola IPDA mantenere alternative, condizioni, invalidazioni e controevidenze. Non inventare che i PDF sono già letti dal runtime. Aggiornare Registro e Handoff a ogni milestone.
