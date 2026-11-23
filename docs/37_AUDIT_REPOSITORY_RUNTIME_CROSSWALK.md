@@ -276,3 +276,86 @@ Gli swing usano confronti stretti `>`/`<`: plateau/equal highs-lows non generano
 | P1 | A-025, A-026, A-027, A-028 | Semantica delle primitive, lifecycle e limiti del regime |
 
 Questi rilievi non autorizzano adapter metodologici. Le correzioni P0 alle primitive già presenti possono essere considerate soltanto dopo aver definito il contratto e i test deterministici specifici, mantenendo il divieto di esecuzione dei test.
+
+## 10. Audit test coverage e Knowledge/Methodology (quarta tranche statica)
+
+### 10.1 Mappatura docs/18 §12
+La tabella normativa di docs/18 §12 è stata riletta insieme ai test effettivi. I test elencati coprono esplicitamente soltanto:
+- FVG-001…004, FVG-009…010 e parte di FVG-012;
+- SWP-001 in forma parziale;
+- REF-001…004 in forma parziale;
+- VSV-004…007, con le limitazioni già annotate in docs/18.
+
+Gli altri casi restano non implementati o bloccati: FVG-005…008/011, BPR-001…010, SWP-002…015, REF-005…015, TRM-001…012, RJA-001…012, VSV-001…003/008…014 ed EVT-001…007.
+
+La copertura è parziale e concentrata sulle primitive iniziali. I 61 test_* individuati nell'inventario non sono 61 casi del piano coperti: diversi test sono trasversali alla Data Foundation e non corrispondono a un Test ID docs/18. Nessuna suite è stata eseguita.
+
+### 10.2 Copertura causale P0/P1: limiti rilevati
+- Il test Market State verifica il filtro degli eventi futuri, ma la fixture non dimostra che la barra OHLC selezionata sia l'ultima barra disponibile a as_of; non chiude A-021.
+- I test features verificano conferma pivot, warm-up, duplicati e un caso OHLC invalido; non costituiscono copertura generale di finitezza, ordinamento e formula metadata.
+- I test quality verificano duplicati, high<low, volume negativo e alcune condizioni sync; non coprono esplicitamente +inf/-inf, cursore bloccato su batch troncato, atomicità multi-partizione/recovery o chiave UNIQUE con server NULL.
+- I test MTF esistenti non dimostrano una policy completa di freshness/staleness per ogni timeframe e tipo di evento; A-029 resta aperto.
+- Nessun test di questa tranche è stato eseguito.
+
+### 10.3 Audit statico methodology.py
+Il modulo contiene un catalogo seed multi-dominio e tre dataclass: ConceptDefinition, MethodologyRule, MethodologyAssessment. È coerente con la funzione di tassonomia iniziale prevista da docs/05 e docs/19, ma non realizza il Methodology Engine.
+
+Rilievi:
+- KnowledgeState e Applicability sono Literal di typing, ma non vengono validati a runtime contro un insieme canonico;
+- ConceptDefinition.validate() controlla identità e presenza di evidence IDs per stati diversi da UNMAPPED, ma non verifica l'esistenza delle evidenze, la versione della fonte o il localizzatore;
+- MethodologyRule.validate() richiede almeno un evidence ID, ma non verifica prerequisiti/condizioni non vuoti, riferimenti reali, source/version, controevidenza o coerenza tra status e prove;
+- MethodologyAssessment.validate() controlla i campi identificativi, supporto per APPLICABLE e missing inputs per INSUFFICIENT_DATA; non impone completezza di as_of timezone-aware, provenance, evidence references, conflitti o stato empirico;
+- catalog_summary() serializza i seed, ma non è un router, un knowledge graph o un motore di applicabilità.
+
+Classificazione: BASE CONTRATTUALE PARZIALE. Nessuna regola metodologica deve essere promossa a operativa sulla base di questo modulo.
+
+### 10.4 Audit statico knowledge.py
+Il modulo definisce DocumentRecord, KnowledgeEvidence e un riepilogo stati. È una base di schema, non il KME descritto da docs/05 e docs/31.
+
+Gap osservabili:
+- DocumentRecord non contiene autore/ente, edizione/versione della fonte, acquisition/review status separati, locator preciso, licenza, market scope, relazioni versione/duplicato o responsabile;
+- VERIFIED richiede hash, metodo/versione, timestamp e coverage=1, ma non garantisce che la coverage derivi da tutte le pagine né che tabelle/figure/OCR siano state revisionate;
+- KnowledgeEvidence non richiede hash/versione del documento, sezione, source locator, estrattore/reviewer, stato di review, prerequisiti, eccezioni o controevidenze;
+- validate() non verifica campi identitari obbligatori, esistenza del documento/concept, page_end entro page_count o coerenza delle relazioni;
+- verified è un booleano troppo debole rispetto agli stati di review e alla distinzione tra estrazione e verifica semantica;
+- document_status_summary() genera generated_at in tempo reale, quindi lo stesso input non produce un output byte-identico; non è un contratto PIT deterministico se usato come artefatto versionato.
+
+Classificazione: CONTRATTI INIZIALI INSUFFICIENTI PER KME. Manca ingestion orchestrata, segmentazione, retrieval, graph, review workflow e collegamento all'Evidence Registry.
+
+### 10.5 Audit statico pdf_registry.py
+Il modulo esegue hash SHA-256 streaming, estrae testo pagina per pagina tramite pypdf, marca pagine senza testo come OCR_REQUIRED e scrive JSON tramite file temporaneo + replace.
+
+Limiti e rischi:
+- sha256_file() non valida chunk_size > 0;
+- il file viene hashato due volte durante inspect_pdf(), con costo I/O evitabile e possibilità teorica che il file cambi tra le due letture;
+- source_id può essere fornito dall'esterno senza controllo collisioni o legame obbligatorio con hash/versione;
+- source_path assoluto lega il record alla macchina locale e può esporre dettagli del filesystem; serve locator canonico relativo/astratto e policy privacy;
+- nessun controllo di integrità tra hash iniziale e lettura PDF; nessun handling esplicito di PDF cifrati, corrotti, pagine non estraibili o warning di estrazione;
+- una pagina con testo estratto ma contenuto visivo significativo viene marcata TEXT_EXTRACTED: non esiste stato VISUAL_REVIEW_REQUIRED;
+- nessuna OCR, estrazione coordinate/layout, tabelle/figure, segmentazione semantica, deduplica corpus o review umana;
+- scrittura temporanea non usa un nome univoco per concorrenza né flush/fsync; replace protegge il rename ma non costituisce da solo durabilità crash-safe;
+- il test PDF corrente verifica solo hash stabile, file mancante e suffisso non-PDF; non verifica PDF valido, copertura pagine, OCR_REQUIRED, corruzione/cifratura, concorrenza o crash recovery.
+
+Classificazione: PDF TEXT INSPECTION UTILITY, non Source Registry persistente né pipeline di ingestion docs/05/31/33.
+
+### 10.6 Allineamento documentale
+- docs/05 richiede KME unico, source registry, ingestion, extraction, segmentation, graph, methodology cards, case study library, retrieval, specialist briefing e feedback/review. Runtime copre soltanto contratti minimi e ispezione PDF locale.
+- docs/19 impone ampiezza metodologica e separazione tra osservazioni, primitive, pattern, interpretazioni, contesto, scenari e risk. Il seed in methodology.py è utile ma incompleto rispetto al catalogo; non è evidenza di applicabilità.
+- docs/31 richiede fonti versionate, localizzatori, hash, coverage page-level, review semantica e controevidenze. I record runtime non preservano ancora tutti questi campi.
+- docs/33 distingue acquisition, integrity, extraction, review e lifecycle; pdf_registry.py comprime parte dello stato in un solo status e non implementa il Source Registry canonico.
+- La tassonomia non deve privilegiare FVG/IPDA/ICT: Price Action, Wyckoff, CRT, S/R, VWAP/Profile, macro, intermarket, positioning e risk devono restare coperti dalla stessa infrastruttura, con definizioni source-specific.
+
+### 10.7 Nuovi rilievi
+- A-030 — Knowledge evidence non verificabile end-to-end (P1): mancano vincoli su source hash/version, locator, page bounds e riferimenti reali.
+- A-031 — Stato VERIFIED semanticamente sovra-ampio (P1): coverage testuale completa non prova review visuale/semantica né completezza delle pagine.
+- A-032 — PDF registry non robusto come ingestione concorrente/durabile (P1): doppio hashing, source_id non governato, temp file fisso e assenza fsync/recovery.
+- A-033 — Methodology contracts non chiudono la tracciabilità (P1): evidence IDs non risolti e campi PIT/provenance/contrary evidence non sufficientemente vincolati.
+- A-034 — Copertura piano test limitata (P0/P1): docs/18 §12 elenca molti gruppi senza test; i test esistenti non chiudono A-021/A-029 né i rischi P0 della Data Foundation.
+
+### 10.8 Prossimo ordine di lavoro
+1. Completare la matrice di tutti i 97 Test ID con stato e collegamento puntuale ai test, distinguendo test di primitive da parity Pine.
+2. Verificare i contratti Evidence/Source Registry rispetto a docs/05/31/33 prima di progettare schema runtime.
+3. Priorità remediation: A-021 point-in-time Market State e A-029 freshness MTF; poi P0 Data Foundation A-009/A-010/A-012/A-014/A-015/A-016. Ogni patch resta singola, con test scritto ma non eseguito.
+4. Non iniziare adapter metodologici: docs/17 §32.4 resta NON CHIUSO.
+
+Stato: audit statico esteso, non completo; nessuna modifica runtime, nessun test eseguito.
