@@ -423,3 +423,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ribadito che i tre indicatori non sono strategie da votare: adapter futuri producono evidenze con provenance e dipendenze; il sistema deve evitare doppio conteggio e può concludere WAIT/NO_OPPORTUNITY.
 - Formalizzati i requisiti di ricerca web e confronto con fonti ufficiali, accademiche, professionali e community; Reddit/Finnhub restano provider candidati da valutare per endpoint, copertura, termini, latenza, storico e costo. Sentiment retail distinto da COT/OI/opzioni/flussi e ipotesi contrarian da validare out-of-sample.
 - Il documento collega i requisiti già presenti in docs/11 e docs/14 senza dichiarare tali capacità implementate. Nessuna modifica runtime, nessun provider connesso, nessun test/Actions/CI/backtest eseguito.
+
+
+## 2026-11-23 — TrendSurfer: catalogo default e gate operativi
+
+- Documentata la configurazione predefinita effettiva: filtri orari 06–14/14–22/22–06 con UTC+1 fisso, distinti dalle session range di 15 minuti; EMA750 e MT Candles master attivi, altri master filter in gran parte disattivi.
+- Separati detector, display, master filter ed entry mode: BPR può essere mostrato senza essere gate dei segnali; sweep può essere rilevato senza attivare Sweep Master Filter.
+- Ricostruito TP quorum: cinque moduli attivi per default e soglia cinque, quindi quorum completo dei moduli attivi, ma non cinque evidenze indipendenti.
+- Registrati default Trade Manager: entry Master Trend, TP RR fisso, SL percent 0.1%, RR 3, BE/trailing/partial/overlap disattivati e display trade off. Sono default del codice, non parametri validati.
+- Aggiunti TS-G35…TS-G38 alla matrice e sezione 25 al documento 16. Audit ancora statico; nessun runtime, test, TradingView, backtest, Actions/CI o ordine avviato.
