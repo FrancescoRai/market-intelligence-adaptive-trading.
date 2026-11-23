@@ -426,3 +426,14 @@ L'inventario statico passa da 13 a 14 file test e da 63 a 64 funzioni `test_*` p
 
 ### Prossimo passo
 Proseguire con A-001 come correzione separata solo dopo aver completato la lettura del flusso CLI e dei contratti di configurazione; mantenere distinti A-002 e i rischi di sync/cursor. Nessun test deve essere eseguito finché resta attivo il vincolo operativo.
+
+
+## Remediation A-001 — import Path per session configuration (23 novembre 2026)
+
+La CLI usa `Path(args.sessions_config)` quando è fornito `--sessions-config`, ma il simbolo non era importato nel modulo. Aggiunto `from pathlib import Path` in `src/market_intelligence/cli.py`.
+
+Aggiunto in `tests/test_cli.py` un controllo AST che verifica la presenza dell'import da `pathlib`. Il test è scritto ma **NON eseguito**. La correzione elimina il NameError staticamente individuato, ma non dimostra il corretto parsing/uso di ogni schema JSON di sessione.
+
+Commit runtime: `8c1617ad7f3503e193c00572196d5f8fc5b3a444`. Commit test: `f1be9af309599b4df0758755a59870dd4fd1be43`.
+
+A-002 resta aperto: `all_reference_levels` è calcolato ma non consumato. Nessun test/import/lint/CI/Actions eseguito.
