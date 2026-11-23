@@ -432,3 +432,8 @@ Prossimo: call-site mapping completo dei 268 input, parametri hardcoded e alert;
 ### Crosswalk evidenze tra i tre Pine
 
 In docs/17 sezione 14 è stata aggiunta la matrice TrendSurfer/AMD/Contrarian per trend, sweep, FVG/BPR, livelli, rejection, volume, volatilità, sessioni, momentum e trade management. Il Router deve ragionare su un grafo primitive→eventi→adapter e deduplicare le evidenze dipendenti, non sommare i segnali. Stesso sweep/break o FVG condiviso non è automaticamente conferma indipendente. Metodologie swing e intraday possono coesistere con trigger/invalidazioni separati.
+
+
+### TrendSurfer — BPR approfondito
+
+Consultare docs/16 sezioni 37–38 e docs/13 TS-G62…TS-G66. Pairing BPR non impone FVG opposti; può creare più BPR dallo stesso FVG e riusare sorgenti. Il filtro EMA è solo display: BPR invisibili restano attive per il master filter. Candidati FVG senza expiry temporale; bprCount limita box BPR. HTF request.security va trattato provisional fino a close HTF. Prima di replicare decidere la semantica BPR attesa e conservare provenance delle FVG sorgente.
