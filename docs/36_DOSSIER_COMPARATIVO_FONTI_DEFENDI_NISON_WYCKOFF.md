@@ -261,3 +261,55 @@ Le pp.86–88 descrivono redistribution come range che segue un downtrend e prec
 ## 19. Changelog
 
 - 2026-11-23: quarta tranche page-level; Defendi pp.71–90, Nison pp.66–85, Villahermosa/Wyckoff pp.71–90. Aggiunte regole su timeframe/session bars, P&F/Kagi/Heikin Ashi, Stars/Doji Stars/Shooting Star e classificazione Wyckoff ambigua.
+
+
+## 20. Quinta tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 20.1 Defendi — PDF pp.91–110
+
+Le pp.91–93 completano la costruzione Heikin Ashi: HA Open è ricorsiva rispetto al body precedente; HA Close è la media OHLC; HA High/Low derivano da high/low raw e dai valori HA open/close. La dipendenza seriale smussa le variazioni e può mantenere il colore durante correzioni. Le letture di trend persistence sono caratteristiche della trasformazione, non prova di pressione aggressiva o controllo dei compratori/venditori. Mantenere raw OHLC, derived HA OHLC, formula/versione, seed iniziale e warm-up separati.
+
+Le pp.93–103 definiscono trend tramite sequenze di swing highs/lows crescenti, decrescenti o sostanzialmente coincidenti; trendline ascendenti uniscono minimi crescenti, discendenti massimi decrescenti, range boundaries massimi/minimi simili. La fonte suggerisce due punti per tracciare una trendline e un terzo test per confermarne validità. Per il sistema ciò non deve diventare una regola universale: swing confirmation, pivot algorithm, anchor selection, tolleranza, fitting method, timeframe e numero di contatti sono parametri distinti. La rottura di una trendline è un evento geometrico, non da sola inversione strutturale.
+
+Le pp.103–110 iniziano il rapporto supporti/resistenze-volume. Defendi distingue livelli statici e dinamici e propone scenari differenti in base a volume in salita/discesa e reazione al livello. Tuttavia interpreta spesso volume elevato come nuovi long/short e volume ridotto come chiusure di posizioni: tali identità e motivazioni non sono deducibili dal volume aggregato. Registrare volume relativo, feed, unità, venue, sessione, comparabilità e relazione con range/close; mantenere le spiegazioni su apertura/chiusura posizioni come ipotesi. Il volume può indicare partecipazione/attività, non da solo il lato netto o l'intento.
+
+### 20.2 Nison — PDF pp.86–105
+
+Le pp.87–89 approfondiscono Inverted Hammer: geometria simile a Shooting Star, ma label bullish solo nel contesto successivo a un downtrend; Nison richiede verifica nella sessione seguente (open sopra il body o candela bianca con prezzi più alti). La motivazione proposta include possibile short covering, ma il pattern non osserva direttamente le posizioni short né dimostra la causalità. Separare pattern candidate, confirmation e outcome.
+
+Le pp.90–98 introducono Harami e Harami Cross. Harami: body relativamente piccolo contenuto nel precedente body lungo; le shadows possono estendersi fuori dal body precedente. Non equivale all'Inside Day, che confronta high/low completi. Nison lo descrive soprattutto come freno/pausa del trend, non necessariamente inversione: può produrre congestione e il trend può riprendere. Harami Cross sostituisce il secondo piccolo body con un doji; Nison lo considera più rilevante, ma riconosce soggettività nella definizione di “small”. L'eventuale breakout oltre il range/estremi è conferma separata.
+
+Le pp.99–104 trattano Tweezers Tops/Bottoms: due o più candele con massimi/minimi corrispondenti, su sessioni vicine o consecutive. La tolleranza per “matching” deve essere espressa in tick/percentuale/volatilità e la granularità temporale dichiarata. Nison li considera generalmente non decisivi da soli, più significativi dopo movimenti estesi o con altre configurazioni; gli esempi mostrano sovrapposizioni con Harami, Hammer, Engulfing, Piercing e S/R. Queste sovrapposizioni devono essere dependency-linked, non sommate come segnali indipendenti. La rilevanza di un retest varia anche con timeframe (daily vs weekly/monthly).
+
+Le pp.105 iniziano Belt-Hold Lines: bullish belt hold apre vicino al minimo e sale; bearish apre vicino al massimo e scende. La label dipende dal contesto di prezzo alto/basso e dalla geometria open-to-extreme; proseguire la review oltre p.105 nella tranche successiva.
+
+### 20.3 Villahermosa Chaves — PDF pp.91–110
+
+Le pp.91–100 sviluppano Preliminary Stop, Preliminary Support (PS) e Preliminary Supply (PSY). La fonte descrive PS/PSY come primo tentativo di arrestare il trend e precisa che può manifestarsi come più barre con range stretto e volume costante, o singola barra con volume elevato/wick; non richiede necessariamente una barra climatica. I primi tentativi sono potenziali e la label definitiva viene confermata solo quando la sequenza di Phase A si completa. La distinzione tra “potential PS” e PS confermato è importante: l'evento deve avere status lifecycle, non un'etichetta retroattiva senza timestamp.
+
+Le pp.101–110 trattano Climax, Selling Climax (SC) e Buying Climax (BC). Il climax può manifestarsi con range ampio/volume elevato, più barre con volume elevato e costante, oppure wick e partecipazione; la conferma dipende dalla reazione automatica e dal Secondary Test successivi. L'autore ammette anche “exhaustion” con volume normale/basso e propone un'etichetta funzionale alternativa, osservando la differenza rispetto alla definizione originale. Il sistema deve quindi distinguere climax candidate, climax confirmed e exhaustion hypothesis, preservando la variante tassonomica. Un climax non è automaticamente il minimo/massimo finale: possono seguire ulteriori test in Phase B o Spring/UTAD in Phase C.
+
+La fonte attribuisce il flusso di controparte e il climax a professional traders e weak/strong hands. Tali attribuzioni restano SOURCE_CLAIM/HYPOTHESIS; volume e wick non identificano chi abbia comprato/venduto, inventory, stop execution o motivazione. Inoltre l'autore riconosce che PS/PSY può essere assente o combinarsi funzionalmente col climax e invita a non forzare lo schema.
+
+### 20.4 Implicazioni architetturali aggiuntive
+
+1. Heikin Ashi deve mantenere lineage ricorsiva, formula/versione e raw OHLC; mai usare prezzi HA come fill o livelli eseguibili.
+2. Trendline e swing devono avere anchor, pivot confirmation time, fitting rule, tolleranza e lifecycle; break non equivale a trend reversal.
+3. Static/dynamic S/R sono zone/reference con origine e timeframe; il volume è una dimensione separata e non rivela da solo nuove aperture, chiusure o aggressor identity.
+4. Harami non è Inside Day; Harami Cross, Tweezers e Belt-Hold hanno definizioni e contesti versionati. La coincidenza con altri pattern/SR non crea automaticamente evidenza indipendente.
+5. Pattern Wyckoff hanno stati candidate/potential/confirmed e timestamp di conferma; PS/PSY/SC/BC possono mancare, sovrapporsi o essere reinterpretati come exhaustion secondo una variante dichiarata.
+6. La conferma di Phase A richiede sequenza e test successivi; climax candidate non è automaticamente terminal high/low.
+7. Tutte le interpretazioni su professional participation, strong/weak hands e stop-driven liquidity restano claim attribuiti o ipotesi, salvo misure indipendenti.
+
+## 21. Stato aggiornato della review
+
+- Defendi: PDF pp.2–110/477 lette nelle tranche documentate; ancora incompleta.
+- Nison: PDF pp.1–105/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–110/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 22. Changelog
+
+- 2026-11-23: quinta tranche page-level; Defendi pp.91–110, Nison pp.86–105, Villahermosa/Wyckoff pp.91–110. Aggiunte regole su Heikin Ashi ricorsivo, trendline/SR/volume, Harami/Tweezers/Belt-Hold e lifecycle Wyckoff PS/PSY/SC/BC.
