@@ -843,3 +843,52 @@ Anche Trade Update usa high/low correnti per determinare il massimo R raggiunto 
 - **TS-G73 — R milestone is intrabar excursion:** Trade Update usa high/low della barra e once_per_bar; non equivale a close, fill o permanenza al multiplo R.
 - **TS-G74 — UI toggles vs state toggles:** distinguere showSweepRR gate di simulazione, enableBE/trailing/partial di stato e show* puramente visuali.
 
+
+
+## 43. TP System — formule, quorum e utilizzo downstream
+
+### 43.1 Otto componenti hardcoded
+
+Le componenti non sono input utente e sono fissate nel sorgente. Di default sono attive cinque famiglie:
+
+| Componente | Bullish TP | Bearish TP | Default |
+|---|---|---|---|
+| RSI(25) | RSI > 55 | RSI < 45 | ON |
+| MACD(12,26,9) | MACD crossunder signal | MACD crossover signal | OFF |
+| Stochastic(14, K smooth 3, D 3) | K/D crossunder e K > 80 | K/D crossover e K < 20 | ON |
+| Bollinger(20, 2σ) | close > upper | close < lower | OFF |
+| SuperTrend(ATR10, factor3) | direzione ST = -1 | direzione ST = +1 | ON |
+| CCI(20) | CCI > +100 | CCI < -100 | ON |
+| EMA(12/26) | fast crossunder slow | fast crossover slow | OFF |
+| Price Action(5) | close > close[5] | close < close[5] | ON |
+
+Il conteggio somma le condizioni vere; `minTPConfirmations=5` e cinque componenti attive implicano che il default richiede il quorum completo delle cinque. Il quorum è hardcoded, non configurabile nel pannello. Le componenti condividono prezzo, momentum e trend e non sono prove statisticamente indipendenti.
+
+### 43.2 Gate finale e precedenza direzionale
+
+Oltre al quorum, il segnale richiede `tpBullCount > tpBearCount` o viceversa. Il time filter è attivo di default; il VWAP filter è disattivato. Il filtro MT Candle è applicato con una regola particolare: i TP anomali possono essere esclusi dal filtro MT (default true), per cui se il prezzo è sul lato anomalo dell'EMA750 il filtro MT può essere bypassato. Il TP non eredita automaticamente tutti i Master Filters globali: per esempio Sweep, BPR, Volatility Score, ATR Mode, Butterworth e SuperTrend Master Filter non sono tutti gate generali del TP. Il tooltip del SuperTrend Master Filter dichiara esplicitamente l'esclusione dei TP.
+
+La costruzione di `tpBearSignal` include `not tpBullSignal`: se entrambi i conteggi raggiungessero il quorum sulla stessa barra, il ramo bullish ha precedenza e il bearish viene soppresso, anche se il conteggio bear fosse maggiore. In condizioni normali la mutua esclusione dovrebbe essere rara, ma è una precedenza asimmetrica da preservare o correggere consapevolmente.
+
+### 43.3 Segnale, normalità e anomalia
+
+Il segnale TP è classificato rispetto a EMA750:
+- Bull TP normale se close >= EMA750; anomalo se close < EMA750.
+- Bear TP normale se close <= EMA750; anomalo se close > EMA750.
+
+Quindi l'anomalia è un TP che si manifesta contro il lato della EMA750. Le etichette/marker normali e anomali hanno presentazione differente, ma il contatore TP1/TP2... continua anche se le label sono nascoste. Il contatore della direzione opposta viene azzerato quando arriva un segnale dell'altra direzione.
+
+### 43.4 Uso downstream: due semantiche diverse
+
+- **Entry mode Anomalous TP Signals:** mapping contrarian incrociato: long da TP bearish anomalo e short da TP bullish anomalo, con `passesAllMasterFilters()` della direzione di entry.
+- **TP event exit:** conta soltanto i TP normali post-entry nella direzione del trade. I TP anomali non incrementano il contatore usato per l'uscita 1st–5th TP Signal.
+
+Il marker TP e l'eventuale proposta contrarian sono quindi entità differenti; anche un TP normale usato come uscita non è un target di prezzo fisso. Il sistema MIE deve produrre un evento `tp_signal` con direction, normal/anomalous, component mask e provenance; poi un adapter/consumer può interpretarlo come contesto, entry candidate o exit event in modo esplicito.
+
+## 44. Rilievi TP System aggiuntivi
+
+- **TS-G75 — Hardcoded component mask and quorum:** 5 componenti ON, 3 OFF, quorum 5; non configurabile da input e non indipendente.
+- **TS-G76 — TP filter mask differs from global filters:** time/VWAP/MT Candle specifici; non eredita tutti i master filter. TP esclusi dal SuperTrend Master Filter.
+- **TS-G77 — Bull precedence on dual quorum:** `not tpBullSignal` sopprime TP bearish se bullish già true sulla stessa barra.
+- **TS-G78 — Normal/anomalous is EMA-side classification:** TP contro EMA750 è anomalo; mapping contrarian in entry e conteggio normale in exit sono consumer distinti.
+
