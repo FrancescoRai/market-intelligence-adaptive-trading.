@@ -199,3 +199,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — diciassettesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.271–280 e Nison pp.246–255: TRIN, Put/Call, breadth su medie, Momentum, OBV e tick volume. Review parziale, nessuna validazione empirica.
+
+
+### Review comparativa — diciottesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.281–290 e Nison pp.256–265: BPI/P&F breadth, VIX/VXN, futures OI, Elliott Wave e Market Profile/TPO. Review parziale, nessuna validazione empirica.
