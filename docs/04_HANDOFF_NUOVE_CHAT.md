@@ -1271,3 +1271,26 @@ Non applicare patch multiple in un unico blocco. Ogni rischio deve avere contrat
 Commit docs/37: `813f087dccb81245a0cda4f73e33f1f675d9f65c`; Registro aggiornato con commit `be0b92125872fb90da7c8e20c0f440d96672c86e`.
 
 Prossimo: audit statico completo della pipeline MIE e dei test associati; mantenere chiuso il lavoro sugli adapter Pine fino alla chiusura formale di docs/17 §32.4.
+
+
+## Aggiornamento audit — pipeline MIE, terza tranche (23 novembre 2026)
+
+Docs/37 §11–12 contiene A-021…A-029.
+
+**P0 da affrontare prima di ampliare il sistema:**
+- Market State seleziona l'ultima barra anche se successiva ad `as_of`: rischio lookahead nello snapshot.
+- MTF marca AVAILABLE qualunque timeframe con almeno una barra causalmente disponibile, ma non calcola freshness/staleness; può esporre contesto vecchio come attuale.
+
+**P1 da formalizzare:**
+- ordinamento silenzioso input e quality contract non uniforme;
+- formule ATR/realized volatility senza metadata registry sufficiente;
+- swing/pivot e structure break ancora primitive limitate;
+- clustering liquidity pool senza policy stabile per centro, merge/split e identity;
+- session config con edge case non esplicitati;
+- regime euristico da mantenere descrittivo, non predittivo/validato.
+
+Non confondere queste primitive con adapter TrendSurfer/AMD/Contrarian o con un motore ICT/Wyckoff/SMC. Docs/17 §32.4 resta bloccante.
+
+Commit docs/37: `dff9f6062087fb914dd5da4234f96127fd017f7a`; Registro: `7dcffb3cda3b531723191cfdbce1bbd0e76f4bfa`.
+
+Prossimo lavoro: verificare copertura test dei rilievi P0/P1, audit dei moduli methodology/knowledge/pdf_registry e confronto con docs/05, docs/19, docs/31, docs/33; nessun test eseguito.
