@@ -98,7 +98,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     import pandas as pd
     from .features import compute_quantitative_features
     from .structure import classify_swings, detect_structure_breaks
-    from .liquidity import build_previous_period_levels
+    from .liquidity import build_previous_period_levels\n    from .market_state import build_market_state, write_market_state\n    from .mt5_adapter import utc_now
 
     if args.bars < 0:
         print("--bars non può essere negativo", file=sys.stderr)
@@ -122,7 +122,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         )
         swings = classify_swings(swings)
         structure_events = detect_structure_breaks(features, swings)
-        previous_levels = build_previous_period_levels(frame)
+        previous_levels = build_previous_period_levels(frame)\n        snapshot = build_market_state(\n            frame, features, swings, structure_events, previous_levels,\n            instrument=args.symbol, as_of=utc_now(),\n            broker=str(frame["broker_server"].iloc[-1]) if "broker_server" in frame.columns else None,\n            data_quality="PASSED_LOCAL_OHLC_VALIDATION",\n            missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],\n        )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
         return 1
