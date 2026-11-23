@@ -118,3 +118,15 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Dipendenze: Python 3.11+, pandas, pyarrow; MetaTrader5 opzionale su Windows. SQLite usa la libreria standard.
 - Non eseguiti test o runtime sul PC dell'utente; non dichiarare la slice verificata in ambiente reale.
 - Prossimo passo: installazione ed esecuzione locale della CLI, verifica collegamento MT5 e conferma dei simboli esatti del broker; quindi completare il ciclo di acquisizione incrementale e controlli qualità.
+
+
+## 2026-11-23 — Data Foundation: qualità e archiviazione incrementale
+
+- Adapter MT5 aggiornato: acquisizione a partire dalla posizione 1, così da escludere la candela ancora in formazione.
+- Archiviazione Parquet organizzata in partizioni giornaliere per simbolo/timeframe; download sovrapposti vengono uniti per timestamp, mantenendo l'ultima versione ricevuta della candela.
+- Aggiunto `quality.py`: validazione deterministica di schema, timestamp, duplicati, ordinamento, valori numerici, coerenza OHLC, tick volume e provenienza.
+- CLI `sync-candles` ora applica il controllo qualità prima di scrivere i dati e restituisce il report nel risultato.
+- Aggiunti test locali per dati validi, range OHLC errato, timestamp duplicati, tick volume negativo, simboli misti, batch vuoto e merge Parquet sovrapposto.
+- Test non eseguiti: nessuna GitHub Actions/CI; l'esecuzione locale resta da fare sul PC Windows.
+- Precisazione: il meccanismo attuale è un refresh con finestra sovrapposta e merge idempotente, non ancora un download incrementale basato su cursore/ultimo timestamp.
+- Prossimo passo: eseguire installazione e test locali; poi implementare cursor di sincronizzazione e controlli di copertura/gap specifici per timeframe, prima di avviare il Market Intelligence Engine.
