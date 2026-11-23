@@ -57,3 +57,7 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.
 
 - [Analisi dettagliata TrendSurfer Pro 8.6](docs/16_ANALISI_DETTAGLIATA_TRENDSURFER.md) — prima tranche di audit statico; funzioni, dipendenze e lifecycle ancora da completare.
+
+
+## Contratto integrato della Market Intelligence
+- [Contratto di integrazione della Market Intelligence](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md): collega il ruolo operativo dei tre sorgenti Pine alla sorveglianza macro/intermarket, ricerca internet, social sentiment, Scenario Intelligence, Forecast Ledger e Adaptive Methodology Router. Specifica target, non funzionalità già implementate.
