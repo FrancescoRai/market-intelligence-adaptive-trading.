@@ -494,3 +494,7 @@ Non equiparare market structure a market microstructure. Non classificare absorp
 Nuova famiglia: OI per strike/expiry; option flow; IV surface/skew/term structure; Greeks; dealer inventory attribuita; GEX/DEX e gamma flip model-based; hedging condizionale e cross-hedging; FX internalisation; futures price discovery; auction/open-close imbalance (NOII) e session-state. Requisiti, livelli P0–P4, limiti e validazione in [docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md](27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md).
 
 OI pubblico non rivela quale partecipante detiene ciascun lato. GEX non è statistica ufficiale se calcolato con assunzioni dealer-side. Aste e imbalance sono specifici della venue; non presumere che siano presenti nel feed CFD/MT5.
+
+## Institutional positioning, capital flows e intermarket transmission
+
+Famiglie: COT (Legacy, Disaggregated, TFF; futures-only/combined), OI/positioning, ETF/ETP creations-redemptions e fund flows, holdings, official-sector flows, futures basis/curve, repo/funding/leverage, prime-broker/dealer positioning quando accessibile, intermarket lead-lag/conditional correlations, regime-conditioned cross-asset, Auction Market Theory/Market Profile (TPO separato da volume-at-price). Requisiti, limiti, point-in-time e validazione in [docs/28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md](28_INSTITUTIONAL_POSITIONING_CAPITAL_FLOWS_INTERMARKET.md).
