@@ -584,3 +584,11 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Verificato che passesAllMasterFilters non è un filtro universale: ogni detector usa maschere differenti. passesSTMasterFilter passa se la linea è na; nel MIE unknown deve restare distinto da pass.
 - Mappati Clean/Mobile e toggle Master Trend per separare compute, detector, display e statistiche.
 - Aggiunti TS-G105…TS-G110 e sezioni 55–56; docs/17 sezione 17 formalizza filter_mask, unknown e config snapshot point-in-time.
+
+
+## 2026-11-23 — TrendSurfer: matrice comparativa filter mask
+
+- Confrontate le filter mask per Master Trend, MT rejection/first touch, SuperTrend flip, OB creation/rejection, BF/VIDYA rejection, session rejection, EMA750 rejection, Sweep, triangoli, Volume Strength, KCandle, BPR alerts e TP consumers.
+- Evidenziato che detector, alert e Trade Manager possono valutare lo stesso tipo di evento con filtri diversi; SuperTrend flip esclude il proprio ST Master gate per evitare una condizione circolare.
+- Aggiunta matrice TS-G111…TS-G114 in docs/13 e sezione 57 in docs/16; docs/17 sezione 18 separa raw observation, detector event, filter assessment, opportunity, alert e paper simulation.
+- Questa matrice è la base per costruire filter mask versionate e non ereditate implicitamente.
