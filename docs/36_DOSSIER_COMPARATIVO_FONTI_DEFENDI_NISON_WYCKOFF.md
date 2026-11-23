@@ -939,3 +939,44 @@ Le pp.253–255 introducono Tick Volume™ come numero di trade per intervallo, 
 ## 58. Changelog
 
 - 2026-11-23: diciassettesima tranche; Defendi pp.271–280, Nison pp.246–255. Aggiunti TRIN, Put/Call taxonomy, breadth sopra medie, Momentum, OBV, volume e tick volume.
+
+
+## 59. Diciottesima tranche — Defendi pp.281–290, Nison pp.256–265
+
+### 59.1 Defendi — PDF pp.281–290
+
+Le pp.281–284 completano breadth sopra medie e Bullish Percent Index (BPI). Il BPI misura la quota di titoli dell'universo/settore che presentano un segnale bullish secondo Point & Figure. Non è percentuale di titoli semplicemente rialzisti nella sessione: dipende da P&F construction (box size, reversal, scaling, price input) e dal relativo universo. Soglie 70/30 sono euristiche source-specific, non universali. Il BPI è un derivato cross-sectional e P&F-based; necessita constituent history point-in-time e parametri P&F versionati.
+
+Le pp.284–290 trattano VIX/VXN e struttura dei futures VIX. VIX spot è una misura di volatilità implicita derivata da opzioni SPX a circa 30 giorni secondo metodologia Cboe; VXN è legato alle opzioni Nasdaq-100. IV non è previsione direzionale e non equivale a volatilità storica/realized. VIX elevato può associarsi a stress e risk-off, ma l'inversa relazione VIX–equity non è stabile/lineare in tutte le code e regimi. Il rapporto VXV/VIX confronta volatilità implicita a 3 mesi e 1 mese; struttura per scadenza (term structure) contango/backwardation riguarda futures VIX, non semplicemente il rapporto spot IV. VIX spot, VIX futures e prodotti CFD non sono intercambiabili: i futures convergono al valore di settlement alla scadenza, ma nel frattempo riflettono aspettative sul valore futuro dell'indice, carry/term structure e rischio. Un future VIX long non equivale a una posizione short SPX, e roll yield/contango può dominare il risultato di un'esposizione mantenuta. I dettagli di settlement e metodologia sono dipendenti dal contratto e dalla versione delle regole Cboe.
+
+### 59.2 Nison — PDF pp.256–265
+
+Le pp.256–259 completano Open Interest (OI). L'OI è numero di contratti futures aperti/outstanding, contato una volta (non somma long+short), e non misura capitale netto entrato né direzione. Ogni contratto aperto ha un long e uno short; aumento OI segnala creazione netta di contratti, non prova che “nuovi long sono più aggressivi” o “nuovi short controllano”. Il prezzo insieme a OI può generare classificazioni descrittive, ma non identificare chi ha iniziato il trade, posizione dei dealer, motivazione, stop placement o “trapped traders”. OI alto a nuovi massimi non prova stop cascade; la narrazione del cascade in Nison è ipotesi/interpretazione, da separare dal dato osservato. Per futures, OI è pubblicato secondo calendario/contract-specific e può essere aggregato o per scadenza; roll, spreads e calendar spreads vanno gestiti.
+
+Le pp.260–264 introducono Elliott Wave: ciclo cinque onde impulsive e tre correttive, Fibonacci projections/retracements e conteggio soggettivo. Nison riconosce esplicitamente la soggettività dei conteggi prima del completamento dell'onda. La MIE dovrà trattare Elliott come metodologia strutturale con definizioni/versioni, alternative wave counts, invalidation rules, confidence/calibration e timestamp causali. Non scegliere retroattivamente il conteggio che meglio si adatta al futuro; wave labels devono essere point-in-time e revision history conservata. Fibonacci ratios e swing anchors condivisi con altre metodologie devono essere dependency-linked; target teorico non è livello istituzionale osservato.
+
+La p.265 avvia Market Profile®, descrivendo organizzazione in periodi di mezz'ora (TPO) con lettere, e concetti di price/time/volume e price probes. È un'introduzione parziale; la lettura prosegue. Distinguere Market Profile/TPO da Volume Profile e da call auction formale; il testo stesso rinvia a ulteriori strumenti e tipologie non trattati.
+
+### 59.3 Nuove regole e implicazioni per la MIE
+
+1. BPI è P&F-derived breadth, non semplice advancers ratio. Registrare box size, reversal, scaling, input e universo.
+2. VIX/VXN spot, IV surface, realized volatility, futures term structure e VIX futures sono oggetti distinti. Non sintetizzarli in un unico “fear index”.
+3. VIX/VXN non dà direzione; la relazione con equity è condizionale e può rompersi nelle code.
+4. VIX futures hanno basis, term structure e roll yield; non sono equivalenti al VIX spot o a una posizione short sull'indice azionario.
+5. OI non è direzionale e non identifica buyer aggressor, dealer inventory, nuovi long/short dominanti, stop o trapped traders.
+6. Prezzo+OI produce contesto descrittivo; non trasformare la lettura convenzionale in causal inference senza dati trade-level/participant-side.
+7. Elliott Wave è soggetto a conteggi concorrenti e revisione; richiede causal labeling, versioning, invalidation e audit delle revisioni.
+8. Fibonacci projections e Elliott possono condividere swing anchors con altri pattern: dependency graph obbligatorio.
+9. Market Profile introdotto qui è TPO/time-price; non confonderlo con Volume Profile, order book o asta formale.
+
+## 60. Stato cumulativo dopo la diciottesima tranche
+
+- Defendi: PDF pp.2–290/477 lette nelle tranche documentate; review incompleta.
+- Nison: PDF pp.1–265/316 lette; review incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–248/248 lette testualmente; visual review sistematica non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID ancora provvisori fino a riconciliazione docs/33.
+
+## 61. Changelog
+
+- 2026-11-23: diciottesima tranche; Defendi pp.281–290, Nison pp.256–265. Aggiunti BPI/P&F breadth, VIX/VXN e term structure, OI, Elliott Wave e avvio Market Profile.
