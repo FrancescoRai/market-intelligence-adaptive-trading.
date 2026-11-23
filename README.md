@@ -175,3 +175,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — undicesima tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.211–220, Nison pp.186–195 e Villahermosa/Wyckoff pp.211–220: MACD histogram/crossover, confluence candlestick e trendline, reversal significant-bar, position sizing, order semantics e stop/trailing policies. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — dodicesima tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.221–230, Nison pp.196–205 e Villahermosa/Wyckoff pp.221–230: Stochastic Fast/Slow, trendline non standard, stop, Spring/Upthrust, take-profit, liquidity zones, Volume Profile/VPOC/VWAP e caveat sui case studies. Review parziale; nessuna validazione empirica o edge dimostrato.
