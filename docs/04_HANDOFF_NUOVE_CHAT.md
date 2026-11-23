@@ -1191,3 +1191,22 @@ Nuovi punti metodologici:
 Review cumulativa: Defendi pp.2–270/477; Nison pp.1–245/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
 
 Prossima tranche: Defendi pp.271–290; Nison pp.246–255. Continuare senza runtime/adapter, test/CI/Actions, backtest, ordini o deployment. Gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Diciassettesima tranche Defendi/Nison
+
+Docs/36 aggiornato con Defendi pp.271–280 e Nison pp.246–255; leggere §56–58.
+
+Nuove regole:
+- TRIN = (Advances/Declines)/(Advancing Volume/Declining Volume), breadth-volume ratio cross-sectional. Distinto da TRICK e da delta/CVD su singolo future. Specificare universe, volume source, session e zero handling.
+- Total/Equity/Index Put-Call sono universi diversi. Volume ratio non rivela buyer/seller, opening/closing, dealer/customer, hedge/speculation o direzione netta; non inferire retail vs institutional dal solo ratio. Le soglie Defendi sono source-specific.
+- Breadth sopra SMA20/50/200 richiede constituent universe point-in-time e survivorship control.
+- Momentum assoluto dipende da strumento, tick size, periodo e unità.
+- OBV è volume cumulato con segno dato dal close-to-close; non è CVD/delta e non prova accumulazione.
+- Distinguere exchange/contract volume, trade count, quote/tick update count e broker-specific MT5 tick volume. Il tick volume del broker non va interpretato senza verifica.
+- Volume futures può essere influenzato da ritardo di pubblicazione, spread trading, contract month e option arbitrage.
+- Session template/timezone modifica OHLC e pattern, soprattutto FX/futures.
+
+Review cumulativa: Defendi pp.2–280/477; Nison pp.1–255/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
+
+Prossima tranche: Defendi pp.281–300; Nison pp.256–265. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
