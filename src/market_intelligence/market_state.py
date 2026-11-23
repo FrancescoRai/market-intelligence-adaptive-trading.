@@ -23,7 +23,7 @@ def build_market_state(
     as_of: str | None = None,
     regime_frame: pd.DataFrame | None = None,
     data_quality: str = "NOT_ASSESSED",
-    missing_information: list[str] | None = None,
+    missing_information: list[str] | None = None,\n    liquidity_pools: pd.DataFrame | None = None,\n    liquidity_state_events: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -114,7 +114,7 @@ def build_market_state(
         },
         "structural_events": records(structure_events, "event_time"),
         "swing_points": records(swings, "confirmed_at"),
-        "liquidity_levels": records(available_levels, "available_at"),
+        "liquidity_levels": records(available_levels, "available_at"),\n        "liquidity_pools": records(liquidity_pools if liquidity_pools is not None else pd.DataFrame(), "available_at"),\n        "liquidity_state_events": records(liquidity_state_events if liquidity_state_events is not None else pd.DataFrame(), "event_time"),
         "interpretations": [],
         "scenarios": [],
         "uncertainties": [
