@@ -1210,3 +1210,20 @@ Nuove regole:
 Review cumulativa: Defendi pp.2–280/477; Nison pp.1–255/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
 
 Prossima tranche: Defendi pp.281–300; Nison pp.256–265. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Diciottesima tranche Defendi/Nison
+
+Docs/36 aggiornato con Defendi pp.281–290 e Nison pp.256–265; leggere §59–61.
+
+Nuovi punti:
+- BPI è quota P&F bullish signals, dipendente da box size, reversal, scaling, price input e universe; non è semplice advance/decline breadth.
+- VIX spot/VXN, IV surface, realized volatility, VIX futures e term structure sono oggetti distinti. IV non è direzionale; VIX-equity inverse correlation può rompersi nelle code.
+- VIX futures riflettono aspettative del VIX alla scadenza e term structure/carry; roll yield può dominare. Non equivalgono a VIX spot o short equity.
+- Futures OI è outstanding contracts (conteggiato una volta); non è direzionale, non indica capitale netto né chi è aggressor, dealer inventory o stop. Prezzo+OI non prova trapped traders o stop cascade.
+- Elliott Wave: conteggi concorrenti e soggettivi; point-in-time labels, revision history, invalidation e dependency degli swing anchors.
+- Market Profile introdotto come TPO in periodi da 30 minuti; distinto da Volume Profile, order book e call auction.
+
+Review cumulativa: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
+
+Prossima tranche: Defendi pp.291–310; Nison pp.266–275. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
