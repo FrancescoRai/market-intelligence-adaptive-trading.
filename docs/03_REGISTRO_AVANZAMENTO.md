@@ -1353,7 +1353,7 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - DDL, marker e postcondizioni sono racchiusi in `BEGIN IMMEDIATE`; eccezioni determinano rollback.
 - S2+MS viene adottato senza ricreare la tabella snapshot; il marker 3 è registrato dal runner attuale solo dopo fingerprint completo.
 - API pubbliche SQLiteStore mantenute.
-- Nuovo `tests/test_storage_migrations.py`: bootstrap, upgrade/adoption, conservazione dati, idempotenza, mismatch, schema parziale, indice inatteso, versione futura e rollback.
+- Nuovo `tests/test_storage_migrations.py`: bootstrap, upgrade/adoption, conservazione dati, idempotenza, mismatch, schema parziale, indice/collation inattesi, marker negativo, versione futura e rollback.
 - **Nessun test/import/lint è stato eseguito.** Implementazione non ancora validata; A-015 NON CHIUSO.
 - Prossima attività: review statica approfondita del fingerprint/runner, completare casi limite dei marker e verificare compatibilità SQLite target; poi chiedere autorizzazione per eseguire i test. A-016 resta bloccato.
 - Commit docs/37: `cd6d488e1b25192fb1c111db788cf376899b6b9d`.
