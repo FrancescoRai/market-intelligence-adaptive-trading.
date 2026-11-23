@@ -755,3 +755,16 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Nessuna modifica runtime, nessun adapter; test non scritti per questa specifica e nessun test eseguito.
 - Commit: docs/20 `9082bdf23b2e8fcd58d7308faa8ed93a39786400`; docs/19 link `20515dd9c0e7a19ca0cd00802ac3224b8e954569`; docs/17 §35 `05fc21791bc419b75af78e33ad0ddf54267f2da5`.
 - Prossimo passo: confronto delle definizioni Price Action/S&R presenti nelle fonti del corpus e costruzione della matrice fonte→definizione→variante→prerequisiti→invalidazione; poi dettaglio VWAP/Profile e i livelli per strumento/feed.
+
+
+## 2026-11-23 — Inventario corpus 86 PDF e prima estrazione source-backed
+
+- Verificata la Libreria personale: 87 PDF totali, 84 nella cartella `/TRADING 📈/` e 3 nella root. Escluso il PDF EdilMotion, restano 86 PDF candidati al corpus trading, coerenti con il conteggio concordato.
+- Creato `docs/21_INVENTARIO_CORPUS_86_PDF.md` con 86 righe Source ID, nome e percorso; famiglia candidata basata sul titolo; stato iniziale UNREVIEWED; possibili duplicati/parti da verificare. Nessun hash o page count è stato dichiarato come calcolato.
+- Eseguita ricerca semantica nella Libreria e lettura selettiva di fonti PA, Wyckoff, ICT/SMC, CRT e Wyckoff volume references.
+- Creato `docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md` con riferimenti documento/pagina, estratti preliminari, varianti, differenze, limiti e decisioni architetturali.
+- Evidenze iniziali: Price Action usa swing pivots e aree S/R; Wyckoff descrive linee orizzontali, role reversal, trendline e range ma avverte che gli schematics sono ideali e che non ogni range è accumulation/distribution; una fonte CRT presenta una specifica variante a tre candele con tempo/HTF POI; il glossario ICT contiene molti acronimi da formalizzare; una fonte Wyckoff tratta VPOC/VWAP/HVN/LVN/VAH/VAL ma le affermazioni su magnetismo/ordini pendenti restano claim attribuiti, non fatti universali.
+- Aggiornati docs/19, docs/20, docs/05, docs/11 e docs/17 §36 per collegare l'inventario e la prima estrazione.
+- Nessuna modifica runtime o adapter. Nessun test eseguito. La lettura integrale degli 86 PDF, deduplica/hash, OCR e schede source-backed complete restano da fare.
+- Commit: docs/21 `5fe68c170234bfd701584b23321e5a1ff8d49def`; docs/22 `62229ca4469af744c3cc01c9b04cef4f80e59d40`; altri aggiornamenti documentali da verificare nei commit successivi.
+- Prossimo passo: completare PA/S&R (Murphy, Price Action, Wyckoff classico) e Reference Map; dettagliare VWAP/Profile; parallelamente formalizzare Wyckoff, ICT/SMC e CRT con confronto multi-fonte. Poi ampliare la ricerca alle metodologie ancora non nominate. Non riprendere una sequenza esclusiva di test FVG.
