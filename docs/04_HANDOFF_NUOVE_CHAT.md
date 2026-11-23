@@ -481,7 +481,7 @@ Prossimo: audit finale di funzioni/call site residui e matrice input completa; p
 
 ### TrendSurfer — Order Blocks, BPR In/Out ed Entry Router
 
-Consultare docs/16 sezioni 53–56 e docs/13 TS-G97…TS-G106. OB: la zona base non è l'ultima candela opposta; bull seleziona low minimo, bear high massimo nel lookback. Il filtro EMA è doppio (close impulso + bordo estremo della zona). Overlap controllato solo nella stessa direzione; mitigazione su close oltre il bordo lontano; expiry quando age > max_age. Rejection richiede il wick endpoint dentro la zona e il flag aggregato perde l'ID della zona. I toggle show_bullish_ob/show_bearish_ob influenzano la creazione, non solo il disegno.
+Consultare docs/16 sezioni 53–54 e docs/13 TS-G97…TS-G104 per OB; docs/16 sezioni 59–61 e docs/13 TS-G115…TS-G117 per BPR/Entry Router. Master Filters e filter mask sono in docs/16 sezioni 55–58 e docs/13 TS-G105…TS-G114. OB: la zona base non è l'ultima candela opposta; bull seleziona low minimo, bear high massimo nel lookback. Il filtro EMA è doppio (close impulso + bordo estremo della zona). Overlap controllato solo nella stessa direzione; mitigazione su close oltre il bordo lontano; expiry quando age > max_age. Rejection richiede il wick endpoint dentro la zona e il flag aggregato perde l'ID della zona. I toggle show_bullish_ob/show_bearish_ob influenzano la creazione, non solo il disegno.
 
 BPR In/Out è una transizione close-to-close, filtrata da time/BPR EMA/MT Candle/SuperTrend. L'entry BPR Out aggiunge passesAllMasterFilters e può essere respinta anche se l'evento/alert Out è valido. Entry Signal Router ha filter mask differenti per modalità: non introdurre un filtro universale e registrare sempre quali gate hanno qualificato il trigger. showSweepRR abilita il ramo di simulazione, non soltanto la visualizzazione.
 
@@ -500,3 +500,9 @@ Prossimo: continuare inventario call-site residui e verificare tutti gli alert/i
 ### TrendSurfer — matrice filter mask cross-call-site
 
 Consultare docs/16 sezione 57, docs/13 TS-G111…TS-G114 e docs/17 sezione 18. Non esiste filter mask universale: Master Trend, MT rejection/first touch, ST flip, OB create/reject, BF/VIDYA, session, EMA750, Sweep, triangoli, Volume Strength, KCandle, BPR alerts e TP consumer hanno combinazioni differenti. ST flip non applica ST Master gate perché l'evento sorgente è proprio il flip. Separare raw observation → detector event → filter assessment per consumer → opportunity → alert → paper simulation.
+
+### TrendSurfer — alert delivery e Telegram
+
+Consultare docs/16 sezioni 28–32 e 62–63, docs/13 TS-G118 e docs/17 sezione 14.3. Molte famiglie duplicano la stessa condizione tra alertcondition() e alert(); TradingView può quindi inviare due notifiche se vengono creati entrambi i tipi di alert. Frequenze once_per_bar e once_per_bar_close hanno semantiche diverse. tgWrap/tgJsonSW coprono solo Trade Manager entry/lifecycle/update, non gli alert indicator-level. MIE deve separare evento canonico, policy temporale, formatter e provider; deduplica per event_id/idempotency key, JSON serializer reale, secret store e delivery log. Nessun alert è un fill o un ordine.
+
+Stato audit TrendSurfer: rilievi univoci TS-G01…TS-G118. Restano inventario/call-site input residui, verifica finale dei tre Pine e review dei contratti evento. Nessun adapter/runtime prima del gate di audit completo.
