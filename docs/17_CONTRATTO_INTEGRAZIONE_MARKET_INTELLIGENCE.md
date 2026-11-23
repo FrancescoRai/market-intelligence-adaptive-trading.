@@ -659,3 +659,74 @@ Il Registry indicizza e risolve identità, disponibilità e provenienza; i detec
 5. Definire come più point levels e zone sovrapposte vengono restituite alla stessa interazione OHLC; non selezionare soltanto il nearest quando il compito è sorveglianza completa.
 6. Decidere la policy per gli effetti dei toggle legacy (es. show session/OB) separando compute_enabled da render_enabled.
 7. Nessuna modifica a liquidity.py, sessions.py o runtime in questa fase.
+
+## 29. Trend & Momentum — primitive quantitative, stati compositi e trigger
+
+### 29.1 Distinguere feature, contesto, trigger e filtro
+
+Il MIE non deve avere un singolo campo trend_direction ottenuto sommando indicatori eterogenei. Separare:
+1. **Primitive quantitative:** EMA/SMA, slope, distanza prezzo-media, RSI, Stochastic, MACD line/signal/histogram, SuperTrend line/direction, Butterworth e VIDYA con formule versionate.
+2. **Context state:** stack/allineamento delle medie, trend regime, momentum state e timeframe context, con componenti esplicite.
+3. **Trigger event:** crossover, threshold crossing, divergence pivot-confirmed, engulfing o flip; evento con available_at e stato provisional/confirmed.
+4. **Filter assessment:** gate locale o master che abilita un consumer specifico.
+5. **Methodology interpretation:** Master Trend TrendSurfer, bias/score Contrarian o semplice EMA gate AMD.
+
+Un valore EMA, una condizione close > EMA e un segnale composito che usa la stessa EMA non sono tre conferme indipendenti.
+
+### 29.2 TrendSurfer — Master Trend composito
+
+Il contesto tabellare MT richiede EMA4 > EMA5, RSI14 > 50 e close sopra EMA21, SMA50, EMA55, EMA89 ed EMA750 (bearish speculare). Il trigger Master Trend richiede anche crossover EMA4/EMA5 sulla barra corrente, RSI direzionale, close oltre tutte le medie e un gate candle: Stochastic K >52/<48 oppure breakout EMA89 confermato nel time filter oppure KCandle engulfing valido. Si aggiungono time filter, master/local filters specifici.
+
+La tabella MT e il trigger Master Trend condividono gli stessi ingredienti. Current Trend è una terza sintesi: Very Bull/Bear con tutti i componenti; Bull/Bear se close ed EMA750/VIDYA sono concordi; altrimenti neutral. Sono tre rappresentazioni/stati con dipendenze sovrapposte, non tre prove.
+
+Il Master Trend genera anche una linea al prezzo open della barra segnale. La successiva rejection e il first touch sono eventi separati: rejection richiede wick attraversante e open/close entrambi dal lato corretto; first touch richiede soltanto intersezione OHLC e può essere intrabar. Nessuno dei due va fuso con il trigger crossover originario.
+
+### 29.3 TrendSurfer — Butterworth, VIDYA, Stochastic e KCandle
+
+- **Butterworth:** IIR ricorsivo custom a 2 poli (default length 20) o 3 poli. Non sostituire con EMA/SMA. La rejection è wick touch + body hold rispetto alla linea, con EMA locale e filter mask dedicata; il Master BF è un gate distinto.
+- **VIDYA:** coefficiente adattivo basato su CMO assoluto, momentum 20, length 10 e smoothing SMA(15) sul risultato ricorsivo. Con band_distance=0 le bande coincidono con la linea. Il flip di regime azzera gli accumulatori volume up/down; il relativo volume è classificato dal segno della candela, non aggressor-side.
+- **Stochastic:** per KCandle/first stochastic candle usa Stoch(10) smoothed K=3 e D=3; K>52 bullish, K<48 bearish, transizioni/neutralità sono eventi distinti. Il TP system usa un'altra istanza Stochastic 14/3/3: non riutilizzare lo stesso feature ID.
+- **KCandle:** engulfing del body tra due candele (open/close), non engulfing completo di high/low. È riutilizzato come gate candle Master Trend e in altri overlay; il suo riuso non crea conferme indipendenti.
+
+### 29.4 Contrarian — contesto, non trend engine
+
+CLS usa SuperTrend (ATR 10, factor 3) e un filtro opzionale controtrend, disattivato per default. Con default blockAgainstST=false, SuperTrend influenza score/UI e non blocca la decisione raw. Il contesto MTF usa EMA fast/slow 9/21 sul timeframe superiore (default 15m), ma la barra HTF aperta può mutare realtime. La divergenza MACD 12/26/9 usa pivot prezzo e histogram con left/right 5; available_at è la conferma dopo le barre destre, non l'origine del pivot.
+
+La direzione di arrivo (close vs close[lookback]) è una feature di breve periodo e alimenta un bias contrarian; non è trend macro, struttura HH/HL o trend regime. Il MIE deve mantenere distinti arrival_direction, swing_structure, moving_average_context, momentum_state e SuperTrend context.
+
+### 29.5 AMD — EMA Master come gate, non come strategia trend
+
+AMD non implementa un motore autonomo di trend/momentum paragonabile al Master Trend o al contesto CLS. Usa EMA Master (default EMA750) come gate direzionale: long se close > EMA; short se close < EMA, sia nella qualificazione FVG sia nel retest pending. È una condizione di ammissibilità del setup AMD, non un evento trend indipendente e non una conferma aggiuntiva da sommare al pattern accumulation/manipulation/FVG.
+
+### 29.6 Feature registry e compatibilità matematica
+
+Per ogni feature quantitativa registrare: formula/versione, input source (close/hl2/ohlc), periodo, smoothing/seed, timeframe, warmup, missingness, bar confirmation policy, timezone/feed e parametri. La stessa EMA può essere riutilizzata soltanto se strumento/feed, timeframe, source, periodo, smoothing e disponibilità coincidono; i consumer mantengono filter assessment separati.
+
+Non assumere equivalenza tra:
+- ATR Pine ta.atr (RMA/Wilder) e ATR SMA corrente in features.py;
+- RSI Pine e una futura implementazione con smoothing differente;
+- Stochastic 10/3/3 e Stochastic 14/3/3;
+- Butterworth IIR e EMA/SMA;
+- VIDYA custom e una generica moving average adattiva;
+- SuperTrend instances con ATR period/factor diversi;
+- valori HTF in formazione e barre HTF chiuse.
+
+I moduli runtime attuali features.py/regime.py/structure.py coprono OHLC, TR, ATR SMA, realized volatility, range/body, swing causali, directional efficiency, ATR ratio e structure breaks. Non risultano ancora feature engine canoniche per EMA, RSI, Stochastic, MACD, SuperTrend, VIDYA o Butterworth. Non introdurre formule isolate prima della specifica e dei test di confronto.
+
+### 29.7 Correlation groups e anti-doppio conteggio
+
+- TrendSurfer MT table, MT trigger, Current Trend e relativi EMA/RSI stack condividono componenti: cluster MT_COMPOSITE.
+- EMA750 AMD, EMA750 TrendSurfer e filtri EMA locali possono condividere il calcolo numerico soltanto quando parametri e serie coincidono; la loro qualificazione metodologica resta distinta.
+- Contrarian SuperTrend score/filter e TrendSurfer SuperTrend Master/TP SuperTrend sono istanze separate se periodo/factor/consumer differiscono.
+- Contrarian MACD divergence e MACD feature generale condividono la stessa serie base soltanto se parametri/timeframe/feed coincidono; la divergenza pivot è un evento derivato con ritardo di conferma.
+- Stochastic gate Master Trend, KCandle bar color, first stochastic candle e TP Stochastic usano smoothing/periodi e consumer differenti; non contare più output della stessa istanza come più evidenze.
+- VIDYA, Butterworth, EMA stack e RSI possono essere correlati per esposizione al trend; il Router deve usare dependency graph e correlation groups, non sommare voti nominali.
+
+### 29.8 Decisioni prima del runtime
+
+1. Definire Feature Registry e cache per istanze identiche, con formula/source/timeframe/warmup/version.
+2. Specificare esattamente EMA, RSI, Stochastic, MACD, SuperTrend, VIDYA e Butterworth prima di implementarle.
+3. Stabilire la policy HTF: provvisorio intrabar e confermato a close, con timestamp distinti.
+4. Mappare ogni stato composito ai componenti sorgente e registrare i correlation groups.
+5. Mantenere Master Trend/CLS/AMD come adapter metodologici distinti; nessun trend score universale.
+6. Non implementare ancora feature runtime o adapter; prima completare Rejection/Acceptance e le altre famiglie.
