@@ -16,7 +16,7 @@ LATEST_SCHEMA_VERSION = 3
 def _normalize_default(value: object) -> str | None:
     if value is None:
         return None
-    normalized = "".join(str(value).lower().split())
+    normalized = "".join(str(value).split())
     while normalized.startswith("(") and normalized.endswith(")"):
         normalized = normalized[1:-1]
     return normalized
@@ -69,7 +69,7 @@ def _expected_columns() -> dict[str, tuple]:
     return {
         "schema_migrations": (
             ("version", "INTEGER", 0, None, 1),
-            ("applied_at", "TEXT", 1, "strftime('%y-%m-%dT%H:%M:%fZ','now')", 0),
+            ("applied_at", "TEXT", 1, "strftime('%Y-%m-%dT%H:%M:%fZ','now')", 0),
         ),
         "instruments": (
             ("id", "INTEGER", 0, None, 1),
