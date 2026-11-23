@@ -719,3 +719,7 @@ Dettagli in docs/16 sezioni 66–68.
 | TS-G131 | alertcondition frequency configured externally | alertcondition() non definisce frequenza Pine; UI TradingView sceglie la frequenza. alert() ha frequenza esplicita nel codice. | Event timing e delivery frequency sono proprietà separate. |
 
 La mappa dei 27 toggle Alerts Settings e i call-site è in docs/16 sezione 69.
+
+### 5.32 Copertura inventario input TrendSurfer
+
+L'indice completo dei 268 input univoci, raggruppati per gruppo sorgente e collegati alle sezioni di audit/call-site principali, è in docs/16 sezione 71. La somma dei gruppi è 268; ogni nome è elencato una volta. L'indice è una tracciabilità statica delle dichiarazioni PDF, non una verifica di compilazione Pine o comportamento realtime.
