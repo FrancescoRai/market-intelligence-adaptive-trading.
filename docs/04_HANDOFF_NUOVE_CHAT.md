@@ -928,3 +928,10 @@ Creato docs/36_DOSSIER_COMPARATIVO_FONTI_DEFENDI_NISON_WYCKOFF.md. Fonti Library
 Defendi collega grafici, volume, breadth, COT/OI, sentiment, trading-system evaluation e intermarket/macro. Wyckoff/Villahermosa struttura onde, trend/range, fasi ed eventi; le narrative su operatori professionali e intenti non sono osservazioni dirette. Nison è la fonte specialistica per candlestick, da leggere nei capitoli specifici. Alias Source ID nel dossier sono provvisori e non ancora canonizzati in docs/33.
 
 Prossima tranche: leggere Defendi cap.1–2 (Dow, grafici, S/R, trend, volumi), Nison capitoli sui pattern candlestick e Villahermosa capitoli su trading ranges/strutture/leggi/eventi. Poi aggiornare docs/22–23 e il Source Registry, dopo controllo duplicati. Vincoli invariati; gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Seconda tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con lettura page-level: Defendi pp.19–45, Nison pp.19–40, Villahermosa/Wyckoff pp.19–45. Regole da preservare: un reversal pattern è solo potential trend change; Nison riconosce definizioni soggettive/versioni diverse; Wyckoff range può essere non classificabile; Spring/UTAD richiedono struttura e fase, non sono sinonimi di wick/sweep; trendline/canali devono mantenere anchors e fitting rule; volume va contestualizzato al feed. La narrative di intenti professionali resta source claim/ipotesi senza dati diretti.
+
+Review parziali, non validazione: Defendi pp.2–45/477, Nison pp.1–40/316, Villahermosa pp.2–45/248. Prossima tranche: continuare Defendi cap.2 (grafici, trend, S/R, volumi), Nison pattern di reversal e Villahermosa tre leggi/eventi/fasi; poi consolidare le definizioni in docs/22–23 e verificare Source Registry docs/33. Vincoli invariati, gate docs/17 aperto.
