@@ -57,3 +57,8 @@ The implementation and tests have been committed but are not yet declared locall
 - `methodology.py`: cross-methodology concept taxonomy and contracts for source-backed rules and point-in-time applicability assessments.
 - The seed taxonomy spans structure, liquidity, imbalance, supply/demand, range/time, Wyckoff, volume, price action, quantitative methods, risk, macro and intermarket. All seed entries start as `UNMAPPED`.
 - IPDA is one methodology lens, not the scope of the knowledge engine. See `docs/05_KNOWLEDGE_METHODOLOGY_ENGINE.md`.
+
+## PDF Source Registry
+- Optional dependency: `pip install -e ".[pdf]"`.
+- `pdf_registry.py` records SHA-256, metadata, page count, page-level text and OCR-required coverage into atomic JSON reports.
+- It does not yet batch-import the 86 Library PDFs, perform OCR, interpret figures/tables, or extract semantic concepts/case studies.
