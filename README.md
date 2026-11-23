@@ -135,3 +135,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Dossier comparativo fonti Price Action, candlestick e Wyckoff
 - [Dossier Defendi, Nison e Wyckoff](docs/36_DOSSIER_COMPARATIVO_FONTI_DEFENDI_NISON_WYCKOFF.md): prime review page-level di tre fonti Library già disponibili. Defendi pp.2–18, Nison pp.1–18, Villahermosa/Wyckoff pp.2–18. Stato iniziale, non review completa né validazione.
+
+
+### Review comparativa — seconda tranche
+- Docs/36 ora include Defendi pp.19–45, Nison pp.19–40 e Villahermosa/Wyckoff pp.19–45. Regole principali: reversal signal ≠ inversione confermata; Wyckoff range può restare non classificato; pattern e Spring/sweep non sono equivalenti; definizioni e feed devono essere espliciti.
