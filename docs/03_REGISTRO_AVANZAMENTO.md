@@ -844,3 +844,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Limiti: le fonti sono estratti parziali; nessuna review completa o validazione empirica. Nessun provider o feed L2/L3/options flow è stato assunto disponibile.
 - Commit docs/24: 7364b44fd51aa362711c95c7c088f26c91f4052b; docs/19: 0b25afa260136433edbd978550e1775a7607cf4e; docs/20: 9192b4b6f0fc167bd99d52ba11e6f0458ce33e56; docs/21: e8a71fb5134185d6a47e24e8953c73be1b851b65; docs/22: e74f38eadb2976a9853dfa7a7daa4bf8142f595c; docs/23: f2b0f0e265c4aaa3fec1d602d182eb001531b311.
 - Nessuna modifica runtime/adapter; nessun test eseguito; nessuna GitHub Actions/CI avviata; nessun ordine o deployment.
+
+## 2026-11-23 — Data capability audit MT5 e fonti istituzionali ufficiali
+
+- Creato docs/25_DATA_CAPABILITY_MATRIX_MT5_BROKER_INSTITUTIONAL.md: capacità API vs disponibilità broker, semantica dei feed, DOM, MBO, aggressor flow, OI, futures, opzioni, COT, VWAP/Profile e checklist di verifica read-only.
+- Verificata documentazione ufficiale MetaQuotes: Python API include copy_rates/copy_ticks, symbol_info, market_book_add/get/release. Il DOM è broker/feed-dependent; snapshot book non equivale a MBO, exchange consolidated depth o identity/intent.
+- Verificate fonti CFTC: Disaggregated COT per commodity fisiche e TFF per financial futures hanno tassonomie differenti. L'OI long aggregato è uguale allo short aggregato; nel combined report le opzioni sono espresse in futures-equivalent via delta factors.
+- Correzione temporale importante: CFTC release schedule descrive pubblicazione tipica venerdì 15:30 ET su dati del martedì, ma il comunicato 9316-26 (27 ottobre 2026) annuncia piano semi-settimanale entro fine anno per dati lunedì/mercoledì con rollout riferito ai mercati agricoli. Non generalizzare il piano ai TFF finanziari/metalli senza conferma ufficiale.
+- Verificati i riferimenti CME: GC 100 oz, MGC 10 oz; NQ $20 × Nasdaq-100, tick 0.25. CFD broker resta strumento separato.
+- Aggiornati docs/24 (tassonomie COT e capability), docs/19 (link matrix), docs/17 §38 (capability contract), README (nuovi documenti) e handoff.
+- Commit docs/25: a3a577ec9b3c14765b1ae2e886c2d27f09e78496; docs/24: 433f78c626c9b7736f8870acd268ebf1ba588eba; docs/19: ceccc841ebe2d8e00bc8e32bf18d6c118481a876; docs/17: 46dceed01a81a19f10e22fa3f809617a7bac0e79; README: bee4155188abbe7a5071436dd4e2c507733e7176.
+- Nessun accesso al terminale broker in questa fase, quindi nessuna capability reale è stata dichiarata AVAILABLE_VERIFIED. Nessun runtime/adapter, test, CI/Actions, ordine o deployment.
