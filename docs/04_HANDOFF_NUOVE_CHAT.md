@@ -1535,7 +1535,7 @@ Nuovo `tests/test_storage_migrations.py` copre bootstrap, upgrade S1/S2, adozion
 
 **Stato non negoziabile:** i test sono stati scritti ma NON eseguiti. Nessun import, lint o runtime check eseguito. A-015 non è chiuso né validato. Prima della chiusura occorre:
 1. review statica approfondita del runner e delle PRAGMA SQLite;
-2. completare casi limite marker (negativi/non interi/duplicati) e verifiche su oggetti/schema inattesi;
+2. completare casi limite marker negativi/mismatch e verifiche su oggetti/schema inattesi;
 3. chiedere autorizzazione esplicita per eseguire i test e solo allora eseguirli;
 4. correggere eventuali difetti e ripetere la verifica autorizzata.
 A-016 resta bloccato. A-014 è separato. Docs/17 §32.4 resta NON CHIUSO.
