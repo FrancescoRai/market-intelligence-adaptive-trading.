@@ -1001,3 +1001,20 @@ Review cumulativa: Defendi pp.2–130/477; Nison pp.1–125/316; Villahermosa/Wy
 Prossima tranche: Defendi pp.131–150; Nison pp.126–145; Villahermosa pp.131–150. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
 
 Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
+
+
+## Checkpoint 2026-11-23 — Settima tranche Defendi/Nison/Wyckoff
+
+Docs/36 aggiornato con Defendi pp.131–150, Nison pp.126–145 e Villahermosa/Wyckoff pp.131–150. Leggere docs/36 §26–28.
+
+Decisioni da preservare:
+- Gap vs lap distinti; gap classification breakaway/runaway/exhaustion richiede contesto/outcome. Nei mercati quasi-continuous, session boundary può creare gap artificiale. Distinguere session gap, feed discontinuity e ICT FVG.
+- H&S, Cup & Handle, double/triple top-bottom richiedono swing graph, neckline/threshold fitting e tolerance versionata; breakout/completion e target projection separati.
+- Nison windows/gapping side-by-side sono continuazione source-specific; non FVG automaticamente.
+- Wyckoff VSA No Demand/No Supply non coincide funzionalmente con Secondary Test. Spring/UTAD richiedono contesto Phase C e successivo esito di breakout secondo la definizione di Villahermosa; wick/sweep non basta. Ordinary Shakeout è reaccumulation/uptrend, non Spring classico post-downtrend. Narrative su professional actors e assorbimento restano ipotesi.
+
+Review cumulativa: Defendi pp.2–150/477; Nison pp.1–145/316; Villahermosa/Wyckoff pp.2–150/248. Incompleta; visual review non sistematica; nessuna validazione empirica. Alias Source ID provvisori da riconciliare con docs/33.
+
+Prossima tranche: Defendi pp.151–170; Nison pp.146–165; Villahermosa pp.151–170. Poi consolidare docs/22–23 e verificare docs/33. Gate docs/17 resta aperto.
+
+Vincoli: nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment.
