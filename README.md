@@ -147,3 +147,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ### Review comparativa — quarta tranche (23 novembre 2026)
 - Docs/36 esteso con Defendi pp.71–90, Nison pp.66–85 e Villahermosa/Wyckoff pp.71–90: timeframe/session data contract, P&F/Kagi/Heikin Ashi, Stars/Doji Stars/Shooting Star e classificazione Wyckoff ambigua. Review parziale; nessuna validazione empirica o edge dimostrato.
+
+
+### Review comparativa — quinta tranche (23 novembre 2026)
+- Docs/36 esteso con Defendi pp.91–110, Nison pp.86–105 e Villahermosa/Wyckoff pp.91–110: Heikin Ashi ricorsivo, trendline/SR/volume, Harami/Tweezers/Belt-Hold e lifecycle Wyckoff PS/PSY/SC/BC. Review parziale; nessuna validazione empirica o edge dimostrato.
