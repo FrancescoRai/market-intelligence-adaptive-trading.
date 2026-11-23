@@ -441,3 +441,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Ricostruiti i triangoli: cambio stato colore della catena IIR/Butterworth, range EMA/Stochastic, direzione candela, volume relativo >5 e numerosi master filter. VolumeScaled = volume/SMA20 ×5, clamp 1–10.
 - Separato Volume Strength 1–10: modulo indipendente, MA periodo 20, filtro default 7–10, EMA750 per il contesto direzionale; non è aggressor-side order flow.
 - Aggiunti TS-G39…TS-G43 alla matrice 13 e sezioni 26–27 al documento 16. Nessun runtime/test/TradingView/backtest/Actions/CI/ordine avviato.
+
+
+## 2026-11-23 — TrendSurfer: alert catalogue e storico eventi
+
+- Catalogate le famiglie di alert: triangoli, Volume Strength, K-Candle, Master Trend/rejection, OB, TP, session rejection, EMA750, Butterworth, VIDYA, sweep, Volatility Score, BPR, PD levels e Trade Manager.
+- Rilevata la possibilità di doppia delivery quando l'utente crea sia alertcondition sia alert() sullo stesso evento; frequenze once_per_bar e once_per_bar_close differenti e filtri non uniformi.
+- Corretto il dettaglio: Volume Strength usa anch'esso once_per_bar_close; PD touch resta once_per_bar nonostante il tooltip bar-close.
+- La Last Signal Table è aggiornata a close ma registra solo un sottoinsieme dei segnali: non è un event ledger.
+- Aggiunti TS-G44…TS-G48 alla matrice e sezioni 28–29 al documento 16. Nessun test o alert TradingView creato/verificato.
