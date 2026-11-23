@@ -420,3 +420,17 @@ Le prime evidenze comparative sono registrate in docs/22 §17–18 e nella matri
 **Conseguenza per la Reference Map:** mantenere distinti i campi osservabili (pivot anchor, touch/test count, durata, volume, OI, break, retest) senza convertirli automaticamente in un unico Strength Score. Volume e OI richiedono provenance, feed, contratto, unità e available_at. Il cambio di ruolo deve essere una transizione versionata e non un flip al primo attraversamento.
 
 Questa integrazione è documentale e source-specific; non autorizza ancora un algoritmo universale di qualità dei livelli o un adapter runtime.
+
+## Estensione: Institutional Reference & Benchmark Map
+
+La Reference Map deve ospitare, come classi distinte e versionate, anche:
+- futures contract references: contract month, expiry, settlement, prior settlement, roll window, calendar spreads e basis;
+- options references: expiry, strike, call/put OI e volume, IV/skew/term structure e Greeks, sempre con provider, timestamp e modello;
+- execution benchmarks: session VWAP, anchored VWAP, TWAP/arrival price e benchmark di implementation shortfall, distinti dalle semplici reference direzionali;
+- liquidity/microstructure references: bid/ask, spread, depth per livello, imbalance, replenishment e resilienza, solo con feed adeguato;
+- positioning references: COT gross/net/change/spread/%OI con report type, as-of date e publication time;
+- macro/intermarket references: yields, real yields, USD, equity futures, volatility e cross-asset series con sincronizzazione point-in-time.
+
+Queste reference non vanno confuse con livelli S/R. Una VWAP è un benchmark derivato da transazioni; un settlement è un riferimento contrattuale; una gamma stimata è un output modellato; un COT è un report ritardato. Devono avere type, source, venue/contract, unit, formula/model version, origin/as-of/available time, quality e lifecycle appropriati.
+
+Per XAUUSD e Nasdaq CFD la mappa conserva il CFD broker e i benchmark spot/futures/options separati. Nessun prezzo futures o dato opzioni viene trasferito sul CFD senza mapping esplicito, basis, sessione e conversioni documentate.
