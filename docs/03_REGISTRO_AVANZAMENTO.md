@@ -1195,3 +1195,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit audit: `813f087dccb81245a0cda4f73e33f1f675d9f65c`.
 - Prossimo: audit della pipeline MIE (features/structure/liquidity/sessions/regime/Market State/MTF) e dei relativi test; poi piano di remediation per singolo rischio, senza superare il gate docs/17.
 - Stato: audit in corso; gate adapter NON CHIUSO.
+
+
+## 2026-11-23 — Audit pipeline MIE (terza tranche statica)
+
+- Estesa docs/37 §11–12 con rilievi A-021…A-029 dopo lettura completa di features.py, structure.py, liquidity.py, sessions.py, regime.py, market_state.py e multi_timeframe.py.
+- P0: Market State può selezionare latest OHLC successivo ad as_of; MTF non implementa una freshness/staleness policy nonostante la dichiarazione di non inferenza dati stale.
+- P1: sorting silenzioso delle serie; validazione finitezza/OHLC non uniforme; formula registry ATR/realized volatility incompleto; semantica pivot/structure limitata; clustering pool con centro mobile e identity non governata; edge case session config; regime euristico con parametri/formule non completamente esposti.
+- Nessuna modifica runtime e nessun test/import eseguito.
+- Commit docs/37: `dff9f6062087fb914dd5da4234f96127fd017f7a`.
+- Prossimo: review test per verificare quali invarianti P0/P1 sono effettivamente coperti, poi audit di metodologia/knowledge/PDF registry e dei documenti di architettura. Le correzioni P0 point-in-time dovranno essere progettate come interventi singoli con fixture/test scritti, non eseguiti.
+- Stato: audit in corso; gate docs/17 §32.4 NON CHIUSO.
