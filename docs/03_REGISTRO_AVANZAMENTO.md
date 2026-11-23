@@ -641,3 +641,12 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Aggiunta docs/17 sezione 25: per ciascuna famiglia indica primitive riutilizzabili, state machine da mantenere adapter-specifiche e output legacy da non importare.
 - Formalizzato il criterio di condivisione: equivalenza di formula, unità, causalità, available_at, dati, missingness e lifecycle; un nome comune non basta.
 - Collegata la decisione in docs/13 sezione 5.34. Nessun adapter o runtime implementato.
+
+## 2026-11-23 — Cross-source audit 1/6: Liquidity, Swing e Sweep
+
+- Confrontati i tre sorgenti: TrendSurfer usa pivot swing confermati e due pattern distinti (same-bar wick reclaim e delayed close re-entry); Contrarian usa il livello configurato nearest con wick breach + close reclaim sulla stessa barra; AMD usa i bordi di un range rolling di accumulazione e una prima escursione che avvia la manipulation, seguita da FVG.
+- Stabilito che non esiste un singolo detector Sweep universale. Si condivide soltanto la misurazione OHLC-reference e si mantengono qualificazioni metodologiche distinte.
+- Definita la tassonomia candidata: level_touch, wick_penetration, close_through, same_bar_reclaim, delayed_close_reentry, range_boundary_excursion, range_reentry_close e qualified_sweep.
+- Formalizzati pivot origin vs available_at, livello nearest congelato per evento, range_id AMD, filtri per call-site, eventi simultanei e correlation groups.
+- Rilevato caveat AMD: non è imposto che la prima candela del FVG sia successiva alla manipulation; il pattern resta candidate finché la sequenza non viene verificata.
+- Aggiornati docs/17 sezione 26 e docs/13 sezione 5.35. Nessun codice runtime modificato e nessun test eseguito.
