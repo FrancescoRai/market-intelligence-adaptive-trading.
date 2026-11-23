@@ -623,3 +623,9 @@ Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associa
 - Chiarito il confine tecnico: alertcondition() non codifica frequenza; la frequenza è scelta nella UI TradingView. Le chiamate alert() hanno invece frequenza esplicita nel sorgente.
 - Aggiunte docs/16 sezioni 69–70, TS-G131; docs/13 sezione 5.31; docs/17 sezione 21.
 - Nessuna modifica runtime, nessun test/TradingView/backtest/webhook/Actions/CI.
+
+## 2026-11-23 — TrendSurfer: indice completo 268 input
+
+- Aggiunto docs/16 sezione 71 l'indice completo di tutte le 268 dichiarazioni input univoche, con gruppo sorgente e sezioni di audit/call-site principali.
+- Verificata la somma per gruppi = 268 e unicità dei nomi estratti dal blocco TrendSurfer del PDF.
+- Collegato l'indice in docs/13 sezione 5.32. Restano la review finale incrociata dei tre sorgenti e la validazione semantica/temporale delle aree che richiedono TradingView; nessun runtime/test è stato eseguito.
