@@ -61,3 +61,8 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 
 ## Contratto integrato della Market Intelligence
 - [Contratto di integrazione della Market Intelligence](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md): collega il ruolo operativo dei tre sorgenti Pine alla sorveglianza macro/intermarket, ricerca internet, social sentiment, Scenario Intelligence, Forecast Ledger e Adaptive Methodology Router. Specifica target, non funzionalità già implementate.
+
+
+### Stato audit TrendSurfer — 23 novembre 2026
+
+Audit statico del sorgente esteso fino ai rilievi TS-G96. Coperti Master Trend, linee/rejection/first-touch, Best MT Hour, Butterworth, VIDYA, KCandle, BPR, Sweep, sessioni, TP, Trade Manager, alert e input. Restano da completare mappatura Order Blocks, call-site residui e revisione incrociata finale. Il contratto end-to-end, incluso macro/news/web/social sentiment e Router adattivo, è in [docs/17](docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md). Nessun runtime/test/CI/backtest o ordine è stato eseguito.
