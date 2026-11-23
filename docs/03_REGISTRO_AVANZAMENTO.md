@@ -990,3 +990,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nessun Source ID canonico è stato assegnato ai tre record: gli alias nel dossier sono provvisori fino alla riconciliazione con docs/33.
 - Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment; gate docs/17 aperto.
 - Commit docs/36: fabb06862b49b516554a68759bd07859ddb399c6.
+
+
+## 2026-11-23 — Seconda tranche comparativa Defendi/Nison/Wyckoff
+
+- Esteso docs/36 con review page-level: Defendi PDF pp.19–45; Nison pp.19–40; Villahermosa/Wyckoff pp.19–45.
+- Defendi: Dow, trend multi-grado, fasi cicliche, conferma indici/breadth, volume e introduzione Elliott/Fibonacci. Durate Dow vanno adattate; volume confirmation è claim da testare e richiede feed comparabile.
+- Nison: candlestick OHLC, body/shadows, definizioni variabili, soggettività, limiti dei pattern e distinzione tra potenziale trend change e inversione effettiva. Segnale reversal non implica reverse.
+- Villahermosa: trendline/canali, range classificabili anche come neutral/unclassified, schemi Wyckoff ideali ma variabili, eventi/fasi e varianti di Spring/UTAD. Spring non equivale a wick breach o sweep.
+- Docs/36 specifica regole architetturali: pattern reversal -> POTENTIAL_TREND_CHANGE; range non classificato; eventi Wyckoff contestuali; definizioni versionate; provenance linee/canali; volume source-specific; Elliott separato.
+- Review ancora parziale: Defendi pp.2–45/477; Nison pp.1–40/316; Villahermosa pp.2–45/248. Nessuna review visiva sistematica e nessuna validazione empirica.
+- Nessun test, CI/Actions, backtest, runtime/adapter, ordine o deployment. Gate docs/17 aperto.
+- Commit docs/36: 701eea70cb3edfa7f36883888b3d372568b0781a.
