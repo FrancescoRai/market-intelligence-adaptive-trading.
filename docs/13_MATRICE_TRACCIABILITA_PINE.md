@@ -211,3 +211,96 @@ La presente matrice è un inventario tracciabile iniziale, non un audit conclusi
 ## Approfondimento disponibile — Contrarian
 
 La prima scomposizione tecnica dettagliata del Contrarian è stata avviata in `docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md`. Include formule, parametri/preset, selezione livelli, proxy OHLC-volume, divergenze MACD, filtri, reaction/sweep, decision tree, score, lifecycle simulato, alert, rischi causali e primitive candidate. Stato ancora parziale: serve verifica numerica Pine↔Python e completamento di tutte le dipendenze prima dell'adapter.
+
+
+### 4.3 Scomposizione AMD — logica, sequenza e stato (prima tranche dettagliata)
+
+Fonte: sorgente Pine v6 estratto da pp. 35–38 del PDF. La descrizione seguente ricostruisce il comportamento osservabile del codice, non certifica la validità della teoria AMD né l'equivalenza con il runtime Python.
+
+#### Parametri e semantica
+
+| Parametro | Default | Ruolo effettivo |
+|---|---:|---|
+| `accLen` | 10 (min 5) | Numero di barre per highest(high)/lowest(low) del range candidato |
+| `accWidth` | 2.0 ATR | Soglia massima: (highest high − lowest low) ≤ ATR × accWidth |
+| `manLook` | 10 | Ultima barra ammessa per cercare manipolazione/FVG dopo accEndBar |
+| `fvgThreshold` | 0.1 ATR | Ampiezza minima del gap a tre candele |
+| `atrLen` | 14 | ATR Pine `ta.atr`; da confrontare con ATR Python corrente |
+| `atrMult` | 2.0 | Distanza iniziale SL = ATR corrente × moltiplicatore |
+| `rrr` | 3.0 | TP = distanza SL × RRR |
+| `entryMode` | Al tocco del FVG | Variante alternativa: ingresso alla formazione oppure al retest |
+| `overlapTrades` / `maxPyramid` | false / 10 | Consente trade sovrapposti; limite controllato sul numero di trade attivi |
+| `enableEmaMaster` / `emaMasterLen` | true / 750 | Long soltanto sopra EMA750 e short soltanto sotto |
+| `beRatioRR` | 1.0R | Spostamento SL visuale a breakeven dopo raggiungimento soglia |
+| `trailStartRR` / `trailStepAtrMult` | 1.5R / 0.25 ATR | Attivazione e passo trailing |
+
+I tre filtri orari hanno default 06:00–14:00, 14:00–22:00 e 22:00–06:00; tutti sono attivi di default. Il fuso è configurato con UTC offset fisso (default UTC+2), non con una zona IANA dotata di regole DST. Le sessioni sovrapposte sono etichettate in priorità TF1, poi TF2, poi TF3.
+
+#### Sequenza esatta ricostruita
+
+1. Calcola ATR con `ta.atr(atrLen)`.
+2. Calcola highest(high, accLen), lowest(low, accLen) e range assoluto.
+3. Marca `isAccumulating` quando il range è ≤ ATR × accWidth e la barra ricade in almeno una sessione abilitata.
+4. Su ogni barra che soddisfa la condizione, aggiorna accHigh/accLow e sovrascrive accStartBar/accEndBar con la finestra rolling corrente; resetta i flag di manipolazione e l'estremo.
+5. Fuori dalla condizione di accumulazione, entro `accEndBar + manLook` e in sessione, cerca prima un superamento dell'estremo alto o basso. Il primo lato che si verifica blocca l'altro; manipExtremum segue il massimo/minimo successivo.
+6. Caso bearish: dopo manipolazione sopra accHigh, calcola gap = low[2] − high. Richiede gap > ATR × fvgThreshold e close < accHigh. Inoltre richiede capacità di apertura e close < EMA Master, se il filtro è attivo.
+7. Caso bullish: dopo manipolazione sotto accLow, calcola gap = low − high[2]. Richiede gap > ATR × fvgThreshold e close > accLow. Inoltre richiede capacità di apertura e close > EMA Master, se il filtro è attivo.
+8. Se il setup è valido, produce box/label/alert. In modalità immediata apre il trade simulato al close della barra di formazione; in modalità retest crea un PendingSetup con i due bordi FVG.
+9. Quando un pending setup viene toccato da una barra successiva, lo rimuove dall'array e, se il gate e l'EMA lo consentono, simula l'ingresso sul bordo vicino al prezzo di ritorno (bull: p.top; bear: p.bottom).
+
+La logica non verifica un pattern completo di accumulazione-distribuzione nel senso discrezionale di Wyckoff: implementa una specifica euristica di compressione ATR → sweep di un bordo → FVG nella direzione opposta con close rientrato rispetto al range.
+
+#### FVG: relazione con la primitive esistente
+
+La primitive `src/market_intelligence/fvg.py` rileva già gap bullish/bearish a tre candele e assegna disponibilità al successivo bar open, evitando look-ahead sul close della terza candela. AMD aggiunge:
+- filtro di ampiezza ATR;
+- requisito close rispetto al bordo del range di accumulazione;
+- associazione causale con una manipolazione precedente;
+- stato di zona, estensione e mitigazione configurabile;
+- pending setup e retest con prezzo d'ingresso sul bordo.
+
+Non creare un secondo detector FVG. Estendere la primitive con parametri/provenance e separare il detector dal lifecycle della zona e dal retest.
+
+La mitigazione sorgente è: bullish wick quando low < bordo inferiore; bullish close quando close < bordo inferiore; bearish wick quando high > bordo superiore; bearish close quando close > bordo superiore; touch quando il range della candela interseca la zona. Quindi wick/close rappresentano attraversamento oltre il bordo opposto, mentre touch è il primo overlap. Sono semantiche differenti e vanno preservate esplicitamente.
+
+#### Stato, gestione trade e statistiche
+
+Il trade simulato inizializza SL a 2 ATR dall'entry e TP a 3R. BE è attivato al raggiungimento di 1R; trailing si attiva a 1.5R e segue il massimo/minimo favorevole con distanza 0.25 ATR (ATR corrente). Le uscite vengono valutate con OHLC: se SL e TP risultano entrambi toccati nella stessa barra, il codice assume SL prima. Il codice aggiorna P&L e statistiche per sessione, streak e risultati.
+
+Queste funzioni non devono essere copiate nell'AMD detector né considerate backtest validato. Mancano modello affidabile di fill intrabar, spread, commissioni, slippage, gap, liquidità, dimensionamento e confronto su dati indipendenti. Inoltre le soglie BE/trailing dipendono dall'ATR corrente, che può cambiare dopo l'ingresso.
+
+### 4.4 Gap, ambiguità e possibili difetti da verificare
+
+| ID | Osservazione dal sorgente | Rischio / conseguenza | Requisito per il MIE |
+|---|---|---|---|
+| AMD-G01 | `fvgZones = array.new<FvgZone>()` è dichiarato senza `var`, mentre `activeTrades` e `pendingSetups` sono `var array` | In Pine una variabile non `var` viene re-inizializzata a ogni esecuzione di barra; il tracking FVG può quindi non persistere tra barre. Verificare il comportamento nel sorgente originale/TradingView prima di assumere lifecycle funzionante | La zona FVG deve avere storage persistente esplicito e testato |
+| AMD-G02 | `accStartBar` e `accEndBar` vengono aggiornati su ogni barra che soddisfa il range rolling | Il box/range rappresenta l'ultima finestra qualificante, non necessariamente l'intero periodo laterale; ogni nuova barra qualificante resetta i flag manipolazione | Definire in modo esplicito inizio/fine e criterio di consolidamento; non attribuire semantica Wyckoff non codificata |
+| AMD-G03 | Il filtro UTC usa offset numerico fisso | DST e cambi stagionali possono spostare le finestre; offset predefinito UTC+2 non è sempre corretto per Italia | Riutilizzare session engine IANA già presente, mantenendo configurabili le finestre originali |
+| AMD-G04 | `PendingSetup` non contiene creation time, expiry, invalidation o stato di consumo distinto | Un retest può essere accettato molto tempo dopo il segnale, anche dopo che il contesto è cambiato; pending non scadono esplicitamente | Pending con created_at, expires_at, invalidation, status e motivo di chiusura |
+| AMD-G05 | Al touch il pending viene rimosso prima di verificare gate capacità/EMA | Se EMA blocca o il trade manager non ha capacità, il setup viene perso senza esito esplicito | Registrare RETESTED_BUT_BLOCKED e motivo, oppure mantenere pending secondo policy definita |
+| AMD-G06 | `canOpenNew` con piramidazione verifica activeTrades ma non somma pendingSetups | Può accumulare più pending rispetto a maxPyramid e poi scartarli quando vengono toccati | Limite centralizzato su esposizioni + pending riservati, senza conteggi incoerenti |
+| AMD-G07 | Pending touch è un semplice overlap OHLC e l'entry è fissata al bordo FVG | In una barra che attraversa l'intera zona non è noto l'ordine intrabar; prezzo teorico al bordo può non essere eseguibile | Timestamp disponibile, path ambiguity e fill assumption espliciti; nessun fill inventato |
+| AMD-G08 | BE/trailing si attivano e si aggiornano usando high/low della stessa barra prima del controllo SL/TP | In una candela che attraversa trigger e stop, la sequenza intrabar non è ricostruibile; può produrre esiti dipendenti dall'ordine delle istruzioni | Separare trigger osservabile a close/next bar da simulazione intrabar; dichiarare worst/best/unknown path |
+| AMD-G09 | Il trailing usa ATR corrente per distanza, non ATR congelato all'entry | Il rischio protetto varia nel tempo e può allargarsi/restringersi | Registrare ATR_at_entry e trailing volatility input separati |
+| AMD-G10 | Offset, session overlap e statistiche attribuiscono ogni barra alla prima sessione abilitata | Le sessioni sovrapposte possono essere classificate in modo arbitrario; i risultati per sessione non sono necessariamente comparabili | Session tags multi-label o priorità dichiarata e configurazione DST-aware |
+| AMD-G11 | Statistica `totWins` incrementa anche quando il risultato è BE, poi `pureWins` sottrae i BE solo in una visualizzazione | Il win rate totale può includere pareggi come vittorie, rendendo il numero ambiguo | Separare wins, losses, breakeven e trade count; definire metriche e denominatori |
+| AMD-G12 | L'EMA Master è 750 barre e il suo filtro è applicato al close della barra di segnale/touch | Dipendenza molto diversa per timeframe; non è una conferma universale di trend | Trattare come filtro adapter-specific, documentare timeframe e warm-up |
+
+Questi sono rilievi statici. AMD-G01 è un sospetto concreto derivato dalla dichiarazione Pine senza `var`, ma va confermato su TradingView con una verifica mirata; gli altri punti descrivono il comportamento del codice e i limiti di simulazione, non necessariamente errori di compilazione.
+
+### 4.5 Mapping AMD → primitive e gap repository
+
+| Componente AMD | Primitive/contratto esistente | Gap residuo / decisione |
+|---|---|---|
+| ATR | `features.py` true range e ATR rolling SMA | Pine `ta.atr` richiede RMA/Wilder; mantenere più varianti con metadata finché non verificate |
+| Range compressione | `regime.py`, `features.py` | Il regime attuale è euristica efficiency/ATR ratio, non equivale al range AMD rolling-high-low ≤ ATR×2 |
+| Sweep/manipulation | `liquidity.py` pool lifecycle TESTED/SWEPT/BROKEN | Riutilizzare evento breach/reclaim ma conservare tipo sorgente, range anchor e soglia; la logica AMD non è identica al pool sweep |
+| FVG | `fvg.py` | Riutilizzare detector; aggiungere soglia ATR/contesto e availability metadata; lifecycle/retest separati |
+| Sessioni | `sessions.py` IANA timezone e DST | Preferibile al fixed UTC offset; tradurre sessioni in configurazione senza hardcoding |
+| EMA Master | nessuna primitive canonica EMA in feature pipeline documentata | Aggiungere EMA parametrica solo nel piano condiviso dopo audit TrendSurfer/CLS, evitando doppioni |
+| Pending/retest | nessun lifecycle canonico già indicato | Definire schema eventi SETUP_CREATED, RETESTED, EXPIRED, INVALIDATED, BLOCKED, CONSUMED |
+| Trade/BE/trailing | Risk/Trade Management non implementato come motore completo | Separare dal detector; nessun ordine e nessuna validazione performance |
+
+### 4.6 Stato di questa tranche
+
+Analisi statica AMD avviata e dettagliata per parametri, sessioni, compressione rolling, manipolazione, FVG, retest, mitigazione, EMA, gestione trade e statistiche. Non è ancora una replica completa funzione-per-funzione: resta da verificare il comportamento Pine della persistenza FVG, la semantica intrabar e il confronto numerico. Nessun adapter o modifica runtime autorizzata.
