@@ -49,6 +49,9 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 - [Matrice di tracciabilità dei tre Pine Script](docs/13_MATRICE_TRACCIABILITA_PINE.md). Matrice delle primitive e delle differenze metodologiche, con confronto cross-source delle sei famiglie (sezioni 5.22–5.40); restano review finale e gate pre-adapter.
 
 
+## Catalogo generale delle metodologie e Reference Map
+- [Catalogo metodologie e Reference Map](docs/19_CATALOGO_METODOLOGIE_E_REFERENCE_MAP.md): tassonomia ampia di Price Action/S&R, Wyckoff, ICT/SMC/PD Arrays, CRT, IPDA, VWAP, Volume/Market Profile, livelli istituzionali, order flow, macro/intermarket e altre famiglie. Definisce schede metodologiche, Reference Registry, anti-double-counting e roadmap corpus 86 PDF.
+
 ## Operating Intelligence e Macro Surveillance
 - [Specifica Operating Intelligence, Macro Research e Market Surveillance](docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md): briefing mattutini/settimanali, sorveglianza intraday, macro/news/geopolitica, previsioni condizionate degli eventi economici e Forecast Ledger.
 
