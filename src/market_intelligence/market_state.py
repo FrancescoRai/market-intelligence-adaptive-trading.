@@ -33,7 +33,7 @@ def build_market_state(
     data["time"] = pd.to_datetime(data["time"], utc=True)
     data = data.sort_values("time").reset_index(drop=True)
     latest = data.iloc[-1]
-    as_of = pd.Timestamp(as_of).tz_convert("UTC").isoformat() if as_of else latest["time"].isoformat()
+    if as_of:\n        clock = pd.Timestamp(as_of)\n        clock = clock.tz_localize("UTC") if clock.tzinfo is None else clock.tz_convert("UTC")\n        as_of = clock.isoformat()\n    else:\n        as_of = latest["time"].isoformat()
 
     def records(frame: pd.DataFrame, time_column: str, limit: int = 20) -> list[dict]:
         if frame.empty or time_column not in frame.columns:
