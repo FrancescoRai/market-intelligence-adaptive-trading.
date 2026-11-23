@@ -864,3 +864,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinzione fondamentale: market structure descrive prezzo/asta; market microstructure descrive meccanica di quote, ordini, trade e matching. OHLC non dimostra order flow, absorption o intenzione istituzionale.
 - Nessuna capability broker verificata in questa tranche; nessuna soglia operativa, provider, strategia o edge approvato.
 - Nessuna modifica runtime/adapter, test eseguito, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter ancora aperto.
+
+### Tranche documentale — Dealer positioning, opzioni, auction e price discovery
+
+- Creato docs/27_DEALER_POSITIONING_OPTIONS_AUCTIONS_PRICE_DISCOVERY.md: ruoli dealer/market maker/HFT, internalizzazione OTC FX, OI e limiti di attribuzione, livelli positioning P0–P4, GEX/DEX/gamma flip come stime model-based, gamma/vanna/charm hedging condizionale, 0DTE, futures/OTC price discovery, Nasdaq Opening/Closing Cross e NOII, data contract, Router, anti-double-counting e validazione futura.
+- Fonti: BIS Triennial 2025 e internalizzazione FX; FCA OP63 su HFT/dealer e price discovery FX; Cboe analisi SPX 0DTE; Harris & Shafer su determinanti OI; Nasdaq Trader su Opening/Closing Cross e NOII; CME su price discovery e MBP book.
+- Regola: OI aggregato non identifica dealer side; GEX/DEX/gamma flip sono stime dipendenti da assunzioni, non inventory ufficiale. Dealer hedging è scenario condizionale e può avvenire su strumenti diversi.
+- Aste e NOII sono feed specifici di venue, non automaticamente disponibili via MT5/CFD. OTC FX/metalli sono frammentati e possono includere internalizzazione non visibile.
+- Aggiornati docs/17 §40, docs/19, docs/24 §15, docs/26 §14, README e handoff.
+- Nessuna capability options/NOII/dealer inventory verificata; nessun provider scelto, nessun edge/strategia dichiarato. Nessun runtime/adapter, test, CI/Actions, ordine o deployment. Gate docs/17 pre-adapter resta aperto.
