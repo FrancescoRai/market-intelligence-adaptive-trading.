@@ -20,7 +20,9 @@ def build_market_state(
     *,
     instrument: str,
     broker: str | None = None,
-    as_of: str | None = None,\n    data_quality: str = "NOT_ASSESSED",
+    as_of: str | None = None,
+    regime_frame: pd.DataFrame | None = None,
+    data_quality: str = "NOT_ASSESSED",
     missing_information: list[str] | None = None,
 ) -> dict:
     if bars.empty:
@@ -28,12 +30,16 @@ def build_market_state(
     required = {"time", "open", "high", "low", "close"}
     if missing := sorted(required.difference(bars.columns)):
         raise ValueError(f"Missing Market State bar columns: {', '.join(missing)}")
-
     data = bars.copy()
     data["time"] = pd.to_datetime(data["time"], utc=True)
     data = data.sort_values("time").reset_index(drop=True)
     latest = data.iloc[-1]
-    if as_of:\n        clock = pd.Timestamp(as_of)\n        clock = clock.tz_localize("UTC") if clock.tzinfo is None else clock.tz_convert("UTC")\n        as_of = clock.isoformat()\n    else:\n        as_of = latest["time"].isoformat()
+    if as_of:
+        clock = pd.Timestamp(as_of)
+        clock = clock.tz_localize("UTC") if clock.tzinfo is None else clock.tz_convert("UTC")
+        as_of = clock.isoformat()
+    else:
+        as_of = latest["time"].isoformat()
 
     def records(frame: pd.DataFrame, time_column: str, limit: int = 20) -> list[dict]:
         if frame.empty or time_column not in frame.columns:
@@ -56,13 +62,33 @@ def build_market_state(
 
     latest_features = {}
     if not features.empty:
-        row = features.iloc[-1]
-        for key in ("true_range", "candle_range", "body_size"):
-            if key in features.columns and pd.notna(row[key]):
-                latest_features[key] = float(row[key])
-        for key in features.columns:
-            if key.startswith(("atr_", "realized_volatility_")) and pd.notna(row[key]):
-                latest_features[key] = float(row[key])
+        feature_data = features.copy()
+        if "time" in feature_data.columns:
+            feature_data["time"] = pd.to_datetime(feature_data["time"], utc=True)
+            feature_data = feature_data.loc[feature_data["time"] <= pd.Timestamp(as_of)]
+        if not feature_data.empty:
+            row = feature_data.iloc[-1]
+            for key in ("true_range", "candle_range", "body_size"):
+                if key in feature_data.columns and pd.notna(row[key]):
+                    latest_features[key] = float(row[key])
+            for key in feature_data.columns:
+                if key.startswith(("atr_", "realized_volatility_")) and pd.notna(row[key]):
+                    latest_features[key] = float(row[key])
+
+    regime_label, volatility_state = "UNKNOWN", "UNKNOWN"
+    if regime_frame is not None and not regime_frame.empty:
+        regime_data = regime_frame.copy()
+        regime_data["time"] = pd.to_datetime(regime_data["time"], utc=True)
+        regime_data = regime_data.loc[regime_data["time"] <= pd.Timestamp(as_of)]
+        if not regime_data.empty:
+            regime_row = regime_data.iloc[-1]
+            regime_label = str(regime_row.get("regime", "UNKNOWN"))
+            ratio = regime_row.get("volatility_ratio")
+            if pd.notna(ratio):
+                volatility_state = (
+                    "EXPANDING" if float(ratio) >= 1.5 else
+                    "CONTRACTING" if float(ratio) <= 0.7 else "NORMAL"
+                )
 
     return {
         "schema_version": MARKET_STATE_SCHEMA_VERSION,
@@ -73,15 +99,16 @@ def build_market_state(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "data_quality": data_quality,
         "market_state": {
-            "regime": "UNKNOWN",
+            "regime": regime_label,
             "direction": "UNKNOWN",
-            "volatility_state": "UNKNOWN",
+            "volatility_state": volatility_state,
             "session": "UNKNOWN",
         },
         "observations": {
             "latest_ohlc": {
-                "time": as_of, "open": float(latest["open"]), "high": float(latest["high"]),
-                "low": float(latest["low"]), "close": float(latest["close"]),
+                "time": latest["time"].isoformat(), "open": float(latest["open"]),
+                "high": float(latest["high"]), "low": float(latest["low"]),
+                "close": float(latest["close"]),
             },
             "quantitative_features": latest_features,
         },
@@ -90,7 +117,10 @@ def build_market_state(
         "liquidity_levels": records(available_levels, "available_at"),
         "interpretations": [],
         "scenarios": [],
-        "uncertainties": ["Regime, direction and session classification are not implemented yet."],
+        "uncertainties": [
+            "Regime labels are heuristic and not statistically calibrated.",
+            "Direction and session classification are not implemented yet.",
+        ],
         "missing_information": missing_information or [],
     }
 
