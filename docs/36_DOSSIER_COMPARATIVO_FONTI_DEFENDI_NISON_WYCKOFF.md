@@ -153,3 +153,58 @@ Il testo attribuisce a grandi operatori l'assorbimento, la distribuzione e il co
 ## 13. Changelog
 
 - 2026-11-23: seconda tranche page-level; Defendi pp.19–45, Nison pp.19–40, Villahermosa pp.19–45. Aggiornate sintesi, limiti epistemici e regole di design.
+
+
+## 14. Terza tranche page-level — Defendi, Nison e Wyckoff (23 novembre 2026)
+
+### 14.1 Defendi — PDF pp.46–70
+
+Le pp.46–48 presentano Gann: rapporti prezzo/tempo, angoli 1x1 e multipli, divisioni frazionarie, Square/Hexagon e finestre temporali. Sono descritte come tecniche per stimare livelli e possibili finestre di inversione. Per la Market Intelligence non vanno convertite in supporti/resistenze “oggettivi” senza parametri di scala: un angolo grafico dipende dalla normalizzazione degli assi, dal tick, dalla compressione temporale e dalla scelta dell'anchor. Un eventuale detector deve versionare unità prezzo/tempo, scala, anchor, calendario e regole di reset; l'output resta un livello/tempo derivato e non una previsione causale.
+
+Le pp.49–55 distinguono movimenti impulsivi e correttivi e illustrano ritracciamenti/proiezioni Fibonacci, AB=CD, Gartley e Three Drives. I rapporti sono livelli/relazioni geometriche candidate, non conferme autonome: più rapporti derivati dagli stessi swing non costituiscono evidenze indipendenti. Occorrono swing anchors confermati ex ante, tolleranze esplicite, timeframe, regole di invalidazione e registrazione del momento in cui il pattern diventa conoscibile. Le etichette armoniche non devono essere assegnate retrospettivamente scegliendo gli anchor più favorevoli.
+
+Le pp.56–57 propongono un ciclo a sei fasi tramite prezzi, oscillatori e sentiment. La sequenza è una cornice interpretativa dell'autore, non una legge universale né un classificatore già validato. La pp.58–59 trasferisce analogie con le tre leggi di Newton (inerzia, impulso, azione/reazione) al mercato, compreso il collegamento tra volume e “forza”. Queste analogie non sono identità fisiche: prezzo non ha massa/forza nel senso newtoniano e volume aggregato non identifica da solo aggressore, intenzione o causalità. Trattare tali passaggi come SOURCE_CLAIM/HYPOTHESIS e testare separatamente le feature osservabili.
+
+La p.60 apre il capitolo sulla costruzione dei grafici: da qui in avanti la review di questa tranche non copre ancora i capitoli successivi su rappresentazioni, trend, supporti/resistenze e volume. Non attribuire alle pp.46–70 una copertura completa di tali argomenti.
+
+### 14.2 Nison — PDF pp.41–65
+
+Le pp.41–50 sviluppano Hammer e Hanging Man. La stessa geometria (piccolo real body nella parte alta del range, lunga lower shadow) assume etichetta differente in funzione del trend precedente: Hammer dopo un downtrend, Hanging Man dopo un uptrend. Nison fornisce criteri dimensionali indicativi (lower shadow circa almeno doppia del body, upper shadow assente/corta), ma mostra esempi non perfetti e afferma che le linee guida non sono regole rigide. Perciò il detector deve conservare misure continue (body/range, lower/upper shadow, posizione del body), versione della definizione e soglie configurabili; non solo boolean pattern label.
+
+Per Hanging Man Nison richiede particolare cautela e conferma successiva, per esempio apertura sotto il real body o successiva candela nera con close inferiore. La mancata conferma può lasciare intatto l'uptrend. Il testo mostra inoltre che il pattern può terminare il trend precedente con passaggio a sideways, senza inversione ribassista (pp.49–50). Questo rafforza gli outcome separati: trend continuation, deceleration, transition-to-range e reversal confermato.
+
+Le pp.51–55 introducono Engulfing: due real body di colore opposto, secondo body che ingloba il precedente (non necessariamente le shadows), in un trend identificabile. La fonte ammette eccezioni quando il primo body è doji/quasi doji e tolleranza interpretativa nei casi prossimi ma non perfetti. I fattori contestuali proposti includono body relativo, durata/velocità del trend, volume sulla seconda candela e engulfing di più body. Questi fattori devono restare attributi separati e non sommati in uno score arbitrario; il volume è utilizzabile solo con feed, venue, unità e sessione noti. Le definizioni di Engulfing vanno versionate, con scelta esplicita tra engulfing del body e engulfing dell'intero range.
+
+Le pagine lette ribadiscono che il pattern è segnale contestuale e probabilistico, non una prova di “controllo” da parte di bulls/bears né un ordine-flow osservato. I riferimenti dell'autore a buying/selling pressure sono interpretazioni della candela aggregata, non aggressor-side data.
+
+### 14.3 Villahermosa Chaves — PDF pp.46–70
+
+Le pp.46–53 discutono domanda/offerta e la distinzione tra ordini passivi (limit) e iniziativa/aggressione (marketable orders). Nella rappresentazione descritta, la liquidità passiva può assorbire/limitare il movimento, mentre l'esecuzione aggressiva contro la liquidità disponibile può consumare i livelli e spostare il prezzo; il ritiro di una delle due parti può inoltre facilitare lo spostamento anche senza grande iniziativa opposta. È una distinzione utile per il modello microstrutturale, ma la sua formalizzazione deve considerare venue e meccanismo di matching, cancellazioni/modifiche, hidden/iceberg liquidity, queue priority, internalizzazione e frammentazione. Un book snapshot non prova che la liquidità mostrata sia rimasta disponibile né che sia stata effettivamente assorbita. L'origine dell'ordine (retail, istituzionale, algoritmo) non è deducibile dal solo esito sul book.
+
+Le pp.54–60 trattano la legge di causa-effetto: il range come possibile fase di preparazione e il Point & Figure count come strumento di stima del movimento successivo. La stessa fonte avverte che non tutti i range sono accumulazione/distribuzione (p.56), che le proiezioni possono non raggiungere l'obiettivo e che la costruzione P&F presenta scelte metodologiche soggettive (pp.57–59). Il sistema deve quindi consentire range neutrali, registrare box size/reversal amount/anchor/counting convention e generare più scenari di target con incertezza; non usare la durata del range come causa dimostrata di una specifica estensione.
+
+Le pp.61–70 sviluppano effort/result: volume come effort e prezzo come result; armonia/divergenza su singola candela, movimento, onde e test di livelli; aumento relativo di volume su impulso e diminuzione su pullback come schema generale. La fonte associa volumi elevati a partecipazione professionale e possibili climax, ma tale attribuzione non è osservabile dal volume aggregato: classificare come SOURCE_CLAIM/HYPOTHESIS. Il volume rappresenta quantità scambiata, non lato netto né identità del partecipante; ogni confronto richiede stessa fonte, venue, unità, sessione, aggregazione e regime di liquidità. La divergenza effort/result può generare una feature descrittiva, ma non prova assorbimento, distribuzione o inversione. Anche il “lack of interest” va distinto da volume basso dovuto a orario, festività, feed incompleto o contrazione generale della partecipazione.
+
+### 14.4 Regole aggiuntive per il sistema
+
+1. Gann angles richiedono normalizzazione prezzo/tempo e scala esplicita; senza questa, non sono livelli confrontabili tra chart o strumenti.
+2. Fibonacci, AB=CD, Gartley e Three Drives condividono spesso gli stessi swing: dependency group comune, niente doppio conteggio.
+3. Pattern candlestick devono produrre feature geometriche continue + label versionata + contesto del trend; conferma successiva è evento separato.
+4. Hammer/Hanging Man e Engulfing non sono segnali direzionali autonomi; conservare definizione, tolleranza, trend context e conferma.
+5. Order book, trade prints e volume aggregato sono fonti differenti. Passive liquidity, aggressive execution e liquidity withdrawal sono eventi distinti; non inferire identità/intento.
+6. Wyckoff effort/result è un framework interpretativo: la feature osservabile è relazione prezzo-volume normalizzata, non “smart money participation”.
+7. Cause/effect e Point & Figure target sono ipotesi/proiezioni da valutare out-of-sample; la variabilità di box size e count convention va inclusa nel robustness test.
+8. Per XAUUSD/Nasdaq CFD non trasferire automaticamente risultati da azioni o futures: serve mapping esplicito verso XAUUSD/GC e Nasdaq CFD/NQ, con differenze di feed e sessione.
+
+## 15. Stato aggiornato della review
+
+- Defendi: PDF pp.2–70/477 lette nelle tranche documentate; ancora incompleta. La review delle pp.60–70 non copre il capitolo grafici oltre la sua apertura.
+- Nison: PDF pp.1–65/316 lette nelle tranche documentate; ancora incompleta.
+- Villahermosa/Wyckoff: PDF pp.2–70/248 lette nelle tranche documentate; ancora incompleta.
+- Visual review sistematica delle figure: non eseguita.
+- Nessuna validazione empirica, backtest o prova di edge.
+- Alias Source ID restano provvisori fino alla riconciliazione con docs/33.
+
+## 16. Changelog
+
+- 2026-11-23: terza tranche page-level; Defendi pp.46–70, Nison pp.41–65, Villahermosa/Wyckoff pp.46–70. Aggiunte regole su Gann/Fibonacci/armonici, Hammer/Hanging Man/Engulfing, ordini passivi/aggressivi, cause/effect ed effort/result.
