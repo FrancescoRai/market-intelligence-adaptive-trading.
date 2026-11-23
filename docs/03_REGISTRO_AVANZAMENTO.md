@@ -1183,3 +1183,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nessuna modifica ai moduli runtime.
 - Prossima attività: audit riga-per-riga Data Foundation (mt5_adapter, quality, storage, settings, CLI) e mappatura dei requisiti docs/00–02/11/17/25 contro implementazione e test. Poi audit pipeline MIE (features, structure, liquidity, sessions, regime, Market State, MTF).
 - Stato: AUDIT IN CORSO; nessun componente dichiarato validato; gate pre-adapter aperto.
+
+
+## 2026-11-23 — Audit Data Foundation (seconda tranche statica)
+
+- Estesa docs/37 con rilievi A-009…A-020 dopo lettura completa di settings.py, storage.py, mt5_adapter.py, quality.py e cli.py.
+- Rischi P0: ordinamento/deduplica MT5 prima del quality gate; cursore incrementale avanzabile anche con recupero potenzialmente troncato; valori numerici infiniti non rifiutati; chiave UNIQUE SQLite con server NULL; schema_migrations senza migrazioni reali; scrittura Parquet/sync/cursore non transazionale né interamente recoverable.
+- Rischi P1: import Path mancante nel ramo session config; livelli sessionali concatenati ma non consumati nello snapshot; as_of corrente senza freshness state esplicito; failure record che registra zero barre anche dopo fetch parziale; gap detection senza calendario broker.
+- Rischi P2: policy W1/MN1; minimizzazione account login nell'output; definizione side-effect/read-only di symbol_select e gestione account/terminal info assenti.
+- Nessuna correzione runtime applicata; nessun test/import eseguito.
+- Commit audit: `813f087dccb81245a0cda4f73e33f1f675d9f65c`.
+- Prossimo: audit della pipeline MIE (features/structure/liquidity/sessions/regime/Market State/MTF) e dei relativi test; poi piano di remediation per singolo rischio, senza superare il gate docs/17.
+- Stato: audit in corso; gate adapter NON CHIUSO.
