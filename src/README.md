@@ -7,7 +7,7 @@ The local application now includes the first Data Foundation and Market Intellig
 - `python -m market_intelligence status`: initializes SQLite metadata storage and reports runtime paths.
 - `python -m market_intelligence mt5-check`: checks a running MT5 terminal/account connection.
 - `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`: downloads closed broker OHLC, validates it, and stores daily Parquet partitions.
-- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: validates archived OHLC, calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, heuristic regime labels, and a versioned Market State snapshot.
+- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: validates archived OHLC, calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, EQH/EQL liquidity pools and lifecycle events, heuristic regime labels, and a versioned Market State snapshot.\n- `python -m market_intelligence analyze-mtf --symbol SYMBOL --timeframes W1,D1,H4,H1,M15,M5,M1`: builds point-in-time multi-timeframe context from previously calculated feature archives; conflicts are reported, never resolved by majority vote.
 
 ## MIE output files
 
@@ -17,7 +17,7 @@ Under `data/market/features/<symbol>/<timeframe>/`:
 - `swing_events.parquet`
 - `structure_events.parquet`
 - `previous_period_levels.parquet`
-- `market_state.json`
+- `market_state.json`\n- `multi_timeframe_context.json` (at the symbol feature root)
 
 ## Current implementation boundaries
 
@@ -26,7 +26,7 @@ Under `data/market/features/<symbol>/<timeframe>/`:
 - Swing events are usable only from `confirmed_at`, not from `pivot_time`.
 - Structure breaks are timestamped when the relevant closed candle becomes observable at the next bar open.
 - Regime labels: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION and UNKNOWN. Lookback/threshold parameters are configurable and must be validated per instrument/timeframe.\n- Equal High/Low liquidity pools are clustered using optional tick-size and ATR tolerances; their lifecycle emits ACTIVE interactions as TESTED, then terminal SWEPT or BROKEN states. INVALIDATED is not inferred without a separately specified rule.\n- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
-- Market State schema is versioned at `0.1.0`. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
+- Multi-timeframe context schema is versioned at `0.1.0`; each timeframe contributes only bars whose close is provably available at `as_of`, using the next bar open. Conflicting directional evidence is retained rather than voted.\n- Market State schema is versioned at `0.1.0`. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
 - CFD tick volume is not represented as centralized underlying-market volume.
 - SQLite stores operational metadata; Parquet stores bars and quantitative outputs.
 - No LLM is required for these commands.
