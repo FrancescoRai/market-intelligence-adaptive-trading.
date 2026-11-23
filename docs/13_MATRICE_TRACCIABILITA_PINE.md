@@ -685,3 +685,16 @@ Dettagli in docs/16 sezioni 59–61; requisiti adapter in docs/17 sezione 14.2.
 | TS-G118 | Telegram wrapper limitato al Trade Manager | tgWrap/tgJsonSW sono usati per entry e lifecycle del Trade Manager; gli alert indicator-level restano messaggi diretti. | Event generation, formatter e delivery provider separati; non presumere che Telegram JSON copra tutti gli alert. |
 
 Dettagli in docs/16 sezione 62; il catalogo generale e il rischio di duplicazione restano in sezioni 28–32.
+
+### 5.29 TrendSurfer — Triangle Signals e Volume Strength (TS-G119…TS-G124)
+
+| ID | Rilievo | Evidenza | Contratto MIE |
+|---|---|---|---|
+| TS-G119 | Triangle hard EMA750 gate | Il detector richiede close oltre EMA750 anche se EMA750 Master è disattivato. | Detector-local gate distinto dal master toggle. |
+| TS-G120 | Triangle volume threshold always on | volumeScaled > 5 resta obbligatorio anche con volume filter configurabile OFF. | Gate hardcoded separato dalla configurazione filtro. |
+| TS-G121 | IIR vs Butterworth | Colore triangolo da IIR custom sei stadi; BF è un gate separato. | Feature registry distinto e niente doppio conteggio. |
+| TS-G122 | Volume Strength UI gates alerts | showVolStrengthLabels e vsHideOnSignalBars influenzano vsShowThisBar e quindi gli alert. | Compute/render/alert indipendenti. |
+| TS-G123 | Volume Strength direction proxy | Direzione da close>=open, con filtro EMA locale; non aggressor-side. | Candle-direction proxy, feed semantics e EMA context espliciti. |
+| TS-G124 | Volume invalid-data fallback absent | Volume/SMA non disponibile senza fallback esplicito. | Stato unknown/unavailable, mai zero sintetico. |
+
+Dettagli in docs/16 sezioni 64–65.
