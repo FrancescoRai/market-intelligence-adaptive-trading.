@@ -1,304 +1,983 @@
-# 00 — MASTER ARCHITECTURE
-Versione 0.4 — 23 novembre 2026
-Stato: revisione analitica della Specifica Tecnica Madre v0.1; non ancora approvata come baseline definitiva.
-
-> Questo documento esplicita l'architettura generale. Le specifiche di dominio 01–08 devono mantenere i dettagli operativi dei rispettivi motori. Nessun requisito sorgente è da considerarsi superato per semplice omissione: le divergenze sono registrate come questioni aperte.
-
-## 1. Missione del progetto
-
-Realizzare un sistema autonomo di Market Intelligence & Adaptive Trading capace di acquisire e verificare informazioni di mercato, comprendere il contesto macroeconomico e storico, interpretare la struttura del prezzo, consultare metodologie differenti, formulare scenari alternativi, verificare le ipotesi su dati storici e apprendere dai risultati.
-
-Il sistema non deve dipendere da una strategia predefinita, da un singolo indicatore o da un solo modello linguistico. Deve poter confrontare fonti e metodologie, individuare relazioni e produrre interpretazioni proprie, mantenendo verificabili dati, ragionamenti, decisioni e risultati.
-
-**Mercati iniziali:** XAUUSD e Nasdaq, da identificare attraverso le specifiche effettive degli strumenti CFD del broker.  
-**Primo collegamento operativo:** MetaTrader 5.  
-**Ambiente iniziale:** applicazione modulare Python su Windows, eseguita localmente.
-
-### 1.1 Obiettivi funzionali
-
-1. Comprendere il contesto macroeconomico e storico.
-2. Interpretare la struttura del mercato su più timeframe.
-3. Identificare liquidità, livelli, aree di valore e comportamenti ricorrenti.
-4. Conoscere e confrontare metodologie di analisi differenti.
-5. Formulare scenari alternativi con condizioni di conferma e invalidazione.
-6. Elaborare previsioni su orizzonti differenti, dalla settimana all'intraday.
-7. Conservare una memoria storica delle analisi, previsioni e decisioni.
-8. Valutare le prestazioni attraverso test quantitativi e replay.
-9. Migliorare attraverso esperimenti riproducibili e verificabili.
-10. Consentire, solo in una fase successiva e dopo autorizzazione, l'esecuzione controllata tramite MT5.
-
-### 1.2 Esclusioni esplicite
-
-Il prodotto non deve diventare:
-- un sistema che decide per maggioranza degli indicatori;
-- un bot che applica sempre Wyckoff, IPDA, MSNR o qualsiasi altra metodologia;
-- un LLM che invia direttamente ordini al broker;
-- un sistema che modifica regole operative dopo ogni perdita;
-- un generatore di certezze o probabilità prive di calibrazione;
-- un sistema che usa informazioni future per giustificare decisioni passate;
-- un sistema obbligato a operare ogni giorno o in ogni sessione.
-
-## 2. Principi architetturali
-
-### 2.1 Modularità prima della distribuzione
-
-La prima versione è un'applicazione modulare Python. I confini tra moduli devono essere espliciti, ma non è previsto partire con una rete di microservizi. La distribuzione su processi o macchine diverse potrà essere valutata soltanto quando esista una necessità misurabile.
-
-### 2.2 Separazione tra dato e interpretazione
-
-Ogni informazione deve essere classificata almeno come:
-- dato grezzo acquisito;
-- dato normalizzato;
-- misura o feature quantitativa;
-- evento rilevato;
-- interpretazione;
-- ipotesi o scenario;
-- previsione;
-- proposta operativa;
-- autorizzazione;
-- esecuzione;
-- risultato osservato.
-
-Una misura non dimostra automaticamente un'interpretazione. Una previsione non è una certezza. Una proposta non è un ordine.
-
-### 2.3 Tracciabilità temporale
-
-Ogni informazione deve conservare timestamp di riferimento, pubblicazione (se pertinente), acquisizione e disponibilità al sistema. Le analisi storiche devono poter ricostruire soltanto le informazioni disponibili in quel momento. Dati macro revisionati, aspettative aggiornate successivamente e strutture riconosciute a posteriori non possono contaminare simulazioni o valutazioni point-in-time.
-
-### 2.4 Nessun automatismo metodologico
-
-Il sistema deve riconoscere quando una metodologia è applicabile, quando non lo è e quando le evidenze non sono sufficienti. Le metodologie sono strumenti interpretativi sottoposti a confronto e ricerca, non dogmi né segnali automatici.
-
-## 3. Componenti principali e responsabilità
-
-### 3.1 Market Intelligence Core
-
-Responsabilità:
-- avviare e coordinare i processi di analisi;
-- distribuire attività agli agenti e ai motori;
-- verificare la disponibilità e la qualità dei dati necessari;
-- coordinare analisi parallele quando indipendenti;
-- raccogliere interpretazioni e divergenze;
-- produrre una rappresentazione unificata ma non artificiosamente concorde del mercato;
-- mantenere la tracciabilità delle decisioni.
-
-Limiti: non inventa informazioni mancanti, non trasforma automaticamente l'output di un agente in una decisione e non sostituisce i controlli deterministici.
-
-### 3.2 Macro & Historical Intelligence
-
-Analizza politiche monetarie, tassi nominali e reali, rendimenti obbligazionari, inflazione e aspettative, DXY, dati economici, geopolitica, comunicazioni delle banche centrali, cicli economici e relazioni intermarket.
-
-Output obbligatori:
-- regime macroeconomico e relative evidenze;
-- fattori favorevoli e contrari per ciascun mercato;
-- relazioni tra variabili e periodo osservato;
-- eventi potenzialmente rilevanti;
-- analogie storiche e differenze strutturali;
-- affidabilità, incertezze e informazioni mancanti.
-
-Le correlazioni devono essere contestualizzate nel tempo. Nessuna variabile macro singola impone un veto automatico di acquisto o vendita.
-
-### 3.3 Knowledge & Methodology Engine
-
-Gestisce PDF, libri, manuali, documentazione tecnica, indicatori, materiali di ricerca e altre fonti autorizzate.
-
-Funzioni:
-- estrazione testo e OCR quando necessario;
-- indicizzazione e classificazione;
-- identificazione dei concetti;
-- collegamento tra concetti correlati;
-- confronto tra metodologie e varianti;
-- recupero della fonte originaria;
-- verifica della qualità dell'estrazione;
-- registrazione di definizioni, condizioni, eccezioni e limiti.
-
-Stati di elaborazione documentale: non elaborato; in elaborazione; estratto correttamente; parzialmente elaborato; richiede OCR; non leggibile; verificato; da approfondire. La presenza nell'indice non equivale a comprensione o verifica.
-
-### 3.4 Market Structure Intelligence
-
-Ricostruisce il comportamento del prezzo e non si limita agli indicatori tradizionali. Ambiti previsti:
-- analisi multi-timeframe;
-- swing, massimi e minimi significativi;
-- trend, range, compressione ed espansione;
-- Previous Day High/Low e Previous Week High/Low;
-- livelli mensili;
-- POC e Volume Profile quando la qualità dei dati consente una stima significativa;
-- FVG e squilibri;
-- Order Block e BPR;
-- Liquidity Sweep;
-- Break of Structure e Change of Character;
-- accumulazione e distribuzione;
-- sessioni e cambiamenti di regime.
-
-Ogni rilevamento deve contenere identificativo, strumento, timeframe, livello/intervallo, timestamp, metodo, evidenze e stato (potenziale, confermato, invalidato, non più rilevante). Gli aggiornamenti non cancellano la storia del rilevamento.
-
-### 3.5 Scenario & Decision Intelligence
-
-Genera scenari rialzisti, ribassisti, laterali e di transizione. Ogni scenario specifica motivazioni, evidenze favorevoli e contrarie, livelli, trigger di attivazione, condizioni di invalidazione, possibili obiettivi, orizzonte, incertezza e dati mancanti.
-
-Il sistema può mantenere più scenari contemporaneamente e può dichiarare che non esistono elementi sufficienti per selezionarne uno. Non è obbligato a produrre un segnale.
-
-### 3.6 Research & Learning Engine
-
-Recupera casi storici, confronta previsioni e risultati, individua errori ricorrenti, propone esperimenti, valuta metodologie e monitora il deterioramento delle prestazioni. Non può modificare autonomamente i parametri operativi in produzione.
-
-## 4. Motori quantitativi e confini
-
-### 4.1 Market Data Engine
-
-Acquisisce MT5, storico broker, tick disponibili, candele, spread, volumi disponibili, calendari economici e fonti macro autorizzate. Gestisce fusi orari, sessioni, dati mancanti, duplicati, timestamp, differenze tra strumenti, qualità e freschezza.
-
-Il nome logico XAUUSD o Nasdaq non identifica da solo lo strumento: occorre mappare simbolo broker, tipologia, specifiche contrattuali e fonte. I CFD sono specifici del broker. Il tick volume di un CFD Nasdaq non è volume centralizzato dell'exchange.
-
-### 4.2 Quantitative Structure Engine
-
-Calcola feature e misure riproducibili del mercato. Non decide autonomamente il significato economico o metodologico di una configurazione: consegna misure e metadati ai componenti interpretativi.
-
-### 4.3 Replay & Backtesting Engine
-
-Riproduce i dati in ordine cronologico e ricostruisce le informazioni disponibili a ogni istante. Deve impedire look-ahead e leakage e simulare ordini, commissioni, spread, slippage, posizioni, stop loss, take profit, risultati in R, MFE e MAE. Deve gestire l'ambiguità intrabar: se stop e target sono entrambi attraversati nella stessa candela, non può scegliere arbitrariamente il risultato più favorevole.
-
-### 4.4 Risk Engine
-
-È deterministico e indipendente dall'AI. Controlla rischio per operazione, esposizione complessiva, sizing, volume minimo/massimo/step, margine, leva, spread, perdite giornaliere, drawdown, limiti per strumento, stato del conto e integrità degli ordini. Può bloccare qualsiasi proposta. Nessun agente può aggirarlo.
-
-### 4.5 Execution Engine
-
-Interagisce con MT5 soltanto per operazioni autorizzate. Gestisce connessione, verifica account, invio/modifica/chiusura ordini, conferma dell'esecuzione, riconciliazione con il broker, errori, riconnessioni e audit. Non interroga PDF, memoria vettoriale o agenti durante il percorso di invio ordini.
-
-## 5. Architettura multi-agente
-
-Ruoli iniziali:
-- Macro Analyst: contesto economico e storico;
-- Market Analyst: struttura, prezzo e liquidità;
-- Methodology Analyst: confronto metodologico;
-- Scenario Analyst: ipotesi, alternative e invalidazioni;
-- Research Reviewer: revisione e apprendimento.
-
-Gli agenti ricevono input definiti e restituiscono output strutturati. Le analisi indipendenti possono essere parallele; il confronto avviene dopo la raccolta dei risultati.
-
-Non esiste voto a maggioranza. L'orchestratore conserva accordi, disaccordi, evidenze, limiti e dati mancanti. Il consenso non è prova di correttezza.
-
-## 6. Contratti informativi minimi
-
-I contratti seguenti sono requisiti concettuali della fonte madre; gli schemi JSON definitivi e i vincoli DB restano da progettare.
-
-### 6.1 Market Snapshot
-Campi: snapshot_id, instrument_id, timestamp, timeframe, bid, ask, spread, OHLC, volume, session, volatility_features, market_structure, relevant_levels, data_quality.
-
-### 6.2 Macro Snapshot
-Campi: timestamp di osservazione, variabili macro, valore, fonte, timestamp di pubblicazione, timestamp di acquisizione, eventuale revisione e stato di affidabilità.
-
-### 6.3 Market Observation
-Campi: observation_id, component_id, timestamp, instrument_id, timeframe, observation_type, description, evidence, confidence, validity_status, source_references.
-
-### 6.4 Scenario Record
-Campi: scenario_id, instrument_id, creation_timestamp, horizon, direction, supporting_evidence, opposing_evidence, activation_conditions, invalidation_conditions, target_zones, probability_estimate, probability_calibration_status, status.
-
-Le probabilità non calibrate devono essere etichettate come tali; non possono essere presentate come frequenze verificate.
-
-### 6.5 Trade Record
-Campi: trade_id, instrument_id, setup_reference, decision_timestamp, entry, stop_loss, take_profit, position_size, execution_price, commission, spread, slippage, exit_price, result_R, MFE, MAE, outcome, management_events.
-
-### 6.6 Research Experiment
-Campi: experiment_id, hypothesis, methodology, dataset_version, training_period, validation_period, out_of_sample_period, parameters, baseline, results, limitations, approval_status.
-
-## 7. Memoria storica trasversale
-
-La memoria non è soltanto un archivio vettoriale. Deve combinare:
-1. persistenza relazionale per dati, eventi, decisioni e risultati;
-2. ricerca semantica per documenti, osservazioni e conoscenze;
-3. collegamenti tra concetti, strutture e situazioni storiche;
-4. storico immutabile delle decisioni originali;
-5. versionamento di ipotesi, forecast ed esperimenti.
-
-Ogni elemento mantiene provenienza e temporalità. Una previsione non viene sovrascritta quando il mercato cambia: si crea una nuova versione, mantenendo la precedente e registrando la causa della revisione.
-
-## 8. Ciclo operativo e timeframe
-
-### 8.1 Analisi strategica
-Orizzonti settimanale, giornaliero e multi-sessione. Responsabilità: regime macro, contesto storico, direzionalità potenziale, livelli superiori e scenari della settimana.
-
-### 8.2 Analisi tattica
-Orizzonti H4, H1, M30, M15 e altri timeframe giustificati. Responsabilità: aggiornamento struttura, liquidità, zone di interesse, conferme, invalidazioni e cambiamenti di scenario.
-
-### 8.3 Analisi operativa
-Orizzonti M5, M1 e tick quando necessari. Responsabilità: condizioni di ingresso, verifica setup, controlli quantitativi e gestione operazione.
-
-L'uso dei timeframe è configurabile e deve essere validato per ciascun mercato e broker.
-
-## 9. Separazione tra ragionamento ed esecuzione
-
-**Ciclo di ragionamento:** analisi macro, consultazione della conoscenza, ricostruzione struttura, scenari, revisione e memoria.
-
-**Ciclo operativo:** monitoraggio prezzi, verifica condizioni già autorizzate, controlli deterministici del rischio e gestione ordini.
-
-L'intelligenza può proporre un aggiornamento del piano soltanto tramite una nuova proposta strutturata e validata. Non è necessario né consentito interrogare un LLM a ogni tick.
-
-## 10. Apprendimento controllato
-
-Sequenza richiesta:
-1. registrazione dell'osservazione originale;
-2. registrazione dello scenario formulato;
-3. registrazione della decisione;
-4. acquisizione del risultato;
-5. confronto tra previsione e realtà;
-6. analisi delle differenze e delle possibili cause;
-7. formulazione di un'ipotesi di miglioramento;
-8. test storico;
-9. validazione fuori campione;
-10. approvazione prima di ogni eventuale introduzione operativa.
-
-La qualità del processo è distinta dalla qualità del risultato: una perdita non dimostra automaticamente un'analisi errata e un profitto non dimostra automaticamente un processo corretto.
-
-## 11. Stack tecnologico e decisioni ancora aperte
-
-La Specifica Tecnica Madre propone Python, Windows locale, MT5, PostgreSQL, pgvector, NumPy/Pandas, parser PDF/OCR, AI indipendente dal modello, dashboard web privata, test e Git.
-
-La specifica Local Runtime propone invece SQLite, Parquet, DuckDB e runtime AI locale. La scelta corrente del progetto è provvisoriamente SQLite per stato/metadati/audit/esperimenti/forecast, Parquet per storico voluminoso e DuckDB per analisi. PostgreSQL/pgvector non sono adottati nella prima fase. Questa è una decisione di consolidamento da validare, non una cancellazione silenziosa della proposta originaria.
-
-L'AI deve essere dietro un adapter sostituibile. L'architettura non deve dipendere permanentemente da un provider o da un modello.
-
-## 12. Fasi e criteri di completamento
-
-| Fase | Risultato richiesto | Criterio minimo |
-|---|---|---|
-| 1. Architettura | Moduli e contratti definiti | Responsabilità e dipendenze non ambigue |
-| 2. Knowledge Engine | Documenti consultabili | Provenienza e qualità verificabili |
-| 3. Data Engine | Dati MT5 affidabili | Timestamp, completezza e coerenza controllati |
-| 4. Structure Engine | Lettura quantitativa | Rilevamenti riproducibili e versionati |
-| 5. Intelligence Core | Analisi e scenari | Output tracciabili e confrontabili |
-| 6. Historical Memory | Memoria persistente | Recupero e temporalità corretti |
-| 7. Replay & Research | Validazione storica | Nessun look-ahead; costi e ambiguità gestiti |
-| 8. Shadow Trading | Osservazione live senza ordini | Log completi e risultati verificabili |
-| 9. Risk & Execution | Operatività controllata | Controlli indipendenti e riconciliazione |
-| 10. Validazione finale | Eventuale valutazione live | Criteri quantitativi e autorizzazione superati |
-
-Una fase non è completata perché il codice è stato scritto: occorrono verifiche e criteri di accettazione documentati.
-
-## 13. Principi non negoziabili
-
-1. Nessun accesso ai dati futuri durante simulazioni e ricerca.
-2. Nessuna modifica automatica delle regole operative in produzione.
-3. Nessun ordine senza autorizzazione del Risk Engine.
-4. Nessuna previsione senza timestamp, orizzonte e contesto.
-5. Nessuna fonte priva di provenienza quando disponibile.
-6. Nessuna metodologia obbligatoria per ogni situazione.
-7. Nessuna probabilità AI presentata come verificata senza calibrazione.
-8. Nessuna dipendenza da un unico modello linguistico.
-9. Nessuna operatività reale prima di validazione e autorizzazione.
-10. Ogni decisione deve essere ricostruibile.
-
-## 14. Questioni da risolvere prima dell'approvazione
-
-- Allineare questa architettura con le specifiche complete dei motori 01–08.
-- Chiarire il rapporto tra i due documenti sorgente che contengono Data Architecture/Local Runtime e la nota zero-cost-first.
-- Definire contratti JSON, schema DB, API interne, eventi e versionamento.
-- Definire feed, calendario macro, licenze, disponibilità e qualità dei dati.
-- Formalizzare definizioni metodologiche e criteri quantitativi di accettazione.
-- Definire risk budget, circuit breaker e gate di autorizzazione.
-- Validare la scelta SQLite/Parquet/DuckDB rispetto a volumi, concorrenza, backup e query reali.
-
-## 15. Stato documentale
-
-Questa versione espande la Specifica Tecnica Madre e rende esplicite le sue sezioni architetturali. Non sostituisce le specifiche specialistiche e non costituisce approvazione tecnica finale. Le specifiche di ogni motore devono essere riportate integralmente nei rispettivi documenti, con input, output, regole, errori, dipendenze, dati, criteri di accettazione e fasi di implementazione.
+# 00 — Master Architecture
+
+> Trasferimento integrale dal PDF sorgente **Trading note.pdf** (pagine 1–45 su 177). Testo estratto e strutturato in Markdown; non è un riassunto. Le eventuali lacune presenti nella fonte sono mantenute.
+
+DOCUMENTO 00 — MASTER
+ARCHITECTURE
+
+Sistema privato di Market Intelligence
+& Adaptive Trading
+Versione: 0.2 — Consolidamento architetturale
+Stato: Documento Master in consolidamento
+Mercati iniziali: XAUUSD e Nasdaq CFD
+Ambiente: Windows 11, esecuzione locale
+Connettore iniziale: MetaTrader 5
+Modello economico: Zero-cost-first
+Documento prevalente: Sì, una volta approvato il
+pacchetto documentale consolidato
+
+
+───
+
+1. Scopo del documento
+Questo documento definisce la visione
+complessiva, gli obiettivi, i confini funzionali,
+l'architettura e i principi non negoziabili del
+progetto.
+È il riferimento centrale per tutte le specifiche
+tecniche successive.
+Il sistema dovrà essere capace di raccogliere
+informazioni, analizzare i mercati, interpretare il
+contesto macroeconomico, studiare
+metodologie differenti, formulare scenari,
+confrontare le proprie ipotesi con i risultati
+storici e migliorare attraverso esperimenti
+verificabili.
+Non deve essere progettato come un semplice
+bot che riconosce configurazioni e invia ordini.
+L'obiettivo è costruire una piattaforma privata di
+intelligenza finanziaria, con capacità
+
+quantitative, memoria storica, ricerca e
+possibilità di operatività automatizzata
+controllata.
+La qualità dell'analisi e la capacità di verificare le
+proprie conclusioni hanno priorità rispetto alla
+frequenza delle operazioni.
+
+
+2. Missione e obiettivi
+
+2.1 Missione
+Realizzare un sistema adattivo che sappia:
+
+1. Osservare i mercati e ricostruirne la struttura.
+2. Comprendere il contesto economico,
+   monetario e geopolitico.
+3. Confrontare metodologie di analisi differenti.
+4. Individuare configurazioni, relazioni e
+   comportamenti ricorrenti.
+5. Formulare scenari alternativi.
+6. Produrre previsioni con condizioni e orizzonti
+
+   definiti.
+7. Conservare tutte le analisi e le decisioni
+   rilevanti.
+8. Confrontare previsioni e risultati.
+9. Sottoporre ipotesi e metodologie a ricerca
+   quantitativa.
+10. Identificare quando una relazione perde
+    efficacia.
+11. Proporre miglioramenti sottoposti a
+    validazione.
+12. Arrivare, se i risultati lo giustificano,
+    all'esecuzione automatizzata.
+
+
+2.2 Mercati iniziali
+Il sistema partirà da:
+
+    XAUUSD — oro contro dollaro.
+    Nasdaq — strumento CFD collegato al
+    Nasdaq, secondo il simbolo e le specifiche
+    effettive del broker.
+
+La denominazione commerciale dello strumento
+non sarà sufficiente per definirne le
+caratteristiche.
+Per ogni strumento dovranno essere registrati
+almeno:
+
+    Broker e server.
+    Simbolo effettivo.
+    Valuta di denominazione.
+    Dimensione del contratto.
+    Tick size e tick value.
+    Volume minimo, massimo e step.
+    Orari di negoziazione.
+    Regole di margine.
+    Commissioni.
+    Spread.
+    Modalità di esecuzione.
+    Disponibilità e qualità dello storico.
+
+Le differenze tra CFD e mercato sottostante
+dovranno essere esplicite. In particolare, il tick
+
+volume fornito dal broker non sarà presentato
+come volume centralizzato dell'intero mercato
+Nasdaq.
+
+
+2.3 Orizzonti di analisi
+Il sistema dovrà poter lavorare su più orizzonti:
+
+    Contesto macro e storico: mensile,
+    settimanale e giornaliero.
+    Analisi strategica: settimanale e giornaliera.
+    Analisi tattica: H4, H1, M30 e M15.
+    Analisi operativa: M5, M1 e tick, quando
+    disponibili e necessari.
+
+I timeframe non saranno obbligatoriamente tutti
+attivi. La loro utilità dovrà essere verificata per
+ciascun mercato e per ciascun tipo di analisi.
+
+
+3. Cosa il sistema non deve
+diventare
+
+Il progetto non deve degenerare in:
+
+   Un insieme di indicatori che votano BUY o
+   SELL.
+   Un bot basato su una sola strategia.
+   Un sistema che applica sempre la stessa
+   metodologia.
+   Un gruppo di agenti che decide per
+   maggioranza.
+   Un LLM che calcola autonomamente il
+   rischio finanziario.
+   Un modello linguistico che invia
+   direttamente ordini al broker.
+   Un sistema che modifica le regole dopo una
+   perdita.
+   Un motore che confonde correlazione e
+   causalità.
+   Un sistema che presenta ipotesi come fatti.
+   Un sistema che inventa probabilità non
+   validate.
+
+    Un sistema che deve necessariamente
+    operare ogni giorno.
+    Un progetto dipendente da servizi cloud o
+    API AI a pagamento per funzionare.
+
+La possibilità di non operare è una funzione
+essenziale.
+Il sistema deve poter concludere che le
+informazioni sono insufficienti, che gli scenari
+sono contraddittori oppure che il rischio non è
+accettabile.
+
+
+4. Architettura generale
+L'architettura iniziale sarà un'applicazione
+modulare Python eseguita localmente.
+I componenti saranno separati per
+responsabilità e comunicheranno attraverso
+contratti informativi definiti.
+Non verranno introdotti microservizi,
+infrastrutture distribuite o database complessi
+
+senza una necessità dimostrata.
+
+
+4.1 Componenti principali
+
+A. Data Foundation & Market Data Gateway
+Responsabile dell'acquisizione, della
+normalizzazione e del controllo dei dati.
+Fonti iniziali:
+
+    MetaTrader 5.
+    Quotazioni e storico del broker.
+    Tick e candele disponibili.
+    Spread e informazioni sul contratto.
+    Fonti macroeconomiche ufficiali.
+    Calendari economici accessibili.
+    Altre fonti gratuite e documentate.
+
+Deve garantire timestamp, provenienza, qualità,
+completezza e identificazione dello strumento.
+
+
+B. Market Intelligence Engine
+
+Responsabile dell'osservazione e
+dell'interpretazione della struttura di mercato.
+Comprende:
+
+    Analisi multi-timeframe.
+    Swing e struttura.
+    Livelli e aree di interesse.
+    Liquidità e sweep.
+    FVG e squilibri.
+    Order Block e altre strutture metodologiche.
+    Break of Structure e Change of Character.
+    Compressione ed espansione.
+    Analisi delle sessioni.
+    Identificazione dei cambiamenti di regime.
+
+I rilevamenti quantitativi e le interpretazioni
+devono rimanere distinguibili.
+
+
+C. Macro & Historical Intelligence Engine
+Responsabile del contesto macroeconomico,
+
+monetario, finanziario e geopolitico.
+Studia:
+
+    Inflazione e occupazione.
+    Crescita economica.
+    Politiche monetarie.
+    Aspettative sui tassi.
+    Rendimenti nominali e reali.
+    Dollaro.
+    Condizioni finanziarie.
+    Relazioni intermarket.
+    Eventi geopolitici.
+    Cicli economici e monetari.
+    Analogie storiche.
+
+Non deve imporre direzioni automatiche al
+mercato sulla base di una singola variabile.
+
+
+D. Knowledge & Methodology Engine
+Responsabile della conoscenza teorica e
+documentale.
+
+Deve poter acquisire e studiare:
+
+    PDF.
+    Libri e manuali.
+    Documentazione tecnica.
+    Materiali di ricerca.
+    Metodologie di trading.
+    Indicatori e sistemi esistenti.
+    Documentazione di strumenti e fonti.
+
+Deve estrarre, classificare, collegare e
+confrontare i concetti, mantenendo la
+provenienza delle informazioni.
+La presenza di un documento nell'archivio non
+equivale alla sua comprensione o verifica.
+
+
+E. Scenario & Forecast Intelligence
+Responsabile della formulazione di scenari e
+previsioni.
+Deve produrre scenari rialzisti, ribassisti, laterali
+e di transizione, senza essere obbligato a
+
+sceglierne uno.
+Ogni scenario dovrà contenere:
+
+   Orizzonte temporale.
+   Evidenze favorevoli.
+   Evidenze contrarie.
+   Livelli rilevanti.
+   Condizioni di attivazione.
+   Condizioni di invalidazione.
+   Obiettivi potenziali.
+   Incertezze.
+   Informazioni mancanti.
+   Eventuale stima probabilistica e relativo
+   stato di calibrazione.
+
+Le previsioni devono essere versionate e non
+sovrascritte retroattivamente.
+
+
+F. Historical Intelligence & Memory Engine
+Responsabile della memoria persistente.
+Deve conservare:
+
+    Dati e osservazioni.
+    Contesti di mercato.
+    Scenari.
+    Previsioni.
+    Decisioni.
+    Operazioni.
+    Risultati.
+    Esperimenti.
+    Errori.
+    Periodi di non-operatività.
+    Evoluzione delle metodologie.
+
+La memoria non sarà costituita esclusivamente
+da embedding o ricerca semantica. Deve poter
+ricostruire cronologicamente ciò che il sistema
+conosceva in un determinato momento.
+
+
+G. Research, Experiment & Validation Engine
+Responsabile della verifica delle ipotesi.
+Deve consentire:
+
+    Backtest.
+    Replay cronologico.
+    Analisi statistica.
+    Confronto tra metodologie.
+    Esperimenti controllati.
+    Validazione fuori campione.
+    Analisi di robustezza.
+    Monitoraggio del deterioramento delle
+    prestazioni.
+    Verifica delle probabilità.
+    Produzione di report.
+
+La ricerca deve poter respingere un'ipotesi, non
+soltanto confermarla.
+
+
+H. Agent Orchestration & Governance Engine
+Coordina le funzioni intelligenti.
+Determina quali specialisti attivare, assegna i
+compiti, gestisce le dipendenze, confronta le
+risposte e conserva le motivazioni.
+
+Gli specialisti non devono comunicare
+liberamente senza controllo.
+L'orchestratore non sostituisce i motori
+quantitativi e non possiede il potere di superare
+il Risk Engine.
+
+
+I. Risk, Trade Management & Execution Engine
+Responsabile della protezione del capitale, della
+gestione delle posizioni e dell'interazione con il
+broker.
+È indipendente dai modelli linguistici.
+È composto da:
+
+1. Risk Engine.
+2. Trade Management Engine.
+3. Execution Engine.
+
+Nessun agente può aggirare i controlli di rischio.
+
+
+J. Local Runtime & User Interface
+
+Responsabile dell'esecuzione locale e
+dell'interazione con l'operatore.
+Dovrà offrire una dashboard privata per:
+
+    Stato del sistema.
+    Mercati osservati.
+    Analisi e scenari.
+    Contesto macro.
+    Eventi economici.
+    Previsioni e relative revisioni.
+    Ricerca ed esperimenti.
+    Rischio e posizioni.
+    Registro delle decisioni.
+    Configurazioni e autorizzazioni.
+
+L'accesso da telefono è un'estensione futura
+dell'interfaccia, non un requisito per
+l'elaborazione centrale.
+
+
+5. Architettura multi-agente
+
+Le funzioni specialistiche iniziali saranno:
+
+
+ Funzione                  Responsabilità
+
+ Macro Analyst             Contesto economico,
+                           monetario e storico
+
+ Market Analyst            Struttura, prezzo e
+                           liquidità
+
+ Methodology Analyst       Applicabilità e
+                           confronto delle
+                           metodologie
+
+ Scenario Analyst          Scenari alternativi,
+                           condizioni e
+                           invalidazioni
+
+ Research Reviewer         Critica, verifica e
+                           ricerca
+
+
+L'orchestratore potrà attivare solo gli specialisti
+
+necessari alla richiesta.
+Non tutti gli agenti devono essere eseguiti a ogni
+aggiornamento del mercato.
+
+
+5.1 Gestione dei disaccordi
+Il sistema non utilizzerà il voto a maggioranza.
+Quando due analisi divergono, dovrà:
+
+1. Conservare entrambi i risultati.
+2. Identificare le evidenze utilizzate.
+3. Verificare se gli agenti stanno considerando
+   orizzonti differenti.
+4. Individuare dati mancanti o contraddittori.
+5. Richiedere approfondimenti mirati quando
+   utili.
+6. Esporre il disaccordo all'operatore.
+
+Una divergenza non deve essere eliminata
+artificialmente per produrre una conclusione
+apparentemente sicura.
+
+6. Separazione tra fatti, misure e
+interpretazioni
+Ogni informazione deve essere classificabile.
+Categorie minime:
+
+   Dato osservato: informazione proveniente da
+   una fonte.
+   Misura quantitativa: valore calcolato in
+   modo riproducibile.
+   Rilevamento: evento o struttura identificati
+   da una regola.
+   Interpretazione: significato attribuito alle
+   evidenze.
+   Ipotesi: spiegazione da verificare.
+   Scenario: possibile evoluzione condizionata.
+   Previsione: affermazione riferita a un evento
+   e a un orizzonte definiti.
+   Decisione: scelta operativa o di non-
+   operatività.
+
+    Risultato: esito effettivamente osservato.
+
+Queste categorie non devono essere confuse nei
+report, nella memoria o nei processi decisionali.
+Ogni elemento deve conservare, quando
+disponibile, fonte, timestamp, autore o
+componente produttore, versione e riferimenti
+alle evidenze.
+
+
+7. Contratti informativi
+I moduli comunicheranno mediante strutture
+dati versionate.
+I contratti principali comprendono:
+
+    Instrument Specification.
+    Market Snapshot.
+    Data Quality Report.
+    Market Observation.
+    Market Structure Event.
+    Macro Snapshot.
+
+    Macro Context.
+    Methodology Assessment.
+    Scenario Record.
+    Forecast Record.
+    Research Experiment.
+    Risk Assessment.
+    Trade Proposal.
+    Execution Request.
+    Trade Record.
+    Decision Record.
+
+Ogni contratto dovrà definire:
+
+    Identificativo.
+    Versione dello schema.
+    Timestamp.
+    Strumento e timeframe, quando applicabili.
+    Dati e risultati.
+    Provenienza.
+    Stato di validità.
+    Eventuali incertezze.
+
+    Relazioni con altri record.
+
+I moduli non devono dipendere da testo libero o
+convenzioni implicite per comunicare
+informazioni operative.
+
+
+8. Cicli di funzionamento
+Il sistema avrà cicli distinti.
+
+
+8.1 Ciclo di intelligence
+Comprende:
+
+1. Raccolta dei dati.
+2. Controllo della qualità.
+3. Aggiornamento delle misure.
+4. Ricostruzione della struttura.
+5. Aggiornamento del contesto macro.
+6. Consultazione delle conoscenze pertinenti.
+7. Formulazione o revisione degli scenari.
+8. Registrazione delle informazioni.
+
+8.2 Ciclo operativo
+Comprende:
+
+1. Monitoraggio delle condizioni di mercato.
+2. Verifica delle condizioni operative già
+   autorizzate.
+3. Ricezione di una proposta di operazione.
+4. Valutazione deterministica del rischio.
+5. Autorizzazione o blocco.
+6. Invio dell'ordine autorizzato.
+7. Verifica dell'esecuzione.
+8. Gestione e riconciliazione della posizione.
+9. Registrazione dell'esito.
+
+Non sarà necessario interrogare un LLM a ogni
+tick.
+L'elaborazione AI sarà principalmente event-
+driven e attivata quando emergono condizioni
+che richiedono una nuova interpretazione.
+
+8.3 Ciclo di ricerca e apprendimento
+Comprende:
+
+1. Recupero delle analisi e delle previsioni
+   precedenti.
+2. Confronto con i risultati osservati.
+3. Identificazione di anomalie o errori ricorrenti.
+4. Formulazione di una nuova ipotesi.
+5. Definizione di un esperimento.
+6. Test su dati storici.
+7. Validazione fuori campione.
+8. Revisione indipendente.
+9. Approvazione umana.
+10. Eventuale introduzione in ambiente
+    controllato.
+
+Una proposta di miglioramento non modifica
+automaticamente le regole operative.
+
+9. Forecast e probabilità
+Una previsione deve avere un evento verificabile.
+Non è sufficiente dichiarare che il mercato è
+probabilmente rialzista.
+Ogni previsione dovrà definire:
+
+   Strumento.
+   Timestamp di emissione.
+   Prezzo o condizione iniziale.
+   Evento da verificare.
+   Direzione o risultato previsto.
+   Orizzonte temporale.
+   Condizioni di conferma.
+   Condizioni di invalidazione.
+   Metodo utilizzato.
+   Evidenze.
+   Risultato successivo.
+   Stato di calibrazione.
+
+Le probabilità numeriche potranno essere
+presentate come calibrate soltanto dopo una
+validazione adeguata.
+In assenza di dati sufficienti, il sistema dovrà
+utilizzare descrizioni qualitative dell'incertezza e
+dichiarare i limiti.
+
+
+10. Risk e operatività
+La protezione del capitale è una responsabilità
+deterministica e separata dall'AI.
+Il Risk Engine dovrà verificare almeno:
+
+    Equity e balance.
+    Margine disponibile.
+    Rischio delle posizioni aperte.
+    Rischio della nuova proposta.
+    Volume e caratteristiche del contratto.
+    Stop loss.
+    Spread e costi.
+    Esposizione complessiva.
+
+    Limiti giornalieri.
+    Drawdown.
+    Stato del conto.
+    Condizioni di mercato e di esecuzione.
+
+Il sistema deve poter bloccare un ordine anche
+quando tutti gli agenti lo ritengono interessante.
+Il Risk Engine non può essere bypassato
+dall'orchestratore, dagli specialisti o da un
+modello linguistico.
+
+
+10.1 Livelli di autonomia
+L'operatività sarà introdotta progressivamente:
+
+1. Research: analisi e ricerca senza ordini.
+2. Simulation: operazioni simulate e replay.
+3. Shadow: analisi in tempo reale senza invio di
+   ordini.
+4. Paper/Demo: ordini su ambiente
+   dimostrativo.
+
+5. Controlled Live: eventuale operatività reale
+   con autorizzazioni e limiti espliciti.
+
+Il passaggio da un livello all'altro richiede criteri
+di accettazione, risultati verificabili e
+approvazione umana.
+Nessuna operatività reale è autorizzata
+automaticamente dal completamento dello
+sviluppo software.
+
+
+11. Apprendimento e modifica
+delle metodologie
+Il sistema potrà studiare e confrontare
+metodologie quali, a titolo esemplificativo:
+
+    Wyckoff.
+    SMC e ICT.
+    CRT e Turtle Soup.
+    Supply & Demand.
+    Analisi delle sessioni.
+
+    Struttura classica del prezzo.
+    Approcci quantitativi e statistici.
+    Relazioni macro e intermarket.
+
+Le definizioni dovranno essere versionate e
+documentate.
+Non si assumerà che concetti con lo stesso
+nome abbiano sempre la stessa definizione tra
+fonti differenti.
+Una metodologia non sarà considerata valida
+soltanto perché descrive bene alcuni grafici
+storici.
+Dovrà essere tradotta in ipotesi verificabili e
+sottoposta a test che considerino costi,
+robustezza e dati non utilizzati nello sviluppo.
+Il sistema potrà proporre nuove relazioni o
+metodologie, ma non trasformarle
+autonomamente in regole operative.
+
+
+12. Memoria, tracciabilità e
+
+integrità temporale
+La memoria dovrà conservare la storia senza
+riscriverla retroattivamente.
+Principi:
+
+    Le previsioni precedenti non vengono
+    sovrascritte.
+    Le revisioni generano nuove versioni.
+    Le decisioni mantengono il contesto
+    disponibile al momento in cui furono prese.
+    I dati macro revisionati conservano i valori
+    originariamente pubblicati.
+    Gli esperimenti mantengono dataset,
+    parametri e risultati.
+    Le operazioni mantengono gli eventi di
+    gestione.
+    Le sessioni senza operazioni possono
+    essere registrate come decisioni di non-
+    operatività.
+
+Il sistema deve poter ricostruire che cosa
+sapeva, che cosa aveva previsto e quali
+condizioni aveva considerato in un determinato
+istante.
+
+
+13. Architettura tecnologica ed
+economica
+
+13.1 Principio zero-cost-first
+Il nucleo deve funzionare senza abbonamenti
+obbligatori o API AI a pagamento.
+Le tecnologie iniziali proposte sono:
+
+
+ Area                     Tecnologia
+
+ Sistema operativo        Windows 11
+
+ Linguaggio               Python
+
+ Trading connector        MetaTrader 5
+
+ Calcolo quantitativo      NumPy e Pandas
+
+ Analisi dati              DuckDB
+
+ Database operativo        SQLite
+
+ Storico quantitativo      Parquet
+
+ AI locale                 Ollama, tramite
+                           adapter
+
+ Modelli candidati         Qwen e DeepSeek
+
+ Backend                   FastAPI
+
+ Interfaccia               Dashboard web locale
+
+
+Queste sono scelte architetturali iniziali, non un
+obbligo a installare tutto immediatamente.
+
+
+13.2 Database
+La scelta iniziale è:
+
+    SQLite per configurazioni, metadati, eventi,
+    decisioni, audit, esperimenti e stato
+    applicativo.
+    Parquet per lo storico quantitativo e i
+    dataset versionati.
+    DuckDB per interrogazioni e analisi sui dati
+    storici.
+
+PostgreSQL e pgvector non saranno introdotti
+nella prima fase senza un requisito concreto che
+ne giustifichi complessità e manutenzione.
+La scelta dovrà essere rivalutata se emergono
+limiti reali di concorrenza, dimensione,
+prestazioni o ricerca.
+
+
+13.3 AI locale
+I modelli saranno utilizzati attraverso
+un'interfaccia indipendente dal provider.
+Il sistema dovrà poter cambiare modello senza
+
+riscrivere i motori quantitativi, i contratti o la
+logica di rischio.
+L'impiego di modelli locali dovrà considerare le
+risorse hardware effettive e non presupporre che
+ogni modello sia eseguibile con prestazioni
+adeguate.
+Non è richiesto l'utilizzo continuo di un modello
+di grandi dimensioni.
+
+
+13.4 Infrastruttura
+L'applicazione iniziale sarà modulare e locale.
+Non saranno introdotti Docker, Kubernetes,
+microservizi o database distribuiti soltanto per
+seguire una moda tecnologica.
+Ogni nuova dipendenza dovrà avere una
+motivazione funzionale e un costo di
+manutenzione giustificato.
+
+
+14. Supervisione umana e
+
+governance
+L'operatore mantiene il controllo sulle decisioni
+che modificano il comportamento del sistema.
+Richiedono autorizzazione:
+
+    Modifica delle regole operative.
+    Introduzione di nuove metodologie in
+    produzione.
+    Modifica dei parametri di rischio.
+    Attivazione di nuove modalità operative.
+    Passaggio a operatività reale.
+    Modifiche che aumentano l'autonomia del
+    sistema.
+
+Le autorizzazioni devono essere registrate con
+data, oggetto, versione e motivazione.
+Il sistema deve poter interrompere l'operatività in
+presenza di dati incoerenti, errori di
+connessione, anomalie del conto o condizioni di
+rischio non gestibili.
+
+15. Fasi di sviluppo
+Lo sviluppo dovrà procedere per capacità
+verificabili.
+
+
+ Fase            Obiettivo       Criterio di
+                                 completamen
+                                 to
+
+ 0               Consolidame     Specifiche e
+                 nto             contratti
+                 documentale     coerenti
+
+ 1               Data            Dati MT5
+                 Foundation      acquisiti e
+                                 controllati
+
+ 2               Knowledge       Documenti
+                 Engine          indicizzati e
+                                 fonti
+                                 recuperabili
+
+3   Market          Strutture e
+    Intelligence    misure
+                    riproducibili
+
+4   Macro           Contesto
+    Intelligence    macro con
+                    provenienza
+                    e revisioni
+
+5   Memory          Storico
+                    persistente e
+                    ricostruibile
+
+6   Scenario        Scenari
+    Intelligence    versionati e
+                    verificabili
+
+7   Research &      Esperimenti
+    Replay          senza look-
+                    ahead
+
+8   Orchestration   Agenti
+
+                                coordinati
+                                con contratti
+                                definiti
+
+ 9              Shadow/         Osservazione
+                Paper            e
+                                simulazione
+                                controllate
+
+ 10             Risk &          Controlli
+                Execution       deterministici
+                                 e
+                                riconciliazion
+                                e
+
+ 11             Valutazione     Eventuale
+                operativa       autorizzazion
+                                e a un livello
+                                superiore
+
+
+Nessuna fase si considera completata soltanto
+
+perché il codice è stato scritto.
+Ogni fase deve avere test, criteri di accettazione
+e documentazione del risultato.
+
+
+16. Regole di progetto
+I seguenti vincoli sono obbligatori:
+
+1. Sviluppo sul computer locale dell'operatore.
+2. Nessuna dipendenza obbligatoria da servizi
+   AI a pagamento.
+3. Nessun repository GitHub o workflow CI
+   richiesto per lo sviluppo.
+4. Nessuna operatività reale prima della
+   validazione.
+5. Nessun ordine senza autorizzazione del Risk
+   Engine.
+6. Nessun accesso ai dati futuri durante replay
+   e backtest.
+7. Nessuna modifica automatica delle regole in
+   produzione.
+
+8. Nessuna maggioranza tra agenti come
+   metodo decisionale.
+9. Nessuna probabilità presentata come
+   calibrata senza evidenze.
+10. Nessuna metodologia considerata
+    universalmente valida.
+11. Nessuna confusione tra CFD e mercato
+    sottostante.
+12. Nessuna previsione senza timestamp e
+    orizzonte.
+13. Nessuna cancellazione della storia delle
+    decisioni.
+14. Nessuna dipendenza infrastrutturale
+    introdotta senza necessità.
+15. Ogni cambiamento architetturale deve
+    essere documentato e motivato.
+
+
+17. Documenti ufficiali del progetto
+Il pacchetto documentale sarà composto da:
+
+00 — Master Architecture: visione,
+architettura e vincoli generali.
+01 — Market Intelligence Engine: analisi
+quantitativa e strutturale del mercato.
+02 — Macro & Historical Intelligence Engine:
+contesto economico e storico.
+03 — Knowledge & Methodology Engine:
+acquisizione, conoscenza e confronto
+metodologico.
+04 — Historical Intelligence & Memory
+Engine: memoria e integrità temporale.
+05 — Research, Experiment & Validation
+Engine: ricerca e validazione.
+06 — Risk, Trade Management & Execution
+Engine: rischio e operatività.
+07 — Agent Orchestration & Governance
+Engine: coordinamento e supervisione.
+08 — Data Architecture, Infrastructure &
+Local Runtime: dati e infrastruttura locale.
+
+    09 — Registro decisioni e avanzamento:
+    stato, decisioni, lacune e criteri di
+    completamento.
+    10 — Handoff e continuità tra chat: istruzioni
+    per riprendere il lavoro senza perdere il
+    contesto.
+
+Le specifiche tecniche originarie saranno
+conservate come fonti. Una volta consolidato il
+pacchetto, il Documento Master sarà il
+riferimento prevalente in caso di conflitti.
+
+
+18. Criterio finale di successo
+Il progetto non sarà valutato in base al numero
+di agenti, alla quantità di indicatori o alla velocità
+con cui invia ordini.
+Sarà valutato in base alla capacità di:
+
+    Acquisire dati affidabili.
+    Ricostruire il contesto disponibile in ogni
+
+    momento.
+    Interpretare il mercato senza dipendere da
+    una sola metodologia.
+    Formulare scenari alternativi.
+    Riconoscere l'incertezza.
+    Conservare e recuperare la propria
+    esperienza.
+    Verificare le proprie ipotesi.
+    Individuare quando una metodologia non
+    funziona più.
+    Proteggere il capitale.
+    Rendere ogni decisione ricostruibile.
+
+La priorità è costruire un sistema che
+comprenda, analizzi e verifichi. L'esecuzione
+automatizzata sarà una conseguenza di questa
+capacità, non il punto di partenza.
+
+───
+
+Fine Documento 00 — Master Architecture v0.2
+
+Prossima revisione: dopo l'allineamento delle
+specifiche 01–08 e la creazione del Registro
+ufficiale.
+
+
+
+
+PACCHETTO DOCUMENTALE
+UFFICIALE
+
+SISTEMA PRIVATO DI MARKET
+INTELLIGENCE & ADAPTIVE
+TRADING
+Versione del pacchetto: 0.2
+Data: 22 novembre 2026
+Stato: Consolidamento documentale
+Mercati iniziali: XAUUSD e Nasdaq CFD
+Ambiente: Windows 11, esecuzione locale
+Connettore iniziale: MetaTrader 5
+Principio economico: Zero-cost-first
