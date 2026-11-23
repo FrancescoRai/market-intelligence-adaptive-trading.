@@ -1227,3 +1227,31 @@ Nuovi punti:
 Review cumulativa: Defendi pp.2–290/477; Nison pp.1–265/316; Wyckoff pp.2–248/248 (testuale). Visual review non sistematica; nessuna validazione empirica/edge. Alias Source ID provvisori da riconciliare in docs/33.
 
 Prossima tranche: Defendi pp.291–310; Nison pp.266–275. Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment; gate docs/17 aperto.
+
+
+## Checkpoint 2026-11-23 — Audit repository runtime ↔ documentazione ↔ test (tranche 1)
+
+Leggere prima `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+
+### Stato verificato
+- Repository privata, branch `main`; tree SHA audit iniziale: `6bc23b63aef5134ad1efb7a9d63d6cbcecea97be`.
+- Inventariati staticamente 17 moduli Python runtime e 13 file test (61 funzioni `test_*` per nome).
+- Nessun test/import/lint/replay/backtest/Actions/CI eseguito.
+- Nessuna modifica runtime effettuata.
+- Audit rileva potenziali difetti/disallineamenti da approfondire: `Path` non importato nel ramo session config della CLI; livelli sessionali concatenati in `all_reference_levels` ma non consumati; FVG/IPDA isolati dalla pipeline; Market State limitato; assenza di Evidence Registry, Scenario Engine, Forecast Ledger, Macro/News/Intermarket, Risk/Execution e Knowledge Acquisition runtime.
+- Questi sono gap rispetto alla visione, non autorizzazioni a implementare subito ogni componente.
+
+### Vincolo bloccante
+Docs/17 §32.4: gate pre-adapter **NON CHIUSO**. Non implementare adapter TrendSurfer, AMD o Contrarian, BPR, sweep qualification, OB/rejection/acceptance o parity trend/momentum finché non siano completate review e approvazione.
+
+### Prossimo lavoro obbligatorio
+1. Audit statico riga-per-riga della Data Foundation: `mt5_adapter.py`, `quality.py`, `storage.py`, `settings.py`, `cli.py`; verificare requisiti docs/00–02, docs/11, docs/17 e docs/25.
+2. Audit della pipeline MIE: `features.py`, `structure.py`, `liquidity.py`, `sessions.py`, `regime.py`, `market_state.py`, `multi_timeframe.py`.
+3. Mappare ogni requisito a file/funzione/test/stato: IMPLEMENTED_STATICALLY, PARTIAL, MISSING, BLOCKED_BY_GATE, NOT_VERIFIABLE.
+4. Solo dopo, proporre correzioni circoscritte delle primitive già autorizzate; aggiornare i test scritti senza eseguirli e mantenere il gate adapter.
+5. Aggiornare sempre docs/37, Registro, Handoff e README quando cambia lo stato.
+
+### Commit
+- Audit doc: `6a58e5ba60aac6ec5f8cb425bdbdf4f50481a6ba`.
+- README: `edf55089edb479d2b994c973635b071a440dab61`.
+- Registro: `57e68e58aaa95b1ecd55310e811751d502a964f9`.
