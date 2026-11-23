@@ -242,3 +242,26 @@ L'audit TrendSurfer (docs/16 sezioni 53–54; docs/13 TS-G97…TS-G104) impone d
 
 Il contratto comune per zone price-action deve contenere almeno: `zone_id`, `zone_type`, `methodology_id`, `source_event_id`, `origin_time`, `available_at`, `top`, `bottom`, `direction`, `selection_rule`, `creation_filter_mask`, `rejection_filter_mask`, `active_from`, `expiry_at/bar`, `mitigation_policy`, `invalidation_reason`, `source_timeframe` e `confidence_status`. L'etichetta "institutional" non va usata come fatto osservato senza dati indipendenti che la giustifichino.
 
+### 14.2 Vincoli adapter derivati dall'audit OB/BPR/Entry Router
+
+L'adapter TrendSurfer non deve appiattire Order Block e BPR in semplici booleani LONG/SHORT.
+
+**Order Block**
+- Conservare formula Z-score, finestra, soglia, breakout su close e algoritmo effettivo di selezione base candle. Non reinterpretare il tooltip come “last opposing candle”.
+- Conservare separatamente impulso origin bar, base candle origin bar e available_at (barra in cui l'impulso qualifica la zona).
+- Modellare i gate di creazione e rejection come fasi differenti, con la filter mask effettiva e la motivazione di ogni gate.
+- Conservare top/bottom, direzione, timeframe, origine, stato, birth bar, mitigazione close-through, expiry, overlap policy e zone ID.
+- Distinguere zone candidate, zone attive, mitigate ed expired. Non eliminare la zona solo perché non è più disegnata.
+- Esportare la geometria rejection completa (wick endpoint, candle body, threshold e zone ID); un flag aggregato non è sufficiente.
+
+**BPR**
+- Un evento In/Out deve contenere BPR ID, FVG source IDs, direzione, bounds, close precedente/corrente, tipo transizione e timestamp.
+- Separare BPR event validity da entry eligibility: l'evento può essere valido mentre un secondo filtro master impedisce l'entry.
+- Rendere esplicita la filter mask BPR (time, EMA BPR, MT Candle, SuperTrend) e quella dell'entry (master filters completi). Evitare che un alert valido sia interpretato come autorizzazione di trade.
+- Se più BPR generano lo stesso evento sulla barra, preservare l'elenco delle zone coinvolte invece di un singolo booleano.
+
+**Entry Router**
+- Ogni adapter deve dichiarare trigger, input dependencies, filter mask versionata, dati mancanti, stato provisional/confirmed, origine e motivazione di pass/fail.
+- Il Router deve ricevere eventi tipizzati e valutarne dipendenze/correlazioni; non può sommare il trigger e i suoi filtri come prove indipendenti.
+- Tenere separati signal_detected, scenario_compatibility, entry_eligibility, risk_eligibility, paper_execution e visualization. Un trigger Pine non è una raccomandazione né un ordine.
+- Conservare le differenze tra close-confirmed e intrabar/provisional. Nessun first-touch OHLC va promosso a rejection confermata.
