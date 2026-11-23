@@ -679,3 +679,28 @@ Il Trade Manager usa una sola modalità di ingresso per volta. Con overlap disat
 - **TS-G56 — SL unità dipende da syminfo:** Percent/Pips/Wick Buffer e pipSize diverso per forex/altro possono non coincidere con convenzioni del CFD/broker MT5.
 - **TS-G57 — Swing TP provenance:** usa ultimo swing high/low memorizzato come TP se valido, altrimenti fallback RR; il livello e il suo available_at devono essere tracciati.
 
+
+
+## 35. Parametri hardcoded e indicatori omonimi con semantica diversa
+
+Oltre ai 268 input utente, il sorgente contiene parametri fissi che modificano i calcoli e non compaiono nel pannello input:
+
+- **Master Trend Table:** RSI 14; EMA 4, EMA 5, EMA 21, SMA 50, EMA 55, EMA 89 e EMA 750. La tabella bull/bear richiede tutte le condizioni simultanee. EMA 89 e periodi sono hardcoded.
+- **EMA di contesto:** EMA25, EMA125 ed EMA750 sono calcolate separatamente; non tutte hanno lo stesso ruolo. EMA125 è disponibile nel sorgente ma non costituisce da sola il Master Trend Table gate.
+- **ATR Mode:** smootherATR = EMA(True Range, 750), upper/lower = EMA750 ± multiplier × smootherATR. Non è ATR(14) e non è il classico canale con ATR Wilder(14).
+- **Butterworth:** length 20, poles 2, source close; il filtro di rejection ha EMA separata configurabile (default 5).
+- **VIDYA:** length 10, momentum 20, ATR(200), band_distance 0.0, pivot_left_bars 3. Con distanza zero, upper/lower band coincidono con la linea VIDYA: i crossover sono di fatto rispetto alla VIDYA, non a bande con ampiezza positiva.
+- **K-Candle bar state:** Stochastic calcolato con length 10 e smoothing 3; colori di transizione sopra 52/sotto 48 e zona gialla 47–53. È distinto dallo Stochastic TP (14, D3, smoothK3).
+- **Volume per triangoli:** SMA volume 20 e volumeScaled = volume/SMA×5, clamp 1–10. La soglia >5 è parte della formula segnale oltre al filtro configurabile.
+- **TP:** le attivazioni delle otto famiglie sono hardcoded: RSI, Stochastic, SuperTrend, CCI e Price Action attive; MACD, Bollinger ed EMA disattive. Il quorum è hardcoded a 5, come i periodi/soglie indicati in sezione 25.
+- **VWAP:** ta.vwap(hl2), con semantica ancorata al feed/timeframe TradingView; non assumere equivalenza con un VWAP MT5 senza verificare sessione e volume.
+
+**Rischio di omonimia:** TrendSurfer contiene più calcoli chiamati ATR/Stochastic/SuperTrend e più filtri EMA con parametri diversi. Il futuro adapter deve assegnare ID distinti a ciascuna formula/istanza (es. atr_volatility_score, atr_mode_smoother, vidya_atr200, tp_stoch14, candle_stoch10, tp_supertrend3x10, master_supertrend_input) e non unificare solo perché condividono un nome colloquiale.
+
+## 36. Rilievi parametri hardcoded
+
+- **TS-G58 — ATR Mode non usa ATR(14):** EMA del True Range su 750 barre, attorno a EMA750.
+- **TS-G59 — VIDYA bands collapse:** band_distance hardcoded 0.0 rende upper/lower band coincidenti con VIDYA.
+- **TS-G60 — Stochastic instances differ:** K-Candle 10/3 vs TP Stochastic 14/3/3; non sono la stessa feature.
+- **TS-G61 — Multiple trend/volatility instances:** Master Trend, TP SuperTrend, SuperTrend master filter, EMA750/EMA125/EMA25 e ATR score usano formule/periodi distinti; deduplicare solo dopo confronto matematico, non per nome.
+
