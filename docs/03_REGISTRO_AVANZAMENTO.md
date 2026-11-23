@@ -1087,3 +1087,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Wyckoff: context/structure/trading areas; entry Phase C/D/E; significant SOS/SOW bar con range, volume, close location e break reference. “Institutional presence/intent” resta inferenza source-specific, non fatto ricavabile automaticamente dal grafico.
 - Stato cumulativo: Defendi pp.2–210/477; Nison pp.1–185/316; Villahermosa/Wyckoff pp.2–210/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
 - Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
+
+
+## 2026-11-23 — Undicesima tranche comparativa Defendi/Nison/Wyckoff
+
+- Docs/36 esteso: Defendi PDF pp.211–220, Nison pp.186–195, Villahermosa/Wyckoff pp.211–220.
+- Defendi: MACD crossover, divergenza, histogram e zero-line; eventi separati e istogramma derivato dalle stesse linee. Nessun conteggio come evidenza indipendente.
+- Nison: “market is never wrong”, confluence candlestick e trendline; una barra può generare più label, quindi stessa origine/swing/area va tracciata per anti-double-counting. Trendline richiede anchor fitting, tolerance, test lifecycle e volume normalizzato.
+- Wyckoff: reversal via rottura dell'ultima significant bar; position management, sizing, market/stop/limit, stop loss e trailing stop. La soglia 1% è raccomandazione dell'autore, non default universale. Invalidation, protective stop e trailing policy sono oggetti separati.
+- Stato cumulativo: Defendi pp.2–220/477; Nison pp.1–195/316; Villahermosa/Wyckoff pp.2–220/248. Review incompleta; visual review non sistematica; nessuna validazione empirica/edge.
+- Nessun runtime/adapter, test/CI/Actions, backtest, ordine o deployment. Gate docs/17 aperto.
