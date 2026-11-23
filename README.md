@@ -127,3 +127,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Dossier source-backed Price Action
 - [Dossier Galen Woods — How to Trade with Price Action](docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md): review parziale PDF pp.2–50 per definizioni PA, OHLC, swing, S/R, test, pattern bar e limiti epistemici. Non è validazione empirica.
+
+
+## Dossier Price Action — aggiornamento 23 novembre 2026
+- [Dossier Galen Woods — How to Trade with Price Action](docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md): review testuale estesa alle PDF pp.2–143; copre bar/candlestick/chart patterns, strategie contestuali, S/R multi-origine, canali e registrazione ex-ante/ex-post. Visual review non sistematica; nessuna validazione empirica o edge dimostrato.
