@@ -121,6 +121,10 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     frame = frame.sort_values("time").drop_duplicates("time", keep="last")
     if args.bars:
         frame = frame.tail(args.bars).reset_index(drop=True)
+    quality = validate_ohlc(frame)
+    if not quality.accepted:
+        print("Controllo qualità OHLC fallito: " + "; ".join(quality.errors), file=sys.stderr)
+        return 1
     try:
         features, swings = compute_quantitative_features(
             frame, swing_left=args.swing_left, swing_right=args.swing_right,
@@ -161,6 +165,10 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         temporary.replace(target)
         written[key] = str(target)
 
+    snapshot_path = output_dir / "market_state.json"
+    write_market_state(snapshot, snapshot_path)
+    snapshot_id = store.record_market_state(snapshot)
+
     print(json.dumps({
         "status": "SUCCESS", "symbol": args.symbol, "timeframe": args.timeframe,
         "input_bars": len(frame), "confirmed_swings": len(swings),
@@ -171,7 +179,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             "swing_left": args.swing_left, "swing_right": args.swing_right,
             "atr_period": args.atr_period, "volatility_period": args.volatility_period,
         },
-        **written,
+        **written, "market_state_file": str(snapshot_path),
         "temporal_rule": "All derived events/levels are usable only from their available_at timestamp.",
     }, indent=2, ensure_ascii=False))
     return 0
