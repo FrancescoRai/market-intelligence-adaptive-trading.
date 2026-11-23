@@ -50,6 +50,6 @@ def test_features_reject_duplicate_timestamps():
 
 def test_features_reject_invalid_ohlc_input():
     frame = bars([1, 2, 3, 2])
-    frame.loc[1, "high"] = 0
+    frame.loc[1, "high"] = -1
     with pytest.raises(ValueError, match="High is below low"):
         compute_quantitative_features(frame)
