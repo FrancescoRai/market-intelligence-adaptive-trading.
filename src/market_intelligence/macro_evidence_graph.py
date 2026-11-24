@@ -386,6 +386,21 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         }:
             raise ValueError("consensus point-in-time status is invalid")
         historical_basis = record.get("historical_availability_basis")
+        if historical_basis not in {
+            "CURRENT_SYSTEM_CAPTURE", "HISTORICAL_AVAILABILITY_UNVERIFIED",
+        }:
+            raise ValueError("consensus historical availability basis is invalid")
+        if record.get("forecast_type") not in {
+            "SURVEY_CONSENSUS", "PROVIDER_CONSENSUS", "MODEL_ESTIMATE",
+        }:
+            raise ValueError("consensus forecast_type is invalid")
+        source_family_count = record.get("source_family_count")
+        if source_family_count is not None and (
+            isinstance(source_family_count, bool)
+            or not isinstance(source_family_count, int)
+            or source_family_count < 1
+        ):
+            raise ValueError("consensus source_family_count is invalid")
         scheduled_raw = record.get("scheduled_at")
         if historical_basis == "HISTORICAL_AVAILABILITY_UNVERIFIED":
             expected_point_status = "HISTORICAL_AVAILABILITY_UNVERIFIED"
