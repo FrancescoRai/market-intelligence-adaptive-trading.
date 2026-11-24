@@ -503,6 +503,193 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "basis": "EXACT_EVENT_VERSION_ID",
             })
 
+
+    release_nodes_by_id = {
+        node["payload"]["verification_id"]: node
+        for node in nodes
+        if node["node_type"] == "MACRO_RELEASE_VERIFICATION"
+    }
+    actual_observations = context.get("actual_observations", [])
+    if not isinstance(actual_observations, list):
+        raise ValueError("macro actual_observations must be a list")
+    actual_ids: set[str] = set()
+    actual_stage_keys: set[tuple] = set()
+    actual_nodes_by_id: dict[str, dict[str, Any]] = {}
+    actual_nodes = 0
+    actual_initial_prints = 0
+    actual_revisions = 0
+    for record in actual_observations:
+        if not isinstance(record, dict):
+            raise ValueError("macro actual observations must be objects")
+        if record.get("schema_version") != "macro-actual-observation/0.1.0":
+            raise ValueError("macro actual observation schema is unsupported")
+        identity = record.get("actual_observation_id")
+        if not isinstance(identity, str) or not identity or identity in actual_ids:
+            raise ValueError("macro actual observation identity is missing or duplicated")
+        actual_ids.add(identity)
+        for field in (
+            "event_id", "event_version_id", "release_verification_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "publisher", "publisher_source_id",
+            "source_reference", "source_evidence_sha256", "extraction_method",
+            "extractor_version",
+        ):
+            if not isinstance(record.get(field), str) or not record[field]:
+                raise ValueError(f"macro actual observation {field} is required")
+        if record.get("epistemic_class") != "OBSERVATION":
+            raise ValueError("macro actual values must have OBSERVATION epistemic class")
+        if record.get("extraction_method") != "MANUAL_VERIFIED_TRANSCRIPTION":
+            raise ValueError("macro actual extraction method is unsupported")
+        if record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
+            raise ValueError("macro actual availability basis is invalid")
+        first_seen_at = _timestamp(record.get("first_seen_at"), "actual first_seen_at")
+        available_at = _timestamp(record.get("available_at"), "actual available_at")
+        if first_seen_at != available_at or available_at > as_of:
+            raise ValueError("macro actual availability must equal first_seen_at and be <= as_of")
+        if record.get("cutoff_verified") is not True:
+            raise ValueError("macro actual observation is not verified available at the graph cutoff")
+        if not isinstance(record.get("value"), str):
+            raise ValueError("macro actual value must be a decimal string")
+        try:
+            actual_value = Decimal(record["value"])
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValueError("macro actual value is invalid") from exc
+        if not actual_value.is_finite():
+            raise ValueError("macro actual value must be finite")
+        release_node = release_nodes_by_id.get(record["release_verification_id"])
+        if release_node is None:
+            raise ValueError("macro actual observation requires a verified publisher release node")
+        release_payload = release_node["payload"]
+        if (
+            release_payload["event_id"] != record["event_id"]
+            or release_payload["event_version_id"] != record["event_version_id"]
+            or release_payload["evidence_sha256"] != record["source_evidence_sha256"]
+            or release_payload["source_url"] != record["source_reference"]
+            or release_payload["publisher"] != record["publisher"]
+        ):
+            raise ValueError("macro actual observation provenance conflicts with its verified release")
+        if available_at < _timestamp(release_node["available_at"], "verified release available_at"):
+            raise ValueError("macro actual observation cannot predate its verified release")
+        stage = record.get("release_stage")
+        revision_number = record.get("revision_number")
+        if stage == "INITIAL":
+            expected_revision_number = 0
+            if record.get("supersedes_actual_observation_id") is not None:
+                raise ValueError("INITIAL macro actual cannot supersede another observation")
+            actual_initial_prints += 1
+        elif isinstance(stage, str) and stage.startswith("REVISION_"):
+            try:
+                expected_revision_number = int(stage.removeprefix("REVISION_"))
+            except ValueError as exc:
+                raise ValueError("macro actual revision stage is invalid") from exc
+            if expected_revision_number < 1:
+                raise ValueError("macro actual revision stage is invalid")
+            if record.get("supersedes_actual_observation_id") is None:
+                raise ValueError("macro actual revision requires a predecessor")
+            actual_revisions += 1
+        else:
+            raise ValueError("macro actual release_stage is unsupported")
+        if (
+            isinstance(revision_number, bool)
+            or not isinstance(revision_number, int)
+            or revision_number != expected_revision_number
+        ):
+            raise ValueError("macro actual revision_number conflicts with release_stage")
+        stage_key = (
+            record["event_id"], record["metric_id"], record["reference_period"],
+            record["seasonal_adjustment"], record["rate_basis"], stage,
+        )
+        if stage_key in actual_stage_keys:
+            raise ValueError("duplicate macro actual release stage")
+        actual_stage_keys.add(stage_key)
+        node = {
+            "node_id": _node_id("macro_actual_observation", identity),
+            "node_type": "MACRO_ACTUAL_OBSERVATION",
+            "source_collection": "macro_actual_observations",
+            "source_identity": identity,
+            "instrument": "US_MACRO",
+            "timeframe": "EVENT",
+            "event_time": release_payload.get("publisher_declared_release_at")
+                or release_payload.get("event_time")
+                or first_seen_at.isoformat(),
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": record["publisher_source_id"],
+            "detector_version": record["schema_version"],
+            "payload": {
+                "actual_observation_id": identity,
+                "event_id": record["event_id"],
+                "event_version_id": record["event_version_id"],
+                "release_verification_id": record["release_verification_id"],
+                "metric_id": record["metric_id"],
+                "measure_definition": record["measure_definition"],
+                "value": format(actual_value, "f"),
+                "unit": record["unit"],
+                "reference_period": record["reference_period"],
+                "seasonal_adjustment": record["seasonal_adjustment"],
+                "rate_basis": record["rate_basis"],
+                "release_stage": stage,
+                "revision_number": revision_number,
+                "supersedes_actual_observation_id": record.get("supersedes_actual_observation_id"),
+                "publisher": record["publisher"],
+                "publisher_source_id": record["publisher_source_id"],
+                "source_reference": record["source_reference"],
+                "source_evidence_sha256": record["source_evidence_sha256"],
+                "first_seen_at": first_seen_at.isoformat(),
+                "available_at": available_at.isoformat(),
+                "availability_basis": record["availability_basis"],
+                "extraction_method": record["extraction_method"],
+                "extractor_version": record["extractor_version"],
+            },
+        }
+        actual_nodes_by_id[identity] = node
+        nodes.append(node)
+        edges.append({
+            "edge_id": _node_id(
+                "edge",
+                f"{node['node_id']}:EXTRACTED_FROM_VERIFIED_RELEASE:{release_node['node_id']}",
+            ),
+            "source_node_id": node["node_id"],
+            "target_node_id": release_node["node_id"],
+            "relation": "EXTRACTED_FROM_VERIFIED_RELEASE",
+            "basis": "EXACT_RELEASE_VERIFICATION_ID_AND_RAW_EVIDENCE_HASH",
+        })
+        actual_nodes += 1
+
+    for record in actual_observations:
+        if record["revision_number"] == 0:
+            continue
+        predecessor_id = record["supersedes_actual_observation_id"]
+        predecessor = actual_nodes_by_id.get(predecessor_id)
+        if predecessor is None:
+            raise ValueError("macro actual revision predecessor is missing at the graph cutoff")
+        previous = predecessor["payload"]
+        current = record
+        if previous["revision_number"] != record["revision_number"] - 1:
+            raise ValueError("macro actual revision must supersede the immediately preceding revision")
+        dimensions = (
+            "event_id", "event_version_id", "metric_id", "measure_definition",
+            "unit", "reference_period", "seasonal_adjustment", "rate_basis",
+            "publisher", "publisher_source_id",
+        )
+        if any(previous[field] != current[field] for field in dimensions):
+            raise ValueError("macro actual revision changes the metric identity or semantics")
+        if _timestamp(predecessor["available_at"], "actual predecessor available_at") >= _timestamp(
+            current["available_at"], "actual revision available_at"
+        ):
+            raise ValueError("macro actual revision must become available after its predecessor")
+        current_node = actual_nodes_by_id[record["actual_observation_id"]]
+        edges.append({
+            "edge_id": _node_id(
+                "edge",
+                f"{current_node['node_id']}:REVISES:{predecessor['node_id']}",
+            ),
+            "source_node_id": current_node["node_id"],
+            "target_node_id": predecessor["node_id"],
+            "relation": "REVISES",
+            "basis": "EXPLICIT_IMMUTABLE_PREDECESSOR_ID",
+        })
+
     feature_ids: set[str] = set()
     for feature in features:
         if not isinstance(feature, dict):
@@ -633,6 +820,12 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "included_nodes": consensus_nodes,
                 "pre_release_verified_nodes": eligible_consensus_nodes,
             },
+            "macro_actual_observations": {
+                "eligible_rows": len(actual_ids),
+                "included_nodes": actual_nodes,
+                "initial_prints": actual_initial_prints,
+                "revisions": actual_revisions,
+            },
         },
         "nodes": nodes,
         "edges": edges,
@@ -642,5 +835,6 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "feature_dependencies": "EXPLICIT_ONLY",
             "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
             "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
+            "actuals": "MANUALLY_VERIFIED_TRANSCRIPTION_FROM_IMMUTABLE_OFFICIAL_RELEASE_EVIDENCE; NO_AUTOMATIC_EXTRACTION",
         },
     }
