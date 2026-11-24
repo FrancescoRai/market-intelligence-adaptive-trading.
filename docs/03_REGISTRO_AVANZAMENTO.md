@@ -1453,3 +1453,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Aggiunto `tests/test_storage_instruments.py` per il valore salvato.
 - Test NON eseguito. Nessuna migrazione schema richiesta.
 - Restano da acquisire/persistire tick value loss/profit e metadati verificati valuta/unità. Dettaglio in docs/39 §11.
+
+
+## 2026-11-24 — Risk snapshots: normalizer e adapter read-only
+
+- Creato `src/market_intelligence/risk_snapshots.py` con snapshot immutabili e normalizzatori puri.
+- Aggiunto `MT5Adapter.read_risk_snapshots()` per account, posizioni e specifiche strumento di tutti i simboli aperti, senza operazioni di trading.
+- Tick value raw/loss/profit distinti; valuta e unità devono provenire da metadati verificati per simbolo. Freshness resta UNKNOWN per fail-closed.
+- Test aggiunti in `tests/test_risk_snapshots.py` e `tests/test_mt5_risk_snapshots.py`; NON ESEGUITI.
+- Persistenza append-only non implementata; A-015 resta non validato. Nessuna chiamata MT5.
