@@ -294,3 +294,13 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Integrity label explicitly says report contents are not cryptographically authenticated.
 - Tests in `tests/test_episodic_memory.py` and `tests/test_cli.py`; authored but NOT EXECUTED.
 - Scope is partial replay episodes only; complete decision/trade/outcome/review memory and historical case similarity are not implemented.
+
+### Decision Memory and No-Trade Sessions
+
+- `decision_memory.py` stores append-only `decision-record/0.1.0` and `no-trade-session/0.1.0` records.
+- Decision records preserve valid time (`decision_at`), transaction time (`recorded_at`), information cutoff, actor, decision type, rationale, scenario/forecast/analysis/evidence references, disagreements, risk assessment and authorization observation.
+- Forecast references are checked against the separate Forecast Ledger root for instrument and temporal consistency.
+- `TRADE_CANDIDATE` is a decision annotation only; no order or execution action is performed.
+- No-trade session execution verification distinguishes `NOT_VERIFIED`, `RECONCILED_ZERO` (evidence required), and `USER_ATTESTED_ZERO` (attester required). Missing data is never treated as zero executions.
+- CLI: `record-decision --input FILE.json`; `close-no-trade-session --input FILE.json`.
+- Tests in `tests/test_decision_memory.py` and `tests/test_cli.py`; authored but NOT EXECUTED.
