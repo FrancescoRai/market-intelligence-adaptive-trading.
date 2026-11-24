@@ -61,6 +61,8 @@ class InstrumentRiskSnapshot:
     trade_tick_value_raw: Decimal | None
     trade_tick_value_profit: Decimal | None
     trade_tick_value_loss: Decimal | None
+    tick_value_currency: str | None
+    tick_value_unit: str | None
     contract_size: Decimal | None
     volume_min: Decimal | None
     volume_max: Decimal | None
@@ -259,6 +261,8 @@ def build_instrument_risk_snapshot(
     observed_at: str | datetime | None = None,
     received_at: str | datetime | None = None,
     freshness_status: str = "UNKNOWN",
+    tick_value_currency: str | None = None,
+    tick_value_unit: str | None = None,
 ) -> InstrumentRiskSnapshot:
     decimal_fields = {
         "point": "point",
@@ -266,7 +270,7 @@ def build_instrument_risk_snapshot(
         "trade_tick_value_raw": "trade_tick_value",
         "trade_tick_value_profit": "trade_tick_value_profit",
         "trade_tick_value_loss": "trade_tick_value_loss",
-        "contract_size": "contract_size",
+        "contract_size": "trade_contract_size",
         "volume_min": "volume_min",
         "volume_max": "volume_max",
         "volume_step": "volume_step",
@@ -280,6 +284,12 @@ def build_instrument_risk_snapshot(
         missing.append("trade_tick_value_loss")
     if values["trade_tick_value_profit"] is None:
         missing.append("trade_tick_value_profit")
+    if not isinstance(tick_value_currency, str) or not tick_value_currency.strip():
+        missing.append("tick_value_currency")
+        tick_value_currency = None
+    if not isinstance(tick_value_unit, str) or not tick_value_unit.strip():
+        missing.append("tick_value_unit")
+        tick_value_unit = None
     currencies = {
         "currency_base": _value(info, "currency_base"),
         "currency_profit": _value(info, "currency_profit"),
@@ -301,7 +311,9 @@ def build_instrument_risk_snapshot(
         invalid = invalid or values["volume_min"] > values["volume_max"]
     warnings = ["INSTRUMENT_SOURCE_UNAVAILABLE"] if info is None else []
     quality = "INVALID" if invalid or info is None else ("PARTIAL" if missing else "VALID")
-    payload = {"symbol": symbol, **values, **currencies, "digits": digits,
+    payload = {"symbol": symbol, **values, **currencies,
+               "tick_value_currency": tick_value_currency,
+               "tick_value_unit": tick_value_unit, "digits": digits,
                "trade_mode": trade_mode, "trade_calc_mode": trade_calc_mode}
     envelope = _envelope(
         "InstrumentRiskSnapshot", payload, source=source, source_api="symbol_info",
@@ -311,8 +323,9 @@ def build_instrument_risk_snapshot(
         missing_fields=missing, warnings=warnings,
     )
     return InstrumentRiskSnapshot(
-        envelope, symbol=symbol, **currencies, **values, digits=digits,
-        trade_mode=trade_mode, trade_calc_mode=trade_calc_mode,
+        envelope, symbol=symbol, **currencies, **values,
+        tick_value_currency=tick_value_currency, tick_value_unit=tick_value_unit,
+        digits=digits, trade_mode=trade_mode, trade_calc_mode=trade_calc_mode,
     )
 
 
