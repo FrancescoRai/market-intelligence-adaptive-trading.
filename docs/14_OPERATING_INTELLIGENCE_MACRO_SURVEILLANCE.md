@@ -364,3 +364,12 @@ Nota di integrità: precedenti prototipi/analisi contenevano sentiment retail pl
 La pipeline dispone ora di Evidence Graph multi-timeframe e Scenario Engine dichiarativo collegato a analyze-mtf. Questa integrazione gestisce condizioni tecniche esplicite per timeframe, copertura e stati di dati insufficienti; non implementa ancora acquisizione macro, calendario economico, consensus/actual/revisions, news/geopolitical ingestion, intermarket series, historical analogues o Forecast Ledger.
 
 La prossima implementazione Macro/Intermarket deve rispettare l'ordine §15: data contract, source registry e verifica di disponibilità/licenze/costi/semantica prima degli adapter. Non usare placeholder statici come se fossero dati acquisiti e non attribuire direzioni automatiche a una singola variabile. Docs/25 e docs/33 restano vincolanti per capability e provenienza.
+
+
+## Prima tranche runtime Macro Data Acquisition — 24 novembre 2026
+
+È stato aggiunto un adapter read-only per il feed XML ufficiale U.S. Treasury Daily Interest Rate, limitato alle curve nominali e reali giornaliere. Il contratto normalizzato conserva source ID, serie/maturity, observation date, valore e unità, frequenza, geografia, raw value, hash del payload, retrieved_at e first-seen available_at.
+
+Il feed non espone nel contratto usato un publication timestamp storico verificato né una vintage/revision history completa. Perciò published_at resta null; available_at indica soltanto il primo momento di acquisizione da parte del sistema. I dati non possono essere retrodatati in replay anteriori a quel momento. Non vengono calcolati spread, breakeven o segnali direzionali in questa tranche.
+
+Il Source Registry resta DISCOVERED fino a verifica effettiva dell'endpoint, dei campi, dei termini/licenza, della copertura e della semantica. Codice e test deterministici sono presenti ma NON ESEGUITI; nessun download live è stato eseguito.
