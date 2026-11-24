@@ -453,8 +453,11 @@ def load_bls_snapshots(
         ):
             raise BLSFeedError(f"BLS snapshot requested series are invalid: {snapshot_path.name}")
 
-        snapshot_count += 1
-        payload_hashes.append(raw_hash)
+        snapshot_is_known = cutoff is None or retrieved_at <= cutoff
+        if snapshot_is_known:
+            snapshot_count += 1
+            payload_hashes.append(raw_hash)
+            seen_snapshot_names.add(snapshot_path.name)
         for record in observations:
             if not isinstance(record, dict) or record.get("source_id") != SOURCE_ID:
                 raise BLSFeedError(f"Invalid BLS observation in {snapshot_path.name}")
@@ -503,7 +506,7 @@ def load_bls_snapshots(
                 raise BLSFeedError(f"BLS observation identity mismatch: {snapshot_path.name}")
             if record.get("observation_version_id") != observation_version_id(record):
                 raise BLSFeedError(f"BLS observation version identity mismatch: {snapshot_path.name}")
-            if cutoff is None or retrieved_at <= cutoff:
+            if snapshot_is_known:
                 version_id = record["observation_version_id"]
                 existing = records_by_identity.get(version_id)
                 if existing is not None and existing != record:
@@ -511,7 +514,6 @@ def load_bls_snapshots(
                         f"Conflicting BLS records share an observation version: {version_id}"
                     )
                 records_by_identity[version_id] = record
-        seen_snapshot_names.add(snapshot_path.name)
 
     records = sorted(records_by_identity.values(), key=lambda item: (
         item["observation_date"], item["series_id"], item["available_at"], item["observation_id"]
