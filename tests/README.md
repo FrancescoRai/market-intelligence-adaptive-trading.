@@ -21,3 +21,6 @@ Tests cover MacroObservation validation, Decimal values, timezone-aware timestam
 
 
 Treasury macro feature tests cover exact-date 2s10s and breakeven calculations, cutoff exclusion, missing-input handling, no interpolation across dates, and rejection of conflicting observations sharing the same availability timestamp. Tests remain NOT EXECUTED.
+
+
+The macro feature CLI test also verifies that analyze-macro calls the snapshot integrity loader and the point-in-time curve feature builder. This remains static/test-source coverage only; nothing has been executed.
