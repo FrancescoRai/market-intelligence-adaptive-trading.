@@ -2030,3 +2030,15 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Aggiunti test authored-only per esposizione del linkage nel grafo, rifiuto di source ID mancante e gate CLI BLS sulla versione esatta.
 - Commit: graph validation `4ca3c6e`; graph tests `bdcb0a0`; CLI contract test `a8f431a`.
 - Nessuna esecuzione dei test.
+
+
+## 2026-11-24 — A-061 Consensus Observation Ledger and graph integration
+
+- Creato `src/market_intelligence/consensus_ledger.py`: record immutabili append-only, valore Decimal, identità rigorosa evento/versione/misura/unità/periodo/seasonal adjustment/rate basis/release stage, provider/source family/source edition, aggregation method e source hash.
+- `first_seen_at` e `available_at` sono assegnati dal sistema e devono coincidere; `cutoff_verified` è derivato dal loader con cutoff esplicito. Il chiamante non può backdatare disponibilità o impostare cutoff eligibility.
+- Storico senza prova di availability resta `HISTORICAL_AVAILABILITY_UNVERIFIED`; non è utilizzabile come consenso pre-release.
+- Aggiunto comando locale `record-consensus-observation --input ... --source-verified`, senza fetch provider. BLS event version risolta contro calendario locale; altre fonti restano external/unverified.
+- `analyze-macro` carica il ledger e Macro Evidence Graph v0.3 aggiunge schedule-version nodes, consensus nodes e edges exact-version.
+- Test aggiunti: `tests/test_consensus_ledger.py`, test graph e CLI. NON ESEGUITI.
+- Commit principali: ledger `f5ff4cb`; CLI wiring `9d54e0f` e normalized record `92c51cf`; graph integration `9f4397b`; graph hardening `4dffc0d` e `96617bb`; test ledger `1158a12`; test graph `a85be83` e fixture fix `a631e4e`; CLI tests `3878756`.
+- Nessun provider/API attivato; nessun test/import/lint/CLI/replay/backtest/network/CI/Actions/MT5/ordine/deployment eseguito.
