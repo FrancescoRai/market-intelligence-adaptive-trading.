@@ -18,3 +18,6 @@ Deterministic tests now cover per-timeframe source coverage, node identity valid
 ## Macro data and Treasury adapter
 
 Tests cover MacroObservation validation, Decimal values, timezone-aware timestamps, first-seen availability, cutoff eligibility, stable observation identity, Treasury XML parsing, missing series values, duplicate/out-of-year records, raw payload hashing and normalized snapshot persistence. CLI wiring is covered statically. All tests are authored but NOT EXECUTED.
+
+
+Treasury macro feature tests cover exact-date 2s10s and breakeven calculations, cutoff exclusion, missing-input handling, no interpolation across dates, and rejection of conflicting observations sharing the same availability timestamp. Tests remain NOT EXECUTED.
