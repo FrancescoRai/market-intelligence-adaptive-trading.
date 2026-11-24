@@ -872,6 +872,40 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_forecast_report(args: argparse.Namespace) -> int:
+    """Build descriptive forecast/no-trade outcome summaries from the local ledger."""
+    from .forecast_analytics import build_forecast_quality_report
+
+    settings.ensure_directories()
+    ledger_root = settings.data_dir / "forecast_ledger"
+    try:
+        report = build_forecast_quality_report(ledger_root)
+        if args.output:
+            target = Path(args.output).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_suffix(target.suffix + ".tmp")
+            temporary.write_text(
+                json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n",
+                encoding="utf-8",
+            )
+            temporary.replace(target)
+        else:
+            target = None
+    except (ValueError, OSError, KeyError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    result = dict(report)
+    result["status"] = "SUCCESS"
+    result["output_file"] = str(target) if target else None
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -911,6 +945,11 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
+    forecast_report = sub.add_parser(
+        "forecast-report", help="Report descrittivo degli outcome forecast/no-trade, senza metriche P&L"
+    )
+    forecast_report.add_argument("--output", default=None, help="Percorso JSON opzionale per il report")
+    forecast_report.set_defaults(func=cmd_forecast_report)
     replay_scenarios = sub.add_parser(
         "replay-scenarios", help="Replay causale di scenari su archivi locali point-in-time"
     )
