@@ -2276,3 +2276,19 @@ Ultime correzioni:
 - ricerca esatta locale della memoria episodica implementata, senza similarity ranking.
 
 Prima di altre modifiche: rileggere le sezioni A-053–A-056, `docs/04_HISTORICAL_INTELLIGENCE_MEMORY_ENGINE.md`, `src/market_intelligence/replay.py`, `src/market_intelligence/episodic_memory.py` e la funzione `cmd_replay_scenarios`. Test NON ESEGUITI; non avviare test/CI/runtime senza autorizzazione.
+
+## Handoff — Decision Memory / No-Trade Sessions (A-057)
+
+Implementato `src/market_intelligence/decision_memory.py` con due record immutabili:
+- `decision-record/0.1.0`: decision_at/recorded_at/information_cutoff, actor, decision type, rationale, scenario refs, forecast refs, analysis/evidence refs, disagreements, risk assessment, authorization observation e context refs.
+- `no-trade-session/0.1.0`: intervallo sessione, closure reason, decision IDs e execution verification.
+
+CLI:
+`miat record-decision --input decision.json`
+`miat close-no-trade-session --input session.json`
+
+Storage: `data/decisions`, `data/no_trade_sessions`; Forecast Ledger resta in `data/forecast_ledger`. Le decisioni con forecast_refs verificano il riferimento contro quel ledger, stesso strumento e temporalità coerente.
+
+**Regola di sicurezza:** `TRADE_CANDIDATE` non piazza ordini né autorizza esecuzioni. `NO_TRADE_DECLARED` non prova zero esecuzioni: solo `RECONCILED_ZERO` con evidenze o `USER_ATTESTED_ZERO` con identità attestante documentano una verifica, mentre `NOT_VERIFIED` resta esplicitamente non verificato.
+
+Test scritti ma NON ESEGUITI. Non avviare import/lint/CLI/test/CI/runtime senza autorizzazione.
