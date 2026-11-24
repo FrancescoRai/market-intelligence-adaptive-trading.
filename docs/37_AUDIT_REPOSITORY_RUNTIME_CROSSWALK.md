@@ -1254,3 +1254,6 @@ Gli snapshot futuri vengono comunque letti e verificati come file, ma non entran
 - test aggiunto per mese `September` e data `Sept.` senza mutare la locale globale.
 
 **Stato:** CORRETTO STATICAMENTE; test NON ESEGUITI. Nessun import o installazione dipendenze eseguita.
+
+
+**Ulteriore hardening snapshot A-044:** il loader riconcilia anche i nomi raw/snapshot con retrieval timestamp e SHA-256 e rifiuta ordinamenti ambigui (due snapshot della stessa pagina con identico retrieval timestamp). Questo rende deterministico il calcolo dell'ultima schedule nota.
