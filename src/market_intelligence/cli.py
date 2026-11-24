@@ -360,6 +360,10 @@ def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
             raise ValueError("table inspection requires a public verified release with explicit event-version identity")
         raw_page = (verification_dir / "source.html").read_bytes()
         inspection = inspect_publisher_tables(raw_page)
+        inspection["tables"] = [
+            {key: value for key, value in table.items() if key != "_rows"}
+            for table in inspection["tables"]
+        ]
     except (RuntimeError, OSError, ValueError, KeyError) as exc:
         print(json.dumps({
             "status": "FAILED",
