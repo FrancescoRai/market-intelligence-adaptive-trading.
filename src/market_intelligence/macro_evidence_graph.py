@@ -13,7 +13,7 @@ from typing import Any
 from .macro_data import stable_observation_id
 
 
-MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.2.0"
+MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.3.0"
 
 
 def _timestamp(value: Any, field_name: str) -> datetime:
@@ -135,6 +135,62 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         nodes.append(node)
         series_counts[record["series_id"]] = series_counts.get(record["series_id"], 0) + 1
 
+    release_calendar_events = context.get("release_calendar_events", [])
+    if not isinstance(release_calendar_events, list):
+        raise ValueError("macro release_calendar_events must be a list")
+    schedule_nodes_by_version: dict[str, dict[str, Any]] = {}
+    for event in release_calendar_events:
+        if not isinstance(event, dict):
+            raise ValueError("macro release calendar events must be objects")
+        event_id = event.get("event_id")
+        event_version_id = event.get("event_version_id")
+        source_id = event.get("source_id")
+        if not all(isinstance(value, str) and value for value in (
+            event_id, event_version_id, source_id,
+        )):
+            raise ValueError("macro release calendar event identity and source are required")
+        if event_version_id in schedule_nodes_by_version:
+            raise ValueError("duplicate macro release calendar event_version_id")
+        if event.get("schema_version") != "economic-release-event/0.1.0":
+            raise ValueError("macro release calendar event schema is unsupported")
+        if event.get("epistemic_class") != "OBSERVATION":
+            raise ValueError("macro release calendar event must be an OBSERVATION")
+        if event.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
+            raise ValueError("macro release calendar event availability basis is invalid")
+        available_at = _timestamp(event.get("available_at"), "release calendar available_at")
+        scheduled_at = _timestamp(event.get("scheduled_at"), "release calendar scheduled_at")
+        if available_at > as_of:
+            raise ValueError("macro context contains a release calendar version after as_of")
+        if _timestamp(event.get("retrieved_at"), "release calendar retrieved_at") < available_at:
+            raise ValueError("release calendar available_at is later than retrieved_at")
+        node = {
+            "node_id": _node_id("release_schedule_version", event_version_id),
+            "node_type": "MACRO_RELEASE_SCHEDULE_VERSION",
+            "source_collection": "macro_release_calendar",
+            "source_identity": event_version_id,
+            "instrument": "US_MACRO",
+            "timeframe": "EVENT",
+            "event_time": scheduled_at.isoformat(),
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": source_id,
+            "detector_version": event.get("schema_version", "UNKNOWN"),
+            "payload": {
+                "event_id": event_id,
+                "event_version_id": event_version_id,
+                "event_code": event.get("event_code"),
+                "event_title": event.get("event_title"),
+                "reference_period": event.get("reference_period"),
+                "scheduled_at": scheduled_at.isoformat(),
+                "available_at": available_at.isoformat(),
+                "source_id": source_id,
+                "schedule_source_url": event.get("schedule_source_url"),
+                "event_status": event.get("event_status"),
+            },
+        }
+        schedule_nodes_by_version[event_version_id] = node
+        nodes.append(node)
+
     release_verifications = context.get("release_verifications", [])
     if not isinstance(release_verifications, list):
         raise ValueError("macro release_verifications must be a list")
@@ -253,6 +309,153 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         }
         nodes.append(node)
         release_verification_nodes += 1
+        if event_version_link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION":
+            schedule_node = schedule_nodes_by_version.get(event_version_id)
+            if schedule_node is None:
+                raise ValueError("verified release event version is missing from the point-in-time calendar graph")
+            if (
+                schedule_node["payload"]["event_id"] != event_id
+                or schedule_node["payload"]["source_id"] != record.get("event_version_source_id")
+            ):
+                raise ValueError("verified release event version conflicts with calendar graph identity")
+            edges.append({
+                "edge_id": _node_id(
+                    "edge",
+                    f"{node['node_id']}:VERIFIES_EVENT_VERSION:{schedule_node['node_id']}",
+                ),
+                "source_node_id": node["node_id"],
+                "target_node_id": schedule_node["node_id"],
+                "relation": "VERIFIES_EVENT_VERSION",
+                "basis": "EXACT_EVENT_VERSION_ID",
+            })
+
+    consensus_observations = context.get("consensus_observations", [])
+    if not isinstance(consensus_observations, list):
+        raise ValueError("macro consensus_observations must be a list")
+    consensus_ids: set[str] = set()
+    consensus_nodes = 0
+    eligible_consensus_nodes = 0
+    for record in consensus_observations:
+        if not isinstance(record, dict):
+            raise ValueError("macro consensus observations must be objects")
+        if record.get("schema_version") != "macro-consensus-observation/0.1.0":
+            raise ValueError("macro consensus observation schema is unsupported")
+        identity = record.get("consensus_observation_id")
+        event_id = record.get("event_id")
+        event_version_id = record.get("event_version_id")
+        provider_id = record.get("provider_id")
+        if not all(isinstance(value, str) and value for value in (
+            identity, event_id, event_version_id, provider_id,
+        )):
+            raise ValueError("macro consensus observation identity is incomplete")
+        if identity in consensus_ids:
+            raise ValueError("duplicate macro consensus observation identity")
+        consensus_ids.add(identity)
+        first_seen_at = _timestamp(record.get("first_seen_at"), "consensus first_seen_at")
+        available_at = _timestamp(record.get("available_at"), "consensus available_at")
+        if first_seen_at != available_at:
+            raise ValueError("consensus available_at must equal first_seen_at")
+        if available_at > as_of or record.get("cutoff_verified") is not True:
+            raise ValueError("consensus observation is not verified available at the graph cutoff")
+        if record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
+            raise ValueError("consensus availability basis is invalid")
+        try:
+            value = Decimal(str(record.get("value")))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValueError("consensus observation value is invalid") from exc
+        if not value.is_finite():
+            raise ValueError("consensus observation value must be finite")
+        for field in (
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "release_stage",
+            "source_family_id", "source_edition_id", "aggregation_method",
+            "forecast_type", "source_payload_sha256",
+        ):
+            if not isinstance(record.get(field), str) or not record[field]:
+                raise ValueError(f"consensus observation {field} is required")
+        link_status = record.get("event_version_link_status")
+        if link_status not in {
+            "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED", "UNLINKED",
+        }:
+            raise ValueError("consensus event-version linkage status is invalid")
+        point_status = record.get("point_in_time_status")
+        if point_status not in {
+            "PRE_RELEASE_VERIFIED", "PRE_RELEASE_TIME_ONLY",
+            "AFTER_SCHEDULED_RELEASE", "SCHEDULE_UNKNOWN",
+            "HISTORICAL_AVAILABILITY_UNVERIFIED",
+        }:
+            raise ValueError("consensus point-in-time status is invalid")
+        eligible = point_status == "PRE_RELEASE_VERIFIED"
+        if record.get("point_in_time_eligible") is not eligible:
+            raise ValueError("consensus point-in-time eligibility conflicts with its status")
+        if eligible and link_status != "VERIFIED_LOCAL_SCHEDULE_VERSION":
+            raise ValueError("eligible pre-release consensus requires verified event-version linkage")
+        schedule_node = schedule_nodes_by_version.get(event_version_id)
+        if link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION":
+            if schedule_node is None:
+                raise ValueError("verified consensus event version is missing from the point-in-time calendar graph")
+            if (
+                schedule_node["payload"]["event_id"] != event_id
+                or schedule_node["payload"]["source_id"] != record.get("event_version_source_id")
+            ):
+                raise ValueError("verified consensus event version conflicts with calendar graph identity")
+        event_time = record.get("scheduled_at") or first_seen_at.isoformat()
+        event_time = _timestamp(event_time, "consensus event_time")
+        node = {
+            "node_id": _node_id("consensus_observation", identity),
+            "node_type": "MACRO_CONSENSUS_OBSERVATION",
+            "source_collection": "macro_consensus_observations",
+            "source_identity": identity,
+            "instrument": "US_MACRO",
+            "timeframe": "EVENT",
+            "event_time": event_time.isoformat(),
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": provider_id,
+            "detector_version": record["schema_version"],
+            "payload": {
+                "consensus_observation_id": identity,
+                "event_id": event_id,
+                "event_version_id": event_version_id,
+                "metric_id": record["metric_id"],
+                "measure_definition": record["measure_definition"],
+                "value": format(value, "f"),
+                "unit": record["unit"],
+                "reference_period": record["reference_period"],
+                "seasonal_adjustment": record["seasonal_adjustment"],
+                "rate_basis": record["rate_basis"],
+                "release_stage": record["release_stage"],
+                "forecast_type": record["forecast_type"],
+                "provider_id": provider_id,
+                "source_family_id": record["source_family_id"],
+                "source_edition_id": record["source_edition_id"],
+                "aggregation_method": record["aggregation_method"],
+                "source_family_count": record.get("source_family_count"),
+                "provider_updated_at": record.get("provider_updated_at"),
+                "first_seen_at": first_seen_at.isoformat(),
+                "available_at": available_at.isoformat(),
+                "event_version_link_status": link_status,
+                "point_in_time_status": point_status,
+                "point_in_time_eligible": eligible,
+                "source_payload_sha256": record["source_payload_sha256"],
+                "source_payload_hash_basis": record.get("source_payload_hash_basis"),
+            },
+        }
+        nodes.append(node)
+        consensus_nodes += 1
+        if eligible:
+            eligible_consensus_nodes += 1
+        if schedule_node is not None and link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION":
+            edges.append({
+                "edge_id": _node_id(
+                    "edge",
+                    f"{node['node_id']}:EXPECTATION_FOR_EVENT_VERSION:{schedule_node['node_id']}",
+                ),
+                "source_node_id": node["node_id"],
+                "target_node_id": schedule_node["node_id"],
+                "relation": "EXPECTATION_FOR_EVENT_VERSION",
+                "basis": "EXACT_EVENT_VERSION_ID",
+            })
 
     feature_ids: set[str] = set()
     for feature in features:
@@ -370,10 +573,19 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "eligible_rows": len(feature_ids),
                 "included_nodes": len(feature_ids),
             },
+            "macro_release_calendar_versions": {
+                "eligible_rows": len(schedule_nodes_by_version),
+                "included_nodes": len(schedule_nodes_by_version),
+            },
             "macro_release_verifications": {
                 "eligible_rows": len(release_verification_ids),
                 "included_nodes": release_verification_nodes,
                 "not_public_eligible_rows": non_public_release_verifications,
+            },
+            "macro_consensus_observations": {
+                "eligible_rows": len(consensus_ids),
+                "included_nodes": consensus_nodes,
+                "pre_release_verified_nodes": eligible_consensus_nodes,
             },
         },
         "nodes": nodes,
@@ -383,5 +595,6 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "causality": "NOT_INFERRED",
             "feature_dependencies": "EXPLICIT_ONLY",
             "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
+            "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
         },
     }
