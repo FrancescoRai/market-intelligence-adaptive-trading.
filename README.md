@@ -411,3 +411,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Provenienza:** ogni snapshot consenso richiede `source_reference`. Il CLI locale calcola SHA-256 dei campi normalizzati, non dichiara di aver acquisito l'HTTP raw del provider. `first_seen_at` è assegnato dal sistema; `provider_updated_at` è soltanto un timestamp dichiarato dalla fonte.
+
+
+**Hardening point-in-time:** i valori consensus sono accettati come stringhe decimali (float rifiutati) e una versione calendario collegata deve essere già stata osservata dal sistema al momento del first_seen del record. Test aggiunti ma NON ESEGUITI.
