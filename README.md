@@ -414,3 +414,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Hardening point-in-time:** i valori consensus sono accettati come stringhe decimali (float rifiutati) e una versione calendario collegata deve essere già stata osservata dal sistema al momento del first_seen del record. Test aggiunti ma NON ESEGUITI.
+
+
+**Official macro actuals:** added an immutable actual-value ledger, linked to public verified release records. First ingestion is manual reviewed transcription, not automatic extraction; the CLI assigns availability locally and does not backdate. First prints and revisions are separate, linked records. Macro Evidence Graph now represents actuals and revision chains. Surprise calculation remains blocked until automatic publisher extraction and strict actual/consensus comparability are implemented.
