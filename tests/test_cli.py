@@ -335,6 +335,20 @@ def test_replay_scenarios_cli_is_registered_and_uses_archived_graphs():
 
 
 
+
+def test_replay_scenarios_cli_loads_and_hashes_macro_archives():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[source.index("def cmd_replay_scenarios"):source.index("def cmd_forecast_report")]
+    assert "load_treasury_snapshots(" in command
+    assert "load_bls_snapshots(" in command
+    assert "macro_observations=macro_observations" in command
+    assert 'settings.data_dir / "macro" / "treasury_rates"' in command
+    assert 'settings.data_dir / "macro" / "bls"' in command
+    assert 'input_hashes[f"macro:{archive_name}:{relative}"]' in command
+
+
+
 def test_forecast_report_cli_is_registered_and_uses_local_ledger():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
