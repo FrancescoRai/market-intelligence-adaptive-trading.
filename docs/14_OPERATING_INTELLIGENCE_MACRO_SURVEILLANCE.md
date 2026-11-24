@@ -463,3 +463,8 @@ The next required macro dependency is the official actual-release observation le
 The runtime now supports recording an official actual value from an already acquired and verified BLS/BEA release page. The command is gated by `--source-verified` and explicitly labels the operation `MANUAL_VERIFIED_TRANSCRIPTION`; it is not automatic extraction. Source URL, publisher and raw evidence hash come from the immutable release verification. The system assigns first-seen availability at transcription time, never backdates to the scheduled or declared release time.
 
 Initial print and each revision are immutable and linked to the previous value. Revisions may appear in a later release event while referring to the same prior reference period; the ledger keeps the release event identity distinct from the metric's reference period. Macro Evidence Graph links actual values to the exact release page and revision predecessor. Surprise calculations remain blocked pending publisher-specific extraction and a strict actual/consensus metric crosswalk.
+
+
+## Exact publisher table extraction primitive
+
+Added local inspection and exact-cell extraction from verified release HTML. The selector is fingerprinted and requires exact row/column labels and coordinates; parser changes, label mismatches, nested tables and non-numeric values fail closed. Raw cell text and source evidence hash are preserved. This is not fuzzy or autonomous metric discovery: reviewed source-specific selector packs remain to be created. Separate BLS Employment Situation summary tables need linked supplementary evidence; current extraction reads the primary verified release page only.
