@@ -95,3 +95,11 @@ def test_analyze_pipeline_builds_evidence_graph_and_reports_counts():
     assert "evidence_graph=evidence_graph" in source
     assert '"evidence_graph_nodes": evidence_graph["node_count"]' in source
     assert '"evidence_graph_edges": evidence_graph["edge_count"]' in source
+
+
+
+def test_analyze_pipeline_adds_liquidity_and_reference_evidence_sources():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"liquidity_state_events": liquidity_states' in source
+    assert '"reference_levels": all_reference_levels' in source
