@@ -330,6 +330,7 @@ def test_replay_scenarios_cli_is_registered_and_uses_archived_graphs():
     source = source_path.read_text(encoding="utf-8")
     assert 'sub.add_parser(\n        "replay-scenarios"' in source
     assert "build_scenario_replay(" in source
+    assert '"episode_count": report["episode_count"]' in source
     assert 'settings.market_data_dir / "features" / safe_symbol / timeframe' in source
     assert "input_hashes[f\"{timeframe}:evidence_graph\"]" in source
 
