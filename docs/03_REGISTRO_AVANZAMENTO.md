@@ -1965,3 +1965,14 @@ La vista di ricerca degli episodi include i forecast esplicitamente referenziati
 HEAD codice/test: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
 
 A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale esatto, join query-time episodio → decisione → forecast → outcome → sessione, esempi JSON, limiti espliciti su autenticità e assenza di esecuzione. I test sono authored ma NON ESEGUITI.
+
+
+
+## 2026-11-24 — Remediation statica A-017: minimizzazione account identifier
+
+- Rimosso `login` da `MT5Adapter.account_context()`; `cmd_mt5_check` stampa quindi soltanto metadati tecnici non identificativi già previsti dal contratto.
+- Aggiunto `test_account_context_omits_account_login` in `tests/test_mt5_risk_snapshots.py`, con un oggetto MT5 fittizio che contiene intenzionalmente un login.
+- File modificati: `src/market_intelligence/mt5_adapter.py`, `tests/test_mt5_risk_snapshots.py`, `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+- Commit: `c953f5339d33daa6d4b62bcf61508c35037d8174`, `61ee95e263d834123a24154c441300b8d89b1d59`, `1243f489c323bf2f59de213b0e7cd2b0e25a55d8`.
+- Verifica: modifica e test riletti staticamente; test NON ESEGUITO. Nessun import, CLI, connessione MT5, lint, CI/Actions o ordine.
+- Stato: A-017 corretto nel percorso `account_context → cmd_mt5_check`; resta da verificare l'eventuale presenza di identificativi in log/report storici o altri output.
