@@ -103,3 +103,13 @@ def test_analyze_pipeline_adds_liquidity_and_reference_evidence_sources():
     source = source_path.read_text(encoding="utf-8")
     assert '"liquidity_state_events": liquidity_states' in source
     assert '"reference_levels": all_reference_levels' in source
+
+
+
+def test_analyze_pipeline_builds_directional_evidence_bundles():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .evidence_bundle import build_directional_evidence_bundles" in source
+    assert "evidence_bundles = build_directional_evidence_bundles(" in source
+    assert "evidence_bundles=evidence_bundles" in source
+    assert '"evidence_bundles": len(evidence_bundles)' in source
