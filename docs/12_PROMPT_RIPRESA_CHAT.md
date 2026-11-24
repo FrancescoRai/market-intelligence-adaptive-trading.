@@ -124,3 +124,6 @@ Il ledger consensus richiede source_reference e distingue hash dei campi normali
 ### Checkpoint A-062 — 24 novembre 2026
 
 Official Macro Actual Observation Ledger v0.1 implementato e collegato al graph. Il CLI è manual verified transcription, non parser automatico. Revisioni possono arrivare da un successivo release event ma mantengono metrica/reference period; ogni actual punta al proprio release verification ID/hash. Prossimo: parser publisher-specific, poi crosswalk actual↔consensus, poi Decimal surprise/prior revision delta. Test NON ESEGUITI.
+
+
+**Actual period semantics:** every actual preserves both the measured `reference_period` and the publisher page's `publisher_release_reference_period`; they may differ when a later report revises an earlier period. The publishing period is derived from the verified release record.
