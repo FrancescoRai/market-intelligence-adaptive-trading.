@@ -341,8 +341,8 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
     )
     from .macro_actual_ledger import (
         MacroActualLedgerError,
+        load_macro_actual_observations,
         record_macro_actual_observation,
-        validate_macro_actual_observation,
     )
 
     if not args.source_verified:
@@ -400,8 +400,7 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
         if verification.get("available_at") is None:
             raise ValueError("verified publisher release has no system availability timestamp")
 
-        first_seen_at = datetime.now(timezone.utc).isoformat()
-        if datetime.fromisoformat(first_seen_at) < datetime.fromisoformat(
+        if datetime.now(timezone.utc) < datetime.fromisoformat(
             verification["available_at"].replace("Z", "+00:00")
         ):
             raise ValueError("actual transcription cannot predate the verified release observation")
@@ -411,17 +410,15 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
             "publisher_source_id": verification["publisher_source_id"],
             "source_reference": verification["source_url"],
             "source_evidence_sha256": verification["evidence_sha256"],
-            "first_seen_at": first_seen_at,
-            "available_at": first_seen_at,
-            "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
             "extraction_method": "MANUAL_VERIFIED_TRANSCRIPTION",
             "extractor_version": "manual-transcription/0.1.0",
             "epistemic_class": "OBSERVATION",
         }
-        record = validate_macro_actual_observation(record)
-        destination = record_macro_actual_observation(
-            settings.data_dir / "macro" / "actual_observations",
-            record,
+        actual_root = settings.data_dir / "macro" / "actual_observations"
+        destination = record_macro_actual_observation(actual_root, record)
+        record = next(
+            item for item in load_macro_actual_observations(actual_root)
+            if item["actual_observation_id"] == destination.stem
         )
     except (
         RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError,
