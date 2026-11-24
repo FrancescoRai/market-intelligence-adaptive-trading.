@@ -28,16 +28,16 @@ def _json_value(value):
         return None
     if isinstance(value, pd.Timestamp):
         return value.isoformat()
+    if isinstance(value, (list, tuple)):
+        return [_json_value(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _json_value(item) for key, item in value.items()}
     if hasattr(value, "item"):
         value = value.item()
     if pd.isna(value):
         return None
     if isinstance(value, (str, int, float, bool)):
         return value
-    if isinstance(value, (list, tuple)):
-        return [_json_value(item) for item in value]
-    if isinstance(value, dict):
-        return {str(key): _json_value(item) for key, item in value.items()}
     return str(value)
 
 
