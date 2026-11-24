@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.8.0"
-ANALYSIS_VERSION = "mie-0.2.0"
+MARKET_STATE_SCHEMA_VERSION = "0.9.0"
+ANALYSIS_VERSION = "mie-0.3.0"
 
 
 def build_market_state(
@@ -32,6 +32,8 @@ def build_market_state(
     evidence_graph: dict | None = None,
     evidence_bundles: list[dict] | None = None,
     scenarios: list[dict] | None = None,
+    multi_timeframe_context: dict | None = None,
+    methodology_assessments: list[dict] | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -56,6 +58,27 @@ def build_market_state(
     latest = known_bars.iloc[-1] if not known_bars.empty else None
     as_of = clock.isoformat()
     observation_time = latest["time"] if latest is not None else None
+
+    if multi_timeframe_context is not None:
+        if multi_timeframe_context.get("schema_version") != "0.3.0":
+            raise ValueError("Market State requires multi-timeframe-context schema 0.3.0")
+        mtf_as_of = pd.Timestamp(multi_timeframe_context.get("as_of"))
+        mtf_as_of = mtf_as_of.tz_localize("UTC") if mtf_as_of.tzinfo is None else mtf_as_of.tz_convert("UTC")
+        if mtf_as_of > clock:
+            raise ValueError("Multi-timeframe context is newer than Market State as_of")
+
+    for assessment in methodology_assessments or []:
+        if not isinstance(assessment, dict):
+            raise ValueError("Methodology assessments must be objects")
+        if str(assessment.get("instrument", "")).upper() != instrument.upper():
+            raise ValueError("Methodology assessment instrument does not match Market State")
+        assessment_as_of = pd.Timestamp(assessment.get("as_of"))
+        assessment_as_of = (
+            assessment_as_of.tz_localize("UTC")
+            if assessment_as_of.tzinfo is None else assessment_as_of.tz_convert("UTC")
+        )
+        if assessment_as_of > clock:
+            raise ValueError("Methodology assessment is newer than Market State as_of")
 
     def records(frame: pd.DataFrame, time_column: str, limit: int = 20) -> list[dict]:
         if frame.empty or time_column not in frame.columns:
@@ -199,6 +222,8 @@ def build_market_state(
             "available_at",
         ),
         "evidence_bundles": list(evidence_bundles or []),
+        "multi_timeframe_context": multi_timeframe_context,
+        "methodology_assessments": list(methodology_assessments or []),
         "evidence_graph": evidence_graph or {
             "schema_version": "evidence-graph/0.2.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
@@ -209,6 +234,20 @@ def build_market_state(
             "Regime labels are heuristic and not statistically calibrated.",
             "Direction is the latest causal structural trend on the supplied timeframe; it is not multi-timeframe alignment or a trade signal.",
             "Session classification is not implemented yet.",
+            *(
+                ["Multi-timeframe structure is conflicting; no consensus direction is selected."]
+                if multi_timeframe_context is not None
+                and multi_timeframe_context.get("alignment") == "CONFLICTING_TIMEFRAME_EVIDENCE"
+                else []
+            ),
+            *(
+                ["Multi-timeframe evidence is partial or insufficient."]
+                if multi_timeframe_context is not None
+                and multi_timeframe_context.get("alignment") in {
+                    "PARTIAL_DIRECTIONAL_EVIDENCE", "INSUFFICIENT_DIRECTIONAL_EVIDENCE"
+                }
+                else []
+            ),
             *(
                 ["Conflicting structural directions share the latest event timestamp."]
                 if direction_status == "CONFLICTING_EVIDENCE" else []
