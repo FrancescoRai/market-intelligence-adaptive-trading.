@@ -1326,3 +1326,8 @@ Tests authored, not executed. No live provider acquisition.
 ### 51.3 Consensus source provenance boundary
 
 `source_reference` is mandatory. The first local-file CLI hashes canonical normalized input fields and marks the hash basis `NORMALIZED_INPUT_FIELDS`; it does not claim raw provider-response integrity. `provider_updated_at` is retained as a provider-declared timestamp, while system `first_seen_at` remains the availability boundary. Historical provider values without verified historical availability remain ineligible for pre-release use. `source_family_count` is optional and must not be confused with provider count; `source_family_id` is the dependency/deduplication key for downstream analysis.
+
+
+### 51.4 Causal linkage and exact Decimal input
+
+Macro Evidence Graph independently recomputes consensus pre-release status and rejects a schedule event version whose own `available_at` is later than the consensus/release record's `first_seen_at`. This prevents retroactive event-version linkage. Consensus numeric values must enter as decimal strings; binary floats are rejected at ingestion. Tests authored, not executed.
