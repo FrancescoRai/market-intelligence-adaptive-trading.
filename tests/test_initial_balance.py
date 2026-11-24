@@ -57,7 +57,7 @@ def test_initial_balance_rejects_non_divisible_interval_and_invalid_tick():
         build_session_initial_balance(
             bars(), {"RTH": {"timezone": "UTC", "start": "09:00", "end": "16:00"}},
             instrument="NQ", as_of="2026-01-05T10:00:00Z",
-            initial_balance_minutes=60, bar_interval_minutes=20, tick_size=0.25,
+            initial_balance_minutes=60, bar_interval_minutes=25, tick_size=0.25,
         )
     with pytest.raises(ValueError, match="finite and positive"):
         build_session_initial_balance(
