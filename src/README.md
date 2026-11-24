@@ -316,3 +316,6 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Replay episode search accepts a Decision Memory root and returns query-time `decision_memory_linkage` using exact replay ID, scenario ID, instrument and decision cutoff interval.
 - No-Trade Sessions are linked only through already-linked decision IDs and overlapping session intervals.
 - The immutable replay report is not modified; no match is `NOT_RECORDED`, not proof that no decision occurred.
+
+- Episode query views follow explicit Decision Memory `forecast_refs` into Forecast Ledger and Outcome Ledger, yielding an exact episode → decision → forecast → outcome chain.
+- Outcomes remain separate immutable records; condition match statuses are not P&L, win rate, expectancy or edge.
