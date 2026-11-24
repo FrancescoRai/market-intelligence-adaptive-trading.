@@ -173,3 +173,31 @@ def test_bls_release_loader_rejects_normalized_event_tampering(tmp_path):
 
     with pytest.raises(ReleaseCalendarError, match="does not match raw HTML"):
         load_bls_release_snapshots(tmp_path)
+
+
+
+def test_latest_bls_schedule_snapshot_replaces_current_event_set(tmp_path):
+    first_payload = schedule_html()
+    first_events, first_metadata = parse_bls_release_schedule(
+        first_payload, release_type="CPI", retrieved_at=RETRIEVED_1
+    )
+    write_bls_release_snapshot(first_payload, first_events, first_metadata, tmp_path)
+
+    latest_payload = (
+        "<table><tr><th>Reference Month</th><th>Release Date</th><th>Release Time</th></tr>"
+        "<tr><td>December 2026</td><td>Jan. 13, 2027</td><td>08:30 AM</td></tr></table>"
+    ).encode()
+    latest_events, latest_metadata = parse_bls_release_schedule(
+        latest_payload, release_type="CPI", retrieved_at=RETRIEVED_2
+    )
+    write_bls_release_snapshot(latest_payload, latest_events, latest_metadata, tmp_path)
+
+    versions, archive = load_bls_release_snapshots(
+        tmp_path, as_of="2026-11-24T14:00:00+00:00"
+    )
+
+    assert len(versions) == 2
+    assert archive["event_version_count"] == 2
+    assert [event["event_id"] for event in archive["current_schedule_events"]] == [
+        "BLS_CPI:2026-12"
+    ]
