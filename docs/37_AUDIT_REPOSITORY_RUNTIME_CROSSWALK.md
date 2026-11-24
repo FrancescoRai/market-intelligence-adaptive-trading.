@@ -1562,3 +1562,21 @@ The consensus ledger requires `source_reference`. Current CLI hashes canonical n
 - Il valore consensus è ora obbligatoriamente una stringa decimale; float binari rifiutati.
 - Il grafo ricalcola autonomamente il point-in-time status e richiede che la versione calendario collegata fosse già disponibile al first_seen del record release/consensus. Vietato il linkage retroattivo a snapshot calendario osservati successivamente.
 - Test aggiunti: calendario successivo al first_seen (`d235f96`), input float (`e756893`). Hardening code: Decimal string (`b7da34f`, `75b6027`), causal linkage (`aaa2902`). NON ESEGUITI.
+
+
+## A-062 — Official Macro Actual Observation Ledger
+
+**Status:** implementation and deterministic tests authored; no tests executed; no automatic extraction parser/provider activated.
+
+Files: `src/market_intelligence/macro_actual_ledger.py`, `src/market_intelligence/cli.py`, `src/market_intelligence/macro_evidence_graph.py`, `tests/test_macro_actual_ledger.py`, `tests/test_macro_evidence_graph.py`, `tests/test_cli.py`.
+
+- Added immutable schema `macro-actual-observation/0.1.0` with Decimal-string values, metric semantics, reference period, publisher/source identity, raw official release evidence hash and extraction method/version.
+- `record-macro-actual --input ... --source-verified` accepts only reviewed manual transcription linked to a public `VERIFIED_PUBLISHED` v0.2 release verification with explicit non-unlinked event version.
+- Publisher/source URL/raw evidence hash are derived from and checked against the stored release verification; callers cannot forge these fields.
+- `first_seen_at`/`available_at` are assigned by the ledger at local ingestion. No backdating to publisher release time.
+- `INITIAL` and `REVISION_n` are separate immutable records. Revisions must chain to the immediately previous record and preserve metric/unit/reference-period semantics. A later release event can publish a revision for an earlier reference period; release event/version and raw evidence may therefore change across the chain.
+- `analyze-macro` loads actual records at cutoff. Macro Evidence Graph v0.3 adds actual nodes and `EXTRACTED_FROM_VERIFIED_RELEASE` / `REVISES` edges.
+- No surprise calculation, metric crosswalk, automatic HTML table extraction or trading interpretation yet.
+- Tests authored: ledger, revision chain, provenance, cutoff, graph linkage, CLI gating. NOT EXECUTED.
+
+Next: build publisher-specific extraction adapters with explicit table/row/column semantics and source-location evidence; then an actual↔consensus metric crosswalk; only after strict comparability implement Decimal surprise and prior revision delta separately.
