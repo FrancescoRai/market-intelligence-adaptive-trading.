@@ -1637,3 +1637,23 @@ Aggiunti/aggiornati test in test_evidence_graph.py, test_scenario_engine.py, tes
 - Review statica finale: rimossa una definizione helper duplicata; validata la coerenza tra chiavi di source_coverage_by_timeframe e timeframe del grafo; normalizzati i selettori timeframe senza mutare la configurazione; corretta un'asserzione statica CLI non allineata al punto d'integrazione.
 - Test aggiuntivi per coverage map incoerente e whitespace nei selettori. Tutti i test restano NON ESEGUITI.
 - Commit di rifinitura: 924f7eb6, 9b7eff95, 5434df39, 3d1b3d44, 14f944f0, 238df14b, 19920fd5, d97efd91.
+
+
+## 2026-11-24 — Prima tranche Macro Data Acquisition
+
+**Obiettivo:** iniziare l'acquisizione macro/intermarket con una fonte ufficiale zero-cost-first, senza confondere observation date e publication/availability time.
+
+### Codice aggiunto
+- src/market_intelligence/macro_data.py: contratto MacroObservation 0.1.0; Decimal, unità/frequenza/geografia, source ID/URL, observation_date, retrieved_at, available_at, published_at, vintage/revision fields, epistemic class, validazione timezone e metodo known_by(cutoff).
+- src/market_intelligence/treasury_rates.py: adapter read-only U.S. Treasury XML per curve nominali e reali; parsing Atom/OData; missing values per serie; SHA-256 del payload; raw XML e snapshot JSON persistiti con replace atomico.
+- src/market_intelligence/cli.py: comando sync-treasury-rates con anno, curva nominal/real e timeout configurabile.
+- Archivio previsto: data/macro/treasury_rates/{curve}/year=YYYY; nessun dato scaricato in questa sessione.
+
+### Integrità temporale
+La fonte documenta la data di osservazione ma non fornisce all'adapter un publication timestamp storico verificato né una storia vintage/revision completa. published_at resta null. available_at è il primo momento in cui il sistema osserva il dato (retrieved_at). I record non sono utilizzabili in replay con cutoff precedente alla prima acquisizione. Nessun release time viene inventato.
+
+### Test e stato
+Aggiunti tests/test_macro_data.py e tests/test_treasury_rates.py; esteso tests/test_cli.py. Test NON ESEGUITI. Endpoint live, nomi campi, licenza e qualità del feed restano da verificare; Source Registry SRC-TREASURY-DAILY-RATES-XML-2026-A resta DISCOVERED. Nessun dato acquisito, nessun import/test/lint/CI/backtest/MT5/ordine eseguito.
+
+### Limiti
+Non sono ancora presenti consensus/actual/revisions, calendar, FRED/BLS/BEA ingestion, intermarket features, macro Evidence Graph integration o Forecast Ledger. Nessun valore Treasury produce direzione o segnale.
