@@ -202,3 +202,18 @@ def test_analyze_macro_wires_verified_treasury_snapshots_to_curve_features():
     assert "load_treasury_snapshots(source_root)" in source
     assert "build_treasury_curve_features(records, as_of=as_of)" in source
     assert 'target = settings.data_dir / "macro" / "macro_context.json"' in source
+
+
+
+def test_treasury_acquisition_is_blocked_until_source_review_confirmation():
+    from argparse import Namespace
+    from market_intelligence.cli import cmd_sync_treasury_rates
+
+    result = cmd_sync_treasury_rates(Namespace(
+        source_verified=False,
+        curve="nominal",
+        year=2026,
+        timeout=30.0,
+    ))
+
+    assert result == 2
