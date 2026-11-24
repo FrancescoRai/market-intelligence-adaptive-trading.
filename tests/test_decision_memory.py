@@ -86,6 +86,7 @@ def test_decision_is_immutable_and_preserves_explicit_no_trade_rationale(tmp_pat
     assert stored["risk_assessment"]["status"] == "BLOCKED"
     assert stored["authorization"]["status"] == "NOT_REQUESTED"
     assert stored["execution_status"] == "NOT_PERFORMED_BY_DECISION_MEMORY"
+    assert "The payload SHA-256 detects mismatches but is not a digital signature." in stored["limitations"]
     assert len(list_decisions(tmp_path, instrument="nas100")) == 1
 
 
@@ -142,6 +143,7 @@ def test_no_trade_session_can_declare_unverified_execution_status(tmp_path):
     stored = load_no_trade_session(tmp_path, "session_nas100_20261124")
     assert stored["session_result"] == "NO_TRADE_DECLARED"
     assert stored["execution_verification"]["status"] == "NOT_VERIFIED"
+    assert "NO_TRADE_DECLARED does not prove absence of external execution." in stored["limitations"]
     assert len(list_no_trade_sessions(tmp_path, instrument="NAS100")) == 1
 
 
