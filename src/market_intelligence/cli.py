@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import sys
 from pathlib import Path
@@ -48,8 +49,6 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
 
 def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
     """Acquire official daily Treasury nominal or real yield-curve observations."""
-    from datetime import datetime, timezone
-
     from .treasury_rates import (
         TreasuryFeedError,
         fetch_treasury_xml,
@@ -501,9 +500,7 @@ def build_parser() -> argparse.ArgumentParser:
         "sync-treasury-rates",
         help="Acquisisce la curva Treasury ufficiale nominale o reale (read-only)",
     )
-    treasury.add_argument("--year", type=int, default=__import__("datetime").datetime.now(
-        __import__("datetime").timezone.utc
-    ).year)
+    treasury.add_argument("--year", type=int, default=datetime.now(timezone.utc).year)
     treasury.add_argument("--curve", choices=("nominal", "real"), default="nominal")
     treasury.add_argument("--timeout", type=float, default=30.0)
     treasury.set_defaults(func=cmd_sync_treasury_rates)
