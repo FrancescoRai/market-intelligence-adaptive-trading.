@@ -1,0 +1,207 @@
+# Macro Release Verification, Consensus & Surprise Contract
+
+**Document status:** design baseline / runtime implementation pending  
+**Date:** 24 November 2026  
+**Scope:** official release verification, point-in-time consensus capture, numerical surprise calculation and integration boundaries.
+
+## 1. Purpose
+
+The Macro Intelligence Engine must distinguish four different facts:
+
+1. A release was scheduled.
+2. The publisher actually made the release available.
+3. The system first observed the release.
+4. A numerical result and a pre-release expectation were available to the system.
+
+These facts must never be collapsed into one `released` boolean or one timestamp.
+
+This contract is source-agnostic at the normalized boundary. Publisher-specific acquisition and parsing remain isolated adapters.
+
+## 2. Temporal model
+
+Every release record must preserve separate fields:
+
+- `scheduled_at`: publisher calendar expectation; not proof of publication.
+- `publisher_declared_release_at`: exact timestamp stated by the publisher (for example, an embargo-until notice); not independently proof that the page was public at that instant.
+- `first_seen_at`: first successful observation by this system.
+- `last_verified_at`: most recent successful source verification.
+- `available_at`: when the evidence became available to this system. For system-observed pages this is `first_seen_at`, never backdated.
+- `actual_published_at`: nullable. Populate only when the publisher exposes a verifiable actual publication timestamp under a documented source contract. Do not copy `scheduled_at`, an embargo timestamp or a provider's snapshot time into this field.
+
+When a publisher states an exact release/embargo time but the system only observes the page later, preserve the declared instant and the observation instant separately. The actual public-availability interval is bounded by those observations; do not invent a more precise timestamp.
+
+## 3. Release verification record
+
+Target schema: `macro-release-verification/0.1.0`.
+
+Required identity and evidence:
+
+- stable `event_id` and `event_version_id`;
+- `publisher_source_id`, `publisher_name`, `release_type`;
+- `reference_period` and expected release title/label;
+- expected schedule reference and optional `scheduled_at`;
+- canonical HTTPS `source_url`, allowlisted host and path;
+- `publisher_declared_release_at`, timezone and source statement kind, nullable;
+- `first_seen_at`, `last_verified_at`, `available_at`, availability basis;
+- SHA-256 of the exact raw response bytes and a durable raw-source locator;
+- verification method, matched title/period, warnings and limitations;
+- `verification_status` and `public_data_eligible`.
+
+Allowed verification states:
+
+- `VERIFIED_PUBLISHED`: allowlisted publisher page is retrievable and the release identity/reference period match; retrieval is not before any declared embargo/release time.
+- `EMBARGOED_OR_EARLY_ACCESS`: matching content is visible to the acquisition process before the publisher-declared release instant; numerical content is not eligible for public market replay.
+- `NOT_YET_OBSERVED`: no matching public release evidence was obtained.
+- `SCHEDULE_MISMATCH`: source release date/time or identity conflicts with the scheduled event.
+- `SOURCE_UNAVAILABLE`: request failed, timed out, redirected outside the allowlist or returned an invalid response.
+- `INSUFFICIENT_EVIDENCE`: a page exists but title, reference period, publication statement or other required evidence cannot be established.
+
+A page's existence, a calendar status of `released`, elapsed schedule time, a search-engine crawl date or a provider snapshot timestamp alone is insufficient to verify publication.
+
+## 4. Initial official publisher scope
+
+### BLS
+
+Existing schedule support remains limited to CPI and Employment Situation until additional release pages are reviewed. Actual-release verification should use the corresponding official news-release pages, not the schedule table or the delayed BLS API alone.
+
+BLS states that economic news releases appear on its homepage within seconds of their official release time. PFEI release times are generally 08:30 America/New_York. A page's embargo notice and matching reference month are useful publisher evidence; the system's first retrieval remains its own `available_at`.
+
+Official references:
+- https://www.bls.gov/about-bls/dissemination.htm
+- https://www.bls.gov/news.release/cpi.htm
+- https://www.bls.gov/news.release/empsit.htm
+- https://www.bls.gov/schedule/news_release/cpi.htm
+- https://www.bls.gov/schedule/news_release/empSit.htm
+
+### BEA
+
+Add the BEA release schedule as a separate official publisher source. It covers GDP estimates, Personal Income and Outlays/PCE, international trade and other national accounts releases. Schedule entries and linked release articles are distinct evidence records.
+
+BEA release pages may include an explicit `EMBARGOED UNTIL RELEASE AT ...` statement. Parse and preserve this publisher-declared timestamp, title, release stage and reference period; never infer exact public availability from the schedule alone.
+
+Official references:
+- https://www.bea.gov/news/schedule
+- https://www.bea.gov/news/schedule/full
+- https://www.bea.gov/news/
+
+### Federal Reserve
+
+FOMC meetings, statements, implementation notes, press conferences, SEP materials and minutes are central-bank policy events, not ordinary numerical macro surprises. Preserve event type and document type separately. Minutes have their own later publication event and must not inherit the statement's release timestamp.
+
+Official references:
+- https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+- https://www.federalreserve.gov/monetarypolicy/materials/
+- https://www.federalreserve.gov/faqs/federal-open-market-committee-fomc-not-public.htm
+
+## 5. Consensus observation contract
+
+Target schema: `macro-consensus-observation/0.1.0`.
+
+A consensus observation must identify:
+
+- event and exact metric;
+- measure definition, unit, reference period;
+- seasonal adjustment, rate basis and release stage where applicable;
+- value as a decimal string/Decimal;
+- `forecast_type`: `SURVEY_CONSENSUS`, `PROVIDER_CONSENSUS` or `MODEL_ESTIMATE`;
+- provider/source identity, aggregation method and source-family count when available;
+- source edition/record ID and payload hash;
+- provider update time, `first_seen_at`, `available_at` and `cutoff_verified`;
+- historical basis and any limitation on original pre-release availability.
+
+A model estimate is never silently substituted for market consensus. A provider's median/blend is not described as a survey consensus unless its underlying survey definition supports that claim. Source-family count is not the same as the number of individual forecasters.
+
+Persist successive consensus snapshots append-only. A final pre-release snapshot may be frozen for surprise calculation, but earlier snapshots must remain available for reconstructing consensus evolution.
+
+Historical provider data with unknown or unverified `available_at` is not eligible for point-in-time replay, even if the provider returns a historical value today.
+
+## 6. Surprise calculation
+
+Target schema: `macro-surprise/0.1.0`.
+
+The raw surprise is:
+
+`surprise = actual - consensus`
+
+The calculation is permitted only when actual and consensus have matching:
+
+- metric identity and definition;
+- reference period;
+- unit and scale;
+- seasonal-adjustment basis;
+- rate basis (for example m/m, y/y, q/q SAAR);
+- release stage where stage changes the measure.
+
+Use Decimal arithmetic. No implicit conversion, interpolation or forward-fill.
+
+Keep distinct:
+- raw surprise;
+- absolute/relative surprise when mathematically meaningful and denominator rules are declared;
+- standardized surprise only when a point-in-time historical distribution with stable metric definitions is available;
+- prior-period revision and revised-prior delta.
+
+If actual or consensus is missing, incompatible or not point-in-time eligible, return `NOT_COMPUTABLE` with explicit reasons. Do not substitute zero.
+
+A surprise is a measurement, not a bullish/bearish instruction. Directional interpretation belongs to a later context model and must account for market expectations, policy reaction, cross-asset response and regime.
+
+## 7. Finance Calendar provider evaluation
+
+`Finance Calendar` is a candidate provider, not an approved dependency.
+
+Public documentation reviewed on 24 November 2026 describes:
+- Free Developer as schedule-only (10 requests/day, 100/month; no numerical actual/consensus/history);
+- Starter at USD 4.99/month (250 requests/day, 5,000/month) with recorded figures, history and integration routes;
+- forecast coverage across 60 headline measures in 10 economies;
+- a forecast blend updated hourly and frozen at release, with measure/unit/update time/source-family count;
+- historical public survey aggregates that are explicitly distinct from event-matched market consensus;
+- source-edition and first-print metadata whose coverage and availability clocks vary by measure.
+
+The API launched on 31 August 2026. Its short operating history, per-series coverage, first-print qualification, exact pre-release availability, field provenance, service health, source rights and plan limits require independent review. A provider `released` status does not by itself prove an actual value was captured.
+
+No account, subscription, API key or live request is authorized by this document. Keep the provider in `DISCOVERED / EVALUATION_PENDING` until a deliberate source approval. If later adopted, retain source attribution and publisher rights and do not treat provider data as the sole source of official actuals.
+
+References:
+- https://www.financecalendar.com/api/
+- https://www.financecalendar.com/api/reference/
+- https://www.financecalendar.com/api/coverage/
+- https://www.financecalendar.com/api/terms/
+
+## 8. Integration boundaries
+
+- Release verification, official observation, consensus and surprise are separate records.
+- Macro Evidence Graph nodes must retain epistemic class and exact source/metric IDs.
+- Macro daily context remains separate from intraday technical graphs until explicit mapping, freshness, timezone, market-session and horizon policies are approved.
+- Scenario Engine may consume macro observations only through explicit, versioned conditions; no automatic direction or trade authorization.
+- Risk Engine remains deterministic and independent of provider narratives or LLM outputs.
+- No macro release adapter may place orders, authorize orders or bypass the Risk Gate.
+
+## 9. Deterministic acceptance criteria
+
+Tests must cover:
+1. matching BLS/BEA page with declared release time and exact reference period;
+2. early/embargoed page observed before declared time;
+3. schedule/page timestamp mismatch;
+4. wrong publisher host, redirect or path;
+5. title or reference-period mismatch;
+6. missing/ambiguous embargo time;
+7. DST transitions for America/New_York;
+8. duplicate observation and changed source content;
+9. immutable first-seen snapshots and as-of retrieval;
+10. consensus snapshots before and after release;
+11. null consensus/actual and explicit zero values;
+12. unit, seasonal-adjustment, period and release-stage mismatch;
+13. revision to prior values without overwriting the original record;
+14. raw surprise vs standardized surprise eligibility;
+15. provider historical values with unknown availability rejected from point-in-time replay.
+
+Tests may be authored but must not be executed while the current operating restriction remains active.
+
+## 10. Current status
+
+- BLS schedule: existing runtime, CPI and Employment Situation only.
+- BLS actual publication verification: not implemented.
+- BEA schedule and actual publication verification: not implemented.
+- FOMC event/document verification: not implemented.
+- Consensus provider: none selected.
+- Surprise engine: not implemented.
+- No live source acquisition or paid provider activation performed.
