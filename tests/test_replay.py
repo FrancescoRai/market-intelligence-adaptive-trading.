@@ -170,6 +170,18 @@ def test_replay_macro_observation_enters_only_at_first_seen_availability():
     assert report["snapshots"][0]["macro_context"]["node_count"] == 0
     assert report["snapshots"][1]["macro_context"]["node_count"] == 1
     assert report["snapshots"][1]["macro_context"]["latest_features"] == []
+    empty_macro_report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+        macro_observations=[],
+    )
+    assert empty_macro_report["replay_id"] != report["replay_id"]
 
 
 
