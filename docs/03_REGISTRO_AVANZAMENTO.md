@@ -1516,3 +1516,14 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Definita la necessità di una TradingCalendarPolicy versionata: timezone IANA, reset broker, overnight, festività e DST. La data locale del dispositivo non determina il trading day.
 - Separati realized/unrealized P&L, commissioni/swap/fee e depositi/prelievi; cash flow non deve creare falsi HWM o drawdown. Formula daily loss e metodo HWM richiedono approvazione specifica account.
 - Runtime assente; nessun test/import/lint/CI/MT5 eseguito. Docs/40 è ancora solo contratto, A-015 non validato e docs/17 §32.4 NON CHIUSO.
+
+
+
+## 2026-11-24 — FVG primitive collegata al Market State
+
+- Integrata `detect_fair_value_gaps` nel comando `analyze-features`: la pipeline produce e persiste `fvg_events.parquet`.
+- Market State espone `fair_value_gaps` e applica il cutoff point-in-time `available_at <= as_of`; schema incrementato da 0.2.0 a 0.3.0.
+- Aggiunti test per esclusione degli eventi FVG futuri e presenza del detector nel wiring CLI. Test NON ESEGUITI.
+- Il detector resta una primitive geometrica comune: non equivale a AMD, BPR, mitigazione, opportunità o segnale.
+- Modificato docs/17 §32.4 per distinguere il blocco sugli adapter metodologici dalla costruzione consentita di primitive source-agnostic e pipeline generale. Il gate adapter resta NON CHIUSO.
+- Nessun MT5 invocato, nessun ordine, nessuna CI/Actions.
