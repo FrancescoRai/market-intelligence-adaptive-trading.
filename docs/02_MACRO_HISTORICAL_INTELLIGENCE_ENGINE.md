@@ -522,3 +522,10 @@ The numerical surprise engine is deliberately not started yet: first build the o
 A first actual-value ledger is now implemented and connected to `analyze-macro`. It stores immutable actual observations linked to a public verified release record, preserving exact decimal string, metric definition, unit, reference period, seasonal adjustment, rate basis, publisher, source URL, raw release-page evidence hash and system first-seen availability. Initial print and revisions are separate records with explicit predecessor IDs. A later publisher release may carry a revision to an earlier reference period, so release event/version and raw evidence may differ while metric/period semantics remain fixed.
 
 The current ingestion command is a manual, reviewed transcription (`record-macro-actual`), not an automatic parser. It cannot backdate availability. The graph exposes actual nodes and exact release/revision edges. Automatic extraction and Decimal surprise remain future work; no value is inferred from a headline or from an unverified source.
+
+
+## Exact publisher HTML table extraction — first deterministic primitive
+
+The runtime now inventories tables from an immutable verified release page and can extract a numeric cell only when a reviewed selector pins the table fingerprint, row/column coordinates and exact expected labels. It preserves raw cell text, table fingerprint, labels and currency/percent affixes; no fuzzy matching or unit conversion. The actual ledger and graph retain this extraction evidence.
+
+This does not yet mean that macro actuals are automatically discovered. Source-specific metric selectors still need to be reviewed and configured. The primary release page is the only current input; separate Employment Situation table pages need linked supplementary evidence. No production selector pack or real-page parser validation has been performed yet.
