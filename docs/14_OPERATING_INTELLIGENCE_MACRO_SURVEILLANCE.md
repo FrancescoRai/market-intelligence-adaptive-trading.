@@ -384,3 +384,17 @@ Feature attuali:
 - US_TREASURY_10Y_BREAKEVEN_PROXY_BP = nominal 10Y meno real 10Y, in basis points.
 
 Le due curve devono avere la stessa observation_date; non vengono interpolate o forward-filled. Il breakeven resta un proxy: non separa expected inflation, inflation-risk premium e TIPS-liquidity premium. Le feature sono CALCULATION, non forecast, causal claim o bias direzionale. Se manca una serie, la relativa feature resta assente e viene dichiarata nei missing inputs.
+
+
+
+## Aggiornamento runtime — Forecast & No-Trade Ledger (24 novembre 2026)
+
+È stata aggiunta la prima slice di src/market_intelligence/forecast_ledger.py:
+- record immutabili distinti per FORECAST e NO_TRADE;
+- information_cutoff, issued_at, orizzonte e riferimenti alle evidenze con available_at;
+- validazione che nessuna evidenza del forecast sia successiva al cutoff informativo;
+- outcome separati dal forecast originale, collegati tramite forecast_id e valutabili solo dopo la fine dell'orizzonte dichiarato;
+- envelope JSON con SHA-256 del payload, scrittura esclusiva e retry idempotente solo se il contenuto è identico;
+- test contrattuali in tests/test_forecast_ledger.py.
+
+Limiti: storage iniziale file-based JSON, non SQLite; nessuna CLI o integrazione automatica con Scenario Engine; nessuna probabilità, calibrazione, scoring o edge prodotto. La scrittura è append-only a livello di record, ma un'interruzione durante la creazione può lasciare un file incompleto: il loader rileva record illeggibili/hash mismatch e fallisce, senza tentare riparazioni. Test NON ESEGUITI. Nessun import, lint, replay, backtest, CI/Actions o operazione MT5 eseguiti.
