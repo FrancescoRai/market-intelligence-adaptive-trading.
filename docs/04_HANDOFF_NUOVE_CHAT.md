@@ -2530,3 +2530,24 @@ Test authored, NOT EXECUTED. Nessuna pagina reale acquisita, nessun selector pac
 ### Prossima attività
 Static review della nuova doppia provenienza e poi prima acquisizione locale controllata di pagine BLS CPI e BEA Personal Income and Outlays già passate da release verification. Eseguire inspector e definire selector pack versionati solo da fingerprint/coordinate osservati. Dopo CPI/PCE, processare Employment Situation Summary Table B tramite supplementary evidence. Non calcolare Decimal surprise finché actual↔consensus crosswalk non prova comparabilità rigorosa.
 Commit di implementazione A-065 su `main`: `721557cee16caf62c2071054bc50252ac081c81d`.
+
+
+## Handoff — 24 novembre 2026: A-066 Market State structural direction
+
+A-066 aggiunge una prima direzione strutturale causale nel Market State. La direzione deriva esclusivamente dall'ultimo evento strutturale disponibile con `resulting_trend` pari a BULLISH o BEARISH, entro il cutoff `as_of`. Non viene dedotta dal colore dell'ultima candela né dal regime euristico.
+
+Il record espone:
+- `market_state.direction`: BULLISH, BEARISH o UNKNOWN;
+- `market_state.direction_status`: AVAILABLE, NO_DIRECTIONAL_EVIDENCE, INSUFFICIENT_DATA o CONFLICTING_EVIDENCE;
+- `market_state.direction_evidence`: timestamp e nome dell'evento che giustifica la direzione, se disponibile.
+
+Se non esiste una barra OHLC completata, la direzione resta UNKNOWN. Se eventi all'ultimo timestamp disponibile sono discordanti, il sistema non sceglie arbitrariamente: resta UNKNOWN e marca il conflitto. La direzione è riferita al timeframe in input; non è ancora allineamento multi-timeframe, scenario, previsione o trade signal.
+
+Versioni: Market State schema 0.8.0; analysis mie-0.2.0. Test deterministici aggiunti ma NON ESEGUITI. Nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+Commit:
+- implementazione: `ccd1ea66cf3db7db8c526a8f577f7d21a6da1107`;
+- versionamento analysis: `28bc09e655d0c4dc16c2013c51344ec178c33c6e`;
+- test: `3c840ee98d1fa564eee20108ddfac15f44f9df64`.
+
+**Prossima attività concreta:** costruire il collegamento multi-timeframe tra contesto superiore, struttura intermedia e struttura operativa, conservando divergenze e disponibilità temporale. Non convertire una direzione singola in decisione operativa.
