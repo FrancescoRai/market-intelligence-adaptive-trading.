@@ -1293,3 +1293,18 @@ Confini:
 La prossima estensione deve collegare il record alla versione esatta dell'evento calendario e completare il target envelope. Successivamente: consensus observations point-in-time append-only, snapshot pre-release immutabili, Decimal surprise e revision delta separato. Nessuna direzione automatica e nessuna autorizzazione di ordine.
 
 Questa tranche è infrastrutturale e source-agnostic; è ammessa dal gate docs/17 §32.4. Il gate metodologico Pine resta NON CHIUSO e nessun adapter TrendSurfer/AMD/Contrarian è autorizzato.
+
+
+### 51.1 Release verification envelope v0.2 — calendar event identity
+
+The publisher-page verifier now records `event_version_id`, `event_version_source_id`, `event_version_link_status` and `publisher_statement_kind`.
+
+For BLS, `verify-macro-release` must resolve the exact `event_version_id` from the locally archived BLS calendar snapshots and verify event identity, release code, reference period and source. The exact selected version is carried into the release-verification record; a conflicting supplied schedule time fails closed.
+
+For BEA, the record may preserve an externally supplied event-version reference, but its state is `EXTERNAL_REFERENCE_UNVERIFIED` until a BEA schedule adapter and version archive exist. A deterministic derived ID is marked `UNLINKED`; it is not evidence of a calendar match.
+
+Publisher statement classification is explicit: `EMBARGO_NOTICE`, `RELEASE_STATEMENT` or `NONE`. The classifier does not turn the statement into a numeric actual observation and does not populate `actual_published_at`.
+
+Schema is `macro-release-verification/0.2.0`. The reader remains compatible with immutable `0.1.0` records and labels their missing linkage/classification as legacy unknowns. Macro Evidence Graph exposes the new fields without changing directional or execution semantics.
+
+Remaining: implement BEA schedule ingestion and exact linkage; review actual publisher parsing against live official pages only after explicit source approval; implement numerical official actual observations separately. No tests or live acquisition executed.
