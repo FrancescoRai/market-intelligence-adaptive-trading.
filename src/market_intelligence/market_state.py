@@ -302,6 +302,16 @@ def build_market_state(
                 else []
             ),
             *(
+                ["TPO is a bar-range proxy: OHLC high/low is assigned to time brackets and does not reveal the exact traded-price path."]
+                if not available_tpo.empty
+                else []
+            ),
+            *(
+                ["TPO bar-range proxy is not exchange-grade Market Profile; validate against trade-level data before interpreting value."]
+                if not available_tpo.empty
+                else []
+            ),
+            *(
                 ["Multi-timeframe structure is conflicting; no consensus direction is selected."]
                 if multi_timeframe_context is not None
                 and multi_timeframe_context.get("alignment") == "CONFLICTING_TIMEFRAME_EVIDENCE"
