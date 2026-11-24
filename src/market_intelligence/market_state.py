@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.7.0"
+MARKET_STATE_SCHEMA_VERSION = "0.8.0"
 ANALYSIS_VERSION = "mie-0.1.0"
 
 
@@ -114,6 +114,41 @@ def build_market_state(
                     "CONTRACTING" if float(ratio) <= 0.7 else "NORMAL"
                 )
 
+    direction = "UNKNOWN"
+    direction_status = "INSUFFICIENT_DATA" if latest is None else "NO_DIRECTIONAL_EVIDENCE"
+    direction_evidence = None
+    if latest is not None and not structure_events.empty:
+        if {"event_time", "resulting_trend"}.issubset(structure_events.columns):
+            directional_events = structure_events.copy()
+            directional_events["event_time"] = pd.to_datetime(
+                directional_events["event_time"], utc=True, errors="coerce"
+            )
+            directional_events = directional_events.loc[
+                directional_events["event_time"].notna()
+                & (directional_events["event_time"] <= clock)
+                & directional_events["resulting_trend"].isin(["BULLISH", "BEARISH"])
+            ]
+            if not directional_events.empty:
+                latest_event_time = directional_events["event_time"].max()
+                latest_events = directional_events.loc[
+                    directional_events["event_time"] == latest_event_time
+                ]
+                latest_directions = set(latest_events["resulting_trend"].astype(str))
+                if len(latest_directions) > 1:
+                    direction_status = "CONFLICTING_EVIDENCE"
+                else:
+                    direction = next(iter(latest_directions))
+                    direction_status = "AVAILABLE"
+                    selected = latest_events.iloc[-1]
+                    direction_evidence = {
+                        "event_time": selected["event_time"].isoformat(),
+                        "structure_event": (
+                            str(selected["structure_event"])
+                            if pd.notna(selected.get("structure_event")) else None
+                        ),
+                        "resulting_trend": direction,
+                    }
+
     return {
         "schema_version": MARKET_STATE_SCHEMA_VERSION,
         "analysis_version": ANALYSIS_VERSION,
@@ -124,7 +159,9 @@ def build_market_state(
         "data_quality": data_quality,
         "market_state": {
             "regime": regime_label,
-            "direction": "UNKNOWN",
+            "direction": direction,
+            "direction_status": direction_status,
+            "direction_evidence": direction_evidence,
             "volatility_state": volatility_state,
             "session": "UNKNOWN",
         },
@@ -170,7 +207,12 @@ def build_market_state(
         "scenarios": list(scenarios or []),
         "uncertainties": [
             "Regime labels are heuristic and not statistically calibrated.",
-            "Direction and session classification are not implemented yet.",
+            "Direction is the latest causal structural trend on the supplied timeframe; it is not multi-timeframe alignment or a trade signal.",
+            "Session classification is not implemented yet.",
+            *(
+                ["Conflicting structural directions share the latest event timestamp."]
+                if direction_status == "CONFLICTING_EVIDENCE" else []
+            ),
         ],
         "missing_information": (
             list(missing_information or []) +
