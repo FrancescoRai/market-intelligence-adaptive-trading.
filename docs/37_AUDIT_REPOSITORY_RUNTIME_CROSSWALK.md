@@ -1453,3 +1453,5 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 **Estensione A-057:** `search-replay-memory` arricchisce la vista di ogni episodio con Decision Memory tramite join esatto su source_replay_id, scenario_id, strumento e intervallo decision_at. Le No-Trade Sessions si collegano tramite decision_ids e sovrapposizione degli intervalli. È linkage query-time; i replay immutabili non sono modificati e l'assenza di match non viene interpretata come assenza di decisioni.
 
 **Estensione A-057:** il collegamento query-time segue anche `decision.forecast_refs` fino a Forecast Ledger e Outcome Ledger. La catena episodio → decisione → forecast → outcome usa riferimenti espliciti, non somiglianze. Gli outcome di condizione non sono trattati come P&L o edge.
+
+**Limite integrità:** il digest SHA-256 rileva mismatch rispetto al payload salvato ma non è una firma digitale. Non autentica identità dell'attore, approvazione esterna, evidenze o riconciliazione broker.
