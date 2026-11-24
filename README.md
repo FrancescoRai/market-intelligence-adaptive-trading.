@@ -374,3 +374,5 @@ I filtri sono relazionali ed esatti. Il risultato mantiene esplicito se la sessi
 La ricerca `search-replay-memory` include anche i collegamenti esatti ai record Decision Memory e alle No-Trade Sessions quando coincidono replay ID, scenario, strumento e intervallo temporale. Il collegamento è query-time e non modifica i report storici immutabili.
 
 Quando una decisione collegata contiene `forecast_refs`, la vista dell'episodio include anche il Forecast Ledger e gli outcome associati. Il collegamento è esplicito tramite ID; gli outcome di condizione non vengono interpretati come redditività o edge.
+
+I record Decision Memory usano un hash SHA-256 per rilevare mismatch del payload, ma non una firma digitale: autore, approvazioni esterne, attestazioni e riconciliazioni non sono autenticati indipendentemente.
