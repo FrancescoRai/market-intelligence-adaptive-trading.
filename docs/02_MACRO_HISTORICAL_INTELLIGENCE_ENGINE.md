@@ -475,3 +475,12 @@ Il modello distingue observation_id (identità del contenuto) da observation_ver
 ### Raw-to-normalized reconciliation
 
 I loader Treasury e BLS non si limitano più a verificare raw payload hash e observation identity: rianalizzano il payload raw con i parametri registrati nello snapshot e confrontano l'intero output normalizzato e i metadata. Un record locale alterato con ID ricalcolato viene rifiutato se non corrisponde al parser sul payload originale. Questo prova la coerenza della trasformazione raw→normalized, non l'autenticità crittografica della fonte. Test scritti ma NON ESEGUITI.
+
+
+## BLS release calendar event engine (24 novembre 2026)
+
+`economic_calendar.py` aggiunge un adapter read-only per le pagine ufficiali CPI ed Employment Situation. Il parser accetta soltanto le due URL allowlisted, estrae reference month, release date e release time, rifiuta periodi duplicati e orari inattesi e converte il timestamp locale `America/New_York` in UTC con regole DST IANA. BLS conferma che entrambi i comunicati PFEI sono programmati alle 08:30 Eastern Time.
+
+Ogni evento separa `scheduled_at` dal `available_at` (first retrieval del sistema). `actual_published_at` resta null e `actual_release_verified` false: il calendario non prova che la pubblicazione sia avvenuta. Le modifiche di data/orario sono conservate come versioni first-seen; snapshot successivi senza modifiche non creano revisioni duplicate, mentre una reversione dopo una modifica è preservata. Il loader verifica raw SHA-256, ricalcola la normalizzazione HTML e applica il cutoff as-of anche ai metadati.
+
+CLI: `sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-verified`. Il comando resta bloccato senza flag. `analyze-macro` include eventi conosciuti al cutoff e le prossime release nel campo `release_calendar`. Nessun evento viene ancora trasformato in bias, scenario o decisione. Source Registry DISCOVERED; test scritti ma NON ESEGUITI; nessuna acquisizione live effettuata.
