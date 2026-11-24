@@ -212,3 +212,8 @@ Fonti ufficiali esaminate:
 Il runtime implementa un allowlist iniziale di due serie, parser mensile, preservazione footnotes, skip esplicito della riga annual average M13, raw JSON + snapshot normalizzato con hash e deduplica dei record identici tra acquisizioni. Revisioni con valori diversi restano record first-seen distinti. Il loader filtra per as_of e verifica raw hash, schema, serie/unità, retrieval/availability, source record ID e observation identity.
 
 Limiti noti: API v1 non restituisce release timestamp, vintage history o metadata completi; la documentazione segnala un giorno di ritardo tra pubblicazione e disponibilità via API. Il consenso di mercato non è fornito. Nessuna sorpresa macro o NFP headline consensus viene inventata. `--source-verified` resta gate manuale; Source Registry DISCOVERED; nessun download live eseguito.
+
+
+### BLS runtime use — feature lineage
+
+Le osservazioni BLS allowlisted alimentano ora tre calcoli derivati in bls_features.py: CPI SA m/m %, CPI SA y/y % e variazione m/m del livello total nonfarm (migliaia). Non sono surprise e non usano consensus. Ogni feature riferisce observation_version_id; il grafo distingue stable content identity e first-seen version identity per non collassare revisioni/reversioni. Il source status resta DISCOVERED finché non è eseguita la verifica end-to-end consentita e non sono valutati tutti gli aspetti di uso/licenza.
