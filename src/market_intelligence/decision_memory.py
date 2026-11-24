@@ -390,3 +390,127 @@ def list_no_trade_sessions(
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
+
+def search_decisions(
+    root: str | Path,
+    *,
+    instrument: str,
+    decision_type: str | None = None,
+    scenario_id: str | None = None,
+    start_at: str | None = None,
+    end_at: str | None = None,
+    limit: int = 100,
+    forecast_root: str | Path | None = None,
+) -> dict:
+    """Retrieve decisions by exact relational filters; no semantic ranking."""
+    normalized_instrument = _nonempty(instrument, "instrument").upper()
+    if decision_type is not None and (
+        not isinstance(decision_type, str) or decision_type not in _DECISION_TYPES
+    ):
+        raise DecisionMemoryError("Unsupported decision_type filter")
+    if scenario_id is not None:
+        scenario_id = _id(scenario_id, "scenario_id")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+        raise DecisionMemoryError("limit must be an integer between 1 and 1000")
+    lower = _timestamp(start_at, "start_at") if start_at is not None else None
+    upper = _timestamp(end_at, "end_at") if end_at is not None else None
+    if lower is not None and upper is not None and upper < lower:
+        raise DecisionMemoryError("end_at cannot precede start_at")
+
+    matches = []
+    for decision in list_decisions(
+        root, instrument=normalized_instrument, forecast_root=forecast_root
+    ):
+        if decision_type is not None and decision["decision_type"] != decision_type:
+            continue
+        if scenario_id is not None and not any(
+            item["scenario_id"] == scenario_id for item in decision["scenario_refs"]
+        ):
+            continue
+        if lower is not None and decision["decision_at"] < lower:
+            continue
+        if upper is not None and decision["decision_at"] > upper:
+            continue
+        matches.append(decision)
+    matches.sort(key=lambda item: (item["decision_at"], item["decision_id"]), reverse=True)
+    selected = matches[:limit]
+    return {
+        "schema_version": "decision-memory-query/0.1.0",
+        "query": {
+            "instrument": normalized_instrument,
+            "decision_type": decision_type,
+            "scenario_id": scenario_id,
+            "start_at": lower,
+            "end_at": upper,
+            "limit": limit,
+            "match_mode": "EXACT_RELATIONAL_FILTERS_NO_SIMILARITY_RANKING",
+        },
+        "result_count": len(selected),
+        "total_matches_before_limit": len(matches),
+        "decisions": selected,
+        "limitations": [
+            "Decision records document an assessment; they do not prove an order or execution.",
+            "External authorization is observational metadata and does not grant system permission.",
+        ],
+    }
+
+
+def search_no_trade_sessions(
+    root: str | Path,
+    *,
+    instrument: str,
+    execution_verification: str | None = None,
+    start_at: str | None = None,
+    end_at: str | None = None,
+    limit: int = 100,
+    forecast_root: str | Path | None = None,
+) -> dict:
+    """Retrieve declared no-trade sessions by exact filters and interval overlap."""
+    normalized_instrument = _nonempty(instrument, "instrument").upper()
+    if execution_verification is not None and (
+        not isinstance(execution_verification, str)
+        or execution_verification not in _EXECUTION_VERIFICATION
+    ):
+        raise DecisionMemoryError("Unsupported execution_verification filter")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+        raise DecisionMemoryError("limit must be an integer between 1 and 1000")
+    lower = _timestamp(start_at, "start_at") if start_at is not None else None
+    upper = _timestamp(end_at, "end_at") if end_at is not None else None
+    if lower is not None and upper is not None and upper < lower:
+        raise DecisionMemoryError("end_at cannot precede start_at")
+
+    matches = []
+    for session in list_no_trade_sessions(
+        root, instrument=normalized_instrument, forecast_root=forecast_root
+    ):
+        if execution_verification is not None and (
+            session["execution_verification"]["status"] != execution_verification
+        ):
+            continue
+        if lower is not None and session["session_end_at"] < lower:
+            continue
+        if upper is not None and session["session_start_at"] > upper:
+            continue
+        matches.append(session)
+    matches.sort(
+        key=lambda item: (item["session_end_at"], item["session_id"]), reverse=True
+    )
+    selected = matches[:limit]
+    return {
+        "schema_version": "no-trade-session-query/0.1.0",
+        "query": {
+            "instrument": normalized_instrument,
+            "execution_verification": execution_verification,
+            "start_at": lower,
+            "end_at": upper,
+            "limit": limit,
+            "match_mode": "EXACT_RELATIONAL_FILTERS_NO_SIMILARITY_RANKING",
+        },
+        "result_count": len(selected),
+        "total_matches_before_limit": len(matches),
+        "sessions": selected,
+        "limitations": [
+            "NO_TRADE_DECLARED is a recorded session declaration, not proof of zero external executions.",
+            "NOT_VERIFIED sessions remain unverified; no missing data is interpreted as zero.",
+        ],
+    }
