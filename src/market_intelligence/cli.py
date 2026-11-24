@@ -523,7 +523,7 @@ def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
 
 
 def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
-    """Extract one exact numeric cell from a verified publisher HTML release."""
+    """Extract one exact numeric cell from a verified primary or linked supplementary release page."""
     from .release_verification import load_release_verification
     from .macro_release_tables import (
         MacroReleaseTableError,
@@ -534,6 +534,7 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
         load_macro_actual_observations,
         record_macro_actual_observation,
     )
+    from .macro_supplementary_evidence import load_supplementary_release_evidence
 
     if not args.source_verified:
         print(json.dumps({
@@ -603,7 +604,39 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
         ):
             raise ValueError("actual event identity does not match the verified publisher release")
 
-        raw_page = (verification_dir / "source.html").read_bytes()
+        supplementary_evidence_id = payload.get("supplementary_evidence_id")
+        if "supplementary_evidence_id" in payload and (
+            not isinstance(supplementary_evidence_id, str)
+            or not supplementary_evidence_id.strip()
+        ):
+            raise ValueError("supplementary_evidence_id must be a non-empty SHA-256 identity when supplied")
+        if supplementary_evidence_id is not None:
+            if len(supplementary_evidence_id) != 64 or any(
+                character not in "0123456789abcdef" for character in supplementary_evidence_id
+            ):
+                raise ValueError("supplementary_evidence_id must be a lowercase SHA-256 identity")
+            supplementary_root = settings.data_dir / "macro" / "supplementary_release_evidence"
+            supplementary_record, raw_page = load_supplementary_release_evidence(
+                supplementary_root / supplementary_evidence_id,
+                parent_verification=verification,
+            )
+            source_reference = supplementary_record["source_url"]
+            source_evidence_sha256 = supplementary_record["evidence_sha256"]
+        else:
+            supplementary_record = None
+            raw_page = (verification_dir / "source.html").read_bytes()
+            source_reference = verification["source_url"]
+            source_evidence_sha256 = verification["evidence_sha256"]
+
+        evidence_available_at = (
+            supplementary_record["available_at"]
+            if supplementary_record else verification["available_at"]
+        )
+        if datetime.now(timezone.utc) < datetime.fromisoformat(
+            evidence_available_at.replace("Z", "+00:00")
+        ):
+            raise ValueError("actual extraction cannot predate the selected publisher evidence")
+
         extraction = extract_exact_numeric_cell(raw_page, {
             field: payload[field]
             for field in (
@@ -622,7 +655,7 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
             "release_verification_id", "event_id", "event_version_id",
             "metric_id", "measure_definition", "unit", "reference_period",
             "seasonal_adjustment", "rate_basis", "release_stage",
-            "supersedes_actual_observation_id",
+            "supersedes_actual_observation_id", "supplementary_evidence_id",
         )
         record = {
             field: payload[field] for field in record_fields if field in payload
@@ -632,8 +665,8 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
             "publisher": verification["publisher"],
             "publisher_source_id": verification["publisher_source_id"],
             "publisher_release_reference_period": verification["reference_period"],
-            "source_reference": verification["source_url"],
-            "source_evidence_sha256": verification["evidence_sha256"],
+            "source_reference": source_reference,
+            "source_evidence_sha256": source_evidence_sha256,
             "extraction_method": "PUBLISHER_HTML_TABLE_EXACT_CELL",
             "extractor_version": "macro-release-tables/0.1.0",
             "epistemic_class": "OBSERVATION",
@@ -680,6 +713,8 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
         "column_header": stored["column_header"],
         "raw_cell_text": stored["raw_cell_text"],
         "source_evidence_sha256": stored["source_evidence_sha256"],
+        "source_reference": stored["source_reference"],
+        "supplementary_evidence_id": stored.get("supplementary_evidence_id"),
         "record_file": str(destination),
         "extraction_method": stored["extraction_method"],
     }, indent=2, ensure_ascii=False))
@@ -2055,7 +2090,7 @@ def build_parser() -> argparse.ArgumentParser:
     supplementary.set_defaults(func=cmd_record_macro_supplementary_evidence)
     extract_actual = sub.add_parser(
         "extract-macro-actual",
-        help="Estrae una cella numerica con selettore esatto da una release ufficiale verificata",
+        help="Estrae una cella numerica esatta da una release verificata primaria o supplementare",
     )
     extract_actual.add_argument("--input", required=True)
     extract_actual.add_argument(

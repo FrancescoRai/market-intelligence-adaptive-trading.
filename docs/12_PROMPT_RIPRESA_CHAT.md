@@ -146,3 +146,11 @@ La tranche A-064 introduce l'archivio di pagine ufficiali supplementari collegat
 
 Prossimo blocco: estendere `extract-macro-actual` e il ledger per conservare la doppia provenienza parent release + supplementary page, poi costruire selector pack source-specific soltanto da HTML reali acquisiti localmente. Non calcolare surprise prima della strict actual↔consensus comparability.
 Commit A-064: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` su `main`. Test authored ma non eseguiti; nessun fetch live.
+
+
+
+### Checkpoint A-065 — Supplementary exact-cell extraction (24 novembre 2026)
+
+`extract-macro-actual` ora può estrarre da primary release HTML o da una pagina supplementary identificata nel JSON da `supplementary_evidence_id`. Il record actual conserva il parent `release_verification_id` e l'event version, ma `source_reference`/`source_evidence_sha256` identificano la pagina effettivamente letta. Macro Actual Ledger v0.2.0 mantiene la lettura dei record v0.1.0; Macro Evidence Graph v0.5.0 collega l'actual sia al parent release sia al supplementary node.
+
+Test aggiunti ma NON ESEGUITI. Nessun HTML ufficiale reale processato. Prossimo: static review, poi acquisizione locale di BLS CPI e BEA PIO e selector pack basati su fingerprint e coordinate reali. Employment Summary Table B tramite supplementary archive. Crosswalk e surprise restano bloccati.

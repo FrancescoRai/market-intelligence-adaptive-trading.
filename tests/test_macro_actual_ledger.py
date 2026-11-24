@@ -226,3 +226,35 @@ def test_actual_ledger_rejects_table_id_not_bound_to_fingerprint():
             numeric_prefix="",
             numeric_suffix="",
         ))
+
+
+
+def test_actual_ledger_accepts_supplementary_id_for_exact_cell_extraction():
+    record = validate_macro_actual_observation(actual_record(
+        schema_version="macro-actual-observation/0.2.0",
+        value="0.5",
+        extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
+        extractor_version="macro-release-tables/0.1.0",
+        table_id="tbl_001_" + "a" * 16,
+        table_fingerprint="a" * 64,
+        table_caption="Table A",
+        table_ordinal=1,
+        row_index=2,
+        column_index=2,
+        header_row_index=1,
+        row_label="All items",
+        column_header="September 2026",
+        raw_cell_text="0.5",
+        numeric_prefix="",
+        numeric_suffix="",
+        supplementary_evidence_id="c" * 64,
+    ))
+
+    assert record["supplementary_evidence_id"] == "c" * 64
+
+
+def test_actual_ledger_rejects_supplementary_id_for_manual_transcription():
+    with pytest.raises(MacroActualLedgerError, match="only for exact publisher table extraction"):
+        validate_macro_actual_observation(actual_record(
+            supplementary_evidence_id="c" * 64,
+        ))

@@ -2113,3 +2113,15 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Nessun import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
 - Prossima dipendenza: estendere l'exact-cell extraction e l'actual ledger per consumare supplementary evidence conservando il suo hash/URL effettivi, senza falsare il parent release verification. Poi selector pack CPI/BEA basati solo su snapshot HTML reali archiviati.
 - Commit di implementazione A-064: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` (24 novembre 2026). HEAD di implementazione verificato su `main`; test e verifiche runtime non eseguiti.
+
+
+
+## 2026-11-24 — A-065 Exact-cell extraction from supplementary release pages
+
+- Esteso `extract-macro-actual` con il campo opzionale `supplementary_evidence_id`: quando presente, la pagina HTML viene caricata dall'archivio supplementare e validata contro la release parent e l'event version esatta.
+- `source_reference` e `source_evidence_sha256` dell'actual ora identificano la pagina realmente usata (primary o supplementary); `release_verification_id` e `publisher_release_reference_period` continuano a identificare la release parent. Nessuna attribuzione dell'hash della pagina primaria a una tabella secondaria.
+- `macro_actual_ledger.py` avanza a `macro-actual-observation/0.2.0`, mantenendo leggibili i record v0.1.0. L'identificativo supplementary è ammesso soltanto per exact-cell extraction e solo nello schema v0.2.0.
+- Macro Evidence Graph avanza a `macro-evidence-graph/0.5.0`; actual da pagina secondaria collega sia al parent `EXTRACTED_FROM_VERIFIED_RELEASE` sia al nodo `EXTRACTED_FROM_SUPPLEMENTARY_RELEASE_EVIDENCE`, con verifica indipendente di URL/hash e cutoff.
+- Aggiunti test per schema legacy/current, uso dell'identificativo supplementary, doppio lineage actual→parent/supplementary e mismatch dell'hash supplementare. NON ESEGUITI.
+- Nessuna pagina CPI/PCE/Employment reale acquisita o ispezionata; nessun selector pack di produzione configurato. Nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+- Prossimo: completare static review A-065; poi acquisire localmente snapshot ufficiali BLS CPI e BEA PIO già verificati, ispezionare le tabelle reali e versionare selector pack con fingerprint/coordinate effettivi. Employment Table B sarà la prima applicazione supplementare reale. Crosswalk actual↔consensus e surprise restano bloccati.

@@ -329,7 +329,7 @@ Official format references reviewed for adapter design: BLS CPI release Table A 
 
 A supplementary release-evidence store is now present and linked to the parent `verification_id` and exact event version. It supports separately served official pages such as BLS Employment Summary Table B. The local archive command requires explicit source review, validates the same publisher allowlist and exact visible-page markers, preserves raw HTML/hash and assigns first-seen availability. The evidence is represented in Macro Evidence Graph as a child of the exact parent release.
 
-This does not yet allow `extract-macro-actual` to read supplementary pages. The next tranche must extend extraction and actual provenance to retain both parent release identity and the supplementary page's own URL/hash. Then inspect locally captured CPI/BEA HTML and create versioned selectors using real fingerprints/coordinates. Do not hardcode guessed table IDs.
+A-065 has now extended `extract-macro-actual` to read a selected supplementary page. The actual keeps the parent release/event identity while its source URL and raw hash identify the supplementary HTML actually parsed. Macro Evidence Graph links the actual to both the parent release and the supplementary evidence node. The next work is real locally captured CPI/BEA HTML inspection and versioned selectors using observed fingerprints/coordinates. Do not hardcode guessed table IDs.
 
 
 ### 10.12 Explicit raw-cell confirmation
@@ -341,4 +341,12 @@ The exact-cell CLI input now requires `expected_cell_text` as well as the table 
 
 The new `macro-supplementary-release-evidence/0.1.0` record is immutable and stores the parent release verification ID, exact event/version identity, publisher/source ID, supplementary URL, evidence role, reviewed page title/reference-period/marker, raw HTML SHA-256 and first-seen availability. The CLI archives only a local HTML file and requires `--source-verified`; no network fetch is performed.
 
-The Macro Evidence Graph adds `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` and `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. This relationship is manual source review and must not be described as a second release verification or as proof of `actual_published_at`. Supplementary actual extraction, dual provenance validation and source-specific selector packs remain pending. Tests authored, NOT EXECUTED.
+The Macro Evidence Graph adds `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` and `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. This relationship is manual source review and must not be described as a second release verification or as proof of `actual_published_at`. A-065 subsequently adds dual-provenance exact-cell extraction from this page type; source-specific selector packs remain pending. Tests authored, NOT EXECUTED.
+
+### 10.14 A-065 exact-cell extraction from supplementary pages
+
+`extract-macro-actual` accepts an optional `supplementary_evidence_id`. When present, it loads and revalidates the supplementary raw HTML against the parent release, then runs the same exact fingerprint/coordinate/label selector. The actual record retains the parent `release_verification_id` and event version, while `source_reference` and `source_evidence_sha256` identify the actual supplementary page parsed.
+
+Actual ledger schema advances to `macro-actual-observation/0.2.0`, with legacy v0.1.0 read compatibility. Supplementary actual provenance requires v0.2.0. Macro Evidence Graph advances to v0.5.0 and emits both `EXTRACTED_FROM_VERIFIED_RELEASE` (parent relationship) and `EXTRACTED_FROM_SUPPLEMENTARY_RELEASE_EVIDENCE` (raw page relationship).
+
+No real publisher page has yet been processed and no production selector pack exists. Tests authored, NOT EXECUTED.

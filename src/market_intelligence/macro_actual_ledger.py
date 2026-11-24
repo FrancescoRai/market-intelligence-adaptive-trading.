@@ -1,8 +1,7 @@
-"""Append-only point-in-time ledger for values transcribed from verified releases.
+"""Append-only point-in-time ledger for values from verified macro releases.
 
-The first implementation records explicitly reviewed manual transcriptions. It
-does not claim automatic extraction from publisher HTML and never backdates
-system availability to the publisher's scheduled or declared release time.
+The ledger accepts reviewed manual transcriptions and exact-cell HTML extraction.
+It never infers publication time or backdates system availability.
 """
 from __future__ import annotations
 
@@ -19,7 +18,8 @@ from typing import Any
 from .macro_release_tables import parse_numeric_cell_text
 
 
-ACTUAL_SCHEMA_VERSION = "macro-actual-observation/0.1.0"
+ACTUAL_SCHEMA_VERSION = "macro-actual-observation/0.2.0"
+LEGACY_ACTUAL_SCHEMA_VERSION = "macro-actual-observation/0.1.0"
 PUBLISHER_SOURCE_IDS = {
     "BLS": "SRC-BLS-OFFICIAL-RELEASE-PAGE-2026-A",
     "BEA": "SRC-BEA-OFFICIAL-RELEASE-PAGE-2026-A",
@@ -105,9 +105,10 @@ def validate_macro_actual_observation(record: dict) -> dict:
     if not isinstance(record, dict):
         raise MacroActualLedgerError("Macro actual observation must be an object")
     result = dict(record)
-    if result.get("schema_version", ACTUAL_SCHEMA_VERSION) != ACTUAL_SCHEMA_VERSION:
+    schema_version = result.get("schema_version", ACTUAL_SCHEMA_VERSION)
+    if schema_version not in {ACTUAL_SCHEMA_VERSION, LEGACY_ACTUAL_SCHEMA_VERSION}:
         raise MacroActualLedgerError("Unsupported macro actual schema_version")
-    result["schema_version"] = ACTUAL_SCHEMA_VERSION
+    result["schema_version"] = schema_version
 
     for field in (
         "event_id", "event_version_id", "release_verification_id",
@@ -158,6 +159,22 @@ def validate_macro_actual_observation(record: dict) -> dict:
         )
 
     extraction_method = result.get("extraction_method")
+    supplementary_evidence_id = result.get("supplementary_evidence_id")
+    if supplementary_evidence_id is not None:
+        if not isinstance(supplementary_evidence_id, str) or not _SHA256.fullmatch(
+            supplementary_evidence_id
+        ):
+            raise MacroActualLedgerError(
+                "supplementary_evidence_id must be a lowercase SHA-256 identity"
+            )
+        if extraction_method != "PUBLISHER_HTML_TABLE_EXACT_CELL":
+            raise MacroActualLedgerError(
+                "supplementary_evidence_id is supported only for exact publisher table extraction"
+            )
+        if schema_version != ACTUAL_SCHEMA_VERSION:
+            raise MacroActualLedgerError(
+                "supplementary actual provenance requires macro-actual-observation/0.2.0"
+            )
     if extraction_method == "MANUAL_VERIFIED_TRANSCRIPTION":
         pass
     elif extraction_method == "PUBLISHER_HTML_TABLE_EXACT_CELL":

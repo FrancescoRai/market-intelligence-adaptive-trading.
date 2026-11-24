@@ -2511,3 +2511,21 @@ Test deterministici aggiunti ma NON ESEGUITI. Nessun import, lint, CLI, rete, re
 4. Poi Employment Situation Summary Table B, crosswalk actual↔consensus e infine Decimal surprise/prior revision delta separati.
 5. Nessun provider a pagamento, test/CLI/network/import/lint/CI/Actions/MT5 o execution senza nuova autorizzazione.
 Commit di implementazione A-064 su `main`: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51`.
+
+
+
+## Handoff — 24 novembre 2026: A-065 supplementary exact-cell extraction
+
+A-065 estende `extract-macro-actual` alla pagina supplementare selezionata da `supplementary_evidence_id` nel JSON input. La CLI carica l'evidenza tramite `load_supplementary_release_evidence`, che verifica parent release, event version, marker, URL allowlisted e raw hash. Il valore estratto è attribuito al raw HTML supplementare effettivamente letto.
+
+### Provenienza actual
+- `release_verification_id`, `event_id`, `event_version_id` e `publisher_release_reference_period` continuano a riferirsi alla release parent.
+- `source_reference` e `source_evidence_sha256` si riferiscono alla pagina effettiva da cui la cella è stata estratta.
+- `supplementary_evidence_id` è presente solo quando si usa una pagina secondaria.
+- Macro Evidence Graph collega l'actual al parent release e al nodo supplementary con due edge distinti; il parent edge non dichiara che l'hash della pagina primaria sia l'hash della pagina secondaria.
+- Actual ledger schema `0.2.0` accetta anche i record `0.1.0` legacy; supplementary provenance richiede `0.2.0`. Macro Evidence Graph schema `0.5.0`.
+
+Test authored, NOT EXECUTED. Nessuna pagina reale acquisita, nessun selector pack reale, nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+### Prossima attività
+Static review della nuova doppia provenienza e poi prima acquisizione locale controllata di pagine BLS CPI e BEA Personal Income and Outlays già passate da release verification. Eseguire inspector e definire selector pack versionati solo da fingerprint/coordinate osservati. Dopo CPI/PCE, processare Employment Situation Summary Table B tramite supplementary evidence. Non calcolare Decimal surprise finché actual↔consensus crosswalk non prova comparabilità rigorosa.

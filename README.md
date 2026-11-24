@@ -430,3 +430,5 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 ## Supplementary macro release evidence
 - Il runtime archivia pagine ufficiali supplementari già acquisite localmente, collegate a una release verificata e ispezionabili tramite `inspect-macro-release-tables --supplementary-evidence-id`. La registrazione richiede `record-macro-supplementary-evidence --source-verified`; non esegue fetch di rete. L'estrazione actual da pagine supplementari resta in sviluppo.
+
+- `extract-macro-actual` può usare anche una pagina supplementary già archiviata tramite `supplementary_evidence_id`; l'actual conserva hash e URL della pagina realmente letta e il link al parent release.

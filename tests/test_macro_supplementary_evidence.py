@@ -21,6 +21,7 @@ PARENT = {
     "publisher": "BLS",
     "publisher_source_id": "SRC-BLS-OFFICIAL-RELEASE-PAGE-2026-A",
     "reference_period": "2026-10",
+    "available_at": "2026-11-24T10:00:00+00:00",
     "source_url": "https://www.bls.gov/news.release/empsit.htm",
 }
 
@@ -129,4 +130,33 @@ def test_supplementary_evidence_rejects_raw_page_tampering(tmp_path):
     with pytest.raises(SupplementaryReleaseEvidenceError, match="raw evidence hash mismatch"):
         load_supplementary_release_evidence(
             destination, parent_verification=PARENT
+        )
+
+
+
+def test_supplementary_evidence_rejects_primary_page_reused_with_query_string(tmp_path):
+    metadata = {
+        **METADATA,
+        "source_url": "https://www.bls.gov/news.release/empsit.htm?view=table",
+    }
+
+    with pytest.raises(SupplementaryReleaseEvidenceError, match="separate publisher page"):
+        record_supplementary_release_evidence(
+            tmp_path / "supplementary",
+            parent_verification=PARENT,
+            payload=HTML,
+            metadata=metadata,
+        )
+
+
+def test_supplementary_evidence_cannot_be_observed_before_parent_release(tmp_path):
+    parent = deepcopy(PARENT)
+    parent["available_at"] = "2099-01-01T00:00:00+00:00"
+
+    with pytest.raises(SupplementaryReleaseEvidenceError, match="before its parent release"):
+        record_supplementary_release_evidence(
+            tmp_path / "supplementary",
+            parent_verification=parent,
+            payload=HTML,
+            metadata=METADATA,
         )

@@ -1633,3 +1633,18 @@ Changes:
 
 Tests authored for record round-trip/hash, unlinked parent, foreign URL, missing markers, parent mismatch, raw-page tampering and graph parent linkage. NOT EXECUTED. No imports, lint, CLI, network, replay, backtest, CI/Actions, MT5, orders or deployment executed.
 Implementation commit: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` on `main`. Tests remain authored-only and were not executed.
+
+
+
+## A-065 — Exact-cell extraction from supplementary release pages
+
+**Status:** implementation and deterministic tests authored; NOT EXECUTED. No real publisher page processed.
+
+Files: `macro_actual_ledger.py`, `cli.py`, `macro_evidence_graph.py`, `tests/test_macro_actual_ledger.py`, `tests/test_macro_evidence_graph.py`.
+
+- `extract-macro-actual` accepts optional `supplementary_evidence_id` and loads the archived raw HTML through the parent release verification. The exact-cell parser is unchanged and uses the supplementary page's own fingerprint/coordinates.
+- Actual `source_reference` and `source_evidence_sha256` now bind to the page actually parsed; parent release ID/event version/publisher release period remain separate provenance dimensions.
+- Actual schema advanced to `macro-actual-observation/0.2.0`, with v0.1.0 backward read compatibility. Supplementary provenance is restricted to v0.2.0 exact-cell records.
+- Macro Evidence Graph advanced to `macro-evidence-graph/0.5.0`; it verifies the supplementary node and emits both parent-release and supplementary-page extraction edges. Summary exposes supplementary-page actual count.
+- Added tests for supplementary ledger schema, graph dual lineage and supplementary hash mismatch. NOT EXECUTED.
+- No provider fetch, live publisher acquisition, selector pack, surprise calculation or trading interpretation.

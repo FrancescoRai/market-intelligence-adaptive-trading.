@@ -476,3 +476,10 @@ Added local inspection and exact-cell extraction from verified release HTML. The
 Il runtime aggiunge un archivio append-only per pagine ufficiali supplementari separate dal comunicato principale. Il record conserva l'identità esatta della release parent e della sua event version, publisher/source ID, URL allowlisted, ruolo della pagina, marker visibili sottoposti a review, raw HTML hash e first-seen locale. Il CLI archivia un file HTML locale già acquisito: nessun fetch di rete.
 
 Le pagine supplementari sono collegate nel Macro Evidence Graph al nodo della release parent tramite `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. Il record non è una seconda release verification e non attribuisce un proprio actual_published_at. L'ispezione tabelle può ora puntare al supplementary evidence ID; l'estrazione actual da pagina supplementare resta da implementare, così come i selector pack CPI/BEA/Employment. Test authored ma NON ESEGUITI.
+
+
+## Supplementary actual extraction — A-065 (24 novembre 2026)
+
+`extract-macro-actual` può ora usare una pagina supplementary già archiviata, indicata dal suo `supplementary_evidence_id`. Il record conserva la release parent e l'event version, ma URL e hash della sorgente actual identificano il documento HTML realmente usato. Macro Evidence Graph crea due relazioni distinte: actual→parent release e actual→supplementary evidence. Il ledger actual v0.2.0 mantiene la compatibilità di lettura con i record v0.1.0.
+
+Questo completa il collegamento tecnico per pagine secondarie, non i selector source-specific: nessun CPI/PCE/Employment selector pack reale è ancora configurato e nessuna pagina publisher reale è stata processata. Test authored ma NON ESEGUITI.

@@ -14,6 +14,7 @@ import json
 import os
 import re
 import uuid
+import urllib.parse
 
 from .release_verification import (
     PUBLISHERS,
@@ -51,7 +52,7 @@ def _validate_parent(parent: dict[str, Any]) -> None:
         )
     for field in (
         "verification_id", "event_id", "event_version_id", "publisher",
-        "publisher_source_id", "reference_period",
+        "publisher_source_id", "reference_period", "available_at",
     ):
         if not isinstance(parent.get(field), str) or not parent[field]:
             raise SupplementaryReleaseEvidenceError(
@@ -82,7 +83,12 @@ def _validate_metadata(metadata: dict[str, Any], parent: dict[str, Any]) -> dict
         _validate_source(parent["publisher"], source_url)
     except ReleaseVerificationError as exc:
         raise SupplementaryReleaseEvidenceError(str(exc)) from exc
-    if source_url == parent.get("source_url"):
+    parent_url = urllib.parse.urlsplit(parent.get("source_url", ""))
+    supplementary_url = urllib.parse.urlsplit(source_url)
+    if (
+        parent_url.hostname == supplementary_url.hostname
+        and parent_url.path.rstrip("/") == supplementary_url.path.rstrip("/")
+    ):
         raise SupplementaryReleaseEvidenceError(
             "supplementary evidence must reference a separate publisher page"
         )
@@ -126,7 +132,13 @@ def record_supplementary_release_evidence(
     normalized = _validate_metadata(metadata, parent_verification)
     _validate_page(payload, normalized)
 
-    first_seen = datetime.now(timezone.utc).isoformat()
+    first_seen_dt = datetime.now(timezone.utc)
+    parent_available = _iso_utc(parent_verification["available_at"], "parent release available_at")
+    if first_seen_dt.astimezone(timezone.utc) < parent_available:
+        raise SupplementaryReleaseEvidenceError(
+            "supplementary evidence cannot be first-seen before its parent release"
+        )
+    first_seen = first_seen_dt.isoformat()
     record = {
         "schema_version": SCHEMA_VERSION,
         "parent_release_verification_id": parent_verification["verification_id"],
@@ -241,6 +253,11 @@ def load_supplementary_release_evidence(
     if first_seen != available or record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
         raise SupplementaryReleaseEvidenceError(
             "supplementary evidence availability must be assigned at first system observation"
+        )
+    parent_available = _iso_utc(parent_verification["available_at"], "parent release available_at")
+    if first_seen < parent_available:
+        raise SupplementaryReleaseEvidenceError(
+            "supplementary evidence cannot be first-seen before its parent release"
         )
     if record.get("evidence_sha256") != hashlib.sha256(payload).hexdigest():
         raise SupplementaryReleaseEvidenceError("supplementary raw evidence hash mismatch")

@@ -15,7 +15,7 @@ from .macro_data import stable_observation_id
 from .macro_release_tables import parse_numeric_cell_text
 
 
-MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.4.0"
+MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.5.0"
 
 
 def _timestamp(value: Any, field_name: str) -> datetime:
@@ -543,6 +543,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             or parent_payload["publisher"] != record.get("publisher")
             or parent["source"] != record.get("publisher_source_id")
             or parent_payload["reference_period"] != record.get("parent_reference_period")
+            or parent_payload["source_url"] == record.get("source_url")
         ):
             raise ValueError("supplementary evidence conflicts with its parent release graph identity")
         if record.get("source_review_status") != "MANUALLY_CONFIRMED_OFFICIAL_SUPPLEMENT":
@@ -624,6 +625,12 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "basis": "EXACT_PARENT_RELEASE_VERIFICATION_AND_EVENT_VERSION_IDS",
         })
 
+    supplementary_nodes_by_id = {
+        node["payload"]["supplementary_evidence_id"]: node
+        for node in nodes
+        if node["node_type"] == "MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE"
+    }
+
     actual_observations = context.get("actual_observations", [])
     if not isinstance(actual_observations, list):
         raise ValueError("macro actual_observations must be a list")
@@ -633,11 +640,19 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
     actual_nodes = 0
     actual_initial_prints = 0
     actual_revisions = 0
+    actual_supplementary_extractions = 0
     for record in actual_observations:
         if not isinstance(record, dict):
             raise ValueError("macro actual observations must be objects")
-        if record.get("schema_version") != "macro-actual-observation/0.1.0":
+        if record.get("schema_version") not in {
+            "macro-actual-observation/0.1.0", "macro-actual-observation/0.2.0",
+        }:
             raise ValueError("macro actual observation schema is unsupported")
+        if (
+            record.get("supplementary_evidence_id") is not None
+            and record.get("schema_version") != "macro-actual-observation/0.2.0"
+        ):
+            raise ValueError("supplementary actual provenance requires schema 0.2.0")
         identity = record.get("actual_observation_id")
         if not isinstance(identity, str) or not identity or identity in actual_ids:
             raise ValueError("macro actual observation identity is missing or duplicated")
@@ -722,13 +737,39 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         if (
             release_payload["event_id"] != record["event_id"]
             or release_payload["event_version_id"] != record["event_version_id"]
-            or release_payload["evidence_sha256"] != record["source_evidence_sha256"]
-            or release_payload["source_url"] != record["source_reference"]
             or release_payload["publisher"] != record["publisher"]
             or release_node["source"] != record["publisher_source_id"]
             or release_payload["reference_period"] != record["publisher_release_reference_period"]
         ):
             raise ValueError("macro actual observation provenance conflicts with its verified release")
+
+        supplementary_evidence_id = record.get("supplementary_evidence_id")
+        supplementary_node = None
+        if supplementary_evidence_id is None:
+            if (
+                release_payload["evidence_sha256"] != record["source_evidence_sha256"]
+                or release_payload["source_url"] != record["source_reference"]
+            ):
+                raise ValueError("macro actual observation provenance conflicts with its verified release")
+        else:
+            supplementary_node = supplementary_nodes_by_id.get(supplementary_evidence_id)
+            if supplementary_node is None:
+                raise ValueError("macro actual supplementary evidence node is missing at the graph cutoff")
+            supplementary_payload = supplementary_node["payload"]
+            if (
+                supplementary_payload["parent_release_verification_id"] != record["release_verification_id"]
+                or supplementary_payload["event_id"] != record["event_id"]
+                or supplementary_payload["event_version_id"] != record["event_version_id"]
+                or supplementary_payload["publisher"] != record["publisher"]
+                or supplementary_payload["publisher_source_id"] != record["publisher_source_id"]
+                or supplementary_payload["evidence_sha256"] != record["source_evidence_sha256"]
+                or supplementary_payload["source_url"] != record["source_reference"]
+            ):
+                raise ValueError("macro actual observation provenance conflicts with its supplementary evidence")
+            if available_at < _timestamp(
+                supplementary_node["available_at"], "supplementary evidence available_at"
+            ):
+                raise ValueError("macro actual observation cannot predate its supplementary evidence")
         if available_at < _timestamp(release_node["available_at"], "verified release available_at"):
             raise ValueError("macro actual observation cannot predate its verified release")
         stage = record.get("release_stage")
@@ -782,6 +823,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "event_id": record["event_id"],
                 "event_version_id": record["event_version_id"],
                 "release_verification_id": record["release_verification_id"],
+                "supplementary_evidence_id": supplementary_evidence_id,
                 "metric_id": record["metric_id"],
                 "measure_definition": record["measure_definition"],
                 "value": format(actual_value, "f"),
@@ -828,8 +870,24 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "source_node_id": node["node_id"],
             "target_node_id": release_node["node_id"],
             "relation": "EXTRACTED_FROM_VERIFIED_RELEASE",
-            "basis": "EXACT_RELEASE_VERIFICATION_ID_AND_RAW_EVIDENCE_HASH",
+            "basis": (
+                "PARENT_RELEASE_OF_SUPPLEMENTARY_EVIDENCE"
+                if supplementary_node is not None
+                else "EXACT_RELEASE_VERIFICATION_ID_AND_RAW_EVIDENCE_HASH"
+            ),
         })
+        if supplementary_node is not None:
+            actual_supplementary_extractions += 1
+            edges.append({
+                "edge_id": _node_id(
+                    "edge",
+                    f"{node['node_id']}:EXTRACTED_FROM_SUPPLEMENTARY_RELEASE_EVIDENCE:{supplementary_node['node_id']}",
+                ),
+                "source_node_id": node["node_id"],
+                "target_node_id": supplementary_node["node_id"],
+                "relation": "EXTRACTED_FROM_SUPPLEMENTARY_RELEASE_EVIDENCE",
+                "basis": "EXACT_SUPPLEMENTARY_EVIDENCE_ID_AND_RAW_EVIDENCE_HASH",
+            })
         actual_nodes += 1
 
     for record in actual_observations:
@@ -1005,6 +1063,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "included_nodes": actual_nodes,
                 "initial_prints": actual_initial_prints,
                 "revisions": actual_revisions,
+                "supplementary_page_extractions": actual_supplementary_extractions,
             },
         },
         "nodes": nodes,
@@ -1016,6 +1075,6 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
             "supplementary_release_evidence": "MANUALLY_REVIEWED_OFFICIAL_PAGE_LINKED_TO_EXACT_PARENT_RELEASE; NOT_A_SEPARATE_RELEASE_VERIFICATION",
             "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
-            "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL; NO_FUZZY_MATCHING",
+            "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL_WITH_PRIMARY_OR_SUPPLEMENTARY_PROVENANCE; NO_FUZZY_MATCHING",
         },
     }
