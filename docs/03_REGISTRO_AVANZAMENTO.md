@@ -2050,3 +2050,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Il CLI calcola `source_payload_sha256` sui campi normalizzati (`NORMALIZED_INPUT_FIELDS`); non afferma di aver catturato/hashato la risposta HTTP raw. `provider_updated_at` è dichiarato dalla fonte e non sostituisce first_seen locale.
 - `source_family_count` resta opzionale e distinto dal provider count. Test aggiunti per source reference e preservazione nel grafo; NON ESEGUITI.
 - Commit: module `c835c59`; CLI `43373ba`; graph `1e4949b`; test `1d9ef15`, `250bb67`, `55d2358`, `079cfab`, `8cd7da2`.
+
+
+## 2026-11-24 — A-061 causal and Decimal safeguards
+
+- Consensus value deve essere fornito come stringa decimale; float binari rifiutati (`b7da34f`, `75b6027`).
+- Macro Evidence Graph ricalcola point-in-time status e rifiuta una schedule version che diventa disponibile dopo il first_seen del record collegato (`aaa2902`).
+- Test authored-only per calendario retroattivo e float (`d235f96`, `e756893`). Nessun test eseguito.
