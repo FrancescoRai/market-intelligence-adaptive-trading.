@@ -1507,3 +1507,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Formalizzati input con provenance, modalità di calcolo broker, valute e conversioni FX point-in-time, netting/hedging, tier, scenari di fill, freshness/skew e output non autorizzativi.
 - Vietate formule generiche leverage/contract-size come fallback e assunzioni di compensazione tra posizioni/ordini. Dati incompleti/stale/ambigui producono INSUFFICIENT_DATA o STALE.
 - Nessun runtime, test, import, lint, CI o chiamata MT5/order_calc_margin. Docs/17 §32.4 resta NON CHIUSO; Risk Gate non implementato.
+
+
+## 2026-11-24 — Daily Risk Ledger & Equity HWM Contract
+
+- Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md` come specifica del registro deterministico di P&L, costi, cash flow, daily loss, equity high-water mark e drawdown.
+- Formalizzati eventi append-only con event_time/available_at distinti, idempotenza, correzioni tramite reversal, valute/FX point-in-time, snapshot al cutoff e riconciliazione con statement/account broker.
+- Definita la necessità di una TradingCalendarPolicy versionata: timezone IANA, reset broker, overnight, festività e DST. La data locale del dispositivo non determina il trading day.
+- Separati realized/unrealized P&L, commissioni/swap/fee e depositi/prelievi; cash flow non deve creare falsi HWM o drawdown. Formula daily loss e metodo HWM richiedono approvazione specifica account.
+- Runtime assente; nessun test/import/lint/CI/MT5 eseguito. Docs/40 è ancora solo contratto, A-015 non validato e docs/17 §32.4 NON CHIUSO.
