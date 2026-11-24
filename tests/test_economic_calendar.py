@@ -157,9 +157,11 @@ def test_bls_release_snapshots_preserve_schedule_revisions_and_filter_as_of(tmp_
     )
 
     assert before_archive["snapshot_count"] == 1
+    assert len(before_archive["schedule_snapshots"]) == 1
     assert len(before_revision) == 2
     assert before_revision[0]["scheduled_local"] == "2026-12-10T08:30:00"
     assert after_archive["snapshot_count"] == 4
+    assert len(after_archive["schedule_snapshots"]) == 4
     november_versions = [
         item for item in after_revision if item["event_id"] == "BLS_CPI:2026-11"
     ]
@@ -211,6 +213,8 @@ def test_latest_bls_schedule_snapshot_replaces_current_event_set(tmp_path):
 
     assert len(versions) == 2
     assert archive["event_version_count"] == 2
+    assert len(archive["schedule_snapshots"]) == 2
+    assert [event["event_id"] for event in archive["schedule_snapshots"][-1]["events"]] == ["BLS_CPI:2026-12"]
     assert [event["event_id"] for event in archive["current_schedule_events"]] == [
         "BLS_CPI:2026-12"
     ]
