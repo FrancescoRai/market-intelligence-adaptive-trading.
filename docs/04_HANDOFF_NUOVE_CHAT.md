@@ -2475,3 +2475,6 @@ Ora esiste un primitivo deterministico per ispezionare ed estrarre celle numeric
 3. Aggiungere fixture HTML ufficiali archiviate e test deterministici dei parser/selector, poi una crosswalk semantica actual↔consensus.
 4. Solo dopo strict comparability, implementare Decimal surprise e prior revision delta separati.
 5. Non attivare provider a pagamento; nessun test, import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment senza autorizzazione.
+
+
+**Hardening A-063:** `extract-macro-actual` richiede ora anche `expected_cell_text`; la cella estratta deve coincidere con il testo raw revisionato prima che il valore numerico venga persistito.
