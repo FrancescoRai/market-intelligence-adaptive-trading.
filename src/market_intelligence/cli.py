@@ -789,6 +789,89 @@ def cmd_evaluate_forecast(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_replay_scenarios(args: argparse.Namespace) -> int:
+    """Replay configured scenarios over local archives at historical availability cutoffs."""
+    import hashlib
+    import pandas as pd
+    from .replay import build_scenario_replay, write_replay_report
+
+    settings.ensure_directories()
+    safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
+    timeframes = [item.strip().upper() for item in args.timeframes.split(",") if item.strip()]
+    if not timeframes or len(set(timeframes)) != len(timeframes):
+        print("--timeframes deve contenere timeframe distinti", file=sys.stderr)
+        return 2
+    frames, events, graphs, input_hashes = {}, {}, {}, {}
+
+    def file_hash(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    try:
+        definitions = _load_scenario_definitions(args.scenarios_config)
+        config_path = Path(args.scenarios_config)
+        input_hashes["scenario_config"] = file_hash(config_path)
+        for timeframe in timeframes:
+            folder = settings.market_data_dir / "features" / safe_symbol / timeframe
+            feature_path = folder / "regime_bars.parquet"
+            graph_path = folder / "market_state.json"
+            structure_path = folder / "structure_events.parquet"
+            if not feature_path.exists():
+                raise ValueError(f"Missing feature archive for {timeframe}: {feature_path}")
+            if not graph_path.exists():
+                raise ValueError(f"Missing evidence graph snapshot for {timeframe}: {graph_path}")
+            frames[timeframe] = pd.read_parquet(feature_path)
+            input_hashes[f"{timeframe}:features"] = file_hash(feature_path)
+            if structure_path.exists():
+                events[timeframe] = pd.read_parquet(structure_path)
+                input_hashes[f"{timeframe}:structure"] = file_hash(structure_path)
+            else:
+                events[timeframe] = pd.DataFrame()
+                input_hashes[f"{timeframe}:structure"] = "MISSING"
+            graph_snapshot = json.loads(graph_path.read_text(encoding="utf-8"))
+            graph = graph_snapshot.get("evidence_graph")
+            if not isinstance(graph, dict):
+                raise ValueError(f"Invalid evidence graph snapshot for {timeframe}")
+            graphs[timeframe] = graph
+            input_hashes[f"{timeframe}:evidence_graph"] = file_hash(graph_path)
+
+        report = build_scenario_replay(
+            instrument=args.symbol,
+            timeframe_frames=frames,
+            structure_events=events,
+            evidence_graphs=graphs,
+            scenario_definitions=definitions,
+            start_at=args.start_at,
+            end_at=args.end_at,
+            clock_timeframe=args.clock_timeframe,
+            step_bars=args.step_bars,
+            max_snapshots=args.max_snapshots,
+            input_hashes=input_hashes,
+        )
+        target = (
+            settings.data_dir / "replays" / safe_symbol
+            / f"{report['replay_id']}.json"
+        )
+        write_replay_report(report, target)
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "instrument": args.symbol,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "SUCCESS",
+        "replay_id": report["replay_id"],
+        "instrument": args.symbol,
+        "snapshot_count": report["snapshot_count"],
+        "scenario_status_counts": report["scenario_status_counts"],
+        "output_file": str(target),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -828,6 +911,18 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
+    replay_scenarios = sub.add_parser(
+        "replay-scenarios", help="Replay causale di scenari su archivi locali point-in-time"
+    )
+    replay_scenarios.add_argument("--symbol", required=True)
+    replay_scenarios.add_argument("--timeframes", default="D1,H4,H1,M15")
+    replay_scenarios.add_argument("--start-at", required=True, help="Inizio ISO-8601 timezone-aware")
+    replay_scenarios.add_argument("--end-at", required=True, help="Fine ISO-8601 timezone-aware")
+    replay_scenarios.add_argument("--clock-timeframe", default="M15")
+    replay_scenarios.add_argument("--step-bars", type=int, default=1)
+    replay_scenarios.add_argument("--max-snapshots", type=int, default=2000)
+    replay_scenarios.add_argument("--scenarios-config", required=True)
+    replay_scenarios.set_defaults(func=cmd_replay_scenarios)
     evaluate_forecast = sub.add_parser(
         "evaluate-forecast", help="Valuta un forecast congelato usando solo barre chiuse locali"
     )
