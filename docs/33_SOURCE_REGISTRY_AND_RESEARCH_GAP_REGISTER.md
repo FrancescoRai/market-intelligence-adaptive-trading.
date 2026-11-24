@@ -293,3 +293,7 @@ Finance Calendar resta `DISCOVERED / EVALUATION_PENDING`; non è stato scelto un
 ## Aggiornamento runtime GAP-D01 — 24 novembre 2026
 
 La prima implementazione `BAR_VOLUME_PROXY_AT_PRICE` è disponibile nel runtime, ma non soddisfa il criterio di chiusura GAP-D01. È una proxy da barre OHLC, con volume assegnato a un singolo prezzo rappresentativo; non ricostruisce trade-level volume-at-price, non implementa TPO e non dimostra comparabilità tra feed/sessioni. Lo stato del gap resta **SOURCES_IDENTIFIED**; la capability è parziale e non validata a runtime. Per la specifica implementativa vedere docs/29 §20 e A-072 in docs/03.
+
+## Aggiornamento GAP-D01 — TPO proxy runtime (24 novembre 2026)
+
+È stata aggiunta la capability parziale `BAR_RANGE_TPO_PROXY`, derivata da OHLC e bracket temporali. Non equivale a TPO da trade effettivi: l'intervallo low/high della barra è trattato come fascia visitata, senza osservazione del percorso intrabar. La capability è integrata nel Market State ma non validata a runtime. GAP-D01 rimane **SOURCES_IDENTIFIED**, aperto e non soddisfatto: restano da dimostrare feed trade-level, comparabilità, session templates ufficiali e algoritmi riproducibili. Vedere docs/29 §21 e A-073 in docs/03.
