@@ -1881,3 +1881,8 @@ Non eseguire test, import, lint, CI, backtest o MT5 senza autorizzazione esplici
 ### Source gate Treasury
 
 La fonte Treasury resta DISCOVERED. sync-treasury-rates è bloccato per default; --source-verified è richiesto solo dopo review manuale documentata di endpoint, field mapping, termini/licenza e copertura. La flag non aggiorna il Source Registry e non certifica da sola la fonte. Nessun download live è stato eseguito.
+
+
+### Treasury XML source review refinement
+
+Il field map nominale include BC_1_5MONTH (aggiunto dal Treasury nel 2025). I campi Atom updated a livello feed/entry sono conservati come raw metadata e non vengono confusi con published_at. Test fixture aggiornato ma non eseguito; acquisizione live resta bloccata fino a review documentata della fonte.
