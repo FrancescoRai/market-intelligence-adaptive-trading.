@@ -1428,3 +1428,11 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Distinzione obbligatoria: `SIZED_CANDIDATE` non significa `APPROVED`; il Risk Gate completo resta responsabile di margine, esposizione, limiti giornalieri, drawdown e correlazioni.
 - Rilevata dipendenza: verificare la semantica del tick value avverso MT5/broker; il campo storage `tick_value` non è ancora provato equivalente.
 - Solo documentazione; nessun runtime o test modificato/eseguito. Nessun ordine.
+
+
+### Verifica statica capability MT5 per Risk Engine
+
+- `instrument_info()` recupera `symbol_info`, ma il persistence layer conserva soltanto `trade_tick_value` generico, non il campo loss-side esplicito.
+- `account_context()` non acquisisce equity, balance e free margin.
+- Manca un account/open-position snapshot versionato con freshness e provenienza.
+- Il position sizing resta bloccato fino alla definizione e acquisizione read-only di questi input; dettagli in docs/38 §8.
