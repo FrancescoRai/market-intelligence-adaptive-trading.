@@ -188,6 +188,13 @@ def build_treasury_curve_features(
         "as_of": cutoff.isoformat(),
         "status": "AVAILABLE" if features else "INSUFFICIENT_DATA",
         "source_observation_count": len(selected),
+        "source_observations": [
+            dict(record)
+            for _key, record in sorted(
+                selected.items(),
+                key=lambda item: (item[0][0], item[0][1], item[1]["observation_id"]),
+            )
+        ],
         "feature_count": len(features),
         "latest_observation_date": latest_date.isoformat() if latest_date else None,
         "latest_features": latest_features,
