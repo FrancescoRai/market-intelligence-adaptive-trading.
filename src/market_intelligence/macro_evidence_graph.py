@@ -162,17 +162,29 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         event_version_id = record.get("event_version_id")
         event_version_link_status = record.get("event_version_link_status")
         publisher_statement_kind = record.get("publisher_statement_kind")
-        if record.get("schema_version") == "macro-release-verification/0.2.0":
+        verification_schema = record.get("schema_version")
+        if verification_schema not in {
+            "macro-release-verification/0.1.0", "macro-release-verification/0.2.0",
+        }:
+            raise ValueError("macro release verification schema version is unsupported")
+        if verification_schema == "macro-release-verification/0.2.0":
             if not isinstance(event_version_id, str) or not event_version_id:
                 raise ValueError("macro release verification event_version_id is required")
             if event_version_link_status not in {
                 "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED", "UNLINKED",
             }:
                 raise ValueError("macro release verification event version linkage is invalid")
+            if event_version_link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION" and not (
+                isinstance(record.get("event_version_source_id"), str)
+                and record["event_version_source_id"]
+            ):
+                raise ValueError("verified event version linkage requires event_version_source_id")
             if publisher_statement_kind not in {
                 "EMBARGO_NOTICE", "RELEASE_STATEMENT", "NONE",
             }:
                 raise ValueError("macro release publisher statement kind is invalid")
+            if record.get("public_data_eligible") is True and publisher_statement_kind == "NONE":
+                raise ValueError("publicly eligible release requires a publisher statement classification")
         else:
             event_version_id = None
             event_version_link_status = "LEGACY_UNLINKED"
