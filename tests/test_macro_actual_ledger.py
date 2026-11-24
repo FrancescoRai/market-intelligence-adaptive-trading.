@@ -21,6 +21,7 @@ def actual_record(**overrides):
         "measure_definition": "Personal consumption expenditures price index month-over-month seasonally adjusted",
         "unit": "PERCENT",
         "reference_period": "2026-09",
+        "publisher_release_reference_period": "2026-09",
         "seasonal_adjustment": "SA",
         "rate_basis": "MOM",
         "release_stage": "INITIAL",
