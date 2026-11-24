@@ -1709,3 +1709,13 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Vietato usare formule generiche basate solo su leverage/contract size o assumere compensazioni OCO/hedge non verificate. ESTIMATED non significa APPROVED o garantito.
 - Nessun runtime o test aggiunto/eseguito; nessuna chiamata MT5/order_calc_margin. Docs/17 §32.4 resta NON CHIUSO e continua a bloccare nuove modifiche runtime/adapter.
 - Prossimo gap documentale: Daily Risk Ledger (P&L giornaliero, equity high-water mark, depositi/prelievi, calendario/timezone e snapshot point-in-time). Dopo i contratti mancanti: review complessiva e chiusura formale del gate, non implementazione anticipata.
+
+
+### Aggiornamento 2026-11-24 — Daily Risk Ledger
+
+- Nuovo contratto: `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`.
+- Specifica P&L realizzato/non realizzato, commissioni/swap/fee, depositi/prelievi/credit, daily loss, equity HWM e drawdown con eventi append-only e ricostruzione point-in-time.
+- Richiede trading calendar broker-specifico (timezone IANA, reset, overnight, festività/DST), formula daily loss approvata, metodo HWM cash-flow-adjusted e riconciliazione con deal history/statement/account snapshots.
+- Event time e available_at restano distinti; eventi tardivi/correttivi non riscrivono snapshot storici. Query fallita non equivale a zero eventi; differenze non spiegate richiedono riconciliazione.
+- Nessun runtime o test aggiunto/eseguito; nessun accesso MT5. Docs/17 §32.4 resta NON CHIUSO; A-015 e persistenza docs/40 restano non validati/non implementati.
+- Prossimo passo: consolidare la review dei contratti Risk Gate docs/38–44 e i relativi crosswalk, identificare le dipendenze ancora mancanti, poi affrontare il gate documentale complessivo. Non implementare runtime/adapter finché docs/17 §32.4 non è formalmente chiuso.
