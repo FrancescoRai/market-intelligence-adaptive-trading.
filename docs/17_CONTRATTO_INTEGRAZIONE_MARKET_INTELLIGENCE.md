@@ -1187,3 +1187,15 @@ Il modulo src/market_intelligence/forecast_ledger.py implementa un registro file
 Gli outcome sono record separati (forecast-outcome/0.1.0) e non modificano il forecast originario. La registrazione dell'outcome richiede che l'orizzonte sia terminato e che le evidenze di valutazione siano disponibili entro evaluated_at. I file sono scritti in modalità esclusiva; un retry con contenuto identico è idempotente, un ID già usato con contenuto diverso genera conflitto. Un hash SHA-256 rileva alterazioni del payload.
 
 Questo modulo è indipendente dallo schema SQLite: non modifica né aggira A-015/A-016 e non chiude il gate metodologico §32.4. È una prima slice di persistenza, non un Forecast/Research Engine completo: manca il collegamento automatico a Scenario Engine, CLI, metriche di calibrazione, replay causale, benchmark e report. I test sono stati scritti ma NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+
+## 46. Market History Context — prima implementazione (24 novembre 2026)
+
+src/market_intelligence/market_history.py aggiunge una ricostruzione storica multi-orizzonte a partire dagli archivi feature già prodotti dal runtime. analyze-mtf la esegue per ogni timeframe disponibile e include il risultato in multi_timeframe_context.json.
+
+Il modulo applica il cutoff as_of e considera una barra utilizzabile solo quando l'apertura della barra successiva prova che la close precedente era osservabile. Produce aggregazioni daily/weekly/monthly su calendario e timezone dichiarati, con OHLC, numero barre, return, range e ultime feature regime/volatilità disponibili. La finestra è configurabile con --history-days (default 90); --history-timezone specifica il fuso del calendario.
+
+La denominazione daily/weekly/monthly descrive periodi di calendario, non sessioni ufficiali del broker. Il modulo non identifica ancora session boundaries, holiday/early close, analoghi storici, fasi Wyckoff/AMD o causalità macro. Non ricostruisce fonti storiche che non siano state archiviate point-in-time.
+
+Test aggiunti in tests/test_market_history.py ma NON ESEGUITI. Nessun import, lint, replay, backtest, CI/Actions, MT5, ordine o deployment.
