@@ -131,7 +131,7 @@ def test_nested_table_is_inspectable_but_not_extractable():
         "column_index": 1,
         "header_row_index": 0,
         "expected_row_label": "Metric",
-        "expected_column_header": "",
+        "expected_column_header": "Nested table",
     }
     with pytest.raises(MacroReleaseTableError, match="Nested publisher tables"):
         extract_exact_numeric_cell(html, selector)
