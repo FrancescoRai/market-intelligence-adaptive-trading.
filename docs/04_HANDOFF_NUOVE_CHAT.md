@@ -1616,3 +1616,13 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Test NON ESEGUITI; nessuna validazione runtime.
 - Commit runtime `b1b16c4f`; test `6974c344`, `dbb050ce`.
 - A-015 resta aperto; A-016 bloccato.
+
+
+### Linea di costruzione bot — Risk Engine position sizing
+
+- Nuova specifica: `docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md`.
+- È il primo nucleo deterministico isolato: calcolo della size candidata, non approvazione trade e non execution.
+- Formula: stop distance/tick size × tick value avverso nella valuta conto + cost buffer esplicito; budget da equity × risk fraction approvata; volume quantizzato per difetto sulla griglia broker.
+- Prima del runtime: verificare semantica e valuta del tick value MT5/broker; mappare i campi esistenti; definire account snapshot, costi e open positions; completare Risk Gate e test.
+- Non usare il generico `tick_value` come dato loss-side verificato senza prova. Non aggiungere fallback basati su contract size.
+- Nessun codice runtime o test è stato modificato/eseguito; nessuna operatività.
