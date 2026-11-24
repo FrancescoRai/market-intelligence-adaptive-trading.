@@ -1397,3 +1397,15 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
 - Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
 - Test NON eseguiti. A-015 ancora non validato e non chiuso.
+
+
+## 2026-11-24 — A-015: confronto canonico del DDL
+
+- Esteso il fingerprint: tokenizzazione e confronto del DDL in `sqlite_master` contro definizioni attese per tabelle e indici espliciti.
+- Il confronto ignora whitespace/commenti, normalizza identificatori non quotati e preserva il contenuto/case dei token quotati.
+- Aggiunta copertura scritta per collation inattesa su colonna non indicizzata e per distinzione del case nei literal/token quotati. Test NON eseguiti.
+- Le PRAGMA restano controlli indipendenti su colonne, PK, indici, collation, foreign key e proprietà tabella.
+- Commit runtime: `3303a73e`, `468c79ed`, `4707c353`.
+- Commit test: `fbf54348`, `066764c9`, `94f8779e`.
+- Limite: canonicalizzazione conservativa, possibili rifiuti fail-closed su quoting semanticamente equivalente; nessuna accettazione permissiva.
+- Stato A-015: implementazione in review statica, NON validata/non chiusa. Test non eseguiti. A-016 bloccato; docs/17 §32.4 NON CHIUSO.
