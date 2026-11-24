@@ -225,3 +225,13 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - The complete batch is built and schema-validated before persistence. File writes are individually immutable/idempotent; there is no multi-file transaction.
 - The integration does not place orders or calculate outcomes. The evaluation rule is frozen but not interpreted; an outcome evaluator and causal replay remain future work.
 - Tests are in tests/test_forecast_integration.py and tests/test_cli.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
+
+
+## Outcome Evaluator — first deterministic rule
+
+- forecast_ledger.py accepts evaluation schema forecast-evaluation/0.1.0: closed_bar_threshold, timeframe, close field, comparator and finite threshold.
+- outcome_evaluator.py selects the last bar whose close is provably available by the forecast horizon end, using the next observed bar open as availability time.
+- Outcomes are CONDITION_MET, CONDITION_NOT_MET or INDETERMINATE. Missing eligible data is never treated as a failed condition.
+- CLI: evaluate-forecast --forecast-id ID [--evaluated-at ISO-8601]. It reads the local features/<instrument>/<timeframe>/regime_bars.parquet archive and writes a separate immutable outcome.
+- This is not profitability or strategy-performance evaluation. No entry/exit, stop/target, costs, spread, slippage, funding or edge are calculated; profitability_assessment remains NOT_EVALUATED.
+- Tests are in tests/test_outcome_evaluator.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
