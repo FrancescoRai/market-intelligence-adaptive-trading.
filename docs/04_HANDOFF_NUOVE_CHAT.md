@@ -2443,3 +2443,8 @@ Implementato un primo ledger provider-neutral di aspettative macro e collegato a
 ### A-061 — provenance refinement
 
 Il consensus ledger richiede ora `source_reference`. Il primo CLI calcola l'hash dei campi normalizzati e lo dichiara come `NORMALIZED_INPUT_FIELDS`, non come hash del body provider raw. `provider_updated_at` resta un timestamp dichiarato dalla fonte; `first_seen_at` è assegnato localmente. `source_family_count` non equivale al numero di provider. Test aggiunti per questi contratti ma NON ESEGUITI.
+
+
+### A-061 — ultimo hardening statico
+
+I valori consensus entrano solo come stringhe decimali, non float. Il Macro Evidence Graph verifica che la versione calendario collegata fosse già disponibile al first_seen del record; non è consentito usare retroattivamente uno snapshot calendario acquisito dopo. Test aggiunti per entrambi i casi, NON ESEGUITI. Commit: `b7da34f`, `75b6027`, `aaa2902`, `d235f96`, `e756893`.
