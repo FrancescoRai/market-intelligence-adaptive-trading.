@@ -60,7 +60,10 @@ def search_replay_episodes(
         raise ValueError("scenario_id must be a non-empty string when supplied")
     if status is not None and (not isinstance(status, str) or not status.strip()):
         raise ValueError("status must be a non-empty string when supplied")
-    if hypothesis is not None and hypothesis.upper() not in {"BULLISH", "BEARISH", "NEUTRAL"}:
+    if hypothesis is not None and (
+        not isinstance(hypothesis, str)
+        or hypothesis.strip().upper() not in {"BULLISH", "BEARISH", "NEUTRAL"}
+    ):
         raise ValueError("hypothesis must be BULLISH, BEARISH or NEUTRAL")
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 or limit > 1000:
         raise ValueError("limit must be an integer between 1 and 1000")
