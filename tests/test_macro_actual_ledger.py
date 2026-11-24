@@ -149,3 +149,11 @@ def test_actual_ledger_detects_payload_tampering(tmp_path):
 
     with pytest.raises(MacroActualLedgerError, match="payload hash mismatch"):
         load_macro_actual_observations(tmp_path)
+
+
+
+def test_actual_ledger_cutoff_excludes_values_not_yet_transcribed(tmp_path):
+    record_macro_actual_observation(tmp_path, actual_record())
+    assert load_macro_actual_observations(
+        tmp_path, as_of="2000-01-01T00:00:00Z"
+    ) == []
