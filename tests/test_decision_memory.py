@@ -219,6 +219,22 @@ def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(
         record_no_trade_session(tmp_path, mismatch)
 
 
+\n
+def test_documented_decision_memory_examples_satisfy_record_contracts(tmp_path):
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "examples" / "decision_memory"
+    decision = json.loads(
+        (root / "no_trade_decision.example.json").read_text(encoding="utf-8")
+    )
+    session = json.loads(
+        (root / "no_trade_session.example.json").read_text(encoding="utf-8")
+    )
+    record_decision(tmp_path, decision)
+    record_no_trade_session(tmp_path, session)
+    assert load_no_trade_session(tmp_path, session["session_id"])["execution_verification"]["status"] == "NOT_VERIFIED"
+
+
 
 def test_memory_payload_tampering_is_detected(tmp_path):
     path = record_decision(tmp_path, decision_record())
