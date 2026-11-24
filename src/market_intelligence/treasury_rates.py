@@ -254,9 +254,16 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
             raise TreasuryFeedError(f"Invalid Treasury snapshot retrieval time: {snapshot_path}") from exc
         if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
             raise TreasuryFeedError(f"Naive Treasury snapshot retrieval time: {snapshot_path}")
-        if not isinstance(raw_name, str) or Path(raw_name).name != raw_name:
+        if (
+            not isinstance(raw_name, str)
+            or Path(raw_name).name != raw_name
+            or "/" in raw_name
+            or "\\" in raw_name
+        ):
             raise TreasuryFeedError(f"Unsafe raw payload reference in {snapshot_path}")
         raw_path = snapshot_path.parent / raw_name
+        if raw_path.is_symlink():
+            raise TreasuryFeedError(f"Raw payload reference cannot be a symlink: {raw_path}")
         try:
             raw_payload = raw_path.read_bytes()
         except OSError as exc:
@@ -271,10 +278,21 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
                 raise TreasuryFeedError(f"Unsupported macro observation schema in {snapshot_path}")
             if record.get("source_id") != SOURCE_ID:
                 raise TreasuryFeedError(f"Unexpected source ID in {snapshot_path}")
+            if metadata.get("source_url") != build_feed_url(
+                int(metadata.get("year")), str(metadata.get("curve"))
+            ):
+                raise TreasuryFeedError(f"Unrecognized Treasury source URL in {snapshot_path}")
             if record.get("source_url") != metadata.get("source_url"):
                 raise TreasuryFeedError(f"Source URL mismatch in {snapshot_path}")
             if record.get("available_at") != metadata.get("retrieved_at"):
                 raise TreasuryFeedError(f"First-seen availability mismatch in {snapshot_path}")
+            if record.get("retrieved_at") != metadata.get("retrieved_at"):
+                raise TreasuryFeedError(f"Retrieval timestamp mismatch in {snapshot_path}")
+            if date.fromisoformat(record.get("observation_date", "1900-01-01")).year != metadata.get("year"):
+                raise TreasuryFeedError(f"Observation year mismatch in {snapshot_path}")
+            expected_prefix = "TREASURY_NOMINAL_" if metadata.get("curve") == "nominal" else "TREASURY_REAL_"
+            if not str(record.get("series_id", "")).startswith(expected_prefix):
+                raise TreasuryFeedError(f"Series/curve mismatch in {snapshot_path}")
             if record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY":
                 raise TreasuryFeedError(f"Unexpected temporal status in {snapshot_path}")
             if record.get("observation_id") != stable_observation_id(record):
@@ -286,7 +304,7 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
         "snapshot_count": verified_snapshots,
         "observation_record_count": len(records),
         "snapshot_root": str(root),
-        "raw_payload_hashes_verified": True,
+        "raw_payload_hashes_verified": bool(verified_snapshots),
     }
 
 
