@@ -840,3 +840,15 @@ Il riconoscitore ora usa anche:
 - filtro degli oggetti interni tramite prefisso GLOB letterale.
 
 Aggiunto test deterministico scritto per collation inattesa su un indice esistente. Anche questo test NON è stato eseguito. La baseline attesa resta quella ricostruita dai DDL storici; la compatibilità effettiva con la versione SQLite dell'ambiente target deve essere confermata soltanto dopo autorizzazione ai test.
+
+
+### Review statica successiva — normalizzazione DEFAULT e limite CHECK (24 novembre 2026)
+
+La review ha individuato e corretto un difetto nella normalizzazione dei default SQL: la versione precedente rimuoveva ogni whitespace, anche dentro le stringhe letterali, rischiando di considerare equivalenti default semanticamente diversi (per esempio `'a b'` e `'ab'`). `_normalize_default()` ora elimina il whitespace solo fuori dai literal SQL, gestisce quote SQL raddoppiate e rimuove parentesi esterne soltanto quando racchiudono l'intera espressione. Aggiunto test deterministico per preservare gli spazi nei literal e distinguere i due default. **Test scritto, non eseguito.**
+
+**Limite residuo rilevato:** le PRAGMA attuali (table_info, table_list, index_list/index_xinfo, foreign_key_list) non espongono i vincoli `CHECK` di tabella. Un database con colonne e indici identici ma con un CHECK aggiuntivo potrebbe quindi superare il fingerprint corrente. Non dichiarare il fingerprint completo rispetto a tutti i constraint. Prima della chiusura A-015 occorre aggiungere un confronto sicuro delle definizioni DDL in `sqlite_master` (o una verifica equivalente che rilevi CHECK e altri constraint non rappresentati dalle PRAGMA), con fixture negativa deterministica. Non eseguire test senza autorizzazione esplicita.
+
+Commit runtime normalizzazione: `10953c03af57a2e2defd2248e17a9958fae1dfd9`.
+Commit test: `0a706ec891c3bb6327fd843496b577ad39244e76`.
+
+Stato A-015: implementazione iniziale presente; review statica in corso; non validato e non chiuso. A-016 resta bloccato. Docs/17 §32.4 resta NON CHIUSO.
