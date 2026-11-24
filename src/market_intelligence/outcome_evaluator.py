@@ -1,8 +1,8 @@
 """Deterministic outcome evaluation for frozen closed-bar threshold rules."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -60,8 +60,8 @@ def build_outcome_record(forecast: dict, bars: pd.DataFrame, *, evaluated_at: st
         if data["time"].duplicated().any():
             raise ValueError("Historical bars contain duplicate timestamps")
         data["close"] = pd.to_numeric(data["close"], errors="coerce")
-        if data["close"].isna().any():
-            raise ValueError("Historical close values must be numeric")
+        if data["close"].isna().any() or not all(math.isfinite(float(value)) for value in data["close"]):
+            raise ValueError("Historical close values must be finite numeric values")
         data = data.sort_values("time").reset_index(drop=True)
         data["available_at"] = data["time"].shift(-1)
         eligible = data.loc[
