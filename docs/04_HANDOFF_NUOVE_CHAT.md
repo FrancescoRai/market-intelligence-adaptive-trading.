@@ -1876,3 +1876,8 @@ Non eseguire test, import, lint, CI, backtest o MT5 senza autorizzazione esplici
 - Test aggiunti/estesi in test_macro_features.py, test_treasury_rates.py e test_cli.py; NON ESEGUITI.
 - Source Registry resta DISCOVERED; nessun download live e nessuna validazione endpoint/licenza.
 - Audit A-037 = contratto/adattatore; A-038 = feature engine. A-036 è un issue precedente relativo al mapping MT5 contract size.
+
+
+### Source gate Treasury
+
+La fonte Treasury resta DISCOVERED. sync-treasury-rates è bloccato per default; --source-verified è richiesto solo dopo review manuale documentata di endpoint, field mapping, termini/licenza e copertura. La flag non aggiorna il Source Registry e non certifica da sola la fonte. Nessun download live è stato eseguito.
