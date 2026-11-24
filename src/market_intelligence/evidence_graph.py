@@ -63,6 +63,7 @@ def build_evidence_graph(
         raise ValueError("Evidence graph instrument and timeframe are required")
     nodes: list[dict] = []
     source_index: dict[str, dict[str, str]] = {}
+    source_coverage: dict[str, dict[str, int]] = {}
 
     unknown_sources = sorted(set(sources).difference(_SOURCE_SPECS))
     if unknown_sources:
@@ -74,6 +75,7 @@ def build_evidence_graph(
         identity_columns = (identity_columns,) if isinstance(identity_columns, str) else identity_columns
         if frame is None or frame.empty:
             source_index[source_name] = {}
+            source_coverage[source_name] = {"input_rows": 0, "included_nodes": 0}
             continue
         required = set(identity_columns) | {available_column}
         if missing := sorted(required.difference(frame.columns)):
@@ -83,6 +85,7 @@ def build_evidence_graph(
         if data[available_column].isna().any():
             raise ValueError(f"Invalid {available_column} in {source_name}")
         data = data.loc[data[available_column] <= cutoff]
+        input_rows = len(data)
         identities: dict[str, str] = {}
         for record in data.to_dict(orient="records"):
             identity_parts = [record.get(column) for column in identity_columns]
@@ -109,6 +112,7 @@ def build_evidence_graph(
             })
             identities[identity] = node_id
         source_index[source_name] = identities
+        source_coverage[source_name] = {"input_rows": input_rows, "included_nodes": len(identities)}
 
     edges: list[dict] = []
     fvg_nodes = source_index.get("fair_value_gaps", {})
@@ -177,6 +181,7 @@ def build_evidence_graph(
         "as_of": cutoff.isoformat(),
         "node_count": len(nodes),
         "edge_count": len(edges),
+        "source_coverage": source_coverage,
         "nodes": nodes,
         "edges": edges,
         "relationship_policy": {
