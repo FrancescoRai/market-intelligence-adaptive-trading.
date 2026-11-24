@@ -109,6 +109,142 @@ def _table_foreign_keys(connection: sqlite3.Connection, table: str) -> tuple:
     return tuple(connection.execute(f'PRAGMA foreign_key_list("{table}")').fetchall())
 
 
+def _canonical_sql_tokens(sql: str | None) -> tuple[str, ...]:
+    """Tokenize stored DDL while ignoring formatting and SQL comments."""
+    if sql is None:
+        return ()
+    tokens = []
+    index = 0
+    while index < len(sql):
+        char = sql[index]
+        if char.isspace():
+            index += 1
+            continue
+        if sql.startswith("--", index):
+            newline = sql.find("\n", index + 2)
+            index = len(sql) if newline < 0 else newline + 1
+            continue
+        if sql.startswith("/*", index):
+            end = sql.find("*/", index + 2)
+            if end < 0:
+                return ("<unterminated-comment>",)
+            index = end + 2
+            continue
+        if char in ("'", '"', "`"):
+            quote = char
+            end = index + 1
+            value = []
+            while end < len(sql):
+                current = sql[end]
+                if current == quote:
+                    if end + 1 < len(sql) and sql[end + 1] == quote:
+                        value.extend((current, current))
+                        end += 2
+                        continue
+                    end += 1
+                    break
+                value.append(current)
+                end += 1
+            else:
+                return ("<unterminated-quote>",)
+            content = "".join(value)
+            tokens.append(("literal:" if quote == "'" else "identifier:") + content.casefold())
+            index = end
+            continue
+        if char == "[":
+            end = sql.find("]", index + 1)
+            if end < 0:
+                return ("<unterminated-identifier>",)
+            tokens.append("identifier:" + sql[index + 1:end].casefold())
+            index = end + 1
+            continue
+        if char.isalnum() or char == "_":
+            end = index + 1
+            while end < len(sql) and (sql[end].isalnum() or sql[end] in ("_", "$")):
+                end += 1
+            tokens.append("word:" + sql[index:end].casefold())
+            index = end
+            continue
+        tokens.append("symbol:" + char)
+        index += 1
+    return tuple(tokens)
+
+
+def _expected_ddl() -> dict[str, str]:
+    return {
+        "schema_migrations": """CREATE TABLE schema_migrations (
+            version INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+        )""",
+        "instruments": """CREATE TABLE instruments (
+            id INTEGER PRIMARY KEY,
+            broker TEXT NOT NULL,
+            server TEXT,
+            symbol TEXT NOT NULL,
+            description TEXT,
+            currency_base TEXT,
+            currency_profit TEXT,
+            currency_margin TEXT,
+            contract_size REAL,
+            tick_size REAL,
+            tick_value REAL,
+            volume_min REAL,
+            volume_max REAL,
+            volume_step REAL,
+            digits INTEGER,
+            trade_mode INTEGER,
+            observed_at TEXT NOT NULL,
+            UNIQUE(broker, server, symbol)
+        )""",
+        "data_sync_runs": """CREATE TABLE data_sync_runs (
+            id INTEGER PRIMARY KEY,
+            source TEXT NOT NULL,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            requested_bars INTEGER NOT NULL,
+            received_bars INTEGER NOT NULL,
+            first_timestamp TEXT,
+            last_timestamp TEXT,
+            output_path TEXT,
+            status TEXT NOT NULL,
+            error TEXT,
+            started_at TEXT NOT NULL,
+            completed_at TEXT
+        )""",
+        "sync_cursors": """CREATE TABLE sync_cursors (
+            source TEXT NOT NULL,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            last_closed_bar_time TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (source, symbol, timeframe)
+        )""",
+        "market_state_snapshots": """CREATE TABLE market_state_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            instrument TEXT NOT NULL,
+            as_of TEXT NOT NULL,
+            schema_version TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )""",
+        "idx_sync_symbol_time": "CREATE INDEX idx_sync_symbol_time ON data_sync_runs(symbol, timeframe, started_at)",
+        "idx_market_state_instrument_time": "CREATE INDEX idx_market_state_instrument_time ON market_state_snapshots(instrument, as_of)",
+    }
+
+
+def _ddl_matches(connection: sqlite3.Connection, object_name: str) -> bool:
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE name=? AND type IN ('table','index')",
+        (object_name,),
+    ).fetchone()
+    expected = _expected_ddl().get(object_name)
+    return (
+        row is not None
+        and expected is not None
+        and _canonical_sql_tokens(row[0]) == _canonical_sql_tokens(expected)
+    )
+
+
 def _has_check_constraint(connection: sqlite3.Connection, table: str) -> bool:
     row = connection.execute(
         "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
@@ -291,12 +427,17 @@ def _fingerprint_matches(connection: sqlite3.Connection, version: int) -> bool:
         return False
 
     for table in expected_tables:
+        if not _ddl_matches(connection, table):
+            return False
         if _table_columns(connection, table) != expected_columns[table]:
             return False
         if _table_indexes(connection, table) != expected_indexes[table]:
             return False
         if _table_foreign_keys(connection, table):
             return False
+        for index in expected_indexes[table]:
+            if not index[0].startswith("sqlite_autoindex_") and not _ddl_matches(connection, index[0]):
+                return False
         if _has_check_constraint(connection, table):
             return False
     return True
