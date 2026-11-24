@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from market_intelligence.storage import SQLiteStore, _normalize_default
+from market_intelligence.storage import SQLiteStore, _has_check_constraint, _normalize_default
 
 
 def test_default_normalization_preserves_quoted_whitespace():
@@ -359,3 +359,22 @@ def test_unexpected_check_constraint_fails_closed_without_mutation(tmp_path):
             "SELECT type, name, sql FROM sqlite_master ORDER BY type, name"
         ).fetchall()
     assert after == before
+
+
+def test_check_scanner_ignores_quoted_text_and_sql_comments(tmp_path):
+    database = tmp_path / "check-scanner-comments.sqlite"
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            """CREATE TABLE sample -- CHECK (this is only a comment)
+               (value TEXT DEFAULT 'CHECK (this is only a literal)')"""
+        )
+        assert _has_check_constraint(connection, "sample") is False
+
+
+def test_check_scanner_detects_real_table_constraint(tmp_path):
+    database = tmp_path / "check-scanner-real.sqlite"
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "CREATE TABLE sample (value TEXT, CHECK (length(value) > 0))"
+        )
+        assert _has_check_constraint(connection, "sample") is True
