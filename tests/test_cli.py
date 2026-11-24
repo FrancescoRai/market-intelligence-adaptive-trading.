@@ -354,7 +354,6 @@ def test_replay_scenarios_cli_loads_and_hashes_macro_archives():
 
 
 
-\n
 def test_decision_memory_commands_are_registered_without_execution_actions():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
