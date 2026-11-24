@@ -1350,3 +1350,8 @@ Actual records preserve `reference_period` (the period being measured) separatel
 `macro_release_tables.py` provides a deterministic HTML table inspector and exact-cell extractor. A reviewed selector pins table ordinal + SHA-256 fingerprint, row/column coordinates and exact expected row/column labels. It fails closed if the table changes or labels do not match. Basic row/column spans are expanded. Numeric text is parsed without fuzzy matching or implicit unit conversion; raw cell text, numeric affixes, table fingerprint and coordinates are preserved in the actual ledger and graph.
 
 This is not yet a source-specific auto-mapping catalog. The user/operator must review the table inventory and define the selector and metric semantics. The verified release's primary captured page is the only current extraction source. Separate BLS Employment Summary Table pages require a linked supplementary-evidence artifact before they can be safely extracted. No real page has been run through this parser in the current static-only session.
+
+
+### 51.8 Next source-integration dependency
+
+The generic exact-cell parser is not a source adapter. The next required component is a supplementary release-evidence store linked to the parent release verification/event version, to support separate official tables such as BLS Employment Summary Table B. Then build versioned CPI and BEA PIO selectors from real locally inspected release HTML, archive fixtures and test them. No table fingerprint/coordinate may be guessed. Metric crosswalk and surprise follow only after this validation.
