@@ -86,3 +86,36 @@ def test_graph_rejects_unregistered_source_collection():
             as_of="2026-01-01T00:00:00Z",
             instrument="EURUSD", timeframe="M15",
         )
+
+
+
+def test_graph_links_liquidity_state_to_pool_and_includes_reference_levels():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    sources = {
+        "liquidity_pools": pd.DataFrame([{
+            "level_id": "POOL:1", "available_at": times[0],
+            "level_type": "EQUAL_HIGHS_POOL", "price": 1.25,
+        }]),
+        "liquidity_state_events": pd.DataFrame([{
+            "level_id": "POOL:1", "event_time": times[1],
+            "state": "TESTED", "level_price": 1.25,
+        }]),
+        "reference_levels": pd.DataFrame([{
+            "level_id": "PREVIOUS_DAY_HIGH:2025-12-31",
+            "available_at": times[0], "level_type": "PREVIOUS_DAY_HIGH",
+            "price": 1.3,
+        }]),
+    }
+
+    graph = build_evidence_graph(
+        sources, as_of=times[2].isoformat(),
+        instrument="EURUSD", timeframe="M15",
+    )
+
+    assert graph["node_count"] == 3
+    assert graph["edge_count"] == 1
+    assert graph["edges"][0]["relation"] == "OBSERVES_LIQUIDITY_POOL_STATE"
+    assert graph["edges"][0]["basis"] == "EXPLICIT_LEVEL_ID_REFERENCE"
+    assert {node["node_type"] for node in graph["nodes"]} == {
+        "LIQUIDITY_POOL", "LIQUIDITY_STATE_EVENT", "REFERENCE_LEVEL"
+    }
