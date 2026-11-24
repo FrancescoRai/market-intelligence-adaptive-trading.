@@ -55,6 +55,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
+    from .economic_calendar import ReleaseCalendarError, load_bls_release_snapshots
 
     settings.ensure_directories()
     as_of = args.as_of or datetime.now(timezone.utc).isoformat()
@@ -813,13 +814,20 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         definitions = _load_scenario_definitions(args.scenarios_config)
         treasury_root = settings.data_dir / "macro" / "treasury_rates"
         bls_root = settings.data_dir / "macro" / "bls"
+        release_calendar_root = (
+            settings.data_dir / "macro" / "release_calendar" / "bls"
+        )
         treasury_observations, _treasury_archive = load_treasury_snapshots(
             treasury_root, as_of=None
         )
         bls_observations, _bls_archive = load_bls_snapshots(bls_root, as_of=None)
         macro_observations = treasury_observations + bls_observations
+        release_events, _release_archive = load_bls_release_snapshots(
+            release_calendar_root, as_of=None
+        )
         for archive_name, archive_root in (
             ("treasury", treasury_root), ("bls", bls_root),
+            ("release_calendar", release_calendar_root),
         ):
             if archive_root.exists():
                 for archive_file in sorted(archive_root.rglob("*")):
@@ -867,6 +875,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
             max_snapshots=args.max_snapshots,
             input_hashes=input_hashes,
             macro_observations=macro_observations,
+            release_events=release_events,
         )
         target = (
             settings.data_dir / "replays" / safe_symbol
@@ -875,7 +884,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         write_replay_report(report, target)
     except (
         ValueError, OSError, KeyError, json.JSONDecodeError,
-        BLSFeedError, TreasuryFeedError,
+        BLSFeedError, TreasuryFeedError, ReleaseCalendarError,
     ) as exc:
         print(json.dumps({
             "status": "FAILED",
@@ -891,6 +900,8 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         "snapshot_count": report["snapshot_count"],
         "episode_count": report["episode_count"],
         "macro_observations_loaded": len(macro_observations),
+        "release_events_loaded": len(release_events),
+        "release_calendar_included": report["parameters"]["release_calendar_included"],
         "macro_context_included": report["parameters"]["macro_observations_included"],
         "scenario_status_counts": report["scenario_status_counts"],
         "output_file": str(target),
