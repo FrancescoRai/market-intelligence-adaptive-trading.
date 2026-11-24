@@ -539,8 +539,30 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError(f"macro actual observation {field} is required")
         if record.get("epistemic_class") != "OBSERVATION":
             raise ValueError("macro actual values must have OBSERVATION epistemic class")
-        if record.get("extraction_method") != "MANUAL_VERIFIED_TRANSCRIPTION":
+        extraction_method = record.get("extraction_method")
+        if extraction_method not in {
+            "MANUAL_VERIFIED_TRANSCRIPTION", "PUBLISHER_HTML_TABLE_EXACT_CELL",
+        }:
             raise ValueError("macro actual extraction method is unsupported")
+        if extraction_method == "PUBLISHER_HTML_TABLE_EXACT_CELL":
+            for field in (
+                "table_id", "table_fingerprint", "row_label", "column_header",
+                "raw_cell_text", "extractor_version",
+            ):
+                if not isinstance(record.get(field), str) or not record[field]:
+                    raise ValueError(f"macro actual exact-cell extraction {field} is required")
+            if len(record["table_fingerprint"]) != 64 or any(
+                character not in "0123456789abcdef" for character in record["table_fingerprint"]
+            ):
+                raise ValueError("macro actual table fingerprint is invalid")
+            for field in ("table_ordinal", "row_index", "column_index", "header_row_index"):
+                number = record.get(field)
+                if isinstance(number, bool) or not isinstance(number, int) or number < 0:
+                    raise ValueError(f"macro actual exact-cell extraction {field} is invalid")
+            if record["table_ordinal"] < 1:
+                raise ValueError("macro actual table_ordinal must be positive")
+            if record.get("numeric_prefix") not in {"", "$"} or record.get("numeric_suffix") not in {"", "%"}:
+                raise ValueError("macro actual numeric affixes are unsupported")
         if record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
             raise ValueError("macro actual availability basis is invalid")
         first_seen_at = _timestamp(record.get("first_seen_at"), "actual first_seen_at")
@@ -646,8 +668,22 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "first_seen_at": first_seen_at.isoformat(),
                 "available_at": available_at.isoformat(),
                 "availability_basis": record["availability_basis"],
-                "extraction_method": record["extraction_method"],
+                "extraction_method": extraction_method,
                 "extractor_version": record["extractor_version"],
+                "table_extraction": ({
+                    "table_id": record["table_id"],
+                    "table_fingerprint": record["table_fingerprint"],
+                    "table_ordinal": record["table_ordinal"],
+                    "table_caption": record.get("table_caption", ""),
+                    "row_index": record["row_index"],
+                    "column_index": record["column_index"],
+                    "header_row_index": record["header_row_index"],
+                    "row_label": record["row_label"],
+                    "column_header": record["column_header"],
+                    "raw_cell_text": record["raw_cell_text"],
+                    "numeric_prefix": record["numeric_prefix"],
+                    "numeric_suffix": record["numeric_suffix"],
+                } if extraction_method == "PUBLISHER_HTML_TABLE_EXACT_CELL" else None),
             },
         }
         actual_nodes_by_id[identity] = node
@@ -842,6 +878,6 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "feature_dependencies": "EXPLICIT_ONLY",
             "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
             "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
-            "actuals": "MANUALLY_VERIFIED_TRANSCRIPTION_FROM_IMMUTABLE_OFFICIAL_RELEASE_EVIDENCE; NO_AUTOMATIC_EXTRACTION",
+            "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL; NO_FUZZY_MATCHING",
         },
     }
