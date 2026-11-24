@@ -163,10 +163,21 @@ def validate_decision(record: dict) -> dict:
     if authorization["status"] == "APPROVED_EXTERNALLY":
         _nonempty(authorization.get("approval_reference"), "authorization.approval_reference")
         _nonempty(authorization.get("scope"), "authorization.scope")
+        approval_evidence_ref = _id(
+            authorization.get("approval_evidence_ref"),
+            "authorization.approval_evidence_ref",
+        )
+        if approval_evidence_ref not in {
+            item["ref_id"] for item in result["evidence_refs"]
+        }:
+            raise DecisionMemoryError(
+                "External approval must link to evidence available at the decision cutoff"
+            )
     if decision_type == "NO_TRADE" and authorization.get("status") == "APPROVED_EXTERNALLY":
         raise DecisionMemoryError("NO_TRADE decision cannot claim external execution approval")
     if "execution" in result:
         raise DecisionMemoryError("Decision Memory cannot claim an execution record")
+    result["execution_status"] = "NOT_PERFORMED_BY_DECISION_MEMORY"
     return result
 
 
