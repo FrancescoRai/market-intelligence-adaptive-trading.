@@ -2575,3 +2575,40 @@ Commit:
 - hardening del conflitto: 4c3b9273e404616d574aa00ff8283724cd7e95dd.
 
 **Prossima attività concreta:** esaminare e collegare il Methodology Engine al contesto multi-timeframe: ogni metodologia deve dichiarare applicabilità, evidenze, contraddizioni, orizzonte e informazioni mancanti, senza fondere Wyckoff, ICT/SMC, CRT, IPDA/AMD, Price Action e gli altri framework in un punteggio unico.
+
+## Handoff — 24 novembre 2026: A-068/A-069 Methodology Runtime e Market State
+
+### A-068 — Methodology Runtime v0.1.0
+
+Nuovo modulo `src/market_intelligence/methodology_runtime.py`.
+
+API principale: `evaluate_methodology_rules(evidence_graph, runtime_rules, instrument=..., timeframe=...)`.
+
+Ogni `MethodologyRuntimeRule` combina:
+- un `MethodologyRule` con evidence_ids della fonte e stato SOURCE_ONLY/FORMALIZED/IMPLEMENTED/RESEARCH_VALIDATED;
+- predicati espliciti con source_collection, field, operator, value, ruolo SUPPORTS/CONTRADICTS e timeframe;
+- perimetro strumenti/timeframe supportato e identificativo della variante della fonte.
+
+Gli esiti distinguono APPLICABLE, PARTIALLY_APPLICABLE, NOT_APPLICABLE, INSUFFICIENT_DATA e UNVALIDATED. I nodi futuri o privi di node_id/source_collection sono rifiutati. La valutazione multi-timeframe completa richiede graph MULTI, timeframe espliciti nei predicati e copertura di tutti i timeframe richiesti. Le regole SOURCE_ONLY non diventano APPLICABLE. Applicabilità non significa edge statistico, probabilità o ordine.
+
+Non sono state inventate regole specifiche per Wyckoff, ICT/SMC, CRT o IPDA: i predicati effettivi devono essere estratti dagli 86 PDF, attribuiti all'autore/variante, revisionati e poi formalizzati.
+
+Test in `tests/test_methodology_runtime.py`: 8 casi aggiunti, NON ESEGUITI.
+
+### A-069 — Market State v0.9.0 / analysis mie-0.3.0
+
+`build_market_state` accetta ora `multi_timeframe_context` e `methodology_assessments`, li pubblica separatamente nello snapshot e verifica che cutoff e strumento siano coerenti. Conflitti MTF e copertura parziale/insufficiente vengono riportati nelle incertezze.
+
+Test aggiunti in `tests/test_market_state.py`, NON ESEGUITI. Nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+Commit A-068:
+- runtime: `a3b9505a4e46abed59286a3f3b06453cf84c277b`;
+- test: `43ac7ba6ec5c11e4f2b6adf5483e85afc82479dc`;
+- correzioni e test MTF: `c9a84a9bccc0592940bad40b18103e88dd25611b`, `951bd8cc40d48b288704d2fc46e7f4c24e746dbc`, `0c1deb92349d04ba29f40637c79ec77cde3b35fe`.
+
+Commit A-069:
+- integrazione Market State: `594612acbb827f45bab7b1cfd69fc3b98a342ccc`;
+- test: `a37e38ce51c5646af3070d4f238b797225c53046`;
+- validazione cutoff e strumento: `009fc236c5c3ad7a01cbf586b53591c1097990d0`.
+
+**Prossima attività:** collegare l'Evidence Graph reale e il flusso di orchestrazione al runtime metodologico; quindi creare le prime schede fonte revisionate per le metodologie e i tre indicatori TrendSurfer Pro 8.6, AMD e Contrarian Level Strength PRO v20 FIX. Non promuovere regole a operative senza provenienza e verifica.
