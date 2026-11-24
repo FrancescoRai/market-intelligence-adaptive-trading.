@@ -11,7 +11,7 @@ import hashlib
 import json
 from typing import Any
 
-from .bls_data import BLS_SERIES, SOURCE_ID
+from .bls_data import BLS_SERIES, SOURCE_ID, observation_version_id
 from .macro_data import stable_observation_id
 
 
@@ -79,6 +79,8 @@ def _select_bls_observations(
             raise ValueError("BLS first-seen observation has an invalid availability basis")
         if record.get("observation_id") != stable_observation_id(record):
             raise ValueError("BLS observation identity mismatch")
+        if record.get("observation_version_id") != observation_version_id(record):
+            raise ValueError("BLS observation version identity mismatch")
         available_at = _utc(record.get("available_at"), "BLS available_at")
         retrieved_at = _utc(record.get("retrieved_at"), "BLS retrieved_at")
         if available_at != retrieved_at:
@@ -125,7 +127,7 @@ def _feature(
     cutoff: datetime,
     dependency_group: str,
 ) -> dict[str, Any]:
-    dependency_ids = sorted(item["observation_id"] for item in dependencies)
+    dependency_ids = sorted(item["observation_version_id"] for item in dependencies)
     available_at = max(_utc(item["available_at"], "BLS available_at") for item in dependencies)
     identity = {
         "feature_name": feature_name,
