@@ -15,12 +15,11 @@ import pandas as pd
 GRAPH_SCHEMA_VERSION = "evidence-graph/0.1.0"
 
 _SOURCE_SPECS = {
-    "swing_points": ("SWING_POINT", "pivot_time", "confirmed_at", "OBSERVATION"),
-    "structure_events": ("STRUCTURE_EVENT", "event_time", "event_time", "DERIVED_EVENT"),
+    "swing_points": ("SWING_POINT", ("pivot_time", "event_type"), "confirmed_at", "OBSERVATION"),
+    "structure_events": ("STRUCTURE_EVENT", ("event_time", "event_type", "level_pivot_time"), "event_time", "DERIVED_EVENT"),
     "fair_value_gaps": ("FAIR_VALUE_GAP", "fvg_id", "available_at", "OBSERVATION"),
     "fvg_interactions": ("FVG_INTERACTION", "interaction_id", "available_at", "OBSERVATION"),
     "liquidity_pools": ("LIQUIDITY_POOL", "level_id", "available_at", "OBSERVATION"),
-    "liquidity_state_events": ("LIQUIDITY_STATE_EVENT", "event_id", "available_at", "DERIVED_EVENT"),
 }
 
 
@@ -66,11 +65,12 @@ def build_evidence_graph(
 
     for source_name in sorted(sources):
         frame = sources[source_name]
-        node_type, identity_column, available_column, epistemic_class = _SOURCE_SPECS[source_name]
+        node_type, identity_columns, available_column, epistemic_class = _SOURCE_SPECS[source_name]
+        identity_columns = (identity_columns,) if isinstance(identity_columns, str) else identity_columns
         if frame is None or frame.empty:
             source_index[source_name] = {}
             continue
-        required = {identity_column, available_column}
+        required = set(identity_columns) | {available_column}
         if missing := sorted(required.difference(frame.columns)):
             raise ValueError(f"Missing {source_name} columns: {', '.join(missing)}")
         data = frame.copy()
@@ -80,12 +80,12 @@ def build_evidence_graph(
         data = data.loc[data[available_column] <= cutoff]
         identities: dict[str, str] = {}
         for record in data.to_dict(orient="records"):
-            raw_identity = record.get(identity_column)
-            if raw_identity is None or pd.isna(raw_identity):
+            identity_parts = [record.get(column) for column in identity_columns]
+            if any(value is None or pd.isna(value) for value in identity_parts):
                 raise ValueError(f"Missing identity in {source_name}")
-            identity = str(raw_identity)
+            identity = "|".join(str(value) for value in identity_parts)
             if identity in identities:
-                raise ValueError(f"Duplicate {identity_column} in {source_name}: {identity}")
+                raise ValueError(f"Duplicate identity in {source_name}: {identity}")
             node_id = _stable_id(source_name, identity)
             payload = {key: _json_value(value) for key, value in record.items()}
             nodes.append({
@@ -123,9 +123,8 @@ def build_evidence_graph(
     swing_nodes = source_index.get("swing_points", {})
     swing_lookup = {}
     for swing in sources.get("swing_points", pd.DataFrame()).to_dict(orient="records"):
-        swing_lookup[(str(swing.get("pivot_time")), str(swing.get("event_type")))] = (
-            swing_nodes.get(str(swing.get("pivot_time")))
-        )
+        swing_identity = str(swing.get("pivot_time")) + "|" + str(swing.get("event_type"))
+        swing_lookup[(str(swing.get("pivot_time")), str(swing.get("event_type")))] = swing_nodes.get(swing_identity)
     for event in sources.get("structure_events", pd.DataFrame()).to_dict(orient="records"):
         pivot = event.get("level_pivot_time")
         event_time = event.get("event_time")
@@ -136,7 +135,8 @@ def build_evidence_graph(
             node_id for (pivot_time, _kind), node_id in swing_lookup.items()
             if pivot_time == str(pivot) and node_id
         ]
-        event_id = source_index.get("structure_events", {}).get(str(event_time))
+        structure_identity = "|".join(str(event.get(column)) for column in ("event_time", "event_type", "level_pivot_time"))
+        event_id = source_index.get("structure_events", {}).get(structure_identity)
         if event_id and len(set(candidates)) == 1:
             target_id = candidates[0]
             edges.append({
