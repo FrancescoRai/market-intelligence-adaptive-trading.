@@ -527,3 +527,53 @@ def test_macro_release_table_inspection_and_exact_extraction_cli_are_registered(
     assert "expected_column_header" in command
     assert '"expected_cell_text"' in command
     assert 'expected_cell_text != extraction["raw_cell_text"]' in command
+
+
+
+def test_methodology_runtime_config_loader_preserves_source_and_scope():
+    import json
+    from market_intelligence.cli import _load_methodology_runtime_rules
+
+    config = {
+        "schema_version": "methodology-runtime-config/0.1.0",
+        "rules": [{
+            "rule": {
+                "rule_id": "rule-1",
+                "methodology_id": "WYCKOFF",
+                "name": "Reviewed range condition",
+                "prerequisites": ["range_defined"],
+                "conditions": ["bullish_structure"],
+                "invalidation_conditions": ["range_reclaimed"],
+                "evidence_ids": ["source-a:p10"],
+                "status": "FORMALIZED",
+            },
+            "predicates": [{
+                "source_collection": "structure_events",
+                "field": "payload.resulting_trend",
+                "operator": "eq",
+                "value": "BULLISH",
+                "role": "SUPPORTS",
+                "timeframe": "H1",
+            }],
+            "supported_timeframes": ["H1"],
+            "supported_instruments": ["XAUUSD"],
+            "source_variant": "author-a-v1",
+        }],
+    }
+    path = tmp_path / "methodologies.json"
+    path.write_text(json.dumps(config), encoding="utf-8")
+    loaded = _load_methodology_runtime_rules(str(path))
+    assert len(loaded) == 1
+    assert loaded[0].rule.evidence_ids == ("source-a:p10",)
+    assert loaded[0].predicates[0].field == "payload.resulting_trend"
+    assert loaded[0].source_variant == "author-a-v1"
+
+
+def test_analysis_commands_expose_methodology_config_and_runtime():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'analyze.add_argument("--methodologies-config"' in source
+    assert 'analyze_mtf.add_argument("--methodologies-config"' in source
+    assert "_load_methodology_runtime_rules(args.methodologies_config)" in source
+    assert "evaluate_methodology_rules(" in source
+    assert "methodology_assessments=methodology_assessments" in source
