@@ -1177,3 +1177,13 @@ La cronologia evento e lo stato schedule corrente sono output distinti. Il loade
 ## Addendum — portabilità locale/timezone dei calendari
 
 I parser di fonti con nomi mese localizzati non devono dipendere dalla locale di processo della workstation. Il calendario BLS usa mapping esplicito dei mesi inglesi e parsing numerico; la conversione IANA richiede il pacchetto `tzdata` nelle dipendenze per ambienti Windows senza database timezone di sistema.
+
+
+
+## 45. Prima slice Forecast & No-Trade Ledger — 24 novembre 2026
+
+Il modulo src/market_intelligence/forecast_ledger.py implementa un registro file-based immutabile per congelare scenari e decisioni NO_TRADE prima dell'outcome. Ogni forecast contiene strumento/timeframe, issued_at, information_cutoff, orizzonte, versione modello, scenario/trigger/invalidation oppure motivazione NO_TRADE, riferimenti alle evidenze e timestamp available_at. Le evidenze successive al cutoff sono rifiutate.
+
+Gli outcome sono record separati (forecast-outcome/0.1.0) e non modificano il forecast originario. La registrazione dell'outcome richiede che l'orizzonte sia terminato e che le evidenze di valutazione siano disponibili entro evaluated_at. I file sono scritti in modalità esclusiva; un retry con contenuto identico è idempotente, un ID già usato con contenuto diverso genera conflitto. Un hash SHA-256 rileva alterazioni del payload.
+
+Questo modulo è indipendente dallo schema SQLite: non modifica né aggira A-015/A-016 e non chiude il gate metodologico §32.4. È una prima slice di persistenza, non un Forecast/Research Engine completo: manca il collegamento automatico a Scenario Engine, CLI, metriche di calibrazione, replay causale, benchmark e report. I test sono stati scritti ma NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
