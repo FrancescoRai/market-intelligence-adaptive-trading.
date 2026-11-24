@@ -892,3 +892,20 @@ Commit runtime DDL compare: `3303a73e6eb1df436bc285a9e4bf4f3e4118e634`; correzio
 Commit test: `fbf54348bbf6c2662fa993ca4eb32540d1e35cf5`; test case literal: `066764c93bb7e59154e7f945b4ecb5384875f8bb`; test token quotati: `94f8779eecfd8464dc37bb939171cf6f9d04c044`.
 
 A-015 resta NON VALIDATO: serve esecuzione autorizzata dei test, inclusa compatibilità delle PRAGMA sulla versione SQLite target. A-016 resta bloccato.
+
+
+### Review A-015 — rollback v3 e consolidamento DDL (24 novembre 2026)
+
+La review dei test ha trovato un riferimento a un helper non definito nel test della collation su colonna non indicizzata. Corretto il test affinché invochi direttamente `_fingerprint_matches(connection, 1)` e verifichi il rifiuto del fingerprint.
+
+Aggiunti test deterministici di failure injection dopo l'esecuzione completa della migrazione v3, per entrambi i percorsi:
+- S2: creazione di `market_state_snapshots`, indice e marker 3; l'eccezione deve annullare DDL e marker.
+- S2+MS: adozione della tabella snapshot esistente e inserimento marker 3; l'eccezione deve annullare il marker preservando tabella e righe preesistenti.
+
+Semplificazione: rimosso lo scanner lessicale CHECK separato. Il confronto canonico dell'intero DDL tabella ora intercetta CHECK e tutte le altre differenze DDL rispetto alla baseline attesa; mantenere due scanner distinti avrebbe duplicato la logica e aumentato la superficie di errore. Il test negativo con CHECK aggiuntivo resta come fixture di regressione sul fingerprint completo.
+
+Test scritti, NON eseguiti. Nessuna validazione runtime dichiarata.
+Commit test: `6974c344f13fbefedca1cfc11452215026a5bd7e`, `dbb050ce9251422e24f3bfee8b7fb4ab43173669`.
+Commit runtime: `b1b16c4f240f6446b94ea4dc37304249a4996edd`.
+
+A-015 resta aperto fino all'esecuzione autorizzata e al superamento della suite.
