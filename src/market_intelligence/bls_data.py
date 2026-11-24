@@ -101,7 +101,7 @@ def fetch_bls_data(
         headers={
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "MarketIntelligenceAdaptiveTrading/0.1 (+local research client)",
+            "User-Agent": "MarketIntelligenceAdaptiveTrading/0.1 (+https://github.com/FrancescoRai/market-intelligence-adaptive-trading)",
         },
         method="POST",
     )
@@ -373,10 +373,12 @@ def load_bls_snapshots(
             raise ValueError("BLS snapshot cutoff must be timezone-aware")
         cutoff = cutoff.astimezone(timezone.utc)
 
-    if not root.exists():
-        return [], {"snapshot_count": 0, "payload_hashes": [], "observation_count": 0}
     if root.is_symlink():
         raise BLSFeedError("BLS snapshot root cannot be a symlink")
+    if not root.exists():
+        return [], {"snapshot_count": 0, "payload_hashes": [], "observation_count": 0}
+    if not root.is_dir():
+        raise BLSFeedError("BLS snapshot root must be a directory")
     root_resolved = root.resolve()
     records_by_identity: dict[str, dict[str, Any]] = {}
     payload_hashes = []
