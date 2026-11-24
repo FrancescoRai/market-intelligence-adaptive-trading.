@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
   "pandas>=2.2",
   "pyarrow>=17",
+  "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
