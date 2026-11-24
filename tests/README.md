@@ -61,3 +61,6 @@ Tests cover allowlisted CPI/Employment Situation pages, reference month parsing,
 
 
 The BLS release calendar suite also verifies that the latest known page snapshot replaces the current schedule event set while historical event versions remain available. Missing events are not labeled as cancelled without explicit evidence. Tests are authored but NOT EXECUTED.
+
+
+Calendar parsing also includes a locale-independent English month-name test; the runtime declares tzdata so IANA timezone conversion remains available on Windows. Tests are authored but NOT EXECUTED.
