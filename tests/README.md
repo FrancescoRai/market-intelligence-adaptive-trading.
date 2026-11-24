@@ -13,3 +13,8 @@ Tests must be deterministic and must not require a live MT5 terminal, broker cre
 ## Multi-timeframe scenario coverage
 
 Deterministic tests now cover per-timeframe source coverage, node identity validation, explicit timeframe-bound scenario conditions, missing timeframe/source fail-closed behavior, configuration immutability, and CLI configuration loading. These tests have been authored but NOT EXECUTED. Do not interpret their presence as runtime validation.
+
+
+## Macro data and Treasury adapter
+
+Tests cover MacroObservation validation, Decimal values, timezone-aware timestamps, first-seen availability, cutoff eligibility, stable observation identity, Treasury XML parsing, missing series values, duplicate/out-of-year records, raw payload hashing and normalized snapshot persistence. CLI wiring is covered statically. All tests are authored but NOT EXECUTED.
