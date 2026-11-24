@@ -323,3 +323,23 @@ Non-decisioni:
 - nessun feed NOII o trade-level scelto;
 - nessuna strategia/edge dichiarato;
 - nessun adapter/runtime, test, CI/Actions, ordine o deployment autorizzato.
+
+
+## 20. Implementazione runtime iniziale — bar-volume proxy (24 novembre 2026)
+
+È stato aggiunto `src/market_intelligence/volume_profile.py` con `build_session_bar_volume_profile()` e versione `bar-price-profile/0.1.0`. La funzione:
+- richiede sessioni esplicite con timezone IANA, start/end, tick size e row size;
+- usa solo barre completate dimostrabili tramite il timestamp di apertura della barra successiva;
+- assegna il volume dichiarato di ciascuna barra a un solo prezzo rappresentativo configurabile (close, typical o HL2);
+- calcola bin, activity/share, POC e value area con percentuale e tie-break espliciti;
+- conserva feed, volume type, volume source, price basis, sessione, algoritmo, available_at e derived_at.
+
+**Limite epistemico non negoziabile:** il namespace emesso è sempre `BAR_VOLUME_PROXY_AT_PRICE`, con `observation_basis=COMPLETED_BAR_VOLUME_ASSIGNED_TO_SINGLE_PRICE`. Non è trade-level Volume-at-Price, non ricostruisce la distribuzione intrabar e non è TPO/Market Profile. Con MT5 tick_volume è una proxy broker-specific di attività. Anche se in futuro l'input dichiara exchange volume, l'assegnazione a un singolo prezzo da OHLC resta una proxy.
+
+Integrazione:
+- `analyze-features --profile-config config/volume_profile.example.json --sessions-config <sessioni.json>`;
+- output `bar_volume_profile.parquet`;
+- Evidence Graph `BAR_PROFILE_BIN` e Market State 0.11.0;
+- Evidence Graph 0.4.0 e MIE 0.5.0.
+
+Non implementati: trade-level Volume-at-Price, TPO/Market Profile, composite/weekly/monthly profile, Initial Balance, HVN/LVN, profile lifecycle/retest, developing-profile history, acceptance/rejection e value migration. GAP-D01 resta aperto; questa tranche non dimostra comparabilità o valore predittivo. Test aggiunti ma NON ESEGUITI.
