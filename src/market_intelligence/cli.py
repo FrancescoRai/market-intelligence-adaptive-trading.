@@ -307,13 +307,16 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
 def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     import pandas as pd
     from .multi_timeframe import build_multi_timeframe_context, write_multi_timeframe_context
+    from .evidence_graph import merge_evidence_graphs
+    from .evidence_bundle import build_directional_evidence_bundles
     from .mt5_adapter import utc_now
 
     settings.ensure_directories()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
     as_of = args.as_of or utc_now()
-    frames, events = {}, {}
+    frames, events, evidence_graphs = {}, {}, {}
     missing = []
+    missing_evidence_graphs = []
     for timeframe in [item.strip().upper() for item in args.timeframes.split(",") if item.strip()]:
         folder = settings.market_data_dir / "features" / safe_symbol / timeframe
         feature_path = folder / "regime_bars.parquet"
@@ -325,6 +328,16 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         events[timeframe] = (
             pd.read_parquet(structure_path) if structure_path.exists() else pd.DataFrame()
         )
+        graph_path = folder / "market_state.json"
+        if graph_path.exists():
+            graph_snapshot = json.loads(graph_path.read_text(encoding="utf-8"))
+            graph = graph_snapshot.get("evidence_graph")
+            if isinstance(graph, dict):
+                evidence_graphs[timeframe] = graph
+            else:
+                missing_evidence_graphs.append(timeframe)
+        else:
+            missing_evidence_graphs.append(timeframe)
     if not frames:
         print("Nessun archivio feature disponibile per i timeframe richiesti", file=sys.stderr)
         return 1
@@ -335,6 +348,19 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         return 1
     context["instrument"] = args.symbol
     context["missing_timeframes"] = missing
+    merged_graph = merge_evidence_graphs(
+        evidence_graphs, as_of=context["as_of"], instrument=args.symbol,
+    )
+    context["evidence_graph"] = merged_graph
+    context["evidence_bundles"] = build_directional_evidence_bundles(
+        merged_graph,
+        required_sources=(
+            "swing_points", "structure_events", "fair_value_gaps",
+            "fvg_interactions", "liquidity_pools",
+            "liquidity_state_events", "reference_levels",
+        ),
+    )
+    context["missing_evidence_graph_timeframes"] = missing_evidence_graphs
     target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
     write_multi_timeframe_context(context, target)
     print(json.dumps({
@@ -344,7 +370,12 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
             timeframe for timeframe, state in context["timeframes"].items()
             if state["status"] == "AVAILABLE"
         ],
-        "missing_timeframes": missing, "output_file": str(target),
+        "missing_timeframes": missing,
+        "evidence_graph_nodes": merged_graph["node_count"],
+        "evidence_graph_edges": merged_graph["edge_count"],
+        "evidence_bundles": len(context["evidence_bundles"]),
+        "missing_evidence_graph_timeframes": missing_evidence_graphs,
+        "output_file": str(target),
     }, indent=2, ensure_ascii=False))
     return 0
 
