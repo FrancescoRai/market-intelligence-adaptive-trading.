@@ -348,6 +348,7 @@ def load_bls_release_snapshots(
         raise ReleaseCalendarError("BLS release calendar snapshot root must be a directory")
     root_resolved = root.resolve()
     by_version: dict[str, dict[str, Any]] = {}
+    last_schedule_by_event: dict[str, str] = {}
     snapshot_count = 0
     hashes = []
     names = []
@@ -409,6 +410,14 @@ def load_bls_release_snapshots(
             hashes.append(raw_hash)
             names.append(snapshot_path.name)
             for event in events:
+                event_id = event["event_id"]
+                scheduled_at = event["scheduled_at"]
+                # Repeated snapshots of an unchanged schedule are provenance
+                # refreshes, not new event revisions. A later reversion after
+                # an intervening change remains a distinct first-seen version.
+                if last_schedule_by_event.get(event_id) == scheduled_at:
+                    continue
+                last_schedule_by_event[event_id] = scheduled_at
                 version_id = event["event_version_id"]
                 existing = by_version.get(version_id)
                 if existing is not None and existing != event:
