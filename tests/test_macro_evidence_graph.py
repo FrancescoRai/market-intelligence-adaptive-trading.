@@ -357,6 +357,7 @@ def test_macro_graph_links_consensus_and_release_verification_to_exact_schedule_
     )
     assert consensus_node["payload"]["point_in_time_eligible"] is True
     assert consensus_node["payload"]["value"] == "0.2"
+    assert consensus_node["payload"]["source_reference"] == "https://provider.example/research/cpi-consensus"
     assert any(
         edge["source_node_id"] == consensus_node["node_id"]
         and edge["target_node_id"] == schedule_node["node_id"]
