@@ -1209,3 +1209,15 @@ Le feature non sono consensus surprise, non ricostruiscono l'ora ufficiale di re
 Gli snapshot futuri vengono comunque letti e verificati come file, ma non entrano nell'output storico né nei conteggi/nomi/hash esposti dal loader. Test aggiunti ma NON ESEGUITI.
 
 **Stato:** CORRETTO STATICAMENTE; nessun import/test/lint/CI/Actions/replay/backtest eseguito.
+
+
+## A-043 — Raw hash verificato ma normalizzazione non riconciliata con il payload originale
+
+**Rilievo:** i loader Treasury/BLS verificavano l'hash dei payload raw e l'identità dei record normalizzati, ma non rieseguivano il parser sul payload raw per dimostrare che i valori normalizzati fossero esattamente quelli derivati dalla fonte. Un record locale alterato con observation ID ricalcolato poteva superare i soli controlli di identità.
+
+**Remediation statica — 24 novembre 2026:**
+- load_treasury_snapshots() rianalizza XML raw con year/curve/retrieved_at dello snapshot e confronta metadata e lista normalizzata completa;
+- load_bls_snapshots() rianalizza JSON raw con range/serie/retrieved_at e confronta metadata e record normalizzati completi, inclusi observation_id e observation_version_id;
+- aggiunti test che alterano value/raw_value e ricalcolano gli ID locali lasciando invariato il payload raw: entrambi i loader devono rifiutare la discrepanza.
+
+**Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. La verifica dimostra coerenza raw→normalized, non autenticità crittografica della fonte né correttezza semantica dei dati pubblicati.
