@@ -236,3 +236,6 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 
 - [Margin Estimation Contract](docs/43_MARGIN_ESTIMATION_CONTRACT.md): definisce stima broker-specifica del margine incrementale/post-trade, valute e conversioni, netting/hedging, pending-order reserve, scenari, freshness e fail-closed. Solo specifica: nessun estimator runtime o chiamata MT5; docs/17 §32.4 resta NON CHIUSO.
+
+
+- [Daily Risk Ledger & Equity High-Water Mark](docs/44_DAILY_RISK_LEDGER_CONTRACT.md): specifica event sourcing append-only per P&L realizzato/non realizzato, costi, cash flow, trading-day calendar, daily loss, HWM/drawdown e riconciliazione point-in-time. Solo contratto: nessun runtime o accesso MT5; docs/17 §32.4 resta NON CHIUSO.
