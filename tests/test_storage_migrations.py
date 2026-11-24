@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from market_intelligence.storage import SQLiteStore, _has_check_constraint, _normalize_default
+from market_intelligence.storage import SQLiteStore, _fingerprint_matches, _has_check_constraint, _normalize_default
 
 
 def test_default_normalization_preserves_quoted_whitespace():
@@ -378,3 +378,43 @@ def test_check_scanner_detects_real_table_constraint(tmp_path):
             "CREATE TABLE sample (value TEXT, CHECK (length(value) > 0))"
         )
         assert _has_check_constraint(connection, "sample") is True
+
+
+def test_fingerprint_rejects_unindexed_column_collation_change(tmp_path):
+    database = tmp_path / "column-collation.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute("ALTER TABLE instruments RENAME TO old_instruments")
+        connection.execute(
+            """CREATE TABLE instruments (
+                id INTEGER PRIMARY KEY,
+                broker TEXT NOT NULL,
+                server TEXT,
+                symbol TEXT NOT NULL,
+                description TEXT COLLATE NOCASE,
+                currency_base TEXT,
+                currency_profit TEXT,
+                currency_margin TEXT,
+                contract_size REAL,
+                tick_size REAL,
+                tick_value REAL,
+                volume_min REAL,
+                volume_max REAL,
+                volume_step REAL,
+                digits INTEGER,
+                trade_mode INTEGER,
+                observed_at TEXT NOT NULL,
+                UNIQUE(broker, server, symbol)
+            )"""
+        )
+        connection.execute(
+            """INSERT INTO instruments
+               SELECT id, broker, server, symbol, description, currency_base,
+                      currency_profit, currency_margin, contract_size, tick_size,
+                      tick_value, volume_min, volume_max, volume_step, digits,
+                      trade_mode, observed_at
+               FROM old_instruments"""
+        )
+        connection.execute("DROP TABLE old_instruments")
+        assert storage_fingerprint_rejected(connection)
+
