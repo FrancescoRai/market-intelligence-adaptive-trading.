@@ -75,3 +75,12 @@ def test_profile_rejects_future_session_or_invalid_completed_bar_volume():
             instrument="XAUUSD", as_of="2026-01-05T13:00:00Z",
             tick_size=1, volume_type="BROKER_TICK_VOLUME", volume_source="MT5",
         )
+
+
+def test_profile_rejects_zero_length_session_window():
+    with pytest.raises(ValueError, match="Session start and end must differ"):
+        build_session_bar_volume_profile(
+            bars(), {"INVALID": {"timezone": "UTC", "start": "09:00", "end": "09:00"}},
+            instrument="XAUUSD", as_of="2026-01-05T13:00:00Z",
+            tick_size=1, volume_type="BROKER_TICK_VOLUME", volume_source="MT5",
+        )
