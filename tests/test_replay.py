@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from market_intelligence.replay import build_scenario_replay
+from market_intelligence.replay import build_scenario_replay, write_replay_report
 
 
 def frames():
@@ -113,3 +113,23 @@ def test_replay_is_deterministic_for_identical_inputs():
     second = build_scenario_replay(**kwargs)
     assert first["replay_id"] == second["replay_id"]
     assert first["snapshots"] == second["snapshots"]
+
+
+
+def test_replay_report_write_is_immutable_and_idempotent(tmp_path):
+    report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+    )
+    target = tmp_path / "replay.json"
+    assert write_replay_report(report, target) == target
+    assert write_replay_report(report, target) == target
+    changed = dict(report, method="ALTERED")
+    with pytest.raises(ValueError, match="different content"):
+        write_replay_report(changed, target)
