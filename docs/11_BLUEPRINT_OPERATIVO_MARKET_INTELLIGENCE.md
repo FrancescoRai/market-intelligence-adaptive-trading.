@@ -321,3 +321,12 @@ Il runtime ha ora una prima implementazione nel codice (non ancora validata medi
 3. Scenario Engine dichiarativo: valuta condizioni trigger/invalidation fornite da configurazione e produce stati WAITING/WATCH/ACTIVE/INVALIDATED/INSUFFICIENT_DATA/NOT_CONFIGURED.
 
 Questo è un primo scheletro runtime del flusso Evidence → Scenario, non una Market Intelligence completa. Mancano ancora i veri adapter metodologici source-backed, il contesto multi-timeframe unificato nel dossier, macro/intermarket/news, sentiment, analoghi storici, opportunity router, ricerca e calibrazione. Il campo horizon_minutes è per ora descrittivo: nessuna scadenza viene inventata senza una politica esplicita di inizio scenario.
+
+
+### Multi-Timeframe Evidence Integration — unificazione dei dossier (24 novembre 2026)
+
+- Aggiunta `merge_evidence_graphs()` in `evidence_graph.py`: unisce i grafi per timeframe mantenendo `timeframe` originale su ogni nodo, cutoffs sorgente e provenance.
+- I nodi successivi al cutoff MTF vengono esclusi; gli archi sono mantenuti soltanto se entrambi gli estremi sono presenti. ID duplicati e mismatch di strumento/timeframe sono rifiutati.
+- Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
+- Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
+- Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
