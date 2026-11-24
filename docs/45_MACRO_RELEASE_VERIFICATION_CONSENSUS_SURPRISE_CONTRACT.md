@@ -32,7 +32,7 @@ When a publisher states an exact release/embargo time but the system only observ
 
 ## 3. Release verification record
 
-Target schema: `macro-release-verification/0.1.0`.
+Target schema: `macro-release-verification/0.2.0` (reader compatibile con record immutabili `0.1.0`).
 
 Required identity and evidence:
 
@@ -204,7 +204,7 @@ Tests may be authored but must not be executed while the current operating restr
 - `verify-macro-release --input FILE.json --source-verified` fetches and stores one release-page observation. `analyze-macro` loads eligible records into the separate Macro Evidence Graph.
 - BLS and BEA official page parsing is still a candidate adapter, not a completed publisher certification. No live acquisition has been performed and Source Registry status remains subject to manual review.
 - `actual_published_at` remains null; the runtime records first-seen public availability, not a publisher timestamp that the source contract does not expose.
-- The current runtime record still needs alignment with the full target envelope: explicit `event_version_id` and source-statement classification are not yet complete.
+- Runtime envelope `0.2.0`: `event_version_id`, `event_version_source_id`, `event_version_link_status` e `publisher_statement_kind` sono ora presenti. I record `0.1.0` restano leggibili senza riscrivere gli archivi.
 - BEA schedule ingestion and Federal Reserve event/document verification remain unimplemented.
 - Consensus provider: none selected. Finance Calendar remains DISCOVERED / EVALUATION_PENDING.
 - Consensus observation ledger and Decimal surprise engine: not implemented.
@@ -237,3 +237,20 @@ Relevant commits:
 - `d6b6d7259052d27b1324aa3adb8bf85ac0c685bd` — CLI ordering assertion.
 
 All tests remain authored but NOT EXECUTED. This update is a static repository review, not runtime validation.
+
+
+### 10.2 Runtime envelope and calendar-version linkage — 24 November 2026
+
+The release-verification record is now emitted as `macro-release-verification/0.2.0`. It adds:
+- `event_version_id`: exact calendar version identity when available; otherwise a deterministic `derived-unlinked:` identity that is explicitly not represented as a calendar match;
+- `event_version_source_id`: source registry identity for the referenced calendar version;
+- `event_version_link_status`: `VERIFIED_LOCAL_SCHEDULE_VERSION`, `EXTERNAL_REFERENCE_UNVERIFIED` or `UNLINKED`;
+- `publisher_statement_kind`: `EMBARGO_NOTICE`, `RELEASE_STATEMENT` or `NONE`.
+
+The BLS CLI path now requires the supplied event version to resolve to exactly one locally archived schedule event and checks event ID, release type, reference period and source ID. If an input schedule time is also supplied, it must match the selected version. The selected schedule version supplies the canonical `scheduled_at`.
+
+BEA can currently retain an explicit external calendar reference, but its linkage remains `EXTERNAL_REFERENCE_UNVERIFIED` because a BEA schedule adapter and local event-version archive do not yet exist. This is intentionally visible and must not be described as verified linkage.
+
+The graph exposes these fields. Legacy `0.1.0` records are read as `LEGACY_UNLINKED` / `LEGACY_UNCLASSIFIED`; they are not silently upgraded or backfilled. New writes use `0.2.0`.
+
+Two deterministic test cases were authored for classification and exact version preservation. Tests remain NOT EXECUTED. No live acquisition was performed.
