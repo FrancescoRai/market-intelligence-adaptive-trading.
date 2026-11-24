@@ -147,9 +147,14 @@ def _episode_analysis(scenario: dict[str, Any]) -> dict[str, Any]:
 
 def build_replay_episodes(
     instrument: str,
+    replay_id: str,
     snapshots: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Derive deterministic, explicitly partial episodes from contiguous scenario states."""
+    if not isinstance(instrument, str) or not instrument.strip():
+        raise ValueError("Episode instrument is required")
+    if not isinstance(replay_id, str) or not replay_id.strip():
+        raise ValueError("Episode source replay_id is required")
     if not isinstance(snapshots, list):
         raise ValueError("Replay snapshots must be a list")
     scenario_ids = sorted({
@@ -169,6 +174,7 @@ def build_replay_episodes(
         technical_node_ids: set[str] = set()
         macro_node_ids: set[str] = set()
         available_timeframes: set[str] = set()
+        technical_evidence_records: dict[str, dict[str, Any]] = {}
         disagreement_ids = {
             hypothesis: {
                 group: set() for group in (
@@ -191,11 +197,11 @@ def build_replay_episodes(
                     continue
                 evidence = bundle.get("evidence", {})
                 for group in disagreement_ids[hypothesis]:
-                    disagreement_ids[hypothesis][group].update(
-                        item.get("node_id")
-                        for item in evidence.get(group, [])
-                        if isinstance(item, dict) and isinstance(item.get("node_id"), str)
-                    )
+                    for item in evidence.get(group, []):
+                        if not isinstance(item, dict) or not isinstance(item.get("node_id"), str):
+                            continue
+                        disagreement_ids[hypothesis][group].add(item["node_id"])
+                        technical_evidence_records[item["node_id"]] = dict(item)
 
         disagreement_summary = {
             hypothesis: {
@@ -214,6 +220,7 @@ def build_replay_episodes(
         }
         identity = {
             "instrument": instrument,
+            "source_replay_id": replay_id,
             "scenario_id": scenario_id,
             "status": status,
             "start_at": first_snapshot["as_of"],
@@ -236,8 +243,27 @@ def build_replay_episodes(
             "scenario": {
                 **scenario_definition,
                 "status": status,
-                "start_analysis": _episode_analysis(first_scenario),
-                "end_analysis": _episode_analysis(last_scenario),
+            },
+            "analysis": {
+                "start": _episode_analysis(first_scenario),
+                "end": _episode_analysis(last_scenario),
+            },
+            "data_available": {
+                "technical_evidence": [
+                    technical_evidence_records[key]
+                    for key in sorted(technical_evidence_records)
+                ],
+                "macro_evidence_node_ids": sorted(macro_node_ids),
+                "macro_feature_dependencies_start": [
+                    dependency
+                    for feature in first_macro.get("latest_features", [])
+                    for dependency in feature.get("derived_from_observation_ids", [])
+                ],
+                "macro_feature_dependencies_end": [
+                    dependency
+                    for feature in last_macro.get("latest_features", [])
+                    for dependency in feature.get("derived_from_observation_ids", [])
+                ],
             },
             "valid_time": {
                 "start_at": first_snapshot["as_of"],
@@ -429,7 +455,7 @@ def build_scenario_replay(
         "macro_observations_included": macro_observations is not None,
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
-    episodes = build_replay_episodes(instrument, snapshots)
+    episodes = build_replay_episodes(instrument, replay_id, snapshots)
     for episode in episodes:
         episode["source_replay_id"] = replay_id
     return {
