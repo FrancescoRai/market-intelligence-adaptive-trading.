@@ -410,6 +410,8 @@ def test_verify_macro_release_cli_is_registered_and_gated():
     assert "if not args.source_verified:" in command
     assert "fetch_release_page(" in command
     assert "verify_release_page(" in command
+    assert command.index("fetch_release_page(") < command.index("observed_at = datetime.now(timezone.utc)")
+    assert "observed_at=observed_at" in command
     assert "write_release_verification(" in command
     assert 'settings.data_dir / "macro" / "release_verifications"' in command
 
