@@ -1640,3 +1640,8 @@ La review statica ha confermato che lo storage salva il tick value generico, non
 - Snapshot immutabili con provenance, observed_at, freshness, quality, account scope e cross-snapshot skew.
 - MT5 mappings sono candidate da verificare, non implementate/verificate.
 - Prossimo lavoro: progettare persistenza append-only e adapter read-only; test da scrivere ma non eseguire senza autorizzazione.
+
+
+### A-036 — mapping contract size MT5
+
+Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva erroneamente `contract_size`. Corretto il mapping verso la colonna SQLite `contract_size` e scritto `tests/test_storage_instruments.py`. Test NON eseguito. Restano separati tick value loss/profit e valuta/unità verificata. Nessuna migrazione schema.
