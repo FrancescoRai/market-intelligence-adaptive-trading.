@@ -572,9 +572,11 @@ class SQLiteStore:
 
     def record_instrument(self, *, broker: str, server: str | None, symbol: str,
                           info: dict, observed_at: str) -> None:
+        # MT5 exposes the contract size as trade_contract_size; the SQLite
+        # column remains contract_size for the stable storage schema.
         fields = (
             "description", "currency_base", "currency_profit", "currency_margin",
-            "contract_size", "trade_tick_size", "trade_tick_value", "volume_min",
+            "trade_contract_size", "trade_tick_size", "trade_tick_value", "volume_min",
             "volume_max", "volume_step", "digits", "trade_mode",
         )
         values = [getattr(info, key, None) for key in fields]
