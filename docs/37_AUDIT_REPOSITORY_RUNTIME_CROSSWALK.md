@@ -1091,3 +1091,29 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 - Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
 - Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
 - Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
+
+
+## 2026-11-24 — Scenario Engine multi-timeframe integration
+
+### Capacità runtime aggiunta
+- Evidence Graph schema aggiornato a 0.2.0. I grafi unificati espongono source_coverage_by_timeframe oltre alla copertura aggregata, conservando la distinzione tra sorgente assente e sorgente presente senza eventi.
+- merge_evidence_graphs() rifiuta nodi non-oggetto e mismatch di instrument/timeframe rispetto al grafo di origine; conserva i cutoff e scarta nodi non disponibili ad as_of.
+- Scenario Engine schema output 0.2.0: supporta definizioni timeframe=MULTI con timeframes espliciti, condizioni trigger/invalidation vincolate a un timeframe e required_sources come coppie source_collection/timeframe.
+- Le condizioni sono congiuntive; una invalidazione esplicita prevale. Timeframe o sorgenti richieste mancanti producono INSUFFICIENT_DATA. Le evidenze di un timeframe non possono soddisfare condizioni di un altro.
+- CLI analyze-mtf accetta --scenarios-config, integra gli scenari nel multi_timeframe_context.json e riporta stati/numero scenari. Il loader supporta scenario-config/0.1.0 e 0.2.0.
+- Nessun voto cross-timeframe, score, probabilità, confluence automatica o autorizzazione operativa.
+
+### File runtime e test
+- Runtime: src/market_intelligence/evidence_graph.py, scenario_engine.py, cli.py, market_state.py.
+- Test scritti/aggiornati: tests/test_evidence_graph.py, test_scenario_engine.py, test_cli.py, test_market_state.py, test_evidence_bundle.py.
+- Nuovi casi: copertura per timeframe, identità nodo coerente, scenario MTF attivo solo con tutte le condizioni, isolamento dei timeframe, timeframe/sorgente mancante, timeframe esplicito obbligatorio, normalizzazione senza mutare la configurazione, loader config 0.2.0.
+
+### Verifica e limiti
+- File riletti dopo ogni scrittura GitHub; SHA dei blob risultanti verificati.
+- Test, import, lint, replay, backtest, CI/Actions e runtime NON ESEGUITI.
+- Nessuna connessione MT5, nessun ordine, nessuna modifica a Risk Engine o schema SQLite.
+- Il gate docs/17 §32.4 resta NON CHIUSO; questa tranche è source-agnostic e dichiarativa, senza adapter metodologici.
+- I test MTF sono aggiuntivi e non aumentano la copertura dei 97 Test ID Pine di docs/18.
+
+### Riconciliazione A-015
+Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati sono scritti. Le sezioni storiche precedenti di questo audit descrivono correttamente lo stato al momento della loro stesura; la remediation successiva è registrata in docs/03 e docs/04. A-015 resta NON CHIUSO: test non eseguiti e compatibilità delle PRAGMA SQLite sull'ambiente target non verificata. A-016 resta bloccato fino alla chiusura autorizzata di A-015.
