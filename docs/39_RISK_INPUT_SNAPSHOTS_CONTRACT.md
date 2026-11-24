@@ -213,3 +213,22 @@ Nel payload MT5 un campo `sl` o `tp` pari a zero può rappresentare l'assenza de
 Stati: `SET` quando il livello è valorizzato e valido, `NOT_SET` quando il raw broker field è il sentinel zero, `UNKNOWN` quando il campo è assente o non interpretabile. Un livello `NOT_SET` o `UNKNOWN` non può essere trattato come stop protettivo. La distinzione evita di trasformare un'assenza in un prezzo zero o in rischio nullo.
 
 Il modulo puro `src/market_intelligence/risk_snapshots.py` implementa la normalizzazione iniziale senza connessione MT5 o persistenza. I test in `tests/test_risk_snapshots.py` sono scritti e NON eseguiti.
+
+
+## 11. Mappatura MT5: proprietà effettive e valuta tick
+
+La documentazione ufficiale MetaQuotes per Python `symbol_info()` restituisce una named tuple con le proprietà dello strumento; l'esempio ufficiale mostra `trade_tick_value`, `trade_tick_value_profit`, `trade_tick_value_loss`, `trade_tick_size`, `trade_contract_size`, `volume_min/max/step` e le valute base/profit/margin. La proprietà del contract size è quindi `trade_contract_size`, non `contract_size`.
+
+La documentazione MQL5 avverte inoltre che il tick value è normalmente nella valuta del conto, ma alcuni simboli possono essere configurati per usare la valuta base. Non è quindi sicuro assegnare automaticamente la valuta conto a tutti i simboli.
+
+Fonti:
+- MetaQuotes Python `symbol_info()`: https://www.mql5.com/en/docs/python_metatrader5/mt5symbolinfo_py
+- MetaQuotes MQL5 Book, sezione Symbol properties: https://www.mql5.com/en/book/automation/symbols/symbols_point_tick
+
+Conseguenze per il normalizer:
+- usa `trade_contract_size` per produrre il campo normalizzato `contract_size`;
+- conserva separati `trade_tick_value`, `trade_tick_value_profit` e `trade_tick_value_loss`;
+- richiede metadati espliciti e verificati `tick_value_currency` e `tick_value_unit`; se assenti, lo snapshot resta PARTIAL e non può alimentare il sizing;
+- l'adapter non presume che tick value sia nella valuta conto: accetta una mappa per simbolo fornita da una configurazione verificata. Una valuta diversa dalla valuta conto richiede conversione point-in-time prima del sizing.
+
+Il metodo `MT5Adapter.read_risk_snapshots()` acquisisce account, posizioni e specifiche di tutti i simboli presenti nelle posizioni, oltre al simbolo richiesto. È read-only e richiede connessione già aperta. Non viene invocato in questa tranche.
