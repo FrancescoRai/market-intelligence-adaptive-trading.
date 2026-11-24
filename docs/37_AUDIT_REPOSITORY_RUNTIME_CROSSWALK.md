@@ -1032,3 +1032,12 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 - I test coprono filtro point-in-time e wiring CLI; sono stati aggiunti ma NON eseguiti.
 - Il rilevamento resta geometrico a tre candele. Non qualifica una fase AMD, non costruisce BPR, non dichiara mitigazione e non genera setup/ordini.
 - Chiarimento docs/17 §32.4: il gate continua a bloccare gli adapter metodologici; non blocca primitive comuni source-agnostic e loro integrazione nella pipeline generale.
+
+
+### MIE pipeline — FVG interaction lifecycle (24 novembre 2026)
+
+- Aggiunta `track_fvg_interactions` in `fvg.py`: emette una sola prima occorrenza per FVG di ZONE_INTERACTION, MIDPOINT_REACHED, FAR_EDGE_REACHED e CLOSE_BEYOND_FAR_EDGE.
+- Le interazioni considerano solo barre chiuse: `event_time` è l'open della barra osservata e `available_at` è l'open della barra successiva. L'ultima barra senza successiva non genera eventi confermati.
+- CLI persiste `fvg_interactions.parquet`; Market State espone `fvg_interactions` con filtro point-in-time. Schema aggiornato a `0.4.0`.
+- Le etichette sono osservazioni geometriche, non stati semantici MITIGATED/INVALIDATED, non AMD/BPR e non segnali.
+- Test unitari e wiring aggiunti, NON ESEGUITI. Review statica: input OHLC finiti, FVG ID univoci, direzione/boundaries/midpoint validati.
