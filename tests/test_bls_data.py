@@ -90,6 +90,8 @@ def test_bls_parser_creates_first_seen_monthly_observations_and_skips_m13():
     assert payrolls.availability_basis == "FIRST_OBSERVED_BY_SYSTEM"
     assert any("Preliminary" in note for note in payrolls.notes)
     assert any("one-day lag" in note for note in cpi.notes)
+    assert any("BLS API data retrieval date: 2026-11-24" in note for note in cpi.notes)
+    assert any("BLS.gov cannot vouch for the data or analyses" in note for note in cpi.notes)
 
 
 def test_bls_parser_rejects_failed_api_response():
