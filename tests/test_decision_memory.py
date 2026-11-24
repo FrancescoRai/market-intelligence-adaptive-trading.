@@ -14,6 +14,8 @@ from market_intelligence.decision_memory import (
     list_no_trade_sessions,
     record_decision,
     record_no_trade_session,
+    search_decisions,
+    search_no_trade_sessions,
 )
 
 
@@ -214,6 +216,37 @@ def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(
     mismatch = no_trade_session(decision_ids=["dec_other_instrument"])
     with pytest.raises(DecisionMemoryError, match="instrument mismatch"):
         record_no_trade_session(tmp_path, mismatch)
+
+\n
+def test_decision_search_uses_exact_instrument_type_scenario_and_time_filters(tmp_path):
+    record_decision(tmp_path, decision_record())
+    result = search_decisions(
+        tmp_path,
+        instrument="nas100",
+        decision_type="NO_TRADE",
+        scenario_id="amd_distribution",
+        start_at="2026-11-24T12:59:00Z",
+        end_at="2026-11-24T13:01:00Z",
+    )
+    assert result["result_count"] == 1
+    assert result["decisions"][0]["decision_id"] == "dec_nas100_20261124_1300"
+    assert result["query"]["match_mode"] == "EXACT_RELATIONAL_FILTERS_NO_SIMILARITY_RANKING"
+
+
+def test_no_trade_session_search_preserves_unverified_status(tmp_path):
+    record_decision(tmp_path, decision_record())
+    record_no_trade_session(tmp_path, no_trade_session())
+    result = search_no_trade_sessions(
+        tmp_path,
+        instrument="NAS100",
+        execution_verification="NOT_VERIFIED",
+        start_at="2026-11-24T15:00:00Z",
+        end_at="2026-11-24T17:00:00Z",
+    )
+    assert result["result_count"] == 1
+    assert result["sessions"][0]["session_id"] == "session_nas100_20261124"
+    assert "not proof of zero external executions" in result["limitations"][0]
+
 
 
 def test_documented_decision_memory_examples_satisfy_record_contracts(tmp_path):
