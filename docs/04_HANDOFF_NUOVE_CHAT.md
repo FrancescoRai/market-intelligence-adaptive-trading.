@@ -1654,3 +1654,14 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Non presumere valuta/unità tick: passare metadati verificati per simbolo. Senza tali metadati, InstrumentRiskSnapshot è PARTIAL. Freshness rimane UNKNOWN finché non viene implementata policy.
 - Test scritti ma NON ESEGUITI: `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py`, `tests/test_storage_instruments.py`.
 - Nessuna persistenza snapshot; A-015 ancora non validato. Non invocare MT5 senza autorizzazione.
+
+
+
+### Aggiornamento 2026-11-24 — Risk Snapshot Persistence
+
+- Nuovo contratto: `docs/40_RISK_SNAPSHOT_PERSISTENCE_CONTRACT.md`.
+- La persistenza è progettata come registro append-only: snapshot immutabili + capture group + membership. Identità canonica/hash, retry idempotenti, collisioni con rollback, transazione atomica, query point-in-time e minimizzazione dei dati.
+- Le capture COMPLETE/PARTIAL/FAILED descrivono la copertura dell'acquisizione, non autorizzano il Risk Engine. Non appiattire observed_at diversi e non trasformare query fallite in zero/empty.
+- Il contratto NON è implementato. Non creare tabelle o migrazione SQLite v4 finché A-015 non è validato e autorizzato. A-016 resta bloccato.
+- Prossima attività: review docs/40 e pianificazione di A-015 con autorizzazione esplicita prima di eseguire qualunque test. Continuare a costruire componenti reali del bot in parallelo, evitando un audit infinito.
+- Divieti invariati: no PR/branch/Actions, no test/import/lint/replay/backtest senza autorizzazione, no chiamate MT5, no ordini o trading.
