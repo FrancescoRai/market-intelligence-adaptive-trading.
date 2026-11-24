@@ -1626,3 +1626,8 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Prima del runtime: verificare semantica e valuta del tick value MT5/broker; mappare i campi esistenti; definire account snapshot, costi e open positions; completare Risk Gate e test.
 - Non usare il generico `tick_value` come dato loss-side verificato senza prova. Non aggiungere fallback basati su contract size.
 - Nessun codice runtime o test è stato modificato/eseguito; nessuna operatività.
+
+
+### Risk Engine — dipendenze MT5 da risolvere
+
+La review statica ha confermato che lo storage salva il tick value generico, non un loss-side esplicito; l'account context non acquisisce equity, balance o free margin; non esiste uno snapshot versionato delle posizioni aperte. Non implementare sizing finché questi dati non hanno semantica, unità, valuta, timestamp e freshness verificati. Prossimo task: data contract read-only per account, instrument risk specification e open-position exposure. Nessun ordine.
