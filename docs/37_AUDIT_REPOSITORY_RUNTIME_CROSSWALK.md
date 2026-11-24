@@ -1455,3 +1455,8 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 **Estensione A-057:** il collegamento query-time segue anche `decision.forecast_refs` fino a Forecast Ledger e Outcome Ledger. La catena episodio → decisione → forecast → outcome usa riferimenti espliciti, non somiglianze. Gli outcome di condizione non sono trattati come P&L o edge.
 
 **Limite integrità:** il digest SHA-256 rileva mismatch rispetto al payload salvato ma non è una firma digitale. Non autentica identità dell'attore, approvazione esterna, evidenze o riconciliazione broker.
+## Checkpoint A-057 — 24 novembre 2026
+
+HEAD codice/test esaminato: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
+
+Review statica: Decision Memory e No-Trade Sessions sono append-only; le query episodio collegano tramite ID esatti decisioni, forecast, outcome e sessioni. SHA-256 non è firma digitale; approvazioni, evidenze e attestazioni non sono autenticate indipendentemente. Test authored ma NON ESEGUITI.
