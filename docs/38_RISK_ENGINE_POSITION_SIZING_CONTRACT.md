@@ -1,0 +1,132 @@
+# 38 — Deterministic Risk Engine: Position Sizing Contract
+
+**Stato:** specifica tecnica iniziale per il solo calcolo deterministico della dimensione candidata. Non è un'autorizzazione a operare e non equivale al Risk Engine completo.
+
+**Fonti normative:** `docs/00_MASTER_ARCHITECTURE.md` §4.I, §7, §10; `docs/06_RISK_TRADE_MANAGEMENT_EXECUTION_ENGINE_SOURCE.md` §3; `docs/17_CONTRATTO_INTEGRAZIONE_MARKET_INTELLIGENCE.md` §11–12.
+
+## 1. Scopo e confini
+
+Definire il primo nucleo quantitativo del Risk Engine: calcolare una dimensione candidata a partire da equity, budget di rischio approvato, distanza dello stop, valore monetario della variazione di prezzo e costi stimati.
+
+Il componente:
+- è deterministico, puro e indipendente da AI, agenti e metodologie;
+- non legge direttamente MT5, database, file o rete;
+- non invia, modifica o chiude ordini;
+- non restituisce mai un'autorizzazione finale all'esecuzione;
+- non sostituisce i controlli su margine, esposizione, drawdown, perdita giornaliera, correlazioni, spread e stato del conto.
+
+L'output ammesso è esclusivamente una **candidate position size** oppure un esito di rifiuto/dati insufficienti. La parola `APPROVED` non deve essere usata da questo sottocomponente.
+
+## 2. Input espliciti
+
+Tutti i valori numerici devono essere finiti, tipizzati e accompagnati da unità e provenienza nel livello applicativo che costruisce la richiesta.
+
+### Account snapshot
+- `equity`: equity corrente, strettamente positiva.
+- `account_currency`: valuta del conto.
+- `observed_at`: timestamp dello snapshot.
+- `freshness_status`: deve essere `FRESH`; UNKNOWN o STALE bloccano il calcolo.
+
+### Risk policy
+- `risk_fraction`: frazione di equity approvata dall'operatore, maggiore di zero e minore o uguale a 1.
+- Nessun valore predefinito viene imposto dal motore.
+- La policy deve avere ID/versione e validità temporale; una modifica non può essere introdotta dall'AI.
+
+### Instrument snapshot
+- `tick_size`: variazione minima di prezzo, strettamente positiva.
+- `loss_tick_value_account_currency_per_lot`: perdita monetaria per un tick e un lotto, espressa nella valuta del conto.
+- `volume_min`, `volume_max`, `volume_step`: vincoli broker, strettamente positivi e coerenti.
+- `instrument_id`, broker/server/symbol e timestamp/provenienza.
+- `contract_size` e le altre specifiche restano parte dello snapshot e dei controlli di coerenza; non devono essere usate per inventare un tick value mancante.
+
+Il campo `loss_tick_value_account_currency_per_lot` è intenzionalmente più preciso del generico `tick_value`: il valore deve rappresentare il lato avverso alla posizione e deve essere già espresso nella valuta del conto. Se la fonte non fornisce un valore verificato con questa semantica, il motore restituisce `INSUFFICIENT_DATA`; non effettua conversioni valutarie implicite.
+
+### Trade proposal
+- `side`: LONG oppure SHORT.
+- `entry_price`: prezzo atteso di ingresso eseguibile.
+- `stop_price`: stop loss iniziale.
+- `round_turn_cost_buffer_account_currency_per_lot`: buffer conservativo esplicito per costi non già inclusi nei prezzi, nella valuta del conto e per lotto.
+- La stima dei costi deve dichiarare cosa include (commissioni, slippage e altri costi applicabili) per evitare doppio conteggio o omissioni. Se non è disponibile una stima utilizzabile, il calcolo è `INSUFFICIENT_DATA`.
+
+## 3. Regole e formula
+
+1. LONG richiede `stop_price < entry_price`; SHORT richiede `stop_price > entry_price`. In caso contrario la proposta è `REJECTED`.
+2. Distanza stop: `stop_distance = abs(entry_price - stop_price)`.
+3. Budget monetario: `risk_budget = equity × risk_fraction`.
+4. Perdita stimata per lotto:
+
+   `price_loss_per_lot = (stop_distance / tick_size) × loss_tick_value_account_currency_per_lot`
+
+   `total_loss_per_lot = price_loss_per_lot + round_turn_cost_buffer_account_currency_per_lot`
+
+5. Se uno degli input necessari non è noto, valido, finito, fresco o coerente, non viene calcolata una size.
+6. Volume teorico: `raw_volume = risk_budget / total_loss_per_lot`.
+7. Il volume viene sempre arrotondato per difetto sulla griglia broker ancorata a `volume_min`:
+
+   `candidate = volume_min + floor((raw_volume - volume_min) / volume_step) × volume_step`
+
+   Il massimo valido è il più grande valore della stessa griglia non superiore a `volume_max`. Non arrotondare mai verso l'alto.
+8. Se `raw_volume < volume_min`, il trade è `REJECTED`: il lotto minimo supererebbe il budget.
+9. Dopo il quantizing, ricalcolare la perdita monetaria stimata con il volume candidato. Se supera il budget per qualsiasi ragione numerica, rifiutare; non correggere aumentando o arrotondando il volume.
+10. Usare aritmetica decimale per i calcoli monetari e per la griglia dei volumi; non affidarsi all'arrotondamento binario dei float.
+
+Il cap `volume_max` non autorizza a utilizzare automaticamente il massimo: se la size teorica è maggiore del massimo, il risultato è limitato al massimo valido e deve indicare che il rischio effettivo stimato resta sotto il budget. Nessun incremento di size per utilizzare tutto il budget.
+
+## 4. Output e stati
+
+Output immutabile e versionato, contenente almeno:
+- `status`: `SIZED_CANDIDATE`, `REJECTED` oppure `INSUFFICIENT_DATA`;
+- `reason_codes` deterministici;
+- ID/versione di policy e proposta;
+- account/instrument snapshot references e timestamp;
+- risk budget e valuta;
+- stop distance, perdita stimata per lotto, volume teorico e volume candidato;
+- perdita monetaria stimata al volume candidato e quota del budget utilizzata;
+- volume min/max/step applicati;
+- formula/versione del calcolo.
+
+`SIZED_CANDIDATE` significa soltanto che il sizing matematico è stato calcolato. Il successivo Risk Gate deve ancora verificare almeno margine disponibile, rischio/esposizione delle posizioni aperte, rischio aggregato, limiti giornalieri, drawdown, limiti per strumento e correlazione, spread/costi, stato del conto, qualità/freschezza dei dati e coerenza della proposta. Soltanto il Risk Engine completo può emettere un esito di policy; l'Execution Engine resta separato.
+
+## 5. Fail-closed e casi di rifiuto
+
+Rifiutare o restituire dati insufficienti, senza fallback silenziosi, per:
+- equity, tick size, tick value avverso, stop o cost buffer mancanti/non finiti/non validi;
+- valuta del tick value diversa o non riconciliata con la valuta conto;
+- snapshot stale, timestamp incoerenti o strumento non identificato;
+- volume min/max/step incoerenti o griglia non rappresentabile;
+- stop sul lato errato;
+- volume minimo che supera il budget;
+- perdita stimata non positiva/non finita o overflow;
+- costi non stimabili o semantica dei costi non dichiarata.
+
+Non trasformare UNKNOWN in zero, non assumere commissioni nulle e non inferire il tick value dal solo contract size senza un modello contrattuale e di conversione verificato.
+
+## 6. Casi deterministici da coprire
+
+- LONG e SHORT con stop valido e sizing simmetrico quando gli input lo consentono.
+- Stop sul lato errato e stop coincidente con entry.
+- Rischio percentuale mancante, zero, negativo o oltre il limite.
+- Tick size/value mancanti, zero, negativi, non finiti o in valuta errata.
+- Snapshot STALE/UNKNOWN.
+- Cost buffer mancante, negativo o non finito.
+- Volume teorico sotto il minimo: rifiuto senza forzare il minimo.
+- Volume teorico tra due step: arrotondamento sempre per difetto.
+- Volume massimo non allineato allo step: massimo valido sulla griglia.
+- Verifica post-quantizing che la perdita non superi il budget.
+- Riproducibilità: stessi input/versioni producono lo stesso output.
+- Costi inclusi una sola volta e valuta coerente.
+- Nessuna chiamata a MT5, nessun accesso a storage, nessun ordine.
+
+I test saranno scritti prima dell'implementazione e non eseguiti senza autorizzazione esplicita.
+
+## 7. Dipendenze e sequenza
+
+Prima del runtime:
+1. verificare la semantica reale di `trade_tick_value_loss` e la valuta restituita dal broker/MT5 per gli strumenti iniziali;
+2. mappare i campi già acquisiti in `mt5_adapter.py` e `SQLiteStore`, senza presumere che il campo storico `tick_value` soddisfi il nuovo contratto;
+3. definire il contratto completo di account snapshot, open positions e cost estimates;
+4. completare i controlli Risk Gate e i limiti approvati dall'operatore;
+5. scrivere test deterministici e reviewarli;
+6. implementare il nucleo puro solo quando il gate documentale/runtime del progetto lo consente.
+
+Questo documento non chiude A-015/A-016, non autorizza adapter metodologici, non modifica il Risk Policy e non autorizza operatività demo o reale.
