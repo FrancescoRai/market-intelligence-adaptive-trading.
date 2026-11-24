@@ -1,0 +1,8 @@
+{
+  "schema_version": "bar-range-tpo-config/0.1.0",
+  "tick_size": 0.25,
+  "bracket_minutes": 30,
+  "row_size_ticks": 4,
+  "value_area_percent": 0.70,
+  "tie_break": "LOWEST_PRICE"
+}
