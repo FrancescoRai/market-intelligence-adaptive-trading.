@@ -266,3 +266,5 @@ Il modulo `decision_memory.py` aggiunge registri immutabili separati per decisio
 I record sono append-only con hash del payload e conflitto su ID riutilizzato. I forecast collegati devono esistere nel Forecast Ledger ed essere temporalmente compatibili. Le decisioni di tipo `TRADE_CANDIDATE` restano annotazioni decisionali: nessun ordine viene inviato o autorizzato dal modulo.
 
 Questa slice non implementa ancora Trade Memory, trade events, broker reconciliation automatica, review engine o Historical Case Library completa. Test scritti ma NON ESEGUITI.
+
+**Vincolo di autorizzazione:** `APPROVED_EXTERNALLY` è una registrazione di approvazione osservata al di fuori del modulo; richiede riferimento, scope ed evidenza disponibile al cutoff. Non è una concessione di permessi da parte del sistema e non abilita l'invio di ordini. Ogni decision record normalizzato espone `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
