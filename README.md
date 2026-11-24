@@ -344,3 +344,16 @@ Il comando `replay-scenarios` ricostruisce, a ogni cutoff storico, il grafo tecn
 Il replay usa snapshot completi del calendario BLS per release type: una revisione o rimozione diventa visibile solo dal timestamp di acquisizione dello snapshot. `scheduled_at` resta distinto da `actual_published_at`, che non viene inferito.
 
 La prima ricerca relazionale della memoria episodica è disponibile come `miat search-replay-memory --symbol SYMBOL`, con filtri esatti per scenario, stato, ipotesi e cutoff. Opera solo sui report locali e non usa similarity ranking; gli episodi restano parziali e non inventano decisioni o outcome.
+
+## Decision Memory e No-Trade Sessions
+
+Il runtime dispone dei comandi locali:
+
+```bash
+miat record-decision --input decision.json
+miat close-no-trade-session --input no-trade-session.json
+```
+
+I record sono append-only sotto `data/decisions` e `data/no_trade_sessions`. Le decisioni conservano valid time, transaction time, cutoff informativo, motivazione, scenari/forecast/evidenze, divergenze, risk assessment e osservazione dell'autorizzazione esterna. Un'autorizzazione esterna deve essere collegata a evidenza disponibile al cutoff; non viene concessa dal sistema.
+
+Una sessione `NO_TRADE_DECLARED` non dimostra da sola che non siano avvenute esecuzioni. La verifica resta `NOT_VERIFIED`, salvo riconciliazione documentata o attestazione esplicita. Nessuno dei due comandi invia ordini.
