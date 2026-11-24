@@ -2664,3 +2664,13 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - GAP-D01 ancora aperto. Mancano feed trade-level, TPO, composite profile, IB, HVN/LVN, lifecycle e validazione incrementale.
 
 - Hardening A-072: session window a durata zero rifiutata; ID del profilo ora cambia anche al variare di timezone/confini sessione; Evidence Graph riceve source e detector_version. Ultimo commit noto: `fa1753692a14e4d2ad97cc5bd1c0052834e776ab`.
+
+## A-073 — checkpoint TPO proxy (24 novembre 2026)
+
+- Implementato `src/market_intelligence/tpo_profile.py`: `build_session_bar_range_tpo()`, namespace `BAR_RANGE_TPO_PROXY`.
+- CLI: `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`; output `bar_range_tpo.parquet`.
+- Evidence Graph 0.5.0; Market State 0.12.0; MIE 0.6.0.
+- TPO count una volta per bracket/bin; POC e value area TPO separati dai campi volume.
+- Limite: OHLC [low, high] è proxy di range, non percorso trade-level; non è exchange-grade TPO. Barre che attraversano bracket rifiutate; ultima barra senza chiusura provata entro la sessione esclusa.
+- Test aggiunti ma NON ESEGUITI. Nessuna esecuzione CLI/import/backtest/Actions/MT5/ordine.
+- GAP-D01 resta aperto. Restano trade-level TPO/Volume-at-Price, Initial Balance, single prints, excess, composite/developing profile, acceptance/rejection e value migration.
