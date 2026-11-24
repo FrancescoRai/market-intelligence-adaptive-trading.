@@ -1944,3 +1944,7 @@ Test scritti ma NON ESEGUITI. Nessun import, lint, CLI, replay, backtest, CI/Act
 - I dati sono salvati sotto `data/decisions` e `data/no_trade_sessions`; i riferimenti forecast puntano separatamente a `data/forecast_ledger`.
 - Test aggiunti in `tests/test_decision_memory.py` e coverage CLI in `tests/test_cli.py`. Test NON ESEGUITI.
 - Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+
+### Esempi payload A-057
+
+Aggiunti `examples/decision_memory/no_trade_decision.example.json` e `examples/decision_memory/no_trade_session.example.json`. Sono esempi documentali e non dati di mercato o decisioni realmente avvenute.
