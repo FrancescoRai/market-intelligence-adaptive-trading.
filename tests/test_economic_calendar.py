@@ -119,25 +119,46 @@ def test_bls_release_snapshots_preserve_schedule_revisions_and_filter_as_of(tmp_
     )
     write_bls_release_snapshot(revised_payload, revised_events, revised_metadata, tmp_path)
 
+    unchanged_time = datetime(2026, 11, 24, 13, 30, tzinfo=timezone.utc)
+    unchanged_events, unchanged_metadata = parse_bls_release_schedule(
+        revised_payload, release_type="CPI", retrieved_at=unchanged_time
+    )
+    write_bls_release_snapshot(
+        revised_payload, unchanged_events, unchanged_metadata, tmp_path
+    )
+
+    reverted_time = datetime(2026, 11, 24, 14, 0, tzinfo=timezone.utc)
+    reverted_payload = schedule_html(cpi_date="Dec. 10, 2026")
+    reverted_events, reverted_metadata = parse_bls_release_schedule(
+        reverted_payload, release_type="CPI", retrieved_at=reverted_time
+    )
+    write_bls_release_snapshot(
+        reverted_payload, reverted_events, reverted_metadata, tmp_path
+    )
+
     before_revision, before_archive = load_bls_release_snapshots(
         tmp_path, as_of="2026-11-24T12:30:00+00:00"
     )
     after_revision, after_archive = load_bls_release_snapshots(
-        tmp_path, as_of="2026-11-24T14:00:00+00:00"
+        tmp_path, as_of="2026-11-24T15:00:00+00:00"
     )
 
     assert before_archive["snapshot_count"] == 1
     assert len(before_revision) == 2
     assert before_revision[0]["scheduled_local"] == "2026-12-10T08:30:00"
-    assert after_archive["snapshot_count"] == 2
+    assert after_archive["snapshot_count"] == 4
     november_versions = [
         item for item in after_revision if item["event_id"] == "BLS_CPI:2026-11"
     ]
-    assert len(november_versions) == 2
+    assert len(november_versions) == 3
     assert {item["scheduled_local"] for item in november_versions} == {
         "2026-12-10T08:30:00", "2026-12-11T08:30:00",
     }
-    assert len({item["event_version_id"] for item in november_versions}) == 2
+    assert len({item["event_version_id"] for item in november_versions}) == 3
+    december_versions = [
+        item for item in after_revision if item["event_id"] == "BLS_CPI:2026-12"
+    ]
+    assert len(december_versions) == 1
 
 
 def test_bls_release_loader_rejects_normalized_event_tampering(tmp_path):
