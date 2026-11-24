@@ -2228,7 +2228,7 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Implementazione:** `src/market_intelligence/tpo_profile.py`, `build_session_bar_range_tpo()`, schema `bar-range-tpo/0.1.0`; bracket configurabili, conteggio una volta per bracket/bin, TPO POC/VAH/VAL, value area, tie-break e provenance.
 - **Limite:** namespace obbligatorio `BAR_RANGE_TPO_PROXY`. Il range [low, high] della barra viene trattato come fascia visitata; OHLC non dimostra che ogni livello intermedio sia stato negoziato. Barre che attraversano un bracket sono rifiutate; ultima barra senza chiusura provata entro la sessione esclusa. Non è exchange-grade TPO.
 - **Integrazione:** `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`; output `bar_range_tpo.parquet`; Evidence Graph 0.5.0 (`TPO_PROFILE_BIN`); Market State 0.12.0 / MIE 0.6.0.
-- **Test:** `tests/test_tpo_profile.py` (5 test), copertura Evidence Graph, Market State e CLI. NON ESEGUITI.
+- **Test:** `tests/test_tpo_profile.py` (6 test), copertura Evidence Graph, Market State e CLI. NON ESEGUITI.
 - **Non implementati:** trade-level TPO, Initial Balance, single prints, poor highs/lows, excess, composite/developing profile, acceptance/rejection, value migration.
 - **GAP:** GAP-D01 resta SOURCES_IDENTIFIED / aperto. La proxy non dimostra comparabilità tra feed/sessioni e non chiude il gap.
 - **Non eseguito:** nessun import, test, lint, CLI, acquisizione dati, replay, backtest, GitHub Actions, MT5, ordine o deployment.
