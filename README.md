@@ -336,3 +336,7 @@ Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot
 ### BLS Release Calendar Engine (24 novembre 2026)
 
 `economic_calendar.py` acquisisce le pagine ufficiali BLS CPI ed Employment Situation, converte gli orari Eastern Time in UTC, conserva snapshot raw/normalized e versioni schedule first-seen. `sync-bls-release-calendar` richiede `--source-verified`; `analyze-macro` espone le prossime release note al cutoff in `release_calendar`. L'orario programmato non è prova di pubblicazione effettiva. BEA schedule e actual publication detection non sono ancora implementati; Source Registry DISCOVERED; test NON ESEGUITI.
+
+## Replay macro-aware ed Episodic Memory — 24 novembre 2026
+
+Il comando `replay-scenarios` ricostruisce, a ogni cutoff storico, il grafo tecnico e un Macro Evidence Graph Treasury/BLS separato, usando soltanto osservazioni disponibili al cutoff. Il report conserva inoltre Evidence Bundles bullish/bearish e una prima memoria episodica delle transizioni di stato. Gli episodi sono marcati `PARTIAL_REPLAY_EPISODE`: decisione, outcome e review non vengono inventati. Test scritti ma NON ESEGUITI; nessun replay/backtest/runtime/CI/MT5/ordine è stato eseguito.
