@@ -141,3 +141,12 @@ The implementation and tests have been committed but are not yet declared locall
 - CLI: miat sync-treasury-rates --year 2026 --curve nominal (or real). The command is read-only and stores raw XML plus normalized JSON snapshots under data/macro/treasury_rates.
 - The feed's observation date is not treated as a publication timestamp. published_at remains null; available_at is the first-seen retrieval time. No historical replay before that timestamp is permitted.
 - Source Registry remains DISCOVERED until live endpoint/field/license/coverage verification. Tests are authored but NOT EXECUTED. No live data acquisition is claimed.
+
+
+### Treasury macro context
+
+- miat analyze-macro --as-of 2026-11-24T12:00:00Z verifies local raw XML hashes and observation identities before calculating features.
+- Output: data/macro/macro_context.json.
+- Features: 2s10s nominal slope and 10Y nominal-minus-real breakeven proxy, in basis points.
+- Inputs must share the exact observation date and be available by the requested cutoff. No interpolation or forward-fill.
+- The breakeven proxy is not pure expected inflation and does not establish a causal or directional relationship with Gold/Nasdaq.
