@@ -175,9 +175,7 @@ def test_replay_macro_observation_enters_only_at_first_seen_availability():
 
 
 def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
-    event_id = "BLS_CPI:2026-11"
-
-    def event(scheduled_at: str, available_at: str, scheduled_local: str):
+    def event(event_id: str, reference_period: str, scheduled_at: str, available_at: str, scheduled_local: str):
         version_id = hashlib.sha256(
             f"{event_id}:{scheduled_at}:{available_at}".encode("utf-8")
         ).hexdigest()
@@ -190,7 +188,7 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
             "event_code": "BLS_CPI",
             "event_title": "Consumer Price Index",
             "provider": "BLS",
-            "reference_period": "2026-11",
+            "reference_period": reference_period,
             "scheduled_local": scheduled_local,
             "scheduled_timezone": "America/New_York",
             "scheduled_at": scheduled_at,
@@ -206,11 +204,19 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
         }
 
     first = event(
+        "BLS_CPI:2026-11", "2026-11",
         "2026-12-10T13:30:00+00:00",
         "2026-11-24T13:15:00+00:00",
         "2026-12-10T08:30:00",
     )
+    removed = event(
+        "BLS_CPI:2026-12", "2026-12",
+        "2027-01-13T13:30:00+00:00",
+        "2026-11-24T13:15:00+00:00",
+        "2027-01-13T08:30:00",
+    )
     revised = event(
+        "BLS_CPI:2026-11", "2026-11",
         "2026-12-11T13:30:00+00:00",
         "2026-11-24T13:30:00+00:00",
         "2026-12-11T08:30:00",
@@ -221,7 +227,7 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
         "source_url": BLS_RELEASES["CPI"]["url"],
         "snapshot_file": "snapshot-cpi-first.json",
         "raw_sha256": "a" * 64,
-        "events": [first],
+        "events": [first, removed],
     }
     revised_snapshot = {
         "release_type": "CPI",
@@ -244,9 +250,10 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     )
     first_known = report["snapshots"][1]["release_calendar"]
     revised_known = report["snapshots"][2]["release_calendar"]
-    assert first_known["event_count"] == 1
+    assert first_known["event_count"] == 2
     assert first_known["events"][0]["scheduled_at"] == first["scheduled_at"]
     assert revised_known["event_count"] == 1
+    assert revised_known["event_ids"] == ["BLS_CPI:2026-11"]
     assert revised_known["events"][0]["scheduled_at"] == revised["scheduled_at"]
     assert revised_known["events"][0]["actual_published_at"] is None
     assert revised_known["events"][0]["actual_release_verified"] is False
