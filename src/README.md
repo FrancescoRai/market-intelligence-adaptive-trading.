@@ -307,3 +307,8 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 
 - `APPROVED_EXTERNALLY` is observational metadata only and requires an approval reference, scope, and a linked evidence item available by the decision cutoff. It does not grant execution permission.
 - Every normalized decision record states `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
+
+- Exact local retrieval functions: `search_decisions` and `search_no_trade_sessions`.
+- CLI: `search-decision-memory --symbol SYMBOL [--decision-type ...] [--scenario-id ...] [--start-at ISO] [--end-at ISO] [--limit N]`.
+- CLI: `search-no-trade-sessions --symbol SYMBOL [--execution-verification NOT_VERIFIED|RECONCILED_ZERO|USER_ATTESTED_ZERO] [--start-at ISO] [--end-at ISO] [--limit N]`.
+- Retrieval is exact relational filtering; no semantic/vector similarity ranking.
