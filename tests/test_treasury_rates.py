@@ -143,3 +143,21 @@ def test_load_treasury_snapshots_rejects_tampered_raw_payload(tmp_path):
 
     with pytest.raises(TreasuryFeedError, match="raw payload hash mismatch"):
         load_treasury_snapshots(tmp_path)
+
+
+
+def test_load_treasury_snapshots_filters_future_records_and_archive_metadata(tmp_path):
+    retrieved = datetime(2026, 11, 24, 13, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+    write_treasury_snapshot(NOMINAL_XML, observations, metadata, tmp_path)
+
+    records, archive = load_treasury_snapshots(
+        tmp_path, as_of="2026-11-24T12:00:00+00:00"
+    )
+
+    assert records == []
+    assert archive["snapshot_count"] == 0
+    assert archive["observation_record_count"] == 0
+    assert archive["raw_payload_hashes_verified"] is False
