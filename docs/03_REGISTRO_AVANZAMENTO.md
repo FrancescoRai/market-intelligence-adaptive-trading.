@@ -2001,3 +2001,12 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Verifiche eseguite: lettura statica dei file e confronto GitHub. Test NON ESEGUITI; nessun import, lint, CLI, fetch live, replay, backtest, CI/Actions, MT5, ordine o deployment.
 - Ultimo commit al momento dell'aggiornamento: `a2c1ccf2dcde298c07b4b899ff6cfd17fd42cc68`.
 - Prossimo passo: completare la lettura documentale rimanente e il crosswalk del verifier; chiudere i campi del release record e il collegamento event/version; quindi progettare e implementare consensus observation ledger e Decimal surprise engine senza selezionare un provider prima della review di semantica, copertura, licenze e disponibilità point-in-time.
+
+
+
+## 2026-11-24 — Riallineamento finale dei documenti di continuità
+
+- Aggiornato docs/17 §51 per collegare formalmente Macro Release Verification al contratto integrato MIE e chiarire il perimetro della prima slice.
+- Aggiornato docs/12: primitive/infrastruttura source-agnostic possono avanzare secondo docs/17 §32.4; gli adapter metodologici restano bloccati. Priorità aggiornate a release event linkage, consensus ledger, Decimal surprise, news/geopolitical intelligence e prerequisiti Risk Gate.
+- HEAD verificato: `2977188539ad7c20846f4b0d504aab8a95b856bb`.
+- Nessun test, import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
