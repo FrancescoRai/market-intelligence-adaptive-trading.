@@ -61,7 +61,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(version_identity, str) or not version_identity:
             raise ValueError("macro observation_version_id must be a non-empty string")
         if version_identity in observation_nodes_by_version:
-            raise ValueError(f"duplicate macro observation_version_id: {version_identity}")
+            raise ValueError(f"duplicate macro observation_id/version identity: {version_identity}")
         if record.get("epistemic_class") != "OBSERVATION":
             raise ValueError("macro source node must have OBSERVATION epistemic class")
         if record.get("point_in_time_eligible") is not True:
