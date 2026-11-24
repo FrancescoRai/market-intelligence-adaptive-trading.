@@ -493,3 +493,7 @@ Il grafo macro resta separato dalle evidenze tecniche: non si applica majority v
 Il Causal Replay conserva ora Evidence Bundles bullish/bearish e deriva episodi per sequenze contigue di stato dello Scenario Engine. Gli episodi collegano contesto tecnico/macro, dati disponibili, analisi trigger/invalidation, disaccordi e scenario. Gli ID sono deterministici e riferiti al replay sorgente.
 
 La slice è dichiaratamente parziale: decisione, esito e revisione restano NOT_RECORDED/NOT_EVALUATED. Non si inferisce una decisione operativa da ACTIVE o WAITING. Il replay cutoff interval non viene chiamato valid time dell'evento. La prossima integrazione deve collegare forecast/no-trade, decisioni esplicite e outcome, poi costruire retrieval storico per dimensioni verificabili.
+
+### 24 novembre 2026 — BLS Release Calendar point-in-time nel replay
+
+Il replay include ora le versioni locali del calendario CPI/Employment Situation. A ogni cutoff usa la versione più recente per evento già acquisita entro quel momento; le revisioni future non vengono anticipate. Scheduled time, first-seen availability e actual publication restano campi distinti. L'actual publication non viene inferita; consenso/surprise e altri calendari macro restano mancanti.
