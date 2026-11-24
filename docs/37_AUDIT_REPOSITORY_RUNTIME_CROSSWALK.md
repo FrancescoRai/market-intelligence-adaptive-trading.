@@ -1221,3 +1221,21 @@ Gli snapshot futuri vengono comunque letti e verificati come file, ma non entran
 - aggiunti test che alterano value/raw_value e ricalcolano gli ID locali lasciando invariato il payload raw: entrambi i loader devono rifiutare la discrepanza.
 
 **Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. La verifica dimostra coerenza raw→normalized, non autenticità crittografica della fonte né correttezza semantica dei dati pubblicati.
+
+
+## A-044 — Mancava un calendario macro point-in-time collegato al macro context
+
+**Rilievo:** il Source Registry identificava le pagine BLS CPI/Employment Situation e il calendario BEA, ma il runtime non disponeva di eventi macro programmati, né di revisioni schedule storiche. Senza questi eventi il sistema non poteva esporre il rischio temporale di release all'analisi macro.
+
+**Remediation statica — 24 novembre 2026:**
+- aggiunto `src/market_intelligence/economic_calendar.py` per le pagine BLS CPI ed Employment Situation allowlisted;
+- parsing HTML con reference period, data e ora; validazione dell'orario 08:30 ET e conversione `America/New_York`→UTC con DST;
+- snapshot raw HTML + JSON normalizzato SHA-256, raw-to-normalized reconciliation, cutoff as-of e versioni schedule first-seen;
+- deduplica degli snapshot invariati e preservazione delle revisioni/reversioni;
+- aggiunto comando `sync-bls-release-calendar` con gate `--source-verified`;
+- `analyze-macro` include release calendar snapshot e prossimi eventi conosciuti al cutoff;
+- test in `tests/test_economic_calendar.py` e wiring CLI in `tests/test_cli.py`.
+
+**Limiti:** il calendario non prova la pubblicazione effettiva; actual_published_at resta null. Sono supportate solo le pagine BLS CPI/Employment Situation. BLS ICS non è stato usato perché non verificabile nel parser web; BEA schedule non è ancora implementato; consenso non disponibile. Source Registry resta DISCOVERED.
+
+**Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
