@@ -2062,3 +2062,20 @@ Il ledger salva forecast/no-trade immutabili, cutoff e refs disponibili, hash pa
 Prossima attività concreta: collegare il ledger al risultato di analyze-mtf senza mutare gli snapshot storici, quindi sviluppare un Market History/Context loader per ricostruire il contesto precedente alla data di avvio. Prima di collegare, ispezionare CLI e storage correnti; non modificare SQLite/A-016 finché il gate di migrazione non lo consente. Proseguire in parallelo la review completa dei Pine e la ricerca di fonti per options/news/corporate intelligence.
 
 Vincoli: test/import/lint/replay/backtest/CI/Actions/MT5/ordini/deployment NON ESEGUITI; nessuna PR e nessun merge; nessun adapter Pine prima del gate.
+
+
+
+## Handoff — 24 novembre 2026: Market History Context implementato
+
+Nuovi file:
+- src/market_intelligence/market_history.py
+- tests/test_market_history.py
+
+Modificato:
+- src/market_intelligence/cli.py: analyze-mtf ora integra historical_context e accetta --history-days (default 90) e --history-timezone (default UTC).
+
+Il modulo aggrega barre chiuse disponibili al cutoff in periodi daily/weekly/monthly, per ogni timeframe disponibile. La disponibilità di ogni barra segue la regola già usata dal runtime: la barra è conoscibile all'apertura della barra successiva. Le aggregazioni sono periodi di calendario e NON sessioni broker. L'output è in multi_timeframe_context.json.
+
+Per una prima ricostruzione storica, assicurarsi che gli archivi OHLC siano stati acquisiti prima della data di avvio e che analyze-features sia stato applicato all'intero archivio (default --bars 0). Poi analyze-mtf può produrre il contesto precedente al cutoff. Questo non ricostruisce retroattivamente news/macro/options se i relativi snapshot point-in-time non esistono.
+
+Prossimo sviluppo: collegare il Forecast & No-Trade Ledger ai risultati Scenario Engine in modo da congelare scenari/no-trade con evaluation rule predefinita; poi migliorare la memoria episodica e il replay causale. Non implementare adapter Pine prima del gate docs/17 §32.4.
