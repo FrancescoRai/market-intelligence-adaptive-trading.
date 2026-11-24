@@ -514,3 +514,70 @@ def search_no_trade_sessions(
             "NOT_VERIFIED sessions remain unverified; no missing data is interpreted as zero.",
         ],
     }
+
+def link_decisions_to_episode(
+    root: str | Path,
+    episode: dict,
+    *,
+    forecast_root: str | Path | None = None,
+) -> dict:
+    """Return exact Decision Memory links for one replay episode without mutating it."""
+    if not isinstance(episode, dict):
+        raise DecisionMemoryError("episode must be an object")
+    episode_id = _id(episode.get("episode_id"), "episode.episode_id")
+    instrument = _nonempty(episode.get("instrument"), "episode.instrument").upper()
+    scenario_id = _id(episode.get("scenario_id"), "episode.scenario_id")
+    replay_id = _id(episode.get("source_replay_id"), "episode.source_replay_id")
+    interval = episode.get("replay_cutoff_interval")
+    if not isinstance(interval, dict):
+        raise DecisionMemoryError("episode.replay_cutoff_interval is required")
+    start_at = _timestamp(interval.get("start_at"), "episode.start_at")
+    end_at = _timestamp(interval.get("end_at"), "episode.end_at")
+    if end_at < start_at:
+        raise DecisionMemoryError("episode replay cutoff interval is inverted")
+
+    decisions = list_decisions(
+        root, instrument=instrument, forecast_root=forecast_root
+    )
+    linked = [
+        decision for decision in decisions
+        if decision["context_refs"].get("replay_id") == replay_id
+        and any(
+            item["scenario_id"] == scenario_id
+            for item in decision["scenario_refs"]
+        )
+        and start_at <= decision["decision_at"] <= end_at
+    ]
+    linked_ids = {item["decision_id"] for item in linked}
+    sessions = list_no_trade_sessions(
+        root, instrument=instrument, forecast_root=forecast_root
+    )
+    linked_sessions = [
+        session for session in sessions
+        if linked_ids.intersection(session["decision_ids"])
+        and session["session_start_at"] <= end_at
+        and session["session_end_at"] >= start_at
+    ]
+    linked.sort(key=lambda item: (item["decision_at"], item["decision_id"]))
+    linked_sessions.sort(
+        key=lambda item: (item["session_end_at"], item["session_id"])
+    )
+    return {
+        "schema_version": "episode-decision-linkage/0.1.0",
+        "episode_id": episode_id,
+        "source_replay_id": replay_id,
+        "status": "LINKED" if linked else "NOT_RECORDED",
+        "match_policy": (
+            "Exact source_replay_id + scenario_id + instrument + decision_at within "
+            "the replay cutoff interval; no fuzzy or inferred linkage."
+        ),
+        "decision_count": len(linked),
+        "decisions": linked,
+        "no_trade_session_count": len(linked_sessions),
+        "no_trade_sessions": linked_sessions,
+        "limitations": [
+            "No matching record means NOT_RECORDED, not proof that no decision occurred.",
+            "Linked no-trade sessions retain their own execution verification status.",
+            "This is a query-time view; the immutable replay report is not modified.",
+        ],
+    }
