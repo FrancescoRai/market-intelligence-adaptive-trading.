@@ -2232,3 +2232,15 @@ Il report di replay include ora:
 **Distinzione temporale importante:** `replay_cutoff_interval` registra i cutoff di conoscenza del replay, non il valid time di un evento di mercato. I singoli event_time restano nelle evidenze; available_at/retrieved_at restano nelle fonti archiviate. Non aggiungere timestamp fittizi.
 
 **Prossimi passi:** integrare Forecast/No-Trade Ledger e outcome evaluator con episodi decisionali distinti; registrare anche le decisioni di non-operatività; aggiungere trade events solo dopo un futuro gate di autorizzazione; implementare recupero esatto di casi storici per regime/volatilità/struttura/sessione/livelli/eventi/macro/metodologia, senza similarity score non validati. La memoria semantica resta opzionale e non sostituisce la memoria relazionale.
+
+## Handoff — 24 novembre 2026: BLS Release Calendar nel replay e negli episodi
+
+- `cmd_replay_scenarios` carica gli snapshot locali BLS release calendar da `data/macro/release_calendar/bls` tramite `load_bls_release_snapshots(as_of=None)`; loader esistente verifica raw HTML, hash e normalizzazione.
+- Il replay accetta `release_events` e, a ogni cutoff, seleziona solo versioni con first-seen `available_at <= cutoff`. Per ogni event_id usa l'ultima versione disponibile entro quel cutoff.
+- Il report espone `release_calendar` separato dal macro observation graph, con eventi noti/upcoming, event_version_id, scheduled_at, timezone, available_at e SHA-256.
+- Gli episodi raccolgono le versioni di schedule incontrate e i digest/event IDs all'inizio e alla fine.
+- `actual_published_at` resta null e `actual_release_verified=false`; il tempo schedulato non viene mai assunto come prova di pubblicazione.
+- Il CLI include gli hash dei file del calendario tra gli input del replay.
+- Test scritti per una modifica di calendario che diventa visibile soltanto al suo available_at. Test NON ESEGUITI.
+
+Limiti: solo calendario BLS CPI/Employment Situation; actual publication detector e consenso/expected restano mancanti. Non generare surprise, volatilità attesa o bias direzionali.
