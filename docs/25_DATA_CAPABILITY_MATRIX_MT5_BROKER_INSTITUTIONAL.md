@@ -189,7 +189,7 @@ Limite temporale non negoziabile:
 - i record sono utilizzabili soltanto da available_at in avanti; non ricostruiscono ciò che il mercato conosceva prima della prima acquisizione;
 - il feed non fornisce in questo adapter una storia vintage/revision completa; ogni snapshot raw XML viene conservato per confronto futuro.
 
-Stato Source Registry: DISCOVERED. L'implementazione dell'adapter non equivale a verifica live di endpoint, licenza, completezza, revision policy o qualità. Il comando e i test sono stati scritti ma non eseguiti. Nessun dato è dichiarato acquisito.
+Stato Source Registry: DISCOVERED. L'implementazione del candidate adapter non equivale a verifica live di endpoint, licenza, completezza, revision policy o qualità. Per fail-closed, il comando rifiuta l'acquisizione finché non viene fornito --source-verified dopo la review manuale dei prerequisiti. Il comando e i test sono stati scritti ma non eseguiti. Nessun dato è dichiarato acquisito.
 
 
 ### Feature derivate consentite nella prima tranche
