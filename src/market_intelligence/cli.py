@@ -1334,6 +1334,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .methodology_runtime import evaluate_methodology_rules
     from .vwap import build_session_vwap
     from .volume_profile import build_session_bar_volume_profile
+    from .tpo_profile import build_session_bar_range_tpo
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1443,6 +1444,33 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 value_area_percent=profile_payload.get("value_area_percent", 0.70),
                 tie_break=profile_payload.get("tie_break", "LOWEST_PRICE"),
             )
+        bar_range_tpo = pd.DataFrame()
+        if args.tpo_config:
+            tpo_path = Path(args.tpo_config)
+            if not tpo_path.exists():
+                raise ValueError(f"TPO config not found: {tpo_path}")
+            tpo_payload = json.loads(tpo_path.read_text(encoding="utf-8"))
+            if not isinstance(tpo_payload, dict) or tpo_payload.get("schema_version") != "bar-range-tpo-config/0.1.0":
+                raise ValueError("Unsupported bar-range TPO config schema_version")
+            if not session_config:
+                raise ValueError("TPO proxy requires --sessions-config with explicit session windows")
+            tpo_source = (
+                "MT5_BROKER_CFD:" + str(frame["broker_server"].iloc[-1])
+                if "broker_server" in frame.columns
+                and pd.notna(frame["broker_server"].iloc[-1])
+                and str(frame["broker_server"].iloc[-1]).strip()
+                else "MT5_BROKER_CFD:SERVER_UNVERIFIED"
+            )
+            bar_range_tpo = build_session_bar_range_tpo(
+                frame, session_config, instrument=args.symbol,
+                as_of=analysis_as_of,
+                tick_size=tpo_payload.get("tick_size"),
+                bracket_minutes=tpo_payload.get("bracket_minutes", 30),
+                row_size_ticks=tpo_payload.get("row_size_ticks", 1),
+                value_area_percent=tpo_payload.get("value_area_percent", 0.70),
+                tie_break=tpo_payload.get("tie_break", "LOWEST_PRICE"),
+                source=tpo_source,
+            )
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -1454,6 +1482,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "reference_levels": all_reference_levels,
                 "vwap_references": vwap_references,
                 "bar_volume_profile": bar_volume_profile,
+                "bar_range_tpo": bar_range_tpo,
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
@@ -1488,6 +1517,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             scenarios=scenarios, methodology_assessments=methodology_assessments,
             vwap_references=vwap_references,
             bar_volume_profile=bar_volume_profile,
+            bar_range_tpo=bar_range_tpo,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1506,6 +1536,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "fvg_file": (fvg_events, "fvg_events.parquet"),
         "vwap_file": (vwap_references, "vwap_references.parquet"),
         "bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet"),
+        "bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet"),
         "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
@@ -1534,6 +1565,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "methodology_assessments": len(methodology_assessments),
         "vwap_references": len(vwap_references),
         "bar_volume_profile_bins": len(bar_volume_profile),
+        "bar_range_tpo_bins": len(bar_range_tpo),
+        "bar_range_tpo_namespace": (str(bar_range_tpo["metric_namespace"].iloc[0]) if not bar_range_tpo.empty else "NOT_CONFIGURED"),
         "bar_volume_profile_namespace": (str(bar_volume_profile["metric_namespace"].iloc[0]) if not bar_volume_profile.empty else "NOT_CONFIGURED"),
         "methodology_applicability": [
             item["applicability"] for item in methodology_assessments
@@ -2073,6 +2106,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--liquidity-tolerance-atr", type=float, default=0.05)
     analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
     analyze.add_argument("--profile-config", default=None, help="JSON esplicito per il profilo proxy da volume OHLC; richiede --sessions-config")
+    analyze.add_argument("--tpo-config", default=None, help="JSON per TPO proxy da range OHLC e bracket temporali; richiede --sessions-config")
     analyze.add_argument("--scenarios-config", default=None, help="JSON con scenari e condizioni esplicite")
     analyze.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed e predicati espliciti")
     analyze.set_defaults(func=cmd_analyze_features)
