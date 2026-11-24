@@ -40,3 +40,8 @@ La review statica ha esteso i casi macro graph: identity tampering delle osserva
 ## BLS CPI and payroll observations
 
 Tests cover BLS API v1 request allowlisting and range limits, response parsing for CPI-U and total nonfarm, first-seen availability, footnotes, annual-average M13 exclusion, rejection of failed/missing/unrequested/duplicate/out-of-range data, raw snapshot hash verification, unchanged-observation deduplication, revision preservation, and as-of filtering. CLI gate and macro graph wiring are covered statically. Tests are authored but NOT EXECUTED.
+
+
+## BLS macro feature engine
+
+Tests cover CPI SA month-over-month and year-over-year calculations, total nonfarm employment level changes, exact month dependencies, cutoff exclusion, no interpolation, revision-aware selection and feature identity changes, conflict rejection, and explicit feature-to-observation-version edges in the Macro Evidence Graph. Tests also cover tampered observation-version identity and conflicting same-time snapshot versions. Tests are authored but NOT EXECUTED.
