@@ -316,6 +316,7 @@ def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
     from .consensus_ledger import (
         ConsensusLedgerError,
         record_consensus_observation,
+        validate_consensus_observation,
     )
 
     if not args.source_verified:
@@ -406,6 +407,7 @@ def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
             "source_payload_hash_basis": "NORMALIZED_INPUT_FIELDS",
         }
         root = settings.data_dir / "macro" / "consensus"
+        record = validate_consensus_observation(record)
         destination = record_consensus_observation(root, record)
     except (RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(json.dumps({
@@ -416,7 +418,7 @@ def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
 
     print(json.dumps({
         "status": "RECORDED",
-        "consensus_observation_id": record["consensus_observation_id"] if "consensus_observation_id" in record else destination.stem,
+        "consensus_observation_id": record["consensus_observation_id"],
         "event_id": record["event_id"],
         "event_version_id": record["event_version_id"],
         "event_version_link_status": record["event_version_link_status"],
