@@ -1668,3 +1668,8 @@ Non sono ancora presenti consensus/actual/revisions, calendar, FRED/BLS/BEA inge
 - Test aggiunti: tests/test_macro_features.py; estesi test_treasury_rates.py e test_cli.py. NON ESEGUITI.
 - Limiti: breakeven è un proxy, non expected inflation pura; nessuna correlazione, causalità, regime o bias XAUUSD/Nasdaq. Nessun dato live scaricato.
 - Audit IDs: A-037 MacroObservation/Treasury adapter; A-038 Treasury curve feature engine. A-036 rimane assegnato al mapping MT5 contract size.
+
+
+### Gate fail-closed della fonte Treasury
+
+La Source Registry resta DISCOVERED. Il comando sync-treasury-rates ora blocca la rete per default e richiede --source-verified, conferma esplicita che endpoint, nomi/semantica dei campi, termini/licenza e copertura siano stati revisionati. La flag non promuove automaticamente lo stato del Source Registry e non sostituisce la registrazione delle evidenze di review. Test statico/funzionale scritto ma NON ESEGUITO.
