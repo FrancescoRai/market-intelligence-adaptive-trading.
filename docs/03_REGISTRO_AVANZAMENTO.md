@@ -1481,3 +1481,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Output solo SIZED_CANDIDATE/REJECTED/INSUFFICIENT_DATA: non è approvazione né Risk Gate completo.
 - Creato `tests/test_risk_engine.py` con casi LONG/SHORT, arrotondamento, cap, rischio minimo, stop errato, freshness, identità, unità e riproducibilità. Test NON ESEGUITI.
 - Nessun import/lint/CI, nessuna chiamata MT5 e nessuna operatività. La persistenza snapshot resta specificata ma non implementata; A-015 non validato.
+
+
+## 2026-11-24 — Risk Gate portfolio admission contract
+
+- Creato `docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md`.
+- Definita la separazione sizing → portfolio Risk Gate → Execution Engine e gli esiti non autorizzativi: ELIGIBLE_FOR_EXECUTION_REVIEW, BLOCKED, INSUFFICIENT_DATA, HUMAN_REVIEW_REQUIRED.
+- Specificati rischio residuo delle posizioni, pending orders, margine post-trade, daily loss, drawdown, limiti per trade/simbolo/portafoglio, freshness/skew e lineage.
+- Gap runtime espliciti: PendingOrderExposureSnapshot, margin estimator, daily risk ledger, costi residui posizioni e policy approvata non sono ancora disponibili. Il Gate oggi non può emettere ELIGIBLE_FOR_EXECUTION_REVIEW.
+- Nessun codice runtime aggiunto: docs/17 §32.4 resta NON CHIUSO e vieta nuove modifiche runtime/adapter prima dell'approvazione documentale complessiva. Nessun test/import/lint/CI/MT5.
