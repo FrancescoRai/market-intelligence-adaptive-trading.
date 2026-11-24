@@ -426,3 +426,8 @@ DOCUMENTO 03 — KNOWLEDGE
 Il Knowledge & Methodology Engine (KME) è
 responsabile dell'acquisizione, organizzazione,
 comprensione e confronto della conoscenza
+
+
+## Stato runtime incrementale — 24 novembre 2026
+
+La prima acquisizione macro implementata è limitata al feed ufficiale U.S. Treasury Daily Interest Rate XML per curve nominali e reali giornaliere. Il contratto MacroObservation distingue observation_date, retrieved_at, available_at e published_at; il feed non viene assunto come fonte di publication timestamp storico o vintage completa. Sono inoltre calcolate le prime due feature descrittive (2s10s nominal slope e 10Y nominal-minus-real breakeven proxy) soltanto su date identiche e dati disponibili al cutoff. Nessuna correlazione, causalità, regime macro o direzione XAUUSD/Nasdaq viene ancora prodotta. Consenso, actual/revisions, calendario, banche centrali, geopolitica e storico macro point-in-time restano da implementare.
