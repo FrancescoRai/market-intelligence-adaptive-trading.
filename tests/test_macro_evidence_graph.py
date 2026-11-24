@@ -228,3 +228,29 @@ def test_macro_evidence_graph_rejects_inferred_actual_publication_timestamp():
 
     with pytest.raises(ValueError, match="cannot infer actual_published_at"):
         build_macro_evidence_graph(context)
+
+
+
+def test_macro_evidence_graph_exposes_release_event_version_and_statement_kind():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    graph = build_macro_evidence_graph(context)
+    node = next(
+        item for item in graph["nodes"]
+        if item["node_type"] == "MACRO_RELEASE_VERIFICATION"
+    )
+
+    assert node["payload"]["event_version_id"] == "BEA_PCE:2026-09:external-calendar-version-1"
+    assert node["payload"]["event_version_link_status"] == "EXTERNAL_REFERENCE_UNVERIFIED"
+    assert node["payload"]["publisher_statement_kind"] == "EMBARGO_NOTICE"
+
+
+def test_macro_evidence_graph_rejects_verified_event_link_without_source_id():
+    context = macro_context()
+    context["release_verifications"] = [release_verification(
+        event_version_link_status="VERIFIED_LOCAL_SCHEDULE_VERSION",
+        event_version_source_id=None,
+    )]
+
+    with pytest.raises(ValueError, match="requires event_version_source_id"):
+        build_macro_evidence_graph(context)
