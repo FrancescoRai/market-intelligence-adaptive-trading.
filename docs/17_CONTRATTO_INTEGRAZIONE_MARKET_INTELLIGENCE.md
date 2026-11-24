@@ -1400,3 +1400,7 @@ A-068/A-070 hanno introdotto esclusivamente un valutatore generico di predicati 
 ### A-073 — TPO proxy da range OHLC (24 novembre 2026)
 
 Il runtime dispone ora di `build_session_bar_range_tpo()` in `src/market_intelligence/tpo_profile.py`. La MIE deve mantenerlo separato da Volume Profile e dalla precedente `BAR_VOLUME_PROXY_AT_PRICE`: namespace `BAR_RANGE_TPO_PROXY`, nodi Evidence Graph `TPO_PROFILE_BIN`, conteggio di presenza per bracket e fascia prezzo. L'intervallo OHLC viene trattato come fascia visitata; non è il percorso effettivo dei trade e non equivale a TPO exchange-grade. Non usare la proxy per certificare acceptance/rejection o per inferire intenzioni degli operatori. GAP-D01 resta aperto.
+
+### A-074 — Initial Balance con copertura verificata (24 novembre 2026)
+
+È disponibile `build_session_initial_balance()` in `src/market_intelligence/initial_balance.py`. Produce livelli IB High/Low/Mid/Range e stati `DEVELOPING`, `COMPLETE`, `INSUFFICIENT_DATA`. La completezza richiede tutte le barre attese e la prova della chiusura tramite il timestamp della successiva apertura attesa; nessun gap viene interpolato. L'Initial Balance è un riferimento descrittivo, non un segnale e non prova acceptance/rejection. Namespace `INITIAL_BALANCE_OHLC`.
