@@ -217,3 +217,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 
 Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk_snapshots.py` contiene normalizzatori puri e immutabili; `MT5Adapter.read_risk_snapshots()` acquisisce in sola lettura account, posizioni e specifiche di tutti i simboli coinvolti. I metadati valuta/unità tick devono essere forniti esplicitamente per simbolo: in assenza, lo snapshot è PARTIAL e non può alimentare il sizing. Test scritti in `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py` e `tests/test_storage_instruments.py`; nessuno eseguito.
+
+
+- [Risk Snapshot Persistence: Append-only Capture Contract](docs/40_RISK_SNAPSHOT_PERSISTENCE_CONTRACT.md): definisce snapshot immutabili, capture group, hash canonici, idempotenza, atomicità, protezione append-only, query storiche e retention. Specifica non implementata; nessuna migrazione SQLite v4 finché A-015 non è validato.
