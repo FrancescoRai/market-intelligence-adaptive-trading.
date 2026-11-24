@@ -2455,3 +2455,6 @@ I valori consensus entrano solo come stringhe decimali, non float. Il Macro Evid
 Creato il ledger actual macro immutabile e collegato a `analyze-macro`. CLI `record-macro-actual` accetta trascrizione manuale confermata da release page già verificata e pubblica. Publisher, URL e raw evidence hash derivano dal record di verifica; first_seen/available vengono assegnati al momento della trascrizione. `INITIAL` e `REVISION_n` sono record separati; una revisione può essere pubblicata da un evento successivo ma resta legata allo stesso metric/reference period. Macro Evidence Graph v0.3 rappresenta actual, provenienza e catena revisioni. Test aggiunti ma NON ESEGUITI. Non è ancora estrazione automatica e non calcola surprise.
 
 **Prossimo blocco:** publisher-specific actual extraction parsers con prove di posizione/semantica tabella, quindi crosswalk metrica actual↔consensus. Solo dopo surprise Decimal e prior revision delta separati.
+
+
+The actual ledger distinguishes the measured `reference_period` from `publisher_release_reference_period` of the document publishing the value. This is required for later reports that revise prior periods. The publisher period is derived from the verified release page and is not user-editable.
