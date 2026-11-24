@@ -6,7 +6,6 @@ support/contrary relationships or assign trading meaning.
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Mapping
 
 import pandas as pd
@@ -20,6 +19,8 @@ _SOURCE_SPECS = {
     "fair_value_gaps": ("FAIR_VALUE_GAP", "fvg_id", "available_at", "OBSERVATION"),
     "fvg_interactions": ("FVG_INTERACTION", "interaction_id", "available_at", "OBSERVATION"),
     "liquidity_pools": ("LIQUIDITY_POOL", "level_id", "available_at", "OBSERVATION"),
+    "liquidity_state_events": ("LIQUIDITY_STATE_EVENT", ("level_id", "event_time", "state"), "event_time", "DERIVED_EVENT"),
+    "reference_levels": ("REFERENCE_LEVEL", "level_id", "available_at", "OBSERVATION"),
 }
 
 
@@ -55,7 +56,11 @@ def build_evidence_graph(
 ) -> dict:
     """Build deterministic nodes and explicit-reference edges at an as-of cutoff."""
     cutoff = pd.Timestamp(as_of)
+    if pd.isna(cutoff):
+        raise ValueError("Invalid evidence graph as_of timestamp")
     cutoff = cutoff.tz_localize("UTC") if cutoff.tzinfo is None else cutoff.tz_convert("UTC")
+    if not instrument.strip() or not timeframe.strip():
+        raise ValueError("Evidence graph instrument and timeframe are required")
     nodes: list[dict] = []
     source_index: dict[str, dict[str, str]] = {}
 
@@ -118,6 +123,22 @@ def build_evidence_graph(
                 "target_node_id": target_id,
                 "relation": "INTERACTS_WITH",
                 "basis": "EXPLICIT_FVG_ID_REFERENCE",
+            })
+
+    pool_nodes = source_index.get("liquidity_pools", {})
+    for state_event in sources.get("liquidity_state_events", pd.DataFrame()).to_dict(orient="records"):
+        state_identity = "|".join(
+            str(state_event.get(column)) for column in ("level_id", "event_time", "state")
+        )
+        state_node_id = source_index.get("liquidity_state_events", {}).get(state_identity)
+        pool_node_id = pool_nodes.get(str(state_event.get("level_id")))
+        if state_node_id and pool_node_id:
+            edges.append({
+                "edge_id": _stable_id("edge", f"{state_node_id}:OBSERVES_LIQUIDITY_POOL_STATE:{pool_node_id}"),
+                "source_node_id": state_node_id,
+                "target_node_id": pool_node_id,
+                "relation": "OBSERVES_LIQUIDITY_POOL_STATE",
+                "basis": "EXPLICIT_LEVEL_ID_REFERENCE",
             })
 
     swing_nodes = source_index.get("swing_points", {})
