@@ -105,6 +105,8 @@ def build_scenario_ledger_records(
             raise ValueError("Every scenario requires a positive horizon_minutes")
         horizon_end = issued + timedelta(minutes=horizon_minutes)
         status = result.get("status")
+        if status not in {"ACTIVE", "WATCH", "WAITING", "INVALIDATED", "INSUFFICIENT_DATA", "NOT_CONFIGURED"}:
+            raise ValueError(f"Unsupported scenario status for ledger: {status}")
         scenario_id = result.get("scenario_id")
         alternative_scenarios.append({
             "scenario_id": scenario_id,
