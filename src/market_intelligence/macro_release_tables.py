@@ -210,7 +210,7 @@ def inspect_publisher_tables(payload: bytes) -> dict:
     }
 
 
-def _numeric_value(raw_text: str) -> tuple[str, str, str]:
+def parse_numeric_cell_text(raw_text: str) -> tuple[str, str, str]:
     """Parse a plain decimal cell; retain currency/percent affixes without converting."""
     text = _clean_text(raw_text)
     if not text or text in {"-", "—", "–", "N/A", "NA"}:
@@ -297,7 +297,7 @@ def extract_exact_numeric_cell(payload: bytes, selector: dict) -> dict:
     if header[column_index]["text"] != selector["expected_column_header"]:
         raise MacroReleaseTableError("Selected column does not match expected_column_header exactly")
     raw_cell_text = row[column_index]["text"]
-    numeric_value, prefix, suffix = _numeric_value(raw_cell_text)
+    numeric_value, prefix, suffix = parse_numeric_cell_text(raw_cell_text)
     return {
         "table_id": table["table_id"],
         "table_fingerprint": table["table_fingerprint"],
