@@ -1550,3 +1550,8 @@ Files: `src/market_intelligence/consensus_ledger.py`, `src/market_intelligence/c
 - Next dependency: Official Macro Actual Observation Ledger/extraction adapter. Decimal surprise must wait for strict actual/consensus comparability; prior revision delta stays separate.
 
 Static review only. No tests/imports/lint/CLI/replay/backtest/network/CI/Actions/MT5/orders/deployment executed.
+
+
+### A-061 provenance note
+
+The consensus ledger requires `source_reference`. Current CLI hashes canonical normalized input fields (`source_payload_hash_basis=NORMALIZED_INPUT_FIELDS`), not raw provider HTTP bytes. Provider-updated timestamps are source-declared only; first_seen_at is assigned locally. `source_family_count` is optional and distinct from provider count. No provider raw-response adapter is active.
