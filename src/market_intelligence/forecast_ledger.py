@@ -100,10 +100,12 @@ def validate_forecast_record(record: dict) -> dict:
     if not isinstance(record, dict):
         raise ForecastLedgerError("Forecast record must be an object")
     result = dict(record)
+    if result.get("schema_version", FORECAST_SCHEMA_VERSION) != FORECAST_SCHEMA_VERSION:
+        raise ForecastLedgerError("Unsupported forecast schema_version")
     result["schema_version"] = FORECAST_SCHEMA_VERSION
     result["forecast_id"] = _validate_id(result.get("forecast_id"), "forecast_id")
     kind = result.get("record_type")
-    if kind not in {"FORECAST", "NO_TRADE"}:
+    if not isinstance(kind, str) or kind not in {"FORECAST", "NO_TRADE"}:
         raise ForecastLedgerError("record_type must be FORECAST or NO_TRADE")
     for field in ("instrument", "model_version"):
         if not isinstance(result.get(field), str) or not result[field].strip():
@@ -129,6 +131,9 @@ def validate_forecast_record(record: dict) -> dict:
     if result["horizon_end_at"] <= result["horizon_start_at"]:
         raise ForecastLedgerError("horizon_end_at must be later than horizon_start_at")
 
+    evaluation = result.get("evaluation")
+    if not isinstance(evaluation, dict) or not evaluation:
+        raise ForecastLedgerError("evaluation must freeze the outcome definition before the horizon")
     result["evidence_refs"] = _validate_evidence_refs(
         result.get("evidence_refs", []),
         result["information_cutoff"],
@@ -141,9 +146,9 @@ def validate_forecast_record(record: dict) -> dict:
         for field in ("scenario_id", "hypothesis", "statement"):
             if not isinstance(scenario.get(field), str) or not scenario[field].strip():
                 raise ForecastLedgerError(f"scenario.{field} must be a non-empty string")
-        if not isinstance(scenario.get("trigger"), (dict, list, str)):
+        if not isinstance(scenario.get("trigger"), (dict, list, str)) or not scenario.get("trigger"):
             raise ForecastLedgerError("scenario.trigger must describe an explicit condition")
-        if not isinstance(scenario.get("invalidation"), (dict, list, str)):
+        if not isinstance(scenario.get("invalidation"), (dict, list, str)) or not scenario.get("invalidation"):
             raise ForecastLedgerError("scenario.invalidation must describe invalidation")
         if "no_trade_reason" in result:
             raise ForecastLedgerError("FORECAST records cannot contain no_trade_reason")
@@ -166,13 +171,15 @@ def validate_outcome_record(outcome: dict, forecast: dict) -> dict:
     if not isinstance(outcome, dict):
         raise ForecastLedgerError("Outcome record must be an object")
     result = dict(outcome)
+    if result.get("schema_version", OUTCOME_SCHEMA_VERSION) != OUTCOME_SCHEMA_VERSION:
+        raise ForecastLedgerError("Unsupported outcome schema_version")
     result["schema_version"] = OUTCOME_SCHEMA_VERSION
     result["outcome_id"] = _validate_id(result.get("outcome_id"), "outcome_id")
     result["forecast_id"] = _validate_id(result.get("forecast_id"), "forecast_id")
     if result["forecast_id"] != forecast["forecast_id"]:
         raise ForecastLedgerError("Outcome forecast_id does not match the stored forecast")
     status = result.get("outcome_status")
-    if status not in _OUTCOME_STATUSES:
+    if not isinstance(status, str) or status not in _OUTCOME_STATUSES:
         raise ForecastLedgerError(
             f"outcome_status must be one of {', '.join(sorted(_OUTCOME_STATUSES))}"
         )
@@ -186,6 +193,8 @@ def validate_outcome_record(outcome: dict, forecast: dict) -> dict:
         raise ForecastLedgerError("Outcome cannot be finalized before the forecast horizon ends")
     if not isinstance(result.get("result"), dict):
         raise ForecastLedgerError("Outcome result must be an object with the measured result")
+    if result["result"].get("evaluation") != forecast.get("evaluation"):
+        raise ForecastLedgerError("Outcome must use the evaluation rule frozen in the forecast")
     result["evidence_refs"] = _validate_evidence_refs(
         result.get("evidence_refs", []), result["evaluated_at"], "evidence_refs"
     )
@@ -249,7 +258,9 @@ def load_forecast(root: str | Path, forecast_id: str) -> dict:
 
 def record_outcome(root: str | Path, outcome: dict) -> Path:
     """Persist a later, immutable outcome linked to an existing forecast."""
-    forecast = load_forecast(root, outcome.get("forecast_id") if isinstance(outcome, dict) else "")
+    if not isinstance(outcome, dict):
+        raise ForecastLedgerError("Outcome record must be an object")
+    forecast = load_forecast(root, outcome.get("forecast_id", ""))
     validated = validate_outcome_record(outcome, forecast)
     return _write_immutable(
         Path(root) / "outcomes" / validated["forecast_id"] / f"{validated['outcome_id']}.json",
