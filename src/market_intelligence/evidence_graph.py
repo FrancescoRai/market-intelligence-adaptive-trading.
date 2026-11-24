@@ -11,7 +11,7 @@ from typing import Mapping
 import pandas as pd
 
 
-GRAPH_SCHEMA_VERSION = "evidence-graph/0.1.0"
+GRAPH_SCHEMA_VERSION = "evidence-graph/0.2.0"
 
 _SOURCE_SPECS = {
     "swing_points": ("SWING_POINT", ("pivot_time", "event_type"), "confirmed_at", "OBSERVATION"),
@@ -231,6 +231,20 @@ def merge_evidence_graphs(
                 raise ValueError(f"Duplicate evidence node ID across graphs: {node_id}")
             nodes_by_id[node_id] = node
 
+    source_coverage_by_timeframe: dict[str, dict[str, dict[str, int]]] = {}
+    for timeframe in graph_timeframes:
+        timeframe_sources = graphs[timeframe].get("source_coverage") or {}
+        source_coverage_by_timeframe[timeframe] = {}
+        for source in timeframe_sources:
+            count = sum(
+                node.get("source_collection") == source and node.get("timeframe") == timeframe
+                for node in nodes_by_id.values()
+            )
+            source_coverage_by_timeframe[timeframe][source] = {
+                "eligible_rows": count,
+                "included_nodes": count,
+            }
+
     for source in source_coverage:
         count = sum(node.get("source_collection") == source for node in nodes_by_id.values())
         source_coverage[source] = {"eligible_rows": count, "included_nodes": count}
@@ -260,6 +274,7 @@ def merge_evidence_graphs(
         "node_count": len(nodes),
         "edge_count": len(edges),
         "source_coverage": source_coverage,
+        "source_coverage_by_timeframe": source_coverage_by_timeframe,
         "nodes": nodes,
         "edges": edges,
         "relationship_policy": {
