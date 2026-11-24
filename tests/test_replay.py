@@ -257,6 +257,18 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     assert revised_known["events"][0]["scheduled_at"] == revised["scheduled_at"]
     assert revised_known["events"][0]["actual_published_at"] is None
     assert revised_known["events"][0]["actual_release_verified"] is False
+    first_only_report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+        release_schedule_snapshots=[first_snapshot],
+    )
+    assert first_only_report["replay_id"] != report["replay_id"]
     active_episode = report["episodes"][1]
     assert len(active_episode["data_available"]["release_calendar_events"]) == 3
     assert active_episode["context"]["known_release_event_ids_start"] == [
