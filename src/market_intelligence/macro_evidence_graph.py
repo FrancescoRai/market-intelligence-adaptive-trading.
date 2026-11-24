@@ -566,6 +566,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             or release_payload["evidence_sha256"] != record["source_evidence_sha256"]
             or release_payload["source_url"] != record["source_reference"]
             or release_payload["publisher"] != record["publisher"]
+            or release_node["source"] != record["publisher_source_id"]
+            or release_payload["reference_period"] != record["reference_period"]
         ):
             raise ValueError("macro actual observation provenance conflicts with its verified release")
         if available_at < _timestamp(release_node["available_at"], "verified release available_at"):
