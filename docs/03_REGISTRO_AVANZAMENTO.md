@@ -2190,3 +2190,19 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit:** integrazione `5062424b279e2f5f1f9b6714a493267d27b99873`; validazione scope config `31f243a51a0fd2000331cd83f1cbae2468499339`; template `c14e9610df50df6cfa3c51b5fdb1b359bf86791a`; test `f90436ddc9b6b38cbc26fde7e8590b26e752acc6`, correzione fixture `0fb64806d914dd98ec42ccbd6a5932fe1d8a37bc`.
 - **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
 - **Prossimo passo:** creare le prime schede di regola a partire da fonti effettivamente estratte e revisionate, poi usarle in analisi su dati reali locali. Non popolare il file di esempio con regole arbitrarie.
+
+
+## 2026-11-24 — A-071: VWAP session/anchored causale e feed-aware
+
+- **Capacità aggiunta:** primitive deterministiche per VWAP di sessione e VWAP ancorata; il benchmark diventa una reference disponibile alla Market Intelligence e all'Evidence Graph.
+- **Session VWAP:** richiede finestre sessione esplicite con timezone IANA/start/end; supporta sessioni overnight e DST. Calcola la serie cumulativa per sessione.
+- **Anchored VWAP:** richiede anchor_id e timestamp che coincida esattamente con un bar open osservato; nessun anchor dedotto o retrodatato.
+- **Temporalità:** una barra contribuisce soltanto quando il successivo bar open ne prova la chiusura e `available_at <= as_of`. `derived_at` e `available_at` restano distinti.
+- **Volume:** volume_type obbligatorio (exchange trade, broker tick o broker reported) e volume_source esplicito. L'analisi MT5 usa `tick_volume` e lo etichetta `BROKER_TICK_VOLUME`; la semantica è dichiarata ma NON verificata indipendentemente. Non viene presentata come exchange VWAP.
+- **Price basis:** close, typical, HL2, OHLC4. Valori OHLC/volume non finiti, mancanti o volume negativo sui bar completati sono rifiutati.
+- **Integrazione:** Evidence Graph schema `0.3.0` registra `VWAP_REFERENCE`; Market State schema `0.10.0` / analysis `mie-0.4.0` espone `vwap_references`; `analyze-features` calcola Session VWAP quando è fornito `--sessions-config` e scrive `vwap_references.parquet`.
+- **File:** `src/market_intelligence/vwap.py`, `src/market_intelligence/evidence_graph.py`, `src/market_intelligence/market_state.py`, `src/market_intelligence/cli.py`.
+- **Test aggiunti:** 5 VWAP, 1 Evidence Graph, 2 Market State, 1 CLI. NON ESEGUITI.
+- **Commit:** modulo `162506903bef7ed9c87db8ed24697bc62247e6f2`; hardening input `cd2d56d7de07564d0e1d81c6270e9c42b7881a35`; integrazione graph `e01e4b45d651e119b2ed943a182991abed5e1fc7`; Market State `0fadc5ed4af2711f8367aa12be308cd994316673`; CLI `34a09e7befed767f4b70f2051c03d68a340071e6`; provenance/hardening `a152ae5c06f7affc7cb41a3e4d7950f1c1803610`, `eeb14752157a597acc0a1c9beaa1aa6b3a662e49`, `a5db1c4276868065d76d2b721ada103dc62ab98c`.
+- **Limiti:** nessun Volume Profile/TPO/POC/VAH/VAL/HVN/LVN, VWAP bands o weekly/monthly reset ancora implementati. Anchored VWAP è disponibile come funzione, ma non è ancora esposto da CLI/config. Nessun feed volume è stato verificato come volume exchange.
+- **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
