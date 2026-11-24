@@ -354,6 +354,17 @@ def test_replay_scenarios_cli_loads_and_hashes_macro_archives():
 
 
 
+\n
+def test_decision_memory_commands_are_registered_without_execution_actions():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"record-decision"' in source
+    assert '"close-no-trade-session"' in source
+    assert "record_decision(settings.data_dir / \"decision_memory\", payload)" in source
+    assert "record_no_trade_session(settings.data_dir / \"decision_memory\", payload)" in source
+    assert '"execution_submitted": False' in source
+
+
 
 def test_search_replay_memory_cli_is_registered_and_uses_exact_local_filters():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
