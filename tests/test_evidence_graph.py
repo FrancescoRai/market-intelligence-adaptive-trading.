@@ -128,7 +128,7 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         as_of="2026-01-01T00:00:00Z",
         instrument="EURUSD", timeframe="M15",
     )
-    assert graph["schema_version"] == "evidence-graph/0.3.0"
+    assert graph["schema_version"] == "evidence-graph/0.4.0"
     assert graph["source_coverage"] == {
         "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
         "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
@@ -257,3 +257,19 @@ def test_graph_registers_vwap_as_a_feed_specific_benchmark_reference():
     assert node["node_type"] == "VWAP_REFERENCE"
     assert node["source_collection"] == "vwap_references"
     assert node["payload"]["volume_type"] == "BROKER_TICK_VOLUME"
+
+
+
+def test_graph_registers_bar_volume_profile_bins_as_proxy_evidence():
+    timestamp = pd.Timestamp("2026-01-01T01:00:00Z")
+    graph = build_evidence_graph(
+        {"bar_volume_profile": pd.DataFrame([{
+            "profile_id": "profile-1", "bin_index": 100,
+            "available_at": timestamp, "metric_namespace": "BAR_VOLUME_PROXY_AT_PRICE",
+            "poc_price": 100.5, "volume_type": "BROKER_TICK_VOLUME",
+        }])},
+        as_of=timestamp.isoformat(), instrument="XAUUSD", timeframe="M15",
+    )
+    assert graph["node_count"] == 1
+    assert graph["nodes"][0]["node_type"] == "BAR_PROFILE_BIN"
+    assert graph["nodes"][0]["payload"]["metric_namespace"] == "BAR_VOLUME_PROXY_AT_PRICE"
