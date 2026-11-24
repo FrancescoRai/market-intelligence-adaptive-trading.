@@ -24,3 +24,6 @@ Treasury macro feature tests cover exact-date 2s10s and breakeven calculations, 
 
 
 The macro feature CLI test also verifies that analyze-macro calls the snapshot integrity loader and the point-in-time curve feature builder. This remains static/test-source coverage only; nothing has been executed.
+
+
+The Treasury adapter fixtures include the official nominal 1.5-month field (BC_1_5MONTH) and verify that feed/entry Atom updated values are preserved as raw metadata, not treated as publication timestamps.
