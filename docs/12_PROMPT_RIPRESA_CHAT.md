@@ -113,3 +113,8 @@ Prossima tranche: Consensus Observation Ledger provider-neutral, poi Decimal Sur
 ### Checkpoint A-061 — 24 novembre 2026
 
 Il Consensus Observation Ledger provider-neutral è ora presente e collegato ad `analyze-macro` e Macro Evidence Graph v0.3. Non è un provider live e non produce ancora surprise o bias. Il prossimo blocco è l'Official Macro Actual Observation Ledger/extraction adapter, con first print/revision semantics. Decimal surprise attende la comparabilità actual/consensus. Test aggiunti ma NON ESEGUITI.
+
+
+### Nota operativa A-061
+
+Il ledger consensus richiede source_reference e distingue hash dei campi normalizzati da hash di raw provider response. Il CLI attuale usa solo `NORMALIZED_INPUT_FIELDS`; non dichiara integrità del body HTTP provider. `provider_updated_at` è source-declared; first_seen_at locale determina la disponibilità. Nessun provider è stato attivato.
