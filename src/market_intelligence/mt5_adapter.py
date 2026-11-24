@@ -61,6 +61,48 @@ class MT5Adapter:
             raise RuntimeError(f"Impossibile selezionare {symbol}: {self.mt5.last_error()}")
         return info
 
+    def read_risk_snapshots(self, symbol: str, *, account_scope: str):
+        """Read account, instrument and open-position state without trading side effects."""
+        if not self.connected:
+            raise MT5Unavailable("MT5 non connesso: risk snapshots non acquisiti")
+
+        from .risk_snapshots import (
+            build_account_snapshot,
+            build_instrument_risk_snapshot,
+            build_open_position_snapshot,
+        )
+
+        observed_at = utc_now()
+        account = self.mt5.account_info()
+        instrument = self.mt5.symbol_info(symbol)
+        positions = self.mt5.positions_get()
+        received_at = utc_now()
+
+        broker = getattr(account, "company", None) if account is not None else None
+        server = getattr(account, "server", None) if account is not None else None
+        common = {
+            "source": SOURCE,
+            "broker": broker,
+            "server": server,
+            "account_scope": account_scope,
+            "observed_at": observed_at,
+            "received_at": received_at,
+            "freshness_status": "UNKNOWN",
+        }
+
+        buy_type = getattr(self.mt5, "POSITION_TYPE_BUY", None)
+        sell_type = getattr(self.mt5, "POSITION_TYPE_SELL", None)
+        if buy_type is None or sell_type is None:
+            raise MT5Unavailable("Costanti MT5 POSITION_TYPE_BUY/SELL non disponibili")
+
+        return (
+            build_account_snapshot(account, **common),
+            build_instrument_risk_snapshot(instrument, symbol=symbol, **common),
+            build_open_position_snapshot(
+                positions, buy_type=buy_type, sell_type=sell_type, **common
+            ),
+        )
+
     def fetch_rates(self, symbol: str, timeframe: str, bars: int,
                     last_closed_bar_time: str | None = None):
         import pandas as pd
