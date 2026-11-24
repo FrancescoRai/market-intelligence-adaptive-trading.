@@ -1381,3 +1381,16 @@ Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max s
 **Stato:** implementazione statica presente; non verificata a runtime. Nessun test/import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
 
 **Limiti:** solo Treasury/BLS; first-seen availability e non publication time; nessuna ricostruzione vintage mancante; release calendar, consensus/surprise, news, geopolitical, options/flow e corporate events non inclusi. Nessuna interpretazione direzionale o causalità macro.
+
+## A-054 — Replay privo di una rappresentazione episodica dei cambi di stato e dei disaccordi
+
+**Rischio:** il replay conservava snapshot isolati e conteggi di stato, ma non un oggetto episodico interrogabile che collegasse sequenza temporale, contesto, dati disponibili, analisi e disaccordi. Un semplice status ACTIVE non deve diventare una decisione o un trade.
+
+**Modifica:**
+- Ogni cutoff conserva i due Evidence Bundles direzionali, con supporting/contrary/neutral/unclassified e metadati delle evidenze.
+- `build_replay_episodes` raggruppa gli stati contigui per scenario e genera episodi deterministici legati al replay sorgente.
+- L'episodio conserva contesto, dati disponibili, analisi trigger/invalidation, scenario, disaccordi, cutoff e dipendenze macro.
+- Decisione, outcome e review restano esplicitamente assenti/non valutati. Il record è `PARTIAL_REPLAY_EPISODE`, non HIME completo.
+- L'intervallo dei cutoff è distinto dal valid time degli eventi; non vengono inventati transaction timestamps.
+
+**Stato:** codice e test scritti; test NON ESEGUITI. Nessuna verifica runtime. Restano fuori Forecast/Decision/Trade Memory completa, no-trade sessions indipendenti, outcome/P&L, review, relational queries e Historical Case Library.
