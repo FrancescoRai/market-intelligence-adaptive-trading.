@@ -503,4 +503,4 @@ def test_record_macro_actual_requires_non_unlinked_release_event_reference():
     ]
     assert '"VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED"' in command
     assert "explicit, non-unlinked event-version reference" in command
-    assert 'verification.get("reference_period") != payload["reference_period"]' in command
+    assert '"publisher_release_reference_period": verification["reference_period"]' in command
