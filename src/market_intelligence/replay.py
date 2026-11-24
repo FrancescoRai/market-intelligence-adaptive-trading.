@@ -270,6 +270,30 @@ def _macro_graph_summary(graph: dict[str, Any]) -> dict[str, Any]:
 
 
 
+
+def _compact_evidence_bundle_summary(bundles: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep per-cutoff disagreement IDs compact; full metadata is stored once per episode."""
+    summary = []
+    for bundle in bundles:
+        evidence = bundle.get("evidence", {})
+        summary.append({
+            "bundle_id": bundle.get("bundle_id"),
+            "hypothesis": bundle.get("hypothesis"),
+            "status": bundle.get("status"),
+            "coverage": bundle.get("coverage"),
+            "counts": bundle.get("counts"),
+            "evidence_node_ids": {
+                group: [
+                    item["node_id"] for item in evidence.get(group, [])
+                    if isinstance(item, dict) and isinstance(item.get("node_id"), str)
+                ]
+                for group in ("supporting", "contrary", "neutral", "unclassified")
+            },
+        })
+    return summary
+
+
+
 def _episode_analysis(scenario: dict[str, Any]) -> dict[str, Any]:
     return {
         "coverage": scenario.get("coverage"),
@@ -633,6 +657,10 @@ def build_scenario_replay(
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
     episodes = build_replay_episodes(instrument, replay_id, snapshots)
+    for snapshot in snapshots:
+        snapshot["evidence_bundle_summary"] = _compact_evidence_bundle_summary(
+            snapshot.pop("evidence_bundles", [])
+        )
     for episode in episodes:
         episode["source_replay_id"] = replay_id
     return {
