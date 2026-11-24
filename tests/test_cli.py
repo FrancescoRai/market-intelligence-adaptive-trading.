@@ -490,3 +490,16 @@ def test_analyze_macro_loads_actual_observations_into_evidence_graph():
     assert 'context["actual_observations"] = actual_observations' in source
     assert '"macro_actual_observation_nodes"' in source
     assert '"macro_actual_revision_count"' in source
+
+
+
+def test_record_macro_actual_requires_non_unlinked_release_event_reference():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[
+        source.index("def cmd_record_macro_actual"):
+        source.index("def cmd_record_consensus_observation")
+    ]
+    assert '"VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED"' in command
+    assert "explicit, non-unlinked event-version reference" in command
+    assert 'verification.get("reference_period") != payload["reference_period"]' in command
