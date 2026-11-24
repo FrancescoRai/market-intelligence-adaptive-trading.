@@ -211,3 +211,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Risk Engine — prima specifica runtime
 - [Deterministic Risk Engine: Position Sizing Contract](docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md): contratto iniziale per il solo calcolo deterministico della size candidata. Non equivale ad approvazione del trade né ad autorizzazione all'esecuzione; definisce input, formula, fail-closed, costi, unità e test richiesti.
+
+
+- [Risk Input Snapshots: Account, Instrument & Open Exposure](docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md): contratto read-only per account snapshot, specifiche monetarie dello strumento e posizioni aperte; include freshness, provenienza, distinzione query fallita/lista vuota e regole fail-closed.
