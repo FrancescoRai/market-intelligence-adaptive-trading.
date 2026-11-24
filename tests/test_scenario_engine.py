@@ -8,7 +8,10 @@ def graph(nodes, sources=None):
         "instrument": "XAUUSD",
         "timeframe": "M15",
         "as_of": "2026-11-24T10:00:00+00:00",
-        "source_coverage": sources or {"structure_events": {"eligible_rows": len(nodes)}},
+        "source_coverage": sources if sources is not None else {
+            collection: {"eligible_rows": sum(node.get("source_collection") == collection for node in nodes)}
+            for collection in {node.get("source_collection") for node in nodes}
+        },
         "nodes": nodes,
     }
 
