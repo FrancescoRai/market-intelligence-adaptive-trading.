@@ -119,3 +119,16 @@ def test_graph_links_liquidity_state_to_pool_and_includes_reference_levels():
     assert {node["node_type"] for node in graph["nodes"]} == {
         "LIQUIDITY_POOL", "LIQUIDITY_STATE_EVENT", "REFERENCE_LEVEL"
     }
+
+
+
+def test_graph_reports_supplied_empty_sources_in_coverage():
+    graph = build_evidence_graph(
+        {"fair_value_gaps": pd.DataFrame(), "reference_levels": pd.DataFrame()},
+        as_of="2026-01-01T00:00:00Z",
+        instrument="EURUSD", timeframe="M15",
+    )
+    assert graph["source_coverage"] == {
+        "fair_value_gaps": {"input_rows": 0, "included_nodes": 0},
+        "reference_levels": {"input_rows": 0, "included_nodes": 0},
+    }
