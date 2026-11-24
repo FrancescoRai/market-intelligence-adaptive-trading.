@@ -1919,3 +1919,7 @@ HEAD di `main` aggiornato con A-039. Prima di proseguire, leggere i file corrent
 4. Integrare il macro evidence nel Scenario Engine solo con regole esplicite di time alignment, freshness e dipendenze; mai appiattire il daily macro in un voto direzionale intraday.
 
 Visione invariata: sistema completo Market Intelligence & Adaptive Trading per XAUUSD/Nasdaq, non un combinatore di indicatori. Macro/Fed/event risk, intermarket, ricerca esterna, crowd sentiment, metodologie multiple, scenari concorrenti, Forecast Ledger e Risk Engine deterministico sono parti centrali. I tre Pine sono soltanto provider metodologici specializzati.
+
+### A-039 — nota di review statica
+
+Il grafo valida anche la coerenza availability_basis/temporal_integrity_status e i timestamp di pubblicazione quando dichiarati; ricalcola l'identità delle osservazioni, richiede dependency ID stringa e confronta source_ids della feature con le fonti effettive dei nodi dipendenza. Test aggiuntivi scritti ma NON ESEGUITI. Non dichiarare validazione runtime.
