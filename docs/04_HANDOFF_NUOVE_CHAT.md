@@ -1594,3 +1594,15 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
 - Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
 - Test non eseguiti; A-015 resta aperto.
+
+
+### A-015 — fingerprint DDL canonico aggiunto
+
+- `storage.py` confronta ora il DDL `sqlite_master` delle tabelle e degli indici espliciti con le definizioni attese, dopo tokenizzazione conservativa.
+- Il confronto rileva drift non esposto dalle PRAGMA, inclusa collation su colonna non indicizzata.
+- I token non quotati sono normalizzati senza distinzione di case; contenuto e case dei token quotati sono preservati.
+- Test aggiunti per collation inattesa, case-sensitive literals e token quotati; tutti NON ESEGUITI.
+- Commit runtime: `3303a73e`, `468c79ed`, `4707c353`.
+- Commit test: `fbf54348`, `066764c9`, `94f8779e`.
+- La canonicalizzazione può rifiutare DDL semanticamente equivalente con quoting diverso: comportamento fail-closed intenzionale.
+- A-015 non è chiuso; richiede autorizzazione ed esecuzione test. A-016 resta bloccato.
