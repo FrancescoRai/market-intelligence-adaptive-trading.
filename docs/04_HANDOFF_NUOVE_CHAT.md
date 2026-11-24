@@ -1996,3 +1996,10 @@ Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/eve
 - Treasury e BLS loader rianalizzano il raw payload e confrontano metadata e record normalizzati completi; non si affidano soltanto a hash raw e observation ID.
 - Test di normalized tampering con ID ricalcolati aggiunti ma NON ESEGUITI.
 - Questo prova coerenza della trasformazione raw→normalized, non autenticità della fonte. Nessun import/test/lint/CI/Actions eseguito.
+
+### Ricerca fonti release calendar
+
+- docs/33 registra BLS schedule pages + ICS e BEA Release Schedule come DISCOVERED.
+- BLS schedule tables espongono reference month/date/time; calendario aggiornato dinamicamente. ICS field mapping e timezone devono essere verificati prima del parser.
+- BEA schedule espone date/time per GDP e PIO/PCE; singoli comunicati riportano embargo EDT/EST. Event schedule availability va separata da scheduled_at e actual publication time.
+- Nessun adapter calendar e nessun provider consensus implementati o acquisiti live.
