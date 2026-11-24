@@ -214,3 +214,6 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 
 - [Risk Input Snapshots: Account, Instrument & Open Exposure](docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md): contratto read-only per account snapshot, specifiche monetarie dello strumento e posizioni aperte; include freshness, provenienza, distinzione query fallita/lista vuota e regole fail-closed.
+
+
+Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk_snapshots.py` contiene normalizzatori puri e immutabili; `MT5Adapter.read_risk_snapshots()` acquisisce in sola lettura account, posizioni e specifiche di tutti i simboli coinvolti. I metadati valuta/unità tick devono essere forniti esplicitamente per simbolo: in assenza, lo snapshot è PARTIAL e non può alimentare il sizing. Test scritti in `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py` e `tests/test_storage_instruments.py`; nessuno eseguito.
