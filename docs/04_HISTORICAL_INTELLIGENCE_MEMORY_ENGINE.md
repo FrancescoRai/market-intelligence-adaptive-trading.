@@ -245,3 +245,9 @@ I test sono stati scritti ma NON ESEGUITI. Nessun runtime o database HIME è sta
 La prima slice episodica ora conserva anche le versioni del calendario BLS note durante ciascun episodio, con event_id/event_version_id, scheduled_at, timezone, first-seen available_at e hash. Il replay ricostruisce lo snapshot completo più recente per release type, quindi anche la rimozione di un evento diventa visibile solo dalla relativa acquisizione. Le revisioni diventano visibili soltanto dai cutoff successivi alla loro acquisizione. `actual_published_at` resta non valorizzato e non viene inferito dall'orario schedulato.
 
 Il perimetro resta parziale: solo BLS CPI ed Employment Situation. Non sono ancora memorizzati actual release verificati, consensus/expected, surprise o altri calendari macro.
+
+### Retrieval relazionale — prima ricerca locale
+
+È disponibile il comando `search-replay-memory`, che recupera episodi dai report locali usando filtri esatti su strumento, scenario, stato, ipotesi e intervallo dei cutoff. Non usa embeddings o similarity ranking: la ricerca semantica resta un'estensione opzionale.
+
+Il comando verifica il replay_id rispetto al digest dei parametri e il collegamento episodio/replay. Non autentica crittograficamente il contenuto del report e lo dichiara nel risultato. La ricerca opera solo su `PARTIAL_REPLAY_EPISODE`; non equivale alla Historical Case Library completa.
