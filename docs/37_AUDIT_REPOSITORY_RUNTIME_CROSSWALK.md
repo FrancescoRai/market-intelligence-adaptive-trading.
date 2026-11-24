@@ -1502,7 +1502,7 @@ Review statica: Decision Memory e No-Trade Sessions sono append-only; le query e
 - CLI assertion: `d6b6d7259052d27b1324aa3adb8bf85ac0c685bd`.
 
 **Residual gaps:**
-- The runtime record does not yet fully satisfy the target contract's `event_version_id` and source-statement classification fields.
+- Runtime envelope v0.2 now includes `event_version_id`, `event_version_source_id`, `event_version_link_status` and `publisher_statement_kind`. BLS linkage is resolved against an exact local calendar version; BEA remains explicitly unverified until its schedule adapter exists.
 - `actual_published_at` remains null by design; only first-seen availability is recorded.
 - Publisher parsing has not been validated against live BLS/BEA pages in this environment.
 - The source registry remains subject to manual source, terms, semantics and coverage review.
