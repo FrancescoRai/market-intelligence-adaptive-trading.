@@ -2680,3 +2680,12 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Test TPO aggiuntivo: `test_tpo_does_not_publish_unclosed_final_bar` (NON ESEGUITO), commit `95bbddeaea378b44de65b12975e124a88f4abbf3`.
 
 - Ultimo HEAD verificato dopo la riconciliazione dei documenti A-073: `3456abeb687f0fea72e115863fb2fc72da073418`. Non eseguire test o comandi senza autorizzazione esplicita.
+
+## A-074 — checkpoint Initial Balance (24 novembre 2026)
+
+- Implementato `src/market_intelligence/initial_balance.py`: `build_session_initial_balance()`, namespace `INITIAL_BALANCE_OHLC`.
+- CLI: `analyze-features --initial-balance-config config/initial_balance.example.json --sessions-config <sessioni.json>`; output `initial_balance.parquet`.
+- Stati: DEVELOPING, COMPLETE, INSUFFICIENT_DATA. COMPLETE richiede tutte le barre attese e la prova della chiusura tramite timestamp della barra successiva. Nessuna interpolazione dei gap.
+- Evidence Graph 0.6.0; Market State 0.13.0; MIE 0.7.0.
+- Test aggiunti ma NON ESEGUITI; nessuna CLI/import/backtest/Actions/MT5/ordine eseguito.
+- Limite: IB è un range descrittivo, non prova acceptance/rejection o breakout.
