@@ -577,6 +577,9 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                     raise ValueError(f"macro actual exact-cell extraction {field} is invalid")
             if record["table_ordinal"] < 1:
                 raise ValueError("macro actual table_ordinal must be positive")
+            expected_table_id = f"tbl_{record['table_ordinal']:03d}_{record['table_fingerprint'][:16]}"
+            if record["table_id"] != expected_table_id:
+                raise ValueError("macro actual table_id does not match its ordinal and fingerprint")
             if record.get("numeric_prefix") not in {"", "$"} or record.get("numeric_suffix") not in {"", "%"}:
                 raise ValueError("macro actual numeric affixes are unsupported")
         if record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
