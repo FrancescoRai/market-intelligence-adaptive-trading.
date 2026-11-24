@@ -1795,3 +1795,14 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiornati Blueprint, specifica Macro Surveillance, contratto MIE, README sorgenti, Audit Crosswalk e Handoff.
 - Limiti: ledger non ancora collegato a CLI/Scenario Engine; non è calibrazione né causal replay; macro Treasury/BLS resta parziale e Source Registry DISCOVERED; options/news/corporate feeds non implementati; adapter Pine bloccati dal gate.
 - Nessun test, import, lint, replay, backtest, GitHub Actions/CI, download live, connessione MT5, ordine o deployment eseguito.
+
+
+
+## 2026-11-24 — Market History Context collegato al multi-timeframe
+
+- Staticamente verificato il flusso esistente: analyze-features legge tutto lo storico Parquet per default (--bars 0); analyze-mtf seleziona il contesto point-in-time dai feature archive. Prima di questa tranche il MTF esponeva soprattutto lo stato più recente, senza un riepilogo storico daily/weekly/monthly.
+- Aggiunto src/market_intelligence/market_history.py: aggregazione causale di barre chiuse in periodi di calendario giornalieri, settimanali e mensili, per ogni timeframe richiesto.
+- Integrato il modulo in cmd_analyze_mtf; aggiunti --history-days (default 90) e --history-timezone (default UTC); output in multi_timeframe_context.json sotto historical_context.
+- Aggiunto tests/test_market_history.py per cutoff/next-bar availability, esclusione del futuro, aggregazioni daily/weekly/monthly, timezone e input invalidi.
+- Precisazione: aggregazioni di calendario, non sessioni broker. Il modulo non sostituisce calendario sessioni, analoghi storici, interpretazione Wyckoff/AMD o vintage point-in-time di macro/news/options.
+- Test NON ESEGUITI; nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
