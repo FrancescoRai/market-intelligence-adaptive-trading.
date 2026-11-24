@@ -27,3 +27,8 @@ The macro feature CLI test also verifies that analyze-macro calls the snapshot i
 
 
 The Treasury adapter fixtures include the official nominal 1.5-month field (BC_1_5MONTH) and verify that feed/entry Atom updated values are preserved as raw metadata, not treated as publication timestamps.
+
+
+## Macro Evidence Graph
+
+Tests cover deterministic construction of the separate US macro daily evidence graph, explicit DERIVED_FROM edges from Treasury curve calculations to their exact source observation IDs, source/calculation epistemic separation, cutoff enforcement, duplicate identity rejection, and missing/temporally impossible dependency rejection. CLI wiring is covered statically. Tests are authored but NOT EXECUTED.
