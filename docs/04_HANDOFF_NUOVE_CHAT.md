@@ -2393,3 +2393,13 @@ Nessun test/import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment sen
 4. Implementare Decimal surprise con unità, reference period, seasonal adjustment, rate basis e release stage comparabili; revisioni precedenti separate.
 5. Solo dopo la review delle fonti e dei termini, valutare un adapter consensus. Nessun account o abbonamento senza approvazione.
 6. In parallelo, progettare il News/Geopolitical Intelligence Engine come dominio separato, con deduplica, fact/claim distinction, source provenance e point-in-time availability.
+
+
+
+## Ultimo checkpoint documentale — 24 novembre 2026
+
+HEAD `main` verificato: `2977188539ad7c20846f4b0d504aab8a95b856bb`.
+
+Sono stati riallineati docs/12, docs/17 §51, docs/45, docs/37, docs/14, docs/02, docs/33 e README rispetto alla prima tranche di Macro Release Verification. Il prompt di ripresa ora distingue esplicitamente l'infrastruttura source-agnostic ammessa da docs/17 §32.4 dagli adapter metodologici ancora bloccati.
+
+Prossimo lavoro immediato: completare l'envelope event_version_id/source-statement kind e il collegamento alle versioni del calendario; poi consensus observation ledger point-in-time e Decimal surprise. Successivamente News/Geopolitical Intelligence. Risk Gate resta dipendente da pending orders, margin estimator e daily risk ledger. Nessun provider consensus selezionato e nessuna acquisizione live.
