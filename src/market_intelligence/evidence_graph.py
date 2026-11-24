@@ -91,7 +91,7 @@ def build_evidence_graph(
             identity = "|".join(str(value) for value in identity_parts)
             if identity in identities:
                 raise ValueError(f"Duplicate identity in {source_name}: {identity}")
-            node_id = _stable_id(source_name, identity)
+            node_id = _stable_id(f"{source_name}:{instrument}:{timeframe}", identity)
             payload = {key: _json_value(value) for key, value in record.items()}
             nodes.append({
                 "node_id": node_id,
