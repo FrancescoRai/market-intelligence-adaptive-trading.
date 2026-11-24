@@ -494,3 +494,9 @@ Il loader distingue ora lo storico delle versioni evento dalla fotografia corren
 ### Portabilità calendario su Windows e locale non inglese
 
 Il parser BLS non usa più `strptime` per nomi mese inglesi: una tabella esplicita converte i nomi/abbreviazioni e la data/ora viene validata numericamente, evitando dipendenze dalla locale della workstation. `tzdata` è dichiarata nelle dipendenze per garantire `America/New_York` tramite ZoneInfo anche su Windows. Test scritti ma NON ESEGUITI.
+
+## Official macro release page verification — first runtime slice (24 novembre 2026)
+
+È stato aggiunto `release_verification.py` per verificare una pagina di rilascio BLS/BEA contro publisher, titolo, reference period e dichiarazione publisher di pubblicazione/embargo. L'adapter applica host/path allowlist, acquisisce la pagina raw, conserva SHA-256 e crea un record immutabile con scheduled_at, publisher_declared_release_at, first_seen_at, available_at e stato. Il comando `verify-macro-release --input FILE.json --source-verified` è esplicitamente gated; `analyze-macro` carica i record localmente e li inserisce nel Macro Evidence Graph soltanto quando eleggibili al cutoff.
+
+Limiti: non è un feed actual numerico né un calendario BEA; `actual_published_at` resta null; l'evento non contiene ancora tutti i campi del target contract (event_version_id e source-statement classification); non esiste consensus provider, consensus ledger o surprise engine. Nessuna acquisizione live eseguita e nessun provider attivato. I test sono scritti ma NON ESEGUITI.
