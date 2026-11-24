@@ -192,3 +192,13 @@ def test_treasury_rates_sync_command_is_registered_as_read_only_acquisition():
     assert "parse_treasury_rates_xml(" in source
     assert "write_treasury_snapshot(" in source
     assert "publication_timestamp_available" in source
+
+
+
+def test_analyze_macro_wires_verified_treasury_snapshots_to_curve_features():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"analyze-macro"' in source
+    assert "load_treasury_snapshots(source_root)" in source
+    assert "build_treasury_curve_features(records, as_of=as_of)" in source
+    assert 'target = settings.data_dir / "macro" / "macro_context.json"' in source
