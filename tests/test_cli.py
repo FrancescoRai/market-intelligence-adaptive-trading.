@@ -439,3 +439,25 @@ def test_verify_macro_release_bls_requires_exact_local_calendar_version():
     assert 'schedule_event.get("reference_period") != payload["reference_period"]' in command
     assert '"VERIFIED_LOCAL_SCHEDULE_VERSION"' in command
     assert '"EXTERNAL_REFERENCE_UNVERIFIED"' in command
+
+
+
+def test_consensus_ledger_cli_is_registered_and_source_review_gated():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"record-consensus-observation"' in source
+    assert "def cmd_record_consensus_observation" in source
+    command = source[source.index("def cmd_record_consensus_observation"):source.index("def cmd_sync_bls_release_calendar")]
+    assert "if not args.source_verified:" in command
+    assert "record_consensus_observation(" in command
+    assert "load_bls_release_snapshots(schedule_root)" in command
+    assert '"FIRST_OBSERVED_BY_SYSTEM"' in command
+
+
+def test_analyze_macro_loads_consensus_snapshots_into_evidence_graph():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_consensus_observations(" in source
+    assert 'context["consensus_observations"] = consensus_observations' in source
+    assert 'context["release_calendar_events"] = release_events' in source
+    assert '"macro_consensus_observation_nodes"' in source
