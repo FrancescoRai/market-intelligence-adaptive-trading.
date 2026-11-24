@@ -96,6 +96,16 @@ class MacroObservation:
             raise ValueError("available_at cannot be later than retrieved_at")
         if published is not None and published > retrieved:
             raise ValueError("published_at cannot be later than retrieved_at")
+        if published is not None and available is not None and available < published:
+            raise ValueError("available_at cannot precede published_at")
+        if self.epistemic_class != "OBSERVATION":
+            raise ValueError("MacroObservation epistemic_class must be OBSERVATION")
+        if self.temporal_integrity_status == "FIRST_SEEN_SNAPSHOT_ONLY":
+            if self.availability_basis != "FIRST_OBSERVED_BY_SYSTEM" or available is None:
+                raise ValueError("First-seen records require FIRST_OBSERVED_BY_SYSTEM and available_at")
+        if self.temporal_integrity_status == "PUBLICATION_TIME_VERIFIED":
+            if self.availability_basis != "SOURCE_PUBLICATION_TIME" or published is None:
+                raise ValueError("Verified publication records require published_at and SOURCE_PUBLICATION_TIME")
         if not isinstance(self.notes, tuple) or not all(isinstance(item, str) for item in self.notes):
             raise ValueError("notes must be a tuple of strings")
 
