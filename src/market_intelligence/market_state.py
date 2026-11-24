@@ -111,7 +111,8 @@ def build_market_state(
             available_vwap["available_at"] <= pd.Timestamp(as_of)
         ]
 
-    available_profile = bar_volume_profile.copy() if bar_volume_profile is not None else pd.DataFrame()\n    if not available_profile.empty:\n        if "available_at" not in available_profile.columns:\n            raise ValueError("Bar profile bins require available_at")\n        available_profile["available_at"] = pd.to_datetime(available_profile["available_at"], utc=True, errors="coerce")\n        if available_profile["available_at"].isna().any():\n            raise ValueError("Bar profile bins contain invalid available_at")\n        available_profile = available_profile.loc[available_profile["available_at"] <= pd.Timestamp(as_of)]\n\n    available_levels = liquidity_levels.copy()
+    available_profile = bar_volume_profile.copy() if bar_volume_profile is not None else pd.DataFrame()
+    if not available_profile.empty:\n        if "available_at" not in available_profile.columns:\n            raise ValueError("Bar profile bins require available_at")\n        available_profile["available_at"] = pd.to_datetime(available_profile["available_at"], utc=True, errors="coerce")\n        if available_profile["available_at"].isna().any():\n            raise ValueError("Bar profile bins contain invalid available_at")\n        available_profile = available_profile.loc[available_profile["available_at"] <= pd.Timestamp(as_of)]\n\n    available_levels = liquidity_levels.copy()
     if not available_levels.empty:
         available_levels["available_at"] = pd.to_datetime(
             available_levels["available_at"], utc=True, errors="coerce"
@@ -247,7 +248,7 @@ def build_market_state(
         "methodology_assessments": list(methodology_assessments or []),
         "vwap_references": records(available_vwap, "available_at"),\n        "bar_volume_profile": records(available_profile, "available_at", limit=200),
         "evidence_graph": evidence_graph or {
-            "schema_version": "evidence-graph/0.2.0", "node_count": 0,
+            "schema_version": "evidence-graph/0.4.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
         },
         "interpretations": [],
@@ -269,7 +270,9 @@ def build_market_state(
                 ).any()
                 else []
             ),
-            *(\n                ["Bar profile is a single-price-per-bar proxy; it is not trade-level Volume-at-Price or TPO/Market Profile."]\n                if not available_profile.empty\n                else []\n            ),\n            *(\n                ["Bar profile volume semantics are feed-specific and have not been independently verified."]\n                if not available_profile.empty\n                and available_profile.get("volume_semantics_status", pd.Series(dtype=object)).eq("DECLARED_NOT_INDEPENDENTLY_VERIFIED").any()\n                else []\n            ),\n            *(
+            *(
+                ["Bar profile is a single-price-per-bar proxy; it is not trade-level Volume-at-Price or TPO/Market Profile."]\n                if not available_profile.empty\n                else []\n            ),\n            *(
+                ["Bar profile volume semantics are feed-specific and have not been independently verified."]\n                if not available_profile.empty\n                and available_profile.get("volume_semantics_status", pd.Series(dtype=object)).eq("DECLARED_NOT_INDEPENDENTLY_VERIFIED").any()\n                else []\n            ),\n            *(
                 ["Multi-timeframe structure is conflicting; no consensus direction is selected."]
                 if multi_timeframe_context is not None
                 and multi_timeframe_context.get("alignment") == "CONFLICTING_TIMEFRAME_EVIDENCE"
