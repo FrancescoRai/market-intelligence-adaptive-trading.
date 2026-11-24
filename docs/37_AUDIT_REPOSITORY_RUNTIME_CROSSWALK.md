@@ -1483,4 +1483,29 @@ Review statica: Decision Memory e No-Trade Sessions sono append-only; le query e
 
 **Contract:** `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`.
 
-**Current status:** design and source research documented; runtime implementation NOT STARTED. No provider account/API key/subscription or live acquisition. Tests not yet added for this audit.
+**Current status after the subsequent runtime tranche:** publisher-page verification is now implemented as a first, limited slice in `release_verification.py`, wired into `verify-macro-release` and the Macro Evidence Graph. This supersedes the earlier “runtime NOT STARTED” statement above. Consensus observation persistence, provider selection, Decimal surprise calculation, BEA schedule ingestion and FOMC event/document verification remain NOT IMPLEMENTED. No provider account/API key/subscription or live acquisition. Tests are authored but NOT EXECUTED.
+
+## A-059 — Static defects in the first macro release verifier
+
+**Scope reviewed:** `src/market_intelligence/release_verification.py`, `src/market_intelligence/cli.py`, `src/market_intelligence/macro_evidence_graph.py`, `tests/test_release_verification.py` and `tests/test_cli.py`.
+
+**Findings and static remediation:**
+1. Regex patterns contained doubled backslashes in raw strings. Time parsing, BLS/BEA embargo parsing and publisher-statement recognition were therefore not expressed as intended. Corrected to valid regex escapes.
+2. `fetch_release_page()` validated the final URL only after `urlopen()`, which may follow redirects before returning. Added a publisher-scoped redirect handler that rejects an out-of-allowlist target before following it.
+3. `cmd_verify_macro_release()` captured `observed_at` before the request. Moved the timestamp capture to after successful page acquisition so first_seen_at does not precede the system's successful observation.
+4. Added authored test cases for publisher statement absence, foreign redirect rejection and CLI timestamp ordering. The existing no-embargo fixture now includes an explicit publisher release statement; elapsed schedule time alone is not accepted as publication evidence.
+
+**Commits:**
+- Code: `2124c2372285a862a4edf3be7687756aa1c80da2`.
+- Release verifier tests: `4df5573ec4129bc23b1409a0af6134afadebd3bd`.
+- CLI timestamp: `db490143fd81346edaa73d0fb77003ceaeab2811`.
+- CLI assertion: `d6b6d7259052d27b1324aa3adb8bf85ac0c685bd`.
+
+**Residual gaps:**
+- The runtime record does not yet fully satisfy the target contract's `event_version_id` and source-statement classification fields.
+- `actual_published_at` remains null by design; only first-seen availability is recorded.
+- Publisher parsing has not been validated against live BLS/BEA pages in this environment.
+- The source registry remains subject to manual source, terms, semantics and coverage review.
+
+**Verification status:** static source and test review only. Tests NOT EXECUTED; no import, lint, CLI, network acquisition, replay, backtest, CI/Actions, MT5, order or deployment performed.
+
