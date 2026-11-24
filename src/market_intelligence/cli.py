@@ -46,6 +46,65 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
     return scenarios
 
 
+def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
+    """Acquire official daily Treasury nominal or real yield-curve observations."""
+    from datetime import datetime, timezone
+
+    from .treasury_rates import (
+        TreasuryFeedError,
+        fetch_treasury_xml,
+        parse_treasury_rates_xml,
+        write_treasury_snapshot,
+    )
+
+    settings.ensure_directories()
+    retrieved_at = datetime.now(timezone.utc)
+    try:
+        payload, source_url = fetch_treasury_xml(
+            args.year, args.curve, timeout=args.timeout
+        )
+        observations, metadata = parse_treasury_rates_xml(
+            payload,
+            year=args.year,
+            curve=args.curve,
+            retrieved_at=retrieved_at,
+        )
+        if metadata["source_url"] != source_url:
+            raise TreasuryFeedError("Source URL changed between request and normalization")
+        output_dir = (
+            settings.data_dir / "macro" / "treasury_rates" / args.curve
+            / f"year={args.year}"
+        )
+        raw_path, snapshot_path = write_treasury_snapshot(
+            payload, observations, metadata, output_dir
+        )
+    except (TreasuryFeedError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "source_id": "SRC-TREASURY-DAILY-RATES-XML-2026-A",
+            "curve": args.curve,
+            "year": args.year,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "SUCCESS",
+        "source_id": metadata["source_id"],
+        "curve": args.curve,
+        "year": args.year,
+        "retrieved_at": metadata["retrieved_at"],
+        "rows_seen": metadata["rows_seen"],
+        "observations_written": metadata["observations_written"],
+        "missing_values_by_series": metadata["missing_values_by_series"],
+        "publication_timestamp_available": metadata["publication_timestamp_available"],
+        "historical_point_in_time_status": metadata["historical_point_in_time_status"],
+        "raw_file": str(raw_path),
+        "snapshot_file": str(snapshot_path),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
@@ -438,6 +497,16 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
+    treasury = sub.add_parser(
+        "sync-treasury-rates",
+        help="Acquisisce la curva Treasury ufficiale nominale o reale (read-only)",
+    )
+    treasury.add_argument("--year", type=int, default=__import__("datetime").datetime.now(
+        __import__("datetime").timezone.utc
+    ).year)
+    treasury.add_argument("--curve", choices=("nominal", "real"), default="nominal")
+    treasury.add_argument("--timeout", type=float, default=30.0)
+    treasury.set_defaults(func=cmd_sync_treasury_rates)
     return parser
 
 
