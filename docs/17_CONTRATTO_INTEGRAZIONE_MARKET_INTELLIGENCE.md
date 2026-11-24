@@ -1172,3 +1172,8 @@ Il macro context espone le prossime release note al cutoff, ma non produce ancor
 ## Addendum — current schedule set versus event revision history
 
 La cronologia evento e lo stato schedule corrente sono output distinti. Il loader conserva le versioni schedule first-seen, ma espone anche `current_schedule_events` dalla più recente snapshot conosciuta al cutoff per ciascuna pagina. L'analisi delle prossime release usa questo set corrente; l'assenza di un evento nella pagina più recente non viene trasformata in un fatto di cancellazione, che richiede evidenza esplicita separata.
+
+
+## Addendum — portabilità locale/timezone dei calendari
+
+I parser di fonti con nomi mese localizzati non devono dipendere dalla locale di processo della workstation. Il calendario BLS usa mapping esplicito dei mesi inglesi e parsing numerico; la conversione IANA richiede il pacchetto `tzdata` nelle dipendenze per ambienti Windows senza database timezone di sistema.
