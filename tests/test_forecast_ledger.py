@@ -159,5 +159,7 @@ def test_rejects_unsupported_schema_version(tmp_path):
 
 
 
-def test_forecast_evaluation_policy_is_normalized_and_frozen():
+def test_forecast_evaluation_policy_is_normalized_and_frozen(tmp_path):
     record_forecast(tmp_path, forecast_record())
+    stored = load_forecast(tmp_path, "nq-2026-11-24-open")
+    assert stored["evaluation"]["observation_policy"] == "last_closed_bar_available_by_horizon_end"
