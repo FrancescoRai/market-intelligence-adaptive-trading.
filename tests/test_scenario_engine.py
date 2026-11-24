@@ -266,4 +266,4 @@ def test_multi_timeframe_scenario_normalizes_timeframes_without_mutating_config(
     ]), [configured])[0]
 
     assert result["status"] == "ACTIVE"
-    assert configured["triggers"][0]["timeframe"] == original_timeframe == "d1"
+    assert configured["triggers"][0]["timeframe"] == original_timeframe == " d1 "
