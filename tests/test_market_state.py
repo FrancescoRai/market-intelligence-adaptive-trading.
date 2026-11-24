@@ -60,7 +60,7 @@ def test_market_state_exposes_only_fvgs_available_at_cutoff():
 
     assert snapshot["schema_version"] == "0.3.0"
     assert [item["fvg_id"] for item in snapshot["fair_value_gaps"]] == ["FVG:KNOWN"]
-    assert snapshot["fair_value_gaps"][0]["available_at"] == times[1].isoformat()
+    assert pd.Timestamp(snapshot["fair_value_gaps"][0]["available_at"]) == times[1]
 
 
 def test_market_state_requires_nonempty_bars():
