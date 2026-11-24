@@ -11,7 +11,7 @@ from typing import Mapping
 import pandas as pd
 
 
-GRAPH_SCHEMA_VERSION = "evidence-graph/0.5.0"
+GRAPH_SCHEMA_VERSION = "evidence-graph/0.6.0"
 
 _SOURCE_SPECS = {
     "swing_points": ("SWING_POINT", ("pivot_time", "event_type"), "confirmed_at", "OBSERVATION"),
@@ -24,6 +24,7 @@ _SOURCE_SPECS = {
     "vwap_references": ("VWAP_REFERENCE", "reference_id", "available_at", "OBSERVATION"),
     "bar_volume_profile": ("BAR_PROFILE_BIN", ("profile_id", "bin_index"), "available_at", "OBSERVATION"),
     "bar_range_tpo": ("TPO_PROFILE_BIN", ("profile_id", "bin_index"), "available_at", "OBSERVATION"),
+    "initial_balance": ("INITIAL_BALANCE", "initial_balance_id", "available_at", "DERIVED_EVENT"),
 }
 
 
