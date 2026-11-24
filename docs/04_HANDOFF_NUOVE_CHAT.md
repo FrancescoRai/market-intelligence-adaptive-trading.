@@ -2078,7 +2078,7 @@ Il modulo aggrega barre chiuse disponibili al cutoff in periodi daily/weekly/mon
 
 Per una prima ricostruzione storica, assicurarsi che gli archivi OHLC siano stati acquisiti prima della data di avvio e che analyze-features sia stato applicato all'intero archivio (default --bars 0). Poi analyze-mtf può produrre il contesto precedente al cutoff. Questo non ricostruisce retroattivamente news/macro/options se i relativi snapshot point-in-time non esistono.
 
-Prossimo sviluppo: estendere il replay a episodi e domini point-in-time, costruire un report di qualità scenario/outcome e solo successivamente metriche di performance con costi e regole di esecuzione esplicite. Non implementare adapter Pine prima del gate docs/17 §32.4.
+Prossimo sviluppo: estendere il replay a episodi e domini point-in-time; poi definire un execution simulator separato con fill, spread, commissioni, slippage, stop/target e rischio prima di produrre metriche P&L. Non implementare adapter Pine prima del gate docs/17 §32.4.
 
 
 ## Handoff — 24 novembre 2026: Forecast Ledger integrato in analyze-mtf
@@ -2160,3 +2160,24 @@ miat replay-scenarios --symbol NAS100 --timeframes D1,H4,H1,M15 --start-at <ISO-
 Step e limite opzionali: --step-bars 1 --max-snapshots 2000.
 
 Test scritti ma NON ESEGUITI. Nessun comando CLI, import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## Handoff — 24 novembre 2026: Forecast Quality Report
+
+Nuovo modulo:
+- src/market_intelligence/forecast_analytics.py
+- tests/test_forecast_analytics.py
+
+Modificati:
+- src/market_intelligence/cli.py: comando forecast-report.
+- tests/test_cli.py.
+
+Il report legge solo i record Forecast Ledger e i relativi outcome. Separa FORECAST e NO_TRADE, scenario_id e fingerprint evaluation. Espone conteggi, pending, outcome status più recente, indeterminate e observed_condition_match_fraction sui soli outcome CONDITION_MET/CONDITION_NOT_MET. Gli outcome multipli restano conservati; il report usa il più recente per la sintesi e conta tutta la history.
+
+La frazione osservata è descrittiva e non è una probabilità predittiva. Una condizione raggiunta su un record NO_TRADE non significa automaticamente che non operare fosse sbagliato. Nessun P&L, win rate, expectancy, profit factor, drawdown, spread o slippage viene calcolato.
+
+Uso futuro, non eseguito:
+miat forecast-report
+Opzionale: --output data/reports/forecast_quality.json
+
+Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
