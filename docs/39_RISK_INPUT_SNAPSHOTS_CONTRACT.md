@@ -202,3 +202,14 @@ I test si scrivono ma non si eseguono senza autorizzazione esplicita.
 7. Pending orders, conversioni valutarie e cost model completo restano dipendenze separate prima di un Risk Gate end-to-end.
 
 Nessun ordine, modifica posizione, test eseguito, replay, backtest, CI o deployment è autorizzato da questo documento.
+
+
+## 10. Normalizzazione del sentinel MT5 per SL/TP
+
+Nel payload MT5 un campo `sl` o `tp` pari a zero può rappresentare l'assenza del livello, non un prezzo effettivo. Il normalizer deve conservare il valore raw e pubblicare separatamente:
+- `stop_loss_raw`, `stop_loss`, `stop_loss_status`;
+- `take_profit_raw`, `take_profit`, `take_profit_status`.
+
+Stati: `SET` quando il livello è valorizzato e valido, `NOT_SET` quando il raw broker field è il sentinel zero, `UNKNOWN` quando il campo è assente o non interpretabile. Un livello `NOT_SET` o `UNKNOWN` non può essere trattato come stop protettivo. La distinzione evita di trasformare un'assenza in un prezzo zero o in rischio nullo.
+
+Il modulo puro `src/market_intelligence/risk_snapshots.py` implementa la normalizzazione iniziale senza connessione MT5 o persistenza. I test in `tests/test_risk_snapshots.py` sono scritti e NON eseguiti.
