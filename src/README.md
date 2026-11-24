@@ -153,3 +153,11 @@ The implementation and tests have been committed but are not yet declared locall
 
 
 Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads previously acquired Treasury snapshots only; it does not perform network acquisition. It verifies raw hashes and observation IDs before feature calculation.
+
+
+### Macro Evidence Graph
+
+- `macro_evidence_graph.py` costruisce un grafo `US_MACRO_DAILY` separato dai grafi price-action: nodi `MACRO_OBSERVATION` (`OBSERVATION`) e `MACRO_FEATURE` (`CALCULATION`), con archi `DERIVED_FROM` basati su observation ID espliciti.
+- `analyze-macro` inserisce il grafo nel `data/macro/macro_context.json` e riporta i conteggi nodi/archi. Nessun network access aggiuntivo.
+- Il builder rifiuta identità osservazione alterate, duplicati, timestamp oltre cutoff, dipendenze mancanti, date incoerenti, disponibilità feature anteriore agli input e source ID discordanti.
+- Non fonde ancora macro daily con i grafi intraday/MTF; nessuna direzione, causalità o decisione viene inferita. Test NON ESEGUITI.
