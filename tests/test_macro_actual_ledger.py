@@ -204,3 +204,25 @@ def test_actual_ledger_rejects_value_that_differs_from_raw_table_cell():
             numeric_prefix="",
             numeric_suffix="",
         ))
+
+
+
+def test_actual_ledger_rejects_table_id_not_bound_to_fingerprint():
+    with pytest.raises(MacroActualLedgerError, match="table_id does not match"):
+        validate_macro_actual_observation(actual_record(
+            value="0.5",
+            extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
+            extractor_version="macro-release-tables/0.1.0",
+            table_id="tbl_001_" + "b" * 16,
+            table_fingerprint="a" * 64,
+            table_caption="Table A",
+            table_ordinal=1,
+            row_index=2,
+            column_index=2,
+            header_row_index=1,
+            row_label="All items",
+            column_header="September 2026",
+            raw_cell_text="0.5",
+            numeric_prefix="",
+            numeric_suffix="",
+        ))
