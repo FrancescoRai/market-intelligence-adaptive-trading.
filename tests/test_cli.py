@@ -462,3 +462,31 @@ def test_analyze_macro_loads_consensus_snapshots_into_evidence_graph():
     assert 'context["consensus_observations"] = consensus_observations' in source
     assert 'context["release_calendar_events"] = release_events' in source
     assert '"macro_consensus_observation_nodes"' in source
+
+
+
+def test_record_macro_actual_cli_is_registered_and_source_review_gated():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"record-macro-actual"' in source
+    assert "def cmd_record_macro_actual" in source
+    command = source[
+        source.index("def cmd_record_macro_actual"):
+        source.index("def cmd_record_consensus_observation")
+    ]
+    assert "if not args.source_verified:" in command
+    assert "load_release_verification(" in command
+    assert 'verification.get("public_data_eligible") is not True' in command
+    assert 'verification.get("event_version_id") != payload["event_version_id"]' in command
+    assert "record_macro_actual_observation(" in command
+    assert '"MANUAL_VERIFIED_TRANSCRIPTION"' in command
+    assert "first_seen_at" not in command
+
+
+def test_analyze_macro_loads_actual_observations_into_evidence_graph():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_macro_actual_observations(" in source
+    assert 'context["actual_observations"] = actual_observations' in source
+    assert '"macro_actual_observation_nodes"' in source
+    assert '"macro_actual_revision_count"' in source
