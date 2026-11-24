@@ -60,6 +60,12 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         version_identity = record.get("observation_version_id", identity)
         if not isinstance(version_identity, str) or not version_identity:
             raise ValueError("macro observation_version_id must be a non-empty string")
+        if "observation_version_id" in record:
+            expected_version_identity = hashlib.sha256(
+                f"{identity}:{record.get('available_at')}".encode("utf-8")
+            ).hexdigest()
+            if version_identity != expected_version_identity:
+                raise ValueError("macro observation version identity does not match availability")
         if version_identity in observation_nodes_by_version:
             raise ValueError(f"duplicate macro observation_id/version identity: {version_identity}")
         if record.get("epistemic_class") != "OBSERVATION":
