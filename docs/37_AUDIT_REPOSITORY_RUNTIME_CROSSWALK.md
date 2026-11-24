@@ -1015,3 +1015,10 @@ Creato `docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md`. Specifica envelope
 Creato `docs/43_MARGIN_ESTIMATION_CONTRACT.md`. Specifica input account/strumento/proposta, gerarchia delle fonti di stima, valute e conversioni FX point-in-time, distinzione initial/maintenance/used/free/hedged/pending margin, netting/hedging, scenari baseline/post-trade/pending fill, freshness/skew e risultati fail-closed.
 
 **Gap runtime confermato:** nessun margin estimator; semantica e formule broker-specifiche non verificate; nessuna chiamata `order_calc_margin` o altra API MT5 eseguita. Il Risk Gate non può ancora calcolare il margine post-trade. Docs/17 §32.4 resta NON CHIUSO e vieta modifiche runtime/adapter.
+
+
+### Daily Risk Ledger — contratto architetturale (24 novembre 2026)
+
+Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e point-in-time per deal/P&L, commissioni, swap, fee, depositi/prelievi/credit, rettifiche, trading-day calendar IANA/DST, daily loss, equity HWM, drawdown e riconciliazione broker. Distingue event_time da available_at e impedisce correzioni retroattive degli snapshot già emessi.
+
+**Gap runtime confermato:** nessun Daily Risk Ledger, nessuna formula daily loss approvata, nessun HWM riconciliato e nessuna trading-day policy verificata sul broker target. Docs/40 resta specifica non implementata; A-015 non validato. Risk Gate non può emettere ELIGIBLE_FOR_EXECUTION_REVIEW. Docs/17 §32.4 resta NON CHIUSO.
