@@ -1291,3 +1291,17 @@ Implementazione statica:
 - test contrattuali tests/test_market_history.py e verifica statica del wiring CLI in tests/test_cli.py.
 
 Limiti: periodi di calendario, non sessioni broker; non implementa analoghi storici, etichette Wyckoff/AMD, session calendar, corporate/options/news/macro historical vintages o decision replay. Dipende dalla presenza dello storico OHLC/features locale. Test NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## A-048 — Scenario-to-Forecast Ledger integration
+
+Gap: il runtime calcolava scenari MTF ma non li congelava nel registro immutabile, né conservava le definizioni esatte delle condizioni valutate.
+
+Implementazione statica:
+- scenario_engine.py conserva trigger/invalidation definitions, required sources ed evaluation rule predefinita;
+- forecast_integration.py crea un record per scenario: ACTIVE → FORECAST condizionale; gli altri stati noti → NO_TRADE;
+- analyze-mtf --record-forecast-ledger abilita la persistenza solo su richiesta, richiede config e evaluation per scenario, rifiuta cutoff storico esplicito;
+- i record conservano evidence IDs/available_at, hash del grafo e del Market History Context, cutoff, emissione e orizzonte;
+- prevalidazione dell'intero batch prima delle scritture; persistenza immutabile per record, senza atomicità multi-file.
+
+Limiti: non è un order signal; ACTIVE è solo match delle condizioni dichiarate. L'evaluation rule è congelata ma non interpretata. Outcome evaluator, replay causale e calibrazione mancanti. Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
