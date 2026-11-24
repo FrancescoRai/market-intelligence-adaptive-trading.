@@ -370,7 +370,7 @@ def list_no_trade_sessions(
         payload = _read(path)
         if validate_no_trade_session(payload) != payload:
             raise DecisionMemoryError(f"Stored no-trade session is not normalized: {path}")
-        _validate_session_links(root, payload)
+        _validate_session_links(root, payload, forecast_root=forecast_root)
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
