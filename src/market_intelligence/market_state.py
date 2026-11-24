@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.4.0"
+MARKET_STATE_SCHEMA_VERSION = "0.5.0"
 ANALYSIS_VERSION = "mie-0.1.0"
 
 
@@ -29,6 +29,7 @@ def build_market_state(
     liquidity_state_events: pd.DataFrame | None = None,
     fvg_events: pd.DataFrame | None = None,
     fvg_interactions: pd.DataFrame | None = None,
+    evidence_graph: dict | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -158,6 +159,10 @@ def build_market_state(
             fvg_interactions if fvg_interactions is not None else pd.DataFrame(),
             "available_at",
         ),
+        "evidence_graph": evidence_graph or {
+            "schema_version": "evidence-graph/0.1.0", "node_count": 0,
+            "edge_count": 0, "nodes": [], "edges": [],
+        },
         "interpretations": [],
         "scenarios": [],
         "uncertainties": [
