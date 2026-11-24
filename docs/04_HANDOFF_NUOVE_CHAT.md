@@ -1741,3 +1741,35 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Validazione input statica rafforzata: OHLC finiti, FVG ID univoci, direzione, limiti e midpoint coerenti.
 - Test aggiunti, NON ESEGUITI. Nessun MT5, import, lint, CI o ordine eseguito.
 - Prossimo lavoro: usare le primitive e i relativi eventi per costruire un Evidence Graph comune (identity, dependencies, source, epistemic class, support/contrary links), integrandolo nel Market State. Non aggiungere contratti se non servono a un blocco concreto.
+
+
+## Handoff — Evidence Graph Engine prima tranche (24 novembre 2026)
+
+HEAD aggiornato nel repository `main` dopo questa tranche; leggere i file correnti prima di ulteriori modifiche.
+
+### Codice aggiunto/aggiornato
+- `src/market_intelligence/evidence_graph.py` — builder deterministico point-in-time.
+- `src/market_intelligence/cli.py` — costruzione Evidence Graph dentro `analyze-features`; cutoff condiviso `analysis_as_of`.
+- `src/market_intelligence/market_state.py` — campo `evidence_graph` e schema `0.5.0`.
+- `tests/test_evidence_graph.py` — determinismo, cutoff, duplicati, relazioni esplicite.
+- `tests/test_market_state.py` — schema e pass-through grafo.
+- `tests/test_cli.py` — wiring CLI.
+- README, src README, Registro e Crosswalk aggiornati.
+
+### Contratto runtime effettivamente presente
+- Collections: swing_points, structure_events, fair_value_gaps, fvg_interactions, liquidity_pools.
+- ID nodo SHA-256 troncato su namespace + identità sorgente; identità composte per swing e structure event.
+- Ogni nodo mantiene source collection/identity, instrument/timeframe, event_time, available_at, epistemic class, source, detector version e payload.
+- Archi: `INTERACTS_WITH` via FVG ID; `BREAKS_LEVEL_DEFINED_BY` via pivot time esplicito e solo se il riferimento allo swing è univoco.
+- Nessuna inferenza support/contrary, nessuna correlazione da prossimità, nessuna probabilità o decisione di trading.
+- Il grafo usa lo stesso cutoff di Market State; eventi futuri esclusi.
+
+### Stato di validazione e vincoli
+- Test aggiunti ma NON ESEGUITI.
+- Non sono stati eseguiti import, lint, runtime check, CI/Actions, replay, backtest o operazioni MT5.
+- Nessun ordine, deployment o trading.
+- Non dichiarare il componente validato finché non autorizzata e completata l'esecuzione dei test.
+- Non riaprire il lavoro in soli contratti: proseguire con implementazione concreta, review statica, test scritti e documentazione aggiornata.
+
+### Prossimo passo consigliato
+Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità composte, edge lookup e comportamento su frame vuoti); correggere i difetti trovati senza eseguire test. Poi integrare reference/session levels e liquidity state con chiavi esplicite e un evidence bundle descrittivo. Mantenere chiuso il gate per adapter metodologici proprietari.
