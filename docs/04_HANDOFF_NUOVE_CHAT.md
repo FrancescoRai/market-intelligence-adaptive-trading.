@@ -2244,3 +2244,18 @@ Il report di replay include ora:
 - Test scritti per una modifica di calendario che diventa visibile soltanto al suo available_at. Test NON ESEGUITI.
 
 Limiti: solo calendario BLS CPI/Employment Situation; actual publication detector e consenso/expected restano mancanti. Non generare surprise, volatilità attesa o bias direzionali.
+
+## Handoff — 24 novembre 2026: ricerca esatta della Episodic Memory
+
+Nuovo modulo `episodic_memory.py` e CLI `search-replay-memory`.
+- Filtri: `--symbol` obbligatorio; opzionali `--scenario-id`, `--status`, `--hypothesis`, `--start-at`, `--end-at`, `--limit`.
+- Match esatto, niente vector search, embedding o ranking per somiglianza.
+- Ricerca esclusivamente nei report locali `data/replays`.
+- Verifica replay_id dal digest dei parametri e corrispondenza source_replay_id dell'episodio.
+- La risposta dichiara che il contenuto del report non è autenticato crittograficamente; non presentare la verifica del replay_id come prova anti-tampering.
+- Test scritti in `tests/test_episodic_memory.py` e `tests/test_cli.py`, NON ESEGUITI.
+
+Uso futuro, non eseguito:
+`miat search-replay-memory --symbol NAS100 --scenario-id amd_distribution --status ACTIVE --hypothesis BEARISH --limit 25`
+
+Limiti: episodi parziali da replay, nessuna decisione/outcome/review se non registrati; nessuna similarità semantica; non sostituisce la Historical Case Library completa.
