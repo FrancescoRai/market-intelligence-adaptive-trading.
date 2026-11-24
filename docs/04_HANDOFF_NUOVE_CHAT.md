@@ -2294,3 +2294,9 @@ Storage: `data/decisions`, `data/no_trade_sessions`; Forecast Ledger resta in `d
 Test scritti ma NON ESEGUITI. Non avviare import/lint/CLI/test/CI/runtime senza autorizzazione.
 
 Ulteriore hardening A-057: `APPROVED_EXTERNALLY` richiede approval_reference, scope e un `approval_evidence_ref` presente tra le evidenze disponibili al decision cutoff. È una osservazione di autorizzazione esterna, non un permesso concesso dal modulo. Ogni decision record espone `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
+
+Esempi JSON dimostrativi aggiunti:
+- `examples/decision_memory/no_trade_decision.example.json`
+- `examples/decision_memory/no_trade_session.example.json`
+
+Sono esempi statici, non record runtime. Prima di usarli vanno sostituiti ID, cutoff, timestamp, evidenze, attore e motivazione con dati reali disponibili; il valore NOT_VERIFIED non prova zero esecuzioni.
