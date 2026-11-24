@@ -310,3 +310,14 @@ I test FVG/session/liquidity già scritti restano una tranche di qualità delle 
 Il catalogo e la Reference Map sono passati dalla sola tassonomia alla prima verifica su documenti reali. Consultare docs/21 per inventario e docs/22 per estratti con pagina e differenze preliminari tra Price Action, Wyckoff, ICT/SMC, CRT e Volume/VWAP.
 
 La roadmap mantiene due linee parallele: (1) affidabilità tecnica delle primitive già presenti; (2) ampiezza e profondità della conoscenza metodologica, macro/intermarket e research. La prima non deve monopolizzare la seconda. I tre Pine restano fonti specialistiche di evidenze e non delimitano l'universo di conoscenza.
+
+
+## Stato implementazione successivo — Evidence Graph, Evidence Bundles e Scenario Engine (24 novembre 2026)
+
+Il runtime ha ora una prima implementazione nel codice (non ancora validata mediante esecuzione dei test) dei seguenti livelli:
+
+1. Evidence Graph: nodi point-in-time e relazioni basate su riferimenti espliciti.
+2. Evidence Bundles: dossier BULLISH/BEARISH che separano evidenze esplicitamente favorevoli, contrarie, neutrali e non classificabili. Non votano e non attribuiscono probabilità.
+3. Scenario Engine dichiarativo: valuta condizioni trigger/invalidation fornite da configurazione e produce stati WAITING/WATCH/ACTIVE/INVALIDATED/INSUFFICIENT_DATA/NOT_CONFIGURED.
+
+Questo è un primo scheletro runtime del flusso Evidence → Scenario, non una Market Intelligence completa. Mancano ancora i veri adapter metodologici source-backed, il contesto multi-timeframe unificato nel dossier, macro/intermarket/news, sentiment, analoghi storici, opportunity router, ricerca e calibrazione. Il campo horizon_minutes è per ora descrittivo: nessuna scadenza viene inventata senza una politica esplicita di inizio scenario.
