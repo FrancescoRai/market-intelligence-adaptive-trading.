@@ -398,3 +398,13 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - Compatibilità di lettura mantenuta per record immutabili v0.1; il Macro Evidence Graph espone i campi nuovi.
 - Test aggiunti ma NON ESEGUITI; nessuna acquisizione live.
 - Dettagli: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, A-060 in `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+
+
+## Provider-neutral consensus ledger — 24 November 2026
+
+- Added immutable consensus/estimate snapshots with Decimal value normalization, event-version and metric semantics, provider/source-family provenance, first-seen availability and cutoff-derived eligibility.
+- Added local-file CLI ingestion gated by `--source-verified`; no live provider fetch or paid integration.
+- `analyze-macro` now includes consensus observations and exact schedule-version relationships in Macro Evidence Graph v0.3.
+- Historical availability without proof is not treated as pre-release data.
+- Next: official actual-release observation ledger/extraction adapter. Decimal surprise waits until actual and consensus comparability is enforceable.
+- Tests authored but NOT EXECUTED. Details: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, A-061 in `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
