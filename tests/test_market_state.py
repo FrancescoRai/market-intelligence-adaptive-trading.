@@ -28,7 +28,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
         bars, features, swings, structure, levels,
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert snapshot["market_state"]["regime"] == "UNKNOWN"
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
@@ -58,7 +58,7 @@ def test_market_state_exposes_only_fvgs_available_at_cutoff():
         instrument="XAUUSD", as_of=times[2].isoformat(), fvg_events=fvgs,
     )
 
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert [item["fvg_id"] for item in snapshot["fair_value_gaps"]] == ["FVG:KNOWN"]
     assert pd.Timestamp(snapshot["fair_value_gaps"][0]["available_at"]) == times[1]
 
@@ -177,7 +177,7 @@ def test_market_state_exposes_combined_reference_levels_point_in_time():
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
 
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert len(snapshot["liquidity_levels"]) == 1
     assert [item["level_type"] for item in snapshot["reference_levels"]] == [
         "PREVIOUS_DAY_HIGH", "SESSION_HIGH"
@@ -203,7 +203,7 @@ def test_market_state_filters_fvg_interactions_by_available_at():
         instrument="XAUUSD", as_of=times[2].isoformat(),
         fvg_interactions=interactions,
     )
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert [item["interaction_id"] for item in snapshot["fvg_interactions"]] == ["KNOWN"]
 
 
@@ -224,7 +224,7 @@ def test_market_state_includes_supplied_evidence_graph():
         instrument="EURUSD", as_of=times[1].isoformat(),
         evidence_graph=graph,
     )
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert snapshot["evidence_graph"] == graph
 
 
@@ -241,7 +241,7 @@ def test_market_state_exposes_competing_evidence_bundles():
         instrument="EURUSD", as_of=times[1].isoformat(),
         evidence_bundles=bundles,
     )
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert snapshot["evidence_bundles"] == bundles
 
 
@@ -258,5 +258,67 @@ def test_market_state_exposes_scenario_evaluations():
         instrument="EURUSD", as_of=times[1].isoformat(),
         scenarios=scenarios,
     )
-    assert snapshot["schema_version"] == "0.7.0"
+    assert snapshot["schema_version"] == "0.8.0"
     assert snapshot["scenarios"] == scenarios
+
+
+
+def test_market_state_derives_direction_from_latest_causal_structure_event():
+    times = pd.date_range("2026-01-01", periods=4, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        "low": [0, 1, 2, 3], "close": [1.5, 2.5, 3.5, 4.5],
+    })
+    structure = pd.DataFrame([
+        {"event_time": times[1], "structure_event": "BULLISH_INITIAL_BREAK",
+         "resulting_trend": "BULLISH"},
+        {"event_time": times[2], "structure_event": "BEARISH_CHOCH",
+         "resulting_trend": "BEARISH"},
+        {"event_time": times[3], "structure_event": "BULLISH_BOS_FUTURE",
+         "resulting_trend": "BULLISH"},
+    ])
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), structure, pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(),
+    )
+    assert snapshot["market_state"]["direction"] == "BEARISH"
+    assert snapshot["market_state"]["direction_status"] == "AVAILABLE"
+    assert snapshot["market_state"]["direction_evidence"]["structure_event"] == "BEARISH_CHOCH"
+
+
+def test_market_state_keeps_direction_unknown_when_latest_events_conflict():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3], "high": [2, 3, 4],
+        "low": [0, 1, 2], "close": [1.5, 2.5, 3.5],
+    })
+    structure = pd.DataFrame([
+        {"event_time": times[1], "structure_event": "BULLISH_BOS",
+         "resulting_trend": "BULLISH"},
+        {"event_time": times[1], "structure_event": "BEARISH_CHOCH",
+         "resulting_trend": "BEARISH"},
+    ])
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), structure, pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(),
+    )
+    assert snapshot["market_state"]["direction"] == "UNKNOWN"
+    assert snapshot["market_state"]["direction_status"] == "CONFLICTING_EVIDENCE"
+
+
+def test_market_state_does_not_infer_direction_without_completed_bar():
+    times = pd.date_range("2026-01-01", periods=2, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2], "high": [2, 3],
+        "low": [0, 1], "close": [1.5, 2.5],
+    })
+    structure = pd.DataFrame([
+        {"event_time": times[1], "structure_event": "BULLISH_INITIAL_BREAK",
+         "resulting_trend": "BULLISH"},
+    ])
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), structure, pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[0].isoformat(),
+    )
+    assert snapshot["market_state"]["direction"] == "UNKNOWN"
+    assert snapshot["market_state"]["direction_status"] == "INSUFFICIENT_DATA"
