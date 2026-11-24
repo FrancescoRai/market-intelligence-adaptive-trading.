@@ -1606,3 +1606,13 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Commit test: `fbf54348`, `066764c9`, `94f8779e`.
 - La canonicalizzazione può rifiutare DDL semanticamente equivalente con quoting diverso: comportamento fail-closed intenzionale.
 - A-015 non è chiuso; richiede autorizzazione ed esecuzione test. A-016 resta bloccato.
+
+
+### A-015 — correzione suite e rollback v3
+
+- Corretto il test collation: eliminato il riferimento all'helper non definito, sostituito con verifica diretta `_fingerprint_matches(...)`.
+- Aggiunta failure injection v3 per S2 e S2+MS: verifica rollback di DDL/marker e preservazione della tabella snapshot e delle righe in caso di adozione.
+- Eliminato lo scanner CHECK duplicato: il confronto canonico del DDL completo è il controllo unico delle clausole DDL non rappresentate dalle PRAGMA.
+- Test NON ESEGUITI; nessuna validazione runtime.
+- Commit runtime `b1b16c4f`; test `6974c344`, `dbb050ce`.
+- A-015 resta aperto; A-016 bloccato.
