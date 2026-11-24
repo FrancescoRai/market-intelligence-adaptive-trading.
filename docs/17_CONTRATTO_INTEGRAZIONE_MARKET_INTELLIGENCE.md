@@ -1266,3 +1266,30 @@ forecast_analytics.py legge forecast e outcome immutabili e produce una sintesi 
 Per ogni forecast con più outcome viene usato il più recente nella sintesi, mentre tutte le versioni rimangono nel conteggio storico. Il report non chiama la frequenza osservata probabilità predittiva e non deduce la correttezza economica di una decisione NO_TRADE. CLI: forecast-report [--output path.json].
 
 Nessuna metrica P&L, win rate, expectancy, profit factor, drawdown, commissione, spread o slippage viene prodotta. Un execution simulator separato è prerequisito per tali metriche. Test scritti ma NON ESEGUITI.
+
+
+
+## 51. Macro Release Verification nel Macro Evidence Graph — prima slice runtime (24 novembre 2026)
+
+La verifica di una pagina release ufficiale è un'evidenza distinta dal calendario programmato e dall'osservazione numerica del dato macro.
+
+Prima slice runtime:
+- record `macro-release-verification/0.1.0` in `release_verification.py`;
+- publisher BLS/BEA con host e path allowlisted;
+- titolo e reference period attesi, publisher statement e timestamp embargo/release quando parsabile;
+- `first_seen_at` e `available_at` rappresentano l'osservazione del sistema; nessun backdating;
+- raw response HTML conservata con SHA-256;
+- comando `verify-macro-release --input FILE.json --source-verified`;
+- `analyze-macro` carica i record locali e li collega come `MACRO_RELEASE_VERIFICATION` nel Macro Evidence Graph, rispettando il cutoff `as_of`.
+
+Confini:
+- il record dimostra che una pagina ufficiale allowlisted è stata osservata con identità/periodo e statement compatibili; non contiene il valore numerico actual;
+- `actual_published_at` resta null se il publisher non espone un timestamp pubblico verificabile;
+- il runtime non contiene ancora `event_version_id` completo né la classificazione strutturata dello statement publisher;
+- il verifier non sostituisce l'official observation adapter e non produce consensus, surprise, bias, forecast o decisione;
+- il Source Registry non viene promosso a VERIFIED dalla sola presenza del codice; nessuna acquisizione live è stata eseguita;
+- test authored ma NON ESEGUITI.
+
+La prossima estensione deve collegare il record alla versione esatta dell'evento calendario e completare il target envelope. Successivamente: consensus observations point-in-time append-only, snapshot pre-release immutabili, Decimal surprise e revision delta separato. Nessuna direzione automatica e nessuna autorizzazione di ordine.
+
+Questa tranche è infrastrutturale e source-agnostic; è ammessa dal gate docs/17 §32.4. Il gate metodologico Pine resta NON CHIUSO e nessun adapter TrendSurfer/AMD/Contrarian è autorizzato.
