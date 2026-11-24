@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from market_intelligence.macro_features import build_treasury_curve_features
+from market_intelligence.macro_data import stable_observation_id
 
 
 CUTOFF = "2026-11-24T12:00:00+00:00"
@@ -10,19 +11,22 @@ AVAILABLE = "2026-11-24T10:00:00+00:00"
 
 
 def record(series_id, value, *, available_at=AVAILABLE, observation_date="2026-11-23", suffix="a"):
-    return {
+    item = {
         "schema_version": "macro-observation/0.1.0",
-        "observation_id": f"{series_id}-{suffix}",
         "source_id": "SRC-TREASURY-DAILY-RATES-XML-2026-A",
         "series_id": series_id,
         "observation_date": observation_date,
         "value": str(value),
         "unit": "PERCENT_PER_ANNUM",
+        "source_record_id": f"{observation_date}:{series_id}",
+        "retrieved_at": available_at,
         "available_at": available_at,
         "point_in_time_eligible": True,
         "temporal_integrity_status": "FIRST_SEEN_SNAPSHOT_ONLY",
         "epistemic_class": "OBSERVATION",
     }
+    item["observation_id"] = stable_observation_id(item)
+    return item
 
 
 def test_treasury_curve_features_calculate_exact_date_spread_and_breakeven_proxy():
