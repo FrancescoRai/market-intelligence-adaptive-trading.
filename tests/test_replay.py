@@ -264,12 +264,9 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     first_known = report["snapshots"][1]["release_calendar"]
     revised_known = report["snapshots"][2]["release_calendar"]
     assert first_known["event_count"] == 2
-    assert first_known["events"][0]["scheduled_at"] == first["scheduled_at"]
+    assert first_known["event_ids"] == ["BLS_CPI:2026-11", "BLS_CPI:2026-12"]
     assert revised_known["event_count"] == 1
     assert revised_known["event_ids"] == ["BLS_CPI:2026-11"]
-    assert revised_known["events"][0]["scheduled_at"] == revised["scheduled_at"]
-    assert revised_known["events"][0]["actual_published_at"] is None
-    assert revised_known["events"][0]["actual_release_verified"] is False
     first_only_report = build_scenario_replay(
         instrument="NAS100",
         timeframe_frames=frames(),
@@ -290,6 +287,13 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     assert active_episode["context"]["known_release_event_ids_end"] == [
         "BLS_CPI:2026-11",
     ]
+    schedule_versions = active_episode["data_available"]["release_calendar_events"]
+    first_version = next(item for item in schedule_versions if item["event_version_id"] == first["event_version_id"])
+    revised_version = next(item for item in schedule_versions if item["event_version_id"] == revised["event_version_id"])
+    assert first_version["scheduled_at"] == first["scheduled_at"]
+    assert revised_version["scheduled_at"] == revised["scheduled_at"]
+    assert all(item["actual_published_at"] is None for item in schedule_versions)
+    assert all(item["actual_release_verified"] is False for item in schedule_versions)
 
 
 
