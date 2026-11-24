@@ -33,7 +33,7 @@ def forecast_record(**overrides):
             "trigger": {"field": "close", "operator": "gt", "value": 21000},
             "invalidation": {"field": "close", "operator": "lt", "value": 20900},
         },
-        "evaluation": {"metric": "close_vs_threshold", "success_condition": "close > 21000"},
+        "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000},
         "evidence_refs": [
             {"evidence_id": "market-state-001", "available_at": "2026-11-24T12:58:00Z"}
         ],
@@ -56,7 +56,7 @@ def outcome_record(**overrides):
             "definition": "Close above the predeclared scenario threshold",
             "observed_value": 21045.0,
             "threshold": 21000.0,
-            "evaluation": {"metric": "close_vs_threshold", "success_condition": "close > 21000"},
+            "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000},
         },
         "evidence_refs": [
             {"evidence_id": "closed-bar-001", "available_at": "2026-11-24T16:00:00Z"}
