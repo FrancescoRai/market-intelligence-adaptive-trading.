@@ -45,7 +45,7 @@ def macro_context():
 def test_macro_evidence_graph_links_calculations_to_exact_source_observations():
     graph = build_macro_evidence_graph(macro_context())
 
-    assert graph["schema_version"] == "macro-evidence-graph/0.1.0"
+    assert graph["schema_version"] == "macro-evidence-graph/0.2.0"
     assert graph["instrument"] == "US_MACRO"
     assert graph["timeframe"] == "DAILY"
     assert graph["node_count"] == 5
@@ -102,6 +102,7 @@ def test_macro_evidence_graph_does_not_infer_direction_or_causality():
         "directional_interpretation": "NOT_INFERRED",
         "causality": "NOT_INFERRED",
         "feature_dependencies": "EXPLICIT_ONLY",
+        "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
     }
 
 
@@ -136,4 +137,90 @@ def test_macro_evidence_graph_rejects_non_string_dependency_ids():
     context["features"][0]["derived_from_observation_ids"] = [{"id": "not-an-id"}]
 
     with pytest.raises(ValueError, match="source observation ID dependencies"):
+        build_macro_evidence_graph(context)
+
+
+
+def release_verification(**overrides):
+    record = {
+        "schema_version": "macro-release-verification/0.1.0",
+        "verification_id": "a" * 64,
+        "event_id": "BEA_PCE:2026-09",
+        "release_type": "PERSONAL_INCOME_OUTLAYS",
+        "publisher": "BEA",
+        "publisher_source_id": "SRC-BEA-OFFICIAL-RELEASE-PAGE-2026-A",
+        "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+        "reference_period": "2026-09",
+        "scheduled_at": "2026-10-29T12:30:00+00:00",
+        "publisher_declared_release_at": "2026-10-29T12:30:00+00:00",
+        "first_seen_at": AVAILABLE,
+        "last_verified_at": AVAILABLE,
+        "available_at": AVAILABLE,
+        "actual_published_at": None,
+        "verification_status": "VERIFIED_PUBLISHED",
+        "public_data_eligible": True,
+        "evidence_sha256": "b" * 64,
+    }
+    record.update(overrides)
+    return record
+
+
+def test_macro_evidence_graph_includes_only_point_in_time_verified_release_nodes():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+
+    graph = build_macro_evidence_graph(context)
+    release_nodes = [
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_RELEASE_VERIFICATION"
+    ]
+
+    assert len(release_nodes) == 1
+    assert release_nodes[0]["available_at"] == AVAILABLE
+    assert release_nodes[0]["payload"]["actual_published_at"] is None
+    assert graph["source_coverage"]["macro_release_verifications"] == {
+        "eligible_rows": 1,
+        "included_nodes": 1,
+        "not_public_eligible_rows": 0,
+    }
+
+
+def test_macro_evidence_graph_excludes_embargoed_release_from_public_context():
+    context = macro_context()
+    context["release_verifications"] = [release_verification(
+        verification_id="c" * 64,
+        verification_status="EMBARGOED_OR_EARLY_ACCESS",
+        public_data_eligible=False,
+        available_at=None,
+        publisher_declared_release_at="2026-11-24T10:30:00+00:00",
+    )]
+
+    graph = build_macro_evidence_graph(context)
+
+    assert not any(
+        node["node_type"] == "MACRO_RELEASE_VERIFICATION"
+        for node in graph["nodes"]
+    )
+    assert graph["source_coverage"]["macro_release_verifications"]["not_public_eligible_rows"] == 1
+
+
+def test_macro_evidence_graph_rejects_release_observed_after_as_of():
+    context = macro_context()
+    context["release_verifications"] = [release_verification(
+        first_seen_at="2026-11-24T12:01:00+00:00",
+        last_verified_at="2026-11-24T12:01:00+00:00",
+        available_at="2026-11-24T12:01:00+00:00",
+    )]
+
+    with pytest.raises(ValueError, match="release verification after as_of"):
+        build_macro_evidence_graph(context)
+
+
+def test_macro_evidence_graph_rejects_inferred_actual_publication_timestamp():
+    context = macro_context()
+    context["release_verifications"] = [release_verification(
+        actual_published_at="2026-10-29T12:30:00+00:00",
+    )]
+
+    with pytest.raises(ValueError, match="cannot infer actual_published_at"):
         build_macro_evidence_graph(context)
