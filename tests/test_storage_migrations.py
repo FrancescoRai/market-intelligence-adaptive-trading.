@@ -3,7 +3,14 @@ import sqlite3
 
 import pytest
 
-from market_intelligence.storage import SQLiteStore
+from market_intelligence.storage import SQLiteStore, _normalize_default
+
+
+def test_default_normalization_preserves_quoted_whitespace():
+    assert _normalize_default("( 'a b' )") == "'a b'"
+    assert _normalize_default("(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))") == "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+    assert _normalize_default("('a  b')") != _normalize_default("('ab')")
+
 
 
 def create_legacy_database(path, stage):
