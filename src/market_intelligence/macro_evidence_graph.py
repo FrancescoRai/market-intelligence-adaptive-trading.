@@ -67,9 +67,18 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro context contains an observation after as_of")
         if _timestamp(record.get("retrieved_at"), "observation retrieved_at") < available_at:
             raise ValueError("macro observation available_at is later than retrieved_at")
-        if record.get("temporal_integrity_status") not in {
-            "FIRST_SEEN_SNAPSHOT_ONLY", "PUBLICATION_TIME_VERIFIED",
-        }:
+        temporal_status = record.get("temporal_integrity_status")
+        availability_basis = record.get("availability_basis")
+        if temporal_status == "FIRST_SEEN_SNAPSHOT_ONLY":
+            if availability_basis != "FIRST_OBSERVED_BY_SYSTEM":
+                raise ValueError("first-seen macro observation has an invalid availability_basis")
+        elif temporal_status == "PUBLICATION_TIME_VERIFIED":
+            if availability_basis != "SOURCE_PUBLICATION_TIME" or not record.get("published_at"):
+                raise ValueError("publication-verified macro observation lacks verified publication metadata")
+            published_at = _timestamp(record["published_at"], "observation published_at")
+            if published_at > available_at:
+                raise ValueError("macro observation available_at precedes published_at")
+        else:
             raise ValueError("macro observation temporal integrity is not eligible")
         try:
             observation_date = date.fromisoformat(record["observation_date"])
@@ -134,14 +143,23 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro feature date/value is invalid") from exc
         if not value.is_finite():
             raise ValueError("macro feature value must be finite")
+        if not all(isinstance(feature.get(key), str) and feature[key] for key in (
+            "feature_name", "unit", "formula", "schema_version",
+        )):
+            raise ValueError("macro feature name, unit, formula and schema_version are required")
+        limitations = feature.get("limitations", [])
+        if not isinstance(limitations, list) or not all(isinstance(item, str) for item in limitations):
+            raise ValueError("macro feature limitations must be a string list")
         source_ids = feature.get("source_ids")
         if not isinstance(source_ids, list) or not source_ids or not all(
             isinstance(item, str) and item for item in source_ids
         ):
             raise ValueError("macro feature source_ids must be a non-empty string list")
         dependencies = feature.get("derived_from_observation_ids")
-        if not isinstance(dependencies, list) or not dependencies:
-            raise ValueError("macro feature must declare source observation dependencies")
+        if not isinstance(dependencies, list) or not dependencies or not all(
+            isinstance(item, str) and item for item in dependencies
+        ):
+            raise ValueError("macro feature must declare source observation ID dependencies")
         if len(set(dependencies)) != len(dependencies):
             raise ValueError("macro feature dependencies must be unique")
         dependency_nodes = []
@@ -178,7 +196,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "formula": feature.get("formula"),
                 "dependency_group": feature.get("dependency_group"),
                 "derived_from_observation_ids": sorted(dependencies),
-                "limitations": list(feature.get("limitations") or []),
+                "limitations": list(limitations),
             },
         }
         nodes.append(node)
