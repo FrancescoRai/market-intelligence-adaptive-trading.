@@ -1,0 +1,315 @@
+"""Append-only Decision Memory and explicit No-Trade Session records.
+
+These records document assessments and declared session outcomes. They never
+submit orders, authorize execution, or infer zero executions from missing data.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+
+DECISION_SCHEMA_VERSION = "decision-record/0.1.0"
+NO_TRADE_SESSION_SCHEMA_VERSION = "no-trade-session/0.1.0"
+_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_DECISION_TYPES = {
+    "TRADE_CANDIDATE", "NO_TRADE", "DEFER", "ESCALATE", "CANCEL_CANDIDATE",
+}
+_AUTHORIZATION_STATES = {
+    "NOT_REQUESTED", "PENDING", "APPROVED_EXTERNALLY", "REJECTED", "REVOKED",
+}
+_RISK_STATES = {"NOT_ASSESSED", "ASSESSED", "BLOCKED"}
+_EXECUTION_VERIFICATION = {
+    "NOT_VERIFIED", "RECONCILED_ZERO", "USER_ATTESTED_ZERO",
+}
+
+
+class DecisionMemoryError(ValueError):
+    """Invalid, inconsistent, or conflicting Decision Memory record."""
+
+
+class DecisionMemoryConflict(DecisionMemoryError):
+    """An immutable decision or session ID already exists with other content."""
+
+
+def _canonical(value: dict) -> bytes:
+    try:
+        return (
+            json.dumps(
+                value, sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False, allow_nan=False,
+            ) + "\n"
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise DecisionMemoryError(f"Record is not canonical JSON: {exc}") from exc
+
+
+def _timestamp(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise DecisionMemoryError(f"{field} must be a timezone-aware ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise DecisionMemoryError(f"{field} is not a valid ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise DecisionMemoryError(f"{field} must include a timezone")
+    return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _id(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not _ID.fullmatch(value):
+        raise DecisionMemoryError(f"{field} must be a safe 1-128 character identifier")
+    return value
+
+
+def _nonempty(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise DecisionMemoryError(f"{field} must be a non-empty string")
+    return value.strip()
+
+
+def _refs(value: Any, cutoff: str, field: str) -> list[dict]:
+    if not isinstance(value, list):
+        raise DecisionMemoryError(f"{field} must be a list")
+    result = []
+    seen = set()
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise DecisionMemoryError(f"{field}[{index}] must be an object")
+        ref_id = _id(item.get("ref_id"), f"{field}[{index}].ref_id")
+        if ref_id in seen:
+            raise DecisionMemoryError(f"{field} contains duplicate ref_id: {ref_id}")
+        seen.add(ref_id)
+        available_at = _timestamp(item.get("available_at"), f"{field}[{index}].available_at")
+        if available_at > cutoff:
+            raise DecisionMemoryError(f"{field}[{index}] was unavailable at the decision cutoff")
+        result.append({**item, "ref_id": ref_id, "available_at": available_at})
+    return result
+
+
+def validate_decision(record: dict) -> dict:
+    if not isinstance(record, dict):
+        raise DecisionMemoryError("Decision record must be an object")
+    result = dict(record)
+    if result.get("schema_version", DECISION_SCHEMA_VERSION) != DECISION_SCHEMA_VERSION:
+        raise DecisionMemoryError("Unsupported decision schema_version")
+    result["schema_version"] = DECISION_SCHEMA_VERSION
+    result["decision_id"] = _id(result.get("decision_id"), "decision_id")
+    result["instrument"] = _nonempty(result.get("instrument"), "instrument").upper()
+    result["decision_at"] = _timestamp(result.get("decision_at"), "decision_at")
+    result["recorded_at"] = _timestamp(result.get("recorded_at"), "recorded_at")
+    result["information_cutoff"] = _timestamp(
+        result.get("information_cutoff"), "information_cutoff"
+    )
+    if result["information_cutoff"] > result["decision_at"]:
+        raise DecisionMemoryError("information_cutoff cannot follow decision_at")
+    if result["recorded_at"] < result["decision_at"]:
+        raise DecisionMemoryError("recorded_at cannot precede decision_at")
+    decision_type = result.get("decision_type")
+    if decision_type not in _DECISION_TYPES:
+        raise DecisionMemoryError("Unsupported decision_type")
+    actor = result.get("actor")
+    if not isinstance(actor, dict):
+        raise DecisionMemoryError("actor must be an object")
+    actor_type = actor.get("type")
+    if actor_type not in {"HUMAN", "SYSTEM", "HYBRID"}:
+        raise DecisionMemoryError("actor.type must be HUMAN, SYSTEM or HYBRID")
+    result["actor"] = {
+        **actor,
+        "type": actor_type,
+        "id": _nonempty(actor.get("id"), "actor.id"),
+    }
+    result["rationale"] = _nonempty(result.get("rationale"), "rationale")
+    result["scenario_refs"] = result.get("scenario_refs", [])
+    if not isinstance(result["scenario_refs"], list):
+        raise DecisionMemoryError("scenario_refs must be a list")
+    for index, item in enumerate(result["scenario_refs"]):
+        if not isinstance(item, dict):
+            raise DecisionMemoryError(f"scenario_refs[{index}] must be an object")
+        _id(item.get("scenario_id"), f"scenario_refs[{index}].scenario_id")
+        if not isinstance(item.get("status"), str) or not item["status"].strip():
+            raise DecisionMemoryError(f"scenario_refs[{index}].status is required")
+    result["forecast_refs"] = result.get("forecast_refs", [])
+    if not isinstance(result["forecast_refs"], list):
+        raise DecisionMemoryError("forecast_refs must be a list")
+    seen_forecasts = set()
+    for index, item in enumerate(result["forecast_refs"]):
+        if not isinstance(item, dict):
+            raise DecisionMemoryError(f"forecast_refs[{index}] must be an object")
+        forecast_id = _id(item.get("forecast_id"), f"forecast_refs[{index}].forecast_id")
+        if forecast_id in seen_forecasts:
+            raise DecisionMemoryError(f"Duplicate forecast_id: {forecast_id}")
+        seen_forecasts.add(forecast_id)
+    result["analysis_refs"] = _refs(
+        result.get("analysis_refs", []), result["information_cutoff"], "analysis_refs"
+    )
+    result["evidence_refs"] = _refs(
+        result.get("evidence_refs", []), result["information_cutoff"], "evidence_refs"
+    )
+    for field in ("disagreements", "risk_assessment", "authorization", "context_refs"):
+        if not isinstance(result.get(field), dict):
+            raise DecisionMemoryError(f"{field} must be an object")
+    risk = result["risk_assessment"]
+    if risk.get("status") not in _RISK_STATES:
+        raise DecisionMemoryError("risk_assessment.status is unsupported")
+    authorization = result["authorization"]
+    if authorization.get("status") not in _AUTHORIZATION_STATES:
+        raise DecisionMemoryError("authorization.status is unsupported")
+    if authorization["status"] == "APPROVED_EXTERNALLY":
+        _nonempty(authorization.get("approval_reference"), "authorization.approval_reference")
+        _nonempty(authorization.get("scope"), "authorization.scope")
+    if decision_type == "NO_TRADE" and authorization.get("status") == "APPROVED_EXTERNALLY":
+        raise DecisionMemoryError("NO_TRADE decision cannot claim external execution approval")
+    if "execution" in result:
+        raise DecisionMemoryError("Decision Memory cannot claim an execution record")
+    return result
+
+
+def validate_no_trade_session(record: dict) -> dict:
+    if not isinstance(record, dict):
+        raise DecisionMemoryError("No-trade session must be an object")
+    result = dict(record)
+    if result.get("schema_version", NO_TRADE_SESSION_SCHEMA_VERSION) != NO_TRADE_SESSION_SCHEMA_VERSION:
+        raise DecisionMemoryError("Unsupported no-trade session schema_version")
+    result["schema_version"] = NO_TRADE_SESSION_SCHEMA_VERSION
+    result["session_id"] = _id(result.get("session_id"), "session_id")
+    result["instrument"] = _nonempty(result.get("instrument"), "instrument").upper()
+    result["session_start_at"] = _timestamp(result.get("session_start_at"), "session_start_at")
+    result["session_end_at"] = _timestamp(result.get("session_end_at"), "session_end_at")
+    result["recorded_at"] = _timestamp(result.get("recorded_at"), "recorded_at")
+    if result["session_end_at"] <= result["session_start_at"]:
+        raise DecisionMemoryError("session_end_at must follow session_start_at")
+    if result["recorded_at"] < result["session_end_at"]:
+        raise DecisionMemoryError("recorded_at cannot precede session_end_at")
+    if result.get("session_result") != "NO_TRADE_DECLARED":
+        raise DecisionMemoryError("session_result must be NO_TRADE_DECLARED")
+    result["closure_reason"] = _nonempty(result.get("closure_reason"), "closure_reason")
+    result["decision_ids"] = result.get("decision_ids", [])
+    if not isinstance(result["decision_ids"], list):
+        raise DecisionMemoryError("decision_ids must be a list")
+    normalized_ids = [_id(item, f"decision_ids[{i}]") for i, item in enumerate(result["decision_ids"])]
+    if len(set(normalized_ids)) != len(normalized_ids):
+        raise DecisionMemoryError("decision_ids must be unique")
+    result["decision_ids"] = normalized_ids
+    verification = result.get("execution_verification")
+    if not isinstance(verification, dict) or verification.get("status") not in _EXECUTION_VERIFICATION:
+        raise DecisionMemoryError("execution_verification.status is unsupported")
+    verification_refs = verification.get("evidence_refs", [])
+    result["execution_verification"] = {
+        **verification,
+        "evidence_refs": _refs(
+            verification_refs, result["recorded_at"], "execution_verification.evidence_refs"
+        ),
+    }
+    if verification["status"] == "RECONCILED_ZERO" and not result["execution_verification"]["evidence_refs"]:
+        raise DecisionMemoryError("RECONCILED_ZERO requires reconciliation evidence")
+    if verification["status"] == "USER_ATTESTED_ZERO":
+        _nonempty(verification.get("attested_by"), "execution_verification.attested_by")
+    result["limitations"] = result.get("limitations", [])
+    if not isinstance(result["limitations"], list) or not all(
+        isinstance(item, str) and item.strip() for item in result["limitations"]
+    ):
+        raise DecisionMemoryError("limitations must be a list of non-empty strings")
+    result["limitations"] = list(result["limitations"])
+    return result
+
+
+def _read(path: Path) -> dict:
+    try:
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise DecisionMemoryError(f"Cannot read immutable memory record {path}: {exc}") from exc
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("payload"), dict):
+        raise DecisionMemoryError(f"Malformed memory envelope: {path}")
+    expected = hashlib.sha256(_canonical(envelope["payload"])).hexdigest()
+    if envelope.get("payload_sha256") != expected:
+        raise DecisionMemoryError(f"Memory payload hash mismatch: {path}")
+    return envelope["payload"]
+
+
+def _write(path: Path, payload: dict) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    envelope = {
+        "payload": payload,
+        "payload_sha256": hashlib.sha256(_canonical(payload)).hexdigest(),
+    }
+    try:
+        with path.open("xb") as stream:
+            stream.write(_canonical(envelope))
+            stream.flush()
+            os.fsync(stream.fileno())
+    except FileExistsError:
+        if _canonical(_read(path)) == _canonical(payload):
+            return path
+        raise DecisionMemoryConflict(f"Immutable record already exists with different content: {path}")
+    except OSError as exc:
+        raise DecisionMemoryError(f"Cannot persist memory record {path}: {exc}") from exc
+    return path
+
+
+def record_decision(root: str | Path, record: dict) -> Path:
+    validated = validate_decision(record)
+    return _write(Path(root) / "decisions" / f"{validated['decision_id']}.json", validated)
+
+
+def load_decision(root: str | Path, decision_id: str) -> dict:
+    safe_id = _id(decision_id, "decision_id")
+    payload = _read(Path(root) / "decisions" / f"{safe_id}.json")
+    if validate_decision(payload) != payload:
+        raise DecisionMemoryError("Stored decision is not normalized")
+    return payload
+
+
+def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[dict]:
+    directory = Path(root) / "decisions"
+    if not directory.exists():
+        return []
+    records = []
+    for path in sorted(directory.glob("*.json")):
+        payload = _read(path)
+        if validate_decision(payload) != payload:
+            raise DecisionMemoryError(f"Stored decision is not normalized: {path}")
+        if instrument is None or payload["instrument"] == instrument.strip().upper():
+            records.append(payload)
+    return records
+
+
+def record_no_trade_session(root: str | Path, record: dict) -> Path:
+    validated = validate_no_trade_session(record)
+    for decision_id in validated["decision_ids"]:
+        load_decision(root, decision_id)
+    return _write(
+        Path(root) / "no_trade_sessions" / f"{validated['session_id']}.json",
+        validated,
+    )
+
+
+def load_no_trade_session(root: str | Path, session_id: str) -> dict:
+    safe_id = _id(session_id, "session_id")
+    payload = _read(Path(root) / "no_trade_sessions" / f"{safe_id}.json")
+    if validate_no_trade_session(payload) != payload:
+        raise DecisionMemoryError("Stored no-trade session is not normalized")
+    for decision_id in payload["decision_ids"]:
+        load_decision(root, decision_id)
+    return payload
+
+
+def list_no_trade_sessions(root: str | Path, *, instrument: str | None = None) -> list[dict]:
+    directory = Path(root) / "no_trade_sessions"
+    if not directory.exists():
+        return []
+    records = []
+    for path in sorted(directory.glob("*.json")):
+        payload = _read(path)
+        if validate_no_trade_session(payload) != payload:
+            raise DecisionMemoryError(f"Stored no-trade session is not normalized: {path}")
+        for decision_id in payload["decision_ids"]:
+            load_decision(root, decision_id)
+        if instrument is None or payload["instrument"] == instrument.strip().upper():
+            records.append(payload)
+    return records
