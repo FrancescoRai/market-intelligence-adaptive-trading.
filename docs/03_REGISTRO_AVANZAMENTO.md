@@ -2154,3 +2154,26 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit:** implementazione causale 8e237e2cbaedace0857a3b3deacac3e9fd7d53fa; test 1e6fd957f6fdf02c5d41210adefeec444ae86835; hardening conflitto 4c3b9273e404616d574aa00ff8283724cd7e95dd.
 - **Limite residuo:** l'aggregatore espone il quadro strutturale per timeframe, ma non interpreta ancora struttura esterna/interna, metodologia applicabile o scenari operativi.
 - **Prossimo passo:** collegare i Market State snapshot al router metodologico e costruire una prima valutazione strutturata delle evidenze, mantenendo le singole metodologie distinte.
+
+## 2026-11-24 — A-068: runtime deterministico di applicabilità metodologica
+
+- **Capacità aggiunta:** `evaluate_methodology_rules` valuta regole metodologiche esplicite e documentate contro evidenze di mercato point-in-time.
+- **Contratto:** ogni regola runtime richiede un `MethodologyRule` con almeno un riferimento fonte; ogni predicato dichiara source_collection, campo, operatore, valore atteso, ruolo SUPPORTS/CONTRADICTS e timeframe.
+- **Esiti:** APPLICABLE, PARTIALLY_APPLICABLE, NOT_APPLICABLE, INSUFFICIENT_DATA e UNVALIDATED. Evidenze a favore e contrarie restano separate; le varianti metodologiche sono valutate singolarmente, senza voto o fusione.
+- **Integrità temporale:** rifiuta nodi senza ID stabile/provenienza, timestamp non validi e dati successivi ad as_of. Le regole SOURCE_ONLY non possono diventare APPLICABLE.
+- **Limite importante:** non sono state create regole operative Wyckoff/ICT/CRT/IPDA senza estratti fonte revisionati. Il runtime è pronto a valutare regole dichiarative; il catalogo reale va ancora formalizzato a partire dagli 86 PDF.
+- **File:** `src/market_intelligence/methodology_runtime.py`, `tests/test_methodology_runtime.py`.
+- **Test aggiunti:** applicabilità con evidenza, dati mancanti, regola SOURCE_ONLY, strumento non supportato, evidenza futura, controevidenza, copertura multi-timeframe e ID stabile. NON ESEGUITI.
+- **Commit:** runtime `a3b9505a4e46abed59286a3f3b06453cf84c277b`; test iniziali `43ac7ba6ec5c11e4f2b6adf5483e85afc82479dc`; cutoff/timeframe `c9a84a9bccc0592940bad40b18103e88dd25611b`; test MTF `951bd8cc40d48b288704d2fc46e7f4c24e746dbc`; scope MTF `0c1deb92349d04ba29f40637c79ec77cde3b35fe`.
+- **Prossimo passo:** alimentare questo runtime con schede regola source-backed effettivamente estratte e revisionate, mantenendo distinte le definizioni degli autori.
+
+## 2026-11-24 — A-069: pubblicazione integrata nel Market State
+
+- **Capacità aggiunta:** Market State può ora incorporare il contesto multi-timeframe 0.3.0 e le valutazioni metodologiche, mantenendoli come sezioni separate e consultabili.
+- **Coerenza temporale:** rifiuta contesti MTF e valutazioni metodologiche più recenti del cutoff del Market State; rifiuta valutazioni riferite a uno strumento diverso.
+- **Trasparenza:** i conflitti e l'evidenza MTF parziale/insufficiente sono riportati nelle incertezze dello snapshot; nessun consenso viene forzato.
+- **Versioni:** Market State schema `0.9.0`; analysis `mie-0.3.0`.
+- **File:** `src/market_intelligence/market_state.py`, `tests/test_market_state.py`.
+- **Test aggiunti:** incorporamento MTF/metodologie, assessment futuro rifiutato, strumento non corrispondente rifiutato. NON ESEGUITI.
+- **Commit:** integrazione `594612acbb827f45bab7b1cfd69fc3b98a342ccc`; test `a37e38ce51c5646af3070d4f238b797225c53046`; validazione metadati temporali `009fc236c5c3ad7a01cbf586b53591c1097990d0`.
+- **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
