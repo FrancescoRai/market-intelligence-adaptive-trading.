@@ -103,6 +103,8 @@ def test_macro_evidence_graph_does_not_infer_direction_or_causality():
         "causality": "NOT_INFERRED",
         "feature_dependencies": "EXPLICIT_ONLY",
         "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
+        "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
+        "actuals": "MANUALLY_VERIFIED_TRANSCRIPTION_FROM_IMMUTABLE_OFFICIAL_RELEASE_EVIDENCE; NO_AUTOMATIC_EXTRACTION",
     }
 
 
@@ -389,3 +391,117 @@ def test_macro_graph_rejects_calendar_version_first_seen_after_consensus():
 
     with pytest.raises(ValueError, match="calendar version not yet available at first_seen_at"):
         build_macro_evidence_graph(context)
+
+
+
+def _macro_actual_observation(**overrides):
+    from market_intelligence.macro_actual_ledger import validate_macro_actual_observation
+
+    record = {
+        "schema_version": "macro-actual-observation/0.1.0",
+        "release_verification_id": "a" * 64,
+        "event_id": "BEA_PCE:2026-09",
+        "event_version_id": "BEA_PCE:2026-09:external-calendar-version-1",
+        "metric_id": "PCE_PRICE_INDEX_MOM_SA",
+        "measure_definition": "Personal consumption expenditures price index month-over-month seasonally adjusted",
+        "unit": "PERCENT",
+        "reference_period": "2026-09",
+        "seasonal_adjustment": "SA",
+        "rate_basis": "MOM",
+        "release_stage": "INITIAL",
+        "value": "0.3",
+        "publisher": "BEA",
+        "publisher_source_id": "SRC-BEA-OFFICIAL-RELEASE-PAGE-2026-A",
+        "source_reference": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+        "source_evidence_sha256": "b" * 64,
+        "extraction_method": "MANUAL_VERIFIED_TRANSCRIPTION",
+        "extractor_version": "manual-transcription/0.1.0",
+        "epistemic_class": "OBSERVATION",
+        "first_seen_at": "2026-11-24T11:00:00Z",
+        "available_at": "2026-11-24T11:00:00Z",
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+    }
+    record.update(overrides)
+    normalized = validate_macro_actual_observation(record)
+    normalized["cutoff_verified"] = True
+    return normalized
+
+
+def test_macro_graph_links_actual_to_exact_verified_release_and_raw_evidence():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    context["actual_observations"] = [_macro_actual_observation()]
+
+    graph = build_macro_evidence_graph(context)
+    actual_node = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_ACTUAL_OBSERVATION"
+    )
+    release_node = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_RELEASE_VERIFICATION"
+    )
+    assert actual_node["payload"]["value"] == "0.3"
+    assert actual_node["payload"]["release_stage"] == "INITIAL"
+    assert actual_node["payload"]["source_evidence_sha256"] == "b" * 64
+    assert any(
+        edge["source_node_id"] == actual_node["node_id"]
+        and edge["target_node_id"] == release_node["node_id"]
+        and edge["relation"] == "EXTRACTED_FROM_VERIFIED_RELEASE"
+        for edge in graph["edges"]
+    )
+    assert graph["source_coverage"]["macro_actual_observations"]["initial_prints"] == 1
+
+
+def test_macro_graph_rejects_actual_with_mismatched_raw_release_hash():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    context["actual_observations"] = [
+        _macro_actual_observation(source_evidence_sha256="c" * 64)
+    ]
+
+    with pytest.raises(ValueError, match="provenance conflicts with its verified release"):
+        build_macro_evidence_graph(context)
+
+
+def test_macro_graph_rejects_actual_not_available_at_cutoff():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    context["actual_observations"] = [_macro_actual_observation(
+        first_seen_at="2026-11-24T12:01:00Z",
+        available_at="2026-11-24T12:01:00Z",
+    )]
+
+    with pytest.raises(ValueError, match="available_at must equal first_seen_at and be <= as_of"):
+        build_macro_evidence_graph(context)
+
+
+def test_macro_graph_links_revision_to_immediately_preceding_actual():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    initial = _macro_actual_observation()
+    revision = _macro_actual_observation(
+        release_stage="REVISION_1",
+        revision_number=1,
+        supersedes_actual_observation_id=initial["actual_observation_id"],
+        value="0.2",
+        first_seen_at="2026-11-24T11:30:00Z",
+        available_at="2026-11-24T11:30:00Z",
+    )
+    revision = validate_actual_fixture_revision(revision)
+    context["actual_observations"] = [initial, revision]
+
+    graph = build_macro_evidence_graph(context)
+    assert graph["source_coverage"]["macro_actual_observations"]["revisions"] == 1
+    assert any(edge["relation"] == "REVISES" for edge in graph["edges"])
+
+
+def validate_actual_fixture_revision(record):
+    from market_intelligence.macro_actual_ledger import validate_macro_actual_observation
+
+    normalized = validate_macro_actual_observation({
+        key: value for key, value in record.items()
+        if key != "cutoff_verified"
+    })
+    normalized["cutoff_verified"] = True
+    return normalized
