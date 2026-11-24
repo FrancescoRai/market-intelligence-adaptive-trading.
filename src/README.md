@@ -212,4 +212,4 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Each summary preserves OHLC, bar count, return, range and last regime/volatility fields when present.
 - Results are written into multi_timeframe_context.json under historical_context.
 - These are calendar periods, not broker sessions. Verified session calendars, holidays, historical analogues, Wyckoff/AMD interpretation and archived macro/news/options vintages are not included.
-- Tests are in tests/test_market_history.py; authored but NOT EXECUTED.
+- Tests are in tests/test_market_history.py; CLI wiring coverage is in tests/test_cli.py. Authored but NOT EXECUTED.
