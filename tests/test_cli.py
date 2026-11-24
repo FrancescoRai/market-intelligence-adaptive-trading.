@@ -360,8 +360,9 @@ def test_decision_memory_commands_are_registered_without_execution_actions():
     source = source_path.read_text(encoding="utf-8")
     assert '"record-decision"' in source
     assert '"close-no-trade-session"' in source
-    assert "record_decision(settings.data_dir / \"decision_memory\", payload)" in source
-    assert "record_no_trade_session(settings.data_dir / \"decision_memory\", payload)" in source
+    assert "record_decision(" in source
+    assert "record_no_trade_session(" in source
+    assert 'forecast_root=settings.data_dir / "forecast_ledger"' in source
     assert '"execution_submitted": False' in source
 
 
