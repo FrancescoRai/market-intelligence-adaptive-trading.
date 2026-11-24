@@ -303,3 +303,13 @@ def test_analyze_mtf_wires_historical_context_and_calendar_lookback():
     assert 'context["historical_context"] = build_multi_timeframe_market_history(' in source
     assert 'analyze_mtf.add_argument("--history-days"' in source
     assert 'analyze_mtf.add_argument("--history-timezone"' in source
+
+
+
+def test_analyze_mtf_forecast_ledger_is_explicit_opt_in_and_blocks_historical_cutoffs():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'analyze_mtf.add_argument("--record-forecast-ledger"' in source
+    assert 'if args.record_forecast_ledger and args.as_of is not None:' in source
+    assert 'if args.record_forecast_ledger and not args.scenarios_config:' in source
+    assert "persist_scenario_ledger_records(" in source
