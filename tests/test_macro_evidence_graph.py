@@ -318,12 +318,30 @@ def _consensus_observation(**overrides):
 
 def test_macro_graph_links_consensus_and_release_verification_to_exact_schedule_version():
     context = macro_context()
-    context["release_calendar_events"] = [_release_schedule_event()]
+    release_schedule_event = _release_schedule_event(
+        event_id="BLS_CPI:2026-10",
+        event_version_id="bls-version-oct-2026",
+        reference_period="2026-10",
+        scheduled_at="2026-11-10T13:30:00Z",
+        retrieved_at="2026-10-30T09:00:00Z",
+        available_at="2026-10-30T09:00:00Z",
+    )
+    consensus_schedule_event = _release_schedule_event()
+    context["release_calendar_events"] = [
+        release_schedule_event, consensus_schedule_event,
+    ]
     context["release_verifications"] = [release_verification(
-        event_id="BLS_CPI:2026-11",
-        event_version_id="bls-version-nov-2026",
+        publisher="BLS",
+        publisher_source_id="SRC-BLS-OFFICIAL-RELEASE-PAGE-2026-A",
+        source_url="https://www.bls.gov/news.release/cpi.htm",
+        release_type="CPI",
+        event_id="BLS_CPI:2026-10",
+        event_version_id="bls-version-oct-2026",
         event_version_source_id="SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
         event_version_link_status="VERIFIED_LOCAL_SCHEDULE_VERSION",
+        reference_period="2026-10",
+        scheduled_at="2026-11-10T13:30:00+00:00",
+        publisher_declared_release_at="2026-11-10T13:30:00+00:00",
     )]
     context["consensus_observations"] = [_consensus_observation()]
 
