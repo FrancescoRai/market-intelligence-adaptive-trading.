@@ -2316,3 +2316,8 @@ Criteri di collegamento esatti: stesso source_replay_id, scenario_id, strumento 
 La vista `decision_memory_linkage` include ora anche i forecast e gli outcome raggiungibili dai `forecast_refs` delle decisioni collegate: episodio → decisione → forecast → outcome. Gli outcome restano record immutabili separati; CONDITION_MET/CONDITION_NOT_MET non rappresentano P&L, win rate o edge.
 
 Nota di integrità: SHA-256 rileva mismatch del payload ma non è una firma digitale. Attore, approval evidence, broker reconciliation e user attestation sono riferimenti/asserzioni registrati, non autenticati indipendentemente dal modulo.
+## Checkpoint codice/test — 24 novembre 2026
+
+HEAD codice/test: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
+
+La tranche A-057 è ora integrata nella ricerca degli episodi: collegamenti esatti a decisioni, forecast, outcome e No-Trade Sessions. Rileggere `decision_memory.py`, `episodic_memory.py`, i comandi CLI e `tests/test_decision_memory.py` / `tests/test_episodic_memory.py` prima di proseguire. Test NON ESEGUITI; non eseguire runtime/CI senza autorizzazione.
