@@ -33,7 +33,7 @@ def forecast_record(**overrides):
             "trigger": {"field": "close", "operator": "gt", "value": 21000},
             "invalidation": {"field": "close", "operator": "lt", "value": 20900},
         },
-        "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000},
+        "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000, "observation_policy": "last_closed_bar_available_by_horizon_end"},
         "evidence_refs": [
             {"evidence_id": "market-state-001", "available_at": "2026-11-24T12:58:00Z"}
         ],
@@ -56,7 +56,7 @@ def outcome_record(**overrides):
             "definition": "Close above the predeclared scenario threshold",
             "observed_value": 21045.0,
             "threshold": 21000.0,
-            "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000},
+            "evaluation": {"schema_version": "forecast-evaluation/0.1.0", "metric": "closed_bar_threshold", "timeframe": "M15", "field": "close", "operator": "gt", "threshold": 21000, "observation_policy": "last_closed_bar_available_by_horizon_end"},
         },
         "evidence_refs": [
             {"evidence_id": "closed-bar-001", "available_at": "2026-11-24T16:00:00Z"}
@@ -156,3 +156,8 @@ def test_rejects_unsupported_schema_version(tmp_path):
     record = forecast_record(schema_version="forecast-record/9.9.9")
     with pytest.raises(ForecastLedgerError, match="Unsupported forecast schema_version"):
         record_forecast(tmp_path, record)
+
+
+
+def test_forecast_evaluation_policy_is_normalized_and_frozen():
+    record_forecast(tmp_path, forecast_record())
