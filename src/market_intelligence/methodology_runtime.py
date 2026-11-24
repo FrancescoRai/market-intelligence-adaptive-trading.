@@ -52,6 +52,12 @@ class MethodologyRuntimeRule:
         self.rule.validate()
         if not self.predicates:
             raise ValueError("A runtime methodology rule requires explicit predicates")
+        if any(not isinstance(item, str) or not item.strip() for item in self.supported_timeframes):
+            raise ValueError("supported_timeframes must contain non-empty strings")
+        if any(not isinstance(item, str) or not item.strip() for item in self.supported_instruments):
+            raise ValueError("supported_instruments must contain non-empty strings")
+        if self.source_variant is not None and not self.source_variant.strip():
+            raise ValueError("source_variant must be non-empty when supplied")
         for predicate in self.predicates:
             predicate.validate()
 
