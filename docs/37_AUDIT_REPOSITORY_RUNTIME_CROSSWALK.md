@@ -1178,3 +1178,19 @@ Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclus
 **Limiti espliciti:** API v1 non restituisce release timestamp, vintage history o metadata completi; BLS documenta un giorno di lag tra pubblicazione e disponibilità API, 25 query/giorno, 25 serie/query e 10 anni/query. Il timestamp usato è first-seen retrieval; non esistono ancora feature CPI/NFP, consensus, surprise o release calendar. Il consenso non è inventato. Source Registry `SRC-BLS-PUBLIC-DATA-API-V1-2026-A` resta DISCOVERED.
 
 **Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessuna acquisizione live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+
+## A-041 — Actual BLS observations non producevano ancora feature macro point-in-time
+
+**Rilievo:** dopo A-040 il sistema acquisiva CPI e total nonfarm come osservazioni, ma non calcolava variazioni mensili/annuali né preservava in modo univoco le versioni first-seen quando una serie veniva revisionata e successivamente ritornava a un valore già visto.
+
+**Remediation statica — 24 novembre 2026:**
+- aggiunto `src/market_intelligence/bls_features.py` con CPI SA m/m %, CPI SA y/y % e total nonfarm level change m/m in migliaia;
+- selezione per cutoff e revisione più recente disponibile, senza interpolazione; conflitti con stesso available_at bloccano il calcolo;
+- introdotto `observation_version_id` distinto da observation_id stabile del contenuto; grafo e feature collegano la specifica versione usata;
+- `analyze-macro` integra le feature BLS nel grafo macro e mantiene status/latest/missing inputs separati;
+- test in `tests/test_bls_features.py` e aggiornamenti CLI; NON ESEGUITI.
+
+Le feature non sono consensus surprise, non ricostruiscono l'ora ufficiale di release e non producono bias. CPI è basato sulla serie SA selezionata; payroll è differenza di livelli, non una dichiarazione di NFP headline surprise. API v1 continua a usare first-seen retrieval e Source Registry resta DISCOVERED.
+
+**Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
