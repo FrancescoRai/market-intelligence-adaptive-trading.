@@ -612,3 +612,13 @@ def test_analyze_features_wires_session_tpo_proxy():
     assert "bar_range_tpo=bar_range_tpo" in source
     assert '"bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet")' in source
     assert 'analyze.add_argument("--tpo-config"' in source
+
+def test_analyze_features_wires_initial_balance_levels():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .initial_balance import build_session_initial_balance" in source
+    assert "initial_balance = build_session_initial_balance(" in source
+    assert '"initial_balance": initial_balance' in source
+    assert "initial_balance=initial_balance" in source
+    assert '"initial_balance_file": (initial_balance, "initial_balance.parquet")' in source
+    assert 'analyze.add_argument("--initial-balance-config"' in source
