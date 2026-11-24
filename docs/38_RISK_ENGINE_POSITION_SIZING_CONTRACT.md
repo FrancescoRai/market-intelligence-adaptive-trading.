@@ -171,3 +171,18 @@ Creato `src/market_intelligence/risk_engine.py` con:
 La funzione non legge posizioni aperte, margine, storage o MT5 e non approva/esegue ordini. La sua uscita è soltanto una size candidata: non sostituisce il Risk Gate completo. La policy freshness/skew e l'aggregazione dell'esposizione restano controlli esterni obbligatori prima di qualsiasi decisione.
 
 Aggiunti casi deterministici in `tests/test_risk_engine.py` per LONG/SHORT, griglia, cap, budget insufficiente, stop errato, freshness, identità, valuta/unità, cost buffer e riproducibilità. Test NON ESEGUITI; nessun import/lint/CI.
+
+
+## 11. Hardening runtime — policy validity e account scope (24 novembre 2026)
+
+La prima implementazione ora richiede anche:
+- RiskPolicy.account_scope, che deve coincidere con lo scope pseudonimo dell'AccountSnapshot;
+- valid_from e valid_until timezone-aware; la finestra è semiaperta [valid_from, valid_until);
+- TradeProposal.proposed_at timezone-aware; la policy deve essere valida all'istante della proposta;
+- approval_reference non vuoto, conservato nell'output per tracciabilità.
+
+Policy fuori finestra o associata a un account diverso → REJECTED. Timestamp/finestra mancanti o non validi e approval reference assente → INSUFFICIENT_DATA. Il riferimento di approvazione è un identificatore di audit fornito dal livello applicativo: questa slice non verifica firme digitali o autenticità della persona approvante.
+
+PositionSizingResult conserva account scope, validità, approval reference e proposed_at insieme agli snapshot IDs. Test aggiunti per policy scaduta/non ancora valida, scope errato, approval reference assente e timestamp naive. Test NON ESEGUITI.
+
+Questo hardening non amplia il candidate sizing a Risk Gate: esposizione aperta, pending orders, margine post-trade, daily loss, drawdown, correlazioni e freshness/skew TTL restano fuori dal modulo.
