@@ -1275,3 +1275,19 @@ Implementazione statica — 24 novembre 2026:
 Confini e rischi: nessuna modifica schema SQLite, nessuna dipendenza da A-015/A-016; il file-based store è una prima persistenza e non ha ancora recovery manager o integrazione CLI/Scenario Engine. Un crash durante la scrittura può lasciare un record incompleto: il loader fallisce chiuso rilevando JSON/hash non validi. Nessuna probabilità o metrica di edge viene prodotta. Non è causal replay o calibrazione.
 
 Stato: codice e test scritti; test NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment. Gate metodologico docs/17 §32.4 resta NON CHIUSO.
+
+
+
+## A-047 — Market History Context multi-orizzonte
+
+Gap: il runtime archiviava lo storico OHLC e calcolava feature sull'intera serie, ma analyze-mtf esponeva principalmente l'ultimo stato per timeframe. Mancava un riepilogo esplicito del contesto storico precedente al cutoff.
+
+Implementazione statica:
+- aggiunto src/market_intelligence/market_history.py;
+- aggregazione per timeframe di barre chiuse in periodi daily/weekly/monthly;
+- filtro point-in-time con available_at = apertura della barra successiva e cutoff as_of;
+- OHLC aggregato, bar_count, range, return, ultimo regime e volatility_ratio se disponibili;
+- integrazione in cmd_analyze_mtf con --history-days e --history-timezone;
+- test contrattuali tests/test_market_history.py.
+
+Limiti: periodi di calendario, non sessioni broker; non implementa analoghi storici, etichette Wyckoff/AMD, session calendar, corporate/options/news/macro historical vintages o decision replay. Dipende dalla presenza dello storico OHLC/features locale. Test NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
