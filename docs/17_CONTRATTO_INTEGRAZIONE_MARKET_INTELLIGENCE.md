@@ -982,6 +982,14 @@ Regole:
 
 Il primo adapter Treasury utilizza questo contratto e mantiene il limite della fonte. La presenza dell'adapter non chiude GAP-I01/I02 e non autorizza l'integrazione di segnali macro nell'Opportunity/Risk Engine.
 
+### 32.7 Treasury curve feature calculation
+
+Le prime feature derivate da macro_data sono calcoli deterministici versionati, non metodologie o forecast:
+- 2s10s nominal slope = nominal 10Y − nominal 2Y, convertito da percentuali annue a basis points.
+- 10Y breakeven proxy = nominal 10Y − real 10Y, stessa observation_date, convertito in basis points. Il nome resta proxy perché inflation-risk premium e TIPS-liquidity premium non sono separati.
+
+Requisiti: tutte le osservazioni devono avere source ID registrato, unità PERCENT_PER_ANNUM, observation_id verificabile, first-seen/publication availability point-in-time e cutoff non precedente ad available_at. Non si combinano date differenti; non si interpola né forward-filla. Se una dipendenza manca, la feature non viene prodotta. Il feature record conserva dependency_group e observation IDs originari. Nessuna relazione causale o direzione di mercato viene inferita.
+
 ## 33. Piano di test causali
 
 La specifica eseguibile dei casi deterministici è in docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md. Include fixture/aspettative per FVG/BPR, sweep, Reference Registry/OB, trend/momentum, rejection/acceptance, ATR, sessioni, volume, event graph e idempotenza.
