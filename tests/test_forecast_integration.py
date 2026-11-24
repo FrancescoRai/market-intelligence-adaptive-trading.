@@ -12,9 +12,12 @@ def context_with_scenarios(statuses):
             "scenario_id": scenario_id,
             "horizon_minutes": 60,
             "evaluation": {
-                "metric": "scenario_state",
-                "success_condition": "scenario status remains ACTIVE through horizon",
-                "evaluation_window_minutes": 60,
+                "schema_version": "forecast-evaluation/0.1.0",
+                "metric": "closed_bar_threshold",
+                "timeframe": "M15",
+                "field": "close",
+                "operator": "gt",
+                "threshold": 21000,
             },
         }
         result = {
