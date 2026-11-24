@@ -455,3 +455,10 @@ Aggiunto src/market_intelligence/market_history.py e collegato al comando analyz
 Nuovi parametri CLI: --history-days (default 90) e --history-timezone (default UTC). Il risultato viene incluso in multi_timeframe_context.json sotto historical_context. Questa slice permette di iniziare la lettura del contesto precedente alla data di avvio, se lo storico è stato acquisito e archiviato.
 
 Limiti: non è ancora un motore di analoghi storici, non etichetta fasi Wyckoff/AMD, non interpreta sessioni/holiday del broker e non ricostruisce vintage macro/news/options non archiviate. Non sostituisce il replay causale di forecast e decisioni. Test scritti in tests/test_market_history.py ma NON ESEGUITI.
+
+
+### 24 novembre 2026 — Forecast Ledger integrato nel flusso MTF
+
+La pipeline analyze-mtf può ora, solo su opt-in, congelare le valutazioni dello Scenario Engine nel Forecast & No-Trade Ledger. Il bridge è src/market_intelligence/forecast_integration.py; la CLI espone --record-forecast-ledger. Il flag richiede scenari configurati con evaluation rule esplicita e rifiuta un cutoff --as-of manuale, per evitare di spacciare un replay storico per emissione live.
+
+Ogni scenario ACTIVE produce un FORECAST condizionale; ogni stato non attivo produce un NO_TRADE specifico per scenario. Non si usa majority voting. Il record conserva regole originali, risultati trigger/invalidation, evidenze e available_at, cutoff, orizzonte, versioni e hash del contesto. Questo non autorizza ordini e non misura outcome: la prossima tranche è un outcome evaluator point-in-time che usa soltanto la regola congelata e i dati disponibili dopo la fine dell'orizzonte.
