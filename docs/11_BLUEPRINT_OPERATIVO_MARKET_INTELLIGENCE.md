@@ -440,3 +440,18 @@ Ordine di sviluppo immediato:
 6. costruire benchmark, replay causale, walk-forward e calibrazione; solo dopo valutare opportunity routing e successive fasi operative.
 
 Il completamento tecnico di un modulo non equivale a validazione statistica o autorizzazione al trading.
+
+
+
+### 24 novembre 2026 — Prima slice Market History Context collegata ad analyze-mtf
+
+Aggiunto src/market_intelligence/market_history.py e collegato al comando analyze-mtf. Per ogni timeframe richiesto il modulo:
+- seleziona esclusivamente barre chiuse dimostrabili al cutoff as_of (available_at = apertura della barra successiva);
+- costruisce riepiloghi giornalieri, settimanali e mensili su una finestra lookback configurabile;
+- conserva OHLC aggregato, numero barre, rendimento del periodo, range, regime e volatility ratio quando presenti;
+- dichiara timezone e base di aggregazione; la base è un periodo di calendario, non una sessione broker;
+- espone copertura e periodi in corso, senza inferire dati mancanti.
+
+Nuovi parametri CLI: --history-days (default 90) e --history-timezone (default UTC). Il risultato viene incluso in multi_timeframe_context.json sotto historical_context. Questa slice permette di iniziare la lettura del contesto precedente alla data di avvio, se lo storico è stato acquisito e archiviato.
+
+Limiti: non è ancora un motore di analoghi storici, non etichetta fasi Wyckoff/AMD, non interpreta sessioni/holiday del broker e non ricostruisce vintage macro/news/options non archiviate. Non sostituisce il replay causale di forecast e decisioni. Test scritti in tests/test_market_history.py ma NON ESEGUITI.
