@@ -1,5 +1,6 @@
 """Causal three-candle Fair Value Gap detection."""
 from __future__ import annotations
+import math
 import pandas as pd
 
 
@@ -86,6 +87,8 @@ def track_fvg_interactions(bars: pd.DataFrame, fvg_events: pd.DataFrame) -> pd.D
         data[field] = pd.to_numeric(data[field], errors="coerce")
     if data["time"].isna().any() or data[["high", "low", "close"]].isna().any().any():
         raise ValueError("Invalid timestamps or OHLC values in FVG interaction input")
+    if not all(math.isfinite(float(value)) for value in data[["high", "low", "close"]].to_numpy().ravel()):
+        raise ValueError("Non-finite OHLC values in FVG interaction input")
     if data["time"].duplicated().any():
         raise ValueError("Duplicate timestamps in FVG interaction input")
     if (data["high"] < data["low"]).any():
@@ -99,14 +102,20 @@ def track_fvg_interactions(bars: pd.DataFrame, fvg_events: pd.DataFrame) -> pd.D
     )
     if events["available_at"].isna().any():
         raise ValueError("Invalid FVG available_at timestamp")
+    if events["fvg_id"].isna().any() or events["fvg_id"].duplicated().any():
+        raise ValueError("Missing or duplicate FVG identity")
     records = []
 
     for gap in events.sort_values("available_at").to_dict(orient="records"):
         direction = str(gap["direction"])
         lower, upper = float(gap["lower"]), float(gap["upper"])
-        if direction not in ("BULLISH", "BEARISH") or lower >= upper:
+        if (direction not in ("BULLISH", "BEARISH") or not math.isfinite(lower)
+                or not math.isfinite(upper) or lower >= upper):
             raise ValueError("Invalid FVG direction or boundaries")
-        midpoint = float(gap.get("midpoint", (lower + upper) / 2))
+        raw_midpoint = gap.get("midpoint")
+        midpoint = float(raw_midpoint) if pd.notna(raw_midpoint) else (lower + upper) / 2
+        if not math.isfinite(midpoint) or not lower <= midpoint <= upper:
+            raise ValueError("Invalid FVG midpoint")
         source_timeframe = gap.get("source_timeframe", "UNKNOWN")
         source = gap.get("source", "UNKNOWN")
         emitted = set()
