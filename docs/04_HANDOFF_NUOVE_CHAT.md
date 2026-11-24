@@ -2321,3 +2321,20 @@ Nota di integrità: SHA-256 rileva mismatch del payload ma non è una firma digi
 HEAD codice/test: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
 
 La tranche A-057 è ora integrata nella ricerca degli episodi: collegamenti esatti a decisioni, forecast, outcome e No-Trade Sessions. Rileggere `decision_memory.py`, `episodic_memory.py`, i comandi CLI e `tests/test_decision_memory.py` / `tests/test_episodic_memory.py` prima di proseguire. Test NON ESEGUITI; non eseguire runtime/CI senza autorizzazione.
+
+
+
+## Handoff — A-017 account identifier minimization (24 novembre 2026)
+
+A-017 è stato corretto staticamente nel percorso di output MT5:
+- `MT5Adapter.account_context()` non restituisce più `login`;
+- `cmd_mt5_check()` stampa il contesto senza identificativo account;
+- aggiunto `test_account_context_omits_account_login` in `tests/test_mt5_risk_snapshots.py`.
+
+Commit:
+- `c953f5339d33daa6d4b62bcf61508c35037d8174` — rimozione login dal contesto;
+- `61ee95e263d834123a24154c441300b8d89b1d59` — test statico;
+- `1243f489c323bf2f59de213b0e7cd2b0e25a55d8` — aggiornamento audit;
+- `1c4208e146153b541d754f3cf80e7b098bbed7b0` — registro.
+
+Test NON ESEGUITO. Nessun import/CLI/MT5/lint/CI/Actions. La correzione copre il percorso corrente; resta una verifica statica più ampia di log e report preesistenti.
