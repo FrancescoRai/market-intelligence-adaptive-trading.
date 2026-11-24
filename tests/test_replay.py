@@ -176,7 +176,7 @@ def test_replay_macro_observation_enters_only_at_first_seen_availability():
 def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     event_id = "BLS_CPI:2026-11"
 
-    def event(scheduled_at: str, available_at: str):
+    def event(scheduled_at: str, available_at: str, scheduled_local: str):
         version_id = hashlib.sha256(
             f"{event_id}:{scheduled_at}:{available_at}".encode("utf-8")
         ).hexdigest()
@@ -190,7 +190,7 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
             "event_title": "Consumer Price Index",
             "provider": "BLS",
             "reference_period": "2026-11",
-            "scheduled_local": "2026-12-10T08:30:00",
+            "scheduled_local": scheduled_local,
             "scheduled_timezone": "America/New_York",
             "scheduled_at": scheduled_at,
             "schedule_source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
@@ -207,10 +207,12 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     first = event(
         "2026-12-10T13:30:00+00:00",
         "2026-11-24T13:15:00+00:00",
+        "2026-12-10T08:30:00",
     )
     revised = event(
-        "2026-12-10T14:00:00+00:00",
+        "2026-12-11T13:30:00+00:00",
         "2026-11-24T13:30:00+00:00",
+        "2026-12-11T08:30:00",
     )
     report = build_scenario_replay(
         instrument="NAS100",
