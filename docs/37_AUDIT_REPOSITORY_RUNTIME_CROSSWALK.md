@@ -1509,3 +1509,25 @@ Review statica: Decision Memory e No-Trade Sessions sono append-only; le query e
 
 **Verification status:** static source and test review only. Tests NOT EXECUTED; no import, lint, CLI, network acquisition, replay, backtest, CI/Actions, MT5, order or deployment performed.
 
+
+
+## A-060 — Macro release event-version linkage and publisher statement classification
+
+**Status:** implemented statically in runtime; tests authored, not executed.
+
+Files:
+- `src/market_intelligence/release_verification.py`
+- `src/market_intelligence/cli.py`
+- `src/market_intelligence/macro_evidence_graph.py`
+- `tests/test_release_verification.py`
+- `tests/test_macro_evidence_graph.py`
+
+Changes:
+1. Release verification schema advanced to `macro-release-verification/0.2.0`, adding `event_version_id`, `event_version_source_id`, `event_version_link_status` and `publisher_statement_kind`.
+2. BLS CLI verification resolves the exact version from local BLS schedule snapshots and checks event ID, release code, reference period and source identity. A conflicting supplied scheduled time is rejected.
+3. BEA accepts an explicit external event-version reference but marks it `EXTERNAL_REFERENCE_UNVERIFIED`; no BEA calendar adapter exists yet.
+4. Missing calendar identity produces a deterministic `derived-unlinked:` ID with status `UNLINKED`, never a false verified link.
+5. Macro Evidence Graph exposes the event-version and statement classification. Legacy v0.1 records remain readable and are explicitly marked `LEGACY_UNLINKED` / `LEGACY_UNCLASSIFIED`.
+6. Added deterministic tests for publisher statement classification and exact calendar-version preservation.
+
+Static review only. No tests, imports, lint, CLI, live fetch, replay, backtest, CI/Actions, MT5, orders or deployment executed.
