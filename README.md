@@ -331,3 +331,8 @@ Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot
 ### BLS Macro Feature Engine — CPI/payroll calculations (24 novembre 2026)
 
 `bls_features.py` calcola CPI-U SA m/m e y/y e variazione m/m del livello total nonfarm in migliaia, con dipendenze esplicite da observation_version_id e selezione revision-aware al cutoff. Le feature sono CALCULATION, non consensus surprise o segnali. `analyze-macro` le include nel Macro Evidence Graph. Test scritti ma NON ESEGUITI.
+
+
+### BLS Release Calendar Engine (24 novembre 2026)
+
+`economic_calendar.py` acquisisce le pagine ufficiali BLS CPI ed Employment Situation, converte gli orari Eastern Time in UTC, conserva snapshot raw/normalized e versioni schedule first-seen. `sync-bls-release-calendar` richiede `--source-verified`; `analyze-macro` espone le prossime release note al cutoff in `release_calendar`. L'orario programmato non è prova di pubblicazione effettiva. BEA schedule e actual publication detection non sono ancora implementati; Source Registry DISCOVERED; test NON ESEGUITI.
