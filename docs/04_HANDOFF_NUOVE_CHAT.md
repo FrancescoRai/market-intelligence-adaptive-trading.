@@ -2236,7 +2236,7 @@ Il report di replay include ora:
 ## Handoff — 24 novembre 2026: BLS Release Calendar nel replay e negli episodi
 
 - `cmd_replay_scenarios` carica gli snapshot locali BLS release calendar da `data/macro/release_calendar/bls` tramite `load_bls_release_snapshots(as_of=None)`; loader esistente verifica raw HTML, hash e normalizzazione.
-- Il replay accetta `release_events` e, a ogni cutoff, seleziona solo versioni con first-seen `available_at <= cutoff`. Per ogni event_id usa l'ultima versione disponibile entro quel cutoff.
+- Il replay accetta `release_events` e, a ogni cutoff, seleziona solo versioni con first-seen `available_at <= cutoff`. Per ogni release_type usa l'ultimo snapshot completo disponibile entro quel cutoff, preservando anche la rimozione di eventi.
 - Il report espone `release_calendar` separato dal macro observation graph, con eventi noti/upcoming, event_version_id, scheduled_at, timezone, available_at e SHA-256.
 - Gli episodi raccolgono le versioni di schedule incontrate e i digest/event IDs all'inizio e alla fine.
 - `actual_published_at` resta null e `actual_release_verified=false`; il tempo schedulato non viene mai assunto come prova di pubblicazione.
