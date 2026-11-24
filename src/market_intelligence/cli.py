@@ -50,6 +50,7 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
 def cmd_analyze_macro(args: argparse.Namespace) -> int:
     """Build point-in-time Treasury curve features from verified local snapshots."""
     from .macro_features import build_treasury_curve_features
+    from .macro_evidence_graph import build_macro_evidence_graph
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
 
     settings.ensure_directories()
@@ -59,6 +60,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     try:
         records, archive_metadata = load_treasury_snapshots(source_root)
         context = build_treasury_curve_features(records, as_of=as_of)
+        context["evidence_graph"] = build_macro_evidence_graph(context)
         context["source_archive"] = archive_metadata
         temporary = target.with_suffix(target.suffix + ".tmp")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -80,6 +82,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "as_of": context["as_of"],
         "source_observation_count": context["source_observation_count"],
         "feature_count": context["feature_count"],
+        "evidence_graph_nodes": context["evidence_graph"]["node_count"],
+        "evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "latest_observation_date": context["latest_observation_date"],
         "latest_features": context["latest_features"],
         "verified_snapshots": archive_metadata["snapshot_count"],
