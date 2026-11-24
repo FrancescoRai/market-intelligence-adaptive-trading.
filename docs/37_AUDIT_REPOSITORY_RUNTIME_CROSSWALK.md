@@ -1194,3 +1194,18 @@ Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclus
 Le feature non sono consensus surprise, non ricostruiscono l'ora ufficiale di release e non producono bias. CPI è basato sulla serie SA selezionata; payroll è differenza di livelli, non una dichiarazione di NFP headline surprise. API v1 continua a usare first-seen retrieval e Source Registry resta DISCOVERED.
 
 **Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+
+## A-042 — Treasury snapshot archive metadata poteva esporre snapshot successivi ad as_of
+
+**Rilievo:** analyze-macro filtrava le osservazioni Treasury durante il calcolo delle feature, ma load_treasury_snapshots() caricava e conteggiava tutti gli snapshot archiviati. In un replay storico, il source_archive poteva quindi riportare snapshot_count/observation_record_count di acquisizioni successive al cutoff, pur senza usare i relativi valori nelle feature.
+
+**Remediation statica — 24 novembre 2026:**
+- load_treasury_snapshots() accetta ora as_of opzionale, valida timezone e filtra sia i record restituiti sia i conteggi/metadata degli snapshot noti al cutoff;
+- analyze-macro passa as_of al loader Treasury, come già faceva per BLS;
+- aggiunto test per snapshot acquisito dopo il cutoff, che deve produrre zero record e zero snapshot nel source archive;
+- test CLI statico per verificare il passaggio del cutoff.
+
+Gli snapshot futuri vengono comunque letti e verificati come file, ma non entrano nell'output storico né nei conteggi/nomi/hash esposti dal loader. Test aggiunti ma NON ESEGUITI.
+
+**Stato:** CORRETTO STATICAMENTE; nessun import/test/lint/CI/Actions/replay/backtest eseguito.
