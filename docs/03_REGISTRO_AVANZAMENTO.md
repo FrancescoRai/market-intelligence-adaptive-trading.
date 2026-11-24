@@ -1419,3 +1419,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Test scritti, NON eseguiti.
 - Commit runtime: `b1b16c4f`; commit test: `6974c344`, `dbb050ce`.
 - A-015 non validato e non chiuso; A-016 resta bloccato.
+
+
+## 2026-11-24 — avvio linea bot: Risk Engine position sizing
+
+- Creato `docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md` per il primo nucleo deterministico di calcolo della size candidata.
+- Specificati input espliciti, rischio monetario per lotto, cost buffer, valuta, freshness, volume grid e arrotondamento per difetto.
+- Distinzione obbligatoria: `SIZED_CANDIDATE` non significa `APPROVED`; il Risk Gate completo resta responsabile di margine, esposizione, limiti giornalieri, drawdown e correlazioni.
+- Rilevata dipendenza: verificare la semantica del tick value avverso MT5/broker; il campo storage `tick_value` non è ancora provato equivalente.
+- Solo documentazione; nessun runtime o test modificato/eseguito. Nessun ordine.
