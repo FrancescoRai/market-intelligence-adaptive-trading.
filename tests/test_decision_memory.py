@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from market_intelligence.forecast_ledger import record_forecast
 from market_intelligence.decision_memory import (
     DecisionMemoryConflict,
     DecisionMemoryError,
@@ -117,7 +118,7 @@ def test_conflicting_decision_id_is_rejected(tmp_path):
         record_decision(tmp_path, changed)
 
 
-def test_no_trade_session_requires_explicit_zero_execution_verification(tmp_path):
+def test_no_trade_session_can_declare_unverified_execution_status(tmp_path):
     record_decision(tmp_path, decision_record())
     session = record_no_trade_session(tmp_path, no_trade_session())
     assert session.exists()
@@ -142,6 +143,44 @@ def test_reconciled_zero_requires_evidence_and_user_attestation_requires_identit
     })
     with pytest.raises(DecisionMemoryError, match="attested_by"):
         record_no_trade_session(tmp_path, attested)
+
+\n
+def test_decision_forecast_reference_uses_separate_forecast_ledger_root(tmp_path):
+    forecast_root = tmp_path / "forecast_ledger"
+    record_forecast(forecast_root, {
+        "forecast_id": "fc_prior_scenario",
+        "record_type": "FORECAST",
+        "instrument": "NAS100",
+        "timeframe": "M15",
+        "issued_at": "2026-11-24T12:58:00Z",
+        "information_cutoff": "2026-11-24T12:57:00Z",
+        "horizon_start_at": "2026-11-24T12:58:00Z",
+        "horizon_end_at": "2026-11-24T14:00:00Z",
+        "model_version": "scenario-engine/0.2.0",
+        "scenario": {
+            "scenario_id": "amd_distribution",
+            "hypothesis": "BEARISH",
+            "statement": "Conditional downside scenario",
+            "trigger": {"field": "close", "operator": "lt", "value": 21000},
+            "invalidation": {"field": "close", "operator": "gt", "value": 21100},
+        },
+        "evaluation": {
+            "schema_version": "forecast-evaluation/0.1.0",
+            "metric": "closed_bar_threshold",
+            "timeframe": "M15",
+            "field": "close",
+            "operator": "lt",
+            "threshold": 21000,
+        },
+        "evidence_refs": [],
+    })
+    record = decision_record(forecast_refs=[{"forecast_id": "fc_prior_scenario"}])
+    record_decision(tmp_path, record, forecast_root=forecast_root)
+    stored = load_decision(
+        tmp_path, record["decision_id"], forecast_root=forecast_root
+    )
+    assert stored["forecast_refs"][0]["forecast_id"] == "fc_prior_scenario"
+
 
 
 def test_no_trade_session_must_reference_existing_decisions(tmp_path):
