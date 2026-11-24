@@ -491,7 +491,10 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
             "extraction_method": "PUBLISHER_HTML_TABLE_EXACT_CELL",
             "extractor_version": "macro-release-tables/0.1.0",
             "epistemic_class": "OBSERVATION",
-            **extraction,
+            **{
+                key: value for key, value in extraction.items()
+                if key != "numeric_value"
+            },
         })
         actual_root = settings.data_dir / "macro" / "actual_observations"
         destination = record_macro_actual_observation(actual_root, record)
