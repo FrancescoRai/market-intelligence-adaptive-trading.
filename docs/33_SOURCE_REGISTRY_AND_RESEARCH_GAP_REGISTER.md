@@ -82,6 +82,7 @@ I riferimenti elencati sono identificati nelle ricerche e nei documenti preceden
 | SRC-OPTIONS-CME-GREEKS-UNK-A | CME, *Option Greeks* | F | Official technical education | DISCOVERED | Materiale didattico; non fonte di inventory dealer |
 | SRC-POSITION-CFTC-COT-UNK-A | CFTC, metodologia e classificazioni Commitments of Traders | H | Official methodology/data documentation | DISCOVERED | Verificare report type, timestamp e classificazioni |
 | SRC-TREASURY-DAILY-RATES-XML-2026-A | U.S. Treasury, Daily Treasury Interest Rate XML Feed | I/G | Official government data feed | DISCOVERED | Endpoint nominal/real daily yield curve; documentata copertura nominal dal 1990 e real dal 2003; release timestamp, vintage/revision history e licenza del feed specifico da verificare; first-seen snapshot non ricostruisce la pubblicazione storica |
+| SRC-BLS-PUBLIC-DATA-API-V1-2026-A | U.S. Bureau of Labor Statistics, Public Data API v1 | I | Official government data API | DISCOVERED | Candidate per CPI-U all items SA (CUSR0000SA0) e total nonfarm SA (CES0000000001). API v1: max 25 query/day, 25 series/query, 10 anni/query; solo valori osservativi e footnotes, senza series metadata o vintage timestamp; documentato un giorno di lag pubblicazione→API. `available_at` resta first-seen retrieval; release timestamp non dedotto. Terms richiedono data di retrieval e disclaimer BLS. Endpoint/coverage/terms ancora da validare end-to-end prima di promuovere lo stato. |
 | SRC-OPTIONS-CBOE-0DTE-UNK-A | Cboe, ricerca/studi 0DTE citati in docs/27 e docs/30 | F | Exchange research | DISCOVERED | Identificare ogni documento separatamente prima di citare risultati |
 | SRC-OPTIONS-SSRN-0DTE-2026-A | Working paper SSRN 2026 su possibile volatility dampening SPX | F | Working paper | DISCOVERED | Identità/autori/versione da riconciliare; non peer-reviewed |
 | SRC-OPTIONS-SSRN-PINNING-2026-A | Working paper SSRN su assenza di pinning nel campione 2016–25 | F | Working paper | DISCOVERED | Identità/autori/versione da riconciliare; non peer-reviewed |
@@ -196,3 +197,18 @@ I Source ID canonici SRC-001…SRC-086 del corpus utente restano quelli assegnat
 ## 12. Prima review approfondita di fonte tecnica
 
 SRC-024 è collegato al dossier source-backed [docs/35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md](35_DOSSIER_PRICE_ACTION_GALEN_WOODS.md). La Library ha restituito versione 1, 143 pagine e il testo delle PDF pp.2–50 è stato revisionato; docs/21 già riportava pp.114–134 come lettura parziale precedente. Stato complessivo resta PARTIAL/PAGE_REVIEW, non VERIFIED o REVIEWED. Il dossier conserva definizioni e localizzatori, senza promuovere le interpretazioni dell'autore a fatti o edge.
+
+
+### BLS Public Data API v1 — candidato actual CPI/Payroll (24 novembre 2026)
+
+Fonti ufficiali esaminate:
+- API v1 signatures: https://www.bls.gov/developers/api_signature.htm
+- API FAQ e limiti v1/v2: https://www.bls.gov/developers/api_faqs.htm
+- API features e lag: https://www.bls.gov/developers/api_features.htm
+- Terms of Service: https://www.bls.gov/developers/termsOfService.htm
+- CPI series ID codes: https://www.bls.gov/cpi/factsheets/cpi-series-ids.htm
+- Total nonfarm series CES0000000001: https://www.bls.gov/opub/mlr/2023/article/job-openings-reach-record-highs-in-2022-as-the-labor-market-recovery-continues.htm
+
+Il runtime implementa un allowlist iniziale di due serie, parser mensile, preservazione footnotes, skip esplicito della riga annual average M13, raw JSON + snapshot normalizzato con hash e deduplica dei record identici tra acquisizioni. Revisioni con valori diversi restano record first-seen distinti. Il loader filtra per as_of e verifica raw hash, schema, serie/unità, retrieval/availability, source record ID e observation identity.
+
+Limiti noti: API v1 non restituisce release timestamp, vintage history o metadata completi; la documentazione segnala un giorno di ritardo tra pubblicazione e disponibilità via API. Il consenso di mercato non è fornito. Nessuna sorpresa macro o NFP headline consensus viene inventata. `--source-verified` resta gate manuale; Source Registry DISCOVERED; nessun download live eseguito.
