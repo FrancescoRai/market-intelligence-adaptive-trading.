@@ -349,6 +349,7 @@ def load_bls_release_snapshots(
     root_resolved = root.resolve()
     by_version: dict[str, dict[str, Any]] = {}
     last_schedule_by_event: dict[str, str] = {}
+    latest_snapshot_events_by_type: dict[str, list[dict[str, Any]]] = {}
     snapshot_count = 0
     hashes = []
     names = []
@@ -418,6 +419,7 @@ def load_bls_release_snapshots(
             snapshot_count += 1
             hashes.append(raw_hash)
             names.append(snapshot_path.name)
+            latest_snapshot_events_by_type[release_type] = events
             for event in events:
                 event_id = event["event_id"]
                 scheduled_at = event["scheduled_at"]
@@ -441,5 +443,13 @@ def load_bls_release_snapshots(
         "event_version_count": len(result),
         "raw_payload_hashes": sorted(set(hashes)),
         "snapshot_files": sorted(names),
+        "current_schedule_events": sorted(
+            (
+                event
+                for event_list in latest_snapshot_events_by_type.values()
+                for event in event_list
+            ),
+            key=lambda item: (item["scheduled_at"], item["event_id"]),
+        ),
         "as_of": cutoff.isoformat() if cutoff is not None else None,
     }
