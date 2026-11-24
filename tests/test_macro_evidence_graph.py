@@ -45,7 +45,7 @@ def macro_context():
 def test_macro_evidence_graph_links_calculations_to_exact_source_observations():
     graph = build_macro_evidence_graph(macro_context())
 
-    assert graph["schema_version"] == "macro-evidence-graph/0.2.0"
+    assert graph["schema_version"] == "macro-evidence-graph/0.3.0"
     assert graph["instrument"] == "US_MACRO"
     assert graph["timeframe"] == "DAILY"
     assert graph["node_count"] == 5
@@ -253,4 +253,105 @@ def test_macro_evidence_graph_rejects_verified_event_link_without_source_id():
     )]
 
     with pytest.raises(ValueError, match="requires event_version_source_id"):
+        build_macro_evidence_graph(context)
+
+
+
+def _release_schedule_event(**overrides):
+    event = {
+        "schema_version": "economic-release-event/0.1.0",
+        "event_id": "BLS_CPI:2026-11",
+        "event_version_id": "bls-version-nov-2026",
+        "source_id": "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+        "event_code": "BLS_CPI",
+        "event_title": "Consumer Price Index",
+        "reference_period": "2026-11",
+        "scheduled_at": "2026-12-10T13:30:00Z",
+        "retrieved_at": "2026-11-24T09:00:00Z",
+        "available_at": "2026-11-24T09:00:00Z",
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+        "epistemic_class": "OBSERVATION",
+        "event_status": "SCHEDULED",
+        "schedule_source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    }
+    event.update(overrides)
+    return event
+
+
+def _consensus_observation(**overrides):
+    from market_intelligence.consensus_ledger import validate_consensus_observation
+
+    record = {
+        "schema_version": "macro-consensus-observation/0.1.0",
+        "event_id": "BLS_CPI:2026-11",
+        "event_version_id": "bls-version-nov-2026",
+        "event_version_source_id": "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+        "metric_id": "CPI_U_ALL_ITEMS_MOM_SA",
+        "measure_definition": "CPI-U all items month-over-month seasonally adjusted",
+        "unit": "PERCENT",
+        "reference_period": "2026-11",
+        "seasonal_adjustment": "SA",
+        "rate_basis": "MOM",
+        "release_stage": "INITIAL",
+        "value": "0.2",
+        "forecast_type": "PROVIDER_CONSENSUS",
+        "provider_id": "PROVIDER-EXAMPLE",
+        "source_family_id": "SURVEY-FAMILY-EXAMPLE",
+        "source_edition_id": "edition-2026-12-10-0900",
+        "aggregation_method": "MEDIAN",
+        "source_family_count": 12,
+        "provider_updated_at": "2026-11-24T08:59:00Z",
+        "first_seen_at": "2026-11-24T09:00:00Z",
+        "available_at": "2026-11-24T09:00:00Z",
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+        "event_version_link_status": "VERIFIED_LOCAL_SCHEDULE_VERSION",
+        "historical_availability_basis": "CURRENT_SYSTEM_CAPTURE",
+        "scheduled_at": "2026-12-10T13:30:00Z",
+        "source_payload_sha256": "c" * 64,
+        "source_payload_hash_basis": "NORMALIZED_INPUT_FIELDS",
+    }
+    record.update(overrides)
+    normalized = validate_consensus_observation(record)
+    normalized["cutoff_verified"] = True
+    return normalized
+
+
+def test_macro_graph_links_consensus_and_release_verification_to_exact_schedule_version():
+    context = macro_context()
+    context["release_calendar_events"] = [_release_schedule_event()]
+    context["release_verifications"] = [release_verification(
+        event_id="BLS_CPI:2026-11",
+        event_version_id="bls-version-nov-2026",
+        event_version_source_id="SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+        event_version_link_status="VERIFIED_LOCAL_SCHEDULE_VERSION",
+    )]
+    context["consensus_observations"] = [_consensus_observation()]
+
+    graph = build_macro_evidence_graph(context)
+    schedule_node = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_RELEASE_SCHEDULE_VERSION"
+    )
+    consensus_node = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_CONSENSUS_OBSERVATION"
+    )
+    assert consensus_node["payload"]["point_in_time_eligible"] is True
+    assert consensus_node["payload"]["value"] == "0.2"
+    assert any(
+        edge["source_node_id"] == consensus_node["node_id"]
+        and edge["target_node_id"] == schedule_node["node_id"]
+        and edge["relation"] == "EXPECTATION_FOR_EVENT_VERSION"
+        for edge in graph["edges"]
+    )
+    assert graph["source_coverage"]["macro_consensus_observations"]["pre_release_verified_nodes"] == 1
+
+
+def test_macro_graph_rejects_consensus_not_verified_at_cutoff():
+    context = macro_context()
+    record = _consensus_observation()
+    record["cutoff_verified"] = False
+    context["consensus_observations"] = [record]
+
+    with pytest.raises(ValueError, match="not verified available at the graph cutoff"):
         build_macro_evidence_graph(context)
