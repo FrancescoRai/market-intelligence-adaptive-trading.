@@ -825,6 +825,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         release_events, _release_archive = load_bls_release_snapshots(
             release_calendar_root, as_of=None
         )
+        release_schedule_snapshots = _release_archive.get("schedule_snapshots", [])
         for archive_name, archive_root in (
             ("treasury", treasury_root), ("bls", bls_root),
             ("release_calendar", release_calendar_root),
@@ -875,7 +876,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
             max_snapshots=args.max_snapshots,
             input_hashes=input_hashes,
             macro_observations=macro_observations,
-            release_events=release_events,
+            release_schedule_snapshots=release_schedule_snapshots,
         )
         target = (
             settings.data_dir / "replays" / safe_symbol
@@ -901,6 +902,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         "episode_count": report["episode_count"],
         "macro_observations_loaded": len(macro_observations),
         "release_events_loaded": len(release_events),
+        "release_schedule_snapshots_loaded": len(release_schedule_snapshots),
         "release_calendar_included": report["parameters"]["release_calendar_included"],
         "macro_context_included": report["parameters"]["macro_observations_included"],
         "scenario_status_counts": report["scenario_status_counts"],
