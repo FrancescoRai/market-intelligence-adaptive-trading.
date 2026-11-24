@@ -1739,3 +1739,11 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Gli snapshot successivi vengono comunque verificati per integrità, ma non compaiono nell'output storico o nei conteggi esposti.
 - Test aggiunti in tests/test_treasury_rates.py e test statico CLI in tests/test_cli.py; NON ESEGUITI. Audit A-042 aggiunto in docs/37; docs/02, docs/17 e tests README aggiornati.
 - Nessun import/test/lint/CI/Actions/replay/backtest/MT5/ordine eseguito.
+
+## 2026-11-24 — Raw-to-normalized reconciliation Treasury/BLS (A-043)
+
+- Review statica: il raw hash e l'observation identity non dimostravano da soli che i record normalizzati derivassero davvero dal payload raw; un valore locale alterato con ID ricalcolato poteva superare quei controlli.
+- load_treasury_snapshots rianalizza ora XML raw con i parametri snapshot e confronta metadata e record normalizzati completi.
+- load_bls_snapshots rianalizza JSON raw con range/serie/retrieved_at registrati e confronta metadata e record completi, inclusi observation_id/version_id.
+- Test aggiunti per alterazione di value/raw_value con ID ricalcolati e payload raw invariato; loader deve fallire. NON ESEGUITI.
+- A-043 aggiunto a docs/37; docs/02, docs/17 e tests README aggiornati. La verifica prova coerenza raw→normalized, non autenticità crittografica della fonte.
