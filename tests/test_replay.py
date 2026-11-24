@@ -102,7 +102,8 @@ def test_replay_excludes_future_evidence_then_includes_it_when_available():
     assert active["source_replay_id"] == report["replay_id"]
     assert active["completeness"] == "PARTIAL_REPLAY_EPISODE"
     assert active["replay_cutoff_interval"]["snapshot_count"] == 2
-    assert len(report["snapshots"][1]["evidence_bundles"]) == 2
+    assert len(report["snapshots"][1]["evidence_bundle_summary"]) == 2
+    assert "ev_break" in active["data_available"]["technical_evidence"][0]["node_id"]
     assert "ev_break" in active["disagreements"]["BULLISH"]["unclassified"]
     assert "ev_break" in active["disagreements"]["BEARISH"]["unclassified"]
 
