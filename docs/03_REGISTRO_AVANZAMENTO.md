@@ -1603,3 +1603,29 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
 - Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
 - Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
+
+
+## 2026-11-24 — Scenario Engine multi-timeframe collegato alla pipeline
+
+**Obiettivo:** valutare scenari dichiarativi sul grafo Evidence unificato, senza voto tra timeframe e senza introdurre predicate metodologici.
+
+### Modifiche runtime
+- evidence_graph.py: schema 0.2.0; merge_evidence_graphs espone source_coverage_by_timeframe e rifiuta nodi con instrument/timeframe incoerente.
+- scenario_engine.py: output 0.2.0; supporta timeframe=MULTI, timeframes espliciti, condizioni con timeframe obbligatorio e required_sources tipizzati per timeframe. Missing timeframe/source => INSUFFICIENT_DATA; le condizioni restano separate per timeframe.
+- cli.py: helper condiviso per caricare la configurazione; analyze-mtf accetta --scenarios-config, valuta il grafo merged e salva gli scenari nel multi_timeframe_context.json. Compatibilità loader con scenario-config/0.1.0 e 0.2.0.
+- market_state.py: fallback Evidence Graph aggiornato allo schema 0.2.0.
+
+### Test
+Aggiunti/aggiornati test in test_evidence_graph.py, test_scenario_engine.py, test_cli.py, test_market_state.py e test_evidence_bundle.py. Coprono coverage per timeframe, identity mismatch, scenari MTF attivi/non confermati, assenza timeframe/sorgente, configurazione esplicita, immutabilità della configurazione e loader 0.2.0.
+
+**Test NON ESEGUITI.** Nessun import, lint, replay, backtest, CI/Actions, MT5 o ordine eseguito. Nessuna modifica al database SQLite o al Risk Engine. Nessun adapter metodologico.
+
+### Decisioni e limiti
+- Nessuna maggioranza tra timeframe: ogni condizione punta al timeframe dichiarato e tutte le condizioni trigger sono congiuntive.
+- Sorgente presente ma senza eventi non equivale a dato mancante né a prova contraria.
+- Nessuna probabilità, score, confluence o autorizzazione operativa.
+- Il gate docs/17 §32.4 resta NON CHIUSO.
+- A-015 runner presente ma NON VALIDATO; A-016 resta bloccato.
+
+**Commit runtime/test principali:** 19c98aba, 9353ffaa, d344ab47, 86f81c0, 5f12f17, 3572a5bb, 3ff2826d, 21ce305c, 46442469, aee5f4e6, c1c2d29a, 32693e58, 7761fc05, 37d151b2, 3b07883b, 3b44fdc3.
+**Prossimo passo:** proseguire con la linea Macro/Intermarket partendo da data contract, source registry, disponibilità/licenze/costi e provenienza; nessun provider va implementato prima della verifica della fonte e della semantica dei dati.
