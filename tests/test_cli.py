@@ -354,6 +354,19 @@ def test_replay_scenarios_cli_loads_and_hashes_macro_archives():
 
 
 
+
+def test_search_replay_memory_cli_is_registered_and_uses_exact_local_filters():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"search-replay-memory"' in source
+    assert "search_replay_episodes(" in source
+    assert 'settings.data_dir / "replays"' in source
+    assert 'search_memory.add_argument("--scenario-id"' in source
+    assert 'search_memory.add_argument("--status"' in source
+    assert 'search_memory.add_argument("--hypothesis"' in source
+
+
+
 def test_forecast_report_cli_is_registered_and_uses_local_ledger():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
