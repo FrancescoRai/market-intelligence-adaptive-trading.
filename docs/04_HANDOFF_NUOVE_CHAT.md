@@ -1585,3 +1585,12 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Commit test: `9baa68f0807774537d002d526c09c50212871b41`.
 - Test NON eseguiti.
 - Residuo: valutare altre clausole/constraint DDL non rappresentati dalle PRAGMA; il rilevamento CHECK è mirato, non un parser/compare completo dello schema. A-015 non è chiuso.
+
+
+### Ultimo micro-fix A-015 — scanner CHECK
+
+- Corretto in `storage.py` il salto dei commenti SQL `--`: il newline cercato è ora il carattere reale, non la sequenza letterale backslash+n.
+- Aggiunti due test: falso positivo CHECK in commento/literal e rilevamento CHECK effettivo.
+- Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
+- Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
+- Test non eseguiti; A-015 resta aperto.
