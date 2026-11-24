@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.2.0"
+MARKET_STATE_SCHEMA_VERSION = "0.3.0"
 ANALYSIS_VERSION = "mie-0.1.0"
 
 
@@ -27,6 +27,7 @@ def build_market_state(
     missing_information: list[str] | None = None,
     liquidity_pools: pd.DataFrame | None = None,
     liquidity_state_events: pd.DataFrame | None = None,
+    fvg_events: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -147,6 +148,10 @@ def build_market_state(
         "liquidity_state_events": records(
             liquidity_state_events if liquidity_state_events is not None else pd.DataFrame(),
             "event_time",
+        ),
+        "fair_value_gaps": records(
+            fvg_events if fvg_events is not None else pd.DataFrame(),
+            "available_at",
         ),
         "interpretations": [],
         "scenarios": [],
