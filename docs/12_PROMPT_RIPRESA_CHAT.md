@@ -132,3 +132,8 @@ Official Macro Actual Observation Ledger v0.1 implementato e collegato al graph.
 ### Checkpoint A-063 — 24 novembre 2026
 
 Aggiunti inspector e exact-cell parser per tabelle HTML ufficiali, con fingerprint, coordinate, label/header esatti, raw cell text e validazione Decimal. CLI: `inspect-macro-release-tables`, `extract-macro-actual`. Questo è un primitivo deterministico; non c'è ancora auto-discovery né catalogo selettori metrici CPI/PCE/Employment. La pagina primaria verificata è l'unica sorgente; BLS Employment Summary Table B separata necessita supplementary evidence. Test sintetici NON ESEGUITI e nessuna pagina reale processata.
+
+
+### Priorità aggiornata dopo A-063
+
+Il parser exact-cell generico è stato creato. Non ripartire da un altro contratto generale: proseguire con supplementary release evidence per le pagine tabellari separate, poi creare selector pack source-specific solo dopo aver ispezionato veri snapshot HTML locali. Prima validare CPI e BEA PIO sul primary page; Employment Situation richiede il collegamento della Summary Table B come supplementary evidence. Dopo i parser e le fixture reali, costruire crosswalk actual↔consensus; Decimal surprise e prior revision delta restano bloccati fino alla comparabilità.
