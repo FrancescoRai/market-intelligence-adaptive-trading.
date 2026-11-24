@@ -145,8 +145,24 @@ def test_reconciled_zero_requires_evidence_and_user_attestation_requires_identit
 
 
 def test_no_trade_session_must_reference_existing_decisions(tmp_path):
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(DecisionMemoryError, match="unavailable"):
         record_no_trade_session(tmp_path, no_trade_session())
+
+\n
+def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(tmp_path):
+    record_decision(tmp_path, decision_record())
+    outside = no_trade_session(session_end_at="2026-11-24T12:59:00Z")
+    with pytest.raises(DecisionMemoryError, match="outside its interval"):
+        record_no_trade_session(tmp_path, outside)
+
+    record_decision(tmp_path, decision_record(
+        decision_id="dec_other_instrument",
+        instrument="XAUUSD",
+    ))
+    mismatch = no_trade_session(decision_ids=["dec_other_instrument"])
+    with pytest.raises(DecisionMemoryError, match="instrument mismatch"):
+        record_no_trade_session(tmp_path, mismatch)
+
 
 
 def test_memory_payload_tampering_is_detected(tmp_path):
