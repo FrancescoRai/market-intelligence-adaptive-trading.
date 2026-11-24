@@ -373,3 +373,14 @@ La prossima implementazione Macro/Intermarket deve rispettare l'ordine §15: dat
 Il feed non espone nel contratto usato un publication timestamp storico verificato né una vintage/revision history completa. Perciò published_at resta null; available_at indica soltanto il primo momento di acquisizione da parte del sistema. I dati non possono essere retrodatati in replay anteriori a quel momento. Non vengono calcolati spread, breakeven o segnali direzionali in questa tranche.
 
 Il Source Registry resta DISCOVERED fino a verifica effettiva dell'endpoint, dei campi, dei termini/licenza, della copertura e della semantica. Codice e test deterministici sono presenti ma NON ESEGUITI; nessun download live è stato eseguito.
+
+
+### Treasury curve feature tranche — 24 novembre 2026
+
+È stato aggiunto macro_features.py e il comando analyze-macro. Il loader verifica che ogni snapshot abbia raw XML presente e hash SHA-256 coerente, e controlla source ID, source URL, first-seen timestamp e observation identity. Le feature vengono calcolate soltanto da osservazioni note al cutoff.
+
+Feature attuali:
+- US_TREASURY_2S10S_SLOPE_BP = nominal 10Y meno nominal 2Y, in basis points.
+- US_TREASURY_10Y_BREAKEVEN_PROXY_BP = nominal 10Y meno real 10Y, in basis points.
+
+Le due curve devono avere la stessa observation_date; non vengono interpolate o forward-filled. Il breakeven resta un proxy: non separa expected inflation, inflation-risk premium e TIPS-liquidity premium. Le feature sono CALCULATION, non forecast, causal claim o bias direzionale. Se manca una serie, la relativa feature resta assente e viene dichiarata nei missing inputs.
