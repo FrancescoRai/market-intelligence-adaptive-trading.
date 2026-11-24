@@ -525,3 +525,5 @@ def test_macro_release_table_inspection_and_exact_extraction_cli_are_registered(
     assert "table_fingerprint" in command
     assert "expected_row_label" in command
     assert "expected_column_header" in command
+    assert '"expected_cell_text"' in command
+    assert 'expected_cell_text != extraction["raw_cell_text"]' in command
