@@ -1409,3 +1409,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit test: `fbf54348`, `066764c9`, `94f8779e`.
 - Limite: canonicalizzazione conservativa, possibili rifiuti fail-closed su quoting semanticamente equivalente; nessuna accettazione permissiva.
 - Stato A-015: implementazione in review statica, NON validata/non chiusa. Test non eseguiti. A-016 bloccato; docs/17 §32.4 NON CHIUSO.
+
+
+## 2026-11-24 — A-015: correzione test e rollback v3
+
+- Corretto il test collation che richiamava un helper inesistente; ora interroga direttamente il fingerprint.
+- Aggiunti test failure-injection per rollback v3 in entrambi i percorsi S2 (creazione) e S2+MS (adozione), con verifica di schema, marker e conservazione snapshot.
+- Rimosso lo scanner CHECK separato: il confronto canonico del DDL completo copre CHECK e altri drift DDL senza duplicare tokenizer.
+- Test scritti, NON eseguiti.
+- Commit runtime: `b1b16c4f`; commit test: `6974c344`, `dbb050ce`.
+- A-015 non validato e non chiuso; A-016 resta bloccato.
