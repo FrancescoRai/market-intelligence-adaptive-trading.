@@ -110,7 +110,7 @@ def validate_macro_actual_observation(record: dict) -> dict:
     for field in (
         "event_id", "event_version_id", "release_verification_id",
         "metric_id", "measure_definition", "unit", "reference_period",
-        "seasonal_adjustment", "rate_basis", "publisher",
+        "publisher_release_reference_period", "seasonal_adjustment", "rate_basis", "publisher",
         "publisher_source_id", "source_reference", "extraction_method",
         "extractor_version", "source_evidence_sha256",
     ):
