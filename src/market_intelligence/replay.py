@@ -265,12 +265,16 @@ def build_replay_episodes(
                     for dependency in feature.get("derived_from_observation_ids", [])
                 ],
             },
-            "valid_time": {
+            "replay_cutoff_interval": {
                 "start_at": first_snapshot["as_of"],
                 "end_at": last_snapshot["as_of"],
                 "snapshot_count": len(segment),
                 "cutoff_times": [snapshot["as_of"] for snapshot, _ in segment],
             },
+            "valid_time_semantics": (
+                "Market event_time remains attached to each evidence record; episode boundaries "
+                "are replay cutoffs, not inferred market-event timestamps."
+            ),
             "transaction_time_semantics": (
                 "Each cutoff represents what the replay could know at that time. "
                 "Original source available_at/retrieved_at values remain in the "
@@ -327,7 +331,7 @@ def build_replay_episodes(
         close_segment(scenario_id, segment)
 
     episodes.sort(key=lambda item: (
-        item["valid_time"]["start_at"], item["scenario_id"], item["episode_id"]
+        item["replay_cutoff_interval"]["start_at"], item["scenario_id"], item["episode_id"]
     ))
     return episodes
 
