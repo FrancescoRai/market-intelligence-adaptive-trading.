@@ -239,3 +239,9 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 
 - [Daily Risk Ledger & Equity High-Water Mark](docs/44_DAILY_RISK_LEDGER_CONTRACT.md): specifica event sourcing append-only per P&L realizzato/non realizzato, costi, cash flow, trading-day calendar, daily loss, HWM/drawdown e riconciliazione point-in-time. Solo contratto: nessun runtime o accesso MT5; docs/17 §32.4 resta NON CHIUSO.
+
+
+
+## Market Intelligence pipeline — FVG integration
+
+The shared causal three-candle FVG detector is now wired into `analyze-features`. The command persists `fvg_events.parquet` and includes only events available by the Market State cutoff in the `fair_value_gaps` collection. This is a source-agnostic geometric primitive, not an AMD adapter, BPR detector, trade signal or execution instruction. Market State schema is now `0.3.0`; deterministic tests were added but not executed.
