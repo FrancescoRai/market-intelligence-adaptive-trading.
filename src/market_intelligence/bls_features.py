@@ -17,7 +17,7 @@ from .macro_data import stable_observation_id
 
 BLS_MACRO_FEATURES_VERSION = "bls-macro-features/0.1.0"
 BLS_FEATURE_SPECS = {
-    "BLS_CPI_U_ALL_ITEMS_SA": {
+    "BLS_CUSR0000SA0": {
         "mom": (
             "US_BLS_CPI_U_ALL_ITEMS_SA_MOM_PERCENT",
             "PERCENT",
