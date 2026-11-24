@@ -120,3 +120,20 @@ def test_macro_evidence_graph_rejects_feature_source_lineage_mismatch():
 
     with pytest.raises(ValueError, match="source_ids do not match"):
         build_macro_evidence_graph(context)
+
+
+
+def test_macro_evidence_graph_rejects_first_seen_basis_mismatch():
+    context = macro_context()
+    context["source_observations"][0]["availability_basis"] = "SOURCE_PUBLICATION_TIME"
+
+    with pytest.raises(ValueError, match="invalid availability_basis"):
+        build_macro_evidence_graph(context)
+
+
+def test_macro_evidence_graph_rejects_non_string_dependency_ids():
+    context = macro_context()
+    context["features"][0]["derived_from_observation_ids"] = [{"id": "not-an-id"}]
+
+    with pytest.raises(ValueError, match="source observation ID dependencies"):
+        build_macro_evidence_graph(context)
