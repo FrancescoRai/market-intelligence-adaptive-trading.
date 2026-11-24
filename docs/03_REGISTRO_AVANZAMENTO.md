@@ -1629,3 +1629,11 @@ Aggiunti/aggiornati test in test_evidence_graph.py, test_scenario_engine.py, tes
 
 **Commit runtime/test principali:** 19c98aba, 9353ffaa, d344ab47, 86f81c0, 5f12f17, 3572a5bb, 3ff2826d, 21ce305c, 46442469, aee5f4e6, c1c2d29a, 32693e58, 7761fc05, 37d151b2, 3b07883b, 3b44fdc3.
 **Prossimo passo:** proseguire con la linea Macro/Intermarket partendo da data contract, source registry, disponibilità/licenze/costi e provenienza; nessun provider va implementato prima della verifica della fonte e della semantica dei dati.
+
+
+### Chiusura tranche MTF — versione del contesto e review statica
+
+- multi_timeframe.py e test_multi_timeframe.py aggiornati al context schema 0.2.0 per includere la valutazione scenari.
+- Review statica finale: rimossa una definizione helper duplicata; validata la coerenza tra chiavi di source_coverage_by_timeframe e timeframe del grafo; normalizzati i selettori timeframe senza mutare la configurazione; corretta un'asserzione statica CLI non allineata al punto d'integrazione.
+- Test aggiuntivi per coverage map incoerente e whitespace nei selettori. Tutti i test restano NON ESEGUITI.
+- Commit di rifinitura: 924f7eb6, 9b7eff95, 5434df39, 3d1b3d44, 14f944f0, 238df14b, 19920fd5, d97efd91.
