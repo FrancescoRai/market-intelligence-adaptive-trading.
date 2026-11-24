@@ -1366,3 +1366,18 @@ Remediation statica:
 - test aggiunti per scadenza, not-yet-valid, scope, approval reference e timestamp invalidi.
 
 Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max skew non sono implementati; il modulo resta candidate sizing, non Risk Gate. Nessun open/pending exposure, margin estimator, daily risk ledger, drawdown o portfolio aggregation. Test NON ESEGUITI.
+
+## A-053 — Causal replay non includeva il dominio macro point-in-time
+
+**Rischio:** il replay storico dello Scenario Engine ricostruiva le evidenze tecniche, ma non rendeva disponibile nello stesso cutoff il contesto macro archiviato. L'uso di un solo `macro_context.json` corrente avrebbe introdotto leakage temporale.
+
+**Modifica:**
+- `replay.py` ricostruisce per ogni cutoff un Macro Evidence Graph indipendente usando i record Treasury/BLS e le feature ricalcolate con `as_of=cutoff`.
+- Le osservazioni BLS vengono incluse solo se il first-seen `available_at` è <= cutoff; Treasury usa la medesima selezione point-in-time del relativo feature engine.
+- Il report conserva un riepilogo con hash, node IDs, coverage e latest feature dependencies; i grafi macro e tecnici restano distinti.
+- CLI carica solo snapshot locali e include gli archivi nel digest degli input.
+- Test scritti per il caso vuoto e per l'ingresso di una osservazione BLS al primo cutoff eleggibile; NON ESEGUITI.
+
+**Stato:** implementazione statica presente; non verificata a runtime. Nessun test/import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+**Limiti:** solo Treasury/BLS; first-seen availability e non publication time; nessuna ricostruzione vintage mancante; release calendar, consensus/surprise, news, geopolitical, options/flow e corporate events non inclusi. Nessuna interpretazione direzionale o causalità macro.
