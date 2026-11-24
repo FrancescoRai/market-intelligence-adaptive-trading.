@@ -1427,3 +1427,8 @@ Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/
 Il branch `main` è stato confrontato dal checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e` fino a `dba96f2903d37777661d4fcb2a07f28563f97089`: 74 commit ahead. Le tranche A-053–A-056 aggiungono macro point-in-time al replay, BLS schedule snapshots completi, episodi parziali e retrieval relazionale esatto.
 
 Questo checkpoint è una review statica di contenuti GitHub, non una validazione runtime. I test sono authored ma NON ESEGUITI; nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+## Checkpoint statico aggiornato — 24 novembre 2026
+
+HEAD esaminato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto da `53af94536cab274fbaeaca26aa4170049ca8a10e4`: 79 commit ahead.
+
+La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenuti macro/schedule nel replay_id, ricostruzione da snapshot BLS completi (incluse rimozioni), compattazione dei riepiloghi per cutoff e retrieval locale esatto. Questo non certifica il runtime. Test authored ma NON ESEGUITI; nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment.
