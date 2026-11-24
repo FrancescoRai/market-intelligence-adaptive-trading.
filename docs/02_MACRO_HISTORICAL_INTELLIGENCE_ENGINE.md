@@ -465,3 +465,8 @@ Vincoli: API v1 non fornisce release timestamp, vintage history o metadata descr
 I nomi esplicitano serie e unità. La variazione del livello payroll non viene chiamata surprise o consenso NFP; le variazioni CPI SA non vengono presentate come headline NSA ufficiale. Ogni feature ha ID deterministico, formula versionata, available_at pari al massimo available_at degli input e dipendenze da observation_version_id esatti. La selezione usa la revisione più recente nota al cutoff; una revisione successiva cambia dipendenze, feature ID e available_at. Non si interpolano mesi mancanti.
 
 Il modello distingue observation_id (identità del contenuto) da observation_version_id (identità del valore osservato a uno specifico first-seen timestamp), così una revisione/reversione dello stesso valore non collassa eventi distinti. Il Macro Evidence Graph conserva tutte le versioni e collega le feature alla versione effettivamente usata. Nessun consenso, surprise, previsione o bias direzionale è prodotto. Test scritti ma NON ESEGUITI.
+
+
+### Historical archive metadata cutoff
+
+`load_treasury_snapshots(root, as_of=...)` filtra ora non soltanto le osservazioni ma anche snapshot_count e observation_record_count in base al retrieval time. `analyze-macro` passa lo stesso cutoff ai loader Treasury e BLS. Gli snapshot successivi ad as_of non compaiono nell'output storico e non contribuiscono ai metadati di archivio esposti. I file futuri vengono comunque sottoposti a verifica integrità prima di essere esclusi. Test scritti ma NON ESEGUITI.
