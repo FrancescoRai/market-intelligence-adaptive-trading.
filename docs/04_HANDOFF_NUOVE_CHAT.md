@@ -1689,3 +1689,13 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - **Non implementare ora il runtime:** docs/17 §32.4 è NON CHIUSO e vieta modifiche runtime/adapter prima dell'approvazione documentale complessiva. Questa tranche aggiunge solo il contratto e allinea la roadmap.
 - Divieti invariati: no test/import/lint/replay/backtest senza autorizzazione, no CI/Actions, no chiamate MT5, no ordini/trading. A-015 non validato; docs/40 resta solo specifica.
 - Prossimo passo: formalizzare i contratti mancanti (pending orders, margin estimation, daily risk ledger) e allineare il gate documentale; non creare un Gate runtime anticipato.
+
+
+
+### Aggiornamento 2026-11-24 — Pending Order Exposure
+
+- Nuovo contratto: `docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md`.
+- Definisce snapshot degli ordini pendenti separato dalle posizioni aperte: query/coverage, volume residuo, partial fill, tipi ordine, trigger/stop, OCO/bracket, riconciliazione e freshness/skew.
+- Non dedurre OCO da magic/comment. Non ignorare ordini UNKNOWN o non valutabili; non trasformare query ERROR in zero ordini. Partial fill deve essere riconciliato con le posizioni per evitare double counting.
+- Runtime non implementato: nessuna query MT5, nessun test, nessuna persistenza. Docs/17 §32.4 resta NON CHIUSO e vieta nuove modifiche runtime/adapter.
+- Prossimi gap Risk Gate: margin estimator post-trade verificato e daily P&L/high-water-mark ledger; poi review documentale completa e chiusura formale del gate.
