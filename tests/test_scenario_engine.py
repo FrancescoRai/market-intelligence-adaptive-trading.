@@ -267,3 +267,15 @@ def test_multi_timeframe_scenario_normalizes_timeframes_without_mutating_config(
 
     assert result["status"] == "ACTIVE"
     assert configured["triggers"][0]["timeframe"] == original_timeframe == " d1 "
+
+
+
+def test_multi_timeframe_scenario_rejects_inconsistent_coverage_keys():
+    evidence = mtf_graph(
+        [],
+        timeframes=("D1", "M15"),
+        coverage={"D1": {"structure_events": {"eligible_rows": 0, "included_nodes": 0}}},
+    )
+
+    with pytest.raises(ValueError, match="coverage keys do not match"):
+        evaluate_scenarios(evidence, [mtf_scenario()])
