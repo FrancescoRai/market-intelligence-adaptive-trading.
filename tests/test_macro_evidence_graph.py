@@ -478,9 +478,28 @@ def test_macro_graph_rejects_actual_not_available_at_cutoff():
 
 def test_macro_graph_links_revision_to_immediately_preceding_actual():
     context = macro_context()
-    context["release_verifications"] = [release_verification()]
+    context["release_verifications"] = [
+        release_verification(),
+        release_verification(
+            verification_id="c" * 64,
+            event_id="BEA_PCE:2026-10",
+            event_version_id="BEA_PCE:2026-10:external-calendar-version-1",
+            source_url="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+            evidence_sha256="d" * 64,
+            scheduled_at="2026-11-24T11:15:00+00:00",
+            publisher_declared_release_at="2026-11-24T11:15:00+00:00",
+            first_seen_at="2026-11-24T11:20:00+00:00",
+            last_verified_at="2026-11-24T11:20:00+00:00",
+            available_at="2026-11-24T11:20:00+00:00",
+        ),
+    ]
     initial = _macro_actual_observation()
     revision = _macro_actual_observation(
+        release_verification_id="c" * 64,
+        event_id="BEA_PCE:2026-10",
+        event_version_id="BEA_PCE:2026-10:external-calendar-version-1",
+        source_reference="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+        source_evidence_sha256="d" * 64,
         release_stage="REVISION_1",
         revision_number=1,
         supersedes_actual_observation_id=initial["actual_observation_id"],
