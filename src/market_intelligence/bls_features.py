@@ -67,14 +67,16 @@ def _select_bls_observations(
         if record.get("source_id") != SOURCE_ID:
             continue
         series_id = record.get("series_id")
-        if series_id not in {f"BLS_{item}" for item in BLS_SERIES}:
+        if not isinstance(series_id, str) or series_id not in {
+            f"BLS_{item}" for item in BLS_SERIES
+        }:
             raise ValueError(f"Unsupported BLS macro series: {series_id}")
         if record.get("epistemic_class") != "OBSERVATION":
             raise ValueError("BLS feature inputs must be OBSERVATION records")
         if record.get("point_in_time_eligible") is not True:
             continue
         if record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY":
-            continue
+            raise ValueError("BLS feature input has an unsupported temporal integrity status")
         if record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM":
             raise ValueError("BLS first-seen observation has an invalid availability basis")
         if record.get("observation_id") != stable_observation_id(record):
@@ -91,16 +93,23 @@ def _select_bls_observations(
         if observation_date.day != 1:
             raise ValueError("BLS monthly observation_date must be the first day of the month")
         spec = BLS_SERIES[series_id.removeprefix("BLS_")]
-        if record.get("unit") != spec["unit"] or record.get("frequency") != "MONTHLY":
-            raise ValueError("BLS observation unit/frequency mismatch")
+        if (
+            record.get("source_url") != "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+            or record.get("unit") != spec["unit"]
+            or record.get("frequency") != "MONTHLY"
+            or record.get("geography") != "US"
+            or record.get("series_label") != spec["label"]
+            or record.get("published_at") is not None
+        ):
+            raise ValueError("BLS observation source/series metadata mismatch")
         try:
             value = Decimal(str(record["value"]))
         except (KeyError, TypeError, InvalidOperation) as exc:
             raise ValueError("BLS observation value must be decimal") from exc
         if not value.is_finite():
             raise ValueError("BLS observation value must be finite")
-        if series_id.endswith("CUSR0000SA0") and value <= 0:
-            raise ValueError("CPI index level must be positive")
+        if value <= 0:
+            raise ValueError("BLS CPI/payroll level observation must be positive")
         candidates.setdefault((series_id, observation_date), []).append(record)
 
     selected = {}
