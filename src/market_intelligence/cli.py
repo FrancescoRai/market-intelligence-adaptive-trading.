@@ -369,8 +369,8 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
         if missing:
             raise ValueError(f"macro actual input is missing fields: {', '.join(missing)}")
         reserved = {
-            "publisher", "publisher_source_id", "source_reference",
-            "source_evidence_sha256", "first_seen_at", "available_at",
+            "publisher", "publisher_source_id", "publisher_release_reference_period",
+            "source_reference", "source_evidence_sha256", "first_seen_at", "available_at",
             "availability_basis", "actual_observation_id", "revision_number",
             "extraction_method", "extractor_version", "epistemic_class",
             "cutoff_verified", "point_in_time_eligible", "actual_published_at",
@@ -399,7 +399,6 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
         if (
             verification.get("event_id") != payload["event_id"]
             or verification.get("event_version_id") != payload["event_version_id"]
-            or verification.get("reference_period") != payload["reference_period"]
         ):
             raise ValueError("actual event identity does not match the verified publisher release")
         if verification.get("available_at") is None:
@@ -413,6 +412,7 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
             **payload,
             "publisher": verification["publisher"],
             "publisher_source_id": verification["publisher_source_id"],
+            "publisher_release_reference_period": verification["reference_period"],
             "source_reference": verification["source_url"],
             "source_evidence_sha256": verification["evidence_sha256"],
             "extraction_method": "MANUAL_VERIFIED_TRANSCRIPTION",
