@@ -2078,4 +2078,29 @@ Il modulo aggrega barre chiuse disponibili al cutoff in periodi daily/weekly/mon
 
 Per una prima ricostruzione storica, assicurarsi che gli archivi OHLC siano stati acquisiti prima della data di avvio e che analyze-features sia stato applicato all'intero archivio (default --bars 0). Poi analyze-mtf può produrre il contesto precedente al cutoff. Questo non ricostruisce retroattivamente news/macro/options se i relativi snapshot point-in-time non esistono.
 
-Prossimo sviluppo: collegare il Forecast & No-Trade Ledger ai risultati Scenario Engine in modo da congelare scenari/no-trade con evaluation rule predefinita; poi migliorare la memoria episodica e il replay causale. Non implementare adapter Pine prima del gate docs/17 §32.4.
+Prossimo sviluppo: migliorare la memoria episodica e il replay causale, quindi costruire l'outcome evaluator che applica solo le evaluation rule già congelate. Non implementare adapter Pine prima del gate docs/17 §32.4.
+
+
+## Handoff — 24 novembre 2026: Forecast Ledger integrato in analyze-mtf
+
+Nuovo modulo:
+- src/market_intelligence/forecast_integration.py
+
+Modificati:
+- src/market_intelligence/scenario_engine.py: conserva trigger_definitions, invalidation_definitions, required_sources e evaluation quando presente.
+- src/market_intelligence/cli.py: aggiunge --record-forecast-ledger, opt-in esplicito di analyze-mtf.
+
+Regole:
+- Il flag richiede --scenarios-config; ogni scenario deve avere un oggetto evaluation non vuoto.
+- Il flag rifiuta un --as-of esplicito: non si registrano replay storici come forecast live.
+- Scenario ACTIVE → FORECAST condizionale; tutti gli altri stati noti (WATCH, WAITING, INVALIDATED, INSUFFICIENT_DATA, NOT_CONFIGURED) → NO_TRADE riferito a quello scenario. Non c'è majority voting.
+- Ogni record include evaluation predefinita, trigger/invalidation, evidence refs e available_at, hash del grafo e del contesto storico, issued_at e orizzonte.
+- I record vengono tutti costruiti e validati prima delle scritture; la scrittura è immutabile e idempotente per record. Non c'è atomicità multi-file in caso di errore filesystem a metà batch.
+
+Uso futuro, non eseguito:
+miat analyze-mtf --symbol NAS100 --timeframes D1,H4,H1,M15 --scenarios-config <file.json> --record-forecast-ledger
+Non aggiungere --as-of a questo comando. Ogni scenario JSON deve includere evaluation, ad esempio:
+"evaluation": {"metric": "scenario_state", "success_condition": "..."}.
+La semantica effettiva dell'evaluation deve essere definita dalla metodologia e implementata dall'outcome evaluator; il ledger congela il criterio ma non lo interpreta né calcola outcome.
+
+Test in tests/test_forecast_integration.py e tests/test_cli.py scritti ma NON ESEGUITI. Nessun comando CLI eseguito, nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
