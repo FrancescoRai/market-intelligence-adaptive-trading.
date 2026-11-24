@@ -1159,6 +1159,6 @@ Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati 
 - `analyze-macro` inserisce `evidence_graph` nel `macro_context.json` e riporta i conteggi;
 - aggiunti `tests/test_macro_evidence_graph.py` e verifica statica del wiring CLI; `tests/README.md` aggiornato.
 
-Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclusivamente su observation ID espliciti. Verifica cutoff, identità duplicate, dipendenze presenti, stessa observation date e disponibilità della feature non anteriore agli input. Scope `US_MACRO_DAILY` separato: non è ancora integrato nel grafo intraday/MTF e non produce direzione, causalità o scenari.
+Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclusivamente su observation ID espliciti. Verifica cutoff, ricalcolo dell'observation identity dai campi sorgente, identità duplicate, availability_basis coerente con temporal_integrity_status, timestamp pubblicazione quando dichiarato, dipendenze presenti e string-typed, stessa observation date, source_ids coerenti con le fonti effettive e disponibilità della feature non anteriore agli input. Scope `US_MACRO_DAILY` separato: non è ancora integrato nel grafo intraday/MTF e non produce direzione, causalità o scenari.
 
 **Stato:** CORRETTO STATICAMENTE; test aggiunti ma NON ESEGUITI. Nessun import, lint, CI/Actions, download live, replay, backtest, MT5 o ordine. Source Registry Treasury resta `DISCOVERED`.
