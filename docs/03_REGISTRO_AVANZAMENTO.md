@@ -2057,3 +2057,15 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Consensus value deve essere fornito come stringa decimale; float binari rifiutati (`b7da34f`, `75b6027`).
 - Macro Evidence Graph ricalcola point-in-time status e rifiuta una schedule version che diventa disponibile dopo il first_seen del record collegato (`aaa2902`).
 - Test authored-only per calendario retroattivo e float (`d235f96`, `e756893`). Nessun test eseguito.
+
+
+## 2026-11-24 — A-062 Official Macro Actual Observation Ledger
+
+- Creato `src/market_intelligence/macro_actual_ledger.py`, schema `macro-actual-observation/0.1.0`, con record immutabili, valori decimal-string, semantica metrica/unità/periodo/SA/rate basis e provenienza publisher.
+- Nuovo CLI `record-macro-actual --input ... --source-verified`: accetta solo trascrizione manuale verificata da release `VERIFIED_PUBLISHED`, pubblica e v0.2 con event-version esplicita non UNLINKED. Publisher, URL e hash raw vengono derivati dal release record.
+- Il ledger assegna first_seen/available al momento della trascrizione; non è consentito backdating.
+- `INITIAL` e `REVISION_n` sono record distinti e immutabili. Revisioni legate al predecessore immediato e alla stessa metrica/unità/reference period; possono provenire da un successivo evento/versione publisher.
+- `analyze-macro` carica gli actual al cutoff; Macro Evidence Graph v0.3 aggiunge actual nodes, edge `EXTRACTED_FROM_VERIFIED_RELEASE` e `REVISES`.
+- Test aggiunti: `tests/test_macro_actual_ledger.py`, `tests/test_macro_evidence_graph.py`, `tests/test_cli.py`. NON ESEGUITI.
+- Commit principali: ledger `304f84d`, timestamp ingestion `0d44277`; CLI `76ea887`, `ad13774`, `cb76454`, hardening `5303efd`, `91a78a5`; graph `e9b1fd0`, `06d2185`, `2c3095d`, `23aa8b0`; test `ee31c11`, `d4ef00e`, `ee6bb36`, `d59173f`, `223973b`, `2dd65ff`, `81d4eee`, `79aef74`, `487bff8`.
+- Nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
