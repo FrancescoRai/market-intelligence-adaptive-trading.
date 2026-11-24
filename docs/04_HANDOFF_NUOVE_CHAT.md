@@ -2438,3 +2438,8 @@ Implementato un primo ledger provider-neutral di aspettative macro e collegato a
 - Aggiunti test per immutabilità, Decimal, cutoff, stati non eleggibili, tampering, graph linkage e CLI. Test NON ESEGUITI.
 
 **Prossimo blocco obbligatorio:** Official Macro Actual Observation Ledger + estrazione di valori numerici da comunicati ufficiali verificati, con distinzione first print/revision e provenienza raw. Solo dopo implementare Decimal Surprise e prior revision delta separati. Non attivare provider a pagamento; News & Geopolitical Intelligence resta dominio successivo separato. Risk Gate non va anticipato senza pending orders, margin e daily ledger.
+
+
+### A-061 — provenance refinement
+
+Il consensus ledger richiede ora `source_reference`. Il primo CLI calcola l'hash dei campi normalizzati e lo dichiara come `NORMALIZED_INPUT_FIELDS`, non come hash del body provider raw. `provider_updated_at` resta un timestamp dichiarato dalla fonte; `first_seen_at` è assegnato localmente. `source_family_count` non equivale al numero di provider. Test aggiunti per questi contratti ma NON ESEGUITI.
