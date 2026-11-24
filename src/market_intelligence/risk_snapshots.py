@@ -77,8 +77,12 @@ class OpenPosition:
     volume: Decimal | None
     price_open: Decimal | None
     price_current: Decimal | None
+    stop_loss_raw: Decimal | None
     stop_loss: Decimal | None
+    stop_loss_status: str
+    take_profit_raw: Decimal | None
     take_profit: Decimal | None
+    take_profit_status: str
     profit: Decimal | None
     swap: Decimal | None
     time_opened: str | None
@@ -348,12 +352,30 @@ def build_open_position_snapshot(
                 item_missing.append("symbol")
             if side is None:
                 item_missing.append("side")
+            stop_raw = _decimal(_value(item, "sl"))
+            take_profit_raw = _decimal(_value(item, "tp"))
+            stop_status = (
+                "UNKNOWN" if not isinstance(item, Mapping) and not hasattr(item, "sl")
+                else "NOT_SET" if stop_raw == 0
+                else "SET" if stop_raw is not None
+                else "UNKNOWN"
+            )
+            take_profit_status = (
+                "UNKNOWN" if not isinstance(item, Mapping) and not hasattr(item, "tp")
+                else "NOT_SET" if take_profit_raw == 0
+                else "SET" if take_profit_raw is not None
+                else "UNKNOWN"
+            )
             numeric = {
                 "volume": _decimal(_value(item, "volume")),
                 "price_open": _decimal(_value(item, "price_open")),
                 "price_current": _decimal(_value(item, "price_current")),
-                "stop_loss": _decimal(_value(item, "sl")),
-                "take_profit": _decimal(_value(item, "tp")),
+                "stop_loss_raw": stop_raw,
+                "stop_loss": stop_raw if stop_status == "SET" else None,
+                "stop_loss_status": stop_status,
+                "take_profit_raw": take_profit_raw,
+                "take_profit": take_profit_raw if take_profit_status == "SET" else None,
+                "take_profit_status": take_profit_status,
                 "profit": _decimal(_value(item, "profit")),
                 "swap": _decimal(_value(item, "swap")),
             }
