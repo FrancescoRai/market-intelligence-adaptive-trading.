@@ -381,3 +381,11 @@ I record Decision Memory usano un hash SHA-256 per rilevare mismatch del payload
 ### Macro Release Verification, Consensus & Surprise — design baseline
 
 See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md). The system distinguishes scheduled events from verified publisher releases, first-seen availability, consensus snapshots and comparable actual-minus-consensus calculations. BEA and FOMC official sources are under evaluation; no consensus provider is selected and no paid provider has been activated.
+
+## Macro release verification — prima tranche runtime (24 novembre 2026)
+
+- `src/market_intelligence/release_verification.py`: verifica candidata delle pagine BLS/BEA con host/path allowlist, publisher statement, embargo time, first-seen availability e raw evidence hash.
+- CLI `verify-macro-release --input FILE.json --source-verified`; i record eleggibili sono caricati da `analyze-macro` nel Macro Evidence Graph.
+- Static remediation applicata a regex, redirect e timestamp first-seen. Test aggiunti ma NON ESEGUITI.
+- Limiti: niente acquisizione live, BEA schedule adapter, consensus ledger, surprise engine o `actual_published_at` verificato; Finance Calendar non selezionato.
+- Dettagli e gap residui: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
