@@ -1366,3 +1366,16 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Aggiunti casi test per marker negativo e collation inattesa. Test scritti, NON eseguiti.
 - A-015 resta aperto fino a review autorizzata/test eseguiti e verifica dell'ambiente SQLite target.
 - Commit docs/37: `f4b1b19b4187b54de7b0551ce0f9cbaf4d38b770`.
+
+
+## 2026-11-24 — Review statica A-015: default SQL e vincoli CHECK
+
+- Rilevato difetto in `_normalize_default()`: la rimozione indiscriminata degli spazi poteva alterare il contenuto dei literal SQL e collassare default semanticamente diversi.
+- Corretto il normalizzatore per preservare whitespace tra apici/quote e rimuoverlo soltanto fuori dai literal; parentesi esterne rimosse solo se bilanciate e realmente avvolgenti.
+- Aggiunto test deterministico per stringhe con spazi e confronto `'a b'` vs `'ab'`. Test NON eseguito.
+- Commit runtime: `10953c03af57a2e2defd2248e17a9958fae1dfd9`.
+- Commit test: `0a706ec891c3bb6327fd843496b577ad39244e76`.
+- Nuovo limite statico: il fingerprint PRAGMA non rileva vincoli CHECK aggiuntivi nella definizione della tabella. Serve confronto DDL `sqlite_master` o equivalente e test negativo prima della chiusura A-015.
+- Nessun test/import/lint/CI/Actions/replay/backtest/MT5/ordine eseguito. Nessun database locale aperto o modificato.
+- Stato: A-015 ancora NON VALIDATO/NON CHIUSO; A-016 bloccato; docs/17 §32.4 NON CHIUSO.
+- Prossima attività: implementare il controllo DDL per rilevare CHECK e constraint inattesi senza introdurre falsi mismatch tra gli schemi storici; aggiungere test deterministico, senza eseguirlo.
