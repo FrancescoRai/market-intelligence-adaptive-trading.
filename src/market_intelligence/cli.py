@@ -234,6 +234,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             if not scenarios_path.exists():
                 raise ValueError(f"Scenario config not found: {scenarios_path}")
             scenario_payload = json.loads(scenarios_path.read_text(encoding="utf-8"))
+            if not isinstance(scenario_payload, dict):
+                raise ValueError("Scenario config must contain a JSON object")
             if scenario_payload.get("schema_version") != "scenario-config/0.1.0":
                 raise ValueError("Unsupported scenario config schema_version")
             scenario_definitions = scenario_payload.get("scenarios", [])
