@@ -177,7 +177,8 @@ Endpoint documentato:
 https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml
 
 Chiavi feed:
-- daily_treasury_yield_curve — nominal par yield curve, disponibile dal 1990 secondo la pagina ufficiale;
+- daily_treasury_yield_curve — nominal par yield curve, disponibile dal 1990 secondo la pagina ufficiale; include il campo BC_1_5MONTH aggiunto nel notice ufficiale del 18 febbraio 2025;
+- Il campo Atom entry updated e il feed-level updated vengono conservati come raw metadata, ma non sono promossi a publication timestamp senza una definizione ufficiale della loro semantica.
 - daily_treasury_real_yield_curve — real par yield curve, disponibile dal 2003 secondo la pagina ufficiale.
 
 Il feed supporta query per anno e restituisce XML Atom/OData. Il primo adapter implementato è read-only e usa esclusivamente librerie standard Python. Non richiede MT5 né API key. I valori sono percentuali annue e le maturity restano serie distinte.
