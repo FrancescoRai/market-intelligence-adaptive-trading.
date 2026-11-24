@@ -260,7 +260,7 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
         )
         output_dir = settings.data_dir / "macro" / "release_verifications"
         destination = write_release_verification(record, raw_page, output_dir)
-    except (ReleaseVerificationError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+    except (RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(json.dumps({
             "status": "FAILED",
             "error": f"{type(exc).__name__}: {exc}",
