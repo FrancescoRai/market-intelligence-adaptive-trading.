@@ -466,3 +466,11 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Tests authored but NOT EXECUTED. See A-072 in `docs/03_REGISTRO_AVANZAMENTO.md` and implementation limits in docs/29.
 
 **Configurazione:** il `tick_size` nel JSON è un esempio e deve essere sostituito con il tick size corretto dello specifico simbolo/feed; non riutilizzare automaticamente il valore tra XAUUSD, NQ/CFD o broker diversi. Il profilo è una proxy OHLC e non un profilo trade-level.
+
+## Session TPO proxy — 24 novembre 2026
+
+- Primitive: `build_session_bar_range_tpo()` in `src/market_intelligence/tpo_profile.py`.
+- CLI: `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`.
+- Output: `bar_range_tpo.parquet`; Evidence Graph `TPO_PROFILE_BIN`; Market State espone separatamente i TPO bins.
+- Namespace obbligatorio: `BAR_RANGE_TPO_PROXY`. I bin compresi nel range OHLC sono attribuiti al bracket; non si conosce il percorso trade-level. Non è TPO exchange-grade e non certifica acceptance/rejection.
+- TPO e bar-volume proxy restano due misure separate. Test scritti ma NON ESEGUITI.
