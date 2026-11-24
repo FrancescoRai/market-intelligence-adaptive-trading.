@@ -5,7 +5,7 @@ market evidence. It does not invent methodology rules, probabilities or trades.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
@@ -50,10 +50,6 @@ class MethodologyRuntimeRule:
 
     def validate(self) -> None:
         self.rule.validate()
-        if self.rule.status == "SOURCE_ONLY" and self.predicates:
-            # Predicates can be evaluated for research, but cannot authorize an
-            # APPLICABLE label until the rule has been formally reviewed.
-            pass
         if not self.predicates:
             raise ValueError("A runtime methodology rule requires explicit predicates")
         for predicate in self.predicates:
@@ -156,9 +152,24 @@ def evaluate_methodology_rules(
         }:
             applicability = "NOT_APPLICABLE"
             missing = []
-        elif runtime_rule.supported_timeframes and timeframe.upper() not in {
-            item.upper() for item in runtime_rule.supported_timeframes
-        }:
+        elif runtime_rule.supported_timeframes and (
+            (
+                timeframe.upper() != "MULTI"
+                and timeframe.upper() not in {
+                    item.upper() for item in runtime_rule.supported_timeframes
+                }
+            )
+            or (
+                timeframe.upper() == "MULTI"
+                and any(
+                    predicate.timeframe is not None
+                    and predicate.timeframe.upper() not in {
+                        item.upper() for item in runtime_rule.supported_timeframes
+                    }
+                    for predicate in runtime_rule.predicates
+                )
+            )
+        ):
             applicability = "NOT_APPLICABLE"
         else:
             for predicate in runtime_rule.predicates:
