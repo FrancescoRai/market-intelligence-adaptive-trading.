@@ -1139,3 +1139,12 @@ Il provider BLS è un candidato ufficiale per valori osservativi CPI e occupazio
 La API v1 ha limiti pubblicati di 25 query/giorno, 25 serie per richiesta e 10 anni per richiesta; restituisce valori e footnotes ma non metadati di serie o vintage timestamp. La documentazione BLS segnala un giorno di lag tra pubblicazione e disponibilità API. Il runtime conserva `retrieved_at/available_at` come FIRST_OBSERVED_BY_SYSTEM, `published_at=null` e snapshot distinti per eventuali revisioni. Non ricostruisce retroattivamente l'ora di pubblicazione.
 
 `analyze-macro` include le osservazioni BLS verificate nel Macro Evidence Graph daily, senza produrre ancora feature CPI/NFP, surprise, consenso o direzione. Per i calendari ufficiali occorre un'acquisizione distinta; per consenso e dispersione serve un provider con timestamp storico e licenza verificabili. Source Registry `SRC-BLS-PUBLIC-DATA-API-V1-2026-A` resta DISCOVERED e l'acquisizione è bloccata senza `--source-verified`. Nessun adapter metodologico è coinvolto.
+
+
+## Addendum — BLS CPI/payroll feature engine e version lineage (24 novembre 2026)
+
+`bls_features.py` calcola esclusivamente: CPI-U all items SA m/m %, CPI-U all items SA y/y % e total nonfarm employment SA level change in migliaia. Le formule sono confronti esatti tra mese corrente e mese precedente/12 mesi prima; mesi mancanti producono missing input, non interpolazione.
+
+Ogni feature dichiara formula, unità, dependency group, source IDs, observation version IDs, available_at=max(available_at degli input) ed epistemic class CALCULATION. La selezione usa la versione più recente conosciuta al cutoff; revisioni tardive non possono influenzare replay precedenti. Il delta payroll è un calcolo dai livelli, non il consensus surprise del report Employment Situation. CPI SA m/m e y/y non sono rinominati come le misure ufficiali headline NSA.
+
+`observation_id` identifica i campi contenuto; `observation_version_id` identifica la specifica prima osservazione del contenuto al suo available_at. Il grafo conserva versioni successive anche quando il valore ritorna a un valore già visto e rifiuta collisioni tra record discordanti con la stessa versione. Nessuna direzione, causalità o decisione viene inferita.
