@@ -113,7 +113,7 @@ def build_multi_timeframe_market_history(
         raise ValueError("as_of must be a timezone-aware ISO-8601 timestamp")
     cutoff = pd.Timestamp(as_of)
     if cutoff.tzinfo is None:
-        raise ValueError("as_of must include a timezone")
+        raise ValueError("as_of must be a timezone-aware ISO-8601 timestamp")
     cutoff = cutoff.tz_convert("UTC")
     try:
         zone = ZoneInfo(calendar_timezone)
