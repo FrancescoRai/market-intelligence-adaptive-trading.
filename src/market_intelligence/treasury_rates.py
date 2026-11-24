@@ -1,0 +1,273 @@
+"""Read-only adapter for the U.S. Treasury official daily interest-rate XML feed.
+
+The feed supplies observation dates but does not expose a verified publication
+timestamp in this adapter. First-seen retrieval time is retained as a safe lower
+bound for system knowledge; historical publication time is never inferred.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+import json
+import os
+from pathlib import Path
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+from .macro_data import MacroObservation, sha256_bytes
+
+
+SOURCE_ID = "SRC-TREASURY-DAILY-RATES-XML-2026-A"
+SOURCE_NAME = "U.S. Department of the Treasury — Daily Treasury Rates XML Feed"
+BASE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024
+
+CURVE_FIELDS = {
+    "nominal": {
+        "BC_1MONTH": ("1M", "1 month"),
+        "BC_2MONTH": ("2M", "2 months"),
+        "BC_3MONTH": ("3M", "3 months"),
+        "BC_4MONTH": ("4M", "4 months"),
+        "BC_6MONTH": ("6M", "6 months"),
+        "BC_1YEAR": ("1Y", "1 year"),
+        "BC_2YEAR": ("2Y", "2 years"),
+        "BC_3YEAR": ("3Y", "3 years"),
+        "BC_5YEAR": ("5Y", "5 years"),
+        "BC_7YEAR": ("7Y", "7 years"),
+        "BC_10YEAR": ("10Y", "10 years"),
+        "BC_20YEAR": ("20Y", "20 years"),
+        "BC_30YEAR": ("30Y", "30 years"),
+    },
+    "real": {
+        "TC_5YEAR": ("5Y", "5-year real yield"),
+        "TC_7YEAR": ("7Y", "7-year real yield"),
+        "TC_10YEAR": ("10Y", "10-year real yield"),
+        "TC_20YEAR": ("20Y", "20-year real yield"),
+        "TC_30YEAR": ("30Y", "30-year real yield"),
+    },
+}
+AVAILABLE_FROM_YEAR = {"nominal": 1990, "real": 2003}
+
+
+class TreasuryFeedError(RuntimeError):
+    """Raised when the official Treasury feed cannot be safely consumed."""
+
+
+def build_feed_url(year: int, curve: str) -> str:
+    if curve not in CURVE_FIELDS:
+        raise ValueError(f"Unsupported Treasury curve: {curve}")
+    if isinstance(year, bool) or not isinstance(year, int):
+        raise ValueError("year must be an integer")
+    if not AVAILABLE_FROM_YEAR[curve] <= year <= 9999:
+        raise ValueError(
+            f"{curve} curve is documented from {AVAILABLE_FROM_YEAR[curve]}; got {year}"
+        )
+    params = {
+        "data": "daily_treasury_yield_curve" if curve == "nominal" else "daily_treasury_real_yield_curve",
+        "field_tdr_date_value": str(year),
+    }
+    return f"{BASE_URL}?{urllib.parse.urlencode(params)}"
+
+
+def fetch_treasury_xml(year: int, curve: str, *, timeout: float = 30.0) -> tuple[bytes, str]:
+    if timeout <= 0:
+        raise ValueError("timeout must be positive")
+    url = build_feed_url(year, curve)
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/atom+xml, application/xml, text/xml",
+            "User-Agent": "MarketIntelligenceAdaptiveTrading/0.1 (+local research client)",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            payload = response.read(MAX_RESPONSE_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise TreasuryFeedError(f"Treasury feed request failed: {exc}") from exc
+    if len(payload) > MAX_RESPONSE_BYTES:
+        raise TreasuryFeedError("Treasury feed response exceeds the 10 MiB safety limit")
+    if not payload.strip():
+        raise TreasuryFeedError("Treasury feed returned an empty response")
+    return payload, url
+
+
+def _local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].upper()
+
+
+def _properties(entry: ET.Element) -> dict[str, str | None]:
+    properties: dict[str, str | None] = {}
+    for element in entry.iter():
+        name = _local_name(element.tag)
+        if name in {"PROPERTIES", "CONTENT", "ENTRY"}:
+            continue
+        if len(element) > 0:
+            continue
+        value = (element.text or "").strip()
+        null_flag = next(
+            (value for key, value in element.attrib.items() if _local_name(key) == "NULL"),
+            None,
+        )
+        properties[name] = None if null_flag == "true" or value.casefold() in {"", "null", "n/a"} else value
+    return properties
+
+
+def parse_treasury_rates_xml(
+    payload: bytes,
+    *,
+    year: int,
+    curve: str,
+    retrieved_at: datetime,
+) -> tuple[list[MacroObservation], dict]:
+    if curve not in CURVE_FIELDS:
+        raise ValueError(f"Unsupported Treasury curve: {curve}")
+    if isinstance(year, bool) or not isinstance(year, int):
+        raise ValueError("year must be an integer")
+    if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+        raise ValueError("retrieved_at must be timezone-aware")
+    retrieved_at = retrieved_at.astimezone(timezone.utc)
+    if not payload or len(payload) > MAX_RESPONSE_BYTES:
+        raise TreasuryFeedError("Invalid Treasury XML payload size")
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as exc:
+        raise TreasuryFeedError(f"Treasury feed returned invalid XML: {exc}") from exc
+
+    entries = [element for element in root.iter() if _local_name(element.tag) == "ENTRY"]
+    if not entries:
+        raise TreasuryFeedError("Treasury XML contains no feed entries")
+
+    field_map = CURVE_FIELDS[curve]
+    observations: list[MacroObservation] = []
+    rows_seen = 0
+    missing_by_series = {series_id: 0 for series_id, _ in field_map.values()}
+    seen_dates: set[date] = set()
+
+    for entry in entries:
+        values = _properties(entry)
+        raw_date = values.get("NEW_DATE") or values.get("RECORD_DATE")
+        if not raw_date:
+            raise TreasuryFeedError("Treasury feed entry is missing NEW_DATE")
+        try:
+            observation_date = date.fromisoformat(raw_date[:10])
+        except ValueError as exc:
+            raise TreasuryFeedError(f"Invalid Treasury observation date: {raw_date}") from exc
+        if observation_date.year != year:
+            raise TreasuryFeedError(
+                f"Treasury feed returned out-of-year observation {observation_date}"
+            )
+        if observation_date in seen_dates:
+            raise TreasuryFeedError(f"Duplicate Treasury observation date: {observation_date}")
+        seen_dates.add(observation_date)
+        rows_seen += 1
+
+        for field_name, (series_id, label) in field_map.items():
+            raw_value = values.get(field_name)
+            if raw_value is None:
+                missing_by_series[series_id] += 1
+                continue
+            try:
+                numeric = Decimal(raw_value)
+            except InvalidOperation as exc:
+                raise TreasuryFeedError(
+                    f"Invalid numeric value for {field_name} on {observation_date}: {raw_value}"
+                ) from exc
+            if not numeric.is_finite():
+                raise TreasuryFeedError(f"Non-finite Treasury value for {field_name}")
+            observations.append(MacroObservation(
+                source_id=SOURCE_ID,
+                source_name=SOURCE_NAME,
+                source_url=build_feed_url(year, curve),
+                series_id=f"TREASURY_{curve.upper()}_{series_id}",
+                series_label=label,
+                observation_date=observation_date,
+                value=numeric,
+                unit="PERCENT_PER_ANNUM",
+                frequency="BUSINESS_DAILY",
+                geography="US",
+                retrieved_at=retrieved_at,
+                available_at=retrieved_at,
+                published_at=None,
+                availability_basis="FIRST_OBSERVED_BY_SYSTEM",
+                temporal_integrity_status="FIRST_SEEN_SNAPSHOT_ONLY",
+                epistemic_class="OBSERVATION",
+                raw_value=raw_value,
+                source_record_id=f"{observation_date.isoformat()}:{field_name}",
+                notes=(
+                    "Official Treasury observation date; exact publication timestamp not supplied by this feed.",
+                    "First-seen retrieval timestamp is a lower bound for system availability, not the original release time.",
+                    "Not eligible for historical replay before retrieved_at.",
+                ),
+            ))
+
+    if not observations:
+        raise TreasuryFeedError("Treasury feed contained no usable rate observations")
+    metadata = {
+        "source_id": SOURCE_ID,
+        "source_name": SOURCE_NAME,
+        "source_url": build_feed_url(year, curve),
+        "curve": curve,
+        "year": year,
+        "retrieved_at": retrieved_at.isoformat(),
+        "rows_seen": rows_seen,
+        "observations_written": len(observations),
+        "missing_values_by_series": missing_by_series,
+        "publication_timestamp_available": False,
+        "vintage_history_available": False,
+        "historical_point_in_time_status": "NOT_RECONSTRUCTABLE_FROM_THIS_FEED_ALONE",
+        "payload_sha256": sha256_bytes(payload),
+    }
+    return observations, metadata
+
+
+def write_treasury_snapshot(
+    payload: bytes,
+    observations: list[MacroObservation],
+    metadata: dict,
+    output_dir: Path,
+) -> tuple[Path, Path]:
+    """Persist immutable raw XML and normalized JSON snapshot using atomic replace."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.fromisoformat(metadata["retrieved_at"]).astimezone(timezone.utc)
+    file_stamp = stamp.strftime("%Y%m%dT%H%M%S.%fZ")
+    raw_path = output_dir / f"raw-{file_stamp}.xml"
+    snapshot_path = output_dir / f"snapshot-{file_stamp}.json"
+    if raw_path.exists() or snapshot_path.exists():
+        raise FileExistsError("Treasury snapshot timestamp collision; refusing to overwrite")
+
+    records = []
+    for observation in observations:
+        record = observation.to_record()
+        from .macro_data import stable_observation_id
+        record["observation_id"] = stable_observation_id(record)
+        records.append(record)
+
+    snapshot = {
+        "schema_version": "treasury-rates-snapshot/0.1.0",
+        "metadata": metadata,
+        "raw_payload_file": raw_path.name,
+        "observations": records,
+    }
+    raw_temp = raw_path.with_suffix(raw_path.suffix + ".tmp")
+    snapshot_temp = snapshot_path.with_suffix(snapshot_path.suffix + ".tmp")
+    try:
+        raw_temp.write_bytes(payload)
+        snapshot_temp.write_text(
+            json.dumps(snapshot, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(raw_temp, raw_path)
+        os.replace(snapshot_temp, snapshot_path)
+    except Exception:
+        raw_temp.unlink(missing_ok=True)
+        snapshot_temp.unlink(missing_ok=True)
+        raw_path.unlink(missing_ok=True)
+        snapshot_path.unlink(missing_ok=True)
+        raise
+    return raw_path, snapshot_path
