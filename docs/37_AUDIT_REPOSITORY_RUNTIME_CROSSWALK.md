@@ -1335,3 +1335,18 @@ Implementazione statica:
 - tests/test_replay.py e test CLI aggiunti.
 
 Limiti: scenario replay, non P&L/backtest/edge; dipende dalla correttezza e completezza delle timestamp semantics degli archivi; nessuna ricostruzione vintage di fonti non archiviate. Test NON ESEGUITI; nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## A-051 — Forecast Quality Report
+
+Gap: i record forecast e gli outcome erano consultabili singolarmente ma non esisteva una sintesi ripetibile della qualità delle regole congelate.
+
+Implementazione statica:
+- forecast_analytics.py aggrega record e outcome;
+- separa FORECAST e NO_TRADE e raggruppa per scenario/evaluation fingerprint;
+- calcola conteggi e observed_condition_match_fraction soltanto sui risultati determinati CONDITION_MET/CONDITION_NOT_MET;
+- esclude INDETERMINATE dal denominatore e lo espone separatamente;
+- usa l'outcome più recente per forecast, conservando il conteggio delle versioni;
+- CLI forecast-report, output console o JSON opzionale.
+
+Limiti: frequenza storica descrittiva, non probabilità predittiva; nessuna inferenza sulla bontà economica del no-trade; nessuna metrica di performance o P&L. Test NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
