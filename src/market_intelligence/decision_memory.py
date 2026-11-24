@@ -252,24 +252,40 @@ def _write(path: Path, payload: dict) -> Path:
     return path
 
 
+def _validate_forecast_links(root: str | Path, decision: dict) -> None:
+    if not decision["forecast_refs"]:
+        return
+    from .forecast_ledger import ForecastLedgerError, load_forecast
+
+    for reference in decision["forecast_refs"]:
+        try:
+            forecast = load_forecast(root, reference["forecast_id"])
+        except (ForecastLedgerError, OSError) as exc:
+            raise DecisionMemoryError(
+                f"Decision references an unavailable forecast: {reference['forecast_id']}"
+            ) from exc
+        if forecast["instrument"].strip().upper() != decision["instrument"]:
+            raise DecisionMemoryError("Referenced forecast instrument differs from decision")
+        if forecast["issued_at"] > decision["decision_at"]:
+            raise DecisionMemoryError("Decision cannot reference a forecast issued in its future")
+        if forecast["information_cutoff"] > decision["information_cutoff"]:
+            raise DecisionMemoryError("Referenced forecast contains information after decision cutoff")
+
+
+def _validate_session_links(root: str | Path, session: dict) -> None:
+    start_at = session["session_start_at"]
+    end_at = session["session_end_at"]
+    for decision_id in session["decision_ids"]:
+        decision = load_decision(root, decision_id)
+        if decision["instrument"] != session["instrument"]:
+            raise DecisionMemoryError("No-trade session decision instrument mismatch")
+        if not start_at <= decision["decision_at"] <= end_at:
+            raise DecisionMemoryError("No-trade session contains a decision outside its interval")
+
+
 def record_decision(root: str | Path, record: dict) -> Path:
     validated = validate_decision(record)
-    if validated["forecast_refs"]:
-        from .forecast_ledger import ForecastLedgerError, load_forecast
-
-        for reference in validated["forecast_refs"]:
-            try:
-                forecast = load_forecast(root, reference["forecast_id"])
-            except (ForecastLedgerError, OSError) as exc:
-                raise DecisionMemoryError(
-                    f"Decision references an unavailable forecast: {reference['forecast_id']}"
-                ) from exc
-            if forecast["instrument"].strip().upper() != validated["instrument"]:
-                raise DecisionMemoryError("Referenced forecast instrument differs from decision")
-            if forecast["issued_at"] > validated["decision_at"]:
-                raise DecisionMemoryError("Decision cannot reference a forecast issued in its future")
-            if forecast["information_cutoff"] > validated["information_cutoff"]:
-                raise DecisionMemoryError("Referenced forecast contains information after decision cutoff")
+    _validate_forecast_links(root, validated)
     return _write(Path(root) / "decisions" / f"{validated['decision_id']}.json", validated)
 
 
@@ -278,6 +294,7 @@ def load_decision(root: str | Path, decision_id: str) -> dict:
     payload = _read(Path(root) / "decisions" / f"{safe_id}.json")
     if validate_decision(payload) != payload:
         raise DecisionMemoryError("Stored decision is not normalized")
+    _validate_forecast_links(root, payload)
     return payload
 
 
@@ -290,6 +307,7 @@ def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[d
         payload = _read(path)
         if validate_decision(payload) != payload:
             raise DecisionMemoryError(f"Stored decision is not normalized: {path}")
+        _validate_forecast_links(root, payload)
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
@@ -297,14 +315,7 @@ def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[d
 
 def record_no_trade_session(root: str | Path, record: dict) -> Path:
     validated = validate_no_trade_session(record)
-    start_at = validated["session_start_at"]
-    end_at = validated["session_end_at"]
-    for decision_id in validated["decision_ids"]:
-        decision = load_decision(root, decision_id)
-        if decision["instrument"] != validated["instrument"]:
-            raise DecisionMemoryError("No-trade session decision instrument mismatch")
-        if not start_at <= decision["decision_at"] <= end_at:
-            raise DecisionMemoryError("No-trade session contains a decision outside its interval")
+    _validate_session_links(root, validated)
     return _write(
         Path(root) / "no_trade_sessions" / f"{validated['session_id']}.json",
         validated,
@@ -316,8 +327,7 @@ def load_no_trade_session(root: str | Path, session_id: str) -> dict:
     payload = _read(Path(root) / "no_trade_sessions" / f"{safe_id}.json")
     if validate_no_trade_session(payload) != payload:
         raise DecisionMemoryError("Stored no-trade session is not normalized")
-    for decision_id in payload["decision_ids"]:
-        load_decision(root, decision_id)
+    _validate_session_links(root, payload)
     return payload
 
 
@@ -330,8 +340,7 @@ def list_no_trade_sessions(root: str | Path, *, instrument: str | None = None) -
         payload = _read(path)
         if validate_no_trade_session(payload) != payload:
             raise DecisionMemoryError(f"Stored no-trade session is not normalized: {path}")
-        for decision_id in payload["decision_ids"]:
-            load_decision(root, decision_id)
+        _validate_session_links(root, payload)
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
