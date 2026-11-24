@@ -162,10 +162,22 @@ def _envelope(
     observed = _iso_utc(observed_at)
     received = _iso_utc(received_at)
     source_stamp = _iso_utc(source_time) if source_time is not None else None
+    identity_payload = {
+        **payload,
+        "source": source,
+        "source_api": source_api,
+        "broker": broker,
+        "server": server,
+        "account_scope": account_scope,
+        "observed_at": observed,
+        "received_at": received,
+        "source_time": source_stamp,
+        "normalizer_version": NORMALIZER_VERSION,
+    }
     return SnapshotEnvelope(
         schema_name=schema_name,
         schema_version=SCHEMA_VERSION,
-        snapshot_id=_snapshot_id(schema_name, payload),
+        snapshot_id=_snapshot_id(schema_name, identity_payload),
         source=source,
         source_api=source_api,
         broker=broker,
@@ -207,7 +219,7 @@ def build_account_snapshot(
         currency = None
     invalid = any(
         fields[name] is not None and fields[name] < 0
-        for name in ("balance", "equity", "margin_used", "margin_free")
+        for name in ("margin_used", "margin_free")
     )
     warnings = ["ACCOUNT_SOURCE_UNAVAILABLE"] if account is None else []
     quality = "INVALID" if invalid or account is None else ("PARTIAL" if missing else "VALID")
@@ -248,6 +260,8 @@ def build_instrument_risk_snapshot(
     values = {target: _decimal(_value(info, field)) for target, field in decimal_fields.items()}
     required = ("trade_tick_size", "volume_min", "volume_max", "volume_step", "contract_size")
     missing = [name for name in required if values[name] is None]
+    if not isinstance(symbol, str) or not symbol.strip():
+        missing.append("symbol")
     if values["trade_tick_value_loss"] is None:
         missing.append("trade_tick_value_loss")
     if values["trade_tick_value_profit"] is None:
@@ -265,6 +279,10 @@ def build_instrument_risk_snapshot(
         missing.append("digits")
     invalid = any(value is not None and value <= 0 for name, value in values.items()
                   if name in ("trade_tick_size", "contract_size", "volume_min", "volume_max", "volume_step"))
+    invalid = invalid or any(
+        values[name] is not None and values[name] <= 0
+        for name in ("trade_tick_value_profit", "trade_tick_value_loss")
+    )
     if values["volume_min"] is not None and values["volume_max"] is not None:
         invalid = invalid or values["volume_min"] > values["volume_max"]
     warnings = ["INSTRUMENT_SOURCE_UNAVAILABLE"] if info is None else []
