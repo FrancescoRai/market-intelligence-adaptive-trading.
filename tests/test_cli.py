@@ -424,3 +424,18 @@ def test_analyze_macro_loads_verified_release_pages_into_macro_graph():
     assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
     assert '"verified_macro_release_pages"' in source
     assert '"macro_release_verification_nodes"' in source
+
+
+
+def test_verify_macro_release_bls_requires_exact_local_calendar_version():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[source.index("def cmd_verify_macro_release"):source.index("def cmd_sync_bls_release_calendar")]
+
+    assert '"event_version_id", "event_version_source_id"' in command
+    assert "load_bls_release_snapshots(schedule_root)" in command
+    assert 'item.get("event_version_id") == event_version_id' in command
+    assert "len(matches) != 1" in command
+    assert 'schedule_event.get("reference_period") != payload["reference_period"]' in command
+    assert '"VERIFIED_LOCAL_SCHEDULE_VERSION"' in command
+    assert '"EXTERNAL_REFERENCE_UNVERIFIED"' in command
