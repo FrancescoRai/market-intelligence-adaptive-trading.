@@ -570,3 +570,28 @@ def test_macro_graph_preserves_exact_table_cell_extraction_evidence():
     assert actual["payload"]["extraction_method"] == "PUBLISHER_HTML_TABLE_EXACT_CELL"
     assert actual["payload"]["table_extraction"]["table_fingerprint"] == "a" * 64
     assert actual["payload"]["table_extraction"]["row_label"] == "All items"
+
+
+
+def test_macro_graph_rejects_exact_table_value_mismatch():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    context["actual_observations"] = [_macro_actual_observation(
+        extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
+        extractor_version="macro-release-tables/0.1.0",
+        table_id="tbl_001_" + "a" * 16,
+        table_fingerprint="a" * 64,
+        table_caption="Table A",
+        table_ordinal=1,
+        row_index=2,
+        column_index=2,
+        header_row_index=1,
+        row_label="All items",
+        column_header="September 2026",
+        raw_cell_text="0.5",
+        numeric_prefix="",
+        numeric_suffix="",
+    )]
+
+    with pytest.raises(ValueError, match="does not match its exact publisher table cell"):
+        build_macro_evidence_graph(context)
