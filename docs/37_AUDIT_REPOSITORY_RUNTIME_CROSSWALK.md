@@ -983,3 +983,12 @@ Decisioni rilevanti:
 - la futura scrittura del gruppo è una singola transazione SQLite, con trigger append-only e query read-only.
 
 **Non implementato:** nessuna tabella, migrazione v4, trigger o API storage aggiunti. A-015 resta non validato e blocca qualsiasi modifica schema. Nessun test/import/lint/CI o accesso MT5 eseguito.
+
+
+### Risk Engine — primo componente runtime di position sizing (24 novembre 2026)
+
+Creato `src/market_intelligence/risk_engine.py`: calcolo puro e deterministico della size candidata da AccountSnapshot, InstrumentRiskSnapshot, RiskPolicy e TradeProposal. Usa Decimal; richiede snapshot VALID/FRESH e identità coerente; verifica tick loss-side, valuta/unità, cost buffer esplicito e volume grid; arrotonda sempre per difetto e non supera il massimo valido.
+
+Test scritti in `tests/test_risk_engine.py` per i casi principali. NON ESEGUITI. Nessun import, lint o CI/Actions.
+
+**Limiti espliciti:** non legge OpenPositionExposureSnapshot, non valuta margine, pending orders, rischio aggregato, drawdown, perdita giornaliera, correlazioni, spread o stato operativo; non è Risk Gate completo e non restituisce APPROVED. Il consumer deve bloccare ogni uso decisionale finché i controlli esterni non siano disponibili. Nessuna connessione MT5, persistenza o execution.
