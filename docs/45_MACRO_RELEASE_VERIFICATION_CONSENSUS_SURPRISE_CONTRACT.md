@@ -323,3 +323,8 @@ The actual ledger accepts `PUBLISHER_HTML_TABLE_EXACT_CELL` and stores the table
 This is a deterministic extraction primitive, not yet a fully autonomous publisher adapter: table/row/column selectors and metric semantics must be reviewed and supplied for each release. No CPI, Employment Situation or BEA selector catalog is yet activated; no real release HTML has been run through the parser in this session. BLS Employment Summary Table B is a separate page from the main release and needs a linked supplementary-evidence artifact before it can be consumed under the same release verification. The parser currently reads the verified release's captured primary page only.
 
 Official format references reviewed for adapter design: BLS CPI release Table A exposes seasonally adjusted month-over-month changes by category; BLS Employment Situation Summary Table B exposes establishment/payroll changes in thousands and preliminary markers; BEA Personal Income and Outlays exposes a monthly summary table with PCE price index rows. These formats are not yet configured as production selectors.
+
+
+### 10.11 Next dependency after exact-cell parser
+
+Before source-specific selector packs, add a supplementary release evidence store linked to the parent `verification_id` and exact event version. This is required for official table pages served separately from the main release page (notably BLS Employment Summary Table B). Then inspect actual captured CPI/BEA release HTML locally and version selectors with real fingerprints/coordinates. Do not hardcode guessed table IDs. Archive source HTML fixtures and test selector stability before actual↔consensus metric crosswalk and surprise calculations.
