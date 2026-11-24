@@ -239,3 +239,9 @@ La slice registra:
 Decisione/outcome/review sono marcati esplicitamente come non registrati/non valutati. Il record è `PARTIAL_REPLAY_EPISODE`, non un episodio completo. L'intervallo di cutoff non viene confuso con il valid time degli eventi; la provenienza temporale originale resta nei record sorgente.
 
 I test sono stati scritti ma NON ESEGUITI. Nessun runtime o database HIME è stato verificato.
+
+### Estensione Episodic Memory — schedule macro point-in-time
+
+La prima slice episodica ora conserva anche le versioni del calendario BLS note durante ciascun episodio, con event_id/event_version_id, scheduled_at, timezone, first-seen available_at e hash. Le revisioni diventano visibili soltanto dai cutoff successivi alla loro acquisizione. `actual_published_at` resta non valorizzato e non viene inferito dall'orario schedulato.
+
+Il perimetro resta parziale: solo BLS CPI ed Employment Situation. Non sono ancora memorizzati actual release verificati, consensus/expected, surprise o altri calendari macro.
