@@ -273,6 +273,7 @@ def build_replay_episodes(
         macro_node_ids: set[str] = set()
         available_timeframes: set[str] = set()
         technical_evidence_records: dict[str, dict[str, Any]] = {}
+        release_event_records: dict[str, dict[str, Any]] = {}
         disagreement_ids = {
             hypothesis: {
                 group: set() for group in (
@@ -289,6 +290,9 @@ def build_replay_episodes(
                 snapshot.get("macro_context", {}).get("node_ids", [])
             )
             available_timeframes.update(snapshot.get("available_timeframes", []))
+            for event in snapshot.get("release_calendar", {}).get("events", []):
+                if isinstance(event, dict) and isinstance(event.get("event_version_id"), str):
+                    release_event_records[event["event_version_id"]] = dict(event)
             for bundle in snapshot.get("evidence_bundles", []):
                 hypothesis = bundle.get("hypothesis")
                 if hypothesis not in disagreement_ids:
@@ -330,6 +334,8 @@ def build_replay_episodes(
         episode_id = "ep_" + _sha256(_canonical(identity))[:32]
         first_macro = first_snapshot.get("macro_context", {})
         last_macro = last_snapshot.get("macro_context", {})
+        first_calendar = first_snapshot.get("release_calendar", {})
+        last_calendar = last_snapshot.get("release_calendar", {})
         episodes.append({
             "schema_version": "replay-episode/0.1.0",
             "episode_id": episode_id,
@@ -352,6 +358,10 @@ def build_replay_episodes(
                     for key in sorted(technical_evidence_records)
                 ],
                 "macro_evidence_node_ids": sorted(macro_node_ids),
+                "release_calendar_events": [
+                    release_event_records[key]
+                    for key in sorted(release_event_records)
+                ],
                 "macro_feature_dependencies_start": [
                     dependency
                     for feature in first_macro.get("latest_features", [])
@@ -386,6 +396,12 @@ def build_replay_episodes(
                 "macro_graph_sha256_end": last_macro.get("sha256"),
                 "macro_latest_features_start": first_macro.get("latest_features", []),
                 "macro_latest_features_end": last_macro.get("latest_features", []),
+                "release_calendar_sha256_start": first_calendar.get("sha256"),
+                "release_calendar_sha256_end": last_calendar.get("sha256"),
+                "known_release_event_ids_start": first_calendar.get("event_ids", []),
+                "known_release_event_ids_end": last_calendar.get("event_ids", []),
+                "upcoming_release_event_ids_start": first_calendar.get("upcoming_event_ids", []),
+                "upcoming_release_event_ids_end": last_calendar.get("upcoming_event_ids", []),
             },
             "disagreements": disagreement_summary,
             "decision": {
