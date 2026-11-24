@@ -201,3 +201,15 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Payload SHA-256 detects tampering. Identical retries are idempotent; reuse of an ID with different content is rejected.
 - This is not yet connected to the CLI or Scenario Engine. It does not calculate probabilities, Brier/log loss, win rate, expectancy or profit factor. No causal replay or learning model is implemented by this slice.
 - Contract tests are in tests/test_forecast_ledger.py; authored but NOT EXECUTED. No imports, lint, replay, backtest, CI, MT5 connection or order was run.
+
+
+
+## Market History Context — first runtime slice
+
+- market_history.py is called by analyze-mtf for each available timeframe.
+- The command now accepts --history-days (default 90) and --history-timezone (default UTC).
+- Historical context includes daily, weekly and monthly calendar-period summaries, using only bars whose close is proven available by the next observed bar open and the requested as_of cutoff.
+- Each summary preserves OHLC, bar count, return, range and last regime/volatility fields when present.
+- Results are written into multi_timeframe_context.json under historical_context.
+- These are calendar periods, not broker sessions. Verified session calendars, holidays, historical analogues, Wyckoff/AMD interpretation and archived macro/news/options vintages are not included.
+- Tests are in tests/test_market_history.py; authored but NOT EXECUTED.
