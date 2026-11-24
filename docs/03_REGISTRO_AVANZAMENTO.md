@@ -2022,3 +2022,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Macro Evidence Graph espone gli attributi; aggiunti test per classificazione e conservazione della versione.
 - Commit runtime: d0a37c6 (verifier), 2d2f3eb (CLI), 3e892b7 (graph); test: a653c79 e 8df963f; hardening CLI error handling: 153ee57.
 - Verifica effettuata: lettura statica dei file aggiornati. Test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordini/deployment NON eseguiti.
+
+
+## 2026-11-24 — A-060 follow-up: graph validation and CLI coverage
+
+- Rafforzata la validazione del Macro Evidence Graph: schema release supportati esplicitamente solo v0.1/v0.2; un linkage dichiarato VERIFIED_LOCAL_SCHEDULE_VERSION richiede event_version_source_id; una release pubblicamente eleggibile non può avere publisher_statement_kind NONE.
+- Aggiunti test authored-only per esposizione del linkage nel grafo, rifiuto di source ID mancante e gate CLI BLS sulla versione esatta.
+- Commit: graph validation `4ca3c6e`; graph tests `bdcb0a0`; CLI contract test `a8f431a`.
+- Nessuna esecuzione dei test.
