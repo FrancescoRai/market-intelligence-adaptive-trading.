@@ -6,6 +6,7 @@ avoids scoring, probability estimates, and direction inference from event names.
 from __future__ import annotations
 
 import hashlib
+from datetime import datetime, timezone
 from typing import Iterable
 
 
@@ -44,18 +45,21 @@ def build_directional_evidence_bundles(
     nodes = evidence_graph.get("nodes")
     if not isinstance(nodes, list):
         raise ValueError("Evidence graph nodes must be a list")
-    available_at = []
+    cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    cutoff = cutoff.replace(tzinfo=timezone.utc) if cutoff.tzinfo is None else cutoff.astimezone(timezone.utc)
     for node in nodes:
         if not isinstance(node, dict) or not node.get("node_id"):
             raise ValueError("Every evidence node must have a node_id")
         timestamp = node.get("available_at")
         if not isinstance(timestamp, str):
             raise ValueError("Every evidence node must have an ISO available_at")
-        if timestamp > as_of:
+        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        parsed = parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+        if parsed > cutoff:
             raise ValueError("Evidence graph contains a node later than its as_of cutoff")
-        available_at.append(timestamp)
 
-    present_sources = {
+    source_coverage = evidence_graph.get("source_coverage") or {}
+    present_sources = set(source_coverage) if isinstance(source_coverage, dict) else {
         node.get("source_collection") for node in nodes
         if isinstance(node.get("source_collection"), str)
     }
@@ -112,6 +116,10 @@ def build_directional_evidence_bundles(
                 "present_sources": sorted(present_sources),
                 "missing_sources": missing_sources,
                 "node_count": len(nodes),
+                "source_record_counts": {
+                    source: int(details.get("included_nodes", 0))
+                    for source, details in sorted(source_coverage.items())
+                } if isinstance(source_coverage, dict) else {},
             },
             "evidence": {
                 "supporting": supporting,
