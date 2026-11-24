@@ -2040,3 +2040,4 @@ Visione invariata: sistema completo Market Intelligence + Adaptive Trading per X
 - economic_calendar.py usa mapping esplicito mesi inglesi e parsing numerico, non strptime dipendente dalla locale italiana.
 - pyproject.toml dichiara tzdata>=2024.1 per ZoneInfo America/New_York su Windows.
 - Test locale-independent aggiunto ma NON ESEGUITO; nessuna dipendenza installata o import eseguito.
+- Il loader BLS calendar lega i nomi dei file a timestamp retrieval/hash e rifiuta snapshot con ordinamento ambiguo per la stessa pagina. Test non eseguiti.
