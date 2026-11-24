@@ -1,0 +1,10 @@
+{
+  "schema_version": "bar-volume-profile-config/0.1.0",
+  "tick_size": 0.01,
+  "row_size_ticks": 10,
+  "price_basis": "typical",
+  "value_area_percent": 0.70,
+  "tie_break": "LOWEST_PRICE",
+  "volume_column": "tick_volume",
+  "volume_type": "BROKER_TICK_VOLUME"
+}
