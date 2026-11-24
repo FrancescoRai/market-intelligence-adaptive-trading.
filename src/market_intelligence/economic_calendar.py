@@ -7,7 +7,6 @@ version. All supported BLS schedule pages state Eastern Time semantics.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
@@ -103,7 +102,7 @@ def _parse_reference_period(value: str) -> str:
 
 
 def _parse_release_date(value: str):
-    normalized = re.sub(r"(?<=\\w)\\.(?=\\s)", "", value.strip())
+    normalized = re.sub(r"(?<=\w)\.(?=\s)", "", value.strip())
     for pattern in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y"):
         try:
             return datetime.strptime(normalized, pattern).date()
@@ -404,7 +403,8 @@ def load_bls_release_snapshots(
             )
         if snapshot.get("retrieved_at") != retrieved_at.isoformat():
             raise ReleaseCalendarError(f"BLS release retrieval timestamp mismatch: {snapshot_path}")
-        if retrieved_at <= cutoff if cutoff is not None else True:
+        snapshot_is_known = cutoff is None or retrieved_at <= cutoff
+        if snapshot_is_known:
             snapshot_count += 1
             hashes.append(raw_hash)
             names.append(snapshot_path.name)
