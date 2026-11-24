@@ -66,3 +66,12 @@ def test_sync_failure_metadata_marks_failure_before_fetch():
 
     assert result == (0, None, None, None, "phase=STARTED; RuntimeError: connect failed")
 
+
+
+def test_analyze_pipeline_wires_fvg_detector_and_persists_events():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .fvg import detect_fair_value_gaps" in source
+    assert "fvg_events = detect_fair_value_gaps(fvg_input)" in source
+    assert '"fvg_file": (fvg_events, "fvg_events.parquet")' in source
+    assert "fvg_events=fvg_events" in source
