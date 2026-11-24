@@ -1355,3 +1355,13 @@ This is not yet a source-specific auto-mapping catalog. The user/operator must r
 ### 51.8 Next source-integration dependency
 
 The generic exact-cell parser is not a source adapter. The next required component is a supplementary release-evidence store linked to the parent release verification/event version, to support separate official tables such as BLS Employment Summary Table B. Then build versioned CPI and BEA PIO selectors from real locally inspected release HTML, archive fixtures and test them. No table fingerprint/coordinate may be guessed. Metric crosswalk and surprise follow only after this validation.
+
+
+
+### 51.9 Supplementary official release evidence
+
+`macro_supplementary_evidence.py` stores separately published official pages/tables as immutable evidence linked to an exact parent `verification_id`, `event_id` and `event_version_id`. The parent must already be a public `VERIFIED_PUBLISHED` release with explicit non-unlinked event-version identity. The supplementary URL is validated against the same publisher HTTPS host/path allowlist and must differ from the primary page URL.
+
+The local CLI command `record-macro-supplementary-evidence --input ... --source-verified` archives an already captured HTML file; it does not fetch the network. The operator must review and provide the page role, expected title, reference-period label and exact visible marker. The system verifies these markers are present, preserves raw bytes/hash and assigns first-seen availability locally. `inspect-macro-release-tables` can then inspect the supplementary page by `--supplementary-evidence-id`.
+
+Macro Evidence Graph represents the supplementary page as `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` and links it to the exact parent release node with `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. This is a manually reviewed evidence relationship, not a second release verification and not proof of a separate publication timestamp. `extract-macro-actual` still reads only the primary page; supplementary extraction must be added with explicit dual provenance before any actual value is recorded. Tests authored, NOT EXECUTED.

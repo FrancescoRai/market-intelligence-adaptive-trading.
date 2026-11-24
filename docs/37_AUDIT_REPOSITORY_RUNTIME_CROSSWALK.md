@@ -1607,3 +1607,28 @@ Official format references reviewed: BLS CPI Table A (`https://www.bls.gov/news.
 ### A-063 next dependency
 
 The exact-cell parser currently consumes the primary captured release page. Implement supplementary official release evidence linked to the parent release verification/event version for separate BLS Employment tables. Then inspect real locally captured CPI/BEA pages and create versioned selector packs. Do not invent coordinates or fingerprints; archive HTML fixtures and test before building actual↔consensus crosswalk or surprise.
+
+
+
+## A-064 — Supplementary Official Release Evidence
+
+**Status:** implementation authored in runtime and deterministic tests authored; NOT EXECUTED.
+
+Files:
+- `src/market_intelligence/macro_supplementary_evidence.py`
+- `src/market_intelligence/cli.py`
+- `src/market_intelligence/macro_evidence_graph.py`
+- `tests/test_macro_supplementary_evidence.py`
+- `tests/test_macro_evidence_graph.py`
+
+Changes:
+1. Added immutable `macro-supplementary-release-evidence/0.1.0` records for separately published official pages/tables linked to an already verified parent release.
+2. The record binds exact parent verification ID, event ID, event-version ID, publisher/source ID, source URL, page role, reviewed visible-page markers, raw HTML SHA-256, byte count and locally assigned first-seen availability.
+3. The source URL must use the same publisher allowlist and a separate page path; the parent must be public `VERIFIED_PUBLISHED` with explicit non-unlinked event-version identity.
+4. `record-macro-supplementary-evidence --input ... --source-verified` archives a locally supplied HTML file. It performs no network fetch.
+5. `inspect-macro-release-tables` can inspect a supplementary page by exact `--supplementary-evidence-id`; the existing primary-page path remains unchanged.
+6. `analyze-macro` loads supplementary records at the requested cutoff. The graph emits `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` and an exact `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE` edge to the parent release node.
+7. The supplementary record is not a second release verification and does not independently establish publisher publication time. The manual source-review gate remains explicit.
+8. `extract-macro-actual` still consumes only the primary release page. Supplementary actual extraction and its dual provenance checks are the next required tranche.
+
+Tests authored for record round-trip/hash, unlinked parent, foreign URL, missing markers, parent mismatch, raw-page tampering and graph parent linkage. NOT EXECUTED. No imports, lint, CLI, network, replay, backtest, CI/Actions, MT5, orders or deployment executed.

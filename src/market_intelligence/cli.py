@@ -60,6 +60,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         MacroActualLedgerError,
         load_macro_actual_observations,
     )
+    from .macro_supplementary_evidence import (
+        SupplementaryReleaseEvidenceError,
+        load_supplementary_release_evidences,
+    )
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
 
     settings.ensure_directories()
@@ -77,6 +81,12 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         release_verification_root = settings.data_dir / "macro" / "release_verifications"
         release_verifications = load_release_verifications(
             release_verification_root, as_of=as_of
+        )
+        supplementary_root = settings.data_dir / "macro" / "supplementary_release_evidence"
+        supplementary_release_evidence = load_supplementary_release_evidences(
+            supplementary_root,
+            verification_root=release_verification_root,
+            as_of=as_of,
         )
         consensus_root = settings.data_dir / "macro" / "consensus"
         consensus_observations = load_consensus_observations(
@@ -115,6 +125,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["source_observations"].extend(bls_records)
         context["source_observation_count"] = len(context["source_observations"])
         context["release_verifications"] = release_verifications
+        context["supplementary_release_evidence"] = supplementary_release_evidence
         context["release_calendar_events"] = release_events
         context["consensus_observations"] = consensus_observations
         context["actual_observations"] = actual_observations
@@ -176,7 +187,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         temporary.replace(target)
     except (
         BLSFeedError, TreasuryFeedError, ReleaseCalendarError, ReleaseVerificationError,
-        ConsensusLedgerError, MacroActualLedgerError,
+        ConsensusLedgerError, MacroActualLedgerError, SupplementaryReleaseEvidenceError,
         OSError, ValueError, json.JSONDecodeError,
     ) as exc:
         print(json.dumps({
@@ -335,6 +346,110 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
 
 
 
+def cmd_record_macro_supplementary_evidence(args: argparse.Namespace) -> int:
+    """Archive a locally captured official supplementary page linked to a verified release."""
+    from .release_verification import load_release_verification
+    from .macro_supplementary_evidence import (
+        SupplementaryReleaseEvidenceError,
+        record_supplementary_release_evidence,
+        load_supplementary_release_evidence,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "reason": "Review the official publisher URL, page identity, reference period and relationship to the parent release before archiving.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("supplementary evidence input must be a JSON object")
+        required = (
+            "parent_release_verification_id", "source_url", "evidence_role",
+            "expected_page_title", "expected_reference_period_label",
+            "expected_page_marker", "html_path",
+        )
+        missing = [
+            field for field in required
+            if not isinstance(payload.get(field), str) or not payload[field].strip()
+        ]
+        if missing:
+            raise ValueError(
+                "supplementary evidence input is missing fields: " + ", ".join(missing)
+            )
+        reserved = {
+            "schema_version", "supplementary_evidence_id", "event_id",
+            "event_version_id", "publisher", "publisher_source_id",
+            "parent_reference_period", "source_review_status", "linkage_basis",
+            "first_seen_at", "available_at", "availability_basis",
+            "evidence_sha256", "evidence_bytes",
+        }
+        supplied_reserved = sorted(reserved.intersection(payload))
+        if supplied_reserved:
+            raise ValueError(
+                "system-derived supplementary evidence fields cannot be supplied: "
+                + ", ".join(supplied_reserved)
+            )
+        parent_id = payload["parent_release_verification_id"]
+        if len(parent_id) != 64 or any(
+            character not in "0123456789abcdef" for character in parent_id
+        ):
+            raise ValueError("parent_release_verification_id must be a lowercase SHA-256 identity")
+        verification_root = settings.data_dir / "macro" / "release_verifications"
+        parent = load_release_verification(verification_root / parent_id)
+        html_path = Path(payload["html_path"]).expanduser()
+        if html_path.is_symlink() or not html_path.is_file():
+            raise ValueError("html_path must identify a regular local HTML file, not a symlink")
+        if html_path.stat().st_size > 4 * 1024 * 1024:
+            raise ValueError("supplementary HTML file exceeds the 4 MiB evidence limit")
+        raw_page = html_path.read_bytes()
+        metadata = {
+            field: payload[field]
+            for field in (
+                "source_url", "evidence_role", "expected_page_title",
+                "expected_reference_period_label", "expected_page_marker",
+            )
+        }
+        evidence_root = settings.data_dir / "macro" / "supplementary_release_evidence"
+        destination = record_supplementary_release_evidence(
+            evidence_root,
+            parent_verification=parent,
+            payload=raw_page,
+            metadata=metadata,
+        )
+        record, _ = load_supplementary_release_evidence(
+            destination, parent_verification=parent
+        )
+    except (
+        RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError,
+        SupplementaryReleaseEvidenceError,
+    ) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "RECORDED",
+        "supplementary_evidence_id": record["supplementary_evidence_id"],
+        "parent_release_verification_id": record["parent_release_verification_id"],
+        "event_id": record["event_id"],
+        "event_version_id": record["event_version_id"],
+        "publisher": record["publisher"],
+        "source_url": record["source_url"],
+        "evidence_role": record["evidence_role"],
+        "first_seen_at": record["first_seen_at"],
+        "evidence_sha256": record["evidence_sha256"],
+        "record_directory": str(destination),
+        "network_fetch_performed": False,
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
     """Inspect exact HTML table structure from a locally verified publisher release."""
     from .release_verification import load_release_verification
@@ -358,7 +473,21 @@ def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
             }
         ):
             raise ValueError("table inspection requires a public verified release with explicit event-version identity")
-        raw_page = (verification_dir / "source.html").read_bytes()
+        supplementary_evidence_id = getattr(args, "supplementary_evidence_id", None)
+        if supplementary_evidence_id:
+            from .macro_supplementary_evidence import load_supplementary_release_evidence
+            if len(supplementary_evidence_id) != 64 or any(
+                character not in "0123456789abcdef" for character in supplementary_evidence_id
+            ):
+                raise ValueError("supplementary_evidence_id must be a lowercase SHA-256 identity")
+            evidence_root = settings.data_dir / "macro" / "supplementary_release_evidence"
+            supplementary_record, raw_page = load_supplementary_release_evidence(
+                evidence_root / supplementary_evidence_id,
+                parent_verification=verification,
+            )
+        else:
+            supplementary_record = None
+            raw_page = (verification_dir / "source.html").read_bytes()
         inspection = inspect_publisher_tables(raw_page)
         inspection["tables"] = [
             {key: value for key, value in table.items() if key != "_rows"}
@@ -376,7 +505,18 @@ def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
         "verification_id": verification_id,
         "event_id": verification["event_id"],
         "event_version_id": verification["event_version_id"],
-        "source_evidence_sha256": verification["evidence_sha256"],
+        "source_evidence_sha256": (
+            supplementary_record["evidence_sha256"]
+            if supplementary_record else verification["evidence_sha256"]
+        ),
+        "supplementary_evidence_id": (
+            supplementary_record["supplementary_evidence_id"]
+            if supplementary_record else None
+        ),
+        "inspected_source_url": (
+            supplementary_record["source_url"]
+            if supplementary_record else verification["source_url"]
+        ),
         **inspection,
     }, indent=2, ensure_ascii=False))
     return 0
@@ -1898,7 +2038,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Ispeziona le tabelle HTML di una release ufficiale già verificata",
     )
     inspect_tables.add_argument("--verification-id", required=True)
+    inspect_tables.add_argument(
+        "--supplementary-evidence-id", default=None,
+        help="Ispeziona una pagina supplementare già collegata alla release verificata",
+    )
     inspect_tables.set_defaults(func=cmd_inspect_macro_release_tables)
+    supplementary = sub.add_parser(
+        "record-macro-supplementary-evidence",
+        help="Archivia una pagina ufficiale supplementare già acquisita localmente",
+    )
+    supplementary.add_argument("--input", required=True)
+    supplementary.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la relazione tra pagina supplementare, publisher, periodo e release padre",
+    )
+    supplementary.set_defaults(func=cmd_record_macro_supplementary_evidence)
     extract_actual = sub.add_parser(
         "extract-macro-actual",
         help="Estrae una cella numerica con selettore esatto da una release ufficiale verificata",

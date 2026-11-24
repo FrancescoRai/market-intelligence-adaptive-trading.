@@ -15,7 +15,7 @@ from .macro_data import stable_observation_id
 from .macro_release_tables import parse_numeric_cell_text
 
 
-MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.3.0"
+MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.4.0"
 
 
 def _timestamp(value: Any, field_name: str) -> datetime:
@@ -511,6 +511,119 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         for node in nodes
         if node["node_type"] == "MACRO_RELEASE_VERIFICATION"
     }
+
+    supplementary_records = context.get("supplementary_release_evidence", [])
+    if not isinstance(supplementary_records, list):
+        raise ValueError("macro supplementary_release_evidence must be a list")
+    supplementary_ids: set[str] = set()
+    supplementary_nodes = 0
+    for record in supplementary_records:
+        if not isinstance(record, dict):
+            raise ValueError("macro supplementary release evidence records must be objects")
+        if record.get("schema_version") != "macro-supplementary-release-evidence/0.1.0":
+            raise ValueError("macro supplementary release evidence schema is unsupported")
+        identity = record.get("supplementary_evidence_id")
+        parent_id = record.get("parent_release_verification_id")
+        event_id = record.get("event_id")
+        event_version_id = record.get("event_version_id")
+        if not all(isinstance(value, str) and value for value in (
+            identity, parent_id, event_id, event_version_id,
+        )):
+            raise ValueError("macro supplementary release evidence identity is incomplete")
+        if identity in supplementary_ids:
+            raise ValueError("duplicate macro supplementary release evidence identity")
+        supplementary_ids.add(identity)
+        parent = release_nodes_by_id.get(parent_id)
+        if parent is None:
+            raise ValueError("supplementary evidence requires its public verified parent release node")
+        parent_payload = parent["payload"]
+        if (
+            parent_payload["event_id"] != event_id
+            or parent_payload["event_version_id"] != event_version_id
+            or parent_payload["publisher"] != record.get("publisher")
+            or parent["source"] != record.get("publisher_source_id")
+            or parent_payload["reference_period"] != record.get("parent_reference_period")
+        ):
+            raise ValueError("supplementary evidence conflicts with its parent release graph identity")
+        if record.get("source_review_status") != "MANUALLY_CONFIRMED_OFFICIAL_SUPPLEMENT":
+            raise ValueError("supplementary evidence must carry explicit human source review")
+        if record.get("linkage_basis") != "PARENT_RELEASE_VERIFICATION_ID_AND_EVENT_VERSION_ID":
+            raise ValueError("supplementary evidence linkage basis is invalid")
+        if record.get("evidence_role") not in {
+            "SUPPLEMENTARY_RELEASE_TABLE", "SUPPLEMENTARY_RELEASE_DOCUMENT",
+        }:
+            raise ValueError("supplementary evidence role is unsupported")
+        for field in (
+            "source_url", "expected_page_title", "expected_reference_period_label",
+            "expected_page_marker",
+        ):
+            if not isinstance(record.get(field), str) or not record[field]:
+                raise ValueError(f"supplementary evidence {field} is required")
+        evidence_hash = record.get("evidence_sha256")
+        if not isinstance(evidence_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_hash):
+            raise ValueError("supplementary evidence SHA-256 is invalid")
+        evidence_bytes = record.get("evidence_bytes")
+        if isinstance(evidence_bytes, bool) or not isinstance(evidence_bytes, int) or evidence_bytes < 1:
+            raise ValueError("supplementary evidence byte count is invalid")
+        first_seen_at = _timestamp(record.get("first_seen_at"), "supplementary first_seen_at")
+        available_at = _timestamp(record.get("available_at"), "supplementary available_at")
+        if (
+            first_seen_at != available_at
+            or available_at > as_of
+            or record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM"
+        ):
+            raise ValueError("supplementary evidence availability is invalid at the graph cutoff")
+        if available_at < _timestamp(parent["available_at"], "parent release available_at"):
+            raise ValueError("supplementary evidence cannot predate its parent release observation")
+        source_url = record["source_url"]
+        if not source_url.startswith("https://"):
+            raise ValueError("supplementary evidence source URL must be HTTPS")
+        node = {
+            "node_id": _node_id("macro_supplementary_release_evidence", identity),
+            "node_type": "MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE",
+            "source_collection": "macro_supplementary_release_evidence",
+            "source_identity": identity,
+            "instrument": "US_MACRO",
+            "timeframe": "EVENT",
+            "event_time": parent["event_time"],
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": record["publisher_source_id"],
+            "detector_version": record["schema_version"],
+            "payload": {
+                "supplementary_evidence_id": identity,
+                "parent_release_verification_id": parent_id,
+                "event_id": event_id,
+                "event_version_id": event_version_id,
+                "publisher": record["publisher"],
+                "publisher_source_id": record["publisher_source_id"],
+                "source_url": source_url,
+                "evidence_role": record["evidence_role"],
+                "expected_page_title": record["expected_page_title"],
+                "expected_reference_period_label": record["expected_reference_period_label"],
+                "expected_page_marker": record["expected_page_marker"],
+                "source_review_status": record["source_review_status"],
+                "linkage_basis": record["linkage_basis"],
+                "first_seen_at": first_seen_at.isoformat(),
+                "available_at": available_at.isoformat(),
+                "availability_basis": record["availability_basis"],
+                "evidence_sha256": evidence_hash,
+                "evidence_bytes": evidence_bytes,
+            },
+        }
+        nodes.append(node)
+        supplementary_nodes += 1
+        edges.append({
+            "edge_id": _node_id(
+                "edge",
+                f"{node['node_id']}:SUPPLEMENTARY_EVIDENCE_FOR_RELEASE:{parent['node_id']}",
+            ),
+            "source_node_id": node["node_id"],
+            "target_node_id": parent["node_id"],
+            "relation": "SUPPLEMENTARY_EVIDENCE_FOR_RELEASE",
+            "basis": "EXACT_PARENT_RELEASE_VERIFICATION_AND_EVENT_VERSION_IDS",
+        })
+
     actual_observations = context.get("actual_observations", [])
     if not isinstance(actual_observations, list):
         raise ValueError("macro actual_observations must be a list")
@@ -877,6 +990,11 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "included_nodes": release_verification_nodes,
                 "not_public_eligible_rows": non_public_release_verifications,
             },
+            "macro_supplementary_release_evidence": {
+                "eligible_rows": len(supplementary_ids),
+                "included_nodes": supplementary_nodes,
+                "human_review_required": True,
+            },
             "macro_consensus_observations": {
                 "eligible_rows": len(consensus_ids),
                 "included_nodes": consensus_nodes,
@@ -896,6 +1014,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "causality": "NOT_INFERRED",
             "feature_dependencies": "EXPLICIT_ONLY",
             "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
+            "supplementary_release_evidence": "MANUALLY_REVIEWED_OFFICIAL_PAGE_LINKED_TO_EXACT_PARENT_RELEASE; NOT_A_SEPARATE_RELEASE_VERIFICATION",
             "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
             "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL; NO_FUZZY_MATCHING",
         },

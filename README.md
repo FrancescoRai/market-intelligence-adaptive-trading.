@@ -426,3 +426,7 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Next implementation slice:** supplementary official release evidence for separate table pages (needed for BLS Employment Summary Table B), then reviewed CPI/BEA source-specific selector packs based on real locally inspected HTML snapshots. Do not invent table fingerprints or coordinates. Add archived HTML fixtures and deterministic tests before building the actual↔consensus metric crosswalk. Decimal surprise remains blocked until comparability is proven.
+
+
+## Supplementary macro release evidence
+- Il runtime archivia pagine ufficiali supplementari già acquisite localmente, collegate a una release verificata e ispezionabili tramite `inspect-macro-release-tables --supplementary-evidence-id`. La registrazione richiede `record-macro-supplementary-evidence --source-verified`; non esegue fetch di rete. L'estrazione actual da pagine supplementari resta in sviluppo.

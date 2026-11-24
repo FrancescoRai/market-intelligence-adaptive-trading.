@@ -137,3 +137,11 @@ Aggiunti inspector e exact-cell parser per tabelle HTML ufficiali, con fingerpri
 ### Priorità aggiornata dopo A-063
 
 Il parser exact-cell generico è stato creato. Non ripartire da un altro contratto generale: proseguire con supplementary release evidence per le pagine tabellari separate, poi creare selector pack source-specific solo dopo aver ispezionato veri snapshot HTML locali. Prima validare CPI e BEA PIO sul primary page; Employment Situation richiede il collegamento della Summary Table B come supplementary evidence. Dopo i parser e le fixture reali, costruire crosswalk actual↔consensus; Decimal surprise e prior revision delta restano bloccati fino alla comparabilità.
+
+
+
+### Checkpoint A-064 — Supplementary Official Release Evidence (24 novembre 2026)
+
+La tranche A-064 introduce l'archivio di pagine ufficiali supplementari collegate a una release parent già verificata. `record-macro-supplementary-evidence` archivia HTML locale con review esplicita; `inspect-macro-release-tables` può ispezionare la pagina supplementare; `analyze-macro` la espone nel Macro Evidence Graph con edge verso il parent esatto. Non è una seconda release verification. Nessun fetch live e nessun actual extraction da pagina secondaria.
+
+Prossimo blocco: estendere `extract-macro-actual` e il ledger per conservare la doppia provenienza parent release + supplementary page, poi costruire selector pack source-specific soltanto da HTML reali acquisiti localmente. Non calcolare surprise prima della strict actual↔consensus comparability.

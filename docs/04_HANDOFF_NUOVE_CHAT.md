@@ -2478,3 +2478,35 @@ Ora esiste un primitivo deterministico per ispezionare ed estrarre celle numeric
 
 
 **Hardening A-063:** `extract-macro-actual` richiede ora anche `expected_cell_text`; la cella estratta deve coincidere con il testo raw revisionato prima che il valore numerico venga persistito.
+
+
+
+## Handoff — 24 novembre 2026: A-064 Supplementary Official Release Evidence
+
+HEAD di partenza: `6d7a05297a281e7414f8d58156fb27b0870654ca` (A-063 raw-cell confirmation gate).
+
+### Lavoro A-064 predisposto
+- Nuovo modulo `macro_supplementary_evidence.py`, schema `macro-supplementary-release-evidence/0.1.0`.
+- Archivio append-only di HTML supplementare acquisito localmente, collegato a una release parent verificata tramite `parent_release_verification_id`, `event_id` ed esatto `event_version_id`.
+- Stesso publisher e allowlist HTTPS host/path; URL supplementare distinto dalla pagina primaria.
+- Richiesti `evidence_role`, `expected_page_title`, `expected_reference_period_label` e `expected_page_marker`; i marker devono essere presenti nel testo visibile.
+- `first_seen_at` e `available_at` assegnati localmente; raw HTML SHA-256 e byte count ricontrollati in lettura.
+- CLI `record-macro-supplementary-evidence --input ... --source-verified` legge un file HTML locale e non effettua richieste di rete.
+- `inspect-macro-release-tables --verification-id ... --supplementary-evidence-id ...` permette di ispezionare la pagina secondaria usando lo stesso parser fingerprint/exact-cell inventory.
+- `analyze-macro` carica le evidenze al cutoff; Macro Evidence Graph aggiunge il nodo supplementare e un edge `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE` verso il parent verificato.
+
+### Confini da preservare
+- Il supplementary record non è una seconda `VERIFIED_PUBLISHED` release e non prova un proprio `actual_published_at`.
+- La relazione alla release parent è confermata manualmente con `--source-verified`; i marker sono controlli esatti di presenza, non una classificazione semantica automatica.
+- A-064 non abilita ancora `extract-macro-actual` a leggere la pagina supplementare: l'exact-cell extractor resta collegato alla pagina primaria. L'actual ledger non deve attribuire alla pagina primaria l'hash di una pagina secondaria.
+- Nessuna pagina BLS/BEA reale è stata acquisita o processata in questa tranche.
+
+### Verifiche
+Test deterministici aggiunti ma NON ESEGUITI. Nessun import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+
+### Prossima sequenza
+1. Completare static review di A-064 e poi estendere `extract-macro-actual` per scegliere primary o supplementary evidence, mantenendo parent verification ID e source evidence URL/hash distinti.
+2. Aggiornare `macro_actual_ledger.py` e Macro Evidence Graph affinché un actual da supplementary page punti al parent release e al supplementary evidence node, verificando entrambi gli hash.
+3. Solo dopo ispezionare snapshot ufficiali CPI e BEA PIO locali e definire selector pack versionati reali.
+4. Poi Employment Situation Summary Table B, crosswalk actual↔consensus e infine Decimal surprise/prior revision delta separati.
+5. Nessun provider a pagamento, test/CLI/network/import/lint/CI/Actions/MT5 o execution senza nuova autorizzazione.

@@ -2098,3 +2098,17 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 ### A-063 raw-cell confirmation
 
 `extract-macro-actual` ora richiede `expected_cell_text`: il raw cell text estratto deve coincidere esattamente con il valore revisionato nell'input prima della persistenza. Il valore numerico finale continua a essere calcolato dal parser, non copiato dal campo di conferma.
+
+
+
+## 2026-11-24 — A-064 Supplementary Official Release Evidence
+
+- Creato `src/market_intelligence/macro_supplementary_evidence.py`, schema `macro-supplementary-release-evidence/0.1.0`, per archiviare pagine ufficiali supplementari già acquisite localmente e collegate a una release parent verificata.
+- Il record conserva parent `verification_id`, `event_id`, `event_version_id`, publisher/source ID, ruolo della pagina, URL, marker visibili revisionati, hash SHA-256 del raw HTML, byte count e first_seen/available_at assegnati localmente.
+- La pagina deve appartenere all'host/path allowlist dello stesso publisher, essere distinta dalla pagina primaria e contenere i marker esatti dichiarati. Il parent deve essere `VERIFIED_PUBLISHED`, public eligible e avere event-version esplicita non UNLINKED.
+- Nuovo CLI `record-macro-supplementary-evidence --input ... --source-verified`: archivia un file HTML locale; non effettua fetch di rete. `inspect-macro-release-tables` accetta anche `--supplementary-evidence-id`.
+- `analyze-macro` carica le evidenze supplementari al cutoff. Macro Evidence Graph aggiunge `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` e `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE` verso l'esatto parent release node.
+- Il collegamento è una review manuale della relazione ufficiale, non una seconda release verification né una prova autonoma di publication time. Nessun valore actual viene estratto da questa pagina in A-064.
+- Test deterministici aggiunti per round-trip/hash, parent unlinked, URL non allowlisted, marker mancanti, parent mismatch e tampering; test graph per edge esatto e parent errato. NON ESEGUITI.
+- Nessun import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+- Prossima dipendenza: estendere l'exact-cell extraction e l'actual ledger per consumare supplementary evidence conservando il suo hash/URL effettivi, senza falsare il parent release verification. Poi selector pack CPI/BEA basati solo su snapshot HTML reali archiviati.

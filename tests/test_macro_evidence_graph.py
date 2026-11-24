@@ -45,7 +45,7 @@ def macro_context():
 def test_macro_evidence_graph_links_calculations_to_exact_source_observations():
     graph = build_macro_evidence_graph(macro_context())
 
-    assert graph["schema_version"] == "macro-evidence-graph/0.3.0"
+    assert graph["schema_version"] == "macro-evidence-graph/0.4.0"
     assert graph["instrument"] == "US_MACRO"
     assert graph["timeframe"] == "DAILY"
     assert graph["node_count"] == 5
@@ -103,6 +103,7 @@ def test_macro_evidence_graph_does_not_infer_direction_or_causality():
         "causality": "NOT_INFERRED",
         "feature_dependencies": "EXPLICIT_ONLY",
         "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
+        "supplementary_release_evidence": "MANUALLY_REVIEWED_OFFICIAL_PAGE_LINKED_TO_EXACT_PARENT_RELEASE; NOT_A_SEPARATE_RELEASE_VERIFICATION",
         "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
         "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL; NO_FUZZY_MATCHING",
     }
@@ -596,4 +597,82 @@ def test_macro_graph_rejects_exact_table_value_mismatch():
     context["actual_observations"] = [mismatched]
 
     with pytest.raises(ValueError, match="does not match its exact publisher table cell"):
+        build_macro_evidence_graph(context)
+
+
+
+def test_macro_evidence_graph_links_supplementary_page_to_exact_parent_release():
+    context = macro_context()
+    parent = release_verification()
+    context["release_verifications"] = [parent]
+    context["supplementary_release_evidence"] = [{
+        "schema_version": "macro-supplementary-release-evidence/0.1.0",
+        "supplementary_evidence_id": "c" * 64,
+        "parent_release_verification_id": parent["verification_id"],
+        "event_id": parent["event_id"],
+        "event_version_id": parent["event_version_id"],
+        "publisher": parent["publisher"],
+        "publisher_source_id": parent["publisher_source_id"],
+        "parent_reference_period": parent["reference_period"],
+        "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026/table",
+        "evidence_role": "SUPPLEMENTARY_RELEASE_TABLE",
+        "expected_page_title": "Table 2. Personal Income and Its Disposition",
+        "expected_reference_period_label": "September 2026",
+        "expected_page_marker": "Personal consumption expenditures",
+        "source_review_status": "MANUALLY_CONFIRMED_OFFICIAL_SUPPLEMENT",
+        "linkage_basis": "PARENT_RELEASE_VERIFICATION_ID_AND_EVENT_VERSION_ID",
+        "first_seen_at": "2026-11-24T11:00:00+00:00",
+        "available_at": "2026-11-24T11:00:00+00:00",
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+        "evidence_sha256": "d" * 64,
+        "evidence_bytes": 1024,
+    }]
+
+    graph = build_macro_evidence_graph(context)
+    supplementary = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE"
+    )
+    parent_node = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_RELEASE_VERIFICATION"
+    )
+    edge = next(
+        edge for edge in graph["edges"]
+        if edge["relation"] == "SUPPLEMENTARY_EVIDENCE_FOR_RELEASE"
+    )
+
+    assert edge["source_node_id"] == supplementary["node_id"]
+    assert edge["target_node_id"] == parent_node["node_id"]
+    assert graph["source_coverage"]["macro_supplementary_release_evidence"]["included_nodes"] == 1
+
+
+def test_macro_evidence_graph_rejects_supplementary_page_for_wrong_parent():
+    context = macro_context()
+    parent = release_verification()
+    context["release_verifications"] = [parent]
+    context["supplementary_release_evidence"] = [{
+        "schema_version": "macro-supplementary-release-evidence/0.1.0",
+        "supplementary_evidence_id": "c" * 64,
+        "parent_release_verification_id": "f" * 64,
+        "event_id": parent["event_id"],
+        "event_version_id": parent["event_version_id"],
+        "publisher": parent["publisher"],
+        "publisher_source_id": parent["publisher_source_id"],
+        "parent_reference_period": parent["reference_period"],
+        "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026/table",
+        "evidence_role": "SUPPLEMENTARY_RELEASE_TABLE",
+        "expected_page_title": "Table 2",
+        "expected_reference_period_label": "September 2026",
+        "expected_page_marker": "Personal consumption expenditures",
+        "source_review_status": "MANUALLY_CONFIRMED_OFFICIAL_SUPPLEMENT",
+        "linkage_basis": "PARENT_RELEASE_VERIFICATION_ID_AND_EVENT_VERSION_ID",
+        "first_seen_at": "2026-11-24T11:00:00+00:00",
+        "available_at": "2026-11-24T11:00:00+00:00",
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+        "evidence_sha256": "d" * 64,
+        "evidence_bytes": 1024,
+    }]
+
+    with pytest.raises(ValueError, match="parent release node"):
         build_macro_evidence_graph(context)

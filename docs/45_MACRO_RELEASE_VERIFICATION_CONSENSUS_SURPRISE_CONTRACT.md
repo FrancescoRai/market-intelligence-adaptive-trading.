@@ -325,11 +325,20 @@ This is a deterministic extraction primitive, not yet a fully autonomous publish
 Official format references reviewed for adapter design: BLS CPI release Table A exposes seasonally adjusted month-over-month changes by category; BLS Employment Situation Summary Table B exposes establishment/payroll changes in thousands and preliminary markers; BEA Personal Income and Outlays exposes a monthly summary table with PCE price index rows. These formats are not yet configured as production selectors.
 
 
-### 10.11 Next dependency after exact-cell parser
+### 10.11 Supplementary release evidence dependency — implemented in A-064
 
-Before source-specific selector packs, add a supplementary release evidence store linked to the parent `verification_id` and exact event version. This is required for official table pages served separately from the main release page (notably BLS Employment Summary Table B). Then inspect actual captured CPI/BEA release HTML locally and version selectors with real fingerprints/coordinates. Do not hardcode guessed table IDs. Archive source HTML fixtures and test selector stability before actual↔consensus metric crosswalk and surprise calculations.
+A supplementary release-evidence store is now present and linked to the parent `verification_id` and exact event version. It supports separately served official pages such as BLS Employment Summary Table B. The local archive command requires explicit source review, validates the same publisher allowlist and exact visible-page markers, preserves raw HTML/hash and assigns first-seen availability. The evidence is represented in Macro Evidence Graph as a child of the exact parent release.
+
+This does not yet allow `extract-macro-actual` to read supplementary pages. The next tranche must extend extraction and actual provenance to retain both parent release identity and the supplementary page's own URL/hash. Then inspect locally captured CPI/BEA HTML and create versioned selectors using real fingerprints/coordinates. Do not hardcode guessed table IDs.
 
 
 ### 10.12 Explicit raw-cell confirmation
 
 The exact-cell CLI input now requires `expected_cell_text` as well as the table fingerprint, coordinates and exact row/column labels. The extracted raw cell must match this reviewed text byte-for-text after the parser's whitespace normalization; otherwise extraction is rejected. This gives the operator a final explicit value check before `--source-verified` persists the actual. The actual numeric value is still derived by the parser, never copied from the expected text field.
+
+
+### 10.13 A-064 supplementary page archive and graph linkage
+
+The new `macro-supplementary-release-evidence/0.1.0` record is immutable and stores the parent release verification ID, exact event/version identity, publisher/source ID, supplementary URL, evidence role, reviewed page title/reference-period/marker, raw HTML SHA-256 and first-seen availability. The CLI archives only a local HTML file and requires `--source-verified`; no network fetch is performed.
+
+The Macro Evidence Graph adds `MACRO_SUPPLEMENTARY_RELEASE_EVIDENCE` and `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. This relationship is manual source review and must not be described as a second release verification or as proof of `actual_published_at`. Supplementary actual extraction, dual provenance validation and source-specific selector packs remain pending. Tests authored, NOT EXECUTED.

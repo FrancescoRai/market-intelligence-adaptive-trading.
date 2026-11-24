@@ -468,3 +468,11 @@ Initial print and each revision are immutable and linked to the previous value. 
 ## Exact publisher table extraction primitive
 
 Added local inspection and exact-cell extraction from verified release HTML. The selector is fingerprinted and requires exact row/column labels and coordinates; parser changes, label mismatches, nested tables and non-numeric values fail closed. Raw cell text and source evidence hash are preserved. This is not fuzzy or autonomous metric discovery: reviewed source-specific selector packs remain to be created. Separate BLS Employment Situation summary tables need linked supplementary evidence; current extraction reads the primary verified release page only.
+
+
+
+## Supplementary official release evidence — A-064 (24 novembre 2026)
+
+Il runtime aggiunge un archivio append-only per pagine ufficiali supplementari separate dal comunicato principale. Il record conserva l'identità esatta della release parent e della sua event version, publisher/source ID, URL allowlisted, ruolo della pagina, marker visibili sottoposti a review, raw HTML hash e first-seen locale. Il CLI archivia un file HTML locale già acquisito: nessun fetch di rete.
+
+Le pagine supplementari sono collegate nel Macro Evidence Graph al nodo della release parent tramite `SUPPLEMENTARY_EVIDENCE_FOR_RELEASE`. Il record non è una seconda release verification e non attribuisce un proprio actual_published_at. L'ispezione tabelle può ora puntare al supplementary evidence ID; l'estrazione actual da pagina supplementare resta da implementare, così come i selector pack CPI/BEA/Employment. Test authored ma NON ESEGUITI.
