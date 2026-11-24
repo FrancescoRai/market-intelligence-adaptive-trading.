@@ -189,3 +189,15 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - CLI: `miat sync-bls-release-calendar --release-type CPI --source-verified` or `--release-type EMPLOYMENT_SITUATION`. The manual gate is mandatory; Source Registry remains DISCOVERED.
 - `analyze-macro` exposes upcoming BLS events known at the requested cutoff. `actual_published_at` remains null; scheduled time is not proof of actual publication.
 - BEA calendar, actual publication detector, consensus provider and event-driven scenario scoring are not implemented yet. Tests authored but NOT EXECUTED.
+
+
+
+## Forecast & No-Trade Ledger — first runtime slice
+
+- forecast_ledger.py stores immutable FORECAST and NO_TRADE records as JSON files under a caller-supplied ledger root.
+- Each record preserves instrument/timeframe, issued_at, information_cutoff, evaluation horizon, model version, scenario trigger/invalidation or no-trade reason, and evidence references with available_at.
+- Evidence published/available after the declared cutoff is rejected. Time values must be timezone-aware ISO-8601 timestamps.
+- Outcomes are separate immutable files under outcomes/<forecast_id>/; they cannot be recorded before the forecast horizon ends and never mutate the original forecast.
+- Payload SHA-256 detects tampering. Identical retries are idempotent; reuse of an ID with different content is rejected.
+- This is not yet connected to the CLI or Scenario Engine. It does not calculate probabilities, Brier/log loss, win rate, expectancy or profit factor. No causal replay or learning model is implemented by this slice.
+- Contract tests are in tests/test_forecast_ledger.py; authored but NOT EXECUTED. No imports, lint, replay, backtest, CI, MT5 connection or order was run.
