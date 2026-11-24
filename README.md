@@ -220,3 +220,10 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 
 - [Risk Snapshot Persistence: Append-only Capture Contract](docs/40_RISK_SNAPSHOT_PERSISTENCE_CONTRACT.md): definisce snapshot immutabili, capture group, hash canonici, idempotenza, atomicità, protezione append-only, query storiche e retention. Specifica non implementata; nessuna migrazione SQLite v4 finché A-015 non è validato.
+
+
+## Risk Engine — candidate position sizing
+
+- Contratto: [docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md](docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md).
+- Implementazione pura: `src/market_intelligence/risk_engine.py`; test scritti in `tests/test_risk_engine.py` (NON ESEGUITI).
+- Calcola soltanto una size candidata da snapshot account/strumento e policy/proposta esplicite. Non legge MT5/storage, non controlla l'esposizione completa, non approva né esegue ordini.
