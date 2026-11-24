@@ -1167,3 +1167,8 @@ Le date/orari programmati sono entità distinte dalle osservazioni economiche e 
 Le revisioni schedule sono point-in-time: un cambiamento genera una nuova versione first-seen; snapshot invariati non duplicano la versione; una reversione dopo un cambiamento viene mantenuta come versione distinta. Il calendario non prova l'effettiva pubblicazione: `actual_published_at=null`, `actual_release_verified=false`. Un adapter separato dovrà osservare il rilascio effettivo prima di valorizzare quei campi.
 
 Il macro context espone le prossime release note al cutoff, ma non produce ancora event risk score, directional bias o scenario. Il consenso e i valori actual restano provider/adapter distinti.
+
+
+## Addendum — current schedule set versus event revision history
+
+La cronologia evento e lo stato schedule corrente sono output distinti. Il loader conserva le versioni schedule first-seen, ma espone anche `current_schedule_events` dalla più recente snapshot conosciuta al cutoff per ciascuna pagina. L'analisi delle prossime release usa questo set corrente; l'assenza di un evento nella pagina più recente non viene trasformata in un fatto di cancellazione, che richiede evidenza esplicita separata.
