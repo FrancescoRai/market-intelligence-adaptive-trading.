@@ -305,3 +305,8 @@ The analysis pipeline now also tracks first observed interactions with each FVG:
 La pipeline Market Intelligence include ora Market State 0.7.0, Evidence Graph 0.2.0, Evidence Bundle e Scenario Engine 0.2.0. Il comando analyze-mtf può valutare scenari configurati tramite --scenarios-config sul grafo unificato. Ogni condizione dichiara il proprio timeframe; la copertura delle sorgenti è mantenuta per timeframe; i dati mancanti producono INSUFFICIENT_DATA. Nessun voto tra timeframe, probabilità, score o autorizzazione operativa.
 
 La configurazione config/scenarios.example.json resta intenzionalmente vuota: non sono state inventate regole metodologiche. I test sono scritti ma NON ESEGUITI. Il gate docs/17 §32.4 resta aperto e gli adapter metodologici sono bloccati. MT5 resta read-only; nessun ordine o backtest è stato eseguito.
+
+
+### Macro Data Acquisition — prima tranche (24 novembre 2026)
+
+È presente il contratto MacroObservation 0.1.0 e un adapter read-only per il feed ufficiale U.S. Treasury Daily Interest Rate XML (curve nominali e reali). Comando: sync-treasury-rates. La prima acquisizione archivia raw XML e snapshot normalizzato con hash e provenienza. Il feed non è trattato come fonte di publication timestamp/vintage storico: available_at è first-seen retrieval time e published_at resta null. Source Registry ancora DISCOVERED; test scritti ma NON ESEGUITI; nessun download live dichiarato.
