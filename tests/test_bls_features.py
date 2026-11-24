@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from copy import deepcopy
 from decimal import Decimal
 
 import pytest
@@ -155,3 +155,21 @@ def test_bls_features_integrate_into_macro_evidence_graph_with_explicit_edges():
     assert graph["node_count"] == 6
     assert graph["edge_count"] == 4
     assert all(edge["relation"] == "DERIVED_FROM" for edge in graph["edges"])
+
+
+
+def test_macro_evidence_graph_rejects_tampered_bls_observation_version_id():
+    records = [
+        record("BLS_CUSR0000SA0", "2026-01-01", "300.0"),
+        record("BLS_CUSR0000SA0", "2026-02-01", "303.0"),
+    ]
+    features = build_bls_macro_features(records, as_of=CUTOFF)["features"]
+    tampered = deepcopy(records)
+    tampered[0]["observation_version_id"] = "not-the-version-hash"
+
+    with pytest.raises(ValueError, match="version identity does not match"):
+        build_macro_evidence_graph({
+            "as_of": CUTOFF,
+            "source_observations": tampered,
+            "features": features,
+        })
