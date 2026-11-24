@@ -31,3 +31,10 @@ Store non-secret configuration templates here. Never commit credentials or API t
 - analyze-mtf --scenarios-config path/to/scenarios.json evaluates the rules against the merged point-in-time Evidence Graph.
 - Each condition is evaluated only against nodes from its declared timeframe. Missing timeframe/source yields INSUFFICIENT_DATA; a present source with no matching events remains an unmet condition, not contrary evidence.
 - Trigger conditions are conjunctive. No timeframe vote, score, probability, confluence or execution approval is generated. Output schema: scenario-evaluation/0.2.0.
+
+
+## Methodology Runtime config
+
+Template: `config/methodologies.example.json` (intenzionalmente vuoto).
+
+Le analisi `analyze-features` e `analyze-mtf` accettano `--methodologies-config`. Ogni regola JSON deve contenere un oggetto `rule` (con evidence_ids della fonte e status), una lista `predicates` (source_collection, field, operator, value, role e timeframe) e il perimetro supportato. Non aggiungere regole finché estratto, pagina, variante/autore e revisione non sono disponibili. I predicati multi-timeframe devono indicare il timeframe singolarmente.
