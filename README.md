@@ -313,3 +313,6 @@ La configurazione config/scenarios.example.json resta intenzionalmente vuota: no
 
 
 Il comando analyze-macro legge soltanto snapshot Treasury locali con raw payload hash verificato e produce due feature descrittive: 2s10s nominal slope e 10Y breakeven proxy. Richiede date identiche e disponibilità al cutoff; non interpola e non produce bias direzionali. Il feed non ricostruisce release timestamp/vintage storici. Test scritti ma NON ESEGUITI.
+
+
+Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot Treasury locali e produce 2s10s nominal slope e 10Y breakeven proxy nel file data/macro/macro_context.json. I test restano non eseguiti; nessun download live dichiarato.
