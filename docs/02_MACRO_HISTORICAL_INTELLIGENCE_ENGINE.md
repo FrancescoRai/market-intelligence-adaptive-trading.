@@ -484,3 +484,8 @@ I loader Treasury e BLS non si limitano più a verificare raw payload hash e obs
 Ogni evento separa `scheduled_at` dal `available_at` (first retrieval del sistema). `actual_published_at` resta null e `actual_release_verified` false: il calendario non prova che la pubblicazione sia avvenuta. Le modifiche di data/orario sono conservate come versioni first-seen; snapshot successivi senza modifiche non creano revisioni duplicate, mentre una reversione dopo una modifica è preservata. Il loader verifica raw SHA-256, ricalcola la normalizzazione HTML e applica il cutoff as-of anche ai metadati.
 
 CLI: `sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-verified`. Il comando resta bloccato senza flag. `analyze-macro` include eventi conosciuti al cutoff e le prossime release nel campo `release_calendar`. Nessun evento viene ancora trasformato in bias, scenario o decisione. Source Registry DISCOVERED; test scritti ma NON ESEGUITI; nessuna acquisizione live effettuata.
+
+
+### Current schedule versus schedule history
+
+Il loader distingue ora lo storico delle versioni evento dalla fotografia corrente per ciascuna pagina BLS. `event_versions` conserva le modifiche/reversioni point-in-time; `current_schedule_events` deriva dall'ultima snapshot nota al cutoff per ogni pagina e sostituisce il set corrente. `analyze-macro` usa soltanto il set corrente per esporre le prossime release, evitando di continuare a mostrare come imminente un evento assente dall'ultima pagina acquisita. L'assenza dalla pagina non viene etichettata come cancellazione: non esiste ancora un cancellation detector.
