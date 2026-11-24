@@ -440,7 +440,7 @@ La slice è limitata alla verifica di una pagina fornita nell'input: non impleme
 
 La review statica ha corretto regex, redirect cross-host e timestamp first-seen catturato prima del fetch. I test sono stati aggiunti ma NON ESEGUITI. Nessuna acquisizione live è stata eseguita; Source Registry e diritti/semantica delle fonti restano soggetti a review.
 
-Prossime dipendenze: completare l'envelope con event_version_id e classificazione della dichiarazione publisher; collegare la verifica agli eventi/versioni del calendario; poi implementare consensus observations point-in-time e surprise Decimal con comparabilità rigorosa. News/geopolitica e social intelligence restano moduli separati, non implementati nel runtime.
+Il primo envelope v0.2 è ora completato: event_version_id, source ID, linkage status e publisher statement kind sono conservati. BLS è collegato alla versione esatta del calendario locale; BEA resta un riferimento esterno non verificato fino al relativo schedule adapter. Prossime dipendenze: consensus observations point-in-time e surprise Decimal con comparabilità rigorosa. News/geopolitica e social intelligence restano moduli separati, non implementati nel runtime.
 
 
 ## Macro release verification — event-version envelope (24 novembre 2026)
