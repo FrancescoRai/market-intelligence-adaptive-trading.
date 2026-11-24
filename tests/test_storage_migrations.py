@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from market_intelligence.storage import SQLiteStore, _fingerprint_matches, _has_check_constraint, _normalize_default
+from market_intelligence.storage import SQLiteStore, _canonical_sql_tokens, _fingerprint_matches, _has_check_constraint, _normalize_default
 
 
 def test_default_normalization_preserves_quoted_whitespace():
@@ -418,3 +418,12 @@ def test_fingerprint_rejects_unindexed_column_collation_change(tmp_path):
         connection.execute("DROP TABLE old_instruments")
         assert storage_fingerprint_rejected(connection)
 
+
+
+def test_canonical_ddl_tokens_preserve_string_literal_case():
+    assert _canonical_sql_tokens("CREATE TABLE t (v TEXT DEFAULT 'Ab')") != (
+        _canonical_sql_tokens("CREATE TABLE t (v TEXT DEFAULT 'ab')")
+    )
+    assert _canonical_sql_tokens("CREATE TABLE T (V TEXT)") == (
+        _canonical_sql_tokens("create table t (v text)")
+    )
