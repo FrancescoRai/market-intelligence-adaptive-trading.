@@ -1843,3 +1843,24 @@ Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità
 Avviare Macro/Intermarket in modo incrementale: prima definire il data contract comune per serie, release/eventi, revisioni, consenso/actual/surprise, timestamp point-in-time, unità, frequenza, fonte, licenza/costo e copertura; poi verificare fonti zero-cost-first e soltanto dopo implementare un adapter realmente utilizzabile. Integrare progressivamente le evidenze nel grafo e negli scenari, senza placeholder statici o valori inventati.
 
 Continuare ad aggiornare questo Handoff, docs/03 e docs/37 dopo ogni tranche. Non eseguire test o altri comandi vietati senza autorizzazione esplicita.
+
+
+## Checkpoint — Macro Data Acquisition prima tranche (24 novembre 2026)
+
+### Implementato su main
+- macro_data.py: MacroObservation schema 0.1.0, Decimal, provenienza, unità, frequenza, geografia, date/timestamp distinti, vintage/revision fields, epistemic class e gate known_by(cutoff).
+- treasury_rates.py: adapter read-only feed XML U.S. Treasury per curve nominali e reali giornaliere; parsing Atom/OData, missingness per serie, raw payload hash e snapshot JSON.
+- CLI: sync-treasury-rates --year YYYY --curve nominal|real --timeout 30.
+- Test scritti: test_macro_data.py, test_treasury_rates.py, wiring in test_cli.py. NON ESEGUITI.
+
+### Vincolo temporale
+Il feed non viene assunto come fonte di publication timestamp storico o vintage/revision history. published_at=null; available_at=retrieved_at con FIRST_OBSERVED_BY_SYSTEM. Le osservazioni sono utilizzabili solo dopo la prima acquisizione, mai retrodatate. Source Registry ID SRC-TREASURY-DAILY-RATES-XML-2026-A resta DISCOVERED. Nessun download live è stato eseguito.
+
+### Prossimo sviluppo
+1. Review statica e verifica feed/campi/licenza quando sarà possibile eseguire un download autorizzato.
+2. Costruire feature curve (slope nominale e breakeven proxy) soltanto con date/maturity identiche e disponibilità point-in-time; etichettare le assunzioni.
+3. Aggiungere le fonti CPI/occupazione/crescita con actual, consensus timestamped e vintage solo quando i provider li rendono verificabili.
+4. Integrare MacroObservation e feature nel grafo Evidence senza mescolare timeframe o inferire causalità.
+5. Aprire GAP-I01/I02 soltanto dopo dataset e test causali adeguati.
+
+Non eseguire test, import, lint, CI, backtest o MT5 senza autorizzazione esplicita.
