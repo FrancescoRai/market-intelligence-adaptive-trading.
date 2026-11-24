@@ -74,3 +74,26 @@ def test_read_risk_snapshots_requires_existing_connection(monkeypatch):
         adapter.read_risk_snapshots(
             "XAUUSD", account_scope="test-account-pseudonym"
         )
+
+
+
+def test_account_context_omits_account_login(monkeypatch):
+    fake = SimpleNamespace(
+        terminal_info=lambda: SimpleNamespace(connected=True, name="MetaTrader 5"),
+        account_info=lambda: SimpleNamespace(
+            company="Broker", server="Demo", login=12345678, currency="USD",
+        ),
+    )
+    monkeypatch.setitem(sys.modules, "MetaTrader5", fake)
+    adapter = MT5Adapter()
+
+    context = adapter.account_context()
+
+    assert context == {
+        "terminal_connected": True,
+        "terminal_name": "MetaTrader 5",
+        "company": "Broker",
+        "server": "Demo",
+        "currency": "USD",
+    }
+    assert "login" not in context
