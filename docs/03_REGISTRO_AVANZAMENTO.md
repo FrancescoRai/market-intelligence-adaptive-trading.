@@ -1841,3 +1841,15 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiunti tests/test_replay.py e coverage CLI in tests/test_cli.py. Test NON ESEGUITI.
 - Limiti: replay di stati Scenario Engine, non backtest o P&L; eredita la semantica available_at degli archivi; non ricostruisce vintage macro/news/options non archiviate; non calcola probabilità, edge o majority vote.
 - Nessun comando CLI, test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## 2026-11-24 — Forecast Quality Report descrittivo
+
+- Aggiunto src/market_intelligence/forecast_analytics.py: aggrega forecast/no-trade e i rispettivi outcome immutabili.
+- I gruppi restano separati per record_type, scenario_id e fingerprint della evaluation rule; non si aggregano metriche diverse.
+- Per ogni gruppo espone conteggi forecast, pending, outcome history, status più recente e observed_condition_match_fraction sui soli CONDITION_MET/CONDITION_NOT_MET.
+- Gli outcome INDETERMINATE restano distinti ed esclusi dal denominatore della condizione.
+- Aggiunto CLI forecast-report con output JSON a console e percorso opzionale --output.
+- Il report è descrittivo: la frequenza osservata non è probabilità predittiva; una condizione verificata su NO_TRADE non significa automaticamente che la decisione di non operare fosse sbagliata.
+- Nessun P&L, win rate, expectancy, profit factor, drawdown, costi o slippage calcolati.
+- Aggiunti tests/test_forecast_analytics.py e coverage CLI in tests/test_cli.py. Test NON ESEGUITI.
