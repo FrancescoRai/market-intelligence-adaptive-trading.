@@ -219,6 +219,10 @@ def merge_evidence_graphs(
         for source in (graph.get("source_coverage") or {}):
             source_coverage.setdefault(source, {"eligible_rows": 0, "included_nodes": 0})
         for node in graph.get("nodes", []):
+            if not isinstance(node, dict):
+                raise ValueError(f"Invalid evidence node in {timeframe}")
+            if node.get("instrument") != instrument or node.get("timeframe") != timeframe:
+                raise ValueError(f"Evidence node instrument/timeframe mismatch in {timeframe}")
             available = pd.to_datetime(node.get("available_at"), utc=True, errors="coerce")
             if pd.isna(available):
                 raise ValueError(f"Invalid node available_at in {timeframe}")
