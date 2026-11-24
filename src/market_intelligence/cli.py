@@ -913,6 +913,53 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
 
 
 
+
+def cmd_record_decision(args: argparse.Namespace) -> int:
+    """Persist an explicit human/system decision from a JSON record."""
+    from .decision_memory import record_decision
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        path = record_decision(settings.data_dir / "decision_memory", payload)
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    print(json.dumps({
+        "status": "SUCCESS",
+        "decision_id": payload["decision_id"],
+        "path": str(path),
+        "execution_submitted": False,
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_close_no_trade_session(args: argparse.Namespace) -> int:
+    """Persist an explicit no-trade session closure without inferring executions."""
+    from .decision_memory import record_no_trade_session
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        path = record_no_trade_session(settings.data_dir / "decision_memory", payload)
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    print(json.dumps({
+        "status": "SUCCESS",
+        "session_id": payload["session_id"],
+        "path": str(path),
+        "execution_verification": payload["execution_verification"]["status"],
+        "execution_submitted": False,
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
+
 def cmd_search_replay_memory(args: argparse.Namespace) -> int:
     """Retrieve partial replay episodes by exact local filters; no similarity ranking."""
     from .episodic_memory import search_replay_episodes
@@ -1043,6 +1090,19 @@ def build_parser() -> argparse.ArgumentParser:
     search_memory.add_argument("--end-at", default=None, help="Cutoff finale ISO-8601 timezone-aware")
     search_memory.add_argument("--limit", type=int, default=50)
     search_memory.set_defaults(func=cmd_search_replay_memory)
+    record_decision_parser = sub.add_parser(
+        "record-decision",
+        help="Registra una decisione esplicita da un file JSON locale",
+    )
+    record_decision_parser.add_argument("--input", required=True)
+    record_decision_parser.set_defaults(func=cmd_record_decision)
+
+    close_no_trade_parser = sub.add_parser(
+        "close-no-trade-session",
+        help="Registra la chiusura esplicita di una sessione senza operazioni",
+    )
+    close_no_trade_parser.add_argument("--input", required=True)
+    close_no_trade_parser.set_defaults(func=cmd_close_no_trade_session)
     evaluate_forecast = sub.add_parser(
         "evaluate-forecast", help="Valuta un forecast congelato usando solo barre chiuse locali"
     )
