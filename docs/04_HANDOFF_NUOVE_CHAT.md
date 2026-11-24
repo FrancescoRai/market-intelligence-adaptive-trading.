@@ -1864,3 +1864,15 @@ Il feed non viene assunto come fonte di publication timestamp storico o vintage/
 5. Aprire GAP-I01/I02 soltanto dopo dataset e test causali adeguati.
 
 Non eseguire test, import, lint, CI, backtest o MT5 senza autorizzazione esplicita.
+
+
+### Estensione Macro checkpoint — feature curve e analisi locale (24 novembre 2026)
+
+- Aggiunto macro_features.py: 2s10s nominal slope e 10Y nominal-minus-real breakeven proxy, basis points.
+- Aggiunto load_treasury_snapshots(): verifica raw XML hash e observation identity prima di usare gli snapshot.
+- Nuovo comando analyze-macro --as-of ISO-8601; output data/macro/macro_context.json.
+- Solo dati con exact observation_date e available_at <= cutoff; niente interpolazione o forward-fill.
+- Il breakeven è un proxy e non una misura pura di expected inflation. Nessuna correlazione/causalità o direzione su XAUUSD/Nasdaq.
+- Test aggiunti/estesi in test_macro_features.py, test_treasury_rates.py e test_cli.py; NON ESEGUITI.
+- Source Registry resta DISCOVERED; nessun download live e nessuna validazione endpoint/licenza.
+- Audit A-037 = contratto/adattatore; A-038 = feature engine. A-036 è un issue precedente relativo al mapping MT5 contract size.
