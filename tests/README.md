@@ -48,3 +48,8 @@ Tests cover CPI SA month-over-month and year-over-year calculations, total nonfa
 
 
 The Treasury snapshot loader also has an as-of test: snapshots retrieved after the historical cutoff must not appear in returned observations or archive counts. The CLI must pass the same as-of cutoff to Treasury and BLS snapshot loaders. Tests are authored but NOT EXECUTED.
+
+
+## Raw-to-normalized reconciliation
+
+Treasury and BLS loader tests alter normalized values and recompute local observation identities while leaving raw payloads unchanged. Loaders must reject the normalized snapshots because they no longer match a fresh parse of the raw source. Tests are authored but NOT EXECUTED.
