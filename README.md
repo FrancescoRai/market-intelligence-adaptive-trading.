@@ -439,3 +439,11 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - Market State 0.9.0 incorpora contesto multi-timeframe e valutazioni metodologiche con cutoff coerente.
 - Methodology Runtime 0.1.0 valuta regole source-backed esplicite, mantenendo evidenze favorevoli/contrarie, varianti e dati mancanti. Non crea regole metodologiche né probabilità.
 - Test A-068/A-069 aggiunti ma NON ESEGUITI. Nessuna validazione runtime, replay, backtest, CI/Actions, MT5 o execution.
+
+
+## Methodology Runtime CLI
+
+- `analyze-features --methodologies-config config/methodologies.example.json`
+- `analyze-mtf --methodologies-config config/methodologies.example.json`
+
+Il template è vuoto: popolare le regole solo dopo estrazione e review delle fonti. Il runtime conserva evidenze a favore/contro e stati di applicabilità senza voto, probabilità o autorizzazione operativa.
