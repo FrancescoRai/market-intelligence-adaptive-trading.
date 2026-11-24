@@ -132,3 +132,12 @@ The implementation and tests have been committed but are not yet declared locall
 - The CLI writes multi_timeframe_context.json (schema 0.2.0) with the merged graph, directional evidence bundles, scenario evaluations, coverage gaps and statuses.
 - Scenario config loader accepts scenario-config/0.1.0 and scenario-config/0.2.0. The example remains empty until source-backed scenario rules are approved.
 - Tests are authored but NOT EXECUTED. No local runtime validation, CI, MT5 connection or order is claimed. Market State schema remains 0.7.0; this MTF tranche does not change its schema.
+
+
+## Macro Data Acquisition — first runtime adapter
+
+- Canonical record: macro_data.py, schema macro-observation/0.1.0. Numeric values use Decimal; units/frequency/geography/source and observation_date are explicit.
+- Official source candidate: U.S. Treasury Daily Treasury Interest Rate XML Feed. Adapter: treasury_rates.py. Nominal and real daily curves are queried by year and normalized as separate series.
+- CLI: miat sync-treasury-rates --year 2026 --curve nominal (or real). The command is read-only and stores raw XML plus normalized JSON snapshots under data/macro/treasury_rates.
+- The feed's observation date is not treated as a publication timestamp. published_at remains null; available_at is the first-seen retrieval time. No historical replay before that timestamp is permitted.
+- Source Registry remains DISCOVERED until live endpoint/field/license/coverage verification. Tests are authored but NOT EXECUTED. No live data acquisition is claimed.
