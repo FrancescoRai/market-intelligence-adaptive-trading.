@@ -11,6 +11,7 @@ import hashlib
 from typing import Any
 
 from .macro_data import stable_observation_id
+from .macro_release_tables import parse_numeric_cell_text
 
 
 MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.3.0"
@@ -551,10 +552,24 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             ):
                 if not isinstance(record.get(field), str) or not record[field]:
                     raise ValueError(f"macro actual exact-cell extraction {field} is required")
+            if (
+                not isinstance(record["table_id"], str)
+                or not re.fullmatch(r"tbl_[0-9]{3,6}_[a-f0-9]{16}", record["table_id"])
+            ):
+                raise ValueError("macro actual table_id is invalid")
             if len(record["table_fingerprint"]) != 64 or any(
                 character not in "0123456789abcdef" for character in record["table_fingerprint"]
             ):
                 raise ValueError("macro actual table fingerprint is invalid")
+            parsed_cell_value, parsed_prefix, parsed_suffix = parse_numeric_cell_text(
+                record["raw_cell_text"]
+            )
+            if (
+                parsed_cell_value != record.get("value")
+                or parsed_prefix != record.get("numeric_prefix")
+                or parsed_suffix != record.get("numeric_suffix")
+            ):
+                raise ValueError("macro actual value does not match its exact publisher table cell")
             for field in ("table_ordinal", "row_index", "column_index", "header_row_index"):
                 number = record.get(field)
                 if isinstance(number, bool) or not isinstance(number, int) or number < 0:
