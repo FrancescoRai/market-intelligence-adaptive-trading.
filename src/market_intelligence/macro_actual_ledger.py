@@ -155,10 +155,34 @@ def validate_macro_actual_observation(record: dict) -> dict:
             supersedes, "supersedes_actual_observation_id"
         )
 
-    if result.get("extraction_method") != "MANUAL_VERIFIED_TRANSCRIPTION":
-        raise MacroActualLedgerError(
-            "Only MANUAL_VERIFIED_TRANSCRIPTION is supported by this ledger version"
-        )
+    extraction_method = result.get("extraction_method")
+    if extraction_method == "MANUAL_VERIFIED_TRANSCRIPTION":
+        pass
+    elif extraction_method == "PUBLISHER_HTML_TABLE_EXACT_CELL":
+        for field in (
+            "table_id", "table_fingerprint", "table_caption", "row_label",
+            "column_header", "raw_cell_text", "extractor_version",
+        ):
+            if not isinstance(result.get(field), str) or not result[field]:
+                raise MacroActualLedgerError(f"{field} is required for exact table extraction")
+        if not re.fullmatch(r"tbl_[0-9]{3,6}_[a-f0-9]{16}", result["table_id"]):
+            raise MacroActualLedgerError("table_id is invalid")
+        if not _SHA256.fullmatch(result["table_fingerprint"]):
+            raise MacroActualLedgerError("table_fingerprint must be a SHA-256 digest")
+        for field in ("table_ordinal", "row_index", "column_index", "header_row_index"):
+            number = result.get(field)
+            if isinstance(number, bool) or not isinstance(number, int) or number < 0:
+                raise MacroActualLedgerError(f"{field} must be a non-negative integer")
+        if result["table_ordinal"] < 1:
+            raise MacroActualLedgerError("table_ordinal must be positive")
+        if result.get("numeric_prefix") not in {"", "$"}:
+            raise MacroActualLedgerError("numeric_prefix is unsupported")
+        if result.get("numeric_suffix") not in {"", "%"}:
+            raise MacroActualLedgerError("numeric_suffix is unsupported")
+        if _decimal_string(result["value"]) != result["value"]:
+            raise MacroActualLedgerError("extracted value must be normalized as a decimal string")
+    else:
+        raise MacroActualLedgerError("Unsupported macro actual extraction_method")
     if result.get("epistemic_class", "OBSERVATION") != "OBSERVATION":
         raise MacroActualLedgerError("Official actual values must have OBSERVATION epistemic class")
     result["epistemic_class"] = "OBSERVATION"
