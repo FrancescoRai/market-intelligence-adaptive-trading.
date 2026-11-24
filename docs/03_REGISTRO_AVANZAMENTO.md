@@ -1888,7 +1888,7 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 ## 2026-11-24 — Calendario release BLS point-in-time nel replay (A-055)
 
 - `replay-scenarios` carica ora anche gli snapshot locali del calendario BLS CPI ed Employment Situation, verificati raw-to-normalized dal loader esistente.
-- A ogni cutoff vengono selezionate soltanto le versioni schedule con `available_at <= cutoff`; per ogni event_id viene conservata la versione più recente già nota al sistema.
+- A ogni cutoff vengono selezionate soltanto le versioni schedule con `available_at <= cutoff`; per ogni release type viene usato lo snapshot completo più recente già noto; questo conserva anche le rimozioni di eventi dalla schedule.
 - Ogni snapshot del replay conserva eventi noti, upcoming events, event/version IDs, scheduled_at (UTC), orario locale/timezone, first-seen availability e hash del calendario.
 - `actual_published_at` resta null e `actual_release_verified=false` finché non esiste un detector/prova dedicata. Scheduled time non è trattato come publication time.
 - Gli episodi includono le versioni degli eventi schedule viste durante l'intervallo e gli ID/hash del calendario all'inizio/fine.
