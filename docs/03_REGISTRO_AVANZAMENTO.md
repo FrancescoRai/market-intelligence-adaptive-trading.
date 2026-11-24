@@ -1747,3 +1747,10 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - load_bls_snapshots rianalizza JSON raw con range/serie/retrieved_at registrati e confronta metadata e record completi, inclusi observation_id/version_id.
 - Test aggiunti per alterazione di value/raw_value con ID ricalcolati e payload raw invariato; loader deve fallire. NON ESEGUITI.
 - A-043 aggiunto a docs/37; docs/02, docs/17 e tests README aggiornati. La verifica prova coerenza raw→normalized, non autenticità crittografica della fonte.
+
+### Ricerca fonti calendario release — BLS/BEA
+
+- Registrati come DISCOVERED i candidati BLS CPI/Employment Situation/Online Calendar ICS e BEA Release Schedule in docs/33.
+- BLS pubblica reference month, release date e release time; il calendario nazionale copre la maggior parte dei comunicati ed è aggiornato quando necessario, spesso almeno una settimana prima. Timezone/offset e formato ICS non ancora verificati direttamente.
+- BEA pubblica date/orari per GDP e Personal Income and Outlays/PCE; i singoli comunicati espongono timestamp embargo EDT/EST. Manca ancora un parser snapshot e una policy di revisione schedule.
+- Nessun event adapter implementato o acquisito live; nessun provider consensus selezionato.
