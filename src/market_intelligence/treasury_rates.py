@@ -244,6 +244,16 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
         observations = snapshot.get("observations")
         if not isinstance(metadata, dict) or not isinstance(observations, list):
             raise TreasuryFeedError(f"Malformed Treasury snapshot: {snapshot_path}")
+        if metadata.get("source_id") != SOURCE_ID or metadata.get("curve") not in CURVE_FIELDS:
+            raise TreasuryFeedError(f"Invalid Treasury snapshot source metadata: {snapshot_path}")
+        try:
+            retrieved_at = datetime.fromisoformat(
+                str(metadata["retrieved_at"]).replace("Z", "+00:00")
+            )
+        except (KeyError, ValueError) as exc:
+            raise TreasuryFeedError(f"Invalid Treasury snapshot retrieval time: {snapshot_path}") from exc
+        if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+            raise TreasuryFeedError(f"Naive Treasury snapshot retrieval time: {snapshot_path}")
         if not isinstance(raw_name, str) or Path(raw_name).name != raw_name:
             raise TreasuryFeedError(f"Unsafe raw payload reference in {snapshot_path}")
         raw_path = snapshot_path.parent / raw_name
@@ -261,6 +271,12 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
                 raise TreasuryFeedError(f"Unsupported macro observation schema in {snapshot_path}")
             if record.get("source_id") != SOURCE_ID:
                 raise TreasuryFeedError(f"Unexpected source ID in {snapshot_path}")
+            if record.get("source_url") != metadata.get("source_url"):
+                raise TreasuryFeedError(f"Source URL mismatch in {snapshot_path}")
+            if record.get("available_at") != metadata.get("retrieved_at"):
+                raise TreasuryFeedError(f"First-seen availability mismatch in {snapshot_path}")
+            if record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY":
+                raise TreasuryFeedError(f"Unexpected temporal status in {snapshot_path}")
             if record.get("observation_id") != stable_observation_id(record):
                 raise TreasuryFeedError(f"Observation identity mismatch in {snapshot_path}")
             records.append(record)
