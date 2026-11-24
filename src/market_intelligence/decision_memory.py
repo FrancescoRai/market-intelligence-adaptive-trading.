@@ -549,6 +549,25 @@ def link_decisions_to_episode(
         and start_at <= decision["decision_at"] <= end_at
     ]
     linked_ids = {item["decision_id"] for item in linked}
+    forecast_ids = sorted({
+        reference["forecast_id"]
+        for decision in linked
+        for reference in decision["forecast_refs"]
+    })
+    from .forecast_ledger import load_forecast, load_outcomes
+
+    forecast_records = []
+    for forecast_id in forecast_ids:
+        forecast = load_forecast(
+            forecast_root if forecast_root is not None else root, forecast_id
+        )
+        outcomes = load_outcomes(
+            forecast_root if forecast_root is not None else root, forecast_id
+        )
+        forecast_records.append({
+            "forecast": forecast,
+            "outcomes": outcomes,
+        })
     sessions = list_no_trade_sessions(
         root, instrument=instrument, forecast_root=forecast_root
     )
@@ -573,6 +592,12 @@ def link_decisions_to_episode(
         ),
         "decision_count": len(linked),
         "decisions": linked,
+        "forecast_linkage": {
+            "status": "LINKED" if forecast_records else "NOT_REFERENCED",
+            "forecast_count": len(forecast_records),
+            "outcome_count": sum(len(item["outcomes"]) for item in forecast_records),
+            "records": forecast_records,
+        },
         "no_trade_session_count": len(linked_sessions),
         "no_trade_sessions": linked_sessions,
         "limitations": [
