@@ -2338,3 +2338,23 @@ Commit:
 - `1c4208e146153b541d754f3cf80e7b098bbed7b0` — registro.
 
 Test NON ESEGUITO. Nessun import/CLI/MT5/lint/CI/Actions. La correzione copre il percorso corrente; resta una verifica statica più ampia di log e report preesistenti.
+
+
+## Handoff — Macro Release Verification, Consensus & Surprise (A-058)
+
+Design baseline created in `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`.
+
+Source review:
+- BLS schedule exists for CPI/Employment Situation; actual page verification is still missing.
+- BEA official release schedule and article pages expose GDP/PCE and other releases; articles include publisher-declared embargo timestamps.
+- Federal Reserve FOMC calendar/materials provide statements, implementation notes, press conferences, SEP and minutes as distinct event types.
+- Finance Calendar is a candidate only. Free is schedule-only; Starter is USD 4.99/month; historical survey aggregates are not equivalent to event-matched market consensus. No subscription/API key/live request.
+
+Next implementation order:
+1. Publisher-neutral release verification record and parser.
+2. BLS actual release verification for CPI and Employment Situation.
+3. BEA release schedule and article verification.
+4. Point-in-time consensus observation contract and provider-neutral Decimal surprise calculation.
+5. Only after source/rights review, optional provider adapter and live acquisition.
+
+Keep schedule, publisher-declared release time, first_seen_at, available_at and actual_published_at separate. No backdating. No automatic bullish/bearish inference. No tests executed; all tests must remain authored-only unless the user explicitly changes the restriction.
