@@ -2034,3 +2034,9 @@ Visione invariata: sistema completo Market Intelligence + Adaptive Trading per X
 
 - Il calendario distingue la cronologia delle revisioni dal set corrente dell'ultima pagina BLS acquisita. Le prossime release usano il set corrente; l'assenza dalla pagina non viene etichettata come cancellazione.
 - Endpoint Employment Situation corretto al path canonico `empSit.htm` (case-sensitive). Nessun fetch live.
+
+## Handoff — A-045 Windows timezone/locale portability
+
+- economic_calendar.py usa mapping esplicito mesi inglesi e parsing numerico, non strptime dipendente dalla locale italiana.
+- pyproject.toml dichiara tzdata>=2024.1 per ZoneInfo America/New_York su Windows.
+- Test locale-independent aggiunto ma NON ESEGUITO; nessuna dipendenza installata o import eseguito.
