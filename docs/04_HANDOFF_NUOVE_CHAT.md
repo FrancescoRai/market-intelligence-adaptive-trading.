@@ -2463,3 +2463,15 @@ The actual ledger distinguishes the measured `reference_period` from `publisher_
 ### A-063 — Exact publisher HTML table extraction
 
 Aggiunti inspector locale e parser esatto per tabelle di release ufficiali già verificate. `inspect-macro-release-tables` mostra fingerprint e preview; `extract-macro-actual` estrae solo con fingerprint, coordinate e label/header esatti, dopo conferma `--source-verified`. Nessun fuzzy matching; raw cell text e affissi numerici sono conservati e ricontrollati da ledger e graph. Non esistono ancora mapping metrici di produzione per CPI/PCE/Employment e le pagine BLS Employment separate richiedono un artefatto di evidenza collegato. Test sintetici NON ESEGUITI; nessuna pagina reale processata.
+
+
+### A-063 — handoff aggiornato
+
+Ora esiste un primitivo deterministico per ispezionare ed estrarre celle numeriche da tabelle HTML ufficiali già verificate: `inspect-macro-release-tables` e `extract-macro-actual`. La selezione richiede fingerprint SHA-256, coordinate e label/header esatti; il valore viene ricontrollato contro il raw cell text e la provenienza è legata al release verification ID/hash. Non è fuzzy matching né auto-discovery. Test sintetici NON ESEGUITI; nessun HTML reale processato.
+
+**Prossimi passi obbligatori:**
+1. Implementare un archivio di supplementary release evidence, perché alcune tabelle ufficiali BLS (ad esempio Employment Summary Table B) sono pagine separate dalla pagina principale del comunicato.
+2. Eseguire `inspect-macro-release-tables` localmente su snapshot ufficiali verificati CPI e BEA PIO; creare selector pack versionati per tabella/riga/colonna e metric semantics. Non inventare fingerprint o coordinate prima dell'ispezione reale.
+3. Aggiungere fixture HTML ufficiali archiviate e test deterministici dei parser/selector, poi una crosswalk semantica actual↔consensus.
+4. Solo dopo strict comparability, implementare Decimal surprise e prior revision delta separati.
+5. Non attivare provider a pagamento; nessun test, import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment senza autorizzazione.
