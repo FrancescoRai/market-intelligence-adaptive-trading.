@@ -199,7 +199,7 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Evidence published/available after the declared cutoff is rejected. Time values must be timezone-aware ISO-8601 timestamps.
 - Outcomes are separate immutable files under outcomes/<forecast_id>/; they cannot be recorded before the forecast horizon ends and never mutate the original forecast.
 - Payload SHA-256 detects tampering. Identical retries are idempotent; reuse of an ID with different content is rejected.
-- This is not yet connected to the CLI or Scenario Engine. It does not calculate probabilities, Brier/log loss, win rate, expectancy or profit factor. No causal replay or learning model is implemented by this slice.
+- The ledger is connected to analyze-mtf through forecast_integration.py, behind the explicit --record-forecast-ledger opt-in. It requires scenario configuration and a predeclared evaluation object per scenario; explicit historical --as-of is rejected for live issuance. ACTIVE scenarios become conditional FORECAST records; other known states become scenario-specific NO_TRADE records. The integration does not calculate probabilities, Brier/log loss, win rate, expectancy or profit factor. Outcome evaluator and causal replay remain unimplemented.
 - Contract tests are in tests/test_forecast_ledger.py; authored but NOT EXECUTED. No imports, lint, replay, backtest, CI, MT5 connection or order was run.
 
 
@@ -213,3 +213,15 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Results are written into multi_timeframe_context.json under historical_context.
 - These are calendar periods, not broker sessions. Verified session calendars, holidays, historical analogues, Wyckoff/AMD interpretation and archived macro/news/options vintages are not included.
 - Tests are in tests/test_market_history.py; CLI wiring coverage is in tests/test_cli.py. Authored but NOT EXECUTED.
+
+
+## Scenario Engine → Forecast Ledger integration
+
+- forecast_integration.py bridges configured multi-timeframe scenario results into immutable ledger records.
+- scenario_engine.py preserves the exact trigger/invalidation definitions and the optional predeclared evaluation rule in each scenario result.
+- analyze-mtf --record-forecast-ledger is an explicit opt-in. It requires --scenarios-config, a non-empty evaluation object for each scenario, and the default current cutoff; an explicit --as-of is rejected for live forecast issuance.
+- Each ACTIVE scenario becomes a conditional FORECAST; WATCH, WAITING, INVALIDATED, INSUFFICIENT_DATA and NOT_CONFIGURED become scenario-specific NO_TRADE records. Unknown states fail closed.
+- Each record stores all evidence node IDs and availability timestamps, the evidence graph hash, historical context hash, exact rules, evaluation definition, information cutoff and horizon.
+- The complete batch is built and schema-validated before persistence. File writes are individually immutable/idempotent; there is no multi-file transaction.
+- The integration does not place orders or calculate outcomes. The evaluation rule is frozen but not interpreted; an outcome evaluator and causal replay remain future work.
+- Tests are in tests/test_forecast_integration.py and tests/test_cli.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
