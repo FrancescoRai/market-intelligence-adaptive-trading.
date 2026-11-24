@@ -163,7 +163,7 @@ def build_market_state(
         ),
         "evidence_bundles": list(evidence_bundles or []),
         "evidence_graph": evidence_graph or {
-            "schema_version": "evidence-graph/0.1.0", "node_count": 0,
+            "schema_version": "evidence-graph/0.2.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
         },
         "interpretations": [],
