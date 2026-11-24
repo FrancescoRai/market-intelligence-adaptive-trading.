@@ -1001,3 +1001,10 @@ Creato `docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md`. Il contratto separa 
 Gap runtime confermati: PendingOrderExposureSnapshot assente; margin estimator post-trade verificato assente; daily risk ledger/high-water mark assente; OpenPosition non contiene commission/residual cost; freshness adapter resta UNKNOWN; persistenza non implementata e A-015 non validato. Pertanto oggi il Gate non può legittimamente emettere ELIGIBLE_FOR_EXECUTION_REVIEW.
 
 **Nessun runtime Risk Gate creato:** docs/17 §32.4 vieta nuove modifiche runtime/adapter prima della chiusura documentale complessiva; gate NON CHIUSO. Nessun test/import/lint/CI o accesso MT5 eseguito.
+
+
+### Pending Order Exposure — contratto dati (24 novembre 2026)
+
+Creato `docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md`. Specifica envelope, query status/coverage, volume residuo, stati partial fill, tipi di ordine, stop/trigger, relazioni OCO/bracket, rischio potenziale, riconciliazione con posizioni e skew temporale. Le relazioni OCO non vengono dedotte da magic/comment e non consentono compensazioni se la semantica broker non è verificata.
+
+**Non implementato:** nessun PendingOrderExposureSnapshot, nessuna query MT5, nessuna persistenza o test. Docs/17 §32.4 resta NON CHIUSO; nessuna modifica runtime/adapter autorizzata.
