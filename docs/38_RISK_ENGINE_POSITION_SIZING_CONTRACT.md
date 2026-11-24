@@ -155,3 +155,19 @@ Il sizing dipende dai tre contratti definiti in `docs/39_RISK_INPUT_SNAPSHOTS_CO
 Il Risk Engine deve usare esclusivamente snapshot immutabili, freschi, coerenti per broker/server/account scope e con skew temporale entro policy versionata. L'assenza di posizioni può essere dichiarata soltanto dopo query riuscita e completa; `positions_get() is None` è errore, non lista vuota. Una posizione senza stop non equivale a rischio zero.
 
 Prima di implementare il sizing vanno acquisiti e normalizzati questi snapshot in modalità read-only. Pending orders e conversioni valutarie restano dipendenze separate.
+
+
+## 10. Implementazione iniziale del candidate sizing (24 novembre 2026)
+
+Creato `src/market_intelligence/risk_engine.py` con:
+- dataclass immutabili `RiskPolicy`, `TradeProposal`, `PositionSizingResult`;
+- funzione pura `calculate_candidate_position_size(account, instrument, policy, proposal)`;
+- aritmetica Decimal, validazione freshness/quality e identità broker/server/account_scope;
+- verifica esplicita valuta e unità del tick value loss-side;
+- cost buffer esplicito per lotto, budget da equity × risk fraction;
+- quantizzazione per difetto su griglia broker ancorata a volume_min e cap sul massimo valido;
+- stati limitati a `SIZED_CANDIDATE`, `REJECTED`, `INSUFFICIENT_DATA`.
+
+La funzione non legge posizioni aperte, margine, storage o MT5 e non approva/esegue ordini. La sua uscita è soltanto una size candidata: non sostituisce il Risk Gate completo. La policy freshness/skew e l'aggregazione dell'esposizione restano controlli esterni obbligatori prima di qualsiasi decisione.
+
+Aggiunti casi deterministici in `tests/test_risk_engine.py` per LONG/SHORT, griglia, cap, budget insufficiente, stop errato, freshness, identità, valuta/unità, cost buffer e riproducibilità. Test NON ESEGUITI; nessun import/lint/CI.
