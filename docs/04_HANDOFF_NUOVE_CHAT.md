@@ -1923,3 +1923,34 @@ Visione invariata: sistema completo Market Intelligence & Adaptive Trading per X
 ### A-039 — nota di review statica
 
 Il grafo valida anche la coerenza availability_basis/temporal_integrity_status e i timestamp di pubblicazione quando dichiarati; ricalcola l'identità delle osservazioni, richiede dependency ID stringa e confronta source_ids della feature con le fonti effettive dei nodi dipendenza. Test aggiuntivi scritti ma NON ESEGUITI. Non dichiarare validazione runtime.
+
+## Handoff aggiornato — BLS CPI/Employment Adapter (24 novembre 2026)
+
+### Implementato su main
+- src/market_intelligence/bls_data.py: BLS Public Data API v1 read-only per due serie allowlisted: CUSR0000SA0 (CPI-U all items SA) e CES0000000001 (total nonfarm employment SA).
+- Parser e snapshot raw/normalized con SHA-256, footnotes, M13 escluso, controlli su response/serie/periodi/duplicati e loader point-in-time.
+- Deduplica osservazioni identiche tra acquisizioni; revisioni con valore differente sono record first-seen distinti con available_at di acquisizione.
+- CLI sync-bls-series --start-year --end-year --source-verified; il gate blocca la richiesta di rete in assenza di flag.
+- analyze-macro carica gli snapshot BLS locali e aggiunge le osservazioni al Macro Evidence Graph giornaliero.
+- Source Registry SRC-BLS-PUBLIC-DATA-API-V1-2026-A registrato come DISCOVERED. Documenti aggiornati: README, src README, docs/02, docs/17, docs/33, docs/37, docs/03/04 e tests README.
+
+### Semantica e limiti
+- CPI series: CUSR0000SA0, CPI-U U.S. city average all items seasonally adjusted, index 1982–84=100.
+- Payroll series: CES0000000001, total nonfarm all employees seasonally adjusted, migliaia di occupati.
+- API v1: 25 query/day, 25 series/query, 10 anni/query; ritorna osservazioni e footnotes ma non series metadata o vintage timestamp; documentato un giorno di lag tra pubblicazione e disponibilità API.
+- published_at=null; available_at=retrieved_at con FIRST_OBSERVED_BY_SYSTEM. Nessun release time retrodatato.
+- Non sono implementati CPI m/m/y/y, payroll monthly change, unemployment, consensus, forecast, surprise o release calendar. Non inventare consenso o surprise.
+- BLS observations entrano nel grafo come OBSERVATION; nessuna feature macro BLS è ancora calcolata.
+
+### Validazione e divieti
+- Test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay/backtest, MT5, ordine o deployment.
+- Treasury e BLS Source Registry restano DISCOVERED; --source-verified è conferma manuale e non promuove il registro.
+- Nessuna PR/branch/merge; commit diretti su main.
+
+### Prossimo lavoro
+1. Review statica di bls_data.py, loader snapshot e wiring analyze-macro; correggere eventuali difetti senza eseguire test.
+2. Implementare feature mensili BLS con selezione point-in-time delle revisioni e dipendenze esplicite, mantenendo CPI index change e payroll level change distinti.
+3. Studiare un calendario release ufficiale BLS/BEA con timezone e revisioni schedule; non usare il solo API observation timestamp come release timestamp.
+4. Il consenso (median/mean/dispersion/revisions) richiede provider separato con historical snapshots e licenza/costo verificati. Nessun valore atteso fittizio.
+
+Visione end-to-end invariata: Market Intelligence per XAUUSD/Nasdaq, macro/Fed, eventi, intermarket, research/crowd intelligence, metodologie multiple, scenari e Forecast Ledger; Risk Engine deterministico. Nessun sistema ridotto a tre segnali o a un bot BUY/SELL.
