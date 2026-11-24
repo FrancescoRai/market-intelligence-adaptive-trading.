@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -19,7 +20,8 @@ FORECAST_SCHEMA_VERSION = "forecast-record/0.1.0"
 OUTCOME_SCHEMA_VERSION = "forecast-outcome/0.1.0"
 _RECORD_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _OUTCOME_STATUSES = {
-    "CONFIRMED", "INVALIDATED", "EXPIRED", "MIXED", "INDETERMINATE",
+    "CONFIRMED", "INVALIDATED", "CONDITION_MET", "CONDITION_NOT_MET",
+    "EXPIRED", "MIXED", "INDETERMINATE",
 }
 
 
@@ -95,6 +97,39 @@ def _validate_evidence_refs(value: Any, cutoff: str, field: str) -> list[dict]:
     return normalized
 
 
+
+def _validate_evaluation(value: Any) -> dict:
+    if not isinstance(value, dict) or not value:
+        raise ForecastLedgerError("evaluation must freeze the outcome definition before the horizon")
+    result = dict(value)
+    if result.get("schema_version") != "forecast-evaluation/0.1.0":
+        raise ForecastLedgerError("Unsupported evaluation schema_version")
+    if result.get("metric") != "closed_bar_threshold":
+        raise ForecastLedgerError("Unsupported evaluation metric")
+    timeframe = result.get("timeframe")
+    if not isinstance(timeframe, str) or not timeframe.strip():
+        raise ForecastLedgerError("evaluation.timeframe must be a non-empty string")
+    result["timeframe"] = timeframe.strip().upper()
+    if result.get("field") != "close":
+        raise ForecastLedgerError("evaluation.field must be close")
+    operator = result.get("operator")
+    if operator not in {"gt", "gte", "lt", "lte", "eq"}:
+        raise ForecastLedgerError("evaluation.operator is unsupported")
+    threshold = result.get("threshold")
+    if (
+        not isinstance(threshold, (int, float))
+        or isinstance(threshold, bool)
+        or not math.isfinite(float(threshold))
+    ):
+        raise ForecastLedgerError("evaluation.threshold must be a finite number")
+    if result.get("observation_policy", "last_closed_bar_available_by_horizon_end") != (
+        "last_closed_bar_available_by_horizon_end"
+    ):
+        raise ForecastLedgerError("Unsupported evaluation observation_policy")
+    result["observation_policy"] = "last_closed_bar_available_by_horizon_end"
+    return result
+
+
 def validate_forecast_record(record: dict) -> dict:
     """Validate and normalize a forecast or an explicit no-trade decision."""
     if not isinstance(record, dict):
@@ -131,9 +166,7 @@ def validate_forecast_record(record: dict) -> dict:
     if result["horizon_end_at"] <= result["horizon_start_at"]:
         raise ForecastLedgerError("horizon_end_at must be later than horizon_start_at")
 
-    evaluation = result.get("evaluation")
-    if not isinstance(evaluation, dict) or not evaluation:
-        raise ForecastLedgerError("evaluation must freeze the outcome definition before the horizon")
+    result["evaluation"] = _validate_evaluation(result.get("evaluation"))
     result["evidence_refs"] = _validate_evidence_refs(
         result.get("evidence_refs", []),
         result["information_cutoff"],
