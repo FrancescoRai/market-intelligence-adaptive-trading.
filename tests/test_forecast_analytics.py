@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+from market_intelligence.forecast_analytics import build_forecast_quality_report
+from market_intelligence.forecast_ledger import record_forecast, record_outcome
+
+
+def evaluation():
+    return {
+        "schema_version": "forecast-evaluation/0.1.0",
+        "metric": "closed_bar_threshold",
+        "timeframe": "M15",
+        "field": "close",
+        "operator": "gt",
+        "threshold": 21000,
+    }
+
+
+def record(record_type, forecast_id, status=None):
+    common = {
+        "forecast_id": forecast_id,
+        "record_type": record_type,
+        "instrument": "NAS100",
+        "timeframe": "MULTI",
+        "issued_at": "2026-11-24T13:00:00Z",
+        "information_cutoff": "2026-11-24T12:59:00Z",
+        "horizon_start_at": "2026-11-24T13:00:00Z",
+        "horizon_end_at": "2026-11-24T14:00:00Z",
+        "model_version": "scenario-engine/0.2.0",
+        "evaluation": evaluation(),
+        "evidence_refs": [],
+    }
+    if record_type == "FORECAST":
+        common["scenario"] = {
+            "scenario_id": "breakout",
+            "hypothesis": "BULLISH",
+            "statement": "Breakout",
+            "trigger": {"conditions": []},
+            "invalidation": {"conditions": []},
+        }
+    else:
+        common["scenario"] = None
+        common["no_trade_reason"] = "Scenario was WAITING"
+        common["assumptions"] = {"scenario_id": "breakout"}
+    return common
+
+
+def outcome(forecast_id, status, outcome_id):
+    return {
+        "outcome_id": outcome_id,
+        "forecast_id": forecast_id,
+        "outcome_status": status,
+        "observed_at": "2026-11-24T14:00:00Z",
+        "evaluated_at": "2026-11-24T14:01:00Z",
+        "result": {
+            "evaluation": {
+                **evaluation(),
+                "observation_policy": "last_closed_bar_available_by_horizon_end",
+            },
+            "matched": status == "CONDITION_MET",
+        },
+        "evidence_refs": [],
+    }
+
+
+def test_report_keeps_forecast_and_no_trade_groups_separate(tmp_path):
+    record_forecast(tmp_path, record("FORECAST", "forecast-1"))
+    record_forecast(tmp_path, record("NO_TRADE", "no-trade-1"))
+    record_outcome(tmp_path, outcome("forecast-1", "CONDITION_MET", "out-1"))
+    record_outcome(tmp_path, outcome("no-trade-1", "CONDITION_NOT_MET", "out-2"))
+
+    report = build_forecast_quality_report(tmp_path)
+    assert report["forecast_record_count"] == 2
+    assert report["records_with_outcome"] == 2
+    assert len(report["groups"]) == 2
+    assert {group["record_type"] for group in report["groups"]} == {"FORECAST", "NO_TRADE"}
+    assert all(group["condition_sample_count"] == 1 for group in report["groups"])
+
+
+def test_report_counts_indeterminate_and_pending_separately(tmp_path):
+    record_forecast(tmp_path, record("FORECAST", "forecast-pending"))
+    record_forecast(tmp_path, record("FORECAST", "forecast-indeterminate"))
+    record_outcome(
+        tmp_path, outcome("forecast-indeterminate", "INDETERMINATE", "out-indeterminate")
+    )
+    report = build_forecast_quality_report(tmp_path)
+    assert report["pending_records"] == 1
+    assert report["indeterminate_records"] == 1
+    assert report["groups"][0]["observed_condition_match_fraction"] is None
+
+
+def test_report_is_deterministic_for_unchanged_ledger(tmp_path):
+    record_forecast(tmp_path, record("FORECAST", "forecast-1"))
+    first = build_forecast_quality_report(tmp_path)
+    second = build_forecast_quality_report(tmp_path)
+    assert first == second
