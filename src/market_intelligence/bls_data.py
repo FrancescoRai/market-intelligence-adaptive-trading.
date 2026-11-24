@@ -47,6 +47,17 @@ class BLSFeedError(RuntimeError):
     """Raised when the BLS API response cannot be normalized safely."""
 
 
+def observation_version_id(record: dict[str, Any]) -> str:
+    """Identify one first-seen observation version, including its availability time."""
+    stable_id = stable_observation_id(record)
+    available_at = record.get("available_at")
+    if not isinstance(available_at, str) or not available_at:
+        raise ValueError("BLS observation available_at is required for version identity")
+    return hashlib.sha256(
+        f"{stable_id}:{available_at}".encode("utf-8")
+    ).hexdigest()
+
+
 def build_bls_request_payload(
     start_year: int,
     end_year: int,
@@ -326,6 +337,7 @@ def write_bls_snapshot(
     for observation in observations:
         record = observation.to_record()
         record["observation_id"] = stable_observation_id(record)
+        record["observation_version_id"] = observation_version_id(record)
         normalized_records.append(record)
     snapshot = {
         "schema_version": SNAPSHOT_SCHEMA_VERSION,
@@ -489,10 +501,11 @@ def load_bls_snapshots(
                 raise BLSFeedError(f"BLS observation source record identity mismatch: {snapshot_path.name}")
             if record.get("observation_id") != stable_observation_id(record):
                 raise BLSFeedError(f"BLS observation identity mismatch: {snapshot_path.name}")
+            if record.get("observation_version_id") != observation_version_id(record):
+                raise BLSFeedError(f"BLS observation version identity mismatch: {snapshot_path.name}")
             if cutoff is None or retrieved_at <= cutoff:
-                existing = records_by_identity.get(record["observation_id"])
-                if existing is None or record["available_at"] < existing["available_at"]:
-                    records_by_identity[record["observation_id"]] = record
+                version_id = record["observation_version_id"]
+                records_by_identity[version_id] = record
         seen_snapshot_names.add(snapshot_path.name)
 
     records = sorted(records_by_identity.values(), key=lambda item: (
