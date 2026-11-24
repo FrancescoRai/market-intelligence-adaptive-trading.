@@ -224,6 +224,56 @@ def parse_treasury_rates_xml(
     return observations, metadata
 
 
+def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
+    """Load only snapshots whose raw XML and normalized payload hashes reconcile."""
+    from .macro_data import MACRO_OBSERVATION_SCHEMA_VERSION, stable_observation_id
+
+    root = Path(root)
+    snapshot_paths = sorted(root.rglob("snapshot-*.json")) if root.exists() else []
+    records: list[dict] = []
+    verified_snapshots = 0
+    for snapshot_path in snapshot_paths:
+        try:
+            snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise TreasuryFeedError(f"Cannot read Treasury snapshot {snapshot_path}: {exc}") from exc
+        if not isinstance(snapshot, dict) or snapshot.get("schema_version") != "treasury-rates-snapshot/0.1.0":
+            raise TreasuryFeedError(f"Unsupported Treasury snapshot schema: {snapshot_path}")
+        metadata = snapshot.get("metadata")
+        raw_name = snapshot.get("raw_payload_file")
+        observations = snapshot.get("observations")
+        if not isinstance(metadata, dict) or not isinstance(observations, list):
+            raise TreasuryFeedError(f"Malformed Treasury snapshot: {snapshot_path}")
+        if not isinstance(raw_name, str) or Path(raw_name).name != raw_name:
+            raise TreasuryFeedError(f"Unsafe raw payload reference in {snapshot_path}")
+        raw_path = snapshot_path.parent / raw_name
+        try:
+            raw_payload = raw_path.read_bytes()
+        except OSError as exc:
+            raise TreasuryFeedError(f"Missing Treasury raw payload {raw_path}: {exc}") from exc
+        expected_hash = metadata.get("payload_sha256")
+        if not isinstance(expected_hash, str) or sha256_bytes(raw_payload) != expected_hash:
+            raise TreasuryFeedError(f"Treasury raw payload hash mismatch: {raw_path}")
+        for record in observations:
+            if not isinstance(record, dict):
+                raise TreasuryFeedError(f"Invalid observation in {snapshot_path}")
+            if record.get("schema_version") != MACRO_OBSERVATION_SCHEMA_VERSION:
+                raise TreasuryFeedError(f"Unsupported macro observation schema in {snapshot_path}")
+            if record.get("source_id") != SOURCE_ID:
+                raise TreasuryFeedError(f"Unexpected source ID in {snapshot_path}")
+            if record.get("observation_id") != stable_observation_id(record):
+                raise TreasuryFeedError(f"Observation identity mismatch in {snapshot_path}")
+            records.append(record)
+        verified_snapshots += 1
+
+    return records, {
+        "snapshot_count": verified_snapshots,
+        "observation_record_count": len(records),
+        "snapshot_root": str(root),
+        "raw_payload_hashes_verified": True,
+    }
+
+
 def write_treasury_snapshot(
     payload: bytes,
     observations: list[MacroObservation],
