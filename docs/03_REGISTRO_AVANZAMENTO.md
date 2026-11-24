@@ -1948,3 +1948,7 @@ Test scritti ma NON ESEGUITI. Nessun import, lint, CLI, replay, backtest, CI/Act
 ### Esempi payload A-057
 
 Aggiunti `examples/decision_memory/no_trade_decision.example.json` e `examples/decision_memory/no_trade_session.example.json`. Sono esempi documentali e non dati di mercato o decisioni realmente avvenute.
+
+### Estensione A-057 — Retrieval relazionale Decision Memory
+
+Aggiunti `search_decisions` e `search_no_trade_sessions`, con CLI `search-decision-memory` e `search-no-trade-sessions`. Filtri esatti per strumento, tipo decisione, scenario, intervallo temporale e stato di verifica. Nessuna similarità semantica. Test aggiunti ma NON ESEGUITI.
