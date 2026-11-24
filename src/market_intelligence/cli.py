@@ -889,6 +889,7 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         "replay_id": report["replay_id"],
         "instrument": args.symbol,
         "snapshot_count": report["snapshot_count"],
+        "episode_count": report["episode_count"],
         "macro_observations_loaded": len(macro_observations),
         "macro_context_included": report["parameters"]["macro_observations_included"],
         "scenario_status_counts": report["scenario_status_counts"],
