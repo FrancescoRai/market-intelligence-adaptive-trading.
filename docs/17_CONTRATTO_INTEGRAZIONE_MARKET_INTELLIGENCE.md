@@ -1239,3 +1239,16 @@ Esiti:
 Il comando CLI evaluate-forecast carica il forecast immutabile, legge il Parquet locale del timeframe richiesto e registra un outcome separato con la stessa evaluation rule e le evidenze della barra. Non scarica dati e non si connette a MT5.
 
 Limite fondamentale: il confronto soglia non valuta il profitto di una strategia, la correttezza economica di una decisione NO_TRADE, stop/target, costi, spread, slippage o edge. profitability_assessment è sempre NOT_EVALUATED. Il causal replay e il report statistico restano tranche successive. Test scritti ma NON ESEGUITI.
+
+
+## 49. Causal Scenario Replay — scenario-replay/0.1.0
+
+src/market_intelligence/replay.py ricostruisce la sequenza di valutazioni dello Scenario Engine su una finestra storica. La timeline deriva dalle aperture successive del timeframe clock: ogni apertura rende conoscibile la close della barra precedente. A ogni cutoff il modulo:
+- costruisce il contesto MTF dalle feature archive;
+- filtra i nodi dei grafi con available_at <= as_of;
+- rivaluta le regole scenario senza voting;
+- conserva alignment, timeframe disponibili, stati scenario, coverage, evidence node IDs e hash del grafo.
+
+La funzione richiede archivi e grafi per lo stesso insieme esatto di timeframe, cutoff timezone-aware, start < end e limite massimo snapshot. Il report contiene gli hash di Parquet, graph snapshot e scenario config, replay_id deterministico e scrittura JSON immutabile/idempotente. CLI: replay-scenarios.
+
+Limiti: il replay eredita la semantica temporale degli archivi e non ricostruisce vintage di fonti non archiviate. Non è backtest, simulazione di esecuzione, P&L, probabilità, edge o performance analysis. Test scritti ma NON ESEGUITI.
