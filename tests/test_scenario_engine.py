@@ -242,14 +242,14 @@ def test_multi_timeframe_scenario_requires_timeframe_on_each_condition():
 
 def test_multi_timeframe_scenario_normalizes_timeframes_without_mutating_config():
     configured = mtf_scenario(
-        timeframes=["d1", "m15"],
+        timeframes=[" d1 ", "m15"],
         required_sources=[
-            {"source_collection": "structure_events", "timeframe": "d1"},
+            {"source_collection": "structure_events", "timeframe": " d1 "},
             {"source_collection": "structure_events", "timeframe": "m15"},
         ],
         triggers=[
             {
-                "source_collection": "structure_events", "timeframe": "d1",
+                "source_collection": "structure_events", "timeframe": " d1 ",
                 "field": "payload.resulting_trend", "operator": "eq", "value": "BULLISH",
             },
             {
