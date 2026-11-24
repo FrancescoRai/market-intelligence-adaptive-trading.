@@ -737,6 +737,58 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_evaluate_forecast(args: argparse.Namespace) -> int:
+    """Evaluate one frozen forecast against local closed-bar history only."""
+    import pandas as pd
+    from .forecast_ledger import load_forecast
+    from .outcome_evaluator import evaluate_and_record_outcome
+    from .mt5_adapter import utc_now
+
+    settings.ensure_directories()
+    ledger_root = settings.data_dir / "forecast_ledger"
+    try:
+        forecast = load_forecast(ledger_root, args.forecast_id)
+        timeframe = forecast["evaluation"]["timeframe"]
+        safe_symbol = "".join(
+            ch if ch.isalnum() or ch in "-_" else "_" for ch in forecast["instrument"]
+        )
+        source = (
+            settings.market_data_dir / "features" / safe_symbol / timeframe
+            / "regime_bars.parquet"
+        )
+        if not source.exists():
+            raise ValueError(f"No local feature archive for evaluation timeframe: {source}")
+        bars = pd.read_parquet(source)
+        result = evaluate_and_record_outcome(
+            ledger_root,
+            args.forecast_id,
+            bars,
+            evaluated_at=args.evaluated_at or utc_now(),
+        )
+    except (ValueError, OSError, KeyError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "forecast_id": args.forecast_id,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    outcome = result["outcome"]
+    print(json.dumps({
+        "status": "RECORDED",
+        "forecast_id": outcome["forecast_id"],
+        "outcome_id": outcome["outcome_id"],
+        "outcome_status": outcome["outcome_status"],
+        "evaluated_at": outcome["evaluated_at"],
+        "outcome_file": result["path"],
+        "profitability_assessment": outcome["result"].get(
+            "profitability_assessment", "NOT_EVALUATED"
+        ),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -776,6 +828,12 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
+    evaluate_forecast = sub.add_parser(
+        "evaluate-forecast", help="Valuta un forecast congelato usando solo barre chiuse locali"
+    )
+    evaluate_forecast.add_argument("--forecast-id", required=True)
+    evaluate_forecast.add_argument("--evaluated-at", default=None, help="Cutoff ISO-8601; default UTC now")
+    evaluate_forecast.set_defaults(func=cmd_evaluate_forecast)
     treasury = sub.add_parser(
         "sync-treasury-rates",
         help="Acquisisce la curva Treasury ufficiale nominale o reale (read-only)",
