@@ -1984,3 +1984,9 @@ Visione end-to-end invariata: Market Intelligence per XAUUSD/Nasdaq, macro/Fed, 
 4. Dopo la review fonti, estendere eventi CPI/PCE/NFP/FOMC e collegarli allo Scenario Engine con point-in-time, senza appiattire macro daily in un voto intraday.
 
 Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/event risk, intermarket, research/crowd intelligence, metodologia multi-framework, scenari e Forecast Ledger; Risk Engine deterministico.
+
+## Handoff — A-042 archive metadata point-in-time
+
+- load_treasury_snapshots ora accetta as_of e filtra anche conteggi/metadata degli snapshot futuri; analyze-macro passa as_of al loader Treasury e BLS.
+- Gli snapshot oltre cutoff vengono verificati ma non esposti nell'output storico; nessun conteggio futuro può influenzare il consumer.
+- Test aggiunti ma NON ESEGUITI; audit A-042 in docs/37. Non eseguire test/import/lint/CI/Actions.
