@@ -2041,3 +2041,24 @@ Visione invariata: sistema completo Market Intelligence + Adaptive Trading per X
 - pyproject.toml dichiara tzdata>=2024.1 per ZoneInfo America/New_York su Windows.
 - Test locale-independent aggiunto ma NON ESEGUITO; nessuna dipendenza installata o import eseguito.
 - Il loader BLS calendar lega i nomi dei file a timestamp retrieval/hash e rifiuta snapshot con ordinamento ambiguo per la stessa pagina. Test non eseguiti.
+
+
+
+## Handoff — 24 novembre 2026: visione 360° e Forecast Ledger
+
+Riferimento prodotto vincolante: docs/11_BLUEPRINT_OPERATIVO_MARKET_INTELLIGENCE.md, nuova sezione "Visione vincolante: Market Intelligence a 360° e sviluppo integrato". Integrare con docs/14, docs/17, docs/19, docs/24–30, docs/31, docs/33 e audit Pine docs/13–16. Non chiedere nuovamente all'utente di ripetere la visione.
+
+Obiettivo: piattaforma di intelligence completa, non segnalatore BUY/SELL. Deve ricostruire lo storico prima della data di avvio, mantenere memoria giornaliera/settimanale/mensile e multi-timeframe, monitorare macro/Fed/Cina/geopolitica, intermarket, corporate drivers Nasdaq, options/expiry/gamma, positioning, news e crowd intelligence solo con dati/fonti verificabili. Le prospettive retail/istituzionale/experienced trader sono lenti distinte con evidenze e limiti, non personaggi né presunte intenzioni. Analizzare anche giornate senza setup e decisioni NO_TRADE. Replay causale ex ante separato da outcome ex post.
+
+Tre metodi: Contrarian Level Strength PRO v20 FIX; AMD; TrendSurfer Pro 8.6/8.67 (version discrepancy aperta). Usare primitive comuni e creare adapter solo dopo chiusura del gate docs/17 §32.4. Non copiare score/probabilità, non duplicare FVG, non contare filtri correlati come evidenze indipendenti. Per AMD distinguere candidate, sequence/lifecycle e variante strict-sequential. Per TrendSurfer distinguere trend state persistente da nuovo evento/ingresso.
+
+Repository esterna: https://github.com/Jakeschincariol/day-trader-skill è un repertorio di pattern selettivi, non dipendenza runtime. No import massivo; Claude Code/Alpaca/Yahoo non devono diventare vincoli. Randomized time machine non è causal replay né prova predittiva.
+
+Nuovo codice su main:
+- src/market_intelligence/forecast_ledger.py
+- tests/test_forecast_ledger.py
+Il ledger salva forecast/no-trade immutabili, cutoff e refs disponibili, hash payload e outcome separati dopo il termine dell'orizzonte. È file-based JSON, non ancora integrato in CLI/Scenario Engine; nessuna calibrazione o replay è implementata da questa slice.
+
+Prossima attività concreta: collegare il ledger al risultato di analyze-mtf senza mutare gli snapshot storici, quindi sviluppare un Market History/Context loader per ricostruire il contesto precedente alla data di avvio. Prima di collegare, ispezionare CLI e storage correnti; non modificare SQLite/A-016 finché il gate di migrazione non lo consente. Proseguire in parallelo la review completa dei Pine e la ricerca di fonti per options/news/corporate intelligence.
+
+Vincoli: test/import/lint/replay/backtest/CI/Actions/MT5/ordini/deployment NON ESEGUITI; nessuna PR e nessun merge; nessun adapter Pine prima del gate.
