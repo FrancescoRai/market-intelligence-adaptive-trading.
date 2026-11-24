@@ -499,7 +499,7 @@ Il parser BLS non usa più `strptime` per nomi mese inglesi: una tabella esplici
 
 È stato aggiunto `release_verification.py` per verificare una pagina di rilascio BLS/BEA contro publisher, titolo, reference period e dichiarazione publisher di pubblicazione/embargo. L'adapter applica host/path allowlist, acquisisce la pagina raw, conserva SHA-256 e crea un record immutabile con scheduled_at, publisher_declared_release_at, first_seen_at, available_at e stato. Il comando `verify-macro-release --input FILE.json --source-verified` è esplicitamente gated; `analyze-macro` carica i record localmente e li inserisce nel Macro Evidence Graph soltanto quando eleggibili al cutoff.
 
-Limiti: non è un feed actual numerico né un calendario BEA; `actual_published_at` resta null; l'evento non contiene ancora tutti i campi del target contract (event_version_id e source-statement classification); non esiste consensus provider, consensus ledger o surprise engine. Nessuna acquisizione live eseguita e nessun provider attivato. I test sono scritti ma NON ESEGUITI.
+Limiti: non è un feed actual numerico né un calendario BEA; `actual_published_at` resta null. L'envelope v0.2 ora include event_version_id e publisher statement kind; il collegamento BLS è verificato contro la versione locale, mentre il riferimento BEA resta non verificato fino all'implementazione del relativo calendario. Consensus provider, ledger e surprise engine non sono implementati. Nessuna acquisizione live eseguita; test NON ESEGUITI.
 
 
 ## Macro Release Verification — envelope v0.2 and calendar linkage (24 November 2026)
