@@ -8,6 +8,7 @@ from market_intelligence.treasury_rates import (
     TreasuryFeedError,
     build_feed_url,
     parse_treasury_rates_xml,
+    load_treasury_snapshots,
     write_treasury_snapshot,
 )
 
@@ -108,3 +109,30 @@ def test_write_treasury_snapshot_preserves_raw_and_normalized_payload(tmp_path):
     assert snapshot["metadata"]["payload_sha256"] == metadata["payload_sha256"]
     assert len(snapshot["observations"]) == 2
     assert snapshot["observations"][0]["observation_id"]
+
+
+
+def test_load_treasury_snapshots_verifies_raw_hash_and_observation_identity(tmp_path):
+    retrieved = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+    write_treasury_snapshot(NOMINAL_XML, observations, metadata, tmp_path)
+
+    records, archive = load_treasury_snapshots(tmp_path)
+
+    assert archive["snapshot_count"] == 1
+    assert archive["raw_payload_hashes_verified"] is True
+    assert len(records) == 2
+
+
+def test_load_treasury_snapshots_rejects_tampered_raw_payload(tmp_path):
+    retrieved = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+    raw_path, _ = write_treasury_snapshot(NOMINAL_XML, observations, metadata, tmp_path)
+    raw_path.write_bytes(NOMINAL_XML + b"tampered")
+
+    with pytest.raises(TreasuryFeedError, match="raw payload hash mismatch"):
+        load_treasury_snapshots(tmp_path)
