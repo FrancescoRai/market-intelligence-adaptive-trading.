@@ -928,3 +928,10 @@ Perimetro deliberatamente ristretto:
 Gap emerso: il campo storico `tick_value` in storage non è ancora dimostrato equivalente a `loss_tick_value_account_currency_per_lot`; prima dell'implementazione va verificata la semantica del dato MT5/broker e la valuta. Il position sizing non copre ancora margine, esposizione, drawdown, perdita giornaliera o correlazioni: questi restano nel Risk Gate completo.
 
 Stato: specifica iniziale pubblicata; nessun runtime/test modificato o eseguito; nessuna operatività autorizzata. La specifica non chiude A-015/A-016 né il gate metodologico docs/17 §32.4.
+
+
+### Risk Engine — capability gap verificato staticamente (24 novembre 2026)
+
+La lettura di `mt5_adapter.py` e `storage.py` conferma che il runtime persiste `trade_tick_size` e `trade_tick_value` generico, ma non un valore loss-side esplicito; `account_context()` non fornisce equity, balance o margine disponibile. Non è presente uno snapshot account/posizioni versionato per il Risk Engine. Dettaglio e contratto: docs/38 §8.
+
+Il prossimo task indipendente è definire il data contract read-only per account, specifiche di rischio strumento e posizioni aperte. Non calcolare size su campi generici non verificati e non collegare il lavoro a ordini o operatività.
