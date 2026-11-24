@@ -2140,3 +2140,17 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit codice:** `ccd1ea66cf3db7db8c526a8f577f7d21a6da1107`; **versione analisi:** `28bc09e655d0c4dc16c2013c51344ec178c33c6e`; **test:** `3c840ee98d1fa564eee20108ddfac15f44f9df64`.
 - **Limite residuo:** direzione riferita alla struttura del timeframe passato al builder; non è ancora una lettura multi-timeframe integrata e non rappresenta una previsione.
 - **Prossimo passo:** collegare in modo esplicito gli snapshot dei timeframe superiori/inferiori e costruire la sintesi multi-timeframe senza cancellare i conflitti.
+
+## 2026-11-24 — A-067: allineamento multi-timeframe causale e conflitti espliciti
+
+- **Capacità aggiunta:** il contesto multi-timeframe confronta le direzioni strutturali dei timeframe senza voto di maggioranza e distingue accordo, conflitto, evidenza parziale e assenza di dati.
+- **Correzione causale:** gli eventi strutturali di ciascun timeframe sono utilizzabili solo fino al timestamp di disponibilità dell'ultima barra completata di quello stesso timeframe, non semplicemente fino all'ora globale della richiesta.
+- **Gestione conflitti:** eventi simultanei opposti nello stesso timeframe producono direzione UNKNOWN/CONFLICTING_EVIDENCE; conflitti tra timeframe producono CONFLICTING_TIMEFRAME_EVIDENCE. Non viene selezionato un evento arbitrario.
+- **Evidenza incompleta:** se un timeframe non ha direzione disponibile, l'aggregato diventa PARTIAL_DIRECTIONAL_EVIDENCE anche quando un altro timeframe ha una direzione.
+- **Versione:** Multi-Timeframe Context schema 0.3.0.
+- **File:** src/market_intelligence/multi_timeframe.py, tests/test_multi_timeframe.py.
+- **Test aggiunti:** evento successivo alla disponibilità della barra escluso; conflitto interno al timeframe; allineamento parziale. Test NON ESEGUITI.
+- **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+- **Commit:** implementazione causale 8e237e2cbaedace0857a3b3deacac3e9fd7d53fa; test 1e6fd957f6fdf02c5d41210adefeec444ae86835; hardening conflitto 4c3b9273e404616d574aa00ff8283724cd7e95dd.
+- **Limite residuo:** l'aggregatore espone il quadro strutturale per timeframe, ma non interpreta ancora struttura esterna/interna, metodologia applicabile o scenari operativi.
+- **Prossimo passo:** collegare i Market State snapshot al router metodologico e costruire una prima valutazione strutturata delle evidenze, mantenendo le singole metodologie distinte.
