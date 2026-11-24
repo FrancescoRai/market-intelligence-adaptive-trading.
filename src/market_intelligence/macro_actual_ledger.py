@@ -241,7 +241,7 @@ def load_macro_actual_observations(
     stage_keys = set()
     for item in records:
         key = (
-            item["event_id"], item["metric_id"], item["reference_period"],
+            item["publisher"], item["metric_id"], item["reference_period"],
             item["seasonal_adjustment"], item["rate_basis"], item["release_stage"],
         )
         if key in stage_keys:
@@ -259,9 +259,8 @@ def load_macro_actual_observations(
         if previous["revision_number"] != revision - 1:
             raise MacroActualLedgerError("Revision must supersede the immediately preceding revision")
         dimensions = (
-            "event_id", "event_version_id", "metric_id", "measure_definition",
-            "unit", "reference_period", "seasonal_adjustment", "rate_basis",
-            "publisher", "publisher_source_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "publisher", "publisher_source_id",
         )
         if any(previous[field] != item[field] for field in dimensions):
             raise MacroActualLedgerError("Revision changes the identity or semantics of the actual series")
@@ -304,10 +303,10 @@ def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
     stage_match = [
         item for item in existing
         if (
-            item["event_id"], item["metric_id"], item["reference_period"],
+            item["publisher"], item["metric_id"], item["reference_period"],
             item["seasonal_adjustment"], item["rate_basis"], item["release_stage"],
         ) == (
-            validated["event_id"], validated["metric_id"], validated["reference_period"],
+            validated["publisher"], validated["metric_id"], validated["reference_period"],
             validated["seasonal_adjustment"], validated["rate_basis"], validated["release_stage"],
         )
     ]
@@ -326,7 +325,7 @@ def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
 
     if validated["revision_number"] == 0:
         if any(
-            item["event_id"] == validated["event_id"]
+            item["publisher"] == validated["publisher"]
             and item["metric_id"] == validated["metric_id"]
             and item["reference_period"] == validated["reference_period"]
             and item["seasonal_adjustment"] == validated["seasonal_adjustment"]
@@ -347,9 +346,8 @@ def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
         if predecessor["revision_number"] != validated["revision_number"] - 1:
             raise MacroActualLedgerError("Revision must supersede the immediately preceding revision")
         dimensions = (
-            "event_id", "event_version_id", "metric_id", "measure_definition",
-            "unit", "reference_period", "seasonal_adjustment", "rate_basis",
-            "publisher", "publisher_source_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "publisher", "publisher_source_id",
         )
         if any(predecessor[field] != validated[field] for field in dimensions):
             raise MacroActualLedgerError("Revision changes the identity or semantics of the actual series")
