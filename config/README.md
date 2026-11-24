@@ -21,3 +21,13 @@ Store non-secret configuration templates here. Never commit credentials or API t
 - Il motore rifiuta evidenze future, richiede corrispondenza timeframe e non attribuisce probabilità, score, expected return o autorizzazione operativa.
 - `config/scenarios.example.json` è intenzionalmente vuoto: nessuna regola metodologica è stata inventata. Configurazione opzionale tramite `analyze-features --scenarios-config`.
 - CLI integra gli scenari in Market State; schema aggiornato a `0.7.0`. Test aggiunti in `tests/test_scenario_engine.py` e aggiornati test Market State/CLI, NON ESEGUITI.
+
+
+### Multi-timeframe scenarios — schema 0.2.0
+
+- scenario-config/0.1.0 remains supported for existing single-timeframe scenarios; scenario-config/0.2.0 enables explicit multi-timeframe definitions.
+- A multi-timeframe definition uses timeframe=MULTI and a non-empty timeframes list.
+- Every trigger/invalidation must declare its own timeframe. required_sources entries must be objects with source_collection and timeframe.
+- analyze-mtf --scenarios-config path/to/scenarios.json evaluates the rules against the merged point-in-time Evidence Graph.
+- Each condition is evaluated only against nodes from its declared timeframe. Missing timeframe/source yields INSUFFICIENT_DATA; a present source with no matching events remains an unmet condition, not contrary evidence.
+- Trigger conditions are conjunctive. No timeframe vote, score, probability, confluence or execution approval is generated. Output schema: scenario-evaluation/0.2.0.
