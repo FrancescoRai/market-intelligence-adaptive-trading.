@@ -38,8 +38,9 @@ La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF per
 1. Completare la lettura e il crosswalk dei Markdown del repository, verificando coerenza tra README, Registro, Handoff, contratti e codice; non usare riepiloghi precedenti al posto dei file correnti.
 2. Review statica del nuovo envelope Macro Release Verification v0.2: verificare il wiring BLS con versioni calendario locali e mantenere BEA esplicitamente non verificato fino al relativo adapter. I test aggiunti restano non eseguiti.
 3. Review statica e integrazione del Consensus Observation Ledger v0.1 e del Macro Evidence Graph v0.3; verificare che BLS sia collegato alla versione esatta e che gli altri riferimenti restino unverified. Test aggiunti ma NON ESEGUITI.
-4. Implementare Official Macro Actual Observation Ledger/extraction adapter da comunicati publisher verificati: metrica, unità, periodo, seasonal adjustment, rate basis, release stage, first print, revisioni, timestamp e hash raw.
-5. Solo dopo, implementare Decimal Surprise e prior revision delta come calcoli separati, con comparabilità rigorosa e nessuna conversione implicita o direzione automatica.
+4. Review statica dell'Official Macro Actual Observation Ledger v0.1: test aggiunti ma NON ESEGUITI; CLI attuale solo manual verified transcription, non automatic extraction. Verificare release link, raw evidence hash, event/version, reference period e catena revisioni.
+5. Implementare parser publisher-specific per estrazione automatica dei valori dai comunicati/tabelle ufficiali, con selezione esplicita tabella/riga/colonna/unità/periodo e prova di posizione; nessuna estrazione da headline o matching fuzzy non revisionato.
+6. Definire crosswalk semantico actual↔consensus (metric definition, unit, reference period, SA, rate basis, release stage, exact event version). Solo dopo, implementare Decimal Surprise e prior revision delta come calcoli separati, senza conversioni implicite o direzione automatica.
 6. Progettare e poi implementare News & Geopolitical Intelligence come dominio distinto: fonti primarie, deduplica, fact/claim classification, timestamp, correzioni, entità e market relevance point-in-time. Valutare provider/costi/licenze prima degli adapter.
 7. Portare avanti il Risk Gate solo dopo pending-order exposure, margin estimation e daily risk ledger; candidate sizing non equivale a Risk Gate.
 8. Proseguire la formalizzazione delle metodologie e il gate cross-source; nessun adapter TrendSurfer/AMD/Contrarian finché docs/17 §32.4 non è chiuso e approvato. Aggiungere test deterministici ma NON eseguirli; aggiornare Registro/Handoff a ogni milestone.
@@ -118,3 +119,8 @@ Il Consensus Observation Ledger provider-neutral è ora presente e collegato ad 
 ### Nota operativa A-061
 
 Il ledger consensus richiede source_reference e distingue hash dei campi normalizzati da hash di raw provider response. Il CLI attuale usa solo `NORMALIZED_INPUT_FIELDS`; non dichiara integrità del body HTTP provider. `provider_updated_at` è source-declared; first_seen_at locale determina la disponibilità. Nessun provider è stato attivato.
+
+
+### Checkpoint A-062 — 24 novembre 2026
+
+Official Macro Actual Observation Ledger v0.1 implementato e collegato al graph. Il CLI è manual verified transcription, non parser automatico. Revisioni possono arrivare da un successivo release event ma mantengono metrica/reference period; ogni actual punta al proprio release verification ID/hash. Prossimo: parser publisher-specific, poi crosswalk actual↔consensus, poi Decimal surprise/prior revision delta. Test NON ESEGUITI.
