@@ -456,3 +456,10 @@ The next required macro dependency is the official actual-release observation le
 
 
 **Limite di provenienza del primo ledger:** il campo `source_reference` è obbligatorio, ma il CLI locale calcola l'hash dei campi normalizzati in input, non di una risposta HTTP raw non acquisita. Il timestamp provider è conservato come dichiarato dalla fonte; la disponibilità point-in-time resta ancorata a first_seen_at locale. Nessun provider è attivato.
+
+
+## Official Macro Actual Observation Ledger — first implementation
+
+The runtime now supports recording an official actual value from an already acquired and verified BLS/BEA release page. The command is gated by `--source-verified` and explicitly labels the operation `MANUAL_VERIFIED_TRANSCRIPTION`; it is not automatic extraction. Source URL, publisher and raw evidence hash come from the immutable release verification. The system assigns first-seen availability at transcription time, never backdates to the scheduled or declared release time.
+
+Initial print and each revision are immutable and linked to the previous value. Revisions may appear in a later release event while referring to the same prior reference period; the ledger keeps the release event identity distinct from the metric's reference period. Macro Evidence Graph links actual values to the exact release page and revision predecessor. Surprise calculations remain blocked pending publisher-specific extraction and a strict actual/consensus metric crosswalk.
