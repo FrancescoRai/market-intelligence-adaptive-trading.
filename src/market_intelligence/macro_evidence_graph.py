@@ -598,7 +598,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         ):
             raise ValueError("macro actual revision_number conflicts with release_stage")
         stage_key = (
-            record["event_id"], record["metric_id"], record["reference_period"],
+            record["publisher"], record["metric_id"], record["reference_period"],
             record["seasonal_adjustment"], record["rate_basis"], stage,
         )
         if stage_key in actual_stage_keys:
@@ -670,9 +670,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         if previous["revision_number"] != record["revision_number"] - 1:
             raise ValueError("macro actual revision must supersede the immediately preceding revision")
         dimensions = (
-            "event_id", "event_version_id", "metric_id", "measure_definition",
-            "unit", "reference_period", "seasonal_adjustment", "rate_basis",
-            "publisher", "publisher_source_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "publisher", "publisher_source_id",
         )
         if any(previous[field] != current[field] for field in dimensions):
             raise ValueError("macro actual revision changes the metric identity or semantics")
