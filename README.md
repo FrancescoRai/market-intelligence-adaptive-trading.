@@ -474,3 +474,11 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Output: `bar_range_tpo.parquet`; Evidence Graph `TPO_PROFILE_BIN`; Market State espone separatamente i TPO bins.
 - Namespace obbligatorio: `BAR_RANGE_TPO_PROXY`. I bin compresi nel range OHLC sono attribuiti al bracket; non si conosce il percorso trade-level. Non è TPO exchange-grade e non certifica acceptance/rejection.
 - TPO e bar-volume proxy restano due misure separate. Test scritti ma NON ESEGUITI.
+
+## Initial Balance sessionale — 24 novembre 2026
+
+- Primitive: `build_session_initial_balance()` in `src/market_intelligence/initial_balance.py`.
+- CLI: `analyze-features --initial-balance-config config/initial_balance.example.json --sessions-config <sessioni.json>`.
+- Output: `initial_balance.parquet`; Evidence Graph `INITIAL_BALANCE`; Market State pubblica IB High/Low/Mid/Range e stato di copertura.
+- La finestra IB e il timeframe barra sono espliciti. COMPLETE richiede tutte le barre attese e prova di chiusura tramite la successiva apertura; gap e barre mancanti non vengono interpolati.
+- È una misura descrittiva, non un segnale e non prova acceptance/rejection. Test scritti ma NON ESEGUITI.
