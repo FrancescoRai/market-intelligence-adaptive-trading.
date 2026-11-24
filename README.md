@@ -227,3 +227,6 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 - Contratto: [docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md](docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md).
 - Implementazione pura: `src/market_intelligence/risk_engine.py`; test scritti in `tests/test_risk_engine.py` (NON ESEGUITI).
 - Calcola soltanto una size candidata da snapshot account/strumento e policy/proposta esplicite. Non legge MT5/storage, non controlla l'esposizione completa, non approva né esegue ordini.
+
+
+- [Risk Gate: Portfolio Exposure & Pre-Trade Admission](docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md): definisce l'ammissione pre-trade su esposizioni aperte, pending orders, margine post-trade, daily loss e drawdown. Contratto architetturale non implementato; docs/17 §32.4 resta aperto.
