@@ -1657,3 +1657,14 @@ Aggiunti tests/test_macro_data.py e tests/test_treasury_rates.py; esteso tests/t
 
 ### Limiti
 Non sono ancora presenti consensus/actual/revisions, calendar, FRED/BLS/BEA ingestion, intermarket features, macro Evidence Graph integration o Forecast Ledger. Nessun valore Treasury produce direzione o segnale.
+
+
+### Estensione della tranche Treasury — feature e comando analyze-macro (24 novembre 2026)
+
+- Aggiunto macro_features.py: 2s10s nominal slope e 10Y nominal-minus-real breakeven proxy in basis points.
+- Le feature richiedono esattamente la stessa observation_date e record disponibili al cutoff. Nessun forward-fill/interpolation.
+- Aggiunto load_treasury_snapshots(): verifica schema snapshot, raw XML presente/hash SHA-256, source ID/URL, first-seen timestamp e observation identity prima di consentire l'analisi.
+- CLI analyze-macro carica l'archivio locale, calcola le feature e scrive data/macro/macro_context.json con as_of, dipendenze, missing inputs e limitazioni.
+- Test aggiunti: tests/test_macro_features.py; estesi test_treasury_rates.py e test_cli.py. NON ESEGUITI.
+- Limiti: breakeven è un proxy, non expected inflation pura; nessuna correlazione, causalità, regime o bias XAUUSD/Nasdaq. Nessun dato live scaricato.
+- Audit IDs: A-037 MacroObservation/Treasury adapter; A-038 Treasury curve feature engine. A-036 rimane assegnato al mapping MT5 contract size.
