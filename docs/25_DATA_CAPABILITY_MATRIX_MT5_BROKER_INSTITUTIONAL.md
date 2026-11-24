@@ -190,3 +190,12 @@ Limite temporale non negoziabile:
 - il feed non fornisce in questo adapter una storia vintage/revision completa; ogni snapshot raw XML viene conservato per confronto futuro.
 
 Stato Source Registry: DISCOVERED. L'implementazione dell'adapter non equivale a verifica live di endpoint, licenza, completezza, revision policy o qualità. Il comando e i test sono stati scritti ma non eseguiti. Nessun dato è dichiarato acquisito.
+
+
+### Feature derivate consentite nella prima tranche
+
+Il comando analyze-macro produce due calcoli descrittivi, senza interpretazione direzionale:
+- 2s10s nominal slope in basis points;
+- 10Y nominal-minus-real breakeven proxy in basis points.
+
+Sono ammessi soltanto se le osservazioni hanno la stessa observation_date e sono entrambe disponibili al cutoff. Nessun forward-fill/interpolation. Il proxy breakeven non equivale a expected inflation pura. Non sono ancora disponibili curve futures, OIS, policy-rate expectations, USD/DXY, spreads creditizi o cross-asset correlation nel runtime.
