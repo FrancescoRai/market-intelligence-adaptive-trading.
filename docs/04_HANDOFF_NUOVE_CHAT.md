@@ -1,5 +1,5 @@
 # HANDOFF — CONTINUITÀ TRA CHAT
-Aggiornato: 2026-11-23
+Aggiornato: 2026-11-24
 
 ## Contesto
 Sistema personale di Market Intelligence & Adaptive Trading per XAUUSD e Nasdaq CFD, local-first su Windows, MT5 primo adapter. Repository privato: `FrancescoRai/market-intelligence-adaptive-trading.`.
@@ -2259,3 +2259,9 @@ Uso futuro, non eseguito:
 `miat search-replay-memory --symbol NAS100 --scenario-id amd_distribution --status ACTIVE --hypothesis BEARISH --limit 25`
 
 Limiti: episodi parziali da replay, nessuna decisione/outcome/review se non registrati; nessuna similarità semantica; non sostituisce la Historical Case Library completa.
+
+## Checkpoint GitHub — 24 novembre 2026
+
+Ultimo commit codice/test verificato: `dba96f2903d37777661d4fcb2a07f28563f97089`. Il branch `main` era 74 commit avanti rispetto al checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e` al momento del confronto. Dopo questo checkpoint sono stati aggiornati anche i documenti di handoff/registro/audit.
+
+Nessun test, import, lint, CLI, replay, backtest, CI/Actions, connessione MT5, ordine o deployment è stato eseguito. I test sono solo scritti.
