@@ -2010,3 +2010,15 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Aggiornato docs/12: primitive/infrastruttura source-agnostic possono avanzare secondo docs/17 §32.4; gli adapter metodologici restano bloccati. Priorità aggiornate a release event linkage, consensus ledger, Decimal surprise, news/geopolitical intelligence e prerequisiti Risk Gate.
 - HEAD verificato: `2977188539ad7c20846f4b0d504aab8a95b856bb`.
 - Nessun test, import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+
+
+## 2026-11-24 — A-060 Macro Release Verification envelope v0.2
+
+- Aggiunti event_version_id, event_version_source_id, event_version_link_status e publisher_statement_kind al record di verifica.
+- Per BLS, la CLI risolve la versione esatta nell'archivio calendario locale e valida event_id, event_code/release type, reference_period e source_id; scheduled_at viene derivato dalla versione selezionata e un input discordante è rifiutato.
+- Per BEA il riferimento versione esterno è conservato ma resta EXTERNAL_REFERENCE_UNVERIFIED: il calendario BEA non è ancora implementato.
+- Gli ID derivati senza calendario sono marcati UNLINKED; non vengono presentati come collegamenti verificati.
+- Schema v0.2.0; lettura retrocompatibile dei record immutabili v0.1.0 come LEGACY_UNLINKED / LEGACY_UNCLASSIFIED.
+- Macro Evidence Graph espone gli attributi; aggiunti test per classificazione e conservazione della versione.
+- Commit runtime: d0a37c6 (verifier), 2d2f3eb (CLI), 3e892b7 (graph); test: a653c79 e 8df963f; hardening CLI error handling: 153ee57.
+- Verifica effettuata: lettura statica dei file aggiornati. Test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordini/deployment NON eseguiti.
