@@ -84,3 +84,14 @@ def test_analyze_pipeline_persists_fvg_interaction_events():
     assert "fvg_interactions = track_fvg_interactions(fvg_input, fvg_events)" in source
     assert '"fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet")' in source
     assert "fvg_interactions=fvg_interactions" in source
+
+
+
+def test_analyze_pipeline_builds_evidence_graph_and_reports_counts():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .evidence_graph import build_evidence_graph" in source
+    assert "evidence_graph = build_evidence_graph(" in source
+    assert "evidence_graph=evidence_graph" in source
+    assert '"evidence_graph_nodes": evidence_graph["node_count"]' in source
+    assert '"evidence_graph_edges": evidence_graph["edge_count"]' in source
