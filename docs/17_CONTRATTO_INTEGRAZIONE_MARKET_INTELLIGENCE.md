@@ -1386,3 +1386,8 @@ Actual ledger schema is now `macro-actual-observation/0.2.0`; legacy `0.1.0` rec
 La CLI `analyze-features --sessions-config` produce Session VWAP da MT5 `tick_volume`, etichettato BROKER_TICK_VOLUME e con semantica non verificata indipendentemente. Il benchmark resta feed-specific e non equivale a VWAP exchange/futures. La reference viene inclusa in Evidence Graph 0.3.0 e Market State 0.10.0.
 
 Limiti: nessun VWAP bands, weekly/monthly, Volume Profile, TPO, POC/VAH/VAL/HVN/LVN; Anchored VWAP non è ancora esposto da CLI/config. Test scritti ma NON ESEGUITI. Questa è una primitive di misura, non un segnale o una metodologia.
+
+
+### Chiarimento governance — 24 novembre 2026
+
+A-068/A-070 hanno introdotto esclusivamente un valutatore generico di predicati dichiarativi e il relativo collegamento tecnico alla CLI. Non sono stati inseriti predicate Wyckoff/ICT/SMC/CRT/IPDA, né logiche TrendSurfer/AMD/Contrarian, né schede operative precompilate. Il template resta vuoto. Questo componente non costituisce approvazione di alcun adapter metodologico e **non chiude il gate §32.4**: ogni adapter proprietario resta bloccato finché la review trasversale, i contratti e i test richiesti non sono completati e approvati.
