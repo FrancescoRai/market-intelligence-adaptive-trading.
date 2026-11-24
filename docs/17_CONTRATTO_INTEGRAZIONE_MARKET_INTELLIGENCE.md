@@ -1158,3 +1158,12 @@ Il cutoff point-in-time deve governare sia le osservazioni sia i metadati deriva
 ## Addendum — integrità della trasformazione raw→normalized
 
 Ogni adapter con snapshot deve verificare sia il raw payload hash sia la riproducibilità della normalizzazione: il loader riesegue il parser sul raw acquisito usando i parametri registrati e confronta metadata e record normalizzati completi. La sola verifica dell'observation ID non prova che il valore locale provenga dal raw originale, perché l'ID potrebbe essere ricalcolato dopo una modifica. Questo controllo prova coerenza di trasformazione, non autenticità del provider o correttezza della fonte.
+
+
+## Addendum — release schedule events (BLS)
+
+Le date/orari programmati sono entità distinte dalle osservazioni economiche e dai timestamp di pubblicazione effettiva. Il primo adapter supporta esclusivamente pagine BLS CPI ed Employment Situation, con `scheduled_at` in UTC, `scheduled_local`, `scheduled_timezone=America/New_York` e `available_at` pari al primo retrieval del sistema. I due comunicati PFEI sono programmati alle 08:30 Eastern Time secondo la policy BLS.
+
+Le revisioni schedule sono point-in-time: un cambiamento genera una nuova versione first-seen; snapshot invariati non duplicano la versione; una reversione dopo un cambiamento viene mantenuta come versione distinta. Il calendario non prova l'effettiva pubblicazione: `actual_published_at=null`, `actual_release_verified=false`. Un adapter separato dovrà osservare il rilascio effettivo prima di valorizzare quei campi.
+
+Il macro context espone le prossime release note al cutoff, ma non produce ancora event risk score, directional bias o scenario. Il consenso e i valori actual restano provider/adapter distinti.
