@@ -144,3 +144,38 @@ def test_analyze_mtf_wires_configured_multi_timeframe_scenarios():
     assert "context[\"scenario_evaluation_status\"]" in source
     assert 'analyze_mtf.add_argument("--scenarios-config"' in source
     assert "source_coverage_by_timeframe" in source
+
+
+
+def test_scenario_config_loader_accepts_multi_timeframe_schema(tmp_path):
+    import json
+    from market_intelligence.cli import _load_scenario_definitions
+
+    scenarios = [{
+        "scenario_id": "MTF_TEST",
+        "timeframe": "MULTI",
+        "timeframes": ["D1", "M15"],
+        "triggers": [],
+    }]
+    config = tmp_path / "scenarios.json"
+    config.write_text(json.dumps({
+        "schema_version": "scenario-config/0.2.0",
+        "scenarios": scenarios,
+    }), encoding="utf-8")
+
+    assert _load_scenario_definitions(str(config)) == scenarios
+
+
+def test_scenario_config_loader_rejects_unsupported_schema(tmp_path):
+    import json
+    import pytest
+    from market_intelligence.cli import _load_scenario_definitions
+
+    config = tmp_path / "scenarios.json"
+    config.write_text(json.dumps({
+        "schema_version": "scenario-config/9.9.9",
+        "scenarios": [],
+    }), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Unsupported scenario config schema_version"):
+        _load_scenario_definitions(str(config))
