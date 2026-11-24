@@ -30,6 +30,7 @@ def consensus_record(**overrides):
         "source_family_id": "SURVEY-FAMILY-EXAMPLE",
         "source_edition_id": "edition-2026-12-10-0900",
         "aggregation_method": "MEDIAN",
+        "source_reference": "https://provider.example/research/cpi-consensus",
         "source_family_count": 12,
         "provider_updated_at": "2026-11-24T08:59:00Z",
         "first_seen_at": "2026-11-24T09:00:00Z",
