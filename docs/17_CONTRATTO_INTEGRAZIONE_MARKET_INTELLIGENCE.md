@@ -1396,3 +1396,7 @@ A-068/A-070 hanno introdotto esclusivamente un valutatore generico di predicati 
 ### Stato implementazione runtime — 24 novembre 2026
 
 È disponibile una prima proxy per sessione da barre OHLC. La MIE deve esporla esclusivamente come `BAR_VOLUME_PROXY_AT_PRICE`; non deve trasformarla in Volume Profile trade-level né in TPO. La funzione usa un prezzo rappresentativo per barra e quindi perde la distribuzione intrabar. L'uso del campo MT5 `tick_volume` resta broker-specific e non verificato indipendentemente. Per i dettagli e i limiti consultare la sezione 20 di docs/29. GAP-D01 resta aperto.
+
+### A-073 — TPO proxy da range OHLC (24 novembre 2026)
+
+Il runtime dispone ora di `build_session_bar_range_tpo()` in `src/market_intelligence/tpo_profile.py`. La MIE deve mantenerlo separato da Volume Profile e dalla precedente `BAR_VOLUME_PROXY_AT_PRICE`: namespace `BAR_RANGE_TPO_PROXY`, nodi Evidence Graph `TPO_PROFILE_BIN`, conteggio di presenza per bracket e fascia prezzo. L'intervallo OHLC viene trattato come fascia visitata; non è il percorso effettivo dei trade e non equivale a TPO exchange-grade. Non usare la proxy per certificare acceptance/rejection o per inferire intenzioni degli operatori. GAP-D01 resta aperto.
