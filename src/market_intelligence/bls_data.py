@@ -455,6 +455,36 @@ def load_bls_snapshots(
         ):
             raise BLSFeedError(f"BLS snapshot requested series are invalid: {snapshot_path.name}")
 
+        start_year = metadata.get("start_year")
+        end_year = metadata.get("end_year")
+        if (
+            isinstance(start_year, bool) or not isinstance(start_year, int)
+            or isinstance(end_year, bool) or not isinstance(end_year, int)
+        ):
+            raise BLSFeedError(f"BLS snapshot year range is invalid: {snapshot_path.name}")
+        try:
+            expected_observations, expected_metadata = parse_bls_response(
+                raw_payload,
+                start_year=start_year,
+                end_year=end_year,
+                retrieved_at=retrieved_at,
+                series_ids=requested_ids,
+            )
+        except (BLSFeedError, ValueError) as exc:
+            raise BLSFeedError(
+                f"Cannot re-normalize BLS raw payload {snapshot_path.name}: {exc}"
+            ) from exc
+        expected_records = []
+        for expected_observation in expected_observations:
+            expected_record = expected_observation.to_record()
+            expected_record["observation_id"] = stable_observation_id(expected_record)
+            expected_record["observation_version_id"] = observation_version_id(expected_record)
+            expected_records.append(expected_record)
+        if expected_metadata != metadata or expected_records != observations:
+            raise BLSFeedError(
+                f"BLS normalized snapshot does not match raw payload: {snapshot_path.name}"
+            )
+
         snapshot_is_known = cutoff is None or retrieved_at <= cutoff
         if snapshot_is_known:
             snapshot_count += 1
