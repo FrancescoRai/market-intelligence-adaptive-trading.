@@ -394,6 +394,7 @@ def load_bls_release_snapshots(
     snapshot_count = 0
     hashes = []
     names = []
+    schedule_snapshots = []
     for snapshot_path in sorted(root.glob("snapshot-*.json")):
         if snapshot_path.is_symlink() or not snapshot_path.is_file():
             raise ReleaseCalendarError(f"Unsafe BLS release snapshot path: {snapshot_path}")
@@ -478,6 +479,14 @@ def load_bls_release_snapshots(
             hashes.append(raw_hash)
             names.append(snapshot_path.name)
             latest_snapshot_events_by_type[release_type] = events
+            schedule_snapshots.append({
+                "release_type": release_type,
+                "retrieved_at": retrieved_at.isoformat(),
+                "source_url": source_url,
+                "snapshot_file": snapshot_path.name,
+                "raw_sha256": raw_hash,
+                "events": events,
+            })
             for event in events:
                 event_id = event["event_id"]
                 scheduled_at = event["scheduled_at"]
@@ -501,6 +510,10 @@ def load_bls_release_snapshots(
         "event_version_count": len(result),
         "raw_payload_hashes": sorted(set(hashes)),
         "snapshot_files": sorted(names),
+        "schedule_snapshots": sorted(
+            schedule_snapshots,
+            key=lambda item: (item["retrieved_at"], item["release_type"]),
+        ),
         "current_schedule_events": sorted(
             (
                 event
