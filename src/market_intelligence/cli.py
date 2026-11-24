@@ -78,6 +78,12 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         consensus_observations = load_consensus_observations(
             consensus_root, as_of=as_of
         )
+        from .macro_actual_ledger import (
+            MacroActualLedgerError,
+            load_macro_actual_observations,
+        )
+        actual_root = settings.data_dir / "macro" / "actual_observations"
+        actual_observations = load_macro_actual_observations(actual_root, as_of=as_of)
         cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
         if cutoff.tzinfo is None or cutoff.utcoffset() is None:
             raise ValueError("Macro as_of cutoff must be timezone-aware")
@@ -111,6 +117,16 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["release_verifications"] = release_verifications
         context["release_calendar_events"] = release_events
         context["consensus_observations"] = consensus_observations
+        context["actual_observations"] = actual_observations
+        context["actual_observation_archive"] = {
+            "record_count": len(actual_observations),
+            "initial_print_count": sum(
+                1 for item in actual_observations if item.get("release_stage") == "INITIAL"
+            ),
+            "revision_count": sum(
+                1 for item in actual_observations if item.get("release_stage") != "INITIAL"
+            ),
+        }
         context["consensus_observation_archive"] = {
             "record_count": len(consensus_observations),
             "pre_release_verified_count": sum(
@@ -160,7 +176,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         temporary.replace(target)
     except (
         BLSFeedError, TreasuryFeedError, ReleaseCalendarError, ReleaseVerificationError,
-        ConsensusLedgerError, OSError, ValueError, json.JSONDecodeError,
+        ConsensusLedgerError, MacroActualLedgerError,
+        OSError, ValueError, json.JSONDecodeError,
     ) as exc:
         print(json.dumps({
             "status": "FAILED",
@@ -190,6 +207,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "consensus_observation_count": context["consensus_observation_archive"]["record_count"],
         "pre_release_consensus_verified_count": context["consensus_observation_archive"]["pre_release_verified_count"],
         "macro_consensus_observation_nodes": context["evidence_graph"]["source_coverage"]["macro_consensus_observations"]["included_nodes"],
+        "macro_actual_observation_count": context["actual_observation_archive"]["record_count"],
+        "macro_actual_initial_print_count": context["actual_observation_archive"]["initial_print_count"],
+        "macro_actual_revision_count": context["actual_observation_archive"]["revision_count"],
+        "macro_actual_observation_nodes": context["evidence_graph"]["source_coverage"]["macro_actual_observations"]["included_nodes"],
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
@@ -308,6 +329,125 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
     return 0 if record["public_data_eligible"] else 2
 
 
+
+
+
+
+def cmd_record_macro_actual(args: argparse.Namespace) -> int:
+    """Record a reviewed transcription from one already verified publisher release."""
+    from .release_verification import (
+        ReleaseVerificationError,
+        load_release_verification,
+    )
+    from .macro_actual_ledger import (
+        MacroActualLedgerError,
+        record_macro_actual_observation,
+        validate_macro_actual_observation,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "reason": "Review the official release evidence and confirm the transcribed metric, value, unit and revision stage.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("macro actual input must be a JSON object")
+        required = (
+            "release_verification_id", "event_id", "event_version_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "release_stage", "value",
+        )
+        missing = [
+            field for field in required
+            if not isinstance(payload.get(field), str) or not payload[field].strip()
+        ]
+        if missing:
+            raise ValueError(f"macro actual input is missing fields: {', '.join(missing)}")
+        reserved = {
+            "publisher", "publisher_source_id", "source_reference",
+            "source_evidence_sha256", "first_seen_at", "available_at",
+            "availability_basis", "actual_observation_id", "revision_number",
+            "extraction_method", "extractor_version", "epistemic_class",
+            "cutoff_verified", "point_in_time_eligible", "actual_published_at",
+        }
+        supplied_reserved = sorted(reserved.intersection(payload))
+        if supplied_reserved:
+            raise ValueError(
+                "publisher evidence and system-derived fields cannot be supplied: "
+                + ", ".join(supplied_reserved)
+            )
+
+        verification_root = settings.data_dir / "macro" / "release_verifications"
+        verification_id = payload["release_verification_id"]
+        verification = load_release_verification(verification_root / verification_id)
+        if (
+            verification.get("verification_status") != "VERIFIED_PUBLISHED"
+            or verification.get("public_data_eligible") is not True
+        ):
+            raise ValueError("actual transcription requires a VERIFIED_PUBLISHED public release record")
+        if verification.get("schema_version") != "macro-release-verification/0.2.0":
+            raise ValueError("actual transcription requires a release verification with event-version identity")
+        if (
+            verification.get("event_id") != payload["event_id"]
+            or verification.get("event_version_id") != payload["event_version_id"]
+        ):
+            raise ValueError("actual event identity does not match the verified publisher release")
+        if verification.get("available_at") is None:
+            raise ValueError("verified publisher release has no system availability timestamp")
+
+        first_seen_at = datetime.now(timezone.utc).isoformat()
+        if datetime.fromisoformat(first_seen_at) < datetime.fromisoformat(
+            verification["available_at"].replace("Z", "+00:00")
+        ):
+            raise ValueError("actual transcription cannot predate the verified release observation")
+        record = {
+            **payload,
+            "publisher": verification["publisher"],
+            "publisher_source_id": verification["publisher_source_id"],
+            "source_reference": verification["source_url"],
+            "source_evidence_sha256": verification["evidence_sha256"],
+            "first_seen_at": first_seen_at,
+            "available_at": first_seen_at,
+            "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+            "extraction_method": "MANUAL_VERIFIED_TRANSCRIPTION",
+            "extractor_version": "manual-transcription/0.1.0",
+            "epistemic_class": "OBSERVATION",
+        }
+        record = validate_macro_actual_observation(record)
+        destination = record_macro_actual_observation(
+            settings.data_dir / "macro" / "actual_observations",
+            record,
+        )
+    except (
+        RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError,
+    ) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "RECORDED",
+        "actual_observation_id": record["actual_observation_id"],
+        "event_id": record["event_id"],
+        "event_version_id": record["event_version_id"],
+        "metric_id": record["metric_id"],
+        "value": record["value"],
+        "unit": record["unit"],
+        "release_stage": record["release_stage"],
+        "revision_number": record["revision_number"],
+        "first_seen_at": record["first_seen_at"],
+        "source_evidence_sha256": record["source_evidence_sha256"],
+        "record_file": str(destination),
+        "extraction_method": record["extraction_method"],
+    }, indent=2, ensure_ascii=False))
+    return 0
 
 
 def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
@@ -1528,6 +1668,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     macro.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
     macro.set_defaults(func=cmd_analyze_macro)
+    actual = sub.add_parser(
+        "record-macro-actual",
+        help="Registra un valore trascritto da un comunicato macro ufficiale già verificato",
+    )
+    actual.add_argument("--input", required=True)
+    actual.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la verifica manuale di metrica, valore, unità e fase della pubblicazione",
+    )
+    actual.set_defaults(func=cmd_record_macro_actual)
     consensus = sub.add_parser(
         "record-consensus-observation",
         help="Registra uno snapshot consenso/estimate fornito localmente, senza fetch provider",
