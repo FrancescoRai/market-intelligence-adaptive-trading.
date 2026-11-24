@@ -161,3 +161,12 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - `analyze-macro` inserisce il grafo nel `data/macro/macro_context.json` e riporta i conteggi nodi/archi. Nessun network access aggiuntivo.
 - Il builder rifiuta identità osservazione alterate, duplicati, timestamp oltre cutoff, dipendenze mancanti, date incoerenti, disponibilità feature anteriore agli input e source ID discordanti.
 - Non fonde ancora macro daily con i grafi intraday/MTF; nessuna direzione, causalità o decisione viene inferita. Test NON ESEGUITI.
+
+
+### BLS CPI and employment acquisition
+
+- `bls_data.py` provides a read-only BLS Public Data API v1 adapter for the allowlisted CPI-U all-items SA (`CUSR0000SA0`) and total nonfarm employment SA (`CES0000000001`) series.
+- CLI: `miat sync-bls-series --start-year 2020 --end-year 2026 --source-verified`. The manual source gate is required; without it no network request is made. Source Registry remains DISCOVERED.
+- Raw response JSON and normalized snapshots are stored under `data/macro/bls` with SHA-256. Identical observations across snapshots are deduplicated; changed values are preserved as new first-seen observations.
+- `analyze-macro` loads eligible BLS snapshots and includes them as OBSERVATION nodes in the separate US_MACRO_DAILY graph. No CPI/NFP features, consensus, surprise, or directional interpretation is produced yet.
+- BLS API v1 has a documented one-day publication-to-API lag and does not expose release timestamps or vintage history in its response. `available_at` is first-seen retrieval time. Tests are authored but NOT EXECUTED.
