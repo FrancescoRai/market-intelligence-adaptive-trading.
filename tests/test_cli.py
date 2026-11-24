@@ -332,3 +332,12 @@ def test_replay_scenarios_cli_is_registered_and_uses_archived_graphs():
     assert "build_scenario_replay(" in source
     assert 'settings.market_data_dir / "features" / safe_symbol / timeframe' in source
     assert "input_hashes[f\"{timeframe}:evidence_graph\"]" in source
+
+
+
+def test_forecast_report_cli_is_registered_and_uses_local_ledger():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser(\n        "forecast-report"' in source
+    assert "build_forecast_quality_report(" in source
+    assert 'settings.data_dir / "forecast_ledger"' in source
