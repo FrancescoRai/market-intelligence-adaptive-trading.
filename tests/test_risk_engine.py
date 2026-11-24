@@ -286,3 +286,14 @@ def test_invalid_or_naive_policy_validity_window_fails_closed():
     )
     assert naive_window.status == "INSUFFICIENT_DATA"
     assert "RISK_POLICY_VALIDITY_WINDOW_MISSING_OR_INVALID" in naive_window.reason_codes
+
+
+
+def test_blank_policy_account_scope_is_insufficient_not_a_scope_override():
+    account, instrument = snapshots()
+    result = calculate_candidate_position_size(
+        account, instrument, policy(account_scope="   "), proposal()
+    )
+    assert result.status == "INSUFFICIENT_DATA"
+    assert "RISK_POLICY_ACCOUNT_SCOPE_MISSING" in result.reason_codes
+    assert "RISK_POLICY_ACCOUNT_SCOPE_MISMATCH" not in result.reason_codes
