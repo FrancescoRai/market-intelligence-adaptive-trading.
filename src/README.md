@@ -246,3 +246,13 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - --step-bars and --max-snapshots bound replay density and report size. Reports are immutable/idempotent JSON files under data/replays.
 - This is scenario-state replay, not a P&L backtest, execution simulation, probability or edge validation. It inherits the available_at semantics of the archived graph and cannot recreate missing historical macro/news/options vintages.
 - Tests are in tests/test_replay.py and tests/test_cli.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
+
+
+## Forecast Quality Report
+
+- forecast_analytics.py groups immutable forecast/outcome records by record type, scenario and evaluation fingerprint.
+- It reports pending records, latest outcome status, indeterminate outcomes and observed condition match fractions using only CONDITION_MET/CONDITION_NOT_MET.
+- FORECAST and NO_TRADE groups remain separate. A condition met on a NO_TRADE record is not automatically interpreted as a bad no-trade decision.
+- CLI: forecast-report [--output PATH]. The report is descriptive, not predictive probability or strategy performance.
+- No P&L, win rate, expectancy, profit factor, drawdown, costs, spread or slippage are calculated.
+- Tests are in tests/test_forecast_analytics.py and tests/test_cli.py; authored but NOT EXECUTED.
