@@ -250,3 +250,12 @@ The shared causal three-candle FVG detector is now wired into `analyze-features`
 ### FVG interaction lifecycle
 
 The analysis pipeline now also tracks first observed interactions with each FVG: zone interaction, midpoint reached, far edge reached, and close beyond the far edge. It persists `fvg_interactions.parquet` and exposes the point-in-time-filtered event stream in Market State. Events become available at the next observed bar open after the interaction candle; only the first occurrence of each event type is emitted per FVG. These are observations, not semantic mitigation/invalidation labels or trade signals. Tests were added and remain unexecuted.
+
+
+## Evidence Graph Engine — prima integrazione runtime (24 novembre 2026)
+
+- Nuovo modulo `src/market_intelligence/evidence_graph.py`: grafo deterministico e point-in-time per swing, structure events, FVG, FVG interactions e liquidity pools.
+- `analyze-features` costruisce il grafo con lo stesso cutoff temporale di Market State; il grafo è incorporato in `market_state.json` e i conteggi nodi/archi sono riportati nel riepilogo CLI.
+- Collegamenti ammessi in questa tranche: `INTERACTS_WITH` via `fvg_id` e `BREAKS_LEVEL_DEFINED_BY` via `level_pivot_time`. Nessuna relazione basata solo su prossimità.
+- Supporto/contrasto, probabilità, score di confluenza e decisioni operative NON sono inferiti. Il grafo conserva evidenza e lineage, non genera segnali.
+- Market State schema aggiornato a `0.5.0`. Test deterministici aggiunti, NON ESEGUITI.
