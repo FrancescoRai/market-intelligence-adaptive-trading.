@@ -530,7 +530,7 @@ def test_macro_release_table_inspection_and_exact_extraction_cli_are_registered(
 
 
 
-def test_methodology_runtime_config_loader_preserves_source_and_scope():
+def test_methodology_runtime_config_loader_preserves_source_and_scope(tmp_path):
     import json
     from market_intelligence.cli import _load_methodology_runtime_rules
 
