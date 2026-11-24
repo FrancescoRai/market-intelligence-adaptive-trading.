@@ -54,8 +54,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     from .bls_features import build_bls_macro_features
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
+    from .release_verification import ReleaseVerificationError, load_release_verifications
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
-    from .economic_calendar import ReleaseCalendarError, load_bls_release_snapshots
 
     settings.ensure_directories()
     as_of = args.as_of or datetime.now(timezone.utc).isoformat()
@@ -68,6 +68,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         release_calendar_root = settings.data_dir / "macro" / "release_calendar" / "bls"
         release_events, release_archive_metadata = load_bls_release_snapshots(
             release_calendar_root, as_of=as_of
+        )
+        release_verification_root = settings.data_dir / "macro" / "release_verifications"
+        release_verifications = load_release_verifications(
+            release_verification_root, as_of=as_of
         )
         cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
         if cutoff.tzinfo is None or cutoff.utcoffset() is None:
@@ -99,6 +103,19 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["bls_missing_inputs_by_date"] = bls_feature_context["missing_inputs_by_date"]
         context["source_observations"].extend(bls_records)
         context["source_observation_count"] = len(context["source_observations"])
+        context["release_verifications"] = release_verifications
+        context["release_verification_archive"] = {
+            "record_count": len(release_verifications),
+            "verified_published_count": sum(
+                1 for item in release_verifications
+                if item.get("verification_status") == "VERIFIED_PUBLISHED"
+                and item.get("public_data_eligible") is True
+            ),
+            "non_public_eligible_count": sum(
+                1 for item in release_verifications
+                if item.get("public_data_eligible") is not True
+            ),
+        }
         context["evidence_graph"] = build_macro_evidence_graph(context)
         context["source_archive"] = archive_metadata
         context["bls_source_archive"] = bls_archive_metadata
@@ -123,7 +140,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         )
         temporary.replace(target)
     except (
-        BLSFeedError, TreasuryFeedError, ReleaseCalendarError,
+        BLSFeedError, TreasuryFeedError, ReleaseCalendarError, ReleaseVerificationError,
         OSError, ValueError, json.JSONDecodeError,
     ) as exc:
         print(json.dumps({
@@ -149,6 +166,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "verified_bls_snapshots": bls_archive_metadata["snapshot_count"],
         "verified_bls_release_calendar_snapshots": context["release_calendar"]["source_archive"]["snapshot_count"],
         "upcoming_bls_release_events": context["release_calendar"]["upcoming_events"],
+        "verified_macro_release_pages": context["release_verification_archive"]["verified_published_count"],
+        "macro_release_verification_nodes": context["evidence_graph"]["source_coverage"]["macro_release_verifications"]["included_nodes"],
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
@@ -156,6 +175,76 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+def cmd_verify_macro_release(args: argparse.Namespace) -> int:
+    """Verify one official BLS/BEA release page and preserve its first-seen evidence."""
+    from .release_verification import (
+        ReleaseVerificationError,
+        fetch_release_page,
+        verify_release_page,
+        write_release_verification,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "reason": "Review publisher page, event identity, reference period, embargo semantics and source rights before acquisition.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("release verification input must be a JSON object")
+        required = (
+            "publisher", "event_id", "release_type", "expected_title",
+            "reference_period", "reference_period_label", "source_url",
+        )
+        missing = [field for field in required if not isinstance(payload.get(field), str) or not payload[field].strip()]
+        if missing:
+            raise ValueError(f"release verification input is missing fields: {', '.join(missing)}")
+        publisher = payload["publisher"].upper()
+        observed_at = datetime.now(timezone.utc)
+        raw_page, final_url = fetch_release_page(
+            publisher, payload["source_url"], timeout=args.timeout
+        )
+        record = verify_release_page(
+            raw_page,
+            publisher=publisher,
+            event_id=payload["event_id"],
+            release_type=payload["release_type"],
+            expected_title=payload["expected_title"],
+            reference_period=payload["reference_period"],
+            reference_period_label=payload["reference_period_label"],
+            source_url=final_url,
+            observed_at=observed_at,
+            scheduled_at=payload.get("scheduled_at"),
+        )
+        output_dir = settings.data_dir / "macro" / "release_verifications"
+        destination = write_release_verification(record, raw_page, output_dir)
+    except (ReleaseVerificationError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": record["verification_status"],
+        "public_data_eligible": record["public_data_eligible"],
+        "event_id": record["event_id"],
+        "publisher": record["publisher"],
+        "reference_period": record["reference_period"],
+        "publisher_declared_release_at": record["publisher_declared_release_at"],
+        "first_seen_at": record["first_seen_at"],
+        "available_at": record["available_at"],
+        "actual_published_at": record["actual_published_at"],
+        "verification_id": record["verification_id"],
+        "record_directory": str(destination),
+    }, indent=2, ensure_ascii=False))
+    return 0 if record["public_data_eligible"] else 2
 
 
 def cmd_sync_bls_release_calendar(args: argparse.Namespace) -> int:
@@ -1238,6 +1327,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di pagina, fuso orario, termini e snapshot",
     )
     bls_calendar.set_defaults(func=cmd_sync_bls_release_calendar)
+    verify_release = sub.add_parser(
+        "verify-macro-release",
+        help="Verifica un comunicato macro ufficiale BLS/BEA e conserva la prima osservazione",
+    )
+    verify_release.add_argument("--input", required=True, help="JSON con publisher, event_id, title, periodo e source_url")
+    verify_release.add_argument("--timeout", type=float, default=30.0)
+    verify_release.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review manuale di publisher, pagina, evento, periodo e termini",
+    )
+    verify_release.set_defaults(func=cmd_verify_macro_release)
     macro = sub.add_parser(
         "analyze-macro",
         help="Costruisce il contesto macro point-in-time da snapshot Treasury e BLS locali",
