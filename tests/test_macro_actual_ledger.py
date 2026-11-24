@@ -91,6 +91,11 @@ def test_actual_ledger_revision_must_extend_initial_print(tmp_path):
         actual_record(
             release_stage="REVISION_1",
             supersedes_actual_observation_id=initial_id,
+            event_id="BEA_PCE:2026-10",
+            event_version_id="BEA_PCE:2026-10:external-calendar-version-1",
+            release_verification_id="c" * 64,
+            source_evidence_sha256="c" * 64,
+            source_reference="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
             value="0.2",
         ),
     )
