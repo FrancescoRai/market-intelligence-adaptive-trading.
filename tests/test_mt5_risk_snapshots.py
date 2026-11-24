@@ -50,7 +50,12 @@ def test_read_risk_snapshots_reads_all_open_position_instruments(monkeypatch):
     adapter.connected = True
 
     account, instruments, exposure = adapter.read_risk_snapshots(
-        "XAUUSD", account_scope="test-account-pseudonym"
+        "XAUUSD",
+        account_scope="test-account-pseudonym",
+        tick_value_metadata_by_symbol={
+            "XAUUSD": ("USD", "USD_PER_TICK_PER_LOT"),
+            "NAS100": ("USD", "USD_PER_TICK_PER_LOT"),
+        },
     )
 
     assert account.account_currency == "USD"
