@@ -446,3 +446,10 @@ Il primo envelope v0.2 è ora completato: event_version_id, source ID, linkage s
 ## Macro release verification — event-version envelope (24 novembre 2026)
 
 Il record runtime v0.2 conserva l'identità esatta della versione evento e distingue linkage BLS verificato localmente, riferimento esterno BEA non verificato e identità non collegata. La dichiarazione publisher è classificata come EMBARGO_NOTICE, RELEASE_STATEMENT o NONE. Il grafo macro espone questi attributi senza dedurre actual numerici o direzione. Il calendario BEA resta da implementare; nessun dato live acquisito e test NON ESEGUITI.
+
+
+## Consensus observation ledger — first runtime slice (24 November 2026)
+
+The provider-neutral consensus ledger is now implemented and connected to `analyze-macro` and Macro Evidence Graph v0.3. It preserves forecast type, provider/source-family provenance, source edition, measure/unit/period semantics, Decimal value, provider update time and system first-seen availability. Pre-release eligibility requires an exact verified local schedule-version link and a first-seen time before scheduled release. Historical provider values with unknown availability are excluded from pre-release eligibility. CLI ingestion is local-file only and requires manual source confirmation; no provider/API is selected or activated.
+
+The next required macro dependency is the official actual-release observation ledger/extractor. Surprise calculation remains blocked until actual and consensus observations are comparable in event version, metric definition, unit, period, seasonal adjustment, rate basis and release stage.
