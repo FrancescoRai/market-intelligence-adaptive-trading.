@@ -420,3 +420,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Period semantics:** the actual ledger keeps the measured reference period distinct from the publisher release's own reference period. This allows a later release to carry revisions for an earlier month without misidentifying the event. The CLI derives the publisher release period from the verified source record.
+
+
+**Exact macro table extraction:** added a local table inspector and exact-cell parser for verified publisher HTML. It requires a table fingerprint, row/column coordinates and exact labels; preserves raw cell text and numeric affixes; rejects fuzzy/changed selectors. The actual ledger and graph keep extraction lineage. Source-specific CPI/PCE/employment mappings are not yet activated, and separate BLS Employment table pages need supplementary-evidence linking. Synthetic tests authored but NOT EXECUTED; no live release page was parsed.
