@@ -337,7 +337,7 @@ def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
             "metric_id", "measure_definition", "unit", "reference_period",
             "seasonal_adjustment", "rate_basis", "release_stage", "value",
             "forecast_type", "provider_id", "source_family_id",
-            "source_edition_id", "aggregation_method",
+            "source_edition_id", "aggregation_method", "source_reference",
         )
         missing = [
             field for field in required
