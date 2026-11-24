@@ -143,9 +143,13 @@ def test_macro_evidence_graph_rejects_non_string_dependency_ids():
 
 def release_verification(**overrides):
     record = {
-        "schema_version": "macro-release-verification/0.1.0",
+        "schema_version": "macro-release-verification/0.2.0",
         "verification_id": "a" * 64,
         "event_id": "BEA_PCE:2026-09",
+        "event_version_id": "BEA_PCE:2026-09:external-calendar-version-1",
+        "event_version_source_id": "SRC-BEA-RELEASE-CALENDAR-MANUAL-REFERENCE",
+        "event_version_link_status": "EXTERNAL_REFERENCE_UNVERIFIED",
+        "publisher_statement_kind": "EMBARGO_NOTICE",
         "release_type": "PERSONAL_INCOME_OUTLAYS",
         "publisher": "BEA",
         "publisher_source_id": "SRC-BEA-OFFICIAL-RELEASE-PAGE-2026-A",
