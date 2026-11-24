@@ -83,6 +83,7 @@ def test_decision_is_immutable_and_preserves_explicit_no_trade_rationale(tmp_pat
     assert stored["decision_type"] == "NO_TRADE"
     assert stored["risk_assessment"]["status"] == "BLOCKED"
     assert stored["authorization"]["status"] == "NOT_REQUESTED"
+    assert stored["execution_status"] == "NOT_PERFORMED_BY_DECISION_MEMORY"
     assert len(list_decisions(tmp_path, instrument="nas100")) == 1
 
 
@@ -109,6 +110,21 @@ def test_decision_rejects_unscoped_external_approval_and_execution_claim(tmp_pat
     execution = decision_record(execution={"order_id": "123"})
     with pytest.raises(DecisionMemoryError, match="cannot claim an execution"):
         record_decision(tmp_path, execution)
+
+\n
+def test_external_approval_requires_cutoff_available_evidence_reference(tmp_path):
+    approval = decision_record(
+        decision_type="TRADE_CANDIDATE",
+        authorization={
+            "status": "APPROVED_EXTERNALLY",
+            "approval_reference": "approval-123",
+            "scope": "review-only",
+            "approval_evidence_ref": "missing-approval-evidence",
+        },
+    )
+    with pytest.raises(DecisionMemoryError, match="link to evidence"):
+        record_decision(tmp_path, approval)
+
 
 
 def test_conflicting_decision_id_is_rejected(tmp_path):
