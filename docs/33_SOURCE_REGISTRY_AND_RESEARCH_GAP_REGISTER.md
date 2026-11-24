@@ -297,3 +297,7 @@ La prima implementazione `BAR_VOLUME_PROXY_AT_PRICE` è disponibile nel runtime,
 ## Aggiornamento GAP-D01 — TPO proxy runtime (24 novembre 2026)
 
 È stata aggiunta la capability parziale `BAR_RANGE_TPO_PROXY`, derivata da OHLC e bracket temporali. Non equivale a TPO da trade effettivi: l'intervallo low/high della barra è trattato come fascia visitata, senza osservazione del percorso intrabar. La capability è integrata nel Market State ma non validata a runtime. GAP-D01 rimane **SOURCES_IDENTIFIED**, aperto e non soddisfatto: restano da dimostrare feed trade-level, comparabilità, session templates ufficiali e algoritmi riproducibili. Vedere docs/29 §21 e A-073 in docs/03.
+
+## Aggiornamento GAP-D01 — Initial Balance runtime (24 novembre 2026)
+
+La capability `INITIAL_BALANCE_OHLC` calcola il range della finestra iniziale configurata e dichiara la copertura. La chiusura dello stato COMPLETE richiede tutte le barre attese e timestamp di disponibilità coerenti; i gap non vengono interpolati. Questo aggiunge una primitive operativa, ma non chiude GAP-D01: mancano range extension, acceptance/rejection, comparabilità tra feed/sessioni, dati trade-level e validazione incrementale.
