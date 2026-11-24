@@ -862,3 +862,13 @@ Commit runtime: `56ea12d51caea54f19e6ea016a809d0fe247363b`.
 Commit test: `9baa68f0807774537d002d526c09c50212871b41`.
 
 **Limite residuo:** questo controllo chiude il caso CHECK individuato, ma non equivale ancora a un confronto canonico integrale del DDL. Varianti di constraint o clausole di colonna non esposte dalle PRAGMA e diverse da CHECK devono ancora essere valutate. Non dichiarare A-015 chiuso finché il perimetro dei constraint legacy non è coperto e i test non sono eseguiti con autorizzazione.
+
+
+### Review scanner CHECK — gestione commenti SQL (24 novembre 2026)
+
+Rilevato e corretto un difetto nel salto dei commenti `--`: il codice cercava la sequenza letterale backslash+n invece del carattere newline. Ora il commento termina alla nuova riga effettiva. Aggiunti due test deterministici scritti: (1) parola CHECK dentro commento e literal non deve produrre falso positivo; (2) CHECK reale deve essere rilevato. Test NON eseguiti.
+
+Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
+Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
+
+Il controllo resta un rilevatore mirato dei CHECK, non una canonicalizzazione integrale del DDL. A-015 resta aperto e non validato.
