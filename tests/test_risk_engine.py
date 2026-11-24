@@ -50,8 +50,13 @@ def snapshots(*, equity="10000", tick_value="1", tick_currency="USD",
     return account, instrument
 
 
-def policy(risk_fraction="0.01"):
-    return RiskPolicy("operator-approved-risk", "1", Decimal(risk_fraction))
+def policy(risk_fraction="0.01", *, account_scope="local-account-pseudonym",
+           valid_from="2026-11-24T06:00:00Z", valid_until="2026-11-24T08:00:00Z",
+           approval_reference="operator-approval-2026-11-24"):
+    return RiskPolicy(
+        "operator-approved-risk", "1", Decimal(risk_fraction), account_scope,
+        valid_from, valid_until, approval_reference,
+    )
 
 
 def proposal(*, side="LONG", entry="2000", stop="1990", costs="0",
@@ -59,6 +64,7 @@ def proposal(*, side="LONG", entry="2000", stop="1990", costs="0",
     return TradeProposal(
         "proposal-001", symbol, side, Decimal(entry), Decimal(stop),
         Decimal(costs), "explicit round-turn cost estimate; zero asserted",
+        "2026-11-24T07:00:02Z",
     )
 
 
@@ -209,3 +215,54 @@ def test_identical_inputs_produce_identical_result():
     )
 
     assert first == second
+
+
+
+def test_risk_policy_must_be_valid_at_proposal_time():
+    account, instrument = snapshots()
+    expired = calculate_candidate_position_size(
+        account, instrument,
+        policy(valid_until="2026-11-24T07:00:02Z"),
+        proposal(),
+    )
+    assert expired.status == "REJECTED"
+    assert "RISK_POLICY_EXPIRED" in expired.reason_codes
+
+    not_yet_valid = calculate_candidate_position_size(
+        account, instrument,
+        policy(valid_from="2026-11-24T07:00:03Z"),
+        proposal(),
+    )
+    assert not_yet_valid.status == "REJECTED"
+    assert "RISK_POLICY_NOT_YET_VALID" in not_yet_valid.reason_codes
+
+
+def test_risk_policy_is_bound_to_account_scope_and_operator_reference():
+    account, instrument = snapshots()
+    wrong_scope = calculate_candidate_position_size(
+        account, instrument, policy(account_scope="different-account"), proposal()
+    )
+    assert wrong_scope.status == "REJECTED"
+    assert "RISK_POLICY_ACCOUNT_SCOPE_MISMATCH" in wrong_scope.reason_codes
+
+    missing_approval = calculate_candidate_position_size(
+        account, instrument, policy(approval_reference=""), proposal()
+    )
+    assert missing_approval.status == "INSUFFICIENT_DATA"
+    assert "RISK_POLICY_APPROVAL_REFERENCE_MISSING" in missing_approval.reason_codes
+
+
+def test_policy_and_proposal_timestamps_must_be_timezone_aware():
+    account, instrument = snapshots()
+    normal = proposal()
+    naive_proposal = TradeProposal(
+        normal.proposal_id, normal.symbol, normal.side,
+        normal.entry_price, normal.stop_price,
+        normal.round_turn_cost_buffer_account_currency_per_lot,
+        normal.cost_buffer_basis, "2026-11-24T07:00:02",
+    )
+    result = calculate_candidate_position_size(
+        account, instrument, policy(), naive_proposal
+    )
+    assert result.status == "INSUFFICIENT_DATA"
+    assert "PROPOSAL_TIMESTAMP_MISSING_OR_INVALID" in result.reason_codes
