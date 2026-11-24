@@ -328,3 +328,8 @@ Official format references reviewed for adapter design: BLS CPI release Table A 
 ### 10.11 Next dependency after exact-cell parser
 
 Before source-specific selector packs, add a supplementary release evidence store linked to the parent `verification_id` and exact event version. This is required for official table pages served separately from the main release page (notably BLS Employment Summary Table B). Then inspect actual captured CPI/BEA release HTML locally and version selectors with real fingerprints/coordinates. Do not hardcode guessed table IDs. Archive source HTML fixtures and test selector stability before actual↔consensus metric crosswalk and surprise calculations.
+
+
+### 10.12 Explicit raw-cell confirmation
+
+The exact-cell CLI input now requires `expected_cell_text` as well as the table fingerprint, coordinates and exact row/column labels. The extracted raw cell must match this reviewed text byte-for-text after the parser's whitespace normalization; otherwise extraction is rejected. This gives the operator a final explicit value check before `--source-verified` persists the actual. The actual numeric value is still derived by the parser, never copied from the expected text field.
