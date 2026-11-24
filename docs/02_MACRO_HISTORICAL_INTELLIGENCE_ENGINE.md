@@ -489,3 +489,8 @@ CLI: `sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source
 ### Current schedule versus schedule history
 
 Il loader distingue ora lo storico delle versioni evento dalla fotografia corrente per ciascuna pagina BLS. `event_versions` conserva le modifiche/reversioni point-in-time; `current_schedule_events` deriva dall'ultima snapshot nota al cutoff per ogni pagina e sostituisce il set corrente. `analyze-macro` usa soltanto il set corrente per esporre le prossime release, evitando di continuare a mostrare come imminente un evento assente dall'ultima pagina acquisita. L'assenza dalla pagina non viene etichettata come cancellazione: non esiste ancora un cancellation detector.
+
+
+### Portabilità calendario su Windows e locale non inglese
+
+Il parser BLS non usa più `strptime` per nomi mese inglesi: una tabella esplicita converte i nomi/abbreviazioni e la data/ora viene validata numericamente, evitando dipendenze dalla locale della workstation. `tzdata` è dichiarata nelle dipendenze per garantire `America/New_York` tramite ZoneInfo anche su Windows. Test scritti ma NON ESEGUITI.
