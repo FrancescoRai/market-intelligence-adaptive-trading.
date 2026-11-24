@@ -1445,3 +1445,11 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Formalizzato che `positions_get() is None` non equivale a nessuna posizione e che una posizione senza stop non ha rischio zero.
 - Mappature MT5 documentate come candidate da verificare, non come acquisizione già implementata.
 - Solo documentazione; nessun runtime/test eseguito e nessuna chiamata MT5.
+
+
+## 2026-11-24 — A-036: mapping contract size MT5
+
+- Corretto `SQLiteStore.record_instrument()`: ora legge `trade_contract_size` da MT5 e lo persiste nella colonna `contract_size`.
+- Aggiunto `tests/test_storage_instruments.py` per il valore salvato.
+- Test NON eseguito. Nessuna migrazione schema richiesta.
+- Restano da acquisire/persistire tick value loss/profit e metadati verificati valuta/unità. Dettaglio in docs/39 §11.
