@@ -6,6 +6,10 @@ import json
 import pytest
 
 from market_intelligence.episodic_memory import search_replay_episodes
+from market_intelligence.decision_memory import (
+    record_decision,
+    record_no_trade_session,
+)
 
 
 def canonical(value):
@@ -78,6 +82,60 @@ def test_search_replay_episodes_uses_exact_filters_and_cutoff_overlap(tmp_path):
         "REPLAY_PARAMETER_ID_MATCHED_CONTENT_NOT_AUTHENTICATED"
     )
     assert result["query"]["match_mode"] == "EXACT_FILTERS_NO_SIMILARITY_RANKING"
+
+
+
+def test_replay_episode_search_links_exact_decisions_and_no_trade_sessions(tmp_path):
+    report = replay_report()
+    folder = tmp_path / "NAS100"
+    folder.mkdir()
+    (folder / f"{report['replay_id']}.json").write_text(
+        json.dumps(report), encoding="utf-8"
+    )
+    record_decision(tmp_path, {
+        "decision_id": "dec_episode_link",
+        "instrument": "NAS100",
+        "decision_at": "2026-11-24T12:45:00Z",
+        "recorded_at": "2026-11-24T12:45:05Z",
+        "information_cutoff": "2026-11-24T12:44:00Z",
+        "actor": {"type": "HUMAN", "id": "operator"},
+        "decision_type": "NO_TRADE",
+        "rationale": "The replayed scenario was not actionable for the operator.",
+        "scenario_refs": [{"scenario_id": "amd_distribution", "status": "ACTIVE"}],
+        "forecast_refs": [],
+        "analysis_refs": [],
+        "evidence_refs": [],
+        "disagreements": {},
+        "risk_assessment": {"status": "NOT_ASSESSED"},
+        "authorization": {"status": "NOT_REQUESTED"},
+        "context_refs": {"replay_id": report["replay_id"]},
+    })
+    record_no_trade_session(tmp_path, {
+        "session_id": "session_episode_link",
+        "instrument": "NAS100",
+        "session_start_at": "2026-11-24T12:30:00Z",
+        "session_end_at": "2026-11-24T13:00:00Z",
+        "recorded_at": "2026-11-24T13:00:05Z",
+        "session_result": "NO_TRADE_DECLARED",
+        "closure_reason": "No operation was declared during the session.",
+        "decision_ids": ["dec_episode_link"],
+        "execution_verification": {"status": "NOT_VERIFIED", "evidence_refs": []},
+    })
+
+    result = search_replay_episodes(
+        tmp_path,
+        instrument="NAS100",
+        scenario_id="amd_distribution",
+        status="ACTIVE",
+        decision_root=tmp_path,
+    )
+    linkage = result["episodes"][0]["decision_memory_linkage"]
+    assert linkage["status"] == "LINKED"
+    assert linkage["decision_count"] == 1
+    assert linkage["decisions"][0]["decision_id"] == "dec_episode_link"
+    assert linkage["no_trade_session_count"] == 1
+    assert linkage["no_trade_sessions"][0]["execution_verification"]["status"] == "NOT_VERIFIED"
+
 
 
 def test_search_replay_episodes_returns_empty_for_unmatched_exact_filter(tmp_path):
