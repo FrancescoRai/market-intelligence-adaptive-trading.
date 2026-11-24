@@ -10,6 +10,8 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 from typing import Any
 
+from .macro_data import stable_observation_id
+
 
 MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.1.0"
 
@@ -52,6 +54,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         identity = record.get("observation_id")
         if not isinstance(identity, str) or not identity:
             raise ValueError("macro observation_id is required")
+        if identity != stable_observation_id(record):
+            raise ValueError("macro observation identity does not match its source fields")
         if identity in observation_nodes:
             raise ValueError(f"duplicate macro observation_id: {identity}")
         if record.get("epistemic_class") != "OBSERVATION":
@@ -130,6 +134,11 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro feature date/value is invalid") from exc
         if not value.is_finite():
             raise ValueError("macro feature value must be finite")
+        source_ids = feature.get("source_ids")
+        if not isinstance(source_ids, list) or not source_ids or not all(
+            isinstance(item, str) and item for item in source_ids
+        ):
+            raise ValueError("macro feature source_ids must be a non-empty string list")
         dependencies = feature.get("derived_from_observation_ids")
         if not isinstance(dependencies, list) or not dependencies:
             raise ValueError("macro feature must declare source observation dependencies")
@@ -145,6 +154,9 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             if _timestamp(dependency["available_at"], "dependency available_at") > available_at:
                 raise ValueError("macro feature available_at precedes a dependency")
             dependency_nodes.append(dependency)
+        dependency_sources = {item["payload"]["source_id"] for item in dependency_nodes}
+        if set(source_ids) != dependency_sources:
+            raise ValueError("macro feature source_ids do not match dependency sources")
 
         node = {
             "node_id": _node_id("feature", identity),
@@ -156,7 +168,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "event_time": observation_date.isoformat(),
             "available_at": available_at.isoformat(),
             "epistemic_class": "CALCULATION",
-            "source": ",".join(sorted(set(feature.get("source_ids", [])))),
+            "source": ",".join(sorted(set(source_ids))),
             "detector_version": feature.get("schema_version", "UNKNOWN"),
             "payload": {
                 "feature_id": identity,
