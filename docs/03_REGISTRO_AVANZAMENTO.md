@@ -1806,3 +1806,15 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiunto tests/test_market_history.py per cutoff/next-bar availability, esclusione del futuro, aggregazioni daily/weekly/monthly, timezone e input invalidi; aggiunta verifica statica del wiring CLI in tests/test_cli.py.
 - Precisazione: aggregazioni di calendario, non sessioni broker. Il modulo non sostituisce calendario sessioni, analoghi storici, interpretazione Wyckoff/AMD o vintage point-in-time di macro/news/options.
 - Test NON ESEGUITI; nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## 2026-11-24 — Forecast Ledger collegato allo Scenario Engine MTF
+
+- Aggiunto src/market_intelligence/forecast_integration.py: bridge che congela ogni scenario configurato come FORECAST condizionale se ACTIVE, oppure come record NO_TRADE per il relativo stato non attivo (WATCH, WAITING, INVALIDATED, INSUFFICIENT_DATA, NOT_CONFIGURED).
+- scenario_engine.py ora conserva nel risultato le definizioni esatte di trigger, invalidation, required_sources e l'eventuale evaluation rule pre-dichiarata.
+- analyze-mtf espone --record-forecast-ledger come opt-in esplicito. Richiede --scenarios-config, cutoff corrente predefinito (rifiuta --as-of esplicito/replay storico) e un oggetto evaluation non vuoto per ogni scenario.
+- Ogni record conserva cutoff informativo, timestamp di emissione, orizzonte calcolato da horizon_minutes, regole e risultati trigger/invalidation, tutti gli evidence node ID e available_at, hash del grafo e hash del Market History Context.
+- I record vengono costruiti e validati tutti prima della prima scrittura; la persistenza è per-record e idempotente. Un errore filesystem durante una sequenza di scritture può comunque lasciare un sottoinsieme di record già persistiti; non esiste ancora una transazione batch multi-file.
+- Aggiunti tests/test_forecast_integration.py e coverage statica CLI in tests/test_cli.py. Test NON ESEGUITI.
+- Nessun outcome automatico, replay, calibrazione, score, segnale d'ordine o autorizzazione execution: il ledger registra l'assessment e il criterio ex ante, non calcola il risultato futuro.
+- Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
