@@ -1436,3 +1436,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - `account_context()` non acquisisce equity, balance e free margin.
 - Manca un account/open-position snapshot versionato con freshness e provenienza.
 - Il position sizing resta bloccato fino alla definizione e acquisizione read-only di questi input; dettagli in docs/38 §8.
+
+
+## 2026-11-24 — Risk Input Snapshots
+
+- Creato `docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md`: contratti AccountSnapshot, InstrumentRiskSnapshot e OpenPositionExposureSnapshot.
+- Definiti envelope comune, freshness, provenance, identity scope, distinzione raw/normalized, error states e coerenza temporale.
+- Formalizzato che `positions_get() is None` non equivale a nessuna posizione e che una posizione senza stop non ha rischio zero.
+- Mappature MT5 documentate come candidate da verificare, non come acquisizione già implementata.
+- Solo documentazione; nessun runtime/test eseguito e nessuna chiamata MT5.
