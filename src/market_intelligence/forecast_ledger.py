@@ -86,7 +86,7 @@ def _validate_evidence_refs(value: Any, cutoff: str, field: str) -> list[dict]:
         )
         if available_at > cutoff:
             raise ForecastLedgerError(
-                f"{field}[{index}] was not available at the information cutoff"
+                f"{field}[{index}] was not available at its declared cutoff"
             )
         normalized_item = dict(item)
         normalized_item["evidence_id"] = evidence_id
