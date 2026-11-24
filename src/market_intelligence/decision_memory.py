@@ -287,6 +287,11 @@ def _validate_session_links(root: str | Path, session: dict, *, forecast_root: s
     start_at = session["session_start_at"]
     end_at = session["session_end_at"]
     for decision_id in session["decision_ids"]:
+        decision_path = Path(root) / "decisions" / f"{decision_id}.json"
+        if not decision_path.is_file():
+            raise DecisionMemoryError(
+                f"No-trade session references an unavailable decision: {decision_id}"
+            )
         decision = load_decision(root, decision_id, forecast_root=forecast_root)
         if decision["instrument"] != session["instrument"]:
             raise DecisionMemoryError("No-trade session decision instrument mismatch")
