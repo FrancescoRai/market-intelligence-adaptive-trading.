@@ -58,3 +58,6 @@ Treasury and BLS loader tests alter normalized values and recompute local observ
 ## BLS release calendar
 
 Tests cover allowlisted CPI/Employment Situation pages, reference month parsing, Eastern Time to UTC conversion across DST, expected 08:30 PFEI time, rejection of duplicate periods/unexpected times/foreign URLs, raw snapshot hashing and raw-to-normalized reconciliation, as-of filtering, unchanged-snapshot deduplication, schedule revisions and reversions, and CLI integration/source verification gate. Tests are authored but NOT EXECUTED.
+
+
+The BLS release calendar suite also verifies that the latest known page snapshot replaces the current schedule event set while historical event versions remain available. Missing events are not labeled as cancelled without explicit evidence. Tests are authored but NOT EXECUTED.
