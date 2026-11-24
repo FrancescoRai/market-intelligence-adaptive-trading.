@@ -166,3 +166,27 @@ Nessuna metodologia può essere `APPLICABLE` se il suo requisito dati obbligator
 - CME Group, E-mini Nasdaq-100 contract specifications: NQ e caratteristiche prodotto.
 
 Questa matrice è una specifica documentale; non dichiara che il broker dell'utente fornisca già DOM, volume exchange, OI, options o futures.
+
+
+## 11. Treasury daily yield-curve feed — first acquisition adapter
+
+Fonte ufficiale identificata: U.S. Treasury, Daily Treasury Interest Rate XML Feed:
+https://home.treasury.gov/treasury-daily-interest-rate-xml-feed
+
+Endpoint documentato:
+https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml
+
+Chiavi feed:
+- daily_treasury_yield_curve — nominal par yield curve, disponibile dal 1990 secondo la pagina ufficiale;
+- daily_treasury_real_yield_curve — real par yield curve, disponibile dal 2003 secondo la pagina ufficiale.
+
+Il feed supporta query per anno e restituisce XML Atom/OData. Il primo adapter implementato è read-only e usa esclusivamente librerie standard Python. Non richiede MT5 né API key. I valori sono percentuali annue e le maturity restano serie distinte.
+
+Limite temporale non negoziabile:
+- il feed espone la data di osservazione, ma l'adapter non considera verificato un timestamp storico di pubblicazione;
+- retrieved_at e available_at registrano il primo momento in cui il sistema ha osservato il dato;
+- published_at resta null; non viene inferito un orario di release;
+- i record sono utilizzabili soltanto da available_at in avanti; non ricostruiscono ciò che il mercato conosceva prima della prima acquisizione;
+- il feed non fornisce in questo adapter una storia vintage/revision completa; ogni snapshot raw XML viene conservato per confronto futuro.
+
+Stato Source Registry: DISCOVERED. L'implementazione dell'adapter non equivale a verifica live di endpoint, licenza, completezza, revision policy o qualità. Il comando e i test sono stati scritti ma non eseguiti. Nessun dato è dichiarato acquisito.
