@@ -171,3 +171,8 @@ La ricerca semantica è soltanto un punto di accesso. Ogni metodologia deve esse
 Le note precedenti del 23 novembre che descrivevano FVG come modulo standalone sono storiche e superate: fvg.py è ora collegato a analyze-features e Market State, con FVG interactions point-in-time. Il runtime dispone inoltre di Evidence Graph 0.2.0, Evidence Bundles e Scenario Engine 0.2.0, inclusa la valutazione dichiarativa multi-timeframe descritta in docs/17 §32.5.
 
 Queste capacità non equivalgono a un KME completo: ingestion locale dei PDF, OCR, review pagina per pagina, estrazione semantica/casi studio, Knowledge Graph e retrieval integrato restano non implementati o parziali. Nessuna metodologia è promossa a regola operativa e il gate pre-adapter resta aperto. Test non eseguiti.
+
+
+### Macro source provenance — 24 novembre 2026
+
+Il primo adapter Treasury registra esclusivamente osservazioni ufficiali di curva nominale/reale con provenienza e snapshot raw. La data di osservazione non equivale al timestamp di pubblicazione; il primo available_at è il retrieved_at del sistema. Le osservazioni non possono alimentare ricostruzioni storiche anteriori alla prima acquisizione. Il Source Registry mantiene lo stato DISCOVERED fino a verifica live e review della semantica. Nessun Knowledge Record macro viene considerato VERIFIED da questo solo adapter.
