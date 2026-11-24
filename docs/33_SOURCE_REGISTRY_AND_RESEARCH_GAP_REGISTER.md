@@ -245,3 +245,40 @@ Fonti ufficiali:
 - BLS annual calendar and Eastern Time note: https://www.bls.gov/schedule/2026/
 
 Il calendario BEA resta soltanto DISCOVERED: non è stato implementato né acquisito. Nessun provider consensus è stato selezionato.
+
+
+### Macro publisher expansion — BEA and consensus provider evaluation (24 novembre 2026)
+
+**BEA official schedule and releases — DISCOVERED / implementation pending**
+
+The official BEA schedule exposes GDP estimates, Personal Income and Outlays (including PCE), trade and other national-accounts releases. Linked release pages include publisher-declared embargo statements such as `EMBARGOED UNTIL RELEASE AT 8:30 a.m. EDT, Thursday, October 29, 2026`, plus title, release stage and reference period. This supports a publisher-specific verifier that records the embargo-declared time separately from the system's first observation. It does not justify backdating `available_at` to the schedule or embargo time.
+
+Candidate official pages:
+- https://www.bea.gov/news/schedule
+- https://www.bea.gov/news/schedule/full
+- https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026
+- https://www.bea.gov/news/2026/gdp-advance-estimate-3rd-quarter-2026
+
+**Federal Reserve FOMC materials — DISCOVERED / separate event class**
+
+The FOMC calendar links statements, implementation notes, press conferences, SEP materials and minutes. Minutes are a distinct later publication (normally three weeks after the decision). They must not be represented as the original policy decision event. Official source: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+
+**Finance Calendar — candidate consensus/result provider; not selected**
+
+Public documentation reviewed 24 November 2026:
+- Free Developer: schedule-only, 10 requests/day and 100/month; no numerical consensus, actual or history.
+- Starter: USD 4.99/month, 250 requests/day and 5,000/month; recorded figures, history and integration tools.
+- Claimed forecast coverage: 60 headline measures across 10 economies; forecast blend updated hourly and frozen at release, with measure, unit, update time and source-family count.
+- Publicly documented historical survey aggregates are separate from event-matched market consensus. They cannot be substituted for a pre-release event consensus.
+- The source-edition archive has varying per-measure coverage and initial-print qualifications; the provider explicitly warns that current-vintage observations do not reconstruct original first prints or complete point-in-time availability.
+- API launch date is 31 August 2026; operational history is short.
+
+Terms allow internal/private use under applicable plan with attribution and publisher-source rights; Starter does not cover customer-facing apps. No account, API key, subscription or live request was created. Source status remains `DISCOVERED / EVALUATION_PENDING`.
+
+References:
+- https://www.financecalendar.com/api/
+- https://www.financecalendar.com/api/reference/
+- https://www.financecalendar.com/api/coverage/
+- https://www.financecalendar.com/api/terms/
+
+**Research gaps remain open:** independently verify live endpoint behavior, source-family definitions, exact event-matched consensus semantics, source rights by field, first-print/available-at coverage, revision behavior, freshness and service health before any adapter is enabled.
