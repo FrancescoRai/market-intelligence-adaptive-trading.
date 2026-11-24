@@ -88,6 +88,7 @@ def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
 
 def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
     timeframe = condition.get("timeframe")
+    timeframe = timeframe.upper() if isinstance(timeframe, str) else timeframe
     candidates = [
         node for node in nodes
         if node.get("source_collection") == condition["source_collection"]
@@ -253,7 +254,6 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                 condition_tf = condition_tf.upper()
                 if condition_tf not in scenario_timeframes:
                     raise ValueError(f"{scenario_id} condition timeframe is not declared")
-                condition["timeframe"] = condition_tf
                 required_pairs.add(_source_pair(condition["source_collection"], condition_tf))
 
             present_pairs = {
