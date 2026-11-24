@@ -343,8 +343,6 @@ def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
             field for field in required
             if not isinstance(payload.get(field), str) or not payload[field].strip()
         ]
-        if "value" in payload and isinstance(payload.get("value"), (int, float)):
-            missing = [field for field in missing if field != "value"]
         if missing:
             raise ValueError(
                 f"consensus observation input is missing fields: {', '.join(missing)}"
