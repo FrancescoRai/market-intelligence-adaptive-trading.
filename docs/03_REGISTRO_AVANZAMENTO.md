@@ -1919,3 +1919,14 @@ Commit principali:
 - Test file additions/updates sono elencati nei commit dedicati del branch; tutti i test restano NON ESEGUITI.
 
 Confronto GitHub dal checkpoint precedente `53af94536cab274fbaeaca26aa4170049ca8a10e`: 74 commit ahead al momento del confronto. Nessun PR, merge o workflow avviato.
+### Checkpoint aggiornato — 24 novembre 2026, fine tranche
+
+Ultimo commit codice/test verificato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto GitHub dal checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e4`: **79 commit ahead**.
+
+Ulteriori correzioni incluse dopo il checkpoint precedente:
+- Replay identity ora include digest dei contenuti macro e degli snapshot completi BLS.
+- Il calendario replay usa l'ultimo snapshot completo per release type, quindi gestisce anche eventi rimossi; il report per cutoff conserva riepiloghi compatti e l'episodio conserva le versioni complete viste nell'intervallo.
+- Per ridurre duplicazioni, Evidence Bundle per cutoff è un riepilogo compatto; i metadati completi delle evidenze sono conservati una volta nell'episodio.
+- Retrieval esatto locale è disponibile come modulo/CLI, con integrità dichiarata come non autenticata a livello contenuto.
+
+Test scritti ma NON ESEGUITI. Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
