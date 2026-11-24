@@ -1585,3 +1585,20 @@ Next: build publisher-specific extraction adapters with explicit table/row/colum
 ### A-062 period semantics refinement
 
 Actual schema v0.1 now requires both `reference_period` (measured data period) and `publisher_release_reference_period` (period declared by the page that published the value). CLI derives the publisher period from the verified release record. This permits a later release event to publish a revision to an earlier measured period without conflating the two. Revision chain identity is metric/reference-period based; source release event/version and raw evidence may change.
+
+
+### A-063 — Exact publisher HTML table inspection/extraction primitive
+
+**Status:** code and deterministic synthetic tests authored; NOT EXECUTED. No live HTML/parser run and no production metric selector pack activated.
+
+Files: `src/market_intelligence/macro_release_tables.py`, `src/market_intelligence/macro_actual_ledger.py`, `src/market_intelligence/macro_evidence_graph.py`, `src/market_intelligence/cli.py`, `tests/test_macro_release_tables.py`, updated actual-ledger/graph/CLI tests.
+
+- Added `inspect-macro-release-tables --verification-id`: local, read-only inventory of tables from an immutable public verified release page, including ordinal, fingerprint, caption, dimensions and preview rows.
+- Added `extract-macro-actual --input ... --source-verified`: exact cell extraction using table fingerprint, row/column coordinates and exact expected labels.
+- Parser expands basic `rowspan`/`colspan`; changed fingerprint, label mismatch, nested tables, missing cells and unsupported/non-numeric values fail closed.
+- Decimal-compatible numeric cell parser preserves `$`/`%` affixes as metadata; no conversion or fuzzy match.
+- Actual ledger and graph preserve/recheck table fingerprint, coordinates, labels, raw cell text and normalized value.
+- Production selectors/mappings for BLS CPI, BLS Employment Situation and BEA PCE are NOT yet configured. BLS Employment Summary Table B is a separate page and requires supplementary-evidence linking. The current CLI extracts only from the primary captured release page.
+- Synthetic tests authored, NOT EXECUTED. No real publisher HTML was run through the parser.
+
+Official format references reviewed: BLS CPI Table A (`https://www.bls.gov/news.release/CPI.htm`), BLS Employment Situation Summary Table B (`https://www.bls.gov/news.release/empsit.b.htm`), BEA Personal Income and Outlays (`https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026`).
