@@ -609,6 +609,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
 def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     import pandas as pd
     from .multi_timeframe import build_multi_timeframe_context, write_multi_timeframe_context
+    from .market_history import build_multi_timeframe_market_history
     from .evidence_graph import merge_evidence_graphs
     from .evidence_bundle import build_directional_evidence_bundles
     from .scenario_engine import evaluate_scenarios
@@ -646,6 +647,12 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         return 1
     try:
         context = build_multi_timeframe_context(frames, as_of=as_of, structure_events=events)
+        context["historical_context"] = build_multi_timeframe_market_history(
+            frames,
+            as_of=as_of,
+            lookback_days=args.history_days,
+            calendar_timezone=args.history_timezone,
+        )
     except ValueError as exc:
         print(f"Analisi multi-timeframe fallita: {exc}", file=sys.stderr)
         return 1
@@ -678,6 +685,16 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     print(json.dumps({
         "status": "SUCCESS", "instrument": args.symbol, "as_of": context["as_of"],
         "alignment": context["alignment"],
+        "historical_context_timeframes": {
+            timeframe: {
+                "status": history["status"],
+                "closed_bar_count": history["closed_bar_count"],
+                "daily_periods": len(history["daily"]),
+                "weekly_periods": len(history["weekly"]),
+                "monthly_periods": len(history["monthly"]),
+            }
+            for timeframe, history in context["historical_context"]["timeframes"].items()
+        },
         "available_timeframes": [
             timeframe for timeframe, state in context["timeframes"].items()
             if state["status"] == "AVAILABLE"
@@ -729,6 +746,8 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--symbol", required=True)
     analyze_mtf.add_argument("--timeframes", default="D1,H4,H1,M15")
     analyze_mtf.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
+    analyze_mtf.add_argument("--history-days", type=int, default=90, help="Calendar-day lookback for historical context")
+    analyze_mtf.add_argument("--history-timezone", default="UTC", help="IANA timezone for calendar aggregation; not a broker session calendar")
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
     treasury = sub.add_parser(
