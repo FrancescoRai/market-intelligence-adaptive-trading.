@@ -178,6 +178,19 @@ def validate_decision(record: dict) -> dict:
     if "execution" in result:
         raise DecisionMemoryError("Decision Memory cannot claim an execution record")
     result["execution_status"] = "NOT_PERFORMED_BY_DECISION_MEMORY"
+    result["limitations"] = result.get("limitations", [])
+    if not isinstance(result["limitations"], list) or not all(
+        isinstance(item, str) and item.strip() for item in result["limitations"]
+    ):
+        raise DecisionMemoryError("limitations must be a list of non-empty strings")
+    result["limitations"] = list(result["limitations"])
+    for limitation in (
+        "TRADE_CANDIDATE does not authorize or submit an order.",
+        "External authorization observations are not independently authenticated by this module.",
+        "The payload SHA-256 detects mismatches but is not a digital signature.",
+    ):
+        if limitation not in result["limitations"]:
+            result["limitations"].append(limitation)
     return result
 
 
@@ -227,6 +240,13 @@ def validate_no_trade_session(record: dict) -> dict:
     ):
         raise DecisionMemoryError("limitations must be a list of non-empty strings")
     result["limitations"] = list(result["limitations"])
+    for limitation in (
+        "NO_TRADE_DECLARED does not prove absence of external execution.",
+        "Evidence references and user attestations are not independently authenticated by this module.",
+        "The payload SHA-256 detects mismatches but is not a digital signature.",
+    ):
+        if limitation not in result["limitations"]:
+            result["limitations"].append(limitation)
     return result
 
 
