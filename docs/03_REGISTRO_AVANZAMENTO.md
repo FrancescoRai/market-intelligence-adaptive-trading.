@@ -1853,3 +1853,13 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Il report è descrittivo: la frequenza osservata non è probabilità predittiva; una condizione verificata su NO_TRADE non significa automaticamente che la decisione di non operare fosse sbagliata.
 - Nessun P&L, win rate, expectancy, profit factor, drawdown, costi o slippage calcolati.
 - Aggiunti tests/test_forecast_analytics.py e coverage CLI in tests/test_cli.py. Test NON ESEGUITI.
+
+
+## 2026-11-24 — Risk Engine candidate sizing: policy validity e scope
+
+- Hardening di src/market_intelligence/risk_engine.py: RiskPolicy ora include account_scope, valid_from, valid_until e approval_reference; TradeProposal include proposed_at.
+- La policy è valutata nella finestra semiaperta [valid_from, valid_until) e deve essere associata allo stesso account_scope dello snapshot.
+- Policy fuori validità o scope mismatch → REJECTED; timestamp/policy window non verificabili o approval reference assente → INSUFFICIENT_DATA.
+- PositionSizingResult conserva i riferimenti di validità e approvazione insieme agli snapshot IDs.
+- Aggiunti test per policy scaduta/non ancora valida, scope errato, approval reference mancante e timestamp naive/finestra invalida. Test NON ESEGUITI.
+- Il riferimento di approvazione è audit metadata, non firma digitale. Risk Gate completo non implementato; pending exposure, margin estimator, daily risk ledger, drawdown e portfolio aggregation restano gap.
