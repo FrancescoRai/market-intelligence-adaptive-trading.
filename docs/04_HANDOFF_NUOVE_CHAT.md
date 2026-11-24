@@ -1552,3 +1552,26 @@ Commit docs/03: `33be258ee8aac69687cf07c3e05d54db4780978f`.
 ### Ulteriore review statica fingerprint A-015
 
 Il fingerprint è stato esteso a `PRAGMA table_list` (rowid/STRICT) e `PRAGMA index_xinfo` (ordine e collation); è stato aggiunto un test per collation inattesa e uno per marker negativo. Test NON eseguiti. La compatibilità PRAGMA sull'ambiente target rimane da verificare con autorizzazione esplicita. A-015 non è chiuso.
+
+
+## Handoff aggiornato — A-015 review statica (24 novembre 2026)
+
+HEAD verificato prima di questa tranche: `c64c1b0cfaa56731117655fd4f754b0f4b757424`.
+
+### Ultima modifica
+- `storage.py`: corretto `_normalize_default()` affinché non rimuova whitespace all'interno dei literal SQL; parentesi esterne rimosse solo se avvolgono davvero l'intera espressione.
+- `tests/test_storage_migrations.py`: aggiunto test per preservazione whitespace nei literal e distinzione tra default semanticamente diversi.
+- Commit runtime: `10953c03af57a2e2defd2248e17a9958fae1dfd9`.
+- Commit test: `0a706ec891c3bb6327fd843496b577ad39244e76`.
+- Test NON eseguiti; nessun import/lint/CI avviato.
+
+### Rilievo aperto che impedisce la chiusura A-015
+Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella definizione SQL delle tabelle. Un DDL con CHECK inatteso potrebbe mantenere invariati colonne e indici e superare il riconoscitore. Prossimo intervento: aggiungere confronto controllato delle definizioni DDL in `sqlite_master` (o meccanismo equivalente), preservando compatibilità con le forme S1/S2/S2+MS dimostrate dalla storia Git; scrivere fixture negativa. Non eseguire test senza autorizzazione esplicita.
+
+### Stato e vincoli
+- A-015: implementazione iniziale presente, review statica ancora aperta, non validato.
+- A-016: bloccato fino alla chiusura verificata di A-015.
+- A-014: separato, non correggere incidentalmente l'unicità con `server IS NULL`.
+- Docs/17 §32.4: gate pre-adapter NON CHIUSO; vietati adapter metodologici bloccati.
+- Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment senza autorizzazione esplicita.
+- Proseguire in parallelo con componenti bot indipendenti dal gate, senza ripartire da zero e senza trasformare l'audit in un'attività fine a sé stessa.
