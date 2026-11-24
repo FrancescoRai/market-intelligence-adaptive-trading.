@@ -61,7 +61,13 @@ class MT5Adapter:
             raise RuntimeError(f"Impossibile selezionare {symbol}: {self.mt5.last_error()}")
         return info
 
-    def read_risk_snapshots(self, symbol: str, *, account_scope: str):
+    def read_risk_snapshots(
+        self,
+        symbol: str,
+        *,
+        account_scope: str,
+        tick_value_metadata_by_symbol: dict[str, tuple[str, str]] | None = None,
+    ):
         """Read account, instrument and open-position state without trading side effects."""
         if not self.connected:
             raise MT5Unavailable("MT5 non connesso: risk snapshots non acquisiti")
@@ -111,7 +117,17 @@ class MT5Adapter:
         account_snapshot = build_account_snapshot(account, **common)
         instrument_snapshots = tuple(
             build_instrument_risk_snapshot(
-                info, symbol=item, **common
+                info,
+                symbol=item,
+                tick_value_currency=(
+                    tick_value_metadata_by_symbol.get(item, (None, None))[0]
+                    if tick_value_metadata_by_symbol else None
+                ),
+                tick_value_unit=(
+                    tick_value_metadata_by_symbol.get(item, (None, None))[1]
+                    if tick_value_metadata_by_symbol else None
+                ),
+                **common,
             )
             for item, info in instrument_info.items()
         )
