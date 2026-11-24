@@ -1429,6 +1429,6 @@ Il branch `main` è stato confrontato dal checkpoint `53af94536cab274fbaeaca26aa
 Questo checkpoint è una review statica di contenuti GitHub, non una validazione runtime. I test sono authored ma NON ESEGUITI; nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
 ## Checkpoint statico aggiornato — 24 novembre 2026
 
-HEAD esaminato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto da `53af94536cab274fbaeaca26aa4170049ca8a10e4`: 79 commit ahead.
+HEAD esaminato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto da `53af94536cab274fbaeaca26aa4170049ca8a10e`: 79 commit fino al codice/test HEAD; successivamente sono stati aggiunti commit documentali di checkpoint. Verificare HEAD corrente prima di riprendere.
 
 La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenuti macro/schedule nel replay_id, ricostruzione da snapshot BLS completi (incluse rimozioni), compattazione dei riepiloghi per cutoff e retrieval locale esatto. Questo non certifica il runtime. Test authored ma NON ESEGUITI; nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment.
