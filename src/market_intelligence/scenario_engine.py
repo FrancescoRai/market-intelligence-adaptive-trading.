@@ -51,7 +51,7 @@ def _validate_condition(condition: dict, scenario_id: str, group: str) -> None:
     missing = sorted(required.difference(condition))
     if missing:
         raise ValueError(f"{scenario_id} {group} condition missing: {', '.join(missing)}")
-    if condition["operator"] not in OPERATORS:
+    if not isinstance(condition["operator"], str) or condition["operator"] not in OPERATORS:
         raise ValueError(f"{scenario_id} uses unsupported operator: {condition['operator']}")
     if not isinstance(condition["source_collection"], str) or not condition["source_collection"]:
         raise ValueError(f"{scenario_id} condition source_collection is required")
