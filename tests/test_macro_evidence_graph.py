@@ -375,3 +375,17 @@ def test_macro_graph_rejects_consensus_not_verified_at_cutoff():
 
     with pytest.raises(ValueError, match="not verified available at the graph cutoff"):
         build_macro_evidence_graph(context)
+
+
+
+def test_macro_graph_rejects_calendar_version_first_seen_after_consensus():
+    context = macro_context()
+    late_schedule = _release_schedule_event(
+        retrieved_at="2026-11-24T09:30:00Z",
+        available_at="2026-11-24T09:30:00Z",
+    )
+    context["release_calendar_events"] = [late_schedule]
+    context["consensus_observations"] = [_consensus_observation()]
+
+    with pytest.raises(ValueError, match="calendar version not yet available at first_seen_at"):
+        build_macro_evidence_graph(context)
