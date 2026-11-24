@@ -1773,3 +1773,12 @@ HEAD aggiornato nel repository `main` dopo questa tranche; leggere i file corren
 
 ### Prossimo passo consigliato
 Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità composte, edge lookup e comportamento su frame vuoti); correggere i difetti trovati senza eseguire test. Poi integrare reference/session levels e liquidity state con chiavi esplicite e un evidence bundle descrittivo. Mantenere chiuso il gate per adapter metodologici proprietari.
+
+
+### Estensione Evidence Graph — liquidity lifecycle e reference levels (24 novembre 2026)
+
+- Il grafo include ora `liquidity_state_events` e `reference_levels` oltre alle fonti della prima tranche.
+- Gli eventi di stato liquidità sono disponibili dal proprio `event_time` e sono collegati al pool tramite `level_id` esplicito (`OBSERVES_LIQUIDITY_POOL_STATE`).
+- Previous-period e session levels entrano come nodi `REFERENCE_LEVEL` con il rispettivo `available_at`.
+- Gli ID dei nodi sono ora scoped per source collection, instrument e timeframe, così non collidono quando si aggregano grafi multi-strumento/timeframe.
+- Aggiunti test per edge liquidità→pool e inclusione reference levels; NON ESEGUITI.
