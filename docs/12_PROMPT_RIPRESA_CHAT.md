@@ -37,12 +37,12 @@ La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF per
 ## Prossimo lavoro concreto — aggiornamento 24 novembre 2026
 1. Completare la lettura e il crosswalk dei Markdown del repository, verificando coerenza tra README, Registro, Handoff, contratti e codice; non usare riepiloghi precedenti al posto dei file correnti.
 2. Review statica del nuovo envelope Macro Release Verification v0.2: verificare il wiring BLS con versioni calendario locali e mantenere BEA esplicitamente non verificato fino al relativo adapter. I test aggiunti restano non eseguiti.
-3. Implementare il Consensus Observation Ledger provider-neutral: snapshot append-only, identità rigorosa evento/misura/unità/periodo, provider/source family, first_seen_at, available_at e cutoff verification.
-4. Implementare Decimal surprise e prior revision delta separati, con comparabilità rigorosa; nessuna conversione implicita e nessuna direzione automatica.
-5. Progettare e poi implementare News & Geopolitical Intelligence come dominio distinto: fonti primarie, deduplica, fact/claim classification, timestamp, correzioni, entità e market relevance point-in-time. Valutare provider/costi/licenze prima degli adapter.
-6. Portare avanti il Risk Gate solo dopo aver completato i prerequisiti di pending-order exposure, margin estimation e daily risk ledger; candidate sizing non equivale a Risk Gate.
-7. Proseguire la formalizzazione delle metodologie e il gate cross-source; nessun adapter TrendSurfer/AMD/Contrarian finché docs/17 §32.4 non è chiuso e approvato.
-8. Aggiungere test deterministici ma NON eseguirli in questa fase; aggiornare Registro, Handoff e documenti di modulo a ogni milestone.
+3. Review statica e integrazione del Consensus Observation Ledger v0.1 e del Macro Evidence Graph v0.3; verificare che BLS sia collegato alla versione esatta e che gli altri riferimenti restino unverified. Test aggiunti ma NON ESEGUITI.
+4. Implementare Official Macro Actual Observation Ledger/extraction adapter da comunicati publisher verificati: metrica, unità, periodo, seasonal adjustment, rate basis, release stage, first print, revisioni, timestamp e hash raw.
+5. Solo dopo, implementare Decimal Surprise e prior revision delta come calcoli separati, con comparabilità rigorosa e nessuna conversione implicita o direzione automatica.
+6. Progettare e poi implementare News & Geopolitical Intelligence come dominio distinto: fonti primarie, deduplica, fact/claim classification, timestamp, correzioni, entità e market relevance point-in-time. Valutare provider/costi/licenze prima degli adapter.
+7. Portare avanti il Risk Gate solo dopo pending-order exposure, margin estimation e daily risk ledger; candidate sizing non equivale a Risk Gate.
+8. Proseguire la formalizzazione delle metodologie e il gate cross-source; nessun adapter TrendSurfer/AMD/Contrarian finché docs/17 §32.4 non è chiuso e approvato. Aggiungere test deterministici ma NON eseguirli; aggiornare Registro/Handoff a ogni milestone.
 
 ## Vincoli di lavoro
 - Italiano, pratico e diretto; anticipa requisiti senza chiedere all'utente quali concetti implementare.
@@ -108,3 +108,8 @@ La specifica definisce il target, non ciò che è già implementato. Proseguire 
 Il primo envelope Macro Release Verification è stato portato a v0.2: identità versione evento, stato del linkage e classificazione della dichiarazione publisher. BLS richiede la corrispondenza esatta con l'archivio calendario locale; BEA resta esplicitamente non verificato in assenza del proprio calendario runtime. I record v0.1 restano leggibili come legacy. Nessun test è stato eseguito.
 
 Prossima tranche: Consensus Observation Ledger provider-neutral, poi Decimal Surprise/prior revision delta; News & Geopolitical Intelligence come dominio separato. Continuare a sviluppare primitive source-agnostic secondo docs/17 §32.4; nessun adapter metodologico prima della chiusura del gate cross-source.
+
+
+### Checkpoint A-061 — 24 novembre 2026
+
+Il Consensus Observation Ledger provider-neutral è ora presente e collegato ad `analyze-macro` e Macro Evidence Graph v0.3. Non è un provider live e non produce ancora surprise o bias. Il prossimo blocco è l'Official Macro Actual Observation Ledger/extraction adapter, con first print/revision semantics. Decimal surprise attende la comparabilità actual/consensus. Test aggiunti ma NON ESEGUITI.
