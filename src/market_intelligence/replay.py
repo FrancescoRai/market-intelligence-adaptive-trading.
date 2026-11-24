@@ -294,6 +294,16 @@ def _compact_evidence_bundle_summary(bundles: list[dict[str, Any]]) -> list[dict
 
 
 
+
+def _compact_release_calendar_summary(calendar: dict[str, Any]) -> dict[str, Any]:
+    """Avoid repeating full schedule rows at every intraday replay cutoff."""
+    return {
+        key: value for key, value in calendar.items()
+        if key not in {"events", "upcoming_events"}
+    }
+
+
+
 def _episode_analysis(scenario: dict[str, Any]) -> dict[str, Any]:
     return {
         "coverage": scenario.get("coverage"),
@@ -661,6 +671,10 @@ def build_scenario_replay(
         snapshot["evidence_bundle_summary"] = _compact_evidence_bundle_summary(
             snapshot.pop("evidence_bundles", [])
         )
+        if isinstance(snapshot.get("release_calendar"), dict):
+            snapshot["release_calendar"] = _compact_release_calendar_summary(
+                snapshot["release_calendar"]
+            )
     for episode in episodes:
         episode["source_replay_id"] = replay_id
     return {
