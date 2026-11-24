@@ -462,3 +462,10 @@ Limiti: non è ancora un motore di analoghi storici, non etichetta fasi Wyckoff/
 La pipeline analyze-mtf può ora, solo su opt-in, congelare le valutazioni dello Scenario Engine nel Forecast & No-Trade Ledger. Il bridge è src/market_intelligence/forecast_integration.py; la CLI espone --record-forecast-ledger. Il flag richiede scenari configurati con evaluation rule esplicita e rifiuta un cutoff --as-of manuale, per evitare di spacciare un replay storico per emissione live.
 
 Ogni scenario ACTIVE produce un FORECAST condizionale; ogni stato non attivo produce un NO_TRADE specifico per scenario. Non si usa majority voting. Il record conserva regole originali, risultati trigger/invalidation, evidenze e available_at, cutoff, orizzonte, versioni e hash del contesto. Questo non autorizza ordini e non misura outcome: la prossima tranche è un outcome evaluator point-in-time che usa soltanto la regola congelata e i dati disponibili dopo la fine dell'orizzonte.
+
+
+### 24 novembre 2026 — Outcome Evaluator: prima regola misurabile
+
+Il Forecast Ledger ora dispone di una prima regola eseguibile e versionata: closed_bar_threshold. L'oggetto evaluation congela timeframe, close, operatore, soglia e policy di osservazione. Il comando evaluate-forecast seleziona l'ultima barra il cui close è provato disponibile entro la fine dell'orizzonte, grazie all'apertura della barra successiva.
+
+L'assenza di una barra eleggibile produce INDETERMINATE, non un fallimento. CONDITION_MET/CONDITION_NOT_MET descrivono esclusivamente il confronto con la soglia congelata. Non sono giudizi sulla bontà della decisione NO_TRADE, sulla redditività o sull'edge. P&L, spread, slippage, costi e causal replay restano da implementare.
