@@ -1421,3 +1421,9 @@ Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max s
 **Limite di integrità:** il digest verifica i parametri del replay, non autentica il contenuto del file report. Il risultato lo dichiara esplicitamente. La ricerca restituisce solo `PARTIAL_REPLAY_EPISODE`; decisioni, outcome e review non vengono inventati.
 
 Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+## Checkpoint successivo — 24 novembre 2026
+
+Il branch `main` è stato confrontato dal checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e` fino a `dba96f2903d37777661d4fcb2a07f28563f97089`: 74 commit ahead. Le tranche A-053–A-056 aggiungono macro point-in-time al replay, BLS schedule snapshots completi, episodi parziali e retrieval relazionale esatto.
+
+Questo checkpoint è una review statica di contenuti GitHub, non una validazione runtime. I test sono authored ma NON ESEGUITI; nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
