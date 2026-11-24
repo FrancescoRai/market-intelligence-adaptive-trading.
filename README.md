@@ -4,7 +4,7 @@ Repository privato per il sistema personale di Market Intelligence & Adaptive Tr
 
 **Repository:** `FrancescoRai/market-intelligence-adaptive-trading.`  
 **Branch:** `main`  
-**Fase:** Data Foundation + Market Intelligence runtime in sviluppo (Market State 0.9.0 / MTF 0.3.0 / Methodology Runtime 0.1.0); MT5 read-only, nessuna execution.
+**Fase:** Data Foundation + Market Intelligence runtime in sviluppo (Market State 0.10.0 / MTF 0.3.0 / Evidence Graph 0.3.0 / VWAP 0.1.0 / Methodology Runtime 0.1.0); MT5 read-only, nessuna execution.
 
 ## Lettura obbligatoria a ogni nuova chat
 1. [Master Architecture](docs/00_MASTER_ARCHITECTURE.md)
@@ -447,3 +447,11 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - `analyze-mtf --methodologies-config config/methodologies.example.json`
 
 Il template è vuoto: popolare le regole solo dopo estrazione e review delle fonti. Il runtime conserva evidenze a favore/contro e stati di applicabilità senza voto, probabilità o autorizzazione operativa.
+
+
+## VWAP references
+
+- `analyze-features --sessions-config sessions.json` calcola Session VWAP usando le finestre IANA esplicite del file sessioni e il campo MT5 `tick_volume`.
+- Il volume è dichiarato `BROKER_TICK_VOLUME`, mai rinominato exchange volume. La provenienza resta marcata non verificata indipendentemente.
+- Le serie session VWAP entrano in `vwap_references.parquet`, Evidence Graph e Market State. Anchored VWAP è disponibile come primitive Python con anchor esplicito; non ha ancora un'opzione CLI.
+- Test scritti ma NON ESEGUITI.
