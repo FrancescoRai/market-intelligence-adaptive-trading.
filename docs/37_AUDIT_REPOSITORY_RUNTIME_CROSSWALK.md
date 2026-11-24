@@ -1041,3 +1041,14 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 - CLI persiste `fvg_interactions.parquet`; Market State espone `fvg_interactions` con filtro point-in-time. Schema aggiornato a `0.4.0`.
 - Le etichette sono osservazioni geometriche, non stati semantici MITIGATED/INVALIDATED, non AMD/BPR e non segnali.
 - Test unitari e wiring aggiunti, NON ESEGUITI. Review statica: input OHLC finiti, FVG ID univoci, direzione/boundaries/midpoint validati.
+
+
+### MIE runtime — Evidence Graph Engine prima tranche (24 novembre 2026)
+
+- Aggiunto `evidence_graph.py`: `build_evidence_graph` costruisce nodi point-in-time con identità deterministiche, provenance, detector version ed epistemic class.
+- Fonti integrate: swing points, structure events, fair value gaps, FVG interactions, liquidity pools.
+- Relazioni: FVG interaction → FVG tramite ID esplicito; structure event → swing tramite pivot timestamp esplicito, soltanto quando univoco.
+- Nessuna relazione support/contrary, probabilità, confluenza o link basato sulla sola prossimità.
+- CLI `analyze-features` genera il grafo e lo include nel Market State; entrambi usano lo stesso cutoff `analysis_as_of`. Market State schema `0.5.0`.
+- Test aggiunti in `tests/test_evidence_graph.py` e aggiornati i test Market State/CLI. Non eseguiti.
+- Stato: codice presente, integrazione presente, validazione runtime NON eseguita. Nessun MT5/ordine/replay/backtest/CI.
