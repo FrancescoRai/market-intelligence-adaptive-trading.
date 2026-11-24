@@ -1772,3 +1772,11 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 
 - Il loader espone separatamente storico versioni e current_schedule_events, derivato dall'ultima snapshot conosciuta per ciascuna pagina. analyze-macro calcola le prossime release dal set corrente; eventi non più presenti non restano erroneamente imminenti. L'assenza non viene chiamata cancellazione.
 - Corretto l'endpoint BLS Employment Situation con la capitalizzazione canonica `empSit.htm`, verificata sulla pagina ufficiale. Nessun download live eseguito.
+
+## 2026-11-24 — Portabilità parser calendario su Windows (A-045)
+
+- Review statica ha rilevato che strptime con nomi mese inglesi dipende dalla locale del processo; una workstation italiana può non interpretare correttamente November/Nov.
+- Sostituito con mapping esplicito dei mesi inglesi e parsing numerico data/ora, indipendente dalla locale.
+- Aggiunta dipendenza tzdata>=2024.1 per garantire ZoneInfo America/New_York su Windows senza database IANA di sistema.
+- Test aggiunto per September/Sept.; NON ESEGUITO. Nessuna installazione dipendenze o import.
+- Audit A-045 in docs/37; docs/02, docs/17 e tests README aggiornati.
