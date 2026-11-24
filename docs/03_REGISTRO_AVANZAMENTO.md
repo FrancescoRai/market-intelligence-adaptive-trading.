@@ -1471,3 +1471,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Le capture PARTIAL/FAILED sono conservabili per audit ma non diventano input idonei al Risk Gate. Gli observed_at dei singoli endpoint restano distinti.
 - Nessuna implementazione storage/schema v4: A-015 non è validato e resta un blocco. Nessun test/import/lint/CI eseguito; nessuna chiamata MT5.
 - Prossimo passo: review del contratto e, separatamente, chiusura controllata di A-015 dopo autorizzazione esplicita ai test.
+
+
+## 2026-11-24 — Primo runtime Risk Engine: candidate position sizing
+
+- Creato `src/market_intelligence/risk_engine.py`: funzione pura `calculate_candidate_position_size()` e dataclass immutabili per policy, proposta e risultato.
+- Implementati controlli fail-closed su snapshot VALID/FRESH, identità, valuta/unità tick loss-side, input monetari e volume grid.
+- Calcolo Decimal; budget equity × risk fraction; perdita per lotto + cost buffer; volume arrotondato per difetto e limitato al massimo valido.
+- Output solo SIZED_CANDIDATE/REJECTED/INSUFFICIENT_DATA: non è approvazione né Risk Gate completo.
+- Creato `tests/test_risk_engine.py` con casi LONG/SHORT, arrotondamento, cap, rischio minimo, stop errato, freshness, identità, unità e riproducibilità. Test NON ESEGUITI.
+- Nessun import/lint/CI, nessuna chiamata MT5 e nessuna operatività. La persistenza snapshot resta specificata ma non implementata; A-015 non validato.
