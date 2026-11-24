@@ -32,3 +32,6 @@ The Treasury adapter fixtures include the official nominal 1.5-month field (BC_1
 ## Macro Evidence Graph
 
 Tests cover deterministic construction of the separate US macro daily evidence graph, explicit DERIVED_FROM edges from Treasury curve calculations to their exact source observation IDs, source/calculation epistemic separation, cutoff enforcement, duplicate identity rejection, and missing/temporally impossible dependency rejection. CLI wiring is covered statically. Tests are authored but NOT EXECUTED.
+
+
+La review statica ha esteso i casi macro graph: identity tampering delle osservazioni e discordanza tra `source_ids` della feature e fonti effettive delle dipendenze. Test scritti ma NON ESEGUITI.
