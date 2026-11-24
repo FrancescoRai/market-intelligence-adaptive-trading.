@@ -390,6 +390,7 @@ def load_bls_release_snapshots(
     by_version: dict[str, dict[str, Any]] = {}
     last_schedule_by_event: dict[str, str] = {}
     latest_snapshot_events_by_type: dict[str, list[dict[str, Any]]] = {}
+    last_snapshot_time_by_type: dict[str, datetime] = {}
     snapshot_count = 0
     hashes = []
     names = []
@@ -438,6 +439,17 @@ def load_bls_release_snapshots(
         raw_hash = hashlib.sha256(raw_payload).hexdigest()
         if raw_hash != snapshot.get("raw_sha256"):
             raise ReleaseCalendarError(f"BLS release raw payload hash mismatch: {snapshot_path}")
+        stamp = retrieved_at.strftime("%Y%m%dT%H%M%S%fZ")
+        expected_snapshot_name = (
+            f"snapshot-{release_type.lower()}-{stamp}-{raw_hash[:12]}.json"
+        )
+        expected_raw_filename = (
+            f"raw-{release_type.lower()}-{stamp}-{raw_hash[:12]}.html"
+        )
+        if snapshot_path.name != expected_snapshot_name or raw_filename != expected_raw_filename:
+            raise ReleaseCalendarError(
+                f"BLS release snapshot filename does not match its retrieval/hash: {snapshot_path}"
+            )
         metadata = snapshot.get("metadata")
         events = snapshot.get("events")
         if not isinstance(metadata, dict) or not isinstance(events, list):
@@ -456,6 +468,12 @@ def load_bls_release_snapshots(
             raise ReleaseCalendarError(f"BLS release retrieval timestamp mismatch: {snapshot_path}")
         snapshot_is_known = cutoff is None or retrieved_at <= cutoff
         if snapshot_is_known:
+            previous_retrieval = last_snapshot_time_by_type.get(release_type)
+            if previous_retrieval is not None and retrieved_at <= previous_retrieval:
+                raise ReleaseCalendarError(
+                    f"Ambiguous BLS schedule snapshot ordering for {release_type}"
+                )
+            last_snapshot_time_by_type[release_type] = retrieved_at
             snapshot_count += 1
             hashes.append(raw_hash)
             names.append(snapshot_path.name)
