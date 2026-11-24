@@ -2195,3 +2195,27 @@ RiskPolicy ora richiede account_scope, valid_from, valid_until e approval_refere
 Non confondere questa funzione con il Risk Gate: il modulo continua a calcolare soltanto candidate position size. Non considera posizioni già aperte, pending orders, margine incrementale, daily loss, drawdown, correlazioni o limiti aggregati. Freshness FRESH è un'etichetta dello snapshot; TTL e max skew restano policy esterne. MT5Adapter continua a produrre freshness UNKNOWN, quindi i suoi snapshot reali non alimentano automaticamente il sizing.
 
 Test aggiornati/scritti ma NON ESEGUITI.
+
+## Handoff — 24 novembre 2026: Macro point-in-time nel Causal Replay
+
+**Nuova capacità implementata (codice e test scritti, non eseguiti):**
+- `replay.py` accetta gli archivi di osservazioni macro e, per ogni cutoff della timeline tecnica, ricostruisce il Macro Evidence Graph separato.
+- Treasury e BLS sono selezionati usando first-seen `available_at`; le feature sono ricalcolate al cutoff e le osservazioni future restano escluse.
+- Ogni snapshot del replay conserva un riepilogo riproducibile del grafo macro: schema/scope, conteggio nodi/archi, node IDs, SHA-256, coverage e ultime feature con data, disponibilità, unità, formula e observation dependencies.
+- `cmd_replay_scenarios` carica localmente gli archivi Treasury/BLS e aggiunge gli hash dei file al set di input del replay. Nessuna chiamata di rete.
+- I test aggiunti coprono l'archivio vuoto, il caso macro non fornito e una osservazione BLS che diventa visibile solo dal cutoff uguale/successivo alla sua prima disponibilità.
+
+**Limiti da mantenere espliciti:**
+- Il grafo macro resta separato dal grafo tecnico. Non fonderli con `merge_evidence_graphs`, non convertire macro daily in voto intraday.
+- Il replay non ricostruisce publication timestamps o vintages storiche assenti. I dati Treasury/BLS usano la prima acquisizione del sistema.
+- Il calendario BLS è ancora fuori dal replay; actual publication detector, consensus provider e surprise non sono implementati.
+- Non sono inclusi ancora news, geopolitica, options/flow, positioning e corporate events.
+- Il replay rimane scenario-state analysis, non backtest, P&L, execution simulation, probabilità o edge.
+
+**Prossima tranche concreta:**
+1. Estendere la memoria episodica del replay con transizioni di stato e recupero esatto per strumento/timeframe/regime/scenario, senza similarity score non validati.
+2. Aggiungere il calendario release BLS come dominio di eventi schedulati separato, preservando `scheduled_at`, first-seen `available_at` e `actual_published_at = null` finché non esiste prova.
+3. Proseguire con i domini macro mancanti e selezione fonti consensus/vintage prima di qualsiasi surprise.
+4. Proseguire Risk Gate solo con snapshot/semantiche broker verificabili; non simulare pending order o margine con formule inventate.
+
+Test scritti ma NON ESEGUITI. Non sono stati eseguiti import, lint, CLI, replay, backtest, CI/Actions, MT5, ordini o deployment.
