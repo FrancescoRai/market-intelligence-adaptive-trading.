@@ -45,3 +45,6 @@ Tests cover BLS API v1 request allowlisting and range limits, response parsing f
 ## BLS macro feature engine
 
 Tests cover CPI SA month-over-month and year-over-year calculations, total nonfarm employment level changes, exact month dependencies, cutoff exclusion, no interpolation, revision-aware selection and feature identity changes, conflict rejection, and explicit feature-to-observation-version edges in the Macro Evidence Graph. Tests also cover tampered observation-version identity and conflicting same-time snapshot versions. Tests are authored but NOT EXECUTED.
+
+
+The Treasury snapshot loader also has an as-of test: snapshots retrieved after the historical cutoff must not appear in returned observations or archive counts. The CLI must pass the same as-of cutoff to Treasury and BLS snapshot loaders. Tests are authored but NOT EXECUTED.
