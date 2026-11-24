@@ -139,7 +139,6 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         graph_timeframes = evidence_graph.get("timeframes")
         if (
             not isinstance(graph_timeframes, list)
-            or not graph_timeframes
             or not all(isinstance(item, str) and item.strip() for item in graph_timeframes)
             or len(set(graph_timeframes)) != len(graph_timeframes)
         ):
