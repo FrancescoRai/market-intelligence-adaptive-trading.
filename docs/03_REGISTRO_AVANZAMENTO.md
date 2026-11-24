@@ -1818,3 +1818,14 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiunti tests/test_forecast_integration.py e coverage statica CLI in tests/test_cli.py. Test NON ESEGUITI.
 - Nessun outcome automatico, replay, calibrazione, score, segnale d'ordine o autorizzazione execution: il ledger registra l'assessment e il criterio ex ante, non calcola il risultato futuro.
 - Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## 2026-11-24 — Outcome Evaluator point-in-time e CLI locale
+
+- Definito schema eseguibile forecast-evaluation/0.1.0: metric closed_bar_threshold, timeframe, field close, operator gt/gte/lt/lte/eq, threshold numerico finito e policy last_closed_bar_available_by_horizon_end.
+- forecast_ledger.py ora valida lo schema evaluation; gli outcome possono riportare CONDITION_MET e CONDITION_NOT_MET oltre a INDETERMINATE e agli stati già previsti.
+- Aggiunto src/market_intelligence/outcome_evaluator.py: seleziona l'ultima barra il cui close è dimostrabilmente disponibile entro horizon_end (availability = apertura barra successiva), confronta il close con la regola congelata e registra un outcome separato.
+- Se non esiste una barra chiusa eleggibile, l'outcome è INDETERMINATE, non un fallimento della condizione.
+- Aggiunto comando locale evaluate-forecast --forecast-id [--evaluated-at], che legge esclusivamente il Parquet locale del timeframe dichiarato e persiste il risultato nel Forecast Ledger.
+- Il risultato dichiara sempre profitability_assessment=NOT_EVALUATED: il confronto soglia non è P&L, trade simulation o edge.
+- Aggiunti tests/test_outcome_evaluator.py e aggiornati test ledger/bridge/CLI. Test NON ESEGUITI; nessun comando CLI eseguito, nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
