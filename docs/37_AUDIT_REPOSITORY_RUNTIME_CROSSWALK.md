@@ -1131,3 +1131,17 @@ Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati 
 - **Test:** tests/test_macro_data.py, tests/test_treasury_rates.py e wiring statico in tests/test_cli.py. Scritti ma NON ESEGUITI.
 - **Accettazione residua:** verificare il feed live e i nomi dei campi su risposta ufficiale; verificare licenza/termini del feed specifico; confrontare un campione con i valori ufficiali visualizzati; verificare coverage, null/missing e comportamento su correzioni; solo dopo promuovere Source Registry oltre DISCOVERED.
 - **Vincoli:** nessun test/import/lint/CI/backtest eseguito; nessuna connessione MT5 o ordine. Nessun valore macro dichiarato acquisito durante questa sessione.
+
+
+## A-038 — Treasury curve point-in-time feature engine
+
+- **Stato:** IMPLEMENTED_NOT_VALIDATED.
+- **Priorità:** P1, primo feature layer macro; non equivale a Macro State o Intermarket Intelligence completa.
+- **Evidenza runtime:** src/market_intelligence/macro_features.py; load_treasury_snapshots() in treasury_rates.py; comando analyze-macro in cli.py.
+- **Input gate:** snapshot JSON con schema atteso; raw XML presente e SHA-256 coerente; source ID/URL e observation identity verificati; first-seen availability non successiva al cutoff.
+- **Feature:** US_TREASURY_2S10S_SLOPE_BP (nominal 10Y − 2Y); US_TREASURY_10Y_BREAKEVEN_PROXY_BP (nominal 10Y − real 10Y). Stessa observation_date obbligatoria; nessuna interpolazione/forward-fill.
+- **Output:** macro_context.json con as_of, feature version, dependency group, observation IDs, available_at, missing inputs e limitazioni.
+- **Interpretazione vietata:** il breakeven è un proxy, non expected inflation pura; nessuna correlazione/causalità, macro regime o bias XAUUSD/Nasdaq viene inferito.
+- **Test:** tests/test_macro_features.py, test_treasury_rates.py (loader/hash) e test_cli.py. Scritti ma NON ESEGUITI.
+- **Accettazione residua:** endpoint e campi XML live, licenza/termini, confronto dei valori, copertura e correzioni non verificati. Source Registry resta DISCOVERED; nessun dato acquisito durante la sessione.
+- **Vincoli:** nessun import/test/lint/CI/backtest/MT5/ordine eseguito.
