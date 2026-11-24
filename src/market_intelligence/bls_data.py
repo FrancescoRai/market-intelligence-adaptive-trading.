@@ -434,6 +434,7 @@ def load_bls_snapshots(
         requested_ids = metadata.get("requested_series_ids")
         if (
             not isinstance(requested_ids, list)
+            or not requested_ids
             or not all(isinstance(item, str) for item in requested_ids)
             or not set(requested_ids).issubset(BLS_SERIES)
         ):
@@ -458,7 +459,10 @@ def load_bls_snapshots(
                 raise BLSFeedError(f"BLS observation temporal status mismatch: {snapshot_path.name}")
             if record.get("epistemic_class") != "OBSERVATION" or record.get("point_in_time_eligible") is not True:
                 raise BLSFeedError(f"BLS observation epistemic/PIT status mismatch: {snapshot_path.name}")
-            series_id = record.get("series_id", "").removeprefix("BLS_")
+            raw_series_id = record.get("series_id")
+            if not isinstance(raw_series_id, str):
+                raise BLSFeedError(f"BLS observation series_id is invalid: {snapshot_path.name}")
+            series_id = raw_series_id.removeprefix("BLS_")
             spec = BLS_SERIES.get(series_id)
             if spec is None or series_id not in requested_ids:
                 raise BLSFeedError(f"BLS observation series is not in snapshot request: {snapshot_path.name}")
