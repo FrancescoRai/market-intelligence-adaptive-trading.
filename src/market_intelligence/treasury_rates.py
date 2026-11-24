@@ -235,9 +235,24 @@ def parse_treasury_rates_xml(
     return observations, metadata
 
 
-def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
-    """Load only snapshots whose raw XML and normalized payload hashes reconcile."""
+def load_treasury_snapshots(
+    root: Path,
+    *,
+    as_of: str | datetime | None = None,
+) -> tuple[list[dict], dict]:
+    """Load verified Treasury snapshots known by an optional point-in-time cutoff."""
     from .macro_data import MACRO_OBSERVATION_SCHEMA_VERSION, stable_observation_id
+
+    if as_of is None:
+        cutoff = None
+    elif isinstance(as_of, str):
+        cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    else:
+        cutoff = as_of
+    if cutoff is not None:
+        if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("Treasury snapshot cutoff must be timezone-aware")
+        cutoff = cutoff.astimezone(timezone.utc)
 
     root = Path(root)
     snapshot_paths = sorted(root.rglob("snapshot-*.json")) if root.exists() else []
@@ -270,6 +285,8 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
             raise TreasuryFeedError(f"Invalid Treasury snapshot retrieval time: {snapshot_path}") from exc
         if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
             raise TreasuryFeedError(f"Naive Treasury snapshot retrieval time: {snapshot_path}")
+        retrieved_at = retrieved_at.astimezone(timezone.utc)
+        snapshot_is_known = cutoff is None or retrieved_at <= cutoff
         if (
             not isinstance(raw_name, str)
             or Path(raw_name).name != raw_name
@@ -326,12 +343,15 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
                 raise TreasuryFeedError(f"Unexpected temporal/epistemic status in {snapshot_path}")
             if record.get("observation_id") != stable_observation_id(record):
                 raise TreasuryFeedError(f"Observation identity mismatch in {snapshot_path}")
-            records.append(record)
-        verified_snapshots += 1
+            if snapshot_is_known:
+                records.append(record)
+        if snapshot_is_known:
+            verified_snapshots += 1
 
     return records, {
         "snapshot_count": verified_snapshots,
         "observation_record_count": len(records),
+        "as_of": cutoff.isoformat() if cutoff is not None else None,
         "snapshot_root": str(root),
         "raw_payload_hashes_verified": bool(verified_snapshots),
     }
