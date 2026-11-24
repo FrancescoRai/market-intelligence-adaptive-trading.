@@ -1257,3 +1257,21 @@ Gli snapshot futuri vengono comunque letti e verificati come file, ma non entran
 
 
 **Ulteriore hardening snapshot A-044:** il loader riconcilia anche i nomi raw/snapshot con retrieval timestamp e SHA-256 e rifiuta ordinamenti ambigui (due snapshot della stessa pagina con identico retrieval timestamp). Questo rende deterministico il calcolo dell'ultima schedule nota.
+
+
+
+## A-046 — Prima slice file-based Forecast & No-Trade Ledger
+
+Gap: Scenario Engine produce valutazioni dichiarative ma non esisteva un registro runtime immutabile per conservare lo scenario ex ante e confrontarlo con l'outcome senza riscrivere la previsione.
+
+Implementazione statica — 24 novembre 2026:
+- aggiunto src/market_intelligence/forecast_ledger.py;
+- record FORECAST e NO_TRADE con strumento/timeframe, emissione, cutoff informativo, orizzonte, versione modello, scenario o motivazione, riferimenti alle evidenze e timestamp di disponibilità;
+- validazione point-in-time delle evidenze rispetto al cutoff;
+- outcome separati dal forecast, collegati da forecast_id e rifiutati prima della fine dell'orizzonte;
+- storage file-based JSON immutabile con scrittura esclusiva, retry idempotente per contenuto identico e SHA-256 del payload;
+- aggiunti test contrattuali tests/test_forecast_ledger.py.
+
+Confini e rischi: nessuna modifica schema SQLite, nessuna dipendenza da A-015/A-016; il file-based store è una prima persistenza e non ha ancora recovery manager o integrazione CLI/Scenario Engine. Un crash durante la scrittura può lasciare un record incompleto: il loader fallisce chiuso rilevando JSON/hash non validi. Nessuna probabilità o metrica di edge viene prodotta. Non è causal replay o calibrazione.
+
+Stato: codice e test scritti; test NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment. Gate metodologico docs/17 §32.4 resta NON CHIUSO.
