@@ -47,6 +47,61 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
     return scenarios
 
 
+
+def _load_methodology_runtime_rules(config_path: str | None):
+    """Load only explicit, source-backed methodology rules from reviewed JSON."""
+    if not config_path:
+        return []
+    from .methodology import MethodologyRule
+    from .methodology_runtime import MethodologyPredicate, MethodologyRuntimeRule
+
+    config_file = Path(config_path)
+    if not config_file.exists():
+        raise ValueError(f"Methodology config not found: {config_file}")
+    payload = json.loads(config_file.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Methodology config must contain a JSON object")
+    if payload.get("schema_version") != "methodology-runtime-config/0.1.0":
+        raise ValueError("Unsupported methodology config schema_version")
+    definitions = payload.get("rules", [])
+    if not isinstance(definitions, list):
+        raise ValueError("Methodology config rules must be a list")
+
+    loaded = []
+    for item in definitions:
+        if not isinstance(item, dict):
+            raise ValueError("Every methodology rule must be an object")
+        rule_data = item.get("rule")
+        predicates_data = item.get("predicates")
+        if not isinstance(rule_data, dict) or not isinstance(predicates_data, list):
+            raise ValueError("Each methodology entry requires rule object and predicates list")
+        tuple_fields = (
+            "prerequisites", "conditions", "invalidation_conditions",
+            "evidence_ids", "counter_evidence_ids", "instruments_validated",
+        )
+        normalized = dict(rule_data)
+        for field in tuple_fields:
+            value = normalized.get(field, [])
+            if not isinstance(value, list):
+                raise ValueError(f"Methodology rule {field} must be a list")
+            normalized[field] = tuple(value)
+        try:
+            rule = MethodologyRule(**normalized)
+            predicates = tuple(MethodologyPredicate(**predicate) for predicate in predicates_data)
+            runtime_rule = MethodologyRuntimeRule(
+                rule=rule,
+                predicates=predicates,
+                supported_timeframes=tuple(item.get("supported_timeframes", [])),
+                supported_instruments=tuple(item.get("supported_instruments", [])),
+                source_variant=item.get("source_variant"),
+            )
+            runtime_rule.validate()
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid methodology rule {rule_data.get('rule_id', '<unknown>')}: {exc}") from exc
+        loaded.append(runtime_rule)
+    return loaded
+
+
 def cmd_analyze_macro(args: argparse.Namespace) -> int:
     """Build point-in-time macro context from verified local Treasury and BLS snapshots."""
     from .bls_data import BLSFeedError, load_bls_snapshots
@@ -1272,6 +1327,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .evidence_graph import build_evidence_graph
     from .evidence_bundle import build_directional_evidence_bundles
     from .scenario_engine import evaluate_scenarios
+    from .methodology_runtime import evaluate_methodology_rules
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1356,6 +1412,14 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         )
         scenario_definitions = _load_scenario_definitions(args.scenarios_config)
         scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)
+        methodology_rules = _load_methodology_runtime_rules(args.methodologies_config)
+        methodology_assessments = (
+            evaluate_methodology_rules(
+                evidence_graph, methodology_rules,
+                instrument=args.symbol, timeframe=args.timeframe,
+            )["assessments"]
+            if methodology_rules else []
+        )
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
             reference_levels=all_reference_levels,
@@ -1366,7 +1430,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             liquidity_pools=swing_pools, liquidity_state_events=liquidity_states,
             fvg_events=fvg_events, fvg_interactions=fvg_interactions,
             evidence_graph=evidence_graph, evidence_bundles=evidence_bundles,
-            scenarios=scenarios,
+            scenarios=scenarios, methodology_assessments=methodology_assessments,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1408,6 +1472,10 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "evidence_graph_edges": evidence_graph["edge_count"],
         "evidence_bundles": len(evidence_bundles),
         "scenarios": len(scenarios),
+        "methodology_assessments": len(methodology_assessments),
+        "methodology_applicability": [
+            item["applicability"] for item in methodology_assessments
+        ],
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
@@ -1427,6 +1495,7 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     from .evidence_graph import merge_evidence_graphs
     from .evidence_bundle import build_directional_evidence_bundles
     from .scenario_engine import evaluate_scenarios
+    from .methodology_runtime import evaluate_methodology_rules
     from .forecast_integration import persist_scenario_ledger_records
     from .mt5_adapter import utc_now
 
@@ -1497,6 +1566,20 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         context["scenario_evaluation_status"] = (
             "CONFIGURED" if args.scenarios_config else "NOT_CONFIGURED"
         )
+        methodology_rules = _load_methodology_runtime_rules(args.methodologies_config)
+        methodology_result = (
+            evaluate_methodology_rules(
+                merged_graph, methodology_rules,
+                instrument=args.symbol, timeframe="MULTI",
+            )
+            if methodology_rules else None
+        )
+        context["methodology_assessments"] = (
+            methodology_result["assessments"] if methodology_result else []
+        )
+        context["methodology_evaluation_status"] = (
+            "CONFIGURED" if methodology_result else "NOT_CONFIGURED"
+        )
     except ValueError as exc:
         print(f"Aggregazione evidenze multi-timeframe fallita: {exc}", file=sys.stderr)
         return 1
@@ -1542,6 +1625,11 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         "evidence_bundles": len(context["evidence_bundles"]),
         "scenario_evaluation_status": context["scenario_evaluation_status"],
         "scenarios": len(context["scenarios"]),
+        "methodology_evaluation_status": context["methodology_evaluation_status"],
+        "methodology_assessments": len(context["methodology_assessments"]),
+        "methodology_applicability": [
+            item["applicability"] for item in context["methodology_assessments"]
+        ],
         "scenario_statuses": [item["status"] for item in context["scenarios"]],
         "forecast_ledger_status": context["forecast_ledger"]["status"],
         "forecast_ledger_records": len(context["forecast_ledger"]["records"]),
@@ -1923,6 +2011,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--liquidity-tolerance-atr", type=float, default=0.05)
     analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
     analyze.add_argument("--scenarios-config", default=None, help="JSON con scenari e condizioni esplicite")
+    analyze.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed e predicati espliciti")
     analyze.set_defaults(func=cmd_analyze_features)
     analyze_mtf = sub.add_parser("analyze-mtf", help="Unifica contesto ed evidenze su più timeframe")
     analyze_mtf.add_argument("--symbol", required=True)
@@ -1931,6 +2020,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--history-days", type=int, default=90, help="Calendar-day lookback for historical context")
     analyze_mtf.add_argument("--history-timezone", default="UTC", help="IANA timezone for calendar aggregation; not a broker session calendar")
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
+    analyze_mtf.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed multi-timeframe")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
     forecast_report = sub.add_parser(
