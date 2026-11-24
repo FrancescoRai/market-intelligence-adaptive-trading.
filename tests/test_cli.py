@@ -366,6 +366,18 @@ def test_decision_memory_commands_are_registered_without_execution_actions():
 
 
 
+
+def test_decision_memory_search_commands_are_registered():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"search-decision-memory"' in source
+    assert '"search-no-trade-sessions"' in source
+    assert "search_decisions(" in source
+    assert "search_no_trade_sessions(" in source
+    assert 'settings.data_dir / "forecast_ledger"' in source
+
+
+
 def test_search_replay_memory_cli_is_registered_and_uses_exact_local_filters():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
