@@ -5,7 +5,7 @@ from market_intelligence.evidence_bundle import build_directional_evidence_bundl
 
 def graph(nodes, source_coverage=None):
     return {
-        "schema_version": "evidence-graph/0.1.0",
+        "schema_version": "evidence-graph/0.2.0",
         "instrument": "XAUUSD",
         "timeframe": "M15",
         "as_of": "2026-11-24T10:00:00+00:00",
