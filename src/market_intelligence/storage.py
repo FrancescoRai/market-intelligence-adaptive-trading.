@@ -139,7 +139,7 @@ def _has_check_constraint(connection: sqlite3.Connection, table: str) -> bool:
             index += 1
             continue
         if sql.startswith("--", index):
-            newline = sql.find("\\n", index + 2)
+            newline = sql.find("\n", index + 2)
             index = len(sql) if newline < 0 else newline + 1
             continue
         if sql.startswith("/*", index):
