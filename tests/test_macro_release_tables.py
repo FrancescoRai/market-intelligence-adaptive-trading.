@@ -135,3 +135,21 @@ def test_nested_table_is_inspectable_but_not_extractable():
     }
     with pytest.raises(MacroReleaseTableError, match="Nested publisher tables"):
         extract_exact_numeric_cell(html, selector)
+
+
+
+def test_numeric_cell_parser_rejects_malformed_thousands_grouping():
+    html = b"<table><tr><th>Metric</th><th>Value</th></tr><tr><th>Bad grouping</th><td>1,23</td></tr></table>"
+    table = inspect_publisher_tables(html)["tables"][0]
+    selector = {
+        "table_id": table["table_id"],
+        "table_fingerprint": table["table_fingerprint"],
+        "table_ordinal": 1,
+        "row_index": 1,
+        "column_index": 1,
+        "header_row_index": 0,
+        "expected_row_label": "Bad grouping",
+        "expected_column_header": "Value",
+    }
+    with pytest.raises(MacroReleaseTableError, match="invalid thousands grouping"):
+        extract_exact_numeric_cell(html, selector)
