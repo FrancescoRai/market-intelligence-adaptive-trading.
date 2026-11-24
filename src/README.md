@@ -26,7 +26,7 @@ Under `data/market/features/<symbol>/<timeframe>/`:
 - Swing events are usable only from `confirmed_at`, not from `pivot_time`.
 - Structure breaks are timestamped when the relevant closed candle becomes observable at the next bar open.
 - Regime labels: TREND, RANGE, COMPRESSION, EXPANSION, TRANSITION and UNKNOWN. Lookback/threshold parameters are configurable and must be validated per instrument/timeframe.\n- Equal High/Low liquidity pools are clustered using optional tick-size and ATR tolerances; their lifecycle emits ACTIVE interactions as TESTED, then terminal SWEPT or BROKEN states. INVALIDATED is not inferred without a separately specified rule.\n- Session ranges require an explicit JSON configuration (`config/sessions.example.json` is only a placeholder); timezone conversion uses IANA zones and handles DST. A session is published only after an observed bar open at/after its configured end.\n- Previous day/week/month levels currently use UTC calendar periods. They are not broker-session-aware levels; session definitions and broker holiday calendars remain future work.
-- Multi-timeframe context schema is versioned at `0.1.0`; each timeframe contributes only bars whose close is provably available at `as_of`, using the next bar open. Conflicting directional evidence is retained rather than voted.\n- Market State schema is versioned at `0.2.0`; `reference_levels` aggregates previous-period and completed session levels while preserving source-specific metadata and filtering each record by `available_at <= as_of`. The legacy `liquidity_levels` field remains available. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
+- Multi-timeframe context schema is versioned at `0.1.0`; each timeframe contributes only bars whose close is provably available at `as_of`, using the next bar open. Conflicting directional evidence is retained rather than voted.\n- Market State schema is versioned at `0.3.0`; `reference_levels` aggregates previous-period and completed session levels while preserving source-specific metadata and filtering each record by `available_at <= as_of`. The legacy `liquidity_levels` field remains available. Regime labels use a transparent heuristic based on directional efficiency and ATR ratio; thresholds are provisional, not calibrated. Direction and session remain `UNKNOWN`; volatility state is a simple companion label.
 - CFD tick volume is not represented as centralized underlying-market volume.
 - SQLite stores operational metadata; Parquet stores bars and quantitative outputs.
 - No LLM is required for these commands.
@@ -62,3 +62,10 @@ The implementation and tests have been committed but are not yet declared locall
 - Optional dependency: `pip install -e ".[pdf]"`.
 - `pdf_registry.py` records SHA-256, metadata, page count, page-level text and OCR-required coverage into atomic JSON reports.
 - It does not yet batch-import the 86 Library PDFs, perform OCR, interpret figures/tables, or extract semantic concepts/case studies.
+
+
+## Causal FVG integration
+- The shared three-candle FVG primitive is now part of `analyze-features`: the CLI writes `fvg_events.parquet` and includes point-in-time eligible events in `market_state.json` under `fair_value_gaps`.
+- Availability is the next candle open after the third candle, the first observable point at which its completed OHLC is known. Market State filters each event by `available_at <= as_of`.
+- This is a geometric base primitive only. It does not imply AMD qualification, BPR pairing, mitigation, a trade setup, or an order signal.
+- Market State schema: `0.3.0`. Tests added but not executed.
