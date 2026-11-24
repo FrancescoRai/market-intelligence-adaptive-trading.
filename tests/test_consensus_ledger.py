@@ -133,3 +133,9 @@ def test_consensus_payload_tampering_is_detected(tmp_path):
 
     with pytest.raises(ConsensusLedgerError, match="payload hash mismatch"):
         load_consensus_observations(tmp_path, as_of="2026-11-24T09:01:00Z")
+
+
+
+def test_consensus_requires_traceable_source_reference():
+    with pytest.raises(ConsensusLedgerError, match="source_reference"):
+        validate_consensus_observation(consensus_record(source_reference=None))
