@@ -2219,3 +2219,16 @@ Test aggiornati/scritti ma NON ESEGUITI.
 4. Proseguire Risk Gate solo con snapshot/semantiche broker verificabili; non simulare pending order o margine con formule inventate.
 
 Test scritti ma NON ESEGUITI. Non sono stati eseguiti import, lint, CLI, replay, backtest, CI/Actions, MT5, ordini o deployment.
+
+## Handoff — 24 novembre 2026: Episodic Memory derivata dal Causal Replay
+
+Il report di replay include ora:
+- `evidence_bundles` bullish/bearish per ogni cutoff, con evidenze supporting/contrary/neutral/unclassified. La direzione è classificata soltanto da campi espliciti; nessun voto o score.
+- `episodes` costruiti raggruppando sequenze contigue dello stesso scenario e stato. Gli ID sono deterministici e legati al replay sorgente.
+- Ogni episodio conserva scenario/ipotesi/stato, intervallo dei cutoff, timeframe disponibili, ID evidenze tecniche/macro, metadati delle evidenze, hash del macro graph, feature/dependencies, valutazioni trigger/invalidation iniziali/finali e disaccordi.
+- Decisione = NOT_RECORDED; outcome = NOT_EVALUATED; review = NOT_RECORDED. Non inferire operazioni o decisioni dal solo stato ACTIVE/WAITING.
+- `completeness=PARTIAL_REPLAY_EPISODE`: non è ancora la memoria HIME completa prevista dalla fonte.
+
+**Distinzione temporale importante:** `replay_cutoff_interval` registra i cutoff di conoscenza del replay, non il valid time di un evento di mercato. I singoli event_time restano nelle evidenze; available_at/retrieved_at restano nelle fonti archiviate. Non aggiungere timestamp fittizi.
+
+**Prossimi passi:** integrare Forecast/No-Trade Ledger e outcome evaluator con episodi decisionali distinti; registrare anche le decisioni di non-operatività; aggiungere trade events solo dopo un futuro gate di autorizzazione; implementare recupero esatto di casi storici per regime/volatilità/struttura/sessione/livelli/eventi/macro/metodologia, senza similarity score non validati. La memoria semantica resta opzionale e non sostituisce la memoria relazionale.
