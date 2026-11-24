@@ -65,6 +65,7 @@ def build_multi_timeframe_context(
                 trends = trends.intersection({"BULLISH", "BEARISH"})
                 if len(trends) > 1:
                     direction_status = "CONFLICTING_EVIDENCE"
+                    latest_event = None
                 elif len(trends) == 1:
                     direction = next(iter(trends))
                     direction_status = "AVAILABLE"
