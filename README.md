@@ -298,3 +298,10 @@ The analysis pipeline now also tracks first observed interactions with each FVG:
 - Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
 - Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
 - Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
+
+
+## Stato runtime — 24 novembre 2026
+
+La pipeline Market Intelligence include ora Market State 0.7.0, Evidence Graph 0.2.0, Evidence Bundle e Scenario Engine 0.2.0. Il comando analyze-mtf può valutare scenari configurati tramite --scenarios-config sul grafo unificato. Ogni condizione dichiara il proprio timeframe; la copertura delle sorgenti è mantenuta per timeframe; i dati mancanti producono INSUFFICIENT_DATA. Nessun voto tra timeframe, probabilità, score o autorizzazione operativa.
+
+La configurazione config/scenarios.example.json resta intenzionalmente vuota: non sono state inventate regole metodologiche. I test sono scritti ma NON ESEGUITI. Il gate docs/17 §32.4 resta aperto e gli adapter metodologici sono bloccati. MT5 resta read-only; nessun ordine o backtest è stato eseguito.
