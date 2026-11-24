@@ -104,7 +104,7 @@ def test_macro_evidence_graph_does_not_infer_direction_or_causality():
         "feature_dependencies": "EXPLICIT_ONLY",
         "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
         "consensus": "POINT_IN_TIME_OBSERVATION_ONLY; NO_DIRECTIONAL_INTERPRETATION",
-        "actuals": "MANUALLY_VERIFIED_TRANSCRIPTION_FROM_IMMUTABLE_OFFICIAL_RELEASE_EVIDENCE; NO_AUTOMATIC_EXTRACTION",
+        "actuals": "MANUALLY_REVIEWED_TRANSCRIPTION_OR_EXACT_FINGERPRINTED_PUBLISHER_TABLE_CELL; NO_FUZZY_MATCHING",
     }
 
 
@@ -539,3 +539,34 @@ def test_macro_graph_rejects_actual_linked_to_unlinked_release_identity():
 
     with pytest.raises(ValueError, match="explicit, non-unlinked release event version"):
         build_macro_evidence_graph(context)
+
+
+
+def test_macro_graph_preserves_exact_table_cell_extraction_evidence():
+    context = macro_context()
+    context["release_verifications"] = [release_verification()]
+    context["actual_observations"] = [_macro_actual_observation(
+        extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
+        extractor_version="macro-release-tables/0.1.0",
+        table_id="tbl_001_" + "a" * 16,
+        table_fingerprint="a" * 64,
+        table_caption="Table A",
+        table_ordinal=1,
+        row_index=2,
+        column_index=2,
+        header_row_index=1,
+        row_label="All items",
+        column_header="September 2026",
+        raw_cell_text="0.3",
+        numeric_prefix="",
+        numeric_suffix="",
+    )]
+
+    graph = build_macro_evidence_graph(context)
+    actual = next(
+        node for node in graph["nodes"]
+        if node["node_type"] == "MACRO_ACTUAL_OBSERVATION"
+    )
+    assert actual["payload"]["extraction_method"] == "PUBLISHER_HTML_TABLE_EXACT_CELL"
+    assert actual["payload"]["table_extraction"]["table_fingerprint"] == "a" * 64
+    assert actual["payload"]["table_extraction"]["row_label"] == "All items"
