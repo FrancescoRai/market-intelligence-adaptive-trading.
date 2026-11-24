@@ -97,6 +97,16 @@ def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
         write_treasury_snapshot,
     )
 
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "source_id": "SRC-TREASURY-DAILY-RATES-XML-2026-A",
+            "source_registry_status": "DISCOVERED",
+            "reason": "Review endpoint, field semantics, terms/licence and coverage before enabling acquisition.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
     settings.ensure_directories()
     retrieved_at = datetime.now(timezone.utc)
     try:
@@ -544,6 +554,11 @@ def build_parser() -> argparse.ArgumentParser:
     treasury.add_argument("--year", type=int, default=datetime.now(timezone.utc).year)
     treasury.add_argument("--curve", choices=("nominal", "real"), default="nominal")
     treasury.add_argument("--timeout", type=float, default=30.0)
+    treasury.add_argument(
+        "--source-verified",
+        action="store_true",
+        help="Conferma che endpoint, campi, termini/licenza e copertura siano stati revisionati",
+    )
     treasury.set_defaults(func=cmd_sync_treasury_rates)
     macro = sub.add_parser(
         "analyze-macro",
