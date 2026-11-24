@@ -992,3 +992,12 @@ Creato `src/market_intelligence/risk_engine.py`: calcolo puro e deterministico d
 Test scritti in `tests/test_risk_engine.py` per i casi principali. NON ESEGUITI. Nessun import, lint o CI/Actions.
 
 **Limiti espliciti:** non legge OpenPositionExposureSnapshot, non valuta margine, pending orders, rischio aggregato, drawdown, perdita giornaliera, correlazioni, spread o stato operativo; non è Risk Gate completo e non restituisce APPROVED. Il consumer deve bloccare ogni uso decisionale finché i controlli esterni non siano disponibili. Nessuna connessione MT5, persistenza o execution.
+
+
+### Risk Gate — contratto di ammissione portfolio (24 novembre 2026)
+
+Creato `docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md`. Il contratto separa candidate sizing, portfolio Risk Gate ed Execution Engine. Definisce stati ELIGIBLE_FOR_EXECUTION_REVIEW/BLOCKED/INSUFFICIENT_DATA/HUMAN_REVIEW_REQUIRED, input snapshot, risk policy versionata, aggregazione rischio stop-based, pending orders, margine post-trade, daily loss/drawdown e lineage auditabile.
+
+Gap runtime confermati: PendingOrderExposureSnapshot assente; margin estimator post-trade verificato assente; daily risk ledger/high-water mark assente; OpenPosition non contiene commission/residual cost; freshness adapter resta UNKNOWN; persistenza non implementata e A-015 non validato. Pertanto oggi il Gate non può legittimamente emettere ELIGIBLE_FOR_EXECUTION_REVIEW.
+
+**Nessun runtime Risk Gate creato:** docs/17 §32.4 vieta nuove modifiche runtime/adapter prima della chiusura documentale complessiva; gate NON CHIUSO. Nessun test/import/lint/CI o accesso MT5 eseguito.
