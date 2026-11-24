@@ -75,7 +75,7 @@ def build_evidence_graph(
         identity_columns = (identity_columns,) if isinstance(identity_columns, str) else identity_columns
         if frame is None or frame.empty:
             source_index[source_name] = {}
-            source_coverage[source_name] = {"input_rows": 0, "included_nodes": 0}
+            source_coverage[source_name] = {"eligible_rows": 0, "included_nodes": 0}
             continue
         required = set(identity_columns) | {available_column}
         if missing := sorted(required.difference(frame.columns)):
@@ -112,7 +112,7 @@ def build_evidence_graph(
             })
             identities[identity] = node_id
         source_index[source_name] = identities
-        source_coverage[source_name] = {"input_rows": input_rows, "included_nodes": len(identities)}
+        source_coverage[source_name] = {"eligible_rows": input_rows, "included_nodes": len(identities)}
 
     edges: list[dict] = []
     fvg_nodes = source_index.get("fair_value_gaps", {})
