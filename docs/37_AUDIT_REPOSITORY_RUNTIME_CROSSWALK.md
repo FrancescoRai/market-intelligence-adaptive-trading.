@@ -969,3 +969,17 @@ Nessun codice runtime/test modificato o eseguito. Prossimo passo: definire persi
 - Test scritti: `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py`; NON ESEGUITI.
 
 Il bridge non persiste ancora gli snapshot: A-015 non è validato e il protocollo append-only dovrà essere progettato separatamente. Non chiamare MT5 o eseguire il metodo senza autorizzazione esplicita.
+
+
+### Risk snapshots — persistenza append-only specificata (24 novembre 2026)
+
+Creato `docs/40_RISK_SNAPSHOT_PERSISTENCE_CONTRACT.md`. La specifica separa i record snapshot immutabili dal capture group che li collega; definisce hash canonici, ID stabili, retry idempotenti, collision handling, transazione atomica, membership, protezione UPDATE/DELETE, query point-in-time e retention/privacy.
+
+Decisioni rilevanti:
+- una capture può essere COMPLETE/PARTIAL/FAILED e conserva gli stati reali senza trasformare errori in valori zero;
+- gli snapshot mantengono i propri observed_at: la capture non presume atomicità degli endpoint MT5;
+- stesso ID + stesso hash è idempotente; stesso ID + hash diverso è conflitto con rollback, mai overwrite;
+- i payload raw completi non sono conservati per default; minimizzazione e pseudonimizzazione sono obbligatorie;
+- la futura scrittura del gruppo è una singola transazione SQLite, con trigger append-only e query read-only.
+
+**Non implementato:** nessuna tabella, migrazione v4, trigger o API storage aggiunti. A-015 resta non validato e blocca qualsiasi modifica schema. Nessun test/import/lint/CI o accesso MT5 eseguito.
