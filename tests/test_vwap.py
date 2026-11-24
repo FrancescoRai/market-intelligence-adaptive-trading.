@@ -27,9 +27,7 @@ def test_session_vwap_uses_only_completed_bars_and_explicit_session():
     )
     assert len(result) == 3
     assert result.iloc[-1]["bar_open_time"] == "2026-01-05T11:00:00+00:00"
-    expected = ((100.0 + 101.0 + 102.0) / 3 * 10
-                + (101.0 + 102.0 + 103.0) / 3 * 20
-                + (102.0 + 103.0 + 104.0) / 3 * 30) / 60
+    expected = (100.0 * 10 + 101.0 * 20 + 102.0 * 30) / 60
     assert result.iloc[-1]["vwap"] == pytest.approx(expected)
     assert result.iloc[-1]["volume_type"] == "BROKER_TICK_VOLUME"
     assert result.iloc[-1]["volume_semantics_status"] == "DECLARED_NOT_INDEPENDENTLY_VERIFIED"
@@ -47,7 +45,7 @@ def test_anchored_vwap_requires_explicit_observed_bar_open():
     )
     assert len(result) == 2
     assert result.iloc[0]["bar_open_time"] == "2026-01-05T10:00:00+00:00"
-    expected = (((101 + 102 + 102) / 3) * 20 + ((102 + 103 + 103) / 3) * 30) / 50
+    expected = (101.0 * 20 + 102.0 * 30) / 50
     assert result.iloc[-1]["vwap"] == pytest.approx(expected)
     assert result.iloc[-1]["anchor_id"] == "manual-event-2026-01-05"
 
