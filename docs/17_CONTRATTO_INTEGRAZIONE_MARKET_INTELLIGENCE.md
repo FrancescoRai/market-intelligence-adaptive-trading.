@@ -1343,3 +1343,10 @@ Macro Evidence Graph independently recomputes consensus pre-release status and r
 ### 51.6 Metric period versus publishing release period
 
 Actual records preserve `reference_period` (the period being measured) separately from `publisher_release_reference_period` (the period/report identified by the linked release page). They can differ for revisions published in later monthly releases. The latter is derived from the verified release record, never supplied by the caller. Revision chains preserve the measured metric period and semantics while allowing the publishing event/version and raw source evidence to change.
+
+
+### 51.7 Exact HTML table extraction primitive
+
+`macro_release_tables.py` provides a deterministic HTML table inspector and exact-cell extractor. A reviewed selector pins table ordinal + SHA-256 fingerprint, row/column coordinates and exact expected row/column labels. It fails closed if the table changes or labels do not match. Basic row/column spans are expanded. Numeric text is parsed without fuzzy matching or implicit unit conversion; raw cell text, numeric affixes, table fingerprint and coordinates are preserved in the actual ledger and graph.
+
+This is not yet a source-specific auto-mapping catalog. The user/operator must review the table inventory and define the selector and metric semantics. The verified release's primary captured page is the only current extraction source. Separate BLS Employment Summary Table pages require a linked supplementary-evidence artifact before they can be safely extracted. No real page has been run through this parser in the current static-only session.
