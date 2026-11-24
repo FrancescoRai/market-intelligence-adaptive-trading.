@@ -45,7 +45,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
 
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
-    observation_nodes: dict[str, dict[str, Any]] = {}
+    observation_nodes_by_version: dict[str, dict[str, Any]] = {}
+    observation_nodes_by_stable_id: dict[str, list[dict[str, Any]]] = {}
     series_counts: dict[str, int] = {}
 
     for record in observations:
@@ -56,8 +57,11 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro observation_id is required")
         if identity != stable_observation_id(record):
             raise ValueError("macro observation identity does not match its source fields")
-        if identity in observation_nodes:
-            raise ValueError(f"duplicate macro observation_id: {identity}")
+        version_identity = record.get("observation_version_id", identity)
+        if not isinstance(version_identity, str) or not version_identity:
+            raise ValueError("macro observation_version_id must be a non-empty string")
+        if version_identity in observation_nodes_by_version:
+            raise ValueError(f"duplicate macro observation_version_id: {version_identity}")
         if record.get("epistemic_class") != "OBSERVATION":
             raise ValueError("macro source node must have OBSERVATION epistemic class")
         if record.get("point_in_time_eligible") is not True:
@@ -93,10 +97,10 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro observation source_id, series_id and unit are required")
 
         node = {
-            "node_id": _node_id("observation", identity),
+            "node_id": _node_id("observation", version_identity),
             "node_type": "MACRO_OBSERVATION",
             "source_collection": "macro_observations",
-            "source_identity": identity,
+            "source_identity": version_identity,
             "instrument": "US_MACRO",
             "timeframe": "DAILY",
             "event_time": observation_date.isoformat(),
@@ -106,6 +110,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "detector_version": record.get("schema_version", "UNKNOWN"),
             "payload": {
                 "observation_id": identity,
+                "observation_version_id": version_identity,
                 "source_id": record["source_id"],
                 "series_id": record["series_id"],
                 "observation_date": observation_date.isoformat(),
@@ -119,7 +124,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "source_record_updated_at_raw": record.get("source_record_updated_at_raw"),
             },
         }
-        observation_nodes[identity] = node
+        observation_nodes_by_version[version_identity] = node
+        observation_nodes_by_stable_id.setdefault(identity, []).append(node)
         nodes.append(node)
         series_counts[record["series_id"]] = series_counts.get(record["series_id"], 0) + 1
 
@@ -164,7 +170,14 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("macro feature dependencies must be unique")
         dependency_nodes = []
         for dependency_id in dependencies:
-            dependency = observation_nodes.get(dependency_id)
+            dependency = observation_nodes_by_version.get(dependency_id)
+            if dependency is None:
+                stable_candidates = observation_nodes_by_stable_id.get(dependency_id, [])
+                if len(stable_candidates) > 1:
+                    raise ValueError(
+                        f"macro feature dependency is ambiguous across observation versions: {dependency_id}"
+                    )
+                dependency = stable_candidates[0] if stable_candidates else None
             if dependency is None:
                 raise ValueError(f"macro feature references missing observation: {dependency_id}")
             if dependency["event_time"] != observation_date.isoformat():
@@ -224,8 +237,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         "edge_count": len(edges),
         "source_coverage": {
             "macro_observations": {
-                "eligible_rows": len(observation_nodes),
-                "included_nodes": len(observation_nodes),
+                "eligible_rows": len(observation_nodes_by_version),
+                "included_nodes": len(observation_nodes_by_version),
                 "series_counts": dict(sorted(series_counts.items())),
             },
             "macro_features": {
