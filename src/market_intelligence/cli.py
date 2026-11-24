@@ -205,6 +205,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             features, efficiency_period=args.regime_efficiency_period,
             volatility_baseline_period=args.regime_baseline_period,
         )
+        analysis_as_of = utc_now()
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -213,12 +214,12 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "fvg_interactions": fvg_interactions,
                 "liquidity_pools": swing_pools,
             },
-            as_of=utc_now(), instrument=args.symbol, timeframe=args.timeframe,
+            as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
             reference_levels=all_reference_levels,
-            instrument=args.symbol, as_of=utc_now(), regime_frame=regime_frame,
+            instrument=args.symbol, as_of=analysis_as_of, regime_frame=regime_frame,
             broker=str(frame["broker_server"].iloc[-1]) if "broker_server" in frame.columns else None,
             data_quality="PASSED_LOCAL_OHLC_VALIDATION",
             missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],
