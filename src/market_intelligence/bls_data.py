@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import tempfile
 import urllib.error
 import urllib.request
 from typing import Any
@@ -53,12 +54,14 @@ def build_bls_request_payload(
 ) -> dict[str, Any]:
     if any(isinstance(value, bool) or not isinstance(value, int) for value in (start_year, end_year)):
         raise ValueError("BLS start_year and end_year must be integers")
-    if start_year < 1900 or end_year < start_year:
+    if start_year < 1900 or end_year < start_year or end_year > 9999:
         raise ValueError("Invalid BLS year range")
     if end_year - start_year + 1 > MAX_YEARS_PER_REQUEST:
         raise ValueError("BLS API v1 supports at most 10 years per request")
     if not isinstance(series_ids, (tuple, list)) or not series_ids:
         raise ValueError("At least one BLS series ID is required")
+    if not all(isinstance(item, str) and item for item in series_ids):
+        raise ValueError("BLS series IDs must be non-empty strings")
     if len(set(series_ids)) != len(series_ids):
         raise ValueError("BLS series IDs must be unique")
     unknown = sorted(set(series_ids).difference(BLS_SERIES))
@@ -276,9 +279,19 @@ def parse_bls_response(
 
 def _atomic_write(path: Path, payload: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_bytes(payload)
-    os.replace(temporary, path)
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", prefix=path.name + ".", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as temporary:
+            temporary.write(payload)
+            temporary.flush()
+            temporary_name = temporary.name
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
 
 
 def write_bls_snapshot(
@@ -340,10 +353,14 @@ def load_bls_snapshots(
     if root.is_symlink():
         raise BLSFeedError("BLS snapshot root cannot be a symlink")
     root_resolved = root.resolve()
-    records: list[dict[str, Any]] = []
+    records_by_identity: dict[str, dict[str, Any]] = {}
     payload_hashes = []
     snapshot_count = 0
     seen_snapshot_names = set()
+
+    raw_root = root / "raw"
+    if raw_root.is_symlink():
+        raise BLSFeedError("BLS raw snapshot directory cannot be a symlink")
 
     for snapshot_path in sorted(root.glob("bls_snapshot_*.json")):
         if snapshot_path.is_symlink() or snapshot_path.resolve().parent != root_resolved:
@@ -384,10 +401,19 @@ def load_bls_snapshots(
         if not isinstance(observations, list):
             raise BLSFeedError(f"BLS observations must be a list: {snapshot_path.name}")
         metadata = snapshot.get("metadata")
-        if not isinstance(metadata, dict) or metadata.get("retrieved_at") != snapshot.get("retrieved_at"):
+        if (
+            not isinstance(metadata, dict)
+            or metadata.get("retrieved_at") != snapshot.get("retrieved_at")
+            or metadata.get("source_id") != SOURCE_ID
+            or metadata.get("source_url") != API_URL
+        ):
             raise BLSFeedError(f"BLS snapshot metadata mismatch: {snapshot_path.name}")
         requested_ids = metadata.get("requested_series_ids")
-        if not isinstance(requested_ids, list) or not set(requested_ids).issubset(BLS_SERIES):
+        if (
+            not isinstance(requested_ids, list)
+            or not all(isinstance(item, str) for item in requested_ids)
+            or not set(requested_ids).issubset(BLS_SERIES)
+        ):
             raise BLSFeedError(f"BLS snapshot requested series are invalid: {snapshot_path.name}")
 
         snapshot_count += 1
@@ -408,10 +434,12 @@ def load_bls_snapshots(
             if record.get("observation_id") != stable_observation_id(record):
                 raise BLSFeedError(f"BLS observation identity mismatch: {snapshot_path.name}")
             if cutoff is None or retrieved_at <= cutoff:
-                records.append(record)
+                existing = records_by_identity.get(record["observation_id"])
+                if existing is None or record["available_at"] < existing["available_at"]:
+                    records_by_identity[record["observation_id"]] = record
         seen_snapshot_names.add(snapshot_path.name)
 
-    records.sort(key=lambda item: (
+    records = sorted(records_by_identity.values(), key=lambda item: (
         item["observation_date"], item["series_id"], item["available_at"], item["observation_id"]
     ))
     return records, {
