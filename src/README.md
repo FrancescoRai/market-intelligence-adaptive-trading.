@@ -274,3 +274,13 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Decision, outcome and review are explicitly NOT_RECORDED / NOT_EVALUATED. The schema is `PARTIAL_REPLAY_EPISODE`; it is not the complete HIME memory model.
 - Replay cutoff intervals are not mislabeled as market-event valid time. Event time remains on evidence records; original availability/retrieval timestamps remain in source archives.
 - Tests cover WAITING → ACTIVE segmentation and unclassified evidence preservation; authored but NOT EXECUTED.
+
+### BLS release schedule in causal replay
+
+- `replay-scenarios` loads verified local CPI and Employment Situation schedule snapshots from the BLS release-calendar archive.
+- At each cutoff it selects only event versions with `available_at <= cutoff`, retaining the latest known version per event ID.
+- Replay snapshots and episodes preserve event/version IDs, scheduled UTC/local time, timezone, first-seen availability and schedule hashes.
+- `actual_published_at` remains null and `actual_release_verified=false`; scheduled time is not treated as proof of publication.
+- Raw HTML and normalized snapshot files are included in replay input hashes. No network acquisition occurs during replay.
+- Tests cover schedule revision visibility at first-seen availability; authored but NOT EXECUTED.
+- Scope is limited to BLS CPI and Employment Situation. No actual publication detector, consensus/expected, surprise, PCE, FOMC or BEA calendar integration is implemented.
