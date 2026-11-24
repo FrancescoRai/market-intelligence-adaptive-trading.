@@ -217,10 +217,11 @@ def parse_bls_response(
                 if isinstance(item, dict) and (item.get("code") or item.get("text"))
             ]
             notes.extend([
+                f"BLS API data retrieval date: {retrieved_at.date().isoformat()}.",
                 "BLS API v1 retrieval time is first-seen system availability, not the release timestamp.",
                 "BLS API documentation reports a one-day lag between publication and API availability.",
                 "BLS API v1 returns observations and footnotes, not series metadata or historical vintage timestamps.",
-                "Cite the API retrieval date; BLS disclaims responsibility for downstream analysis after retrieval.",
+                "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
             ])
             observation = MacroObservation(
                 source_id=SOURCE_ID,
@@ -270,8 +271,8 @@ def parse_bls_response(
             "years_per_query": 10,
         },
         "terms_notice": (
-            "Cite API retrieval date and state that BLS cannot vouch for downstream "
-            "data or analyses after retrieval."
+            "Cite the API retrieval date and state: BLS.gov cannot vouch for the data "
+            "or analyses derived from these data after the data have been retrieved from BLS.gov."
         ),
     }
     return observations, metadata
