@@ -795,6 +795,8 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
     import hashlib
     import pandas as pd
     from .replay import build_scenario_replay, write_replay_report
+    from .bls_data import BLSFeedError, load_bls_snapshots
+    from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
 
     settings.ensure_directories()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
@@ -809,6 +811,23 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
 
     try:
         definitions = _load_scenario_definitions(args.scenarios_config)
+        treasury_root = settings.data_dir / "macro" / "treasury_rates"
+        bls_root = settings.data_dir / "macro" / "bls"
+        treasury_observations, _treasury_archive = load_treasury_snapshots(
+            treasury_root, as_of=None
+        )
+        bls_observations, _bls_archive = load_bls_snapshots(bls_root, as_of=None)
+        macro_observations = treasury_observations + bls_observations
+        for archive_name, archive_root in (
+            ("treasury", treasury_root), ("bls", bls_root),
+        ):
+            if archive_root.exists():
+                for archive_file in sorted(archive_root.rglob("*")):
+                    if archive_file.is_file() and not archive_file.is_symlink():
+                        relative = archive_file.relative_to(settings.data_dir).as_posix()
+                        input_hashes[f"macro:{archive_name}:{relative}"] = file_hash(
+                            archive_file
+                        )
         config_path = Path(args.scenarios_config)
         input_hashes["scenario_config"] = file_hash(config_path)
         for timeframe in timeframes:
@@ -847,13 +866,17 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
             step_bars=args.step_bars,
             max_snapshots=args.max_snapshots,
             input_hashes=input_hashes,
+            macro_observations=macro_observations,
         )
         target = (
             settings.data_dir / "replays" / safe_symbol
             / f"{report['replay_id']}.json"
         )
         write_replay_report(report, target)
-    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+    except (
+        ValueError, OSError, KeyError, json.JSONDecodeError,
+        BLSFeedError, TreasuryFeedError,
+    ) as exc:
         print(json.dumps({
             "status": "FAILED",
             "instrument": args.symbol,
@@ -866,6 +889,8 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
         "replay_id": report["replay_id"],
         "instrument": args.symbol,
         "snapshot_count": report["snapshot_count"],
+        "macro_observations_loaded": len(macro_observations),
+        "macro_context_included": report["parameters"]["macro_observations_included"],
         "scenario_status_counts": report["scenario_status_counts"],
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
