@@ -278,7 +278,7 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 ### BLS release schedule in causal replay
 
 - `replay-scenarios` loads verified local CPI and Employment Situation schedule snapshots from the BLS release-calendar archive.
-- At each cutoff it selects only event versions with `available_at <= cutoff`, retaining the latest known version per event ID.
+- At each cutoff it selects the latest complete schedule snapshot per release type whose retrieval time is <= cutoff, preserving event removals as well as revisions.
 - Replay snapshots and episodes preserve event/version IDs, scheduled UTC/local time, timezone, first-seen availability and schedule hashes.
 - `actual_published_at` remains null and `actual_release_verified=false`; scheduled time is not treated as proof of publication.
 - Raw HTML and normalized snapshot files are included in replay input hashes. No network acquisition occurs during replay.
