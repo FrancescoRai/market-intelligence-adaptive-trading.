@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 MARKET_STATE_SCHEMA_VERSION = "0.8.0"
-ANALYSIS_VERSION = "mie-0.1.0"
+ANALYSIS_VERSION = "mie-0.2.0"
 
 
 def build_market_state(
