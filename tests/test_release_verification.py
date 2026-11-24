@@ -277,3 +277,49 @@ def test_foreign_redirect_is_rejected_before_following():
             {},
             "https://example.com/redirected-release",
         )
+
+
+
+def test_release_verification_classifies_publisher_statement_and_derives_explicit_unlinked_version():
+    observed = datetime(2026, 11, 10, 13, 31, tzinfo=timezone.utc)
+    record = verify_release_page(
+        bls_page(),
+        publisher="BLS",
+        event_id="BLS_CPI:2026-10",
+        release_type="CPI",
+        expected_title="Consumer Price Index",
+        reference_period="2026-10",
+        reference_period_label="October 2026",
+        source_url=BLS_URL,
+        observed_at=observed,
+        scheduled_at=BLS_SCHEDULED,
+    )
+
+    assert record["schema_version"] == "macro-release-verification/0.2.0"
+    assert record["event_version_id"].startswith("derived-unlinked:")
+    assert record["event_version_link_status"] == "UNLINKED"
+    assert record["publisher_statement_kind"] == "EMBARGO_NOTICE"
+
+
+def test_release_verification_preserves_exact_calendar_version_reference():
+    observed = datetime(2026, 11, 10, 13, 31, tzinfo=timezone.utc)
+    record = verify_release_page(
+        bls_page(),
+        publisher="BLS",
+        event_id="BLS_CPI:2026-10",
+        release_type="CPI",
+        expected_title="Consumer Price Index",
+        reference_period="2026-10",
+        reference_period_label="October 2026",
+        source_url=BLS_URL,
+        observed_at=observed,
+        scheduled_at=BLS_SCHEDULED,
+        event_version_id="bls-event-version-exact",
+        event_version_source_id="SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+        event_version_link_status="VERIFIED_LOCAL_SCHEDULE_VERSION",
+    )
+
+    assert record["event_version_id"] == "bls-event-version-exact"
+    assert record["event_version_source_id"] == "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A"
+    assert record["event_version_link_status"] == "VERIFIED_LOCAL_SCHEDULE_VERSION"
+    assert record["publisher_statement_kind"] == "EMBARGO_NOTICE"
