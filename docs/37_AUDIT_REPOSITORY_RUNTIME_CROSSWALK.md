@@ -1022,3 +1022,13 @@ Creato `docs/43_MARGIN_ESTIMATION_CONTRACT.md`. Specifica input account/strument
 Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e point-in-time per deal/P&L, commissioni, swap, fee, depositi/prelievi/credit, rettifiche, trading-day calendar IANA/DST, daily loss, equity HWM, drawdown e riconciliazione broker. Distingue event_time da available_at e impedisce correzioni retroattive degli snapshot già emessi.
 
 **Gap runtime confermato:** nessun Daily Risk Ledger, nessuna formula daily loss approvata, nessun HWM riconciliato e nessuna trading-day policy verificata sul broker target. Docs/40 resta specifica non implementata; A-015 non validato. Risk Gate non può emettere ELIGIBLE_FOR_EXECUTION_REVIEW. Docs/17 §32.4 resta NON CHIUSO.
+
+
+
+### MIE pipeline — integrazione FVG causale (24 novembre 2026)
+
+- `src/market_intelligence/cli.py` ora invoca la primitive condivisa `detect_fair_value_gaps` durante `analyze-features`, aggiunge timeframe/source espliciti e persiste `fvg_events.parquet`.
+- `market_state.py` include `fair_value_gaps` filtrando gli eventi per `available_at <= as_of`; schema Market State aggiornato a `0.3.0`.
+- I test coprono filtro point-in-time e wiring CLI; sono stati aggiunti ma NON eseguiti.
+- Il rilevamento resta geometrico a tre candele. Non qualifica una fase AMD, non costruisce BPR, non dichiara mitigazione e non genera setup/ordini.
+- Chiarimento docs/17 §32.4: il gate continua a bloccare gli adapter metodologici; non blocca primitive comuni source-agnostic e loro integrazione nella pipeline generale.
