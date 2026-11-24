@@ -1719,3 +1719,15 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Event time e available_at restano distinti; eventi tardivi/correttivi non riscrivono snapshot storici. Query fallita non equivale a zero eventi; differenze non spiegate richiedono riconciliazione.
 - Nessun runtime o test aggiunto/eseguito; nessun accesso MT5. Docs/17 §32.4 resta NON CHIUSO; A-015 e persistenza docs/40 restano non validati/non implementati.
 - Prossimo passo: consolidare la review dei contratti Risk Gate docs/38–44 e i relativi crosswalk, identificare le dipendenze ancora mancanti, poi affrontare il gate documentale complessivo. Non implementare runtime/adapter finché docs/17 §32.4 non è formalmente chiuso.
+
+
+
+### Aggiornamento 2026-11-24 — FVG collegato alla pipeline MIE
+
+- Implementazione reale: `cli.py analyze-features` calcola la primitive FVG condivisa e salva `fvg_events.parquet`.
+- `market_state.py` integra gli eventi nella collection `fair_value_gaps`, filtrata su `available_at <= as_of`; schema `0.3.0`.
+- Test aggiunti in `tests/test_market_state.py` e `tests/test_cli.py`, NON ESEGUITI.
+- FVG resta geometrico e source-agnostic: nessuna qualificazione AMD/BPR, nessun setup/ordine.
+- Docs/17 §32.4 ora blocca gli adapter metodologici ma consente primitive condivise e integrazione pipeline. Non usare più il gate come blocco generale allo sviluppo del prodotto.
+- Prossimo lavoro: completare il lifecycle FVG condiviso (touch/partial mitigation/full mitigation/invalidation con definizioni separate e timestamp causali) e poi collegare la primitive nel grafo delle evidenze, prima di affrontare qualsiasi adapter proprietario.
+- Divieti invariati: non eseguire test/import/lint/CI/Actions, non chiamare MT5, non fare replay/backtest e non inviare ordini senza autorizzazione esplicita.
