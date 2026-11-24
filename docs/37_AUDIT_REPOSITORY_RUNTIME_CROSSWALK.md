@@ -909,3 +909,22 @@ Commit test: `6974c344f13fbefedca1cfc11452215026a5bd7e`, `dbb050ce9251422e24f3bf
 Commit runtime: `b1b16c4f240f6446b94ea4dc37304249a4996edd`.
 
 A-015 resta aperto fino all'esecuzione autorizzata e al superamento della suite.
+
+
+## Nuova linea bot — Risk Engine position sizing (24 novembre 2026)
+
+Per evitare che la roadmap resti assorbita dalla sola remediation infrastrutturale, è stata avviata una linea di progettazione del bot su un componente deterministico indipendente dagli adapter metodologici: il calcolo della dimensione candidata della posizione.
+
+Nuovo documento: `docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md`.
+
+Perimetro deliberatamente ristretto:
+- definisce input account/instrument/proposal e policy esplicita approvata dall'operatore;
+- specifica la perdita per lotto usando tick size e tick value avverso nella valuta conto, più un cost buffer esplicito;
+- prescrive aritmetica decimale, volume grid broker e arrotondamento esclusivamente per difetto;
+- distingue `SIZED_CANDIDATE` da qualsiasi approvazione finale;
+- blocca dati UNKNOWN/STALE, conversioni implicite e tick value non verificato;
+- elenca test deterministici e dipendenze da chiarire prima del runtime.
+
+Gap emerso: il campo storico `tick_value` in storage non è ancora dimostrato equivalente a `loss_tick_value_account_currency_per_lot`; prima dell'implementazione va verificata la semantica del dato MT5/broker e la valuta. Il position sizing non copre ancora margine, esposizione, drawdown, perdita giornaliera o correlazioni: questi restano nel Risk Gate completo.
+
+Stato: specifica iniziale pubblicata; nessun runtime/test modificato o eseguito; nessuna operatività autorizzata. La specifica non chiude A-015/A-016 né il gate metodologico docs/17 §32.4.
