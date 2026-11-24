@@ -10,7 +10,7 @@ def fake_symbol_info(symbol):
     return SimpleNamespace(
         point=0.01, digits=2, trade_tick_size=0.01,
         trade_tick_value=1.0, trade_tick_value_profit=1.0,
-        trade_tick_value_loss=0.9, contract_size=1.0,
+        trade_tick_value_loss=0.9, trade_contract_size=1.0,
         volume_min=0.01, volume_max=100.0, volume_step=0.01,
         trade_mode=4, trade_calc_mode=1,
         currency_base="USD", currency_profit="USD", currency_margin="USD",
