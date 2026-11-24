@@ -72,14 +72,12 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         if cutoff.tzinfo is None or cutoff.utcoffset() is None:
             raise ValueError("Macro as_of cutoff must be timezone-aware")
         cutoff = cutoff.astimezone(timezone.utc)
-        latest_release_versions = {}
-        for event in release_events:
-            current = latest_release_versions.get(event["event_id"])
-            if current is None or event["available_at"] > current["available_at"]:
-                latest_release_versions[event["event_id"]] = event
+        current_schedule_events = release_archive_metadata.get(
+            "current_schedule_events", []
+        )
         upcoming_release_events = sorted(
             (
-                event for event in latest_release_versions.values()
+                event for event in current_schedule_events
                 if datetime.fromisoformat(event["scheduled_at"].replace("Z", "+00:00")) >= cutoff
             ),
             key=lambda item: (item["scheduled_at"], item["event_id"]),
@@ -107,7 +105,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
             "schema_version": "bls-release-calendar-context/0.1.0",
             "source_archive": release_archive_metadata,
             "event_version_count": len(release_events),
-            "latest_event_count": len(latest_release_versions),
+            "current_schedule_event_count": len(current_schedule_events),
             "upcoming_events": upcoming_release_events,
             "limitations": [
                 "Scheduled timestamps are BLS calendar observations, not proof of actual publication.",
