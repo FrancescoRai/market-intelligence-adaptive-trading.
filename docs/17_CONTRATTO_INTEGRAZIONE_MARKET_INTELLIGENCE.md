@@ -972,7 +972,7 @@ Il primo data contract macro/intermarket è implementato in macro_data.py (schem
 
 Regole:
 - observation_date descrive il periodo/data di riferimento; non equivale al momento di pubblicazione o disponibilità.
-- published_at resta null quando la fonte non espone un timestamp verificato.
+- published_at resta null quando la fonte non espone un timestamp verificato. Campi provider come Atom updated possono essere conservati come raw metadata, ma non equivalgono automaticamente a published_at.
 - available_at può rappresentare il primo momento in cui il sistema ha osservato il record (FIRST_OBSERVED_BY_SYSTEM), oppure un timestamp di pubblicazione verificato. La base deve essere esplicita.
 - Un record FIRST_SEEN_SNAPSHOT_ONLY è utilizzabile soltanto per cutoff >= available_at. Non può ricostruire ciò che era noto prima della prima acquisizione.
 - Dati con available_at assente o temporal_integrity_status non ammesso non sono point-in-time eligible.
