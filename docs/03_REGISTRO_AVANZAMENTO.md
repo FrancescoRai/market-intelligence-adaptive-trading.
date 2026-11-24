@@ -2072,3 +2072,14 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 
 
 **Period semantics:** actual observations now distinguish `reference_period` (period measured) from `publisher_release_reference_period` (period/report of the publisher page). A later release can publish a revision for an earlier measured period; the two dates/period identifiers are not conflated. The graph checks the publisher period against the linked release record.
+
+
+## 2026-11-24 — A-063 Exact publisher HTML table extraction
+
+- Creato `macro_release_tables.py`: inventory tabelle HTML, fingerprint SHA-256, preview celle, espansione rowspan/colspan e selezione cella esatta tramite coordinate + label/header attesi.
+- Nuovi comandi `inspect-macro-release-tables --verification-id` e `extract-macro-actual --input ... --source-verified`.
+- L'estrazione rifiuta fingerprint cambiato, label non corrispondenti, nested table e testo non numerico; conserva raw cell text, coordinate, labels e affissi $/% senza conversioni.
+- Actual ledger e Macro Evidence Graph verificano che valore normalizzato e affissi coincidano con la cella raw.
+- Nessun fuzzy matching; mapping metriche source-specific CPI/PCE/Employment non ancora attivati. La pagina primaria verificata è l'unica sorgente corrente; le pagine separate BLS Employment Summary Table richiedono supplementary evidence linking.
+- Test sintetici aggiunti (`tests/test_macro_release_tables.py` e aggiornamenti actual/graph/CLI), NON ESEGUITI. Nessun HTML reale processato.
+- Commit principali: parser `b391af4`, rowspan fix `b2a473a`, ledger method `b29d618`, CLI `5aab687`, parser public numeric `ad80f67`, ledger consistency `6a7f823`, graph metadata `af53962`, import `cd92ba6`, CLI reserved `a5c62f2`, tests `5f08e33`, `6008c06`, `9b9e967`, `a5b57c6`, `28c139d`, `ac0b3e6`.
