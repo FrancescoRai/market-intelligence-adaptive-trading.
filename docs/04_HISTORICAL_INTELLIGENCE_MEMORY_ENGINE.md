@@ -251,3 +251,18 @@ Il perimetro resta parziale: solo BLS CPI ed Employment Situation. Non sono anco
 È disponibile il comando `search-replay-memory`, che recupera episodi dai report locali usando filtri esatti su strumento, scenario, stato, ipotesi e intervallo dei cutoff. Non usa embeddings o similarity ranking: la ricerca semantica resta un'estensione opzionale.
 
 Il comando verifica il replay_id rispetto al digest dei parametri e il collegamento episodio/replay. Non autentica crittograficamente il contenuto del report e lo dichiara nel risultato. La ricerca opera solo su `PARTIAL_REPLAY_EPISODE`; non equivale alla Historical Case Library completa.
+
+### Decision Memory e No-Trade Sessions — prima slice runtime
+
+Il modulo `decision_memory.py` aggiunge registri immutabili separati per decisioni e sessioni senza operazioni.
+
+**Decision Memory** conserva decision_at (valid time), recorded_at (transaction time), information_cutoff, attore, tipo decisione, motivazione, scenari e forecast considerati, analisi/evidenze, divergenze, valutazione del rischio, osservazione dello stato di autorizzazione e riferimenti di contesto.
+
+**No-Trade Session** conserva l'intervallo della sessione, la motivazione di chiusura, le decisioni collegate e il livello di verifica delle esecuzioni:
+- `NOT_VERIFIED`: non si può concludere che non siano avvenute esecuzioni;
+- `RECONCILED_ZERO`: richiede evidenze di riconciliazione;
+- `USER_ATTESTED_ZERO`: richiede l'identità di chi attesta.
+
+I record sono append-only con hash del payload e conflitto su ID riutilizzato. I forecast collegati devono esistere nel Forecast Ledger ed essere temporalmente compatibili. Le decisioni di tipo `TRADE_CANDIDATE` restano annotazioni decisionali: nessun ordine viene inviato o autorizzato dal modulo.
+
+Questa slice non implementa ancora Trade Memory, trade events, broker reconciliation automatica, review engine o Historical Case Library completa. Test scritti ma NON ESEGUITI.
