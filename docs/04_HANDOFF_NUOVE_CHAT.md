@@ -2678,3 +2678,5 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Commit A-073 ultimo verificato: `a3c0ee6bd108484354491953fc59370adf067a3f`. Il codice è stato aggiunto in commit precedenti; test scritti ma NON ESEGUITI. Ultimo controllo statico conferma modulo, CLI, Evidence Graph, Market State e test presenti.
 
 - Test TPO aggiuntivo: `test_tpo_does_not_publish_unclosed_final_bar` (NON ESEGUITO), commit `95bbddeaea378b44de65b12975e124a88f4abbf3`.
+
+- Ultimo HEAD verificato dopo la riconciliazione dei documenti A-073: `3456abeb687f0fea72e115863fb2fc72da073418`. Non eseguire test o comandi senza autorizzazione esplicita.
