@@ -1407,3 +1407,17 @@ Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max s
 - actual_published_at resta null e actual_release_verified false: nessuna inferenza da scheduled_at.
 
 **Stato:** codice e test scritti, NON ESEGUITI. Nessuna verifica runtime. Perimetro limitato a CPI/Employment Situation; detector actual publication, consensus/surprise, BEA/PCE/FOMC e altri eventi restano mancanti.
+
+## A-056 — Gli episodi replay non erano recuperabili tramite filtri relazionali
+
+**Rischio:** gli episodi erano incorporati nei report ma non esisteva un punto di accesso locale per recuperare casi per strumento, scenario, stato, ipotesi e intervallo temporale. La ricerca semantica non deve essere introdotta prima di una base relazionale verificabile.
+
+**Modifica:**
+- Nuovo `episodic_memory.py` con filtri esatti su report locali `data/replays`.
+- CLI `search-replay-memory` con strumento obbligatorio e filtri scenario/status/hypothesis/time/limit.
+- Verifica replay_id dal digest dei parametri e collegamento episodio → replay sorgente.
+- Nessun embedding, vector store o similarity ranking.
+
+**Limite di integrità:** il digest verifica i parametri del replay, non autentica il contenuto del file report. Il risultato lo dichiara esplicitamente. La ricerca restituisce solo `PARTIAL_REPLAY_EPISODE`; decisioni, outcome e review non vengono inventati.
+
+Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
