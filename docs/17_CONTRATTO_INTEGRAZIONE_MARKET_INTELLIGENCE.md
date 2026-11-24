@@ -1391,3 +1391,8 @@ Limiti: nessun VWAP bands, weekly/monthly, Volume Profile, TPO, POC/VAH/VAL/HVN/
 ### Chiarimento governance — 24 novembre 2026
 
 A-068/A-070 hanno introdotto esclusivamente un valutatore generico di predicati dichiarativi e il relativo collegamento tecnico alla CLI. Non sono stati inseriti predicate Wyckoff/ICT/SMC/CRT/IPDA, né logiche TrendSurfer/AMD/Contrarian, né schede operative precompilate. Il template resta vuoto. Questo componente non costituisce approvazione di alcun adapter metodologico e **non chiude il gate §32.4**: ogni adapter proprietario resta bloccato finché la review trasversale, i contratti e i test richiesti non sono completati e approvati.
+
+
+### Stato implementazione runtime — 24 novembre 2026
+
+È disponibile una prima proxy per sessione da barre OHLC. La MIE deve esporla esclusivamente come `BAR_VOLUME_PROXY_AT_PRICE`; non deve trasformarla in Volume Profile trade-level né in TPO. La funzione usa un prezzo rappresentativo per barra e quindi perde la distribuzione intrabar. L'uso del campo MT5 `tick_volume` resta broker-specific e non verificato indipendentemente. Per i dettagli e i limiti consultare la sezione 20 di docs/29. GAP-D01 resta aperto.
