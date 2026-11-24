@@ -267,6 +267,7 @@ def test_graph_registers_bar_volume_profile_bins_as_proxy_evidence():
             "profile_id": "profile-1", "bin_index": 100,
             "available_at": timestamp, "metric_namespace": "BAR_VOLUME_PROXY_AT_PRICE",
             "poc_price": 100.5, "volume_type": "BROKER_TICK_VOLUME",
+            "source": "MT5_BROKER_CFD", "detector_version": "bar-price-profile/0.1.0",
         }])},
         as_of=timestamp.isoformat(), instrument="XAUUSD", timeframe="M15",
     )
