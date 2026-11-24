@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from market_intelligence.macro_data import stable_observation_id
 from market_intelligence.treasury_rates import (
     SOURCE_ID,
     TreasuryFeedError,
@@ -161,3 +162,23 @@ def test_load_treasury_snapshots_filters_future_records_and_archive_metadata(tmp
     assert archive["snapshot_count"] == 0
     assert archive["observation_record_count"] == 0
     assert archive["raw_payload_hashes_verified"] is False
+
+
+
+def test_treasury_snapshot_loader_rejects_normalized_record_tampering_with_rehashed_identity(tmp_path):
+    retrieved = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+    _, snapshot_path = write_treasury_snapshot(
+        NOMINAL_XML, observations, metadata, tmp_path
+    )
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    record = snapshot["observations"][0]
+    record["value"] = "99.99"
+    record["raw_value"] = "99.99"
+    record["observation_id"] = stable_observation_id(record)
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+
+    with pytest.raises(TreasuryFeedError, match="does not match raw XML"):
+        load_treasury_snapshots(tmp_path)
