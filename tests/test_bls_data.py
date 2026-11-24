@@ -222,3 +222,23 @@ def test_bls_snapshot_loader_fails_on_raw_payload_tampering(tmp_path):
 
     with pytest.raises(BLSFeedError, match="hash mismatch"):
         load_bls_snapshots(tmp_path)
+
+
+
+def test_bls_loader_rejects_conflicting_same_time_observation_versions(tmp_path):
+    raw_first = payload()
+    first, first_meta = parse_bls_response(
+        raw_first, start_year=2026, end_year=2026, retrieved_at=RETRIEVED
+    )
+    write_bls_snapshot(raw_first, first, first_meta, tmp_path)
+
+    revised_payload = json.loads(payload())
+    revised_payload["Results"][0]["series"][1]["data"][0]["footnotes"][0]["text"] = "Revised."
+    raw_second = json.dumps(revised_payload).encode()
+    second, second_meta = parse_bls_response(
+        raw_second, start_year=2026, end_year=2026, retrieved_at=RETRIEVED
+    )
+    write_bls_snapshot(raw_second, second, second_meta, tmp_path)
+
+    with pytest.raises(BLSFeedError, match="Conflicting BLS records"):
+        load_bls_snapshots(tmp_path)
