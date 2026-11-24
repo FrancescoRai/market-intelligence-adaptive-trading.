@@ -1401,7 +1401,7 @@ Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max s
 
 **Modifica:**
 - Il replay riceve versioni BLS CPI/Employment Situation dal loader locale raw-to-normalized.
-- A ogni cutoff seleziona solo versioni con first-seen available_at <= cutoff e la versione più recente per event_id nota in quel momento.
+- A ogni cutoff seleziona lo snapshot completo più recente per release type con retrieved_at <= cutoff; in questo modo sono rappresentate anche le rimozioni di eventi, non soltanto le revisioni.
 - Il report conserva schedule events/upcoming, timezone, available_at, event/version IDs e hash in un dominio separato dal macro observation graph.
 - Episodic Memory conserva versioni di schedule osservate durante l'episodio e hash/event IDs ai cutoff iniziale/finale.
 - actual_published_at resta null e actual_release_verified false: nessuna inferenza da scheduled_at.
