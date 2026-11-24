@@ -238,7 +238,11 @@ def build_market_state(
         "scenarios": list(scenarios or []),
         "uncertainties": [
             "Regime labels are heuristic and not statistically calibrated.",
-            "Direction is the latest causal structural trend on the supplied timeframe; it is not multi-timeframe alignment or a trade signal.",
+            (
+                "Direction is the latest causal structural trend on the supplied timeframe; it is not a trade signal."
+                if multi_timeframe_context is None else
+                "The single-timeframe direction and multi-timeframe context are separate views; neither is a trade signal."
+            ),
             "Session classification is not implemented yet.",
             *(
                 ["Multi-timeframe structure is conflicting; no consensus direction is selected."]
