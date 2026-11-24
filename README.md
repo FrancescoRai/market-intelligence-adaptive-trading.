@@ -316,3 +316,8 @@ Il comando analyze-macro legge soltanto snapshot Treasury locali con raw payload
 
 
 Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot Treasury locali e produce 2s10s nominal slope e 10Y breakeven proxy nel file data/macro/macro_context.json. I test restano non eseguiti; nessun download live dichiarato.
+
+
+### Macro Evidence Graph — lineage delle feature Treasury (24 novembre 2026)
+
+`analyze-macro` ora include nel `macro_context.json` un grafo separato `US_MACRO_DAILY`: osservazioni Treasury `OBSERVATION`, feature curve `CALCULATION` e archi `DERIVED_FROM` sugli ID esatti degli input. Il grafo verifica identità, provenienza, cutoff e dipendenze; non produce direzione o causalità e non è ancora fuso nei grafi intraday/MTF. Test aggiunti ma NON ESEGUITI.
