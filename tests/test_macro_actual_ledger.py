@@ -164,6 +164,7 @@ def test_actual_ledger_cutoff_excludes_values_not_yet_transcribed(tmp_path):
 
 def test_actual_ledger_accepts_fingerprinted_exact_table_extraction():
     record = validate_macro_actual_observation(actual_record(
+        value="0.5",
         extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
         extractor_version="macro-release-tables/0.1.0",
         table_id="tbl_001_" + "a" * 16,
