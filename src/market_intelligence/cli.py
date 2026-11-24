@@ -912,6 +912,36 @@ def cmd_replay_scenarios(args: argparse.Namespace) -> int:
 
 
 
+
+def cmd_search_replay_memory(args: argparse.Namespace) -> int:
+    """Retrieve partial replay episodes by exact local filters; no similarity ranking."""
+    from .episodic_memory import search_replay_episodes
+
+    settings.ensure_directories()
+    try:
+        result = search_replay_episodes(
+            settings.data_dir / "replays",
+            instrument=args.symbol,
+            scenario_id=args.scenario_id,
+            status=args.status,
+            hypothesis=args.hypothesis,
+            start_at=args.start_at,
+            end_at=args.end_at,
+            limit=args.limit,
+        )
+    except (ValueError, OSError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    result["status"] = "SUCCESS"
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+
 def cmd_forecast_report(args: argparse.Namespace) -> int:
     """Build descriptive forecast/no-trade outcome summaries from the local ledger."""
     from .forecast_analytics import build_forecast_quality_report
@@ -1001,6 +1031,18 @@ def build_parser() -> argparse.ArgumentParser:
     replay_scenarios.add_argument("--max-snapshots", type=int, default=2000)
     replay_scenarios.add_argument("--scenarios-config", required=True)
     replay_scenarios.set_defaults(func=cmd_replay_scenarios)
+    search_memory = sub.add_parser(
+        "search-replay-memory",
+        help="Recupera episodi storici di replay con filtri esatti locali",
+    )
+    search_memory.add_argument("--symbol", required=True)
+    search_memory.add_argument("--scenario-id", default=None)
+    search_memory.add_argument("--status", default=None)
+    search_memory.add_argument("--hypothesis", choices=("BULLISH", "BEARISH", "NEUTRAL"), default=None)
+    search_memory.add_argument("--start-at", default=None, help="Cutoff iniziale ISO-8601 timezone-aware")
+    search_memory.add_argument("--end-at", default=None, help="Cutoff finale ISO-8601 timezone-aware")
+    search_memory.add_argument("--limit", type=int, default=50)
+    search_memory.set_defaults(func=cmd_search_replay_memory)
     evaluate_forecast = sub.add_parser(
         "evaluate-forecast", help="Valuta un forecast congelato usando solo barre chiuse locali"
     )
