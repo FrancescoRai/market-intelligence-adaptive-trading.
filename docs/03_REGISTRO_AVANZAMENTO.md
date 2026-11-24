@@ -1781,3 +1781,17 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Test aggiunto per September/Sept.; NON ESEGUITO. Nessuna installazione dipendenze o import.
 - Audit A-045 in docs/37; docs/02, docs/17 e tests README aggiornati.
 - Ulteriore hardening: loader verifica che nomi file snapshot/raw corrispondano a retrieval timestamp e SHA-256; rifiuta due snapshot della stessa pagina con timestamp identico per non rendere ambiguo l'ordine. Nessun test eseguito.
+
+
+
+## 2026-11-24 — Visione Market Intelligence 360° e prima slice Forecast Ledger
+
+- Consolidata nel Blueprint docs/11 la visione vincolante: market context multi-day/multi-timeframe con storico precedente all'avvio, macro/Fed/Cina/geopolitica, intermarket, corporate drivers Nasdaq, options/dealer positioning quando verificabili, prospettive retail/istituzionale/experienced trader, scenari pre-evento, no-trade intelligence e learning loop senza look-ahead.
+- Precisato che win rate non è obiettivo isolato: valutare expectancy netta, profit factor, payoff, drawdown, costi, slippage, rischio di coda e stabilità fuori campione; nessuna promessa di profitti continui.
+- Consolidato il ruolo delle tre famiglie Pine senza autorizzare adapter: Contrarian Level Strength PRO v20 FIX, AMD, TrendSurfer 8.6/8.67 (discrepanza ancora aperta). Riuso di primitive condivise, provenance, lifecycle, invalidazioni e anti-double-counting. Gate docs/17 §32.4 resta NON CHIUSO.
+- Registrata la valutazione selettiva della repository Jakeschincariol/day-trader-skill: pattern scanner/news/alerts/risk/workflow come riferimenti; non importare il sistema Claude/Alpaca/Yahoo in blocco; limiti del random time-machine esplicitati.
+- Aggiunto src/market_intelligence/forecast_ledger.py: persistenza file-based di forecast e NO_TRADE immutabili, cutoff informativo, evidence refs, hash SHA-256 e outcome separati dopo il termine dell'orizzonte.
+- Aggiunto tests/test_forecast_ledger.py con casi per immutabilità/idempotenza, no-trade, cutoff, timestamp timezone-aware, conflitti ID, outcome post-horizon e rilevamento tampering.
+- Aggiornati Blueprint, specifica Macro Surveillance, contratto MIE, README sorgenti, Audit Crosswalk e Handoff.
+- Limiti: ledger non ancora collegato a CLI/Scenario Engine; non è calibrazione né causal replay; macro Treasury/BLS resta parziale e Source Registry DISCOVERED; options/news/corporate feeds non implementati; adapter Pine bloccati dal gate.
+- Nessun test, import, lint, replay, backtest, GitHub Actions/CI, download live, connessione MT5, ordine o deployment eseguito.
