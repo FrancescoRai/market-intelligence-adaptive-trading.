@@ -50,6 +50,19 @@ def test_bls_cpi_schedule_parser_creates_eastern_time_and_first_seen_versions():
     assert first["actual_release_verified"] is False
 
 
+def test_bls_schedule_parser_month_names_are_locale_independent():
+    html = schedule_html(
+        cpi_date="Sept. 11, 2026",
+        include_second=False,
+    ).replace(b"November 2026", b"September 2026")
+    events, _ = parse_bls_release_schedule(
+        html, release_type="CPI", retrieved_at=RETRIEVED_1
+    )
+
+    assert events[0]["reference_period"] == "2026-09"
+    assert events[0]["scheduled_local"] == "2026-09-11T08:30:00"
+
+
 def test_bls_schedule_parser_applies_daylight_saving_offset():
     html = schedule_html(cpi_date="Mar. 17, 2027", include_second=False)
     events, _ = parse_bls_release_schedule(
