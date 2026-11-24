@@ -1,7 +1,7 @@
 """Canonical, point-in-time-aware records for macro and intermarket observations."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -17,6 +17,8 @@ def _aware_utc(value: datetime | None, field_name: str, *, required: bool = Fals
         if required:
             raise ValueError(f"{field_name} is required")
         return None
+    if not isinstance(value, datetime):
+        raise ValueError(f"{field_name} must be a datetime")
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{field_name} must be timezone-aware")
     return value.astimezone(timezone.utc)
@@ -76,10 +78,18 @@ class MacroObservation:
         object.__setattr__(self, "available_at", available)
         object.__setattr__(self, "published_at", published)
 
+        for field_name in ("vintage_start", "vintage_end"):
+            vintage = getattr(self, field_name)
+            if vintage is not None and (
+                not isinstance(vintage, date) or isinstance(vintage, datetime)
+            ):
+                raise ValueError(f"{field_name} must be a date")
         if self.vintage_start and self.vintage_end and self.vintage_start > self.vintage_end:
             raise ValueError("vintage_start cannot be after vintage_end")
         if self.revision_sequence is not None and (
-            isinstance(self.revision_sequence, bool) or self.revision_sequence < 0
+            isinstance(self.revision_sequence, bool)
+            or not isinstance(self.revision_sequence, int)
+            or self.revision_sequence < 0
         ):
             raise ValueError("revision_sequence must be a non-negative integer")
         if available is not None and available > retrieved:
