@@ -1335,6 +1335,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .vwap import build_session_vwap
     from .volume_profile import build_session_bar_volume_profile
     from .tpo_profile import build_session_bar_range_tpo
+    from .initial_balance import build_session_initial_balance
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1471,6 +1472,31 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 tie_break=tpo_payload.get("tie_break", "LOWEST_PRICE"),
                 source=tpo_source,
             )
+        initial_balance = pd.DataFrame()
+        if args.initial_balance_config:
+            ib_path = Path(args.initial_balance_config)
+            if not ib_path.exists():
+                raise ValueError(f"Initial Balance config not found: {ib_path}")
+            ib_payload = json.loads(ib_path.read_text(encoding="utf-8"))
+            if not isinstance(ib_payload, dict) or ib_payload.get("schema_version") != "initial-balance-config/0.1.0":
+                raise ValueError("Unsupported Initial Balance config schema_version")
+            if not session_config:
+                raise ValueError("Initial Balance requires --sessions-config with explicit session windows")
+            ib_source = (
+                "MT5_BROKER_CFD:" + str(frame["broker_server"].iloc[-1])
+                if "broker_server" in frame.columns
+                and pd.notna(frame["broker_server"].iloc[-1])
+                and str(frame["broker_server"].iloc[-1]).strip()
+                else "MT5_BROKER_CFD:SERVER_UNVERIFIED"
+            )
+            initial_balance = build_session_initial_balance(
+                frame, session_config, instrument=args.symbol,
+                as_of=analysis_as_of,
+                initial_balance_minutes=ib_payload.get("initial_balance_minutes", 60),
+                bar_interval_minutes=ib_payload.get("bar_interval_minutes"),
+                tick_size=ib_payload.get("tick_size"),
+                source=ib_source,
+            )
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -1483,6 +1509,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "vwap_references": vwap_references,
                 "bar_volume_profile": bar_volume_profile,
                 "bar_range_tpo": bar_range_tpo,
+                "initial_balance": initial_balance,
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
@@ -1518,6 +1545,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             vwap_references=vwap_references,
             bar_volume_profile=bar_volume_profile,
             bar_range_tpo=bar_range_tpo,
+            initial_balance=initial_balance,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1537,6 +1565,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "vwap_file": (vwap_references, "vwap_references.parquet"),
         "bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet"),
         "bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet"),
+        "initial_balance_file": (initial_balance, "initial_balance.parquet"),
         "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
@@ -1566,6 +1595,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "vwap_references": len(vwap_references),
         "bar_volume_profile_bins": len(bar_volume_profile),
         "bar_range_tpo_bins": len(bar_range_tpo),
+        "initial_balance_sessions": len(initial_balance),
+        "initial_balance_status": (str(initial_balance["status"].iloc[-1]) if not initial_balance.empty else "NOT_CONFIGURED"),
         "bar_range_tpo_namespace": (str(bar_range_tpo["metric_namespace"].iloc[0]) if not bar_range_tpo.empty else "NOT_CONFIGURED"),
         "bar_volume_profile_namespace": (str(bar_volume_profile["metric_namespace"].iloc[0]) if not bar_volume_profile.empty else "NOT_CONFIGURED"),
         "methodology_applicability": [
@@ -2107,6 +2138,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
     analyze.add_argument("--profile-config", default=None, help="JSON esplicito per il profilo proxy da volume OHLC; richiede --sessions-config")
     analyze.add_argument("--tpo-config", default=None, help="JSON per TPO proxy da range OHLC e bracket temporali; richiede --sessions-config")
+    analyze.add_argument("--initial-balance-config", default=None, help="JSON per livelli Initial Balance; richiede --sessions-config e timeframe barra esplicito")
     analyze.add_argument("--scenarios-config", default=None, help="JSON con scenari e condizioni esplicite")
     analyze.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed e predicati espliciti")
     analyze.set_defaults(func=cmd_analyze_features)
