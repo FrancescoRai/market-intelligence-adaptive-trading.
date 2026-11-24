@@ -74,8 +74,20 @@ class MT5Adapter:
 
         observed_at = utc_now()
         account = self.mt5.account_info()
-        instrument = self.mt5.symbol_info(symbol)
         positions = self.mt5.positions_get()
+
+        requested_symbols = {symbol}
+        if positions is not None:
+            requested_symbols.update(
+                position_symbol
+                for position in positions
+                if isinstance((position_symbol := getattr(position, "symbol", None)), str)
+                and position_symbol
+            )
+        instrument_info = {
+            item: self.mt5.symbol_info(item)
+            for item in sorted(requested_symbols)
+        }
         received_at = utc_now()
 
         broker = getattr(account, "company", None) if account is not None else None
@@ -95,13 +107,17 @@ class MT5Adapter:
         if buy_type is None or sell_type is None:
             raise MT5Unavailable("Costanti MT5 POSITION_TYPE_BUY/SELL non disponibili")
 
-        return (
-            build_account_snapshot(account, **common),
-            build_instrument_risk_snapshot(instrument, symbol=symbol, **common),
-            build_open_position_snapshot(
-                positions, buy_type=buy_type, sell_type=sell_type, **common
-            ),
+        account_snapshot = build_account_snapshot(account, **common)
+        instrument_snapshots = tuple(
+            build_instrument_risk_snapshot(
+                info, symbol=item, **common
+            )
+            for item, info in instrument_info.items()
         )
+        exposure_snapshot = build_open_position_snapshot(
+            positions, buy_type=buy_type, sell_type=sell_type, **common
+        )
+        return account_snapshot, instrument_snapshots, exposure_snapshot
 
     def fetch_rates(self, symbol: str, timeframe: str, bars: int,
                     last_closed_bar_time: str | None = None):
