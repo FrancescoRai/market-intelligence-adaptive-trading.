@@ -966,6 +966,22 @@ L'estensione multi-timeframe resta una capacità infrastrutturale dichiarativa e
 
 Questa integrazione è ammessa dal §32.4 perché riusa evidenze source-agnostic e condizioni dichiarate dall'utente; non autorizza adapter TrendSurfer/AMD/Contrarian o regole proprietarie. Test deterministici aggiunti ma NON ESEGUITI.
 
+### 32.6 Contratto MacroObservation e first-seen temporal integrity
+
+Il primo data contract macro/intermarket è implementato in macro_data.py (schema macro-observation/0.1.0). Ogni osservazione conserva almeno source_id, source_name, source_url, series_id, observation_date, valore Decimal, unità, frequenza, geografia, retrieved_at, available_at, published_at, vintage, revision metadata, availability basis, temporal integrity status, epistemic class e raw source locator.
+
+Regole:
+- observation_date descrive il periodo/data di riferimento; non equivale al momento di pubblicazione o disponibilità.
+- published_at resta null quando la fonte non espone un timestamp verificato.
+- available_at può rappresentare il primo momento in cui il sistema ha osservato il record (FIRST_OBSERVED_BY_SYSTEM), oppure un timestamp di pubblicazione verificato. La base deve essere esplicita.
+- Un record FIRST_SEEN_SNAPSHOT_ONLY è utilizzabile soltanto per cutoff >= available_at. Non può ricostruire ciò che era noto prima della prima acquisizione.
+- Dati con available_at assente o temporal_integrity_status non ammesso non sono point-in-time eligible.
+- Revisioni/vintage non vanno inventate: quando la fonte non le espone, i campi restano null e lo snapshot raw è conservato.
+- I valori numerici usano Decimal e unità esplicite; nessuna conversione implicita.
+- Il contratto descrive osservazioni, non interpretazioni, forecast, consensus o decisioni.
+
+Il primo adapter Treasury utilizza questo contratto e mantiene il limite della fonte. La presenza dell'adapter non chiude GAP-I01/I02 e non autorizza l'integrazione di segnali macro nell'Opportunity/Risk Engine.
+
 ## 33. Piano di test causali
 
 La specifica eseguibile dei casi deterministici è in docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md. Include fixture/aspettative per FVG/BPR, sweep, Reference Registry/OB, trend/momentum, rejection/acceptance, ATR, sessioni, volume, event graph e idempotenza.
