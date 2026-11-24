@@ -203,7 +203,7 @@ def test_no_trade_session_must_reference_existing_decisions(tmp_path):
 
 def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(tmp_path):
     record_decision(tmp_path, decision_record())
-    outside = no_trade_session(session_end_at="2026-11-24T12:59:00Z")
+    outside = no_trade_session(session_start_at="2026-11-24T13:01:00Z")
     with pytest.raises(DecisionMemoryError, match="outside its interval"):
         record_no_trade_session(tmp_path, outside)
 
