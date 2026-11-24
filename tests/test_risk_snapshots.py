@@ -154,7 +154,9 @@ def test_position_without_stop_keeps_stop_missing_and_does_not_invent_risk():
     assert snapshot.query_status == "SUCCESS"
     assert snapshot.coverage == "COMPLETE"
     assert snapshot.positions[0].side == "LONG"
-    assert snapshot.positions[0].stop_loss == Decimal("0.0")
+    assert snapshot.positions[0].stop_loss_raw == Decimal("0.0")
+    assert snapshot.positions[0].stop_loss is None
+    assert snapshot.positions[0].stop_loss_status == "NOT_SET"
 
 
 def test_position_with_missing_required_fields_marks_partial_coverage():
