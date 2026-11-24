@@ -244,4 +244,9 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 ## Market Intelligence pipeline — FVG integration
 
-The shared causal three-candle FVG detector is now wired into `analyze-features`. The command persists `fvg_events.parquet` and includes only events available by the Market State cutoff in the `fair_value_gaps` collection. This is a source-agnostic geometric primitive, not an AMD adapter, BPR detector, trade signal or execution instruction. Market State schema is now `0.3.0`; deterministic tests were added but not executed.
+The shared causal three-candle FVG detector is now wired into `analyze-features`. The command persists `fvg_events.parquet` and includes only events available by the Market State cutoff in the `fair_value_gaps` collection. This is a source-agnostic geometric primitive, not an AMD adapter, BPR detector, trade signal or execution instruction. Market State schema is now `0.4.0`; deterministic tests were added but not executed.
+
+
+### FVG interaction lifecycle
+
+The analysis pipeline now also tracks first observed interactions with each FVG: zone interaction, midpoint reached, far edge reached, and close beyond the far edge. It persists `fvg_interactions.parquet` and exposes the point-in-time-filtered event stream in Market State. Events become available at the next observed bar open after the interaction candle; only the first occurrence of each event type is emitted per FVG. These are observations, not semantic mitigation/invalidation labels or trade signals. Tests were added and remain unexecuted.
