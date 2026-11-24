@@ -2420,3 +2420,8 @@ Completata una tranche source-agnostic sul contratto di verifica release:
 Test scritti ma NON ESEGUITI. Nessuna acquisizione live, nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment.
 
 **Prossimo lavoro concreto:** implementare il provider-neutral Consensus Observation Ledger append-only con identità rigorosa di evento/metric/unit/reference period, source/provider family, first_seen_at/available_at e cutoff eligibility; poi Decimal Surprise e prior revision delta. Non selezionare né attivare provider a pagamento. In parallelo, definire News & Geopolitical Intelligence come dominio separato. Risk Gate resta vincolato a pending-order exposure, margin estimation e daily risk ledger.
+
+
+### A-060 — follow-up di validazione statica
+
+Ulteriore hardening del Macro Evidence Graph: accetta esplicitamente soltanto gli schemi release v0.1/v0.2; un linkage locale dichiarato verificato deve includere il source ID; una release eleggibile pubblicamente non può avere classificazione publisher `NONE`. Aggiunti test per linkage nel grafo, source ID mancante e gate CLI BLS. Commit: `4ca3c6e`, `bdcb0a0`, `a8f431a`. Test NON ESEGUITI.
