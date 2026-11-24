@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from market_intelligence.evidence_graph import build_evidence_graph
+from market_intelligence.evidence_graph import build_evidence_graph, merge_evidence_graphs
 
 
 def test_graph_links_only_explicit_fvg_and_structure_references():
@@ -132,3 +132,59 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
         "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
     }
+
+
+
+def test_merge_evidence_graphs_preserves_timeframe_and_filters_future_nodes():
+    cutoff = "2026-01-01T02:00:00+00:00"
+    graphs = {
+        "H1": {
+            "instrument": "EURUSD", "timeframe": "H1",
+            "as_of": cutoff,
+            "source_coverage": {"swing_points": {"eligible_rows": 1, "included_nodes": 1}},
+            "nodes": [
+                {"node_id": "h1-known", "source_collection": "swing_points",
+                 "available_at": "2026-01-01T01:00:00+00:00"},
+                {"node_id": "h1-future", "source_collection": "swing_points",
+                 "available_at": "2026-01-01T03:00:00+00:00"},
+            ],
+            "edges": [],
+        },
+        "M15": {
+            "instrument": "EURUSD", "timeframe": "M15",
+            "as_of": cutoff,
+            "source_coverage": {"fair_value_gaps": {"eligible_rows": 1, "included_nodes": 1}},
+            "nodes": [
+                {"node_id": "m15-known", "source_collection": "fair_value_gaps",
+                 "available_at": "2026-01-01T01:45:00+00:00"},
+            ],
+            "edges": [],
+        },
+    }
+
+    merged = merge_evidence_graphs(graphs, as_of=cutoff, instrument="EURUSD")
+
+    assert merged["timeframe"] == "MULTI"
+    assert merged["timeframes"] == ["H1", "M15"]
+    assert {node["node_id"] for node in merged["nodes"]} == {"h1-known", "m15-known"}
+    assert merged["source_coverage"]["swing_points"]["included_nodes"] == 1
+    assert merged["relationship_policy"]["cross_timeframe_directional_voting"] == "PROHIBITED"
+
+
+def test_merge_evidence_graphs_rejects_duplicate_node_ids():
+    base = {
+        "instrument": "EURUSD", "as_of": "2026-01-01T01:00:00+00:00",
+        "source_coverage": {}, "edges": [],
+    }
+    graphs = {
+        "H1": {**base, "timeframe": "H1", "nodes": [{
+            "node_id": "duplicate", "available_at": "2026-01-01T00:30:00+00:00"
+        }]},
+        "M15": {**base, "timeframe": "M15", "nodes": [{
+            "node_id": "duplicate", "available_at": "2026-01-01T00:45:00+00:00"
+        }]},
+    }
+    with pytest.raises(ValueError, match="Duplicate evidence node ID"):
+        merge_evidence_graphs(
+            graphs, as_of="2026-01-01T01:00:00+00:00", instrument="EURUSD"
+        )
