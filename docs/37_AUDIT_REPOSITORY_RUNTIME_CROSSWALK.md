@@ -1052,3 +1052,12 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 - CLI `analyze-features` genera il grafo e lo include nel Market State; entrambi usano lo stesso cutoff `analysis_as_of`. Market State schema `0.5.0`.
 - Test aggiunti in `tests/test_evidence_graph.py` e aggiornati i test Market State/CLI. Non eseguiti.
 - Stato: codice presente, integrazione presente, validazione runtime NON eseguita. Nessun MT5/ordine/replay/backtest/CI.
+
+
+### Estensione Evidence Graph — liquidity lifecycle e reference levels (24 novembre 2026)
+
+- Il grafo include ora `liquidity_state_events` e `reference_levels` oltre alle fonti della prima tranche.
+- Gli eventi di stato liquidità sono disponibili dal proprio `event_time` e sono collegati al pool tramite `level_id` esplicito (`OBSERVES_LIQUIDITY_POOL_STATE`).
+- Previous-period e session levels entrano come nodi `REFERENCE_LEVEL` con il rispettivo `available_at`.
+- Gli ID dei nodi sono ora scoped per source collection, instrument e timeframe, così non collidono quando si aggregano grafi multi-strumento/timeframe.
+- Aggiunti test per edge liquidità→pool e inclusione reference levels; NON ESEGUITI.
