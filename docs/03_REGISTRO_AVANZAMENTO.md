@@ -2236,3 +2236,14 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit A-073:** modulo `b1b5f3b31e96610ec12ab856ae8f11b1bec57d29`; test `e20f360da9ff313406149dea3bdfd6b78f61b0c0`; hardening validazione `3c9e66117a65a6f9d3b2f5cc70986e3164e751cb`, cutoff sessione `690f46b46832e1b4ed5c2e100a2e1297b5a18cac`, availability `14d2c6d1d2735e9fd8b82c158dbfe5ce5ce3099d`; Evidence Graph `1c964bcc2d780988ee705c46a20ef06457427134`; Market State `a45f5b7a142b27c78b5b790aa513b9ac773fbe91`, uncertainty `4a204b79b96ee5a5aa3ad472bdf8f5bddfe73853`; CLI `6e31b7e4c664434fa3f3490540c517b273cc3e1f`; config `f91da4dfe3b291a8765eaf5f7bd26d858254fa9a`; test Evidence Graph `30a0822ef9fea5a2acf07097b3dd2999243d7a20`, schema `5013bb139d5e49c28d72cb41e7c9fa2e82830b20`; test Market State `41d6d4a636edb1d52b94e12a438df6fe2f8cfab4`; test CLI `429088a34246992513018e55808fe0d287ff1a95`.
 
 - Test aggiuntivo per non pubblicare la barra finale non chiusa: `95bbddeaea378b44de65b12975e124a88f4abbf3`. Verifica statica finale dei file A-073: modulo, 6 test TPO, config, Evidence Graph 0.5.0, Market State 0.12.0, CLI e integrazioni presenti. HEAD al momento dell'aggiornamento: `3456abeb687f0fea72e115863fb2fc72da073418`.
+
+## 2026-11-24 — A-074: Initial Balance con controllo di copertura
+
+- **Capability:** livelli sessionali IB High/Low/Mid/Range, range in tick e stato di copertura.
+- **Implementazione:** `src/market_intelligence/initial_balance.py`, `build_session_initial_balance()`, schema `initial-balance-ohlc/0.1.0`; durata IB e intervallo barra espliciti, verifica di ogni apertura attesa e della chiusura tramite barra successiva, stati DEVELOPING/COMPLETE/INSUFFICIENT_DATA.
+- **Integrazione:** CLI `analyze-features --initial-balance-config config/initial_balance.example.json --sessions-config <sessioni.json>`; output `initial_balance.parquet`; Evidence Graph 0.6.0 (`INITIAL_BALANCE`); Market State 0.13.0 / MIE 0.7.0.
+- **Limite:** range OHLC descrittivo; nessuna inferenza di acceptance/rejection, direzione o breakout valido. Gap e barre mancanti non vengono interpolati. Tick size e timeframe devono corrispondere al feed.
+- **Test:** `tests/test_initial_balance.py` (5 test), copertura Evidence Graph, Market State e CLI. NON ESEGUITI.
+- **Non implementati:** range extension/IB breakout metrics, acceptance/rejection, composite IB, confronti OOS.
+- **GAP:** GAP-D01 resta aperto e SOURCES_IDENTIFIED.
+- **Non eseguito:** nessun import, test, lint, CLI, acquisizione dati, replay, backtest, GitHub Actions, MT5, ordine o deployment.
