@@ -406,3 +406,28 @@ Limiti: storage iniziale file-based JSON, non SQLite; nessuna CLI o integrazione
 The first Market History Context slice is now implemented in src/market_intelligence/market_history.py and wired into analyze-mtf. For each available timeframe it aggregates closed bars into daily, weekly and monthly calendar periods, using the next observed bar open as proof that the prior bar close was available. It preserves OHLC, bar count, period return/range and last regime/volatility fields when present. The CLI exposes --history-days (default 90) and --history-timezone (default UTC); output is included in multi_timeframe_context.json.
 
 Calendar periods are explicitly not broker sessions. Session/holiday calendars, historical analogues, Wyckoff/AMD phase interpretation and point-in-time macro/news/options archives are not implemented by this slice. Contract tests exist in tests/test_market_history.py but are NOT EXECUTED.
+
+
+## Macro Release Verification, Consensus & Surprise — design update (24 novembre 2026)
+
+Il calendario programmato non è la prova che un comunicato sia stato pubblicato. La nuova specifica `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md` separa schedule, timestamp dichiarato dal publisher, prima osservazione del sistema, disponibilità point-in-time e actual publication timestamp verificato.
+
+Nuovi publisher candidati:
+- **BEA:** schedule ufficiale e release pages per GDP (advance/second/third), Personal Income and Outlays/PCE e commercio. I comunicati osservati espongono embargo date/time, titolo e periodo; il timestamp dichiarato va conservato separatamente da first_seen_at.
+- **Federal Reserve:** FOMC statement, implementation note, press conference, SEP e minutes sono eventi/documenti distinti. Le minutes non ereditano il timestamp della decisione.
+- **BLS:** l'attuale calendario CPI/Employment Situation resta solo schedule; serve un verificatore dei comunicati effettivi e dei rispettivi reference period.
+
+Consensus:
+- nessun provider è stato ancora selezionato;
+- Finance Calendar è candidato da valutare, non dipendenza approvata;
+- forecast blend, survey consensus, provider consensus e model estimate sono classi differenti;
+- i record storici senza un available_at pre-release verificato non sono utilizzabili in replay point-in-time.
+
+Surprise:
+- calcolo solo con metric ID, periodo, unità, seasonal adjustment, rate basis e release stage compatibili;
+- Decimal; nessuna conversione implicita;
+- revisioni del dato precedente separate dalla sorpresa sul dato corrente;
+- z-score solo con distribuzione storica stabile e point-in-time;
+- surprise è una misura, non un segnale direzionale o un'autorizzazione al trade.
+
+Nessun account o abbonamento Finance Calendar è stato creato e nessuna acquisizione live è stata eseguita. Implementazione runtime ancora pending.
