@@ -2,7 +2,13 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
+from market_intelligence.bls_data import (
+    API_URL, BLS_SERIES, SOURCE_ID, observation_version_id,
+)
+from market_intelligence.macro_data import MacroObservation, stable_observation_id
 from market_intelligence.replay import build_scenario_replay, write_replay_report
 
 
@@ -100,6 +106,51 @@ def test_replay_includes_separate_empty_macro_graph_when_archive_is_empty():
     assert macro["node_count"] == 0
     assert macro["edge_count"] == 0
     assert macro["latest_features"] == []
+
+
+
+def test_replay_macro_observation_enters_only_at_first_seen_availability():
+    spec = BLS_SERIES["CUSR0000SA0"]
+    retrieved_at = datetime(2026, 11, 24, 13, 15, tzinfo=timezone.utc)
+    observation = MacroObservation(
+        source_id=SOURCE_ID,
+        source_name="U.S. Bureau of Labor Statistics — Public Data API v1",
+        source_url=API_URL,
+        series_id="BLS_CUSR0000SA0",
+        series_label=spec["label"],
+        observation_date=date(2026, 10, 1),
+        value=Decimal("100.0"),
+        unit=spec["unit"],
+        frequency=spec["frequency"],
+        geography="US",
+        retrieved_at=retrieved_at,
+        available_at=retrieved_at,
+        published_at=None,
+        availability_basis="FIRST_OBSERVED_BY_SYSTEM",
+        temporal_integrity_status="FIRST_SEEN_SNAPSHOT_ONLY",
+        epistemic_class="OBSERVATION",
+        raw_value="100.0",
+        source_record_id="CUSR0000SA0:2026:M10",
+    )
+    record = observation.to_record()
+    record["observation_id"] = stable_observation_id(record)
+    record["observation_version_id"] = observation_version_id(record)
+
+    report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+        macro_observations=[record],
+    )
+    assert report["snapshots"][0]["macro_context"]["node_count"] == 0
+    assert report["snapshots"][1]["macro_context"]["node_count"] == 1
+    assert report["snapshots"][1]["macro_context"]["latest_features"] == []
+
 
 
 def test_replay_marks_macro_context_not_included_when_not_supplied():
