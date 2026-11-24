@@ -1767,3 +1767,8 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Fonti ufficiali verificate: BLS CPI schedule, Employment Situation schedule, dissemination policy (PFEI 08:30 Eastern Time). BLS ICS non usato perché content type text/calendar non verificabile nell'ambiente; BEA adapter non implementato.
 - Source Registry resta DISCOVERED; nessun fetch live eseguito. A-044 aggiunto a docs/37; docs/02, docs/17, docs/33, README, src README e tests README aggiornati.
 - Nessun import/test/lint/CI/Actions/replay/backtest/MT5/ordine/deployment eseguito.
+
+### Hardening A-044 — stato schedule corrente e URL canonico
+
+- Il loader espone separatamente storico versioni e current_schedule_events, derivato dall'ultima snapshot conosciuta per ciascuna pagina. analyze-macro calcola le prossime release dal set corrente; eventi non più presenti non restano erroneamente imminenti. L'assenza non viene chiamata cancellazione.
+- Corretto l'endpoint BLS Employment Situation con la capitalizzazione canonica `empSit.htm`, verificata sulla pagina ufficiale. Nessun download live eseguito.
