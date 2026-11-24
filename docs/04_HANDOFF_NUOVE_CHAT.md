@@ -2551,3 +2551,27 @@ Commit:
 - test: `3c840ee98d1fa564eee20108ddfac15f44f9df64`.
 
 **Prossima attività concreta:** costruire il collegamento multi-timeframe tra contesto superiore, struttura intermedia e struttura operativa, conservando divergenze e disponibilità temporale. Non convertire una direzione singola in decisione operativa.
+
+## Handoff — 24 novembre 2026: A-067 Multi-Timeframe Context v0.3.0
+
+Il modulo multi_timeframe.py esisteva già, ma la review ha rilevato che:
+1. gli eventi strutturali erano filtrati soltanto con il cutoff globale as_of, non con il timestamp fino al quale la barra completata di quel timeframe era effettivamente disponibile;
+2. un conflitto di direzione allo stesso timestamp poteva lasciare esposto un evento selezionato arbitrariamente;
+3. l'accordo tra le sole direzioni presenti poteva apparire completo anche quando un altro timeframe non aveva evidenza direzionale.
+
+A-067 corregge questi punti:
+- ogni timeframe usa il proprio ultimo bar_available_at come limite causale per gli eventi;
+- eventi con timestamp nullo o successivo a tale limite sono esclusi;
+- conflitti nello stesso timeframe generano direction_status=CONFLICTING_EVIDENCE e non selezionano un evento rappresentativo;
+- conflitti tra timeframe restano espliciti;
+- un timeframe privo di direzione rende l'aggregato PARTIAL_DIRECTIONAL_EVIDENCE, non un consenso artificiale;
+- nessun voto di maggioranza e nessuna direzione viene convertita in trade.
+
+Schema multi-timeframe-context/0.3.0. Test deterministici aggiunti ma NON ESEGUITI. Nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+Commit:
+- implementazione: 8e237e2cbaedace0857a3b3deacac3e9fd7d53fa;
+- test: 1e6fd957f6fdf02c5d41210adefeec444ae86835;
+- hardening del conflitto: 4c3b9273e404616d574aa00ff8283724cd7e95dd.
+
+**Prossima attività concreta:** esaminare e collegare il Methodology Engine al contesto multi-timeframe: ogni metodologia deve dichiarare applicabilità, evidenze, contraddizioni, orizzonte e informazioni mancanti, senza fondere Wyckoff, ICT/SMC, CRT, IPDA/AMD, Price Action e gli altri framework in un punteggio unico.
