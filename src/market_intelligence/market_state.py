@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.9.0"
-ANALYSIS_VERSION = "mie-0.3.0"
+MARKET_STATE_SCHEMA_VERSION = "0.10.0"
+ANALYSIS_VERSION = "mie-0.4.0"
 
 
 def build_market_state(
@@ -34,6 +34,7 @@ def build_market_state(
     scenarios: list[dict] | None = None,
     multi_timeframe_context: dict | None = None,
     methodology_assessments: list[dict] | None = None,
+    vwap_references: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -95,6 +96,19 @@ def build_market_state(
         selected = selected.sort_values(time_column).tail(limit)
         clean = selected.astype(object).where(pd.notna(selected), None)
         return json.loads(clean.to_json(orient="records", date_format="iso"))
+
+    available_vwap = vwap_references.copy() if vwap_references is not None else pd.DataFrame()
+    if not available_vwap.empty:
+        if "available_at" not in available_vwap.columns:
+            raise ValueError("VWAP references require available_at")
+        available_vwap["available_at"] = pd.to_datetime(
+            available_vwap["available_at"], utc=True, errors="coerce"
+        )
+        if available_vwap["available_at"].isna().any():
+            raise ValueError("VWAP references contain invalid available_at")
+        available_vwap = available_vwap.loc[
+            available_vwap["available_at"] <= pd.Timestamp(as_of)
+        ]
 
     available_levels = liquidity_levels.copy()
     if not available_levels.empty:
@@ -230,6 +244,7 @@ def build_market_state(
         "evidence_bundles": list(evidence_bundles or []),
         "multi_timeframe_context": multi_timeframe_context,
         "methodology_assessments": list(methodology_assessments or []),
+        "vwap_references": records(available_vwap, "available_at"),
         "evidence_graph": evidence_graph or {
             "schema_version": "evidence-graph/0.2.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
@@ -244,6 +259,15 @@ def build_market_state(
                 "The single-timeframe direction and multi-timeframe context are separate views; neither is a trade signal."
             ),
             "Session classification is not implemented yet.",
+            *(
+                ["VWAP volume semantics are feed-specific and have not been independently verified."]
+                if not available_vwap.empty
+                and "volume_semantics_status" in available_vwap.columns
+                and available_vwap["volume_semantics_status"].eq(
+                    "DECLARED_NOT_INDEPENDENTLY_VERIFIED"
+                ).any()
+                else []
+            ),
             *(
                 ["Multi-timeframe structure is conflicting; no consensus direction is selected."]
                 if multi_timeframe_context is not None
