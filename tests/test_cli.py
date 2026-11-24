@@ -247,3 +247,13 @@ def test_analyze_macro_loads_bls_observations_into_macro_graph():
     assert "load_bls_snapshots(bls_root, as_of=as_of)" in source
     assert "context[\"source_observations\"].extend(bls_records)" in source
     assert "context[\"evidence_graph\"] = build_macro_evidence_graph(context)" in source
+
+
+
+def test_analyze_macro_builds_bls_features_before_macro_evidence_graph():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .bls_features import build_bls_macro_features" in source
+    assert "bls_feature_context = build_bls_macro_features(bls_records, as_of=as_of)" in source
+    assert 'context["features"].extend(bls_feature_context["features"])' in source
+    assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
