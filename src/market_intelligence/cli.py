@@ -472,8 +472,10 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
                 "expected_row_label", "expected_column_header",
             )
         })
-        expected_cell_text = payload.get("expected_cell_text")
-        if expected_cell_text is not None and expected_cell_text != extraction["raw_cell_text"]:
+        expected_cell_text = payload["expected_cell_text"]
+        if not isinstance(expected_cell_text, str) or not expected_cell_text.strip():
+            raise ValueError("expected_cell_text must be a non-empty string")
+        if expected_cell_text != extraction["raw_cell_text"]:
             raise ValueError("selected publisher cell does not match expected_cell_text")
 
         record_fields = (
