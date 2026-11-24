@@ -111,7 +111,6 @@ def test_decision_rejects_unscoped_external_approval_and_execution_claim(tmp_pat
     with pytest.raises(DecisionMemoryError, match="cannot claim an execution"):
         record_decision(tmp_path, execution)
 
-\n
 def test_external_approval_requires_cutoff_available_evidence_reference(tmp_path):
     approval = decision_record(
         decision_type="TRADE_CANDIDATE",
@@ -160,7 +159,6 @@ def test_reconciled_zero_requires_evidence_and_user_attestation_requires_identit
     with pytest.raises(DecisionMemoryError, match="attested_by"):
         record_no_trade_session(tmp_path, attested)
 
-\n
 def test_decision_forecast_reference_uses_separate_forecast_ledger_root(tmp_path):
     forecast_root = tmp_path / "forecast_ledger"
     record_forecast(forecast_root, {
@@ -203,7 +201,6 @@ def test_no_trade_session_must_reference_existing_decisions(tmp_path):
     with pytest.raises(DecisionMemoryError, match="unavailable"):
         record_no_trade_session(tmp_path, no_trade_session())
 
-\n
 def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(tmp_path):
     record_decision(tmp_path, decision_record())
     outside = no_trade_session(session_end_at="2026-11-24T12:59:00Z")
@@ -219,7 +216,6 @@ def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(
         record_no_trade_session(tmp_path, mismatch)
 
 
-\n
 def test_documented_decision_memory_examples_satisfy_record_contracts(tmp_path):
     from pathlib import Path
 
