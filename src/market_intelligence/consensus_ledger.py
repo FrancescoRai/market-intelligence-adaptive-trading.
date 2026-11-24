@@ -101,7 +101,7 @@ def validate_consensus_observation(record: dict) -> dict:
         "event_id", "event_version_id", "metric_id", "measure_definition",
         "unit", "reference_period", "seasonal_adjustment", "rate_basis",
         "release_stage", "provider_id", "source_family_id", "source_edition_id",
-        "aggregation_method",
+        "aggregation_method", "source_reference",
     ):
         result[field] = _nonempty(result.get(field), field)
     result["event_id"] = _id(result["event_id"], "event_id")
