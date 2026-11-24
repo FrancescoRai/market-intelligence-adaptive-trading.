@@ -360,3 +360,5 @@ Non implementati: trade-level Volume-at-Price, TPO/Market Profile, composite/wee
 CLI: `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`; output `bar_range_tpo.parquet`. Evidence Graph 0.5.0; Market State 0.12.0; MIE 0.6.0.
 
 Non implementati: trade-level TPO, Initial Balance, single prints, poor highs/lows, excess, composite profiles, developing profile history, acceptance/rejection e value migration. GAP-D01 resta aperto e la proxy non ne soddisfa il criterio di chiusura. Test aggiunti ma NON ESEGUITI.
+
+**Aggiornamento successivo:** la lista sopra descriveva lo stato alla tranche A-072. Il TPO proxy OHLC è stato aggiunto nella tranche A-073 (§21); resta non trade-level e non exchange-grade.
