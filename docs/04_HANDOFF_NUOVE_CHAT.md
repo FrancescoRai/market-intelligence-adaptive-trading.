@@ -2612,3 +2612,24 @@ Commit A-069:
 - validazione cutoff e strumento: `009fc236c5c3ad7a01cbf586b53591c1097990d0`.
 
 **Prossima attività:** collegare l'Evidence Graph reale e il flusso di orchestrazione al runtime metodologico; quindi creare le prime schede fonte revisionate per le metodologie e i tre indicatori TrendSurfer Pro 8.6, AMD e Contrarian Level Strength PRO v20 FIX. Non promuovere regole a operative senza provenienza e verifica.
+
+
+## Handoff — 24 novembre 2026: A-070 Methodology Runtime nella CLI
+
+Il runtime metodologico è collegato alle due vie di analisi:
+- `analyze-features --methodologies-config path.json`: valuta le regole contro il singolo Evidence Graph e include `methodology_assessments` nello snapshot Market State.
+- `analyze-mtf --methodologies-config path.json`: valuta le regole contro il grafo unificato MULTI e aggiunge assessment/stato al file `multi_timeframe_context.json`.
+
+Loader: `_load_methodology_runtime_rules` in `src/market_intelligence/cli.py`. Config schema `methodology-runtime-config/0.1.0`; esempio vuoto `config/methodologies.example.json`. I predicati supportano campi annidati come `payload.resulting_trend`; per regole multi-timeframe ogni predicato deve specificare il proprio timeframe.
+
+Il template è vuoto intenzionalmente: nessuna regola Wyckoff/ICT/CRT/IPDA o dei tre indicatori va inventata. Prima servono estratti verificati, pagina e variante fonte, formalizzazione e review. Il motore non produce probabilità né trade signals.
+
+Test CLI aggiunti ma NON ESEGUITI. Nessun test/import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+Commit:
+- CLI integration: `5062424b279e2f5f1f9b6714a493267d27b99873`;
+- config scope validation: `31f243a51a0fd2000331cd83f1cbae2468499339`;
+- empty config template: `c14e9610df50df6cfa3c51b5fdb1b359bf86791a`;
+- tests: `f90436ddc9b6b38cbc26fde7e8590b26e752acc6`, `0fb64806d914dd98ec42ccbd6a5932fe1d8a37bc`.
+
+**Prossima attività concreta:** esaminare il formato reale dei nodi Evidence Graph e delle tre sorgenti indicatori; costruire i primi adapter di evidenza source-backed e le relative schede di regola, senza inventare semantiche mancanti.
