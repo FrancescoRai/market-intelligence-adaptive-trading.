@@ -2312,3 +2312,5 @@ Sono filtri esatti, senza embeddings/similarity. Le sessioni restano dichiarazio
 `search_replay_episodes` accetta ora `decision_root` e `forecast_root`. La ricerca CLI `search-replay-memory` li passa entrambi e restituisce `decision_memory_linkage` per ogni episodio.
 
 Criteri di collegamento esatti: stesso source_replay_id, scenario_id, strumento e decision_at dentro replay_cutoff_interval. Le No-Trade Sessions sono incluse solo se referenziano una decisione collegata e se i relativi intervalli si sovrappongono. È una vista di query; il report immutabile non viene modificato. NOT_RECORDED non prova che non sia stata presa una decisione.
+
+La vista `decision_memory_linkage` include ora anche i forecast e gli outcome raggiungibili dai `forecast_refs` delle decisioni collegate: episodio → decisione → forecast → outcome. Gli outcome restano record immutabili separati; CONDITION_MET/CONDITION_NOT_MET non rappresentano P&L, win rate o edge.
