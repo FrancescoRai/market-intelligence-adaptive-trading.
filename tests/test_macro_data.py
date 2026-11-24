@@ -80,6 +80,7 @@ def test_macro_observation_rejects_first_seen_status_without_first_seen_basis():
 def test_macro_observation_rejects_publication_availability_before_release():
     with pytest.raises(ValueError, match="cannot precede published_at"):
         observation(
+            retrieved_at=datetime(2026, 11, 24, 12, 2, tzinfo=timezone.utc),
             published_at=datetime(2026, 11, 24, 12, 1, tzinfo=timezone.utc),
             available_at=datetime(2026, 11, 24, 12, tzinfo=timezone.utc),
             availability_basis="SOURCE_PUBLICATION_TIME",
