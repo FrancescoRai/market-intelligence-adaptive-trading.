@@ -266,3 +266,10 @@ def test_analyze_macro_status_uses_combined_treasury_and_bls_features():
     assert 'context["status"] = "AVAILABLE" if context["features"] else "INSUFFICIENT_DATA"' in source
     assert 'context["treasury_feature_count"] = context["feature_count"]' in source
     assert 'context["bls_feature_count"] = bls_feature_context["feature_count"]' in source
+
+
+
+def test_analyze_macro_applies_as_of_to_treasury_archive_loader():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_treasury_snapshots(source_root, as_of=as_of)" in source
