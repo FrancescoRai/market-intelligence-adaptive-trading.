@@ -128,7 +128,7 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         as_of="2026-01-01T00:00:00Z",
         instrument="EURUSD", timeframe="M15",
     )
-    assert graph["schema_version"] == "evidence-graph/0.4.0"
+    assert graph["schema_version"] == "evidence-graph/0.5.0"
     assert graph["source_coverage"] == {
         "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
         "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
@@ -276,3 +276,20 @@ def test_graph_registers_bar_volume_profile_bins_as_proxy_evidence():
     assert graph["nodes"][0]["payload"]["metric_namespace"] == "BAR_VOLUME_PROXY_AT_PRICE"
     assert graph["nodes"][0]["source"] == "MT5_BROKER_CFD"
     assert graph["nodes"][0]["detector_version"] == "bar-price-profile/0.1.0"
+
+
+def test_graph_registers_tpo_profile_bins_as_distinct_proxy_evidence():
+    timestamp = pd.Timestamp("2026-01-01T01:00:00Z")
+    graph = build_evidence_graph(
+        {"bar_range_tpo": pd.DataFrame([{
+            "profile_id": "tpo-1", "bin_index": 100,
+            "available_at": timestamp, "metric_namespace": "BAR_RANGE_TPO_PROXY",
+            "tpo_count": 3, "source": "MT5_BROKER_CFD",
+            "detector_version": "bar-range-tpo/0.1.0",
+        }])},
+        as_of=timestamp.isoformat(), instrument="NQ", timeframe="M15",
+    )
+    assert graph["node_count"] == 1
+    assert graph["nodes"][0]["node_type"] == "TPO_PROFILE_BIN"
+    assert graph["nodes"][0]["payload"]["metric_namespace"] == "BAR_RANGE_TPO_PROXY"
+    assert graph["nodes"][0]["source"] == "MT5_BROKER_CFD"
