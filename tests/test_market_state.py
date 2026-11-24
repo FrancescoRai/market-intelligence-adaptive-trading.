@@ -28,7 +28,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
         bars, features, swings, structure, levels,
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
-    assert snapshot["schema_version"] == "0.2.0"
+    assert snapshot["schema_version"] == "0.3.0"
     assert snapshot["market_state"]["regime"] == "UNKNOWN"
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
@@ -37,6 +37,30 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
     target = tmp_path / "market_state.json"
     write_market_state(snapshot, target)
     assert target.exists()
+
+
+
+def test_market_state_exposes_only_fvgs_available_at_cutoff():
+    times = pd.date_range("2026-01-01", periods=4, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        "low": [0, 1, 2, 3], "close": [1.5, 2.5, 3.5, 4.5],
+    })
+    fvgs = pd.DataFrame([
+        {"fvg_id": "FVG:KNOWN", "direction": "BULLISH", "lower": 2.0,
+         "upper": 2.5, "available_at": times[1], "source_timeframe": "M15"},
+        {"fvg_id": "FVG:FUTURE", "direction": "BEARISH", "lower": 3.0,
+         "upper": 3.5, "available_at": times[3], "source_timeframe": "M15"},
+    ])
+
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(), fvg_events=fvgs,
+    )
+
+    assert snapshot["schema_version"] == "0.3.0"
+    assert [item["fvg_id"] for item in snapshot["fair_value_gaps"]] == ["FVG:KNOWN"]
+    assert snapshot["fair_value_gaps"][0]["available_at"] == times[1].isoformat()
 
 
 def test_market_state_requires_nonempty_bars():
