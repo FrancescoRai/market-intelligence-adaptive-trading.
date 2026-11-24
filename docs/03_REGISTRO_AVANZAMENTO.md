@@ -2249,3 +2249,5 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Non eseguito:** nessun import, test, lint, CLI, acquisizione dati, replay, backtest, GitHub Actions, MT5, ordine o deployment.
 
 - **Commit A-074:** modulo `b0a9edebe67bc92318e0f2da3b52476ed57a6b8c`; test `fb819106568b71c85ce39c87e2031b332bf3cb55`; hardening `727ed2d31a624cec67671c931435393d7bd12742`; Evidence Graph `86de837e316330e180f4f9a23b0fa6933601a575`; Market State `e4c591eb08fe8deabd1ce61d3485f4b65c9aab34`; CLI `65d69a8847d0496366a632fffb8387970ac04da6`; config `53003fed8da1f11c18302b8453ba9257fdd31b88`; test graph `4de9cf1bd2fd421d37267f9f1d7729f761202bbb` e fix `795137122a47d7db073b386282442215de3db7fb`; test Market State `53bfe12d6290cee7ec0655bcbd062d04462e9f25`; test CLI `978d363a4aa6aeb00271baafdefaedb8ffbc4442`; fix fixture interval `8f5341391d2c5932af90e7eec774776bdad6e449`.
+
+- Correzione statica post-review: formattazione dell'errore missing-columns in `initial_balance.py` corretta; commit `128025e36d53995d503e49d0fbaab939a76c5fac`. Non sono stati eseguiti import o test.
