@@ -163,7 +163,7 @@ def calculate_candidate_position_size(
             reasons.append("RISK_POLICY_NOT_YET_VALID")
         elif proposed_at >= policy_end:
             reasons.append("RISK_POLICY_EXPIRED")
-    if policy.account_scope and policy.account_scope != account.envelope.account_scope:
+    if _nonblank(policy.account_scope) and policy.account_scope != account.envelope.account_scope:
         reasons.append("RISK_POLICY_ACCOUNT_SCOPE_MISMATCH")
     risk_fraction = _decimal(policy.risk_fraction)
     if risk_fraction is None:
