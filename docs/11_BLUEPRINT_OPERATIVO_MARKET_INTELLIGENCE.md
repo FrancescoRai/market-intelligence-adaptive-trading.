@@ -330,3 +330,10 @@ Questo è un primo scheletro runtime del flusso Evidence → Scenario, non una M
 - Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
 - Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
 - Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
+
+
+### 24 novembre 2026 — Scenario Intelligence multi-timeframe collegata al runtime
+
+Il comando analyze-mtf ora può valutare scenari configurati direttamente sul grafo Evidence unificato. Le condizioni sono legate a timeframe espliciti (ad esempio contesto D1 e trigger M15) e la copertura delle sorgenti è distinta per timeframe. Se manca un timeframe o una sorgente richiesta, lo scenario restituisce INSUFFICIENT_DATA; se una sorgente è disponibile ma non ha prodotto eventi, la condizione resta non soddisfatta e lo scenario può restare WAITING.
+
+L'integrazione non combina i timeframe con un voto, non presume che il superiore prevalga sull'inferiore e non crea confluence o probabilità. I trigger configurati sono condizioni congiuntive; invalidazioni esplicite restano prioritarie. Il gate pre-adapter di docs/17 §32.4 resta aperto e non viene aggirato: questa tranche usa soltanto il grafo source-agnostic e configurazioni dichiarative, senza introdurre regole dei tre Pine.
