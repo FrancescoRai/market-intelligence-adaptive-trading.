@@ -170,7 +170,7 @@ def build_session_bar_range_tpo(
             session_start = start_local.tz_convert("UTC")
             session_end = end_local.tz_convert("UTC")
             brackets: dict[int, set[int]] = {}
-            bracket_end_by_index: dict[int, pd.Timestamp] = {}
+            bracket_latest_rows: dict[int, pd.Series] = {}
             for _, row in group.iterrows():
                 bar_open = row["time"]
                 bar_available = row["available_at"]
@@ -194,7 +194,7 @@ def build_session_bar_range_tpo(
                 if high_index < low_index:
                     raise ValueError("Invalid TPO price range")
                 brackets.setdefault(bracket_index, set()).update(range(low_index, high_index + 1))
-                bracket_end_by_index[bracket_index] = bracket_end
+                bracket_latest_rows[bracket_index] = row
 
             if not brackets:
                 continue
@@ -210,11 +210,7 @@ def build_session_bar_range_tpo(
             va_low, va_high = _expand_value_area(counts, poc, target, tie_break)
             total_tpo = sum(counts.values())
             latest_bracket = max(brackets)
-            latest_bars = group.loc[group["time"].map(
-                lambda stamp: int((stamp - session_start).total_seconds() // (bracket_minutes * 60))
-                == latest_bracket
-            )]
-            latest_bar = latest_bars.sort_values("time").iloc[-1]
+            latest_bar = bracket_latest_rows[latest_bracket]
             identity = (
                 f"{instrument}|{session_name}|{session_date}|{source}|{zone.key}|"
                 f"{session_start.isoformat()}|{session_end.isoformat()}|{bracket_minutes}|"
