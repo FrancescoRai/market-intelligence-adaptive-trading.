@@ -174,8 +174,11 @@ def build_session_bar_range_tpo(
             for _, row in group.iterrows():
                 bar_open = row["time"]
                 bar_available = row["available_at"]
-                if bar_open < session_start or bar_available > session_end:
-                    raise ValueError("TPO bar crosses or exceeds the configured session boundary")
+                if bar_open < session_start:
+                    raise ValueError("TPO bar opens before the configured session boundary")
+                if bar_available > session_end:
+                    # The next observation cannot prove this bar closed inside this session.
+                    continue
                 elapsed_seconds = (bar_open - session_start).total_seconds()
                 bracket_index = int(elapsed_seconds // (bracket_minutes * 60))
                 bracket_start = session_start + pd.Timedelta(minutes=bracket_index * bracket_minutes)
