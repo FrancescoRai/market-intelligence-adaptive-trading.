@@ -1823,3 +1823,23 @@ Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità
 - Il comando `analyze-mtf` è ora registrato nel CLI (prima esisteva la funzione ma non il subcommand nel parser). Legge i Market State dei timeframe richiesti, aggrega Evidence Graph e costruisce dossier BULLISH/BEARISH multi-timeframe.
 - Nessun voto tra timeframe: l'allineamento resta descrittivo e i conflitti sono conservati. Le sorgenti prive di snapshot graph sono elencate separatamente; la copertura incompleta non viene trasformata in conferma.
 - Test aggiunti per merge, cutoff, collisioni ID e wiring CLI, NON ESEGUITI.
+
+
+## Checkpoint aggiornato — 24 novembre 2026
+
+### Stato runtime corrente
+- Evidence Graph schema 0.2.0: il grafo MULTI conserva copertura delle sorgenti per timeframe e rifiuta nodi con identità instrument/timeframe incoerente.
+- Scenario Engine schema 0.2.0: scenari MULTI con elenco timeframe, condizioni trigger/invalidation che indicano ciascuna il proprio timeframe e required_sources per coppia sorgente/timeframe.
+- analyze-mtf supporta --scenarios-config e incorpora la valutazione nel file multi_timeframe_context.json. Il loader accetta config 0.1.0 e 0.2.0.
+- I timeframe non votano tra loro. Le condizioni sono congiuntive; timeframe/sorgenti richieste mancanti producono INSUFFICIENT_DATA. Una sorgente presente senza eventi non è prova contraria.
+- Test aggiunti/aggiornati, ma NON ESEGUITI. Nessun import/lint/CI/replay/backtest/MT5/ordine.
+
+### A-015 / A-016
+- A-015: migration runner SQLite v1/v2/v3 presente; fingerprint, adozione S1/S2/S2+MS, transazioni e rollback implementati. Test scritti ma non eseguiti; A-015 NON CHIUSO.
+- A-016: ancora bloccato fino alla validazione autorizzata e chiusura di A-015.
+- Docs/17 §32.4: gate pre-adapter NON CHIUSO. Nessun adapter TrendSurfer/AMD/Contrarian e nessuna logica metodologica proprietaria.
+
+### Prossima linea di sviluppo
+Avviare Macro/Intermarket in modo incrementale: prima definire il data contract comune per serie, release/eventi, revisioni, consenso/actual/surprise, timestamp point-in-time, unità, frequenza, fonte, licenza/costo e copertura; poi verificare fonti zero-cost-first e soltanto dopo implementare un adapter realmente utilizzabile. Integrare progressivamente le evidenze nel grafo e negli scenari, senza placeholder statici o valori inventati.
+
+Continuare ad aggiornare questo Handoff, docs/03 e docs/37 dopo ogni tranche. Non eseguire test o altri comandi vietati senza autorizzazione esplicita.
