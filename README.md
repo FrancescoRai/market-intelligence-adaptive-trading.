@@ -233,3 +233,6 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 
 - [Pending Order Exposure Snapshot](docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md): definisce ordini pendenti, stati query/coverage, partial fill, OCO/bracket, rischio potenziale e freshness. Contratto non implementato; docs/17 §32.4 resta aperto.
+
+
+- [Margin Estimation Contract](docs/43_MARGIN_ESTIMATION_CONTRACT.md): definisce stima broker-specifica del margine incrementale/post-trade, valute e conversioni, netting/hedging, pending-order reserve, scenari, freshness e fail-closed. Solo specifica: nessun estimator runtime o chiamata MT5; docs/17 §32.4 resta NON CHIUSO.
