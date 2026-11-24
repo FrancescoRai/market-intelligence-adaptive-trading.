@@ -17,11 +17,14 @@ NOMINAL_XML = b"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"
       xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices"
       xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata">
+  <updated>2026-11-24T12:00:00Z</updated>
   <entry>
+    <updated>2026-11-24T11:55:00Z</updated>
     <content type="application/xml">
       <m:properties>
         <d:NEW_DATE m:type="Edm.DateTime">2026-11-23T00:00:00</d:NEW_DATE>
         <d:BC_1MONTH m:type="Edm.Decimal">4.12</d:BC_1MONTH>
+        <d:BC_1_5MONTH m:type="Edm.Double">4.11</d:BC_1_5MONTH>
         <d:BC_2MONTH m:type="Edm.Decimal">4.10</d:BC_2MONTH>
         <d:BC_3MONTH m:null="true" />
       </m:properties>
@@ -50,10 +53,14 @@ def test_parse_treasury_xml_preserves_source_and_first_seen_timestamp():
         NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
     )
 
-    assert len(observations) == 2
+    assert len(observations) == 3
     assert observations[0].source_id == SOURCE_ID
     assert observations[0].series_id == "TREASURY_NOMINAL_1M"
     assert str(observations[0].value) == "4.12"
+    one_point_five_month = next(item for item in observations if item.series_id == "TREASURY_NOMINAL_1_5M")
+    assert str(one_point_five_month.value) == "4.11"
+    assert one_point_five_month.source_record_updated_at_raw == "2026-11-24T11:55:00Z"
+    assert metadata["feed_updated_at_raw"] == "2026-11-24T12:00:00Z"
     assert observations[0].published_at is None
     assert observations[0].available_at == retrieved
     assert observations[0].point_in_time_eligible is True
@@ -107,7 +114,7 @@ def test_write_treasury_snapshot_preserves_raw_and_normalized_payload(tmp_path):
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     assert snapshot["schema_version"] == "treasury-rates-snapshot/0.1.0"
     assert snapshot["metadata"]["payload_sha256"] == metadata["payload_sha256"]
-    assert len(snapshot["observations"]) == 2
+    assert len(snapshot["observations"]) == 3
     assert snapshot["observations"][0]["observation_id"]
 
 
@@ -123,7 +130,7 @@ def test_load_treasury_snapshots_verifies_raw_hash_and_observation_identity(tmp_
 
     assert archive["snapshot_count"] == 1
     assert archive["raw_payload_hashes_verified"] is True
-    assert len(records) == 2
+    assert len(records) == 3
 
 
 def test_load_treasury_snapshots_rejects_tampered_raw_payload(tmp_path):
