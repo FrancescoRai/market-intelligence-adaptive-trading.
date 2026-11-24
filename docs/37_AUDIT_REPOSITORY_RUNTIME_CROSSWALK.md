@@ -1432,3 +1432,16 @@ Questo checkpoint è una review statica di contenuti GitHub, non una validazione
 HEAD esaminato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto da `53af94536cab274fbaeaca26aa4170049ca8a10e`: 79 commit fino al codice/test HEAD; successivamente sono stati aggiunti commit documentali di checkpoint. Verificare HEAD corrente prima di riprendere.
 
 La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenuti macro/schedule nel replay_id, ricostruzione da snapshot BLS completi (incluse rimozioni), compattazione dei riepiloghi per cutoff e retrieval locale esatto. Questo non certifica il runtime. Test authored ma NON ESEGUITI; nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+## A-057 — Mancanza di Decision Memory e sessioni No-Trade esplicite
+
+**Rischio:** gli scenari e i forecast non documentavano in modo autonomo la decisione presa, il suo autore, la motivazione, la valutazione del rischio, lo stato di autorizzazione e la chiusura delle sessioni senza operazioni. L'assenza di ordini o dati non dimostra una decisione NO_TRADE né zero esecuzioni.
+
+**Modifica:**
+- Nuovo `decision_memory.py`, record append-only `decision-record/0.1.0` e `no-trade-session/0.1.0`.
+- Valid/transaction time separati; forecast refs verificati contro il Forecast Ledger con vincoli di strumento e temporalità.
+- Distinzione tra decisione NO_TRADE, dichiarazione di sessione senza operazioni e verifica delle esecuzioni.
+- `NOT_VERIFIED` non è zero; `RECONCILED_ZERO` richiede evidenze; `USER_ATTESTED_ZERO` richiede identità attestante.
+- CLI per registrare decisioni e chiusure sessione da JSON locale. Nessuna azione broker o ordine.
+
+**Stato:** codice e test scritti; test NON ESEGUITI. Nessun import/lint/CLI/runtime/CI/MT5/ordine/deployment eseguito. Restano mancanti Trade Memory, trade events, riconciliazione automatica, Review Engine e Historical Case Library completa.
