@@ -1699,3 +1699,18 @@ Review statica approfondita del nuovo grafo e del contratto macro; poi definire 
 ### A-039 — review statica e hardening lineage
 
 La review statica del nuovo grafo ha aggiunto controlli su availability_basis e temporal_integrity_status, publication timestamp quando dichiarato, observation identity ricalcolata dai campi sorgente, dipendenze composte da ID stringa e source_ids coerenti con gli input effettivi. Test aggiunti per identity tampering, source mismatch, availability basis e dependency type; NON ESEGUITI. Nessuna esecuzione di codice.
+
+## 2026-11-24 — BLS CPI/Employment Data Adapter (A-040)
+
+- Nuovo modulo src/market_intelligence/bls_data.py: adapter read-only BLS Public Data API v1 per CPI-U all items SA (CUSR0000SA0) e total nonfarm employment SA (CES0000000001). Allowlist chiusa; niente serie arbitrarie.
+- Parser mensile: Decimal, footnotes, M13 annual average escluso esplicitamente, rifiuto di serie mancanti/non richieste, periodi duplicati/fuori range e risposta API non riuscita.
+- Snapshot raw JSON + normalizzato con SHA-256; loader point-in-time verifica schema, hash, source identity, serie/unità, first-seen timestamps, source record ID e observation identity. Copie identiche tra snapshot deduplicate; valori revisionati restano nuove osservazioni first-seen.
+- CLI sync-bls-series --start-year --end-year --source-verified con gate manuale fail-closed; analyze-macro include snapshot BLS locali nel Macro Evidence Graph.
+- Source Registry aggiunto SRC-BLS-PUBLIC-DATA-API-V1-2026-A, status DISCOVERED. API v1: 25 query/giorno, 25 serie/query, 10 anni/query; BLS documenta un giorno di lag e assenza di metadata/vintage/release timestamp nella risposta. Nessun consenso o surprise prodotto.
+- Test aggiunti tests/test_bls_data.py, CLI wiring in tests/test_cli.py, README e docs/02, docs/17, docs/33, docs/37 aggiornati. NON ESEGUITI.
+- Nessuna acquisizione live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+Commit A-040: 816dee4 (adapter), 78e0d61 (snapshot/dedup), 5767eb7 (CLI), 17afab3 (test adapter), 8b641d1 (CLI test), 90fcedb (snapshot validation), 0b3f92f (series validation), c2e9af8 (CLI output), 22a6110 (Source Registry), a918748 (macro docs), ff60ae8 (integration contract), f974da6 (audit), 14adffa (test docs), c4b180f (README), d6f9eeb (src README).
+
+### Prossimo passo
+Review statica dell'adapter BLS e dei loader, quindi costruire feature macro mensili solo dopo aver formalizzato la gestione point-in-time delle revisioni: CPI m/m e y/y, payroll change e unemployment rate devono restare calcoli distinti, non sinonimi di surprise ufficiale. Il prossimo blocco mancante è un calendario release ufficiale e, separatamente, un provider di consenso con snapshot timestamped; nessun consensus sintetico.
