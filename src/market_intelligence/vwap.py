@@ -24,7 +24,7 @@ VOLUME_TYPES = {
 COLUMNS = [
     "reference_id", "instrument", "vwap_type", "session_name", "session_date",
     "anchor_id", "anchor_time", "session_start", "session_end", "timezone",
-    "bar_open_time", "available_at", "price_basis", "volume_column",
+    "bar_open_time", "available_at", "derived_at", "price_basis", "volume_column",
     "volume_type", "volume_source", "volume_semantics_status",
     "bar_volume", "cumulative_volume", "vwap", "status",
     "algorithm_version",
@@ -102,6 +102,7 @@ def _series_records(
     volume_type: str,
     volume_source: str,
     price_basis: str,
+    derived_at: str,
     anchor_id: str | None = None,
     anchor_time: str | None = None,
     session_name: str | None = None,
@@ -134,6 +135,7 @@ def _series_records(
             "timezone": timezone_name,
             "bar_open_time": row["time"].isoformat(),
             "available_at": row["available_at"].isoformat(),
+            "derived_at": derived_at,
             "price_basis": price_basis,
             "volume_column": volume_column,
             "volume_type": volume_type,
@@ -164,7 +166,7 @@ def build_session_vwap(
         return pd.DataFrame(columns=COLUMNS)
     if not instrument.strip():
         raise ValueError("VWAP instrument is required")
-    data, _clock = _validate_inputs(
+    data, clock = _validate_inputs(
         frame, as_of=as_of, volume_column=volume_column,
         volume_type=volume_type, volume_source=volume_source,
         price_basis=price_basis,
@@ -219,6 +221,7 @@ def build_session_vwap(
                 vwap_type="SESSION", reference_id=ref_id,
                 volume_column=volume_column, volume_type=volume_type,
                 volume_source=volume_source, price_basis=price_basis,
+                derived_at=clock.isoformat(),
                 session_name=name, session_date=str(session_date),
                 session_start=session_start, session_end=session_end,
                 timezone_name=definition["timezone"],
