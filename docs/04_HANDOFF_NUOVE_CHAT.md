@@ -1731,3 +1731,13 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Docs/17 §32.4 ora blocca gli adapter metodologici ma consente primitive condivise e integrazione pipeline. Non usare più il gate come blocco generale allo sviluppo del prodotto.
 - Prossimo lavoro: completare il lifecycle FVG condiviso (touch/partial mitigation/full mitigation/invalidation con definizioni separate e timestamp causali) e poi collegare la primitive nel grafo delle evidenze, prima di affrontare qualsiasi adapter proprietario.
 - Divieti invariati: non eseguire test/import/lint/CI/Actions, non chiamare MT5, non fare replay/backtest e non inviare ordini senza autorizzazione esplicita.
+
+
+### Aggiornamento 2026-11-24 — FVG interaction lifecycle
+
+- `fvg.py` ora include `track_fvg_interactions`: eventi first-touch, midpoint, far-edge e close-beyond-far-edge, una sola volta per tipo/FVG.
+- Causalità: usa soltanto barre chiuse e assegna `available_at` all'open della barra successiva; l'ultima barra non chiusa/non confermata è esclusa.
+- `cli.py analyze-features` persiste `fvg_interactions.parquet`; `market_state.py` espone `fvg_interactions` filtrato al cutoff. Schema `0.4.0`.
+- Validazione input statica rafforzata: OHLC finiti, FVG ID univoci, direzione, limiti e midpoint coerenti.
+- Test aggiunti, NON ESEGUITI. Nessun MT5, import, lint, CI o ordine eseguito.
+- Prossimo lavoro: usare le primitive e i relativi eventi per costruire un Evidence Graph comune (identity, dependencies, source, epistemic class, support/contrary links), integrandolo nel Market State. Non aggiungere contratti se non servono a un blocco concreto.
