@@ -322,6 +322,9 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
             "coverage": coverage,
             "trigger_evaluations": trigger_results,
             "invalidation_evaluations": invalidation_results,
+            "trigger_definitions": triggers,
+            "invalidation_definitions": invalidations,
+            "required_sources": required_sources,
             "limitations": [
                 "Scenario rules are explicit configuration, not inferred methodology.",
                 "ACTIVE means configured trigger conditions matched; it is not a trade signal or execution approval.",
@@ -331,6 +334,11 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                 "Multi-timeframe conditions require explicit timeframe selectors; no cross-timeframe vote or implicit confirmation is performed.",
             ],
         }
+        if "evaluation" in definition:
+            evaluation = definition["evaluation"]
+            if not isinstance(evaluation, dict) or not evaluation:
+                raise ValueError(f"{scenario_id} evaluation must be a non-empty object")
+            result["evaluation"] = evaluation
         if is_multi_timeframe:
             result["timeframes"] = sorted(scenario_timeframes)
         results.append(result)
