@@ -306,4 +306,4 @@ def test_graph_registers_initial_balance_as_derived_session_evidence():
     )
     assert graph["node_count"] == 1
     assert graph["nodes"][0]["node_type"] == "INITIAL_BALANCE"
-    assert graph["nodes"][0]["node_class"] == "DERIVED_EVENT"
+    assert graph["nodes"][0]["epistemic_class"] == "DERIVED_EVENT"
