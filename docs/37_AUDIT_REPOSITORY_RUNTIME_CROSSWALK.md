@@ -1462,3 +1462,25 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 HEAD codice/test esaminato: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
 
 Review statica: Decision Memory e No-Trade Sessions sono append-only; le query episodio collegano tramite ID esatti decisioni, forecast, outcome e sessioni. SHA-256 non è firma digitale; approvazioni, evidenze e attestazioni non sono autenticate indipendentemente. Test authored ma NON ESEGUITI.
+
+
+## A-058 — Macro release verification, consensus and surprise not yet implemented
+
+**Evidence:** `economic_calendar.py` parses BLS CPI and Employment Situation schedules and deliberately sets `actual_published_at=null` / `actual_release_verified=false`. `analyze-macro` exposes upcoming schedule events but does not verify the actual release page. `bls_data.py` observations use first-seen API retrieval because the BLS API has a documented availability lag and does not provide original publication/vintage timestamps. No consensus provider is selected; no event-matched consensus or surprise engine exists.
+
+**Impact:** the system can identify scheduled events and official observations, but cannot yet prove when a specific release page was published, preserve pre-release market expectations or compute a comparable actual-minus-consensus surprise. A schedule status or elapsed schedule time must not be treated as publication proof.
+
+**Priority:** P1 — blocks reliable event-driven macro intelligence and point-in-time surprise analysis; does not block unrelated technical MIE development.
+
+**Required work:**
+1. Implement a publisher-neutral release-verification record with separate scheduled_at, publisher_declared_release_at, first_seen_at, available_at and nullable actual_published_at.
+2. Add allowlisted BLS actual-release verification (CPI and Employment Situation first).
+3. Add BEA release schedule and article verification for GDP stages and Personal Income/Outlays; preserve publisher-declared embargo statements.
+4. Model FOMC statements, implementation notes, press conferences, SEP and minutes as separate event/document types.
+5. Define consensus observations with exact metric, unit, reference period, aggregation type, provider, source-family count, update time, available_at and cutoff verification.
+6. Implement Decimal surprise calculation with strict comparability and separate prior revisions; no automatic market direction.
+7. Evaluate provider candidates and terms before selecting or enabling a live adapter.
+
+**Contract:** `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`.
+
+**Current status:** design and source research documented; runtime implementation NOT STARTED. No provider account/API key/subscription or live acquisition. Tests not yet added for this audit.
