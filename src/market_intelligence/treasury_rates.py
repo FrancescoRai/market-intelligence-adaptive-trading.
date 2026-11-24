@@ -27,6 +27,7 @@ MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 CURVE_FIELDS = {
     "nominal": {
         "BC_1MONTH": ("1M", "1 month"),
+        "BC_1_5MONTH": ("1_5M", "1.5 months"),
         "BC_2MONTH": ("2M", "2 months"),
         "BC_3MONTH": ("3M", "3 months"),
         "BC_4MONTH": ("4M", "4 months"),
@@ -150,6 +151,10 @@ def parse_treasury_rates_xml(
     for entry in entries:
         values = _properties(entry)
         raw_date = values.get("NEW_DATE") or values.get("RECORD_DATE")
+        entry_updated_at_raw = next(
+            ((child.text or "").strip() for child in entry if _local_name(child.tag) == "UPDATED"),
+            None,
+        )
         if not raw_date:
             raise TreasuryFeedError("Treasury feed entry is missing NEW_DATE")
         try:
@@ -197,8 +202,10 @@ def parse_treasury_rates_xml(
                 epistemic_class="OBSERVATION",
                 raw_value=raw_value,
                 source_record_id=f"{observation_date.isoformat()}:{field_name}",
+                source_record_updated_at_raw=entry_updated_at_raw,
                 notes=(
                     "Official Treasury observation date; exact publication timestamp not supplied by this feed.",
+                    "The Atom entry updated field is preserved as raw metadata and is not interpreted as publication time.",
                     "First-seen retrieval timestamp is a lower bound for system availability, not the original release time.",
                     "Not eligible for historical replay before retrieved_at.",
                 ),
@@ -213,6 +220,10 @@ def parse_treasury_rates_xml(
         "curve": curve,
         "year": year,
         "retrieved_at": retrieved_at.isoformat(),
+        "feed_updated_at_raw": next(
+            ((child.text or "").strip() for child in root if _local_name(child.tag) == "UPDATED"),
+            None,
+        ),
         "rows_seen": rows_seen,
         "observations_written": len(observations),
         "missing_values_by_series": missing_by_series,
