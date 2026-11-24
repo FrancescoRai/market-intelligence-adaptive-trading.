@@ -66,7 +66,10 @@ class _PublisherTableParser(HTMLParser):
         elif tag in {"th", "td"} and self.row is not None:
             rowspan = attributes.get("rowspan", "1") or "1"
             colspan = attributes.get("colspan", "1") or "1"
-            if not _INTEGER.fullmatch(rowspan) or not _INTEGER.fullmatch(colspan):
+            if (
+                not _INTEGER.fullmatch(rowspan) or not _INTEGER.fullmatch(colspan)
+                or int(rowspan) < 1 or int(colspan) < 1
+            ):
                 raise MacroReleaseTableError("Publisher table has invalid rowspan/colspan")
             self.cell = {
                 "kind": tag,
@@ -218,14 +221,17 @@ def parse_numeric_cell_text(raw_text: str) -> tuple[str, str, str]:
     prefix = "$" if text.startswith("$") else ""
     suffix = "%" if text.endswith("%") else ""
     numeric = text[len(prefix):len(text) - len(suffix) if suffix else None]
-    numeric = numeric.replace(",", "")
     negative_parentheses = numeric.startswith("(") and numeric.endswith(")")
     if negative_parentheses:
         numeric = numeric[1:-1]
-    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", numeric):
+    if not re.fullmatch(
+        r"[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+)|[0-9]+)(?:\.[0-9]*)?|[+-]?\.[0-9]+",
+        numeric,
+    ):
         raise MacroReleaseTableError(
-            "Selected cell contains non-numeric text or unsupported footnote notation"
+            "Selected cell contains non-numeric text, invalid thousands grouping or unsupported footnote notation"
         )
+    numeric = numeric.replace(",", "")
     try:
         number = Decimal(numeric)
     except InvalidOperation as exc:
