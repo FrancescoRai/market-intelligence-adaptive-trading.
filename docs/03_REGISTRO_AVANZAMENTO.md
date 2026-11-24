@@ -1673,3 +1673,8 @@ Non sono ancora presenti consensus/actual/revisions, calendar, FRED/BLS/BEA inge
 ### Gate fail-closed della fonte Treasury
 
 La Source Registry resta DISCOVERED. Il comando sync-treasury-rates ora blocca la rete per default e richiede --source-verified, conferma esplicita che endpoint, nomi/semantica dei campi, termini/licenza e copertura siano stati revisionati. La flag non promuove automaticamente lo stato del Source Registry e non sostituisce la registrazione delle evidenze di review. Test statico/funzionale scritto ma NON ESEGUITO.
+
+
+### Review fonte Treasury — field map e metadata updated
+
+La pagina ufficiale Treasury documenta l'aggiunta di BC_1_5MONTH dal 18 febbraio 2025; il mapping nominale è stato esteso. L'esempio XML ufficiale mostra anche Atom updated a livello feed ed entry: l'adapter li conserva come raw metadata, senza interpretarli come publication timestamp. Test fixture aggiornato, NON ESEGUITO. La verifica del payload live resta bloccata dalla review manuale.
