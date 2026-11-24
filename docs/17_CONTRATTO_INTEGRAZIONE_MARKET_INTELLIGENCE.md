@@ -1338,3 +1338,8 @@ Macro Evidence Graph independently recomputes consensus pre-release status and r
 `macro_actual_ledger.py` adds an append-only official actual-value ledger. The initial CLI path is a reviewed manual transcription from an immutable `VERIFIED_PUBLISHED` release record (`record-macro-actual --input ... --source-verified`). The caller supplies the metric definition, unit, reference period, seasonal adjustment, rate basis, release stage and decimal-string value. Publisher, source URL, release-verification ID and raw evidence hash are bound to the verified release record. The ledger assigns first-seen availability locally and does not backdate extraction time.
 
 `INITIAL` and `REVISION_n` records are immutable. Revisions point to the immediately preceding observation and preserve metric semantics/reference period, while the publishing event/version and source evidence may change because a later release can revise an earlier reference period. Macro Evidence Graph v0.3 includes actual nodes and exact release/predecessor edges. Surprise is still blocked: it needs publisher-specific extraction adapters plus an explicit actual-to-consensus metric mapping and exact event-version comparability.
+
+
+### 51.6 Metric period versus publishing release period
+
+Actual records preserve `reference_period` (the period being measured) separately from `publisher_release_reference_period` (the period/report identified by the linked release page). They can differ for revisions published in later monthly releases. The latter is derived from the verified release record, never supplied by the caller. Revision chains preserve the measured metric period and semantics while allowing the publishing event/version and raw source evidence to change.
