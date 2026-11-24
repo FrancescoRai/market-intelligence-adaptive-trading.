@@ -212,7 +212,7 @@ def parse_bls_release_schedule(
         reference_period = _parse_reference_period(normalized_cells[0])
         release_date = _parse_release_date(normalized_cells[1])
         release_time = _parse_release_time(normalized_cells[2])
-        if release_time.strftime("%I:%M %p") != spec["expected_time"]:
+        if (release_time.hour, release_time.minute) != (8, 30):
             raise ReleaseCalendarError(
                 f"Unexpected {release_type} release time {normalized_cells[2]!r}; "
                 f"expected {spec['expected_time']} Eastern Time"
@@ -285,7 +285,7 @@ def fetch_bls_release_schedule(
         url,
         headers={
             "Accept": "text/html,application/xhtml+xml",
-            "User-Agent": "MarketIntelligenceAdaptiveTrading/0.1 (+https://github.com/FrancescoRai/market-intelligence-adaptive-trading)",
+            "User-Agent": "MarketIntelligenceAdaptiveTrading/0.1 (+https://github.com/FrancescoRai/market-intelligence-adaptive-trading.)",
         },
         method="GET",
     )
