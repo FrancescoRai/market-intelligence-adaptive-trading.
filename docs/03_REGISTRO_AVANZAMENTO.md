@@ -1585,3 +1585,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Il motore rifiuta evidenze future, richiede corrispondenza timeframe e non attribuisce probabilità, score, expected return o autorizzazione operativa.
 - `config/scenarios.example.json` è intenzionalmente vuoto: nessuna regola metodologica è stata inventata. Configurazione opzionale tramite `analyze-features --scenarios-config`.
 - CLI integra gli scenari in Market State; schema aggiornato a `0.7.0`. Test aggiunti in `tests/test_scenario_engine.py` e aggiornati test Market State/CLI, NON ESEGUITI.
+
+
+### Estensione Scenario Engine — chiarimenti di review statica
+
+- Le condizioni trigger e invalidation dichiarano esplicitamente collection, field path, operator e valore; nessuna esecuzione dinamica di codice.
+- Le collection usate dalle condizioni diventano automaticamente sorgenti obbligatorie. Se non sono state fornite al grafo, lo scenario è INSUFFICIENT_DATA, non WAITING o ACTIVE.
+- Il timeframe della definizione deve corrispondere a quello del grafo valutato; l'integrazione multi-timeframe resta un passaggio successivo.
+- horizon_minutes è solo metadato descrittivo nella prima tranche: non viene applicata una scadenza artificiale in assenza di una regola esplicita per l'istante di attivazione.
+- Nessuna regola metodologica reale è ancora configurata in config/scenarios.example.json, intenzionalmente vuoto.
