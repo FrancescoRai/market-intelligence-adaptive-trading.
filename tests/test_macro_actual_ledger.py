@@ -132,7 +132,7 @@ def test_actual_ledger_rejects_revision_that_changes_metric_semantics(tmp_path):
 
 def test_actual_ledger_rejects_duplicate_initial_print(tmp_path):
     record_macro_actual_observation(tmp_path, actual_record())
-    with pytest.raises(MacroActualLedgerConflict, match="INITIAL actual already exists"):
+    with pytest.raises(MacroActualLedgerConflict, match="record already exists for this event metric release stage"):
         record_macro_actual_observation(tmp_path, actual_record(value="0.4"))
 
 
