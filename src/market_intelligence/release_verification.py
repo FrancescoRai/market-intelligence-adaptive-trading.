@@ -121,8 +121,8 @@ def _visible_text(payload: bytes) -> str:
 
 
 def _parse_time(value: str) -> tuple[int, int]:
-    normalized = re.sub(r"\\.", "", value).upper().strip()
-    match = re.fullmatch(r"(\\d{1,2}):(\\d{2})\\s*(AM|PM)", normalized)
+    normalized = re.sub(r"\.", "", value).upper().strip()
+    match = re.fullmatch(r"(\d{1,2}):(\d{2})\s*(AM|PM)", normalized)
     if not match:
         raise ReleaseVerificationError(f"Unsupported publisher release time: {value!r}")
     hour, minute = int(match.group(1)), int(match.group(2))
@@ -134,9 +134,9 @@ def _parse_time(value: str) -> tuple[int, int]:
 def _parse_declared_release(text: str, publisher: str) -> tuple[datetime | None, str | None]:
     if publisher == "BLS":
         pattern = re.compile(
-            r"embargoed until\\s+(\\d{1,2}:\\d{2}\\s*[ap]\\.?m\\.?)\\s*"
-            r"\\(?ET\\)?\\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\\s*"
-            r"([A-Za-z]+)\\s+(\\d{1,2}),\\s*(\\d{4})",
+            r"embargoed until\s+(\d{1,2}:\d{2}\s*[ap]\.?m\.?)\s*"
+            r"\(?ET\)?\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*"
+            r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})",
             re.IGNORECASE,
         )
         match = pattern.search(text)
@@ -146,9 +146,9 @@ def _parse_declared_release(text: str, publisher: str) -> tuple[datetime | None,
         stated_zone = "ET"
     elif publisher == "BEA":
         pattern = re.compile(
-            r"embargoed until release at\\s+(\\d{1,2}:\\d{2}\\s*[ap]\\.?m\\.?)\\s+"
-            r"(EDT|EST),\\s*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\\s*"
-            r"([A-Za-z]+)\\s+(\\d{1,2}),\\s*(\\d{4})",
+            r"embargoed until release at\s+(\d{1,2}:\d{2}\s*[ap]\.?m\.?)\s+"
+            r"(EDT|EST),\s*(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*"
+            r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})",
             re.IGNORECASE,
         )
         match = pattern.search(text)
@@ -211,7 +211,7 @@ def verify_release_page(
     title_match = " ".join(expected_title.split()).casefold() in normalized
     period_match = " ".join(reference_period_label.split()).casefold() in normalized
     publication_statement_match = bool(
-        re.search(r"\\b(?:released|reported|issued|announced)\\s+today\\b", normalized)
+        re.search(r"\b(?:embargoed\s+until|released|reported|issued|announced)\b", normalized)
     )
     declared_at, declared_zone = _parse_declared_release(text, publisher)
     scheduled = _iso_utc(scheduled_at, "scheduled_at") if scheduled_at is not None else None
@@ -282,6 +282,27 @@ def verify_release_page(
     return record
 
 
+class _PublisherRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject redirects before the redirected request is sent."""
+
+    def __init__(self, publisher: str) -> None:
+        super().__init__()
+        self.publisher = publisher
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            _validate_source(self.publisher, newurl)
+        except ReleaseVerificationError as exc:
+            raise urllib.error.HTTPError(
+                req.full_url,
+                code,
+                "Redirect target is outside the publisher allowlist",
+                headers,
+                fp,
+            ) from exc
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_release_page(
     publisher: str,
     source_url: str,
@@ -301,7 +322,8 @@ def fetch_release_page(
         method="GET",
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        opener = urllib.request.build_opener(_PublisherRedirectHandler(publisher))
+        with opener.open(request, timeout=timeout) as response:
             final_url = response.geturl()
             payload = response.read(MAX_RESPONSE_BYTES + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
