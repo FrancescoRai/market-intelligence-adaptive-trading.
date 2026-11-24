@@ -69,6 +69,9 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
             release_calendar_root, as_of=as_of
         )
         cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+        if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("Macro as_of cutoff must be timezone-aware")
+        cutoff = cutoff.astimezone(timezone.utc)
         latest_release_versions = {}
         for event in release_events:
             current = latest_release_versions.get(event["event_id"])
