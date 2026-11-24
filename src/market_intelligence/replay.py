@@ -621,7 +621,15 @@ def build_scenario_replay(
         "scenario_definitions_sha256": _sha256(_canonical(scenario_definitions)),
         "input_hashes": dict(sorted((input_hashes or {}).items())),
         "macro_observations_included": macro_observations is not None,
+        "macro_observations_sha256": (
+            _sha256(_canonical(macro_observations))
+            if macro_observations is not None else None
+        ),
         "release_calendar_included": release_schedule_snapshots is not None,
+        "release_schedule_snapshots_sha256": (
+            _sha256(_canonical(release_schedule_snapshots))
+            if release_schedule_snapshots is not None else None
+        ),
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
     episodes = build_replay_episodes(instrument, replay_id, snapshots)
