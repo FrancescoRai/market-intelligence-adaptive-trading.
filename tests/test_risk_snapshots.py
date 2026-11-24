@@ -170,6 +170,7 @@ def test_position_with_missing_required_fields_marks_partial_coverage():
     assert snapshot.positions[0].side is None
     assert "volume" in snapshot.positions[0].missing_fields
     assert "price_open" in snapshot.positions[0].missing_fields
+    assert snapshot.positions[0].stop_loss_status == "UNKNOWN"
 
 
 def test_snapshot_timestamps_must_be_timezone_aware():
@@ -183,3 +184,37 @@ def test_snapshot_timestamps_must_be_timezone_aware():
         assert "timezone-aware" in str(exc)
     else:
         raise AssertionError("Naive snapshot timestamp must fail closed")
+
+
+def test_snapshot_identity_includes_observation_time_and_freshness():
+    account = SimpleNamespace(
+        currency="USD", balance=100, equity=100, margin=0, margin_free=100,
+        margin_level=None, leverage=100,
+    )
+    first = build_account_snapshot(account, **COMMON)
+    later = build_account_snapshot(
+        account,
+        **{**COMMON, "observed_at": "2026-11-24T06:01:00+00:00"},
+    )
+    stale = build_account_snapshot(
+        account, **{**COMMON, "freshness_status": "STALE"}
+    )
+
+    assert first.envelope.snapshot_id != later.envelope.snapshot_id
+    assert first.envelope.snapshot_id != stale.envelope.snapshot_id
+    assert stale.envelope.freshness_status == "STALE"
+
+
+def test_unsupported_freshness_status_is_rejected():
+    account = SimpleNamespace(
+        currency="USD", balance=100, equity=100, margin=0, margin_free=100,
+        margin_level=None, leverage=100,
+    )
+    try:
+        build_account_snapshot(
+            account, **{**COMMON, "freshness_status": "RECENT"}
+        )
+    except ValueError as exc:
+        assert "freshness status" in str(exc)
+    else:
+        raise AssertionError("Unknown freshness labels must fail closed")
