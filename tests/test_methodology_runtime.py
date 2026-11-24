@@ -131,3 +131,59 @@ def test_counter_evidence_is_preserved_as_partial_applicability():
     assessment = result["assessments"][0]
     assert assessment["applicability"] == "PARTIALLY_APPLICABLE"
     assert assessment["contradicting_evidence_ids"] == ["response-1"]
+
+
+
+def test_multi_timeframe_methodology_rule_requires_each_declared_timeframe():
+    base = rule()
+    combined = MethodologyRuntimeRule(
+        rule=base.rule,
+        predicates=base.predicates + (
+            MethodologyPredicate(
+                source_collection="market_structure",
+                field="resulting_trend",
+                operator="eq",
+                value="BULLISH",
+                role="SUPPORTS",
+                timeframe="M15",
+            ),
+        ),
+        supported_timeframes=("H1", "M15"),
+        supported_instruments=("XAUUSD",),
+        source_variant="source-author-a-v1",
+    )
+    nodes = [
+        bullish_node(),
+        {
+            "node_id": "event-m15",
+            "source_collection": "market_structure",
+            "timeframe": "M15",
+            "available_at": "2026-01-01T11:45:00Z",
+            "resulting_trend": "BULLISH",
+        },
+    ]
+    mtf_graph = {
+        "as_of": "2026-01-01T12:00:00Z",
+        "timeframe": "MULTI",
+        "timeframes": ["H1", "M15"],
+        "nodes": nodes,
+    }
+    full = evaluate_methodology_rules(
+        mtf_graph, [combined], instrument="XAUUSD", timeframe="MULTI"
+    )
+    assert full["assessments"][0]["applicability"] == "APPLICABLE"
+
+    partial_scope = evaluate_methodology_rules(
+        mtf_graph, [combined], instrument="XAUUSD", timeframe="H1"
+    )
+    assert partial_scope["assessments"][0]["applicability"] == "INSUFFICIENT_DATA"
+    assert "market_structure:resulting_trend@M15" in partial_scope["assessments"][0]["missing_inputs"]
+
+
+def test_evidence_nodes_require_stable_ids():
+    node = bullish_node()
+    del node["node_id"]
+    with pytest.raises(ValueError, match="stable node_id"):
+        evaluate_methodology_rules(
+            graph([node]), [rule()], instrument="XAUUSD", timeframe="H1"
+        )
