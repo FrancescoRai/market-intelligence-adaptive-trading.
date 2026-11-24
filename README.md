@@ -321,3 +321,8 @@ Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot
 ### Macro Evidence Graph — lineage delle feature Treasury (24 novembre 2026)
 
 `analyze-macro` ora include nel `macro_context.json` un grafo separato `US_MACRO_DAILY`: osservazioni Treasury `OBSERVATION`, feature curve `CALCULATION` e archi `DERIVED_FROM` sugli ID esatti degli input. Il grafo verifica identità, provenienza, cutoff e dipendenze; non produce direzione o causalità e non è ancora fuso nei grafi intraday/MTF. Test aggiunti ma NON ESEGUITI.
+
+
+### BLS CPI & Employment — official observation adapter (24 novembre 2026)
+
+`bls_data.py` acquisisce due serie BLS allowlisted (CPI-U all items SA e total nonfarm employment SA) via API v1. `sync-bls-series` è bloccato senza `--source-verified`; salva raw JSON e snapshot hashati. `analyze-macro` aggiunge gli snapshot BLS locali al Macro Evidence Graph. API v1 non fornisce release timestamp/vintage e ha un giorno di lag documentato; `available_at` resta first-seen retrieval. Nessun consenso, surprise o segnale è generato. Source Registry DISCOVERED; test NON ESEGUITI.
