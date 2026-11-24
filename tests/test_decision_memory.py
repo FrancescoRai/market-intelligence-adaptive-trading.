@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from market_intelligence.decision_memory import (
+    DecisionMemoryConflict,
+    DecisionMemoryError,
+    load_decision,
+    load_no_trade_session,
+    list_decisions,
+    list_no_trade_sessions,
+    record_decision,
+    record_no_trade_session,
+)
+
+
+def decision_record(**overrides):
+    record = {
+        "decision_id": "dec_nas100_20261124_1300",
+        "instrument": "NAS100",
+        "decision_at": "2026-11-24T13:00:00Z",
+        "recorded_at": "2026-11-24T13:00:02Z",
+        "information_cutoff": "2026-11-24T12:59:00Z",
+        "actor": {"type": "HUMAN", "id": "operator"},
+        "decision_type": "NO_TRADE",
+        "rationale": "Conflicting evidence and incomplete confirmation.",
+        "scenario_refs": [
+            {"scenario_id": "amd_distribution", "status": "WAITING"}
+        ],
+        "forecast_refs": [],
+        "analysis_refs": [
+            {"ref_id": "analysis_001", "available_at": "2026-11-24T12:58:00Z"}
+        ],
+        "evidence_refs": [
+            {"ref_id": "ev_structure_001", "available_at": "2026-11-24T12:58:30Z"}
+        ],
+        "disagreements": {
+            "bullish": ["ev_structure_001"],
+            "bearish": ["ev_liquidity_002"],
+        },
+        "risk_assessment": {
+            "status": "BLOCKED",
+            "reasons": ["No validated exposure snapshot"],
+        },
+        "authorization": {"status": "NOT_REQUESTED"},
+        "context_refs": {"replay_id": "rp_example"},
+    }
+    record.update(overrides)
+    return record
+
+
+def no_trade_session(**overrides):
+    record = {
+        "session_id": "session_nas100_20261124",
+        "instrument": "NAS100",
+        "session_start_at": "2026-11-24T13:00:00Z",
+        "session_end_at": "2026-11-24T16:00:00Z",
+        "recorded_at": "2026-11-24T16:00:05Z",
+        "session_result": "NO_TRADE_DECLARED",
+        "closure_reason": "No setup satisfied all configured conditions.",
+        "decision_ids": ["dec_nas100_20261124_1300"],
+        "execution_verification": {
+            "status": "NOT_VERIFIED",
+            "evidence_refs": [],
+        },
+        "limitations": [
+            "No broker reconciliation was performed.",
+            "This record does not prove that no external execution occurred.",
+        ],
+    }
+    record.update(overrides)
+    return record
+
+
+def test_decision_is_immutable_and_preserves_explicit_no_trade_rationale(tmp_path):
+    first = record_decision(tmp_path, decision_record())
+    second = record_decision(tmp_path, decision_record())
+    assert first == second
+    stored = load_decision(tmp_path, "dec_nas100_20261124_1300")
+    assert stored["decision_type"] == "NO_TRADE"
+    assert stored["risk_assessment"]["status"] == "BLOCKED"
+    assert stored["authorization"]["status"] == "NOT_REQUESTED"
+    assert len(list_decisions(tmp_path, instrument="nas100")) == 1
+
+
+def test_decision_rejects_future_evidence_and_recorded_time_before_decision(tmp_path):
+    future = decision_record(evidence_refs=[
+        {"ref_id": "future", "available_at": "2026-11-24T13:00:01Z"}
+    ])
+    with pytest.raises(DecisionMemoryError, match="unavailable"):
+        record_decision(tmp_path, future)
+
+    early_record = decision_record(recorded_at="2026-11-24T12:59:59Z")
+    with pytest.raises(DecisionMemoryError, match="cannot precede"):
+        record_decision(tmp_path, early_record)
+
+
+def test_decision_rejects_unscoped_external_approval_and_execution_claim(tmp_path):
+    approval = decision_record(authorization={
+        "status": "APPROVED_EXTERNALLY",
+        "approval_reference": "approval-123",
+    })
+    with pytest.raises(DecisionMemoryError, match="authorization.scope"):
+        record_decision(tmp_path, approval)
+
+    execution = decision_record(execution={"order_id": "123"})
+    with pytest.raises(DecisionMemoryError, match="cannot claim an execution"):
+        record_decision(tmp_path, execution)
+
+
+def test_conflicting_decision_id_is_rejected(tmp_path):
+    record_decision(tmp_path, decision_record())
+    changed = decision_record(rationale="Different rationale")
+    with pytest.raises(DecisionMemoryConflict):
+        record_decision(tmp_path, changed)
+
+
+def test_no_trade_session_requires_explicit_zero_execution_verification(tmp_path):
+    record_decision(tmp_path, decision_record())
+    session = record_no_trade_session(tmp_path, no_trade_session())
+    assert session.exists()
+    stored = load_no_trade_session(tmp_path, "session_nas100_20261124")
+    assert stored["session_result"] == "NO_TRADE_DECLARED"
+    assert stored["execution_verification"]["status"] == "NOT_VERIFIED"
+    assert len(list_no_trade_sessions(tmp_path, instrument="NAS100")) == 1
+
+
+def test_reconciled_zero_requires_evidence_and_user_attestation_requires_identity(tmp_path):
+    record_decision(tmp_path, decision_record())
+    reconciled = no_trade_session(execution_verification={
+        "status": "RECONCILED_ZERO",
+        "evidence_refs": [],
+    })
+    with pytest.raises(DecisionMemoryError, match="requires reconciliation evidence"):
+        record_no_trade_session(tmp_path, reconciled)
+
+    attested = no_trade_session(execution_verification={
+        "status": "USER_ATTESTED_ZERO",
+        "evidence_refs": [],
+    })
+    with pytest.raises(DecisionMemoryError, match="attested_by"):
+        record_no_trade_session(tmp_path, attested)
+
+
+def test_no_trade_session_must_reference_existing_decisions(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        record_no_trade_session(tmp_path, no_trade_session())
+
+
+def test_memory_payload_tampering_is_detected(tmp_path):
+    path = record_decision(tmp_path, decision_record())
+    envelope = json.loads(path.read_text(encoding="utf-8"))
+    envelope["payload"]["rationale"] = "tampered"
+    path.write_text(json.dumps(envelope), encoding="utf-8")
+    with pytest.raises(DecisionMemoryError, match="hash mismatch"):
+        load_decision(tmp_path, "dec_nas100_20261124_1300")
