@@ -65,8 +65,8 @@ def _nonempty(value: Any, field: str) -> str:
 
 
 def _decimal_string(value: Any, field: str) -> str:
-    if isinstance(value, bool) or value is None:
-        raise ConsensusLedgerError(f"{field} must be a finite decimal value")
+    if not isinstance(value, (str, Decimal)):
+        raise ConsensusLedgerError(f"{field} must be supplied as a decimal string")
     try:
         number = Decimal(str(value))
     except (InvalidOperation, ValueError) as exc:
