@@ -383,6 +383,8 @@ def test_search_replay_memory_cli_is_registered_and_uses_exact_local_filters():
     source = source_path.read_text(encoding="utf-8")
     assert '"search-replay-memory"' in source
     assert "search_replay_episodes(" in source
+    assert "decision_root=settings.data_dir" in source
+    assert 'forecast_root=settings.data_dir / "forecast_ledger"' in source
     assert 'settings.data_dir / "replays"' in source
     assert 'search_memory.add_argument("--scenario-id"' in source
     assert 'search_memory.add_argument("--status"' in source
