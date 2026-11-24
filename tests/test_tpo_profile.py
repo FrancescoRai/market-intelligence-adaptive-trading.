@@ -72,3 +72,9 @@ def test_tpo_rejects_invalid_tick_size_and_session():
             instrument="NQ", as_of="2026-01-05T10:30:00Z", tick_size=1,
             source="NQ_OHLC_TEST",
         )
+
+
+def test_tpo_does_not_publish_unclosed_final_bar():
+    result = build()
+    assert result["last_bar_open_time"].unique().tolist() == ["2026-01-05T10:00:00+00:00"]
+    assert result["available_at"].unique().tolist() == ["2026-01-05T10:15:00+00:00"]
