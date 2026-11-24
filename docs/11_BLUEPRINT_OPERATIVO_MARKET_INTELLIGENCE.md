@@ -497,3 +497,7 @@ La slice è dichiaratamente parziale: decisione, esito e revisione restano NOT_R
 ### 24 novembre 2026 — BLS Release Calendar point-in-time nel replay
 
 Il replay include ora le versioni locali del calendario CPI/Employment Situation. A ogni cutoff usa l'ultimo snapshot completo per release type già acquisito entro quel momento; revisioni e rimozioni future non vengono anticipate. Scheduled time, first-seen availability e actual publication restano campi distinti. L'actual publication non viene inferita; consenso/surprise e altri calendari macro restano mancanti.
+
+### 24 novembre 2026 — Retrieval relazionale della Episodic Memory
+
+Aggiunto `search-replay-memory` per recuperare episodi locali tramite filtri esatti su strumento, scenario, stato, ipotesi e cutoff temporali. Non si introducono embeddings o similarity score: la ricerca vettoriale rimane opzionale e successiva alla memoria relazionale. Il digest del replay verifica i parametri, non autentica il contenuto del report.
