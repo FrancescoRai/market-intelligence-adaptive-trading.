@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 
-SCENARIO_SCHEMA_VERSION = "scenario-evaluation/0.1.0"
+SCENARIO_SCHEMA_VERSION = "scenario-evaluation/0.2.0"
 HYPOTHESES = {"BULLISH", "BEARISH", "NEUTRAL"}
 OPERATORS = {"eq", "neq", "in", "gt", "gte", "lt", "lte"}
 
