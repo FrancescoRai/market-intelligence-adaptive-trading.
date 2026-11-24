@@ -392,6 +392,10 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
             raise ValueError("actual transcription requires a VERIFIED_PUBLISHED public release record")
         if verification.get("schema_version") != "macro-release-verification/0.2.0":
             raise ValueError("actual transcription requires a release verification with event-version identity")
+        if verification.get("event_version_link_status") not in {
+            "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED",
+        }:
+            raise ValueError("actual transcription requires an explicit, non-unlinked event-version reference")
         if (
             verification.get("event_id") != payload["event_id"]
             or verification.get("event_version_id") != payload["event_version_id"]
