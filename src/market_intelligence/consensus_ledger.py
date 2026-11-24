@@ -112,7 +112,7 @@ def validate_consensus_observation(record: dict) -> dict:
     result["source_edition_id"] = _id(result["source_edition_id"], "source_edition_id")
 
     forecast_type = result.get("forecast_type")
-    if forecast_type not in _FORECAST_TYPES:
+    if not isinstance(forecast_type, str) or forecast_type not in _FORECAST_TYPES:
         raise ConsensusLedgerError(
             "forecast_type must be SURVEY_CONSENSUS, PROVIDER_CONSENSUS or MODEL_ESTIMATE"
         )
@@ -136,7 +136,7 @@ def validate_consensus_observation(record: dict) -> dict:
         result["provider_updated_at"] = provider_updated_at
 
     link_status = result.get("event_version_link_status")
-    if link_status not in _LINK_STATES:
+    if not isinstance(link_status, str) or link_status not in _LINK_STATES:
         raise ConsensusLedgerError("event_version_link_status is unsupported")
     result["event_version_link_status"] = link_status
     source_id = result.get("event_version_source_id")
@@ -153,7 +153,7 @@ def validate_consensus_observation(record: dict) -> dict:
     historical_basis = result.get(
         "historical_availability_basis", "CURRENT_SYSTEM_CAPTURE"
     )
-    if historical_basis not in _HISTORICAL_BASES:
+    if not isinstance(historical_basis, str) or historical_basis not in _HISTORICAL_BASES:
         raise ConsensusLedgerError("historical_availability_basis is unsupported")
     result["historical_availability_basis"] = historical_basis
 
@@ -167,8 +167,13 @@ def validate_consensus_observation(record: dict) -> dict:
         point_in_time_status = "PRE_RELEASE_VERIFIED"
     else:
         point_in_time_status = "PRE_RELEASE_TIME_ONLY"
+    point_in_time_eligible = point_in_time_status == "PRE_RELEASE_VERIFIED"
+    if "point_in_time_status" in result and result["point_in_time_status"] != point_in_time_status:
+        raise ConsensusLedgerError("point_in_time_status conflicts with timestamps and provenance")
+    if "point_in_time_eligible" in result and result["point_in_time_eligible"] is not point_in_time_eligible:
+        raise ConsensusLedgerError("point_in_time_eligible conflicts with timestamps and provenance")
     result["point_in_time_status"] = point_in_time_status
-    result["point_in_time_eligible"] = point_in_time_status == "PRE_RELEASE_VERIFIED"
+    result["point_in_time_eligible"] = point_in_time_eligible
 
     if "source_family_count" in result and result["source_family_count"] is not None:
         count = result["source_family_count"]
@@ -179,7 +184,7 @@ def validate_consensus_observation(record: dict) -> dict:
     if not isinstance(payload_hash, str) or not _SHA256.fullmatch(payload_hash):
         raise ConsensusLedgerError("source_payload_sha256 must be a lowercase SHA-256 digest")
     hash_basis = result.get("source_payload_hash_basis")
-    if hash_basis not in _HASH_BASES:
+    if not isinstance(hash_basis, str) or hash_basis not in _HASH_BASES:
         raise ConsensusLedgerError("source_payload_hash_basis is unsupported")
     result["source_payload_hash_basis"] = hash_basis
 
