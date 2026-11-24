@@ -226,3 +226,22 @@ Le osservazioni BLS allowlisted alimentano ora tre calcoli derivati in bls_featu
 | SRC-BEA-RELEASE-SCHEDULE-HTML-2026-A | U.S. Bureau of Economic Analysis | https://www.bea.gov/news/schedule/ | DISCOVERED | Schedule exposes date/time and release title for GDP and Personal Income and Outlays/PCE; individual release notices expose embargo timestamp with EDT/EST. Dynamic schedule revisions and timezone normalization need a dedicated snapshot parser. |
 
 These are schedule sources, not actual-value or consensus providers. A scheduled release timestamp must remain distinct from first-seen schedule availability and actual publication timestamp. No event adapter has been implemented or fetched live yet. No consensus provider has been selected; median/mean/dispersion and historical forecast revisions remain an explicit research gap.
+
+
+### BLS release schedule adapter — scope and verification (24 novembre 2026)
+
+Il runtime ora include `economic_calendar.py` per le sole pagine ufficiali BLS CPI (`cpi.htm`) ed Employment Situation (`empsit.htm`). La documentazione BLS di dissemination conferma che entrambi sono PFEI, programmati alle 08:30 Eastern Time; il codice converte `America/New_York` in UTC usando IANA ZoneInfo e conserva anche l'orario locale e il timezone identificativo. I due endpoint espongono reference month, release date e release time.
+
+Il calendario online BLS è aggiornato quando necessario e contiene la maggior parte dei comunicati del national office; il feed ICS è documentato dal BLS, ma non è stato usato perché il contenuto `text/calendar` non è stato verificabile direttamente nell'ambiente di ricerca. L'adapter usa quindi le due pagine HTML esplicite, non un ICS non ispezionato.
+
+Implementati parser allowlisted, raw HTML + snapshot normalizzato SHA-256, ricalcolo raw→normalized nel loader, cutoff as-of, versioni schedule first-seen e deduplica degli snapshot invariati. Una modifica di orario/data produce una nuova versione; una reversione successiva resta una nuova versione distinta. I timestamp pianificati non sono prova di pubblicazione: `actual_published_at=null` e `actual_release_verified=false`.
+
+CLI `sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-verified` è bloccata senza conferma manuale. `analyze-macro` carica gli snapshot locali e rende disponibili le prossime release nella sezione `release_calendar` del macro context. Source Registry resta DISCOVERED fino alla verifica end-to-end autorizzata e alla review completa dei termini.
+
+Fonti ufficiali:
+- BLS CPI schedule: https://www.bls.gov/schedule/news_release/cpi.htm
+- BLS Employment Situation schedule: https://www.bls.gov/schedule/news_release/empsit.htm
+- BLS dissemination policy/timezone: https://www.bls.gov/about-bls/dissemination.htm
+- BLS annual calendar and Eastern Time note: https://www.bls.gov/schedule/2026/
+
+Il calendario BEA resta soltanto DISCOVERED: non è stato implementato né acquisito. Nessun provider consensus è stato selezionato.
