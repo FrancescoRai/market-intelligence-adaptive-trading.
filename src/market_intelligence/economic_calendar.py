@@ -6,7 +6,7 @@ version. All supported BLS schedule pages state Eastern Time semantics.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
@@ -93,32 +93,72 @@ def _utc(value: datetime, field_name: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def _parse_reference_period(value: str) -> str:
+_MONTH_NUMBERS = {
+    "january": 1, "jan": 1,
+    "february": 2, "feb": 2,
+    "march": 3, "mar": 3,
+    "april": 4, "apr": 4,
+    "may": 5,
+    "june": 6, "jun": 6,
+    "july": 7, "jul": 7,
+    "august": 8, "aug": 8,
+    "september": 9, "sep": 9, "sept": 9,
+    "october": 10, "oct": 10,
+    "november": 11, "nov": 11,
+    "december": 12, "dec": 12,
+}
+
+
+def _month_number(value: str) -> int:
+    key = value.strip().rstrip(".").casefold()
     try:
-        parsed = datetime.strptime(value.strip(), "%B %Y")
+        return _MONTH_NUMBERS[key]
+    except KeyError as exc:
+        raise ReleaseCalendarError(f"Unsupported English month name: {value!r}") from exc
+
+
+def _parse_reference_period(value: str) -> str:
+    match = re.fullmatch(r"([A-Za-z]+)\s+(\d{4})", value.strip())
+    if not match:
+        raise ReleaseCalendarError(f"Invalid BLS reference month: {value!r}")
+    month = _month_number(match.group(1))
+    year = int(match.group(2))
+    try:
+        return datetime(year, month, 1).strftime("%Y-%m")
     except ValueError as exc:
         raise ReleaseCalendarError(f"Invalid BLS reference month: {value!r}") from exc
-    return parsed.strftime("%Y-%m")
 
 
 def _parse_release_date(value: str):
-    normalized = re.sub(r"(?<=\w)\.(?=\s)", "", value.strip())
-    for pattern in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y"):
-        try:
-            return datetime.strptime(normalized, pattern).date()
-        except ValueError:
-            pass
-    raise ReleaseCalendarError(f"Invalid BLS release date: {value!r}")
+    match = re.fullmatch(
+        r"([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})",
+        value.strip(),
+    )
+    if not match:
+        raise ReleaseCalendarError(f"Invalid BLS release date: {value!r}")
+    month = _month_number(match.group(1))
+    day = int(match.group(2))
+    year = int(match.group(3))
+    try:
+        return datetime(year, month, day).date()
+    except ValueError as exc:
+        raise ReleaseCalendarError(f"Invalid BLS release date: {value!r}") from exc
 
 
-def _parse_release_time(value: str):
-    normalized = " ".join(value.strip().upper().split())
-    for pattern in ("%I:%M %p", "%I %p"):
-        try:
-            return datetime.strptime(normalized, pattern).time()
-        except ValueError:
-            pass
-    raise ReleaseCalendarError(f"Invalid BLS release time: {value!r}")
+def _parse_release_time(value: str) -> time:
+    match = re.fullmatch(
+        r"(\d{1,2})(?::(\d{2}))?\s*(AM|PM)",
+        " ".join(value.strip().upper().split()),
+    )
+    if not match:
+        raise ReleaseCalendarError(f"Invalid BLS release time: {value!r}")
+    hour = int(match.group(1))
+    minute = int(match.group(2) or "0")
+    meridiem = match.group(3)
+    if not 1 <= hour <= 12 or not 0 <= minute <= 59:
+        raise ReleaseCalendarError(f"Invalid BLS release time: {value!r}")
+    hour = hour % 12 + (12 if meridiem == "PM" else 0)
+    return time(hour, minute)
 
 
 def _event_id(event_code: str, reference_period: str) -> str:
