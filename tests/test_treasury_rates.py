@@ -1,0 +1,110 @@
+from datetime import datetime, timezone
+import json
+
+import pytest
+
+from market_intelligence.treasury_rates import (
+    SOURCE_ID,
+    TreasuryFeedError,
+    build_feed_url,
+    parse_treasury_rates_xml,
+    write_treasury_snapshot,
+)
+
+
+NOMINAL_XML = b"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:d="http://schemas.microsoft.com/ado/2007/08/dataservices"
+      xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata">
+  <entry>
+    <content type="application/xml">
+      <m:properties>
+        <d:NEW_DATE m:type="Edm.DateTime">2026-11-23T00:00:00</d:NEW_DATE>
+        <d:BC_1MONTH m:type="Edm.Decimal">4.12</d:BC_1MONTH>
+        <d:BC_2MONTH m:type="Edm.Decimal">4.10</d:BC_2MONTH>
+        <d:BC_3MONTH m:null="true" />
+      </m:properties>
+    </content>
+  </entry>
+</feed>
+"""
+
+
+def test_build_feed_url_uses_official_year_scoped_endpoint():
+    url = build_feed_url(2026, "nominal")
+
+    assert url.startswith("https://home.treasury.gov/")
+    assert "daily_treasury_yield_curve" in url
+    assert "field_tdr_date_value=2026" in url
+
+
+def test_real_curve_rejects_years_before_documented_coverage():
+    with pytest.raises(ValueError, match="documented from 2003"):
+        build_feed_url(2002, "real")
+
+
+def test_parse_treasury_xml_preserves_source_and_first_seen_timestamp():
+    retrieved = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+
+    assert len(observations) == 2
+    assert observations[0].source_id == SOURCE_ID
+    assert observations[0].series_id == "TREASURY_NOMINAL_1M"
+    assert str(observations[0].value) == "4.12"
+    assert observations[0].published_at is None
+    assert observations[0].available_at == retrieved
+    assert observations[0].point_in_time_eligible is True
+    assert metadata["publication_timestamp_available"] is False
+    assert metadata["historical_point_in_time_status"] == "NOT_RECONSTRUCTABLE_FROM_THIS_FEED_ALONE"
+    assert metadata["missing_values_by_series"]["3M"] == 1
+
+
+def test_parse_treasury_xml_rejects_entries_outside_requested_year():
+    payload = NOMINAL_XML.replace(b"2026-11-23", b"2025-11-23")
+
+    with pytest.raises(TreasuryFeedError, match="out-of-year"):
+        parse_treasury_rates_xml(
+            payload, year=2026, curve="nominal",
+            retrieved_at=datetime(2026, 11, 24, tzinfo=timezone.utc),
+        )
+
+
+def test_parse_treasury_xml_rejects_duplicate_observation_dates():
+    payload = NOMINAL_XML.replace(
+        b"</feed>",
+        NOMINAL_XML.split(b"<entry>", 1)[1].split(b"</entry>", 1)[0].join([b"<entry>", b"</entry>"])
+        + b"</feed>",
+    )
+
+    with pytest.raises(TreasuryFeedError, match="Duplicate Treasury observation date"):
+        parse_treasury_rates_xml(
+            payload, year=2026, curve="nominal",
+            retrieved_at=datetime(2026, 11, 24, tzinfo=timezone.utc),
+        )
+
+
+def test_parse_treasury_xml_rejects_empty_or_non_feed_payload():
+    with pytest.raises(TreasuryFeedError, match="no feed entries"):
+        parse_treasury_rates_xml(
+            b"<feed />", year=2026, curve="nominal",
+            retrieved_at=datetime(2026, 11, 24, tzinfo=timezone.utc),
+        )
+
+
+def test_write_treasury_snapshot_preserves_raw_and_normalized_payload(tmp_path):
+    retrieved = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
+    observations, metadata = parse_treasury_rates_xml(
+        NOMINAL_XML, year=2026, curve="nominal", retrieved_at=retrieved
+    )
+    raw_path, snapshot_path = write_treasury_snapshot(
+        NOMINAL_XML, observations, metadata, tmp_path
+    )
+
+    assert raw_path.read_bytes() == NOMINAL_XML
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    assert snapshot["schema_version"] == "treasury-rates-snapshot/0.1.0"
+    assert snapshot["metadata"]["payload_sha256"] == metadata["payload_sha256"]
+    assert len(snapshot["observations"]) == 2
+    assert snapshot["observations"][0]["observation_id"]
