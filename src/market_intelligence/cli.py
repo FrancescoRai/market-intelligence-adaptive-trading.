@@ -413,7 +413,7 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
             "seasonal_adjustment", "rate_basis", "release_stage",
             "table_id", "table_fingerprint", "table_ordinal",
             "row_index", "column_index", "header_row_index",
-            "expected_row_label", "expected_column_header",
+            "expected_row_label", "expected_column_header", "expected_cell_text",
         )
         missing = [
             field for field in required
