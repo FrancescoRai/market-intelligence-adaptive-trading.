@@ -398,3 +398,11 @@ Le due curve devono avere la stessa observation_date; non vengono interpolate o 
 - test contrattuali in tests/test_forecast_ledger.py.
 
 Limiti: storage iniziale file-based JSON, non SQLite; nessuna CLI o integrazione automatica con Scenario Engine; nessuna probabilità, calibrazione, scoring o edge prodotto. La scrittura è append-only a livello di record, ma un'interruzione durante la creazione può lasciare un file incompleto: il loader rileva record illeggibili/hash mismatch e fallisce, senza tentare riparazioni. Test NON ESEGUITI. Nessun import, lint, replay, backtest, CI/Actions o operazione MT5 eseguiti.
+
+
+
+## Runtime update — historical multi-horizon context (24 novembre 2026)
+
+The first Market History Context slice is now implemented in src/market_intelligence/market_history.py and wired into analyze-mtf. For each available timeframe it aggregates closed bars into daily, weekly and monthly calendar periods, using the next observed bar open as proof that the prior bar close was available. It preserves OHLC, bar count, period return/range and last regime/volatility fields when present. The CLI exposes --history-days (default 90) and --history-timezone (default UTC); output is included in multi_timeframe_context.json.
+
+Calendar periods are explicitly not broker sessions. Session/holiday calendars, historical analogues, Wyckoff/AMD phase interpretation and point-in-time macro/news/options archives are not implemented by this slice. Contract tests exist in tests/test_market_history.py but are NOT EXECUTED.
