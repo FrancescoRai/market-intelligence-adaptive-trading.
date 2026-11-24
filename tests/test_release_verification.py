@@ -1,10 +1,13 @@
 from datetime import datetime, timezone
 import json
+import urllib.error
+import urllib.request
 
 import pytest
 
 from market_intelligence.release_verification import (
     ReleaseVerificationError,
+    _PublisherRedirectHandler,
     load_release_verifications,
     verify_release_page,
     write_release_verification,
@@ -167,7 +170,7 @@ def test_official_publisher_allowlist_rejects_foreign_host_and_path():
 
 
 def test_release_without_embargo_time_uses_first_seen_after_schedule():
-    payload = b"<html><body><h1>Consumer Price Index</h1><p>October 2026</p></body></html>"
+    payload = b"<html><body><h1>Consumer Price Index</h1><p>October 2026</p><p>The Consumer Price Index for October 2026 was released today.</p></body></html>"
     observed = datetime(2026, 11, 10, 13, 31, tzinfo=timezone.utc)
     record = verify_release_page(
         payload,
@@ -236,4 +239,41 @@ def test_release_verification_rejects_naive_observation_time():
             source_url=BLS_URL,
             observed_at=datetime(2026, 11, 10, 13, 31),
             scheduled_at=BLS_SCHEDULED,
+        )
+
+
+
+def test_release_page_without_publisher_publication_statement_is_not_verified():
+    payload = b"<html><body><h1>Consumer Price Index</h1><p>October 2026</p></body></html>"
+    observed = datetime(2026, 11, 10, 13, 31, tzinfo=timezone.utc)
+    record = verify_release_page(
+        payload,
+        publisher="BLS",
+        event_id="BLS_CPI:2026-10",
+        release_type="CPI",
+        expected_title="Consumer Price Index",
+        reference_period="2026-10",
+        reference_period_label="October 2026",
+        source_url=BLS_URL,
+        observed_at=observed,
+        scheduled_at=BLS_SCHEDULED,
+    )
+
+    assert record["verification_status"] == "INSUFFICIENT_EVIDENCE"
+    assert record["public_data_eligible"] is False
+    assert "PUBLISHER_RELEASE_STATEMENT_NOT_FOUND" in record["warnings"]
+
+
+def test_foreign_redirect_is_rejected_before_following():
+    handler = _PublisherRedirectHandler("BLS")
+    request = urllib.request.Request(BLS_URL)
+
+    with pytest.raises(urllib.error.HTTPError, match="outside the publisher allowlist"):
+        handler.redirect_request(
+            request,
+            None,
+            302,
+            "Found",
+            {},
+            "https://example.com/redirected-release",
         )
