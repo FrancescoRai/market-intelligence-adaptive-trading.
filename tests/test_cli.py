@@ -450,6 +450,7 @@ def test_consensus_ledger_cli_is_registered_and_source_review_gated():
     command = source[source.index("def cmd_record_consensus_observation"):source.index("def cmd_sync_bls_release_calendar")]
     assert "if not args.source_verified:" in command
     assert "record_consensus_observation(" in command
+    assert '"source_edition_id", "aggregation_method", "source_reference"' in command
     assert "load_bls_release_snapshots(schedule_root)" in command
     assert '"FIRST_OBSERVED_BY_SYSTEM"' in command
 
