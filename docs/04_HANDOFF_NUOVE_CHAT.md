@@ -1665,3 +1665,15 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Il contratto NON è implementato. Non creare tabelle o migrazione SQLite v4 finché A-015 non è validato e autorizzato. A-016 resta bloccato.
 - Prossima attività: review docs/40 e pianificazione di A-015 con autorizzazione esplicita prima di eseguire qualunque test. Continuare a costruire componenti reali del bot in parallelo, evitando un audit infinito.
 - Divieti invariati: no PR/branch/Actions, no test/import/lint/replay/backtest senza autorizzazione, no chiamate MT5, no ordini o trading.
+
+
+
+### Aggiornamento 2026-11-24 — Candidate Position Sizing runtime
+
+- Nuovo modulo `src/market_intelligence/risk_engine.py`: `calculate_candidate_position_size(account, instrument, policy, proposal)`.
+- API pura: input AccountSnapshot + InstrumentRiskSnapshot, RiskPolicy esplicita e TradeProposal esplicita. Output immutabile con reason codes, snapshot IDs, budget, perdita per lotto, volume teorico/candidato e utilizzo budget.
+- Decimal end-to-end; richiede snapshot VALID/FRESH, identità broker/server/account_scope coerente, tick loss-side nella valuta conto con unità esplicita e cost buffer dichiarato. Volume quantizzato per difetto su griglia broker ancorata a volume_min.
+- Test aggiunti in `tests/test_risk_engine.py`; NON ESEGUITI.
+- Il componente non valuta posizioni aperte, pending orders, margine, rischio aggregato, drawdown, perdita giornaliera, correlazioni o spread. Non è Risk Gate completo e non può autorizzare ordini.
+- Persistenza snapshot: solo contratto docs/40, non implementata. A-015 ancora non validato; nessuna migrazione v4.
+- Prossima attività: review statica del nuovo sizing e dei test, correggere eventuali difetti senza eseguire test; poi progettare la composizione del Risk Gate (non la execution). Nessun MT5, test/import/lint/CI o ordine senza autorizzazione.
