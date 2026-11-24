@@ -189,3 +189,78 @@ def build_evidence_graph(
             "proximity_based_links": "PROHIBITED",
         },
     }
+
+
+def merge_evidence_graphs(
+    graphs: Mapping[str, dict],
+    *,
+    as_of: str,
+    instrument: str,
+) -> dict:
+    """Merge per-timeframe graphs without voting or cross-timeframe inference."""
+    cutoff = pd.Timestamp(as_of)
+    if pd.isna(cutoff):
+        raise ValueError("Invalid merged evidence graph as_of timestamp")
+    cutoff = cutoff.tz_localize("UTC") if cutoff.tzinfo is None else cutoff.tz_convert("UTC")
+    if not instrument.strip():
+        raise ValueError("Merged evidence graph instrument is required")
+
+    nodes_by_id: dict[str, dict] = {}
+    source_coverage: dict[str, dict[str, int]] = {}
+    graph_timeframes = sorted(graphs)
+    for timeframe in graph_timeframes:
+        graph = graphs[timeframe]
+        if not isinstance(graph, dict) or graph.get("instrument") != instrument:
+            raise ValueError(f"Evidence graph instrument mismatch for {timeframe}")
+        if graph.get("timeframe") != timeframe:
+            raise ValueError(f"Evidence graph timeframe mismatch for {timeframe}")
+        for node in graph.get("nodes", []):
+            available = pd.to_datetime(node.get("available_at"), utc=True, errors="coerce")
+            if pd.isna(available):
+                raise ValueError(f"Invalid node available_at in {timeframe}")
+            if available > cutoff:
+                continue
+            node_id = node.get("node_id")
+            if not isinstance(node_id, str) or not node_id:
+                raise ValueError(f"Missing node_id in {timeframe}")
+            if node_id in nodes_by_id:
+                raise ValueError(f"Duplicate evidence node ID across graphs: {node_id}")
+            nodes_by_id[node_id] = node
+
+        for source, counts in (graph.get("source_coverage") or {}).items():
+            entry = source_coverage.setdefault(source, {"eligible_rows": 0, "included_nodes": 0})
+            entry["eligible_rows"] += int(counts.get("eligible_rows", 0))
+            entry["included_nodes"] += int(counts.get("included_nodes", 0))
+
+    retained_ids = set(nodes_by_id)
+    edges_by_id: dict[str, dict] = {}
+    for timeframe in graph_timeframes:
+        for edge in graphs[timeframe].get("edges", []):
+            if edge.get("source_node_id") not in retained_ids or edge.get("target_node_id") not in retained_ids:
+                continue
+            edge_id = edge.get("edge_id")
+            if not isinstance(edge_id, str) or not edge_id:
+                raise ValueError(f"Missing edge_id in {timeframe}")
+            if edge_id in edges_by_id:
+                raise ValueError(f"Duplicate evidence edge ID across graphs: {edge_id}")
+            edges_by_id[edge_id] = edge
+
+    nodes = sorted(nodes_by_id.values(), key=lambda item: (item["available_at"], item["node_id"]))
+    edges = sorted(edges_by_id.values(), key=lambda item: item["edge_id"])
+    return {
+        "schema_version": GRAPH_SCHEMA_VERSION,
+        "instrument": instrument,
+        "timeframe": "MULTI",
+        "timeframes": graph_timeframes,
+        "as_of": cutoff.isoformat(),
+        "node_count": len(nodes),
+        "edge_count": len(edges),
+        "source_coverage": source_coverage,
+        "nodes": nodes,
+        "edges": edges,
+        "relationship_policy": {
+            "support_and_contrary": "NOT_INFERRED",
+            "cross_timeframe_directional_voting": "PROHIBITED",
+            "proximity_based_links": "PROHIBITED",
+        },
+    }
