@@ -1,7 +1,7 @@
 # BLUEPRINT OPERATIVO — MARKET INTELLIGENCE E INTEGRAZIONE DEI TRE INDICATORI
 
-Versione: 1.0  
-Data: 2026-11-23  
+Versione: 1.1  
+Data: 2026-11-24  
 Stato: **indirizzo architetturale operativo — da implementare e validare**  
 Mercati iniziali: XAUUSD e Nasdaq CFD  
 Riferimento sorgente: `Sistema Istituzionale di Trading Oro-Nasdaq.pdf` (conversazione Gemini, 67 pagine)  
@@ -433,7 +433,7 @@ Limiti rilevati: orientamento US equities; orchestrazione specifica Claude Code;
 
 Ordine di sviluppo immediato:
 1. integrare il Forecast & No-Trade Ledger con lo Scenario Engine e registrare snapshot immutabili;
-2. costruire il Market History/Context loader che prepara lo storico precedente alla data di avvio e produce snapshot as-of per più timeframe;
+2. estendere il Market History Context dalla prima aggregazione calendar daily/weekly/monthly a sessioni broker verificate, episodi storici e snapshot causali per eventi;
 3. collegare il learning loop agli outcome senza alterare le decisioni originali;
 4. completare l'audit funzione-per-funzione e il gate dei tre Pine, poi realizzare adapter incrementali;
 5. estendere macro/event intelligence (BEA/PCE/FOMC/consensus/actual/revisions), news/geopolitica, corporate drivers Nasdaq, intermarket e options solo dopo verifica delle fonti;
