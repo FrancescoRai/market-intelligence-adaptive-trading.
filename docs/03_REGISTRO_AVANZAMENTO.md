@@ -2083,3 +2083,13 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Nessun fuzzy matching; mapping metriche source-specific CPI/PCE/Employment non ancora attivati. La pagina primaria verificata è l'unica sorgente corrente; le pagine separate BLS Employment Summary Table richiedono supplementary evidence linking.
 - Test sintetici aggiunti (`tests/test_macro_release_tables.py` e aggiornamenti actual/graph/CLI), NON ESEGUITI. Nessun HTML reale processato.
 - Commit principali: parser `b391af4`, rowspan fix `b2a473a`, ledger method `b29d618`, CLI `5aab687`, parser public numeric `ad80f67`, ledger consistency `6a7f823`, graph metadata `af53962`, import `cd92ba6`, CLI reserved `a5c62f2`, tests `5f08e33`, `6008c06`, `9b9e967`, `a5b57c6`, `28c139d`, `ac0b3e6`.
+
+
+### A-063 follow-up — parser and provenance hardening
+
+- Il parser numerico ora rifiuta raggruppamenti migliaia malformati e span HTML zero/invalidi.
+- `table_id` deve corrispondere a ordinal + prefisso fingerprint; ledger e graph ricalcolano il valore dalla raw cell e verificano gli affissi.
+- CLI inspection non espone la griglia interna completa, solo preview limitata.
+- Test sintetici aggiunti per raggruppamenti invalidi, mismatch raw-cell/value e identità table-id/fingerprint; NON ESEGUITI.
+- Ultimi commit codice/test: `f2ff428`, `7795c60`, `b33e8c1`, `cd92ba6`, `7a909dc`, `c19636d`, `26e0511`, `3c4ccfb`, `26c29e7`.
+- HEAD verificato: `26c29e7a3a0c862f71ae73cc571eb0f6a4550743`.
