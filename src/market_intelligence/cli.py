@@ -920,7 +920,7 @@ def cmd_record_decision(args: argparse.Namespace) -> int:
 
     try:
         payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-        path = record_decision(settings.data_dir / "decision_memory", payload)
+        path = record_decision(\n            settings.data_dir, payload, forecast_root=settings.data_dir / "forecast_ledger"\n        )
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({
             "status": "FAILED",
@@ -942,7 +942,7 @@ def cmd_close_no_trade_session(args: argparse.Namespace) -> int:
 
     try:
         payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-        path = record_no_trade_session(settings.data_dir / "decision_memory", payload)
+        path = record_no_trade_session(\n            settings.data_dir, payload, forecast_root=settings.data_dir / "forecast_ledger"\n        )
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({
             "status": "FAILED",
