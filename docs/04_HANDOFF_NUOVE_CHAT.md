@@ -2306,3 +2306,9 @@ Ricerca relazionale aggiunta:
 - `miat search-no-trade-sessions --symbol NAS100 [--execution-verification NOT_VERIFIED|RECONCILED_ZERO|USER_ATTESTED_ZERO] [--start-at ...] [--end-at ...] [--limit ...]`
 
 Sono filtri esatti, senza embeddings/similarity. Le sessioni restano dichiarazioni con stato di verifica esplicito.
+
+### Collegamento episodi e decisioni — tranche A-057
+
+`search_replay_episodes` accetta ora `decision_root` e `forecast_root`. La ricerca CLI `search-replay-memory` li passa entrambi e restituisce `decision_memory_linkage` per ogni episodio.
+
+Criteri di collegamento esatti: stesso source_replay_id, scenario_id, strumento e decision_at dentro replay_cutoff_interval. Le No-Trade Sessions sono incluse solo se referenziano una decisione collegata e se i relativi intervalli si sovrappongono. È una vista di query; il report immutabile non viene modificato. NOT_RECORDED non prova che non sia stata presa una decisione.
