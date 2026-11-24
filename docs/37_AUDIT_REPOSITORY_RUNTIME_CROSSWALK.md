@@ -1445,3 +1445,5 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 - CLI per registrare decisioni e chiusure sessione da JSON locale. Nessuna azione broker o ordine.
 
 **Stato:** codice e test scritti; test NON ESEGUITI. Nessun import/lint/CLI/runtime/CI/MT5/ordine/deployment eseguito. Restano mancanti Trade Memory, trade events, riconciliazione automatica, Review Engine e Historical Case Library completa.
+
+**Hardening A-057:** lo stato `APPROVED_EXTERNALLY` richiede approval_reference, scope e un riferimento a evidenza inclusa nel set disponibile al cutoff della decisione. L'osservazione non concede autorizzazione operativa; il record dichiara `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
