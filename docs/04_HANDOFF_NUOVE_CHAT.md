@@ -2689,3 +2689,5 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Evidence Graph 0.6.0; Market State 0.13.0; MIE 0.7.0.
 - Test aggiunti ma NON ESEGUITI; nessuna CLI/import/backtest/Actions/MT5/ordine eseguito.
 - Limite: IB è un range descrittivo, non prova acceptance/rejection o breakout.
+
+- Commit A-074 verificati: modulo `b0a9edebe67bc92318e0f2da3b52476ed57a6b8c`; CLI `65d69a8847d0496366a632fffb8387970ac04da6`; Evidence Graph `86de837e316330e180f4f9a23b0fa6933601a575`; Market State `e4c591eb08fe8deabd1ce61d3485f4b65c9aab34`; test final graph fix `795137122a47d7db073b386282442215de3db7fb`. Test ancora NON ESEGUITI.
