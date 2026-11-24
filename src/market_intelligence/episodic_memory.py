@@ -86,6 +86,7 @@ def search_replay_episodes(
         reports = sorted(archive.rglob("*.json"))
 
     normalized_instrument = instrument.strip().upper()
+    normalized_scenario_id = scenario_id.strip() if scenario_id is not None else None
     normalized_status = status.strip().upper() if status is not None else None
     normalized_hypothesis = hypothesis.strip().upper() if hypothesis is not None else None
     matches = []
@@ -118,7 +119,7 @@ def search_replay_episodes(
                 raise ValueError(f"Episode/replay identity mismatch in {report_path}")
             if str(episode.get("instrument", "")).strip().upper() != normalized_instrument:
                 continue
-            if scenario_id is not None and episode.get("scenario_id") != scenario_id:
+            if normalized_scenario_id is not None and episode.get("scenario_id") != normalized_scenario_id:
                 continue
             if normalized_status is not None and episode.get("scenario_status") != normalized_status:
                 continue
@@ -157,7 +158,7 @@ def search_replay_episodes(
         "schema_version": QUERY_SCHEMA_VERSION,
         "query": {
             "instrument": normalized_instrument,
-            "scenario_id": scenario_id,
+            "scenario_id": normalized_scenario_id,
             "status": normalized_status,
             "hypothesis": normalized_hypothesis,
             "start_at": lower.isoformat() if lower else None,
