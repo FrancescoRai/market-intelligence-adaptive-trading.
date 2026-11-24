@@ -22,7 +22,8 @@ from typing import Any
 
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 EASTERN_TZ = ZoneInfo("America/New_York")
-SCHEMA_VERSION = "macro-release-verification/0.1.0"
+SCHEMA_VERSION = "macro-release-verification/0.2.0"
+LEGACY_SCHEMA_VERSION = "macro-release-verification/0.1.0"
 
 PUBLISHERS = {
     "BLS": {
@@ -190,6 +191,10 @@ def verify_release_page(
     source_url: str,
     observed_at: datetime,
     scheduled_at: str | None = None,
+    event_version_id: str | None = None,
+    event_version_source_id: str | None = None,
+    event_version_link_status: str | None = None,
+    _schema_version: str = SCHEMA_VERSION,
 ) -> dict[str, Any]:
     """Verify a publisher page against one known release event.
 
@@ -197,6 +202,8 @@ def verify_release_page(
     publisher schedule or embargo timestamp.
     """
     _validate_source(publisher, source_url)
+    if _schema_version not in {SCHEMA_VERSION, LEGACY_SCHEMA_VERSION}:
+        raise ReleaseVerificationError("Unsupported release verification schema version")
     observed = _utc(observed_at, "observed_at")
     for field, value in (
         ("event_id", event_id), ("release_type", release_type),
@@ -216,6 +223,32 @@ def verify_release_page(
     declared_at, declared_zone = _parse_declared_release(text, publisher)
     scheduled = _iso_utc(scheduled_at, "scheduled_at") if scheduled_at is not None else None
     raw_hash = hashlib.sha256(payload).hexdigest()
+    publisher_statement_kind = (
+        "EMBARGO_NOTICE" if declared_at is not None
+        else "RELEASE_STATEMENT" if publication_statement_match
+        else "NONE"
+    )
+    if event_version_id is None:
+        event_version_id = "derived-unlinked:" + hashlib.sha256(_canonical({
+            "event_id": event_id,
+            "reference_period": reference_period,
+            "scheduled_at": scheduled.isoformat() if scheduled else None,
+        })).hexdigest()
+        event_version_link_status = "UNLINKED"
+    elif not isinstance(event_version_id, str) or not event_version_id.strip():
+        raise ReleaseVerificationError("event_version_id must be a non-empty string")
+    if event_version_source_id is not None and (
+        not isinstance(event_version_source_id, str) or not event_version_source_id.strip()
+    ):
+        raise ReleaseVerificationError("event_version_source_id must be a non-empty string when supplied")
+    if event_version_link_status is None:
+        event_version_link_status = "EXTERNAL_REFERENCE_UNVERIFIED"
+    if event_version_link_status not in {
+        "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED", "UNLINKED",
+    }:
+        raise ReleaseVerificationError("Unsupported event_version_link_status")
+    if event_version_link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION" and not event_version_source_id:
+        raise ReleaseVerificationError("Verified schedule linkage requires event_version_source_id")
 
     status = "INSUFFICIENT_EVIDENCE"
     reasons: list[str] = []
@@ -251,7 +284,7 @@ def verify_release_page(
 
     public_eligible = status == "VERIFIED_PUBLISHED"
     record = {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": _schema_version,
         "event_id": event_id,
         "release_type": release_type,
         "publisher": publisher,
@@ -278,6 +311,13 @@ def verify_release_page(
         "evidence_bytes": len(payload),
         "warnings": reasons,
     }
+    if _schema_version == SCHEMA_VERSION:
+        record.update({
+            "event_version_id": event_version_id,
+            "event_version_source_id": event_version_source_id,
+            "event_version_link_status": event_version_link_status,
+            "publisher_statement_kind": publisher_statement_kind,
+        })
     record["verification_id"] = hashlib.sha256(_canonical(record)).hexdigest()
     return record
 
@@ -349,7 +389,7 @@ def write_release_verification(
     if hashlib.sha256(payload).hexdigest() != record.get("evidence_sha256"):
         raise ReleaseVerificationError("Raw release page does not match verification evidence hash")
     if record.get("schema_version") != SCHEMA_VERSION:
-        raise ReleaseVerificationError("Unsupported release verification schema")
+        raise ReleaseVerificationError("Only current release verification records can be newly written")
     verification_id = record.get("verification_id")
     if not isinstance(verification_id, str) or not re.fullmatch(r"[a-f0-9]{64}", verification_id):
         raise ReleaseVerificationError("Invalid release verification identity")
@@ -406,7 +446,9 @@ def load_release_verification(directory: Path) -> dict[str, Any]:
         payload = raw_path.read_bytes()
     except (OSError, json.JSONDecodeError) as exc:
         raise ReleaseVerificationError(f"Invalid release verification record: {directory}") from exc
-    if not isinstance(record, dict) or record.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(record, dict) or record.get("schema_version") not in {
+        SCHEMA_VERSION, LEGACY_SCHEMA_VERSION,
+    }:
         raise ReleaseVerificationError("Unsupported release verification record")
     if hashlib.sha256(payload).hexdigest() != record.get("evidence_sha256"):
         raise ReleaseVerificationError("Release verification raw evidence hash mismatch")
@@ -422,6 +464,10 @@ def load_release_verification(directory: Path) -> dict[str, Any]:
         source_url=record["source_url"],
         observed_at=observed,
         scheduled_at=record.get("scheduled_at"),
+        event_version_id=record.get("event_version_id"),
+        event_version_source_id=record.get("event_version_source_id"),
+        event_version_link_status=record.get("event_version_link_status"),
+        _schema_version=record["schema_version"],
     )
     if expected != record or directory.name != record.get("verification_id"):
         raise ReleaseVerificationError("Stored release verification does not match raw evidence")
