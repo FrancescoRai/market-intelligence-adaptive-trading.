@@ -2206,3 +2206,16 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit:** modulo `162506903bef7ed9c87db8ed24697bc62247e6f2`; hardening input `cd2d56d7de07564d0e1d81c6270e9c42b7881a35`; integrazione graph `e01e4b45d651e119b2ed943a182991abed5e1fc7`; Market State `0fadc5ed4af2711f8367aa12be308cd994316673`; CLI `34a09e7befed767f4b70f2051c03d68a340071e6`; provenance/hardening `a152ae5c06f7affc7cb41a3e4d7950f1c1803610`, `eeb14752157a597acc0a1c9beaa1aa6b3a662e49`, `a5db1c4276868065d76d2b721ada103dc62ab98c`.
 - **Limiti:** nessun Volume Profile/TPO/POC/VAH/VAL/HVN/LVN, VWAP bands o weekly/monthly reset ancora implementati. Anchored VWAP è disponibile come funzione, ma non è ancora esposto da CLI/config. Nessun feed volume è stato verificato come volume exchange.
 - **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+
+
+## 2026-11-24 — A-072: prima proxy di distribuzione prezzo-attività per sessione
+
+- **Obiettivo/capability:** introdurre una distribuzione per fasce di prezzo, session-aware e point-in-time, riutilizzabile dalla MIE.
+- **Implementazione:** `src/market_intelligence/volume_profile.py`, funzione `build_session_bar_volume_profile()`, schema `bar-price-profile/0.1.0`; bins, activity/share, POC, value area, tie-break deterministico e provenance.
+- **Integrazione:** CLI `analyze-features --profile-config ... --sessions-config ...`; output `bar_volume_profile.parquet`; Evidence Graph 0.4.0 (`BAR_PROFILE_BIN`); Market State 0.11.0 / MIE 0.5.0.
+- **Limite:** ogni barra OHLC assegna il proprio volume a un solo prezzo rappresentativo. Namespace obbligatorio `BAR_VOLUME_PROXY_AT_PRICE`; non è trade-level Volume-at-Price, non è TPO/Market Profile e non misura order flow. MT5 tick volume resta broker-specific.
+- **Test:** aggiunti `tests/test_volume_profile.py` e copertura Evidence Graph, Market State e CLI. NON ESEGUITI.
+- **Non eseguito:** nessun import, test, lint, CLI, acquisizione dati, replay, backtest, GitHub Actions, MT5 o ordine.
+- **Commit:** modulo `1dbe857ce1094cf138d3d5e6b44f9eaf3e6e0b26`; test `2ef69137aec75b7b927948b8a8266fdd285a7b5d`, fix `b0cceb9c384f041324f209d39b97b7661eea732b`; config `02dc5d36348595ff2217da41db68199a783ac263`; Evidence Graph `17ddac9c90924b889aa7f6d45901bbe47d3a9ba2`; Market State `f422e5ac552fea2b3a6d1c6f367c9051ab41f87a`, hardening `145468b3ff0fd8dbd6d89b684a0ebe063baaac54`; CLI `3543ea5544ecb254c98376a0fef910642c2addfe`; test graph `b053dd668383106d825b4ac78734957295141310`; test state `8f0e0b783a4ad5fbac71c4d8a2b0fab3549c34c7`; test CLI `6082cc4d2499589dfd29378c63d38b4f93bb1e7f`.
+- **Stato finale:** capability proxy implementata e collegata; non validata a runtime. GAP-D01 resta aperto.
+- **Prossima azione:** controllare staticamente il wiring, quindi sviluppare input trade-level con feed/provenance reali e un motore TPO separato, senza etichettare le proxy come dati exchange.
