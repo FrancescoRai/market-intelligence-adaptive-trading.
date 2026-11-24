@@ -337,3 +337,106 @@ Questo è un primo scheletro runtime del flusso Evidence → Scenario, non una M
 Il comando analyze-mtf ora può valutare scenari configurati direttamente sul grafo Evidence unificato. Le condizioni sono legate a timeframe espliciti (ad esempio contesto D1 e trigger M15) e la copertura delle sorgenti è distinta per timeframe. Se manca un timeframe o una sorgente richiesta, lo scenario restituisce INSUFFICIENT_DATA; se una sorgente è disponibile ma non ha prodotto eventi, la condizione resta non soddisfatta e lo scenario può restare WAITING.
 
 L'integrazione non combina i timeframe con un voto, non presume che il superiore prevalga sull'inferiore e non crea confluence o probabilità. I trigger configurati sono condizioni congiuntive; invalidazioni esplicite restano prioritarie. Il gate pre-adapter di docs/17 §32.4 resta aperto e non viene aggirato: questa tranche usa soltanto il grafo source-agnostic e configurazioni dichiarative, senza introdurre regole dei tre Pine.
+
+
+
+---
+
+## 2026-11-24 — Visione vincolante: Market Intelligence a 360° e sviluppo integrato
+
+Questa sezione consolida la direzione di prodotto. È un riferimento operativo da leggere insieme a docs/14, docs/17, docs/19, docs/24–30, docs/31, docs/33 e docs/13–16. Non sostituisce tali documenti e non dichiara implementate le capacità ancora mancanti.
+
+### 1. Missione effettiva
+
+Il prodotto è una piattaforma di Market Intelligence e Adaptive Trading, non un bot che attende un pattern per generare BUY/SELL. Deve osservare il mercato su più orizzonti, ricostruire cosa è successo prima dell'avvio dell'analisi, identificare i driver in corso, formulare ipotesi alternative, cercare evidenze contrarie, valutare opportunità e non-opportunità e misurare nel tempo la qualità delle proprie letture.
+
+L'obiettivo di ricerca è massimizzare robustezza e rendimento corretto per il rischio: expectancy netta, profit factor, stabilità fuori campione, contenimento del drawdown e capacità di adattarsi ai regimi. Il win rate va letto insieme a payoff medio, distribuzione degli R, costi, slippage, frequenza, esposizione e rischio di coda. Nessuna architettura può garantire profitti continui o un win rate prefissato. La crescita del capitale deve essere subordinata a evidenza replicabile, capacità/market impact e limiti di rischio.
+
+### 2. Market Context Memory: partire dal passato, senza usare il futuro
+
+Un avvio operativo in una data (es. 30 novembre) non deve limitare l'analisi ai dati da quella data in avanti. Prima della prima valutazione il sistema deve caricare e ricostruire lo storico disponibile precedente: settimane e mesi di contesto, sessioni complete, swing e livelli già conoscibili, trend/regimi, volatilità, range, liquidità, eventi macro, news e reazioni. La profondità storica è configurabile per dominio/strumento e deve dichiarare copertura e warm-up; nessuna finestra viene inventata se i dati non esistono.
+
+Ogni snapshot storico è costruito con cutoff as_of e include solo record il cui available_at non supera quel cutoff. L'ora di origine grafica non equivale all'ora in cui una struttura è conoscibile: pivot, swing, FVG, livelli, calendari, notizie, dati macro e opzioni hanno regole di disponibilità proprie. Dati macro revisionati, calendari modificati e news corrette non possono essere retrodatati. Quando il sistema possiede solo un first-seen retrieval timestamp, quello è il limite inferiore di disponibilità noto.
+
+La memoria mantiene distinti contesto strategico mensile/settimanale, contesto giornaliero e sessioni precedenti, struttura multi-timeframe, eventi/catalizzatori, ipotesi/scenari emessi, decisioni di operare/attendere/non operare e outcome osservati solo dopo la conclusione dell'orizzonte.
+
+### 3. Lettura 360°: domini da integrare
+
+1. **Price action e struttura:** OHLC, swing, HH/HL/LH/LL, BOS/CHoCH, range, breakout/reclaim, gap, livelli e interazioni.
+2. **Liquidità e auction:** pool, sweep, accettazione/rifiuto, session levels, opening range, VWAP, Volume/Market Profile, futures basis e auction references quando feed e venue sono identificati.
+3. **Volatilità e regime:** ATR e varianti documentate, realized volatility, compressione/espansione, momentum, trend persistence e transizioni.
+4. **Macro e banche centrali:** Fed/FOMC, ECB e altre banche centrali pertinenti; CPI/PCE/PPI, NFP/lavoro, crescita, salari, tassi, Treasury nominali/reali, curva, USD, funding e condizioni finanziarie.
+5. **Cina e ciclo globale:** dati cinesi, policy, credito, domanda industriale, commercio, valute e trasmissione verso materie prime, Gold e risk assets, con fonti e ritardi espliciti.
+6. **Geopolitica e policy:** conflitti/escalation, tregue, sanzioni, dazi, elezioni e shock energetici/logistici. Separare evento verificato, dichiarazione, indiscrezione e interpretazione.
+7. **Intermarket:** DXY, rendimenti, real yields, Gold, equity index, volatilità, energia, FX, futures e cross-asset. Le relazioni sono condizionali al regime e non provano causalità.
+8. **Corporate/index drivers:** società e componenti che incidono materialmente sul Nasdaq/Nasdaq-100 (ad es. Nvidia, Tesla, Amazon e altri componenti rilevanti), earnings, guidance, capex, chip/AI, supply chain, corporate actions, pesi e breadth. L'universo dei componenti deve essere point-in-time per evitare survivorship bias; Nasdaq-100, Nasdaq Composite, Nasdaq-listed universe, QQQ e NQ non sono intercambiabili.
+9. **Options/dealer/expiry:** scadenze, OI, volume, IV, skew, Greeks, gamma/vanna/charm, concentrazioni per strike/expiry, dealer hedging e possibili pinning/acceleration regimes. GEX/zero-gamma e dealer positioning sono stime dipendenti da assunzioni e dati: non inferire il segno dell'inventory dealer dal solo OI. Nessun feed/provider è assunto disponibile finché non verificato.
+10. **Positioning e flussi:** COT per categoria/mercato e relativo ritardo, futures OI/volume, ETF flows, basis, funding e flussi documentati. Distinguere hedging, speculazione e posizioni non classificabili.
+11. **Retail e crowd intelligence:** attenzione, sentiment, dispersione, velocità del cambiamento e qualità del campione da fonti accessibili e conformi. Retail sentiment non equivale a COT, dealer inventory o flussi istituzionali.
+12. **Ricerca e analoghi storici:** eventi comparabili, regimi e meccanismi, non semplici somiglianze visive o selezione dei casi vincenti.
+
+Ogni dominio espone source coverage, timestamp di pubblicazione/first-seen, licenza/costo, qualità, ritardo, limiti, missing data e stato epistemico. La mancanza di un feed diventa DATA_GAP/INSUFFICIENT_DATA, mai un placeholder.
+
+### 4. Prospettive multiple: retail, istituzionale, trader esperto
+
+- **Retail lens:** crowd attention/sentiment, comportamento visibile e possibili bias della community, con campione e copertura.
+- **Institutional lens:** mandati, inventory/risk transfer, funding, hedging, execution, liquidity constraints, options/futures, COT e flussi osservabili. Le intenzioni di un partecipante non sono deducibili da una candela, da un OB o da un wick.
+- **Experienced trader lens:** lettura sintetica di regime, livelli, timing, catalizzatori, rischio evento, invalidazione, payoff e possibilità di attendere.
+
+Ogni lente dichiara dati usati, assunzioni, evidenze pro/contro e limiti. Le prospettive possono divergere; nessuna prevale per autorità retorica e non si applica majority voting.
+
+### 5. Anticipazione di eventi e scenari pre-evento
+
+Prima di CPI, PCE, NFP, FOMC/Fed, earnings rilevanti e altri catalizzatori il sistema prepara scenari condizionati: cosa è già prezzato, consensus/dispersion/revisions disponibili prima dell'evento, nowcast con storico di errore, componenti anticipatori, posizionamento, volatilità implicita e reazioni storiche comparabili. Separare previsione del dato, pricing, reazione iniziale, follow-through e reversal nei giorni successivi.
+
+Il sistema può stimare distribuzioni o intervalli soltanto con dati point-in-time, metodo esplicito e calibrazione verificata. In assenza, presenta alternative qualitative e incertezza. Un CPI sopra consenso non implica automaticamente short Nasdaq o long USD: composizione, revisioni, pricing, funzione di reazione Fed e posizionamento possono cambiare la risposta.
+
+### 6. Tre famiglie metodologiche: riuso selettivo, non copia
+
+- **Contrarian Level Strength PRO v20 FIX:** qualità/provenienza del livello, distanza e direzione di arrivo, impulso/compressione, touch e lifecycle, rejection, break, fake break, sweep/reclaim, proxy OHLC-volume, divergenze confermate e contesto HTF. Lo score originale non è probabilità calibrata. L'Order Flow sorgente è una proxy OHLC-volume, non aggressor delta o assorbimento istituzionale.
+- **AMD:** sequenza stateful di accumulation range → manipulation candidate → expansion/distribution candidate, con estremi e timestamp, finestra temporale, FVG qualificato, retest/mitigazione, invalidazione e timeout. Il FVG geometrico condiviso è una primitive, non l'intero AMD. La variante fedele al Pine e una variante strict-sequential restano distinte quando la prima candela FVG precede la manipolazione.
+- **TrendSurfer Pro 8.6 / 8.67:** trend state/persistence, trend quality, pullback vs reversal, sweep, BPR, Order Block, rejection, sessioni, volatilità/volume, continuation e trade-management evidence. Titolo 8.6 e dashboard 8.67 restano una discrepanza da risolvere con la fonte. Filtri Master e segnali che riutilizzano EMA/VWAP/RSI/ATR non sono prove indipendenti.
+
+La pipeline comune resta: primitive quantitative neutrali → detector causali → adapter metodologici versionati → Evidence Graph → Market State → scenari concorrenti → opportunity/no-trade assessment → Risk Engine separato → research/outcome. Gli adapter non duplicano calcoli condivisi, mantengono formula/versione/provenance/available_at e producono evidenze, non ordini. Le interpretazioni che condividono gli stessi input espongono dependency lineage per impedire doppio conteggio.
+
+Il gate pre-adapter di docs/17 §32.4 resta vincolante: questa sezione non lo chiude e non autorizza adapter Pine. Lo sviluppo source-agnostic e i domini indipendenti possono avanzare.
+
+### 7. Learning loop: analizzare anche ciò che non si è tradato
+
+Ogni ciclo può registrare forecast/scenario pubblicato, scenario alternativo e argomenti contrari, setup candidato/scartato e motivo, decisione NO_TRADE/WAIT con condizioni che avrebbero cambiato la decisione, livello ritenuto valido e successiva interazione, ipotesi metodologica e stato di applicabilità, outcome dopo l'orizzonte e spiegazione ex post separata.
+
+Il replay causale ricostruisce solo le informazioni disponibili al timestamp storico. L'outcome analysis usa il futuro esclusivamente dopo che la previsione/decisione è stata congelata e non riscrive la decisione ex ante. I casi includono falsi positivi, falsi negativi, occasioni mancate, no-trade corretti, dati insufficienti e strategie non applicabili. Non selezionare soltanto esempi che confermano il framework.
+
+### 8. Day Trader Skill — riuso selettivo dell'audit esterno
+
+Repository: https://github.com/Jakeschincariol/day-trader-skill (licenza MIT rilevata nell'audit statico precedente). È una raccolta di skill Claude-oriented con moduli scanner, news, entry, exit, time machine, risk, budget, broker, alerts, analyst e Pelosi tracker. È un repertorio di pattern e workflow, non un runtime compatibile da importare in blocco.
+
+Possibili riusi dopo adattamento: scanner per universo/filtri/watchlist; news/analyst per filing e comunicati con provenance; entry/exit per checklist condizionali; risk/budget come materiale di review, non sostituzione del nostro Risk Engine; alerts per notifiche edge-triggered; time machine come spunto UI di ricerca, non algoritmo statistico da riutilizzare.
+
+Limiti rilevati: orientamento US equities; orchestrazione specifica Claude Code; dipendenze da Yahoo Finance, SEC EDGAR, House Clerk e Alpaca MCP; workflow Alpaca non compatibile con il confine MT5 read-only. Il simulatore time machine campiona barre/slot casualmente e non preserva necessariamente sequenza, autocorrelazione, volatility clustering, regimi, news, spread, costi e slippage: i risultati non sono forecast né prova di edge. Il Risk Manager richiede review di freshness e contesto. Non copiare il repository né renderlo dipendenza architetturale; estrarre singoli algoritmi soltanto dopo review, adattamento provider-neutral e test point-in-time.
+
+### 9. Stato reale e prossime tranche
+
+| Dominio | Stato al 24-11-2026 | Nota |
+|---|---|---|
+| Data Foundation / MT5 read-only | Implementato iniziale | Non è execution; test non eseguiti |
+| Feature, swing, struttura, livelli, regime | Implementato iniziale/parziale | Session/calendar e soglie hanno limiti espliciti |
+| Evidence Graph / bundles / Scenario Engine MTF | Implementato iniziale | Configurazioni source-agnostic; nessuna calibrazione |
+| Macro Treasury/BLS | Implementato parziale | Source Registry DISCOVERED; consenso/actual publication mancanti |
+| News/geopolitica/corporate intelligence | Mancante nel runtime | Specifiche e fonti candidate presenti |
+| Options/GEX/dealer positioning/intermarket | Mancante nel runtime | Non inferire senza feed e assunzioni verificabili |
+| Knowledge corpus / KME | Parziale | Inventario e primi moduli; corpus non integralmente studiato |
+| Adapter Contrarian/AMD/TrendSurfer | Bloccati dal gate | Audit e matrice non equivalgono a implementazione |
+| Forecast/no-trade ledger | Prima slice implementata | JSON immutabile; non ancora collegato a CLI/Scenario Engine |
+| Research/calibration/causal replay | Mancante/parziale | Non dichiarare edge o metriche validate |
+| Risk/portfolio/execution | Mancante nel runtime attuale | MT5 resta read-only |
+
+Ordine di sviluppo immediato:
+1. integrare il Forecast & No-Trade Ledger con lo Scenario Engine e registrare snapshot immutabili;
+2. costruire il Market History/Context loader che prepara lo storico precedente alla data di avvio e produce snapshot as-of per più timeframe;
+3. collegare il learning loop agli outcome senza alterare le decisioni originali;
+4. completare l'audit funzione-per-funzione e il gate dei tre Pine, poi realizzare adapter incrementali;
+5. estendere macro/event intelligence (BEA/PCE/FOMC/consensus/actual/revisions), news/geopolitica, corporate drivers Nasdaq, intermarket e options solo dopo verifica delle fonti;
+6. costruire benchmark, replay causale, walk-forward e calibrazione; solo dopo valutare opportunity routing e successive fasi operative.
+
+Il completamento tecnico di un modulo non equivale a validazione statistica o autorizzazione al trading.
