@@ -55,6 +55,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
     from .release_verification import ReleaseVerificationError, load_release_verifications
+    from .consensus_ledger import ConsensusLedgerError, load_consensus_observations
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
 
     settings.ensure_directories()
@@ -72,6 +73,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         release_verification_root = settings.data_dir / "macro" / "release_verifications"
         release_verifications = load_release_verifications(
             release_verification_root, as_of=as_of
+        )
+        consensus_root = settings.data_dir / "macro" / "consensus"
+        consensus_observations = load_consensus_observations(
+            consensus_root, as_of=as_of
         )
         cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
         if cutoff.tzinfo is None or cutoff.utcoffset() is None:
@@ -104,6 +109,20 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["source_observations"].extend(bls_records)
         context["source_observation_count"] = len(context["source_observations"])
         context["release_verifications"] = release_verifications
+        context["release_calendar_events"] = release_events
+        context["consensus_observations"] = consensus_observations
+        context["consensus_observation_archive"] = {
+            "record_count": len(consensus_observations),
+            "pre_release_verified_count": sum(
+                1 for item in consensus_observations
+                if item.get("point_in_time_eligible") is True
+                and item.get("cutoff_verified") is True
+            ),
+            "unverified_or_non_pre_release_count": sum(
+                1 for item in consensus_observations
+                if item.get("point_in_time_eligible") is not True
+            ),
+        }
         context["release_verification_archive"] = {
             "record_count": len(release_verifications),
             "verified_published_count": sum(
@@ -141,7 +160,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         temporary.replace(target)
     except (
         BLSFeedError, TreasuryFeedError, ReleaseCalendarError, ReleaseVerificationError,
-        OSError, ValueError, json.JSONDecodeError,
+        ConsensusLedgerError, OSError, ValueError, json.JSONDecodeError,
     ) as exc:
         print(json.dumps({
             "status": "FAILED",
@@ -168,6 +187,9 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "upcoming_bls_release_events": context["release_calendar"]["upcoming_events"],
         "verified_macro_release_pages": context["release_verification_archive"]["verified_published_count"],
         "macro_release_verification_nodes": context["evidence_graph"]["source_coverage"]["macro_release_verifications"]["included_nodes"],
+        "consensus_observation_count": context["consensus_observation_archive"]["record_count"],
+        "pre_release_consensus_verified_count": context["consensus_observation_archive"]["pre_release_verified_count"],
+        "macro_consensus_observation_nodes": context["evidence_graph"]["source_coverage"]["macro_consensus_observations"]["included_nodes"],
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
@@ -285,6 +307,129 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
     }, indent=2, ensure_ascii=False))
     return 0 if record["public_data_eligible"] else 2
 
+
+
+
+def cmd_record_consensus_observation(args: argparse.Namespace) -> int:
+    """Record one manually supplied consensus snapshot; never fetches a provider."""
+    import hashlib
+    from .consensus_ledger import (
+        ConsensusLedgerError,
+        record_consensus_observation,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "reason": "Review provider identity, measure semantics, source rights and input provenance before recording.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    try:
+        input_bytes = Path(args.input).read_bytes()
+        payload = json.loads(input_bytes.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("consensus observation input must be a JSON object")
+        required = (
+            "event_id", "event_version_id", "event_version_source_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "release_stage", "value",
+            "forecast_type", "provider_id", "source_family_id",
+            "source_edition_id", "aggregation_method",
+        )
+        missing = [
+            field for field in required
+            if not isinstance(payload.get(field), str) or not payload[field].strip()
+        ]
+        if "value" in payload and isinstance(payload.get("value"), (int, float)):
+            missing = [field for field in missing if field != "value"]
+        if missing:
+            raise ValueError(
+                f"consensus observation input is missing fields: {', '.join(missing)}"
+            )
+        reserved = {
+            "first_seen_at", "available_at", "availability_basis",
+            "event_version_link_status", "point_in_time_status",
+            "point_in_time_eligible", "cutoff_verified",
+            "consensus_observation_id", "source_payload_sha256",
+            "source_payload_hash_basis",
+        }
+        supplied_reserved = sorted(reserved.intersection(payload))
+        if supplied_reserved:
+            raise ValueError(
+                "system-derived fields cannot be supplied: " + ", ".join(supplied_reserved)
+            )
+
+        event_version_link_status = "EXTERNAL_REFERENCE_UNVERIFIED"
+        scheduled_at = payload.get("scheduled_at")
+        if payload["event_version_source_id"] == "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A":
+            from .economic_calendar import load_bls_release_snapshots
+            schedule_root = settings.data_dir / "macro" / "release_calendar" / "bls"
+            event_versions, _ = load_bls_release_snapshots(schedule_root)
+            matches = [
+                item for item in event_versions
+                if item.get("event_version_id") == payload["event_version_id"]
+            ]
+            if len(matches) != 1:
+                raise ValueError(
+                    "BLS event_version_id must resolve to exactly one local schedule version"
+                )
+            schedule_event = matches[0]
+            if (
+                schedule_event.get("event_id") != payload["event_id"]
+                or schedule_event.get("reference_period") != payload["reference_period"]
+                or schedule_event.get("source_id") != payload["event_version_source_id"]
+            ):
+                raise ValueError("Consensus event identity does not match the selected BLS schedule version")
+            if scheduled_at is not None and scheduled_at != schedule_event.get("scheduled_at"):
+                raise ValueError("Consensus scheduled_at conflicts with the selected BLS schedule version")
+            scheduled_at = schedule_event["scheduled_at"]
+            event_version_link_status = "VERIFIED_LOCAL_SCHEDULE_VERSION"
+
+        first_seen_at = datetime.now(timezone.utc).isoformat()
+        normalized_input = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ).encode("utf-8")
+        record = {
+            **payload,
+            "scheduled_at": scheduled_at,
+            "first_seen_at": first_seen_at,
+            "available_at": first_seen_at,
+            "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+            "event_version_link_status": event_version_link_status,
+            "historical_availability_basis": payload.get(
+                "historical_availability_basis", "CURRENT_SYSTEM_CAPTURE"
+            ),
+            "source_payload_sha256": hashlib.sha256(normalized_input).hexdigest(),
+            "source_payload_hash_basis": "NORMALIZED_INPUT_FIELDS",
+        }
+        root = settings.data_dir / "macro" / "consensus"
+        destination = record_consensus_observation(root, record)
+    except (RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "RECORDED",
+        "consensus_observation_id": record["consensus_observation_id"] if "consensus_observation_id" in record else destination.stem,
+        "event_id": record["event_id"],
+        "event_version_id": record["event_version_id"],
+        "event_version_link_status": record["event_version_link_status"],
+        "forecast_type": record["forecast_type"],
+        "value": record["value"],
+        "unit": record["unit"],
+        "first_seen_at": record["first_seen_at"],
+        "available_at": record["available_at"],
+        "point_in_time_status": record["point_in_time_status"],
+        "point_in_time_eligible": record["point_in_time_eligible"],
+        "record_file": str(destination),
+    }, indent=2, ensure_ascii=False))
+    return 0
 
 def cmd_sync_bls_release_calendar(args: argparse.Namespace) -> int:
     """Acquire one allowlisted BLS release schedule page and preserve its versions."""
@@ -1383,6 +1528,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     macro.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
     macro.set_defaults(func=cmd_analyze_macro)
+    consensus = sub.add_parser(
+        "record-consensus-observation",
+        help="Registra uno snapshot consenso/estimate fornito localmente, senza fetch provider",
+    )
+    consensus.add_argument("--input", required=True)
+    consensus.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review manuale di provider, semantica misura, diritti e provenienza",
+    )
+    consensus.set_defaults(func=cmd_record_consensus_observation)
     return parser
 
 
