@@ -192,6 +192,8 @@ La tabella `instruments` dichiara UNIQUE(broker, server, symbol), ma SQLite cons
 `MT5Adapter.account_context()` include il campo `login` e `cmd_mt5_check()` stampa l'intero contesto. Non è una password, ma è un identificativo account e non serve alla verifica funzionale di connessione.  
 **Azione richiesta:** minimizzare/redigere identificativi personali/account dagli output, log e report persistenti; mantenere soltanto i metadati tecnici necessari (broker/server/account type se non identificanti).
 
+**Remediation statica — 24 novembre 2026:** rimosso il campo `login` da `MT5Adapter.account_context()`. Poiché `cmd_mt5_check()` stampa quel contesto, l'output CLI non espone più l'identificativo account. Aggiunto un test deterministico che verifica l'assenza del campo anche quando l'oggetto MT5 sottostante lo fornisce. Test scritto ma NON ESEGUITO; nessuna connessione MT5 o CLI eseguita. A-017 resta da verificare sugli altri log/report e sugli output eventualmente prodotti da versioni precedenti.
+
 ### A-018 — Errore di sincronizzazione registra zero barre anche dopo fetch parziale
 
 Nel blocco `except` della CLI la sync run FAILED viene registrata con `received_bars=0`, anche se l'errore può avvenire dopo il fetch e dopo una scrittura Parquet parziale. Il record non distingue fetch fallito, quality rejected, persistence partial o cursor update failed.  
