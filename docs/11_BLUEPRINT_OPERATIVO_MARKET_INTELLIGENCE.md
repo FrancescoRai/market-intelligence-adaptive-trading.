@@ -481,3 +481,9 @@ Questo replay misura la sequenza degli stati dichiarativi (ACTIVE/WATCH/WAITING/
 ### 24 novembre 2026 — Forecast Quality Report descrittivo
 
 Il comando forecast-report riassume i record immutabili e i relativi outcome, mantenendo separati FORECAST e NO_TRADE e raggruppando per scenario e regola di valutazione. Le frequenze osservate sono descrittive e non probabilità predittive; i casi indeterminati sono separati e non vengono trattati come errori. Nessuna metrica di redditività è calcolata. La fase successiva deve definire un execution simulator indipendente prima di produrre P&L, expectancy o profit factor.
+
+### 24 novembre 2026 — Macro-aware Causal Scenario Replay
+
+Il replay causale è stato esteso per ricostruire il Macro Evidence Graph Treasury/BLS a ogni cutoff storico della timeline tecnica. Gli snapshot macro vengono filtrati con first-seen `available_at`; le feature Treasury e BLS vengono ricalcolate al cutoff. Il report conserva hash, node IDs, coverage e latest features con dipendenze esplicite.
+
+Il grafo macro resta separato dalle evidenze tecniche: non si applica majority voting, non si produce un bias direzionale e non si dichiara causalità. Il replay non può ricostruire publication timestamps o vintages non archiviate. Il calendario release BLS, actual publication, consensus/surprise e gli altri domini macro restano prossime tranche.
