@@ -7,6 +7,9 @@ import hashlib
 import json
 from typing import Any
 
+from .macro_data import stable_observation_id
+from .treasury_rates import SOURCE_ID
+
 
 TREASURY_CURVE_FEATURES_VERSION = "treasury-curve-features/0.1.0"
 FEATURE_SPECS = {
@@ -39,17 +42,29 @@ def _select_observations(
     for record in records:
         if not isinstance(record, dict):
             raise ValueError("Macro observation records must be objects")
+        if record.get("source_id") != SOURCE_ID:
+            raise ValueError("Treasury curve inputs must use the registered Treasury source")
         if record.get("epistemic_class") != "OBSERVATION":
             raise ValueError("Treasury curve inputs must be source observations")
+        if record.get("unit") != "PERCENT_PER_ANNUM":
+            raise ValueError("Treasury curve inputs must use PERCENT_PER_ANNUM")
         if record.get("temporal_integrity_status") not in {
             "FIRST_SEEN_SNAPSHOT_ONLY", "PUBLICATION_TIME_VERIFIED",
         } or record.get("point_in_time_eligible") is not True:
             continue
+        if record.get("observation_id") != stable_observation_id(record):
+            raise ValueError("Treasury observation identity mismatch")
         observation_date = date.fromisoformat(record["observation_date"])
         available_at = _utc_datetime(record["available_at"], "available_at")
+        retrieved_at = _utc_datetime(record["retrieved_at"], "retrieved_at")
+        if available_at > retrieved_at:
+            raise ValueError("Treasury observation available_at is later than retrieved_at")
         if available_at > cutoff:
             continue
-        value = Decimal(str(record["value"]))
+        try:
+            value = Decimal(str(record["value"]))
+        except (InvalidOperation, KeyError, TypeError) as exc:
+            raise ValueError("Treasury input value must be a decimal") from exc
         if not value.is_finite():
             raise ValueError("Treasury input value must be finite")
         series_id = record.get("series_id")
