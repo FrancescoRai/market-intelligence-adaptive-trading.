@@ -278,8 +278,23 @@ def load_macro_actual_observations(
 
 
 def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
-    """Persist one immutable actual; revision links must extend an existing chain."""
-    validated = validate_macro_actual_observation(record)
+    """Persist one immutable actual and assign first-seen availability locally."""
+    if not isinstance(record, dict):
+        raise MacroActualLedgerError("Macro actual observation must be an object")
+    reserved = {"first_seen_at", "available_at", "availability_basis"}
+    supplied = sorted(reserved.intersection(record))
+    if supplied:
+        raise MacroActualLedgerError(
+            "system-assigned availability fields cannot be supplied: " + ", ".join(supplied)
+        )
+    first_seen_at = datetime.now(timezone.utc).isoformat()
+    prepared = {
+        **record,
+        "first_seen_at": first_seen_at,
+        "available_at": first_seen_at,
+        "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+    }
+    validated = validate_macro_actual_observation(prepared)
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     if root.is_symlink():
