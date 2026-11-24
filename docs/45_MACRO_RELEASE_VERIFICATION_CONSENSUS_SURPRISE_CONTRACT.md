@@ -289,3 +289,8 @@ Do not implement or publish a numerical surprise merely because a consensus reco
 `source_reference` is required so a snapshot can be traced to a provider page, endpoint, document or local source artifact. The current local-file CLI computes `source_payload_sha256` over canonical normalized input fields and labels the basis `NORMALIZED_INPUT_FIELDS`; it does not claim to have captured or hashed the provider's raw HTTP response. Future provider adapters may use `RAW_PROVIDER_RESPONSE` only when the exact response bytes are available and hashed by the adapter. `provider_updated_at` remains a source-declared timestamp; it does not replace system `first_seen_at` and does not prove historical availability.
 
 `source_family_count` is optional metadata about the number of independent source families represented by an aggregate, not the number of providers or quotes. The ledger preserves `source_family_id` so downstream aggregation/ablation can avoid treating correlated providers as independent evidence.
+
+
+### 10.7 Additional causal and Decimal safeguards
+
+Consensus `value` is now required as a decimal string at the ingestion boundary; binary float input is rejected rather than silently converted. The graph independently recomputes point-in-time status from timestamps, historical-availability basis and event-version linkage. A linked schedule version must itself have been available no later than the consensus/release record's `first_seen_at`; a schedule snapshot first observed later cannot be used to retroactively validate the earlier record. Tests for both conditions were authored and remain NOT EXECUTED.
