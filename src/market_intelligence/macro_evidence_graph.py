@@ -385,11 +385,37 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "HISTORICAL_AVAILABILITY_UNVERIFIED",
         }:
             raise ValueError("consensus point-in-time status is invalid")
+        historical_basis = record.get("historical_availability_basis")
+        scheduled_raw = record.get("scheduled_at")
+        if historical_basis == "HISTORICAL_AVAILABILITY_UNVERIFIED":
+            expected_point_status = "HISTORICAL_AVAILABILITY_UNVERIFIED"
+        elif scheduled_raw is None:
+            expected_point_status = "SCHEDULE_UNKNOWN"
+        else:
+            scheduled_cutoff = _timestamp(scheduled_raw, "consensus scheduled_at")
+            if available_at >= scheduled_cutoff:
+                expected_point_status = "AFTER_SCHEDULED_RELEASE"
+            elif link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION":
+                expected_point_status = "PRE_RELEASE_VERIFIED"
+            else:
+                expected_point_status = "PRE_RELEASE_TIME_ONLY"
+        if point_status != expected_point_status:
+            raise ValueError("consensus point-in-time status does not match its timestamps and provenance")
         eligible = point_status == "PRE_RELEASE_VERIFIED"
         if record.get("point_in_time_eligible") is not eligible:
             raise ValueError("consensus point-in-time eligibility conflicts with its status")
         if eligible and link_status != "VERIFIED_LOCAL_SCHEDULE_VERSION":
             raise ValueError("eligible pre-release consensus requires verified event-version linkage")
+        source_hash = record.get("source_payload_sha256")
+        if not isinstance(source_hash, str) or len(source_hash) != 64 or any(
+            character not in "0123456789abcdef" for character in source_hash
+        ):
+            raise ValueError("consensus source payload hash is invalid")
+        provider_updated_at = record.get("provider_updated_at")
+        if provider_updated_at is not None and _timestamp(
+            provider_updated_at, "consensus provider_updated_at"
+        ) > first_seen_at:
+            raise ValueError("consensus provider_updated_at is later than first_seen_at")
         schedule_node = schedule_nodes_by_version.get(event_version_id)
         if link_status == "VERIFIED_LOCAL_SCHEDULE_VERSION":
             if schedule_node is None:
