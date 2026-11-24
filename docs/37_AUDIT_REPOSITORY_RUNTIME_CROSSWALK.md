@@ -1098,7 +1098,7 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 ### Capacità runtime aggiunta
 - Evidence Graph schema aggiornato a 0.2.0. I grafi unificati espongono source_coverage_by_timeframe oltre alla copertura aggregata, conservando la distinzione tra sorgente assente e sorgente presente senza eventi.
 - merge_evidence_graphs() rifiuta nodi non-oggetto e mismatch di instrument/timeframe rispetto al grafo di origine; conserva i cutoff e scarta nodi non disponibili ad as_of.
-- Scenario Engine schema output 0.2.0: supporta definizioni timeframe=MULTI con timeframes espliciti, condizioni trigger/invalidation vincolate a un timeframe e required_sources come coppie source_collection/timeframe.
+- Contesto multi-timeframe versionato 0.2.0; Scenario Engine schema output 0.2.0: supporta definizioni timeframe=MULTI con timeframes espliciti, condizioni trigger/invalidation vincolate a un timeframe e required_sources come coppie source_collection/timeframe.
 - Le condizioni sono congiuntive; una invalidazione esplicita prevale. Timeframe o sorgenti richieste mancanti producono INSUFFICIENT_DATA. Le evidenze di un timeframe non possono soddisfare condizioni di un altro.
 - CLI analyze-mtf accetta --scenarios-config, integra gli scenari nel multi_timeframe_context.json e riporta stati/numero scenari. Il loader supporta scenario-config/0.1.0 e 0.2.0.
 - Nessun voto cross-timeframe, score, probabilità, confluence automatica o autorizzazione operativa.
