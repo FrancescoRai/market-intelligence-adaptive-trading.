@@ -613,8 +613,15 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     from .evidence_graph import merge_evidence_graphs
     from .evidence_bundle import build_directional_evidence_bundles
     from .scenario_engine import evaluate_scenarios
+    from .forecast_integration import persist_scenario_ledger_records
     from .mt5_adapter import utc_now
 
+    if args.record_forecast_ledger and args.as_of is not None:
+        print("--record-forecast-ledger richiede il cutoff corrente predefinito; non può registrare replay storici come forecast live", file=sys.stderr)
+        return 2
+    if args.record_forecast_ledger and not args.scenarios_config:
+        print("--record-forecast-ledger richiede --scenarios-config", file=sys.stderr)
+        return 2
     settings.ensure_directories()
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
     as_of = args.as_of or utc_now()
@@ -680,6 +687,22 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         print(f"Aggregazione evidenze multi-timeframe fallita: {exc}", file=sys.stderr)
         return 1
     context["missing_evidence_graph_timeframes"] = missing_evidence_graphs
+    if args.record_forecast_ledger:
+        try:
+            issued_at = utc_now()
+            ledger_root = settings.data_dir / "forecast_ledger"
+            context["forecast_ledger"] = {
+                "status": "RECORDED",
+                "root": str(ledger_root),
+                "records": persist_scenario_ledger_records(
+                    str(ledger_root), context, scenario_definitions, issued_at=issued_at,
+                ),
+            }
+        except (ValueError, OSError) as exc:
+            print(f"Registrazione Forecast Ledger fallita: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+    else:
+        context["forecast_ledger"] = {"status": "NOT_REQUESTED", "records": []}
     target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
     write_multi_timeframe_context(context, target)
     print(json.dumps({
@@ -706,6 +729,8 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         "scenario_evaluation_status": context["scenario_evaluation_status"],
         "scenarios": len(context["scenarios"]),
         "scenario_statuses": [item["status"] for item in context["scenarios"]],
+        "forecast_ledger_status": context["forecast_ledger"]["status"],
+        "forecast_ledger_records": len(context["forecast_ledger"]["records"]),
         "missing_evidence_graph_timeframes": missing_evidence_graphs,
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
@@ -749,6 +774,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--history-days", type=int, default=90, help="Calendar-day lookback for historical context")
     analyze_mtf.add_argument("--history-timezone", default="UTC", help="IANA timezone for calendar aggregation; not a broker session calendar")
     analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
+    analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
     treasury = sub.add_parser(
         "sync-treasury-rates",
