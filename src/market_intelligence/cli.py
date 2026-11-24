@@ -384,6 +384,10 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
 
         verification_root = settings.data_dir / "macro" / "release_verifications"
         verification_id = payload["release_verification_id"]
+        if len(verification_id) != 64 or any(
+            character not in "0123456789abcdef" for character in verification_id
+        ):
+            raise ValueError("release_verification_id must be a lowercase SHA-256 identity")
         verification = load_release_verification(verification_root / verification_id)
         if (
             verification.get("verification_status") != "VERIFIED_PUBLISHED"
@@ -421,10 +425,16 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
         }
         actual_root = settings.data_dir / "macro" / "actual_observations"
         destination = record_macro_actual_observation(actual_root, record)
+        stored_records = load_macro_actual_observations(actual_root)
         record = next(
-            item for item in load_macro_actual_observations(actual_root)
-            if item["actual_observation_id"] == destination.stem
+            (
+                item for item in stored_records
+                if item["actual_observation_id"] == destination.stem
+            ),
+            None,
         )
+        if record is None:
+            raise MacroActualLedgerError("Persisted macro actual record could not be reloaded")
     except (
         RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError,
     ) as exc:
