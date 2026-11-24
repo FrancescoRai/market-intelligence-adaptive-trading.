@@ -103,3 +103,20 @@ def test_macro_evidence_graph_does_not_infer_direction_or_causality():
         "causality": "NOT_INFERRED",
         "feature_dependencies": "EXPLICIT_ONLY",
     }
+
+
+
+def test_macro_evidence_graph_rejects_observation_identity_tampering():
+    context = macro_context()
+    context["source_observations"][0]["value"] = "99.99"
+
+    with pytest.raises(ValueError, match="identity does not match"):
+        build_macro_evidence_graph(context)
+
+
+def test_macro_evidence_graph_rejects_feature_source_lineage_mismatch():
+    context = macro_context()
+    context["features"][0]["source_ids"] = ["UNRELATED_SOURCE"]
+
+    with pytest.raises(ValueError, match="source_ids do not match"):
+        build_macro_evidence_graph(context)
