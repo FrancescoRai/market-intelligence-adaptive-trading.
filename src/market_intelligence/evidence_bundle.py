@@ -21,7 +21,7 @@ def _bundle_id(instrument: str, timeframe: str, as_of: str, direction: str) -> s
 
 def _explicit_direction(payload: dict) -> tuple[str, str]:
     """Return a direction only when a source field explicitly declares one."""
-    for field in ("direction", "resulting_trend"):
+    for field in ("evidence_direction", "resulting_trend"):
         value = payload.get(field)
         if isinstance(value, str) and value.upper() in (*DIRECTIONS, "NEUTRAL"):
             return value.upper(), field
@@ -140,7 +140,7 @@ def build_directional_evidence_bundles(
                 "reason": "Evidence is organized, not weighted or calibrated. Explicit directional fields only are classified.",
             },
             "limitations": [
-                "Evidence direction is read only from explicit direction/resulting_trend payload fields.",
+                "Hypothesis relevance is read only from explicit evidence_direction/resulting_trend fields; geometric direction is not treated as support.",
                 "Event names, price proximity and graph relationships do not create directional evidence.",
                 "Evidence counts are not votes, confidence or probabilities.",
                 "Missing sources remain visible and are not interpreted as negative evidence.",
