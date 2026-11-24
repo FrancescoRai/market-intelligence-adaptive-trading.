@@ -53,6 +53,7 @@ class MacroObservation:
     epistemic_class: str = "OBSERVATION"
     raw_value: str | None = None
     source_record_id: str | None = None
+    source_record_updated_at_raw: str | None = None
     notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -112,6 +113,10 @@ class MacroObservation:
                 raise ValueError(
                     "Verified publication records require published_at, available_at and SOURCE_PUBLICATION_TIME"
                 )
+        if self.source_record_updated_at_raw is not None and not isinstance(
+            self.source_record_updated_at_raw, str
+        ):
+            raise ValueError("source_record_updated_at_raw must be a string or None")
         if not isinstance(self.notes, tuple) or not all(isinstance(item, str) for item in self.notes):
             raise ValueError("notes must be a tuple of strings")
 
@@ -156,6 +161,7 @@ class MacroObservation:
             "epistemic_class": self.epistemic_class,
             "raw_value": self.raw_value,
             "source_record_id": self.source_record_id,
+            "source_record_updated_at_raw": self.source_record_updated_at_raw,
             "notes": list(self.notes),
         }
 
