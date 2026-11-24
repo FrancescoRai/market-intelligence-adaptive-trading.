@@ -145,6 +145,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .fvg import detect_fair_value_gaps, track_fvg_interactions
     from .evidence_graph import build_evidence_graph
     from .evidence_bundle import build_directional_evidence_bundles
+    from .scenario_engine import evaluate_scenarios
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -227,6 +228,16 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "liquidity_state_events", "reference_levels",
             ),
         )
+        scenario_definitions = []
+        if args.scenarios_config:
+            scenarios_path = Path(args.scenarios_config)
+            if not scenarios_path.exists():
+                raise ValueError(f"Scenario config not found: {scenarios_path}")
+            scenario_payload = json.loads(scenarios_path.read_text(encoding="utf-8"))
+            if scenario_payload.get("schema_version") != "scenario-config/0.1.0":
+                raise ValueError("Unsupported scenario config schema_version")
+            scenario_definitions = scenario_payload.get("scenarios", [])
+        scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
             reference_levels=all_reference_levels,
@@ -237,6 +248,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             liquidity_pools=swing_pools, liquidity_state_events=liquidity_states,
             fvg_events=fvg_events, fvg_interactions=fvg_interactions,
             evidence_graph=evidence_graph, evidence_bundles=evidence_bundles,
+            scenarios=scenarios,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -277,6 +289,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "evidence_graph_nodes": evidence_graph["node_count"],
         "evidence_graph_edges": evidence_graph["edge_count"],
         "evidence_bundles": len(evidence_bundles),
+        "scenarios": len(scenarios),
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
@@ -362,6 +375,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--liquidity-tolerance-ticks", type=float, default=2.0)
     analyze.add_argument("--liquidity-tolerance-atr", type=float, default=0.05)
     analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
+    analyze.add_argument("--scenarios-config", default=None, help="JSON con scenari e condizioni esplicite")
     analyze.set_defaults(func=cmd_analyze_features)
     return parser
 
