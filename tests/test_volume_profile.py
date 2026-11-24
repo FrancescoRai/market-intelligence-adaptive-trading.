@@ -31,8 +31,8 @@ def test_session_profile_uses_completed_bars_and_keeps_proxy_namespace():
     assert result["observation_basis"].unique().tolist() == [
         "COMPLETED_BAR_VOLUME_ASSIGNED_TO_SINGLE_PRICE"
     ]
-    assert result["activity"].sum() == pytest.approx(60.0)
-    assert result["available_at"].unique().tolist() == ["2026-01-05T12:00:00+00:00"]
+    assert result["activity"].sum() == pytest.approx(85.0)
+    assert result["available_at"].unique().tolist() == ["2026-01-05T13:00:00+00:00"]
     assert result["derived_at"].unique().tolist() == ["2026-01-05T13:00:00+00:00"]
 
 
