@@ -524,3 +524,15 @@ def validate_actual_fixture_revision(record):
     })
     normalized["cutoff_verified"] = True
     return normalized
+
+
+
+def test_macro_graph_rejects_actual_linked_to_unlinked_release_identity():
+    context = macro_context()
+    context["release_verifications"] = [release_verification(
+        event_version_link_status="UNLINKED",
+    )]
+    context["actual_observations"] = [_macro_actual_observation()]
+
+    with pytest.raises(ValueError, match="explicit, non-unlinked release event version"):
+        build_macro_evidence_graph(context)
