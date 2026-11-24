@@ -1498,3 +1498,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Specificati query SUCCESS/ERROR/UNKNOWN, coverage COMPLETE/PARTIAL, volume residuo, partial fill, riconciliazione con posizioni, tipi ordine, OCO/bracket verificati, stop/trigger, rischio potenziale e freshness/skew.
 - Le relazioni OCO non sono dedotte da magic/comment e non compensano esposizioni senza semantica broker verificata. Gli ordini non valutabili non vengono ignorati.
 - Solo contratto documentale: nessun codice, query MT5, test, persistenza o ordine. Docs/17 §32.4 resta NON CHIUSO.
+
+
+## 2026-11-24 — Margin Estimation Contract
+
+- Creato `docs/43_MARGIN_ESTIMATION_CONTRACT.md` come specifica del margine incrementale e post-trade broker-specifico.
+- Distinti initial/order, maintenance, used, free, margin level, incremental, hedged e pending-order margin.
+- Formalizzati input con provenance, modalità di calcolo broker, valute e conversioni FX point-in-time, netting/hedging, tier, scenari di fill, freshness/skew e output non autorizzativi.
+- Vietate formule generiche leverage/contract-size come fallback e assunzioni di compensazione tra posizioni/ordini. Dati incompleti/stale/ambigui producono INSUFFICIENT_DATA o STALE.
+- Nessun runtime, test, import, lint, CI o chiamata MT5/order_calc_margin. Docs/17 §32.4 resta NON CHIUSO; Risk Gate non implementato.
