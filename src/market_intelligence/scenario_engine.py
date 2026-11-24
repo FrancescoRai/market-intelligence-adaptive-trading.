@@ -86,8 +86,39 @@ def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
     }
 
 
+def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
+    timeframe = condition.get("timeframe")
+    candidates = [
+        node for node in nodes
+        if node.get("source_collection") == condition["source_collection"]
+        and (timeframe is None or node.get("timeframe") == timeframe)
+    ]
+    matched = [
+        node["node_id"] for node in candidates
+        if _matches(_read_field(node, condition["field"]), condition["operator"], condition["value"])
+    ]
+    minimum = condition.get("min_matches", 1)
+    result = {
+        "source_collection": condition["source_collection"],
+        "field": condition["field"],
+        "operator": condition["operator"],
+        "required_matches": minimum,
+        "observed_matches": len(matched),
+        "matched": len(matched) >= minimum,
+        "matched_node_ids": matched,
+        "candidate_node_count": len(candidates),
+    }
+    if timeframe is not None:
+        result["timeframe"] = timeframe
+    return result
+
+
+def _source_pair(source_collection: str, timeframe: str) -> tuple[str, str]:
+    return timeframe, source_collection
+
+
 def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -> list[dict]:
-    """Evaluate configured scenarios without scoring or probabilistic claims."""
+    """Evaluate explicit single- or multi-timeframe rules without voting or scoring."""
     if not isinstance(evidence_graph, dict) or not isinstance(evidence_graph.get("nodes"), list):
         raise ValueError("A valid evidence graph is required")
     if not isinstance(scenario_definitions, list):
@@ -99,7 +130,34 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         raise ValueError("Evidence graph as_of timestamp is required")
     cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
     cutoff = cutoff.replace(tzinfo=timezone.utc) if cutoff.tzinfo is None else cutoff.astimezone(timezone.utc)
+
+    graph_timeframe = evidence_graph.get("timeframe")
+    is_multi_timeframe = graph_timeframe == "MULTI"
+    available_timeframes: set[str] = set()
+    if is_multi_timeframe:
+        graph_timeframes = evidence_graph.get("timeframes")
+        if (
+            not isinstance(graph_timeframes, list)
+            or not graph_timeframes
+            or not all(isinstance(item, str) and item.strip() for item in graph_timeframes)
+            or len(set(graph_timeframes)) != len(graph_timeframes)
+        ):
+            raise ValueError("Multi-timeframe evidence graph requires unique timeframes")
+        available_timeframes = set(graph_timeframes)
+        coverage_by_timeframe = evidence_graph.get("source_coverage_by_timeframe")
+        if not isinstance(coverage_by_timeframe, dict):
+            raise ValueError("Multi-timeframe graph requires source_coverage_by_timeframe")
+    else:
+        if not isinstance(graph_timeframe, str) or not graph_timeframe.strip():
+            raise ValueError("Evidence graph timeframe is required")
+        graph_sources = evidence_graph.get("source_coverage") or {}
+        present_sources = set(graph_sources) if isinstance(graph_sources, dict) else {
+            node.get("source_collection") for node in nodes
+        }
+
     for node in nodes:
+        if not isinstance(node, dict):
+            raise ValueError("Every evidence node must be an object")
         timestamp = node.get("available_at")
         if not isinstance(timestamp, str):
             raise ValueError("Every evidence node requires an ISO available_at")
@@ -107,11 +165,9 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         available = available.replace(tzinfo=timezone.utc) if available.tzinfo is None else available.astimezone(timezone.utc)
         if available > cutoff:
             raise ValueError("Evidence graph contains future evidence beyond as_of")
+        if is_multi_timeframe and node.get("timeframe") not in available_timeframes:
+            raise ValueError("Multi-timeframe node has an undeclared timeframe")
 
-    graph_sources = evidence_graph.get("source_coverage") or {}
-    present_sources = set(graph_sources) if isinstance(graph_sources, dict) else {
-        node.get("source_collection") for node in evidence_graph["nodes"]
-    }
     seen_ids = set()
     results = []
 
@@ -134,15 +190,36 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
             raise ValueError(f"{scenario_id} has unsupported hypothesis")
         if not isinstance(timeframe, str) or not timeframe.strip():
             raise ValueError(f"{scenario_id} requires a timeframe")
-        if timeframe != evidence_graph.get("timeframe"):
-            raise ValueError(f"{scenario_id} timeframe does not match evidence graph timeframe")
+        if is_multi_timeframe:
+            if timeframe != "MULTI":
+                raise ValueError(f"{scenario_id} must declare timeframe MULTI for a merged graph")
+            scenario_timeframes = definition.get("timeframes")
+            if (
+                not isinstance(scenario_timeframes, list)
+                or not scenario_timeframes
+                or not all(isinstance(item, str) and item.strip() for item in scenario_timeframes)
+                or len(set(scenario_timeframes)) != len(scenario_timeframes)
+            ):
+                raise ValueError(f"{scenario_id} requires a unique non-empty timeframes list")
+            scenario_timeframes = [item.upper() for item in scenario_timeframes]
+            if len(set(scenario_timeframes)) != len(scenario_timeframes):
+                raise ValueError(f"{scenario_id} timeframes must be unique")
+            missing_timeframes = sorted(set(scenario_timeframes).difference(available_timeframes))
+        else:
+            if timeframe != graph_timeframe:
+                raise ValueError(f"{scenario_id} timeframe does not match evidence graph timeframe")
+            if "timeframes" in definition:
+                raise ValueError(f"{scenario_id} cannot declare timeframes on a single-timeframe graph")
+            scenario_timeframes = [timeframe]
+            missing_timeframes = []
+
         if not isinstance(horizon, int) or isinstance(horizon, bool) or horizon <= 0:
             raise ValueError(f"{scenario_id} horizon_minutes must be positive")
         required_sources = definition.get("required_sources", [])
         triggers = definition.get("triggers", [])
         invalidations = definition.get("invalidations", [])
-        if not isinstance(required_sources, list) or not all(isinstance(x, str) for x in required_sources):
-            raise ValueError(f"{scenario_id} required_sources must be a list of strings")
+        if not isinstance(required_sources, list):
+            raise ValueError(f"{scenario_id} required_sources must be a list")
         if not isinstance(triggers, list) or not isinstance(invalidations, list):
             raise ValueError(f"{scenario_id} triggers and invalidations must be lists")
         for condition in triggers:
@@ -150,18 +227,79 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         for condition in invalidations:
             _validate_condition(condition, scenario_id, "invalidation")
 
-        condition_sources = {
-            condition["source_collection"]
-            for condition in (*triggers, *invalidations)
-        }
-        required_sources = sorted(set(required_sources) | condition_sources)
-        missing_sources = sorted(set(required_sources).difference(present_sources))
-        trigger_results = [_evaluate_condition(condition, nodes) for condition in triggers]
-        invalidation_results = [_evaluate_condition(condition, nodes) for condition in invalidations]
+        if is_multi_timeframe:
+            required_pairs = set()
+            for item in required_sources:
+                if (
+                    not isinstance(item, dict)
+                    or not isinstance(item.get("source_collection"), str)
+                    or not item["source_collection"]
+                    or not isinstance(item.get("timeframe"), str)
+                    or not item["timeframe"]
+                ):
+                    raise ValueError(
+                        f"{scenario_id} multi-timeframe required_sources entries need source_collection and timeframe"
+                    )
+                source_tf = item["timeframe"].upper()
+                if source_tf not in scenario_timeframes:
+                    raise ValueError(f"{scenario_id} required source timeframe is not declared")
+                required_pairs.add(_source_pair(item["source_collection"], source_tf))
+            for condition in (*triggers, *invalidations):
+                condition_tf = condition.get("timeframe")
+                if not isinstance(condition_tf, str) or not condition_tf.strip():
+                    raise ValueError(
+                        f"{scenario_id} multi-timeframe conditions require an explicit timeframe"
+                    )
+                condition_tf = condition_tf.upper()
+                if condition_tf not in scenario_timeframes:
+                    raise ValueError(f"{scenario_id} condition timeframe is not declared")
+                condition["timeframe"] = condition_tf
+                required_pairs.add(_source_pair(condition["source_collection"], condition_tf))
+
+            present_pairs = {
+                _source_pair(source, tf)
+                for tf, sources in coverage_by_timeframe.items()
+                if isinstance(sources, dict)
+                for source in sources
+            }
+            missing_pairs = sorted(required_pairs.difference(present_pairs))
+            trigger_results = [_evaluate_condition(condition, nodes) for condition in triggers]
+            invalidation_results = [_evaluate_condition(condition, nodes) for condition in invalidations]
+            coverage_required = [
+                {"source_collection": source, "timeframe": tf}
+                for tf, source in sorted(required_pairs)
+            ]
+            coverage_present = [
+                {"source_collection": source, "timeframe": tf}
+                for tf, source in sorted(present_pairs)
+            ]
+            coverage_missing = [
+                {"source_collection": source, "timeframe": tf}
+                for tf, source in missing_pairs
+            ]
+            missing_sources = coverage_missing
+        else:
+            if not all(isinstance(item, str) and item for item in required_sources):
+                raise ValueError(f"{scenario_id} single-timeframe required_sources must be strings")
+            for condition in (*triggers, *invalidations):
+                condition_tf = condition.get("timeframe")
+                if condition_tf is not None and condition_tf != timeframe:
+                    raise ValueError(f"{scenario_id} condition timeframe does not match scenario timeframe")
+            condition_sources = {
+                condition["source_collection"]
+                for condition in (*triggers, *invalidations)
+            }
+            required_sources = sorted(set(required_sources) | condition_sources)
+            missing_sources = sorted(set(required_sources).difference(present_sources))
+            trigger_results = [_evaluate_condition(condition, nodes) for condition in triggers]
+            invalidation_results = [_evaluate_condition(condition, nodes) for condition in invalidations]
+            coverage_required = sorted(set(required_sources))
+            coverage_present = sorted(present_sources)
+            coverage_missing = missing_sources
+
         matched_triggers = sum(item["matched"] for item in trigger_results)
         invalidated_by = [item for item in invalidation_results if item["matched"]]
-
-        if missing_sources:
+        if missing_timeframes or missing_sources:
             status = "INSUFFICIENT_DATA"
         elif not triggers:
             status = "NOT_CONFIGURED"
@@ -174,7 +312,19 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         else:
             status = "WAITING"
 
-        results.append({
+        coverage = {
+            "required_sources": coverage_required,
+            "present_sources": coverage_present,
+            "missing_sources": coverage_missing,
+        }
+        if is_multi_timeframe:
+            coverage.update({
+                "required_timeframes": sorted(scenario_timeframes),
+                "available_timeframes": sorted(available_timeframes),
+                "missing_timeframes": missing_timeframes,
+            })
+
+        result = {
             "scenario_id": scenario_id,
             "schema_version": SCENARIO_SCHEMA_VERSION,
             "title": title,
@@ -184,11 +334,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
             "as_of": evidence_graph.get("as_of"),
             "horizon_minutes": horizon,
             "status": status,
-            "coverage": {
-                "required_sources": sorted(set(required_sources)),
-                "present_sources": sorted(present_sources),
-                "missing_sources": missing_sources,
-            },
+            "coverage": coverage,
             "trigger_evaluations": trigger_results,
             "invalidation_evaluations": invalidation_results,
             "limitations": [
@@ -197,6 +343,10 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                 "No probability, expected return or confidence score is produced.",
                 "horizon_minutes is descriptive metadata; expiry requires an explicit scenario-start policy and is not inferred.",
                 "A scenario is evaluated only from nodes already present in the point-in-time evidence graph.",
+                "Multi-timeframe conditions require explicit timeframe selectors; no cross-timeframe vote or implicit confirmation is performed.",
             ],
-        })
+        }
+        if is_multi_timeframe:
+            result["timeframes"] = sorted(scenario_timeframes)
+        results.append(result)
     return results
