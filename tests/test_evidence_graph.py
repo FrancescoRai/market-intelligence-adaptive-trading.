@@ -273,3 +273,5 @@ def test_graph_registers_bar_volume_profile_bins_as_proxy_evidence():
     assert graph["node_count"] == 1
     assert graph["nodes"][0]["node_type"] == "BAR_PROFILE_BIN"
     assert graph["nodes"][0]["payload"]["metric_namespace"] == "BAR_VOLUME_PROXY_AT_PRICE"
+    assert graph["nodes"][0]["source"] == "MT5_BROKER_CFD"
+    assert graph["nodes"][0]["detector_version"] == "bar-price-profile/0.1.0"
