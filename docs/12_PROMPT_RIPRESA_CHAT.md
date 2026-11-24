@@ -36,8 +36,8 @@ La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF per
 
 ## Prossimo lavoro concreto — aggiornamento 24 novembre 2026
 1. Completare la lettura e il crosswalk dei Markdown del repository, verificando coerenza tra README, Registro, Handoff, contratti e codice; non usare riepiloghi precedenti al posto dei file correnti.
-2. Revisionare e completare il target contract di Macro Release Verification: event_version_id, publisher statement kind e collegamento alla versione esatta dell'evento calendario.
-3. Implementare il consensus observation ledger provider-neutral: snapshot append-only, metric/unit/reference-period identity, provider/source family, first_seen_at, available_at e cutoff verification.
+2. Review statica del nuovo envelope Macro Release Verification v0.2: verificare il wiring BLS con versioni calendario locali e mantenere BEA esplicitamente non verificato fino al relativo adapter. I test aggiunti restano non eseguiti.
+3. Implementare il Consensus Observation Ledger provider-neutral: snapshot append-only, identità rigorosa evento/misura/unità/periodo, provider/source family, first_seen_at, available_at e cutoff verification.
 4. Implementare Decimal surprise e prior revision delta separati, con comparabilità rigorosa; nessuna conversione implicita e nessuna direzione automatica.
 5. Progettare e poi implementare News & Geopolitical Intelligence come dominio distinto: fonti primarie, deduplica, fact/claim classification, timestamp, correzioni, entità e market relevance point-in-time. Valutare provider/costi/licenze prima degli adapter.
 6. Portare avanti il Risk Gate solo dopo aver completato i prerequisiti di pending-order exposure, margin estimation e daily risk ledger; candidate sizing non equivale a Risk Gate.
@@ -101,3 +101,10 @@ Il sistema finale deve sorvegliare prezzo/struttura/liquidità e timeframe insie
 Adaptive Methodology Router: confrontare macro/swing, TrendSurfer, AMD/IPDA, Contrarian, Wyckoff, CRT, MSNR e framework scoperti nei PDF in base a regime/timeframe/catalizzatori. Più metodologie possono coesistere su orizzonti diversi; mantenere trigger e invalidazioni separati, rilevare conflitti e deduplicare dipendenze. AI per ricerca/sintesi/critica; misure, eventi e Risk Engine deterministici. Scenari con prove pro/contro, fonti, timestamp, trigger, invalidazione, incertezza, no-trade; Forecast Ledger immutabile point-in-time.
 
 La specifica definisce il target, non ciò che è già implementato. Proseguire l'audit Pine e non saltare direttamente agli adapter. Nessun runtime live, nessun ordine, niente Actions/CI e test non eseguiti.
+
+
+### Checkpoint A-060 — 24 novembre 2026
+
+Il primo envelope Macro Release Verification è stato portato a v0.2: identità versione evento, stato del linkage e classificazione della dichiarazione publisher. BLS richiede la corrispondenza esatta con l'archivio calendario locale; BEA resta esplicitamente non verificato in assenza del proprio calendario runtime. I record v0.1 restano leggibili come legacy. Nessun test è stato eseguito.
+
+Prossima tranche: Consensus Observation Ledger provider-neutral, poi Decimal Surprise/prior revision delta; News & Geopolitical Intelligence come dominio separato. Continuare a sviluppare primitive source-agnostic secondo docs/17 §32.4; nessun adapter metodologico prima della chiusura del gate cross-source.
