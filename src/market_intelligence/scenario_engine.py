@@ -147,6 +147,14 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         coverage_by_timeframe = evidence_graph.get("source_coverage_by_timeframe")
         if not isinstance(coverage_by_timeframe, dict):
             raise ValueError("Multi-timeframe graph requires source_coverage_by_timeframe")
+        if set(coverage_by_timeframe) != available_timeframes:
+            raise ValueError("Multi-timeframe source coverage keys do not match graph timeframes")
+        if any(
+            not isinstance(sources, dict)
+            or not all(isinstance(source, str) and source.strip() for source in sources)
+            for sources in coverage_by_timeframe.values()
+        ):
+            raise ValueError("Invalid multi-timeframe source coverage structure")
     else:
         if not isinstance(graph_timeframe, str) or not graph_timeframe.strip():
             raise ValueError("Evidence graph timeframe is required")
@@ -201,7 +209,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                 or len(set(scenario_timeframes)) != len(scenario_timeframes)
             ):
                 raise ValueError(f"{scenario_id} requires a unique non-empty timeframes list")
-            scenario_timeframes = [item.upper() for item in scenario_timeframes]
+            scenario_timeframes = [item.strip().upper() for item in scenario_timeframes]
             if len(set(scenario_timeframes)) != len(scenario_timeframes):
                 raise ValueError(f"{scenario_id} timeframes must be unique")
             missing_timeframes = sorted(set(scenario_timeframes).difference(available_timeframes))
@@ -240,7 +248,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                     raise ValueError(
                         f"{scenario_id} multi-timeframe required_sources entries need source_collection and timeframe"
                     )
-                source_tf = item["timeframe"].upper()
+                source_tf = item["timeframe"].strip().upper()
                 if source_tf not in scenario_timeframes:
                     raise ValueError(f"{scenario_id} required source timeframe is not declared")
                 required_pairs.add(_source_pair(item["source_collection"], source_tf))
@@ -250,7 +258,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                     raise ValueError(
                         f"{scenario_id} multi-timeframe conditions require an explicit timeframe"
                     )
-                condition_tf = condition_tf.upper()
+                condition_tf = condition_tf.strip().upper()
                 if condition_tf not in scenario_timeframes:
                     raise ValueError(f"{scenario_id} condition timeframe is not declared")
                 required_pairs.add(_source_pair(condition["source_collection"], condition_tf))
