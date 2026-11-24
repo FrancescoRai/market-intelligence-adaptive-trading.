@@ -1,0 +1,21 @@
+{
+  "schema_version": "no-trade-session/0.1.0",
+  "session_id": "nas100-session-no-trade-example",
+  "instrument": "NAS100",
+  "session_start_at": "2026-11-24T13:00:00Z",
+  "session_end_at": "2026-11-24T16:00:00Z",
+  "recorded_at": "2026-11-24T16:00:05Z",
+  "session_result": "NO_TRADE_DECLARED",
+  "closure_reason": "No configured setup met the required conditions during this session.",
+  "decision_ids": [
+    "decision-nas100-no-trade-example"
+  ],
+  "execution_verification": {
+    "status": "NOT_VERIFIED",
+    "evidence_refs": []
+  },
+  "limitations": [
+    "Example only; replace all identifiers and timestamps.",
+    "NOT_VERIFIED does not establish that no external execution occurred."
+  ]
+}
