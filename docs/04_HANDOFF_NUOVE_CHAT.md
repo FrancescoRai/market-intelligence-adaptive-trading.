@@ -2403,3 +2403,20 @@ HEAD `main` verificato: `2977188539ad7c20846f4b0d504aab8a95b856bb`.
 Sono stati riallineati docs/12, docs/17 §51, docs/45, docs/37, docs/14, docs/02, docs/33 e README rispetto alla prima tranche di Macro Release Verification. Il prompt di ripresa ora distingue esplicitamente l'infrastruttura source-agnostic ammessa da docs/17 §32.4 dagli adapter metodologici ancora bloccati.
 
 Prossimo lavoro immediato: completare l'envelope event_version_id/source-statement kind e il collegamento alle versioni del calendario; poi consensus observation ledger point-in-time e Decimal surprise. Successivamente News/Geopolitical Intelligence. Risk Gate resta dipendente da pending orders, margin estimator e daily risk ledger. Nessun provider consensus selezionato e nessuna acquisizione live.
+
+
+## Handoff — 24 novembre 2026: Macro Release Verification envelope v0.2 (A-060)
+
+Completata una tranche source-agnostic sul contratto di verifica release:
+- schema `macro-release-verification/0.2.0`;
+- `event_version_id`, `event_version_source_id`, `event_version_link_status`;
+- `publisher_statement_kind` = `EMBARGO_NOTICE` / `RELEASE_STATEMENT` / `NONE`;
+- BLS CLI verifica il collegamento alla versione esatta presente nell'archivio locale e confronta evento, release type, reference period e source ID;
+- BEA conserva un riferimento esterno ma lo marca `EXTERNAL_REFERENCE_UNVERIFIED` perché il calendario BEA non è ancora implementato;
+- ID sintetici derivati sono marcati `UNLINKED`, mai come collegamento calendario;
+- il Macro Evidence Graph espone i nuovi campi;
+- record v0.1 immutabili restano leggibili e sono etichettati `LEGACY_UNLINKED` / `LEGACY_UNCLASSIFIED`.
+
+Test scritti ma NON ESEGUITI. Nessuna acquisizione live, nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+**Prossimo lavoro concreto:** implementare il provider-neutral Consensus Observation Ledger append-only con identità rigorosa di evento/metric/unit/reference period, source/provider family, first_seen_at/available_at e cutoff eligibility; poi Decimal Surprise e prior revision delta. Non selezionare né attivare provider a pagamento. In parallelo, definire News & Geopolitical Intelligence come dominio separato. Risk Gate resta vincolato a pending-order exposure, margin estimation e daily risk ledger.
