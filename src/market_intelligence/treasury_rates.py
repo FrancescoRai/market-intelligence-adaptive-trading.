@@ -246,6 +246,11 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
             raise TreasuryFeedError(f"Malformed Treasury snapshot: {snapshot_path}")
         if metadata.get("source_id") != SOURCE_ID or metadata.get("curve") not in CURVE_FIELDS:
             raise TreasuryFeedError(f"Invalid Treasury snapshot source metadata: {snapshot_path}")
+        if (
+            isinstance(metadata.get("year"), bool)
+            or not isinstance(metadata.get("year"), int)
+        ):
+            raise TreasuryFeedError(f"Invalid Treasury snapshot year: {snapshot_path}")
         try:
             retrieved_at = datetime.fromisoformat(
                 str(metadata["retrieved_at"]).replace("Z", "+00:00")
@@ -279,7 +284,7 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
             if record.get("source_id") != SOURCE_ID:
                 raise TreasuryFeedError(f"Unexpected source ID in {snapshot_path}")
             if metadata.get("source_url") != build_feed_url(
-                int(metadata.get("year")), str(metadata.get("curve"))
+                metadata["year"], str(metadata.get("curve"))
             ):
                 raise TreasuryFeedError(f"Unrecognized Treasury source URL in {snapshot_path}")
             if record.get("source_url") != metadata.get("source_url"):
@@ -288,7 +293,14 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
                 raise TreasuryFeedError(f"First-seen availability mismatch in {snapshot_path}")
             if record.get("retrieved_at") != metadata.get("retrieved_at"):
                 raise TreasuryFeedError(f"Retrieval timestamp mismatch in {snapshot_path}")
-            if date.fromisoformat(record.get("observation_date", "1900-01-01")).year != metadata.get("year"):
+            observation_date = record.get("observation_date")
+            if not isinstance(observation_date, str):
+                raise TreasuryFeedError(f"Invalid observation date in {snapshot_path}")
+            try:
+                observation_year = date.fromisoformat(observation_date).year
+            except ValueError as exc:
+                raise TreasuryFeedError(f"Invalid observation date in {snapshot_path}") from exc
+            if observation_year != metadata.get("year"):
                 raise TreasuryFeedError(f"Observation year mismatch in {snapshot_path}")
             expected_prefix = "TREASURY_NOMINAL_" if metadata.get("curve") == "nominal" else "TREASURY_REAL_"
             if not str(record.get("series_id", "")).startswith(expected_prefix):
