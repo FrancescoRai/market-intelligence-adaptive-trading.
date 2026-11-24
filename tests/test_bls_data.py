@@ -11,6 +11,7 @@ from market_intelligence.bls_data import (
     build_bls_request_payload,
     load_bls_snapshots,
     parse_bls_response,
+    observation_version_id,
     write_bls_snapshot,
 )
 
@@ -160,11 +161,16 @@ def test_bls_snapshots_verify_raw_hash_and_deduplicate_unchanged_observations(tm
     records, archive = load_bls_snapshots(tmp_path)
 
     assert archive["snapshot_count"] == 2
-    assert archive["observation_count"] == 2
-    assert len(records) == 2
+    assert archive["observation_count"] == 4
+    assert len(records) == 4
     assert {item["source_id"] for item in records} == {SOURCE_ID}
     assert {item["source_url"] for item in records} == {API_URL}
-    assert {item["available_at"] for item in records} == {RETRIEVED.isoformat()}
+    assert {item["available_at"] for item in records} == {
+        RETRIEVED.isoformat(), later.isoformat(),
+    }
+    assert len({item["observation_id"] for item in records}) == 2
+    assert len({item["observation_version_id"] for item in records}) == 4
+    assert all(item["observation_version_id"] == observation_version_id(item) for item in records)
 
 
 def test_bls_snapshots_preserve_revision_as_a_new_first_seen_observation(tmp_path):
