@@ -470,3 +470,8 @@ Il modello distingue observation_id (identità del contenuto) da observation_ver
 ### Historical archive metadata cutoff
 
 `load_treasury_snapshots(root, as_of=...)` filtra ora non soltanto le osservazioni ma anche snapshot_count e observation_record_count in base al retrieval time. `analyze-macro` passa lo stesso cutoff ai loader Treasury e BLS. Gli snapshot successivi ad as_of non compaiono nell'output storico e non contribuiscono ai metadati di archivio esposti. I file futuri vengono comunque sottoposti a verifica integrità prima di essere esclusi. Test scritti ma NON ESEGUITI.
+
+
+### Raw-to-normalized reconciliation
+
+I loader Treasury e BLS non si limitano più a verificare raw payload hash e observation identity: rianalizzano il payload raw con i parametri registrati nello snapshot e confrontano l'intero output normalizzato e i metadata. Un record locale alterato con ID ricalcolato viene rifiutato se non corrisponde al parser sul payload originale. Questo prova la coerenza della trasformazione raw→normalized, non l'autenticità crittografica della fonte. Test scritti ma NON ESEGUITI.
