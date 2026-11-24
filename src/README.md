@@ -284,3 +284,13 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Raw HTML and normalized snapshot files are included in replay input hashes. No network acquisition occurs during replay.
 - Tests cover schedule revision visibility at first-seen availability; authored but NOT EXECUTED.
 - Scope is limited to BLS CPI and Employment Situation. No actual publication detector, consensus/expected, surprise, PCE, FOMC or BEA calendar integration is implemented.
+
+### Exact Episodic Memory retrieval
+
+- Module: `episodic_memory.py`.
+- CLI: `search-replay-memory --symbol SYMBOL [--scenario-id ID] [--status STATUS] [--hypothesis BULLISH|BEARISH|NEUTRAL] [--start-at ISO] [--end-at ISO] [--limit N]`.
+- Reads local `data/replays` reports only; exact filters, no vector embeddings or similarity ranking.
+- Checks replay_id against canonical replay parameters and checks each episode's source replay ID.
+- Integrity label explicitly says report contents are not cryptographically authenticated.
+- Tests in `tests/test_episodic_memory.py` and `tests/test_cli.py`; authored but NOT EXECUTED.
+- Scope is partial replay episodes only; complete decision/trade/outcome/review memory and historical case similarity are not implemented.
