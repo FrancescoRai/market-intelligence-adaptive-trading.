@@ -207,6 +207,7 @@ def merge_evidence_graphs(
 
     nodes_by_id: dict[str, dict] = {}
     source_coverage: dict[str, dict[str, int]] = {}
+    graph_cutoffs: dict[str, str] = {}
     graph_timeframes = sorted(graphs)
     for timeframe in graph_timeframes:
         graph = graphs[timeframe]
@@ -214,6 +215,9 @@ def merge_evidence_graphs(
             raise ValueError(f"Evidence graph instrument mismatch for {timeframe}")
         if graph.get("timeframe") != timeframe:
             raise ValueError(f"Evidence graph timeframe mismatch for {timeframe}")
+        graph_cutoffs[timeframe] = str(graph.get("as_of", ""))
+        for source in (graph.get("source_coverage") or {}):
+            source_coverage.setdefault(source, {"eligible_rows": 0, "included_nodes": 0})
         for node in graph.get("nodes", []):
             available = pd.to_datetime(node.get("available_at"), utc=True, errors="coerce")
             if pd.isna(available):
@@ -227,10 +231,9 @@ def merge_evidence_graphs(
                 raise ValueError(f"Duplicate evidence node ID across graphs: {node_id}")
             nodes_by_id[node_id] = node
 
-        for source, counts in (graph.get("source_coverage") or {}).items():
-            entry = source_coverage.setdefault(source, {"eligible_rows": 0, "included_nodes": 0})
-            entry["eligible_rows"] += int(counts.get("eligible_rows", 0))
-            entry["included_nodes"] += int(counts.get("included_nodes", 0))
+    for source in source_coverage:
+        count = sum(node.get("source_collection") == source for node in nodes_by_id.values())
+        source_coverage[source] = {"eligible_rows": count, "included_nodes": count}
 
     retained_ids = set(nodes_by_id)
     edges_by_id: dict[str, dict] = {}
@@ -252,6 +255,7 @@ def merge_evidence_graphs(
         "instrument": instrument,
         "timeframe": "MULTI",
         "timeframes": graph_timeframes,
+        "input_graph_cutoffs": graph_cutoffs,
         "as_of": cutoff.isoformat(),
         "node_count": len(nodes),
         "edge_count": len(edges),
