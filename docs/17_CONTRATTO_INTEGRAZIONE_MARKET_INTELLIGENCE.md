@@ -1117,3 +1117,16 @@ Il corpus tecnico iniziale comprende gli 86 PDF censiti in docs/21, ma inventari
 Ogni affermazione deve distinguere OBSERVED, SOURCE_CLAIM, DERIVED, ESTIMATED, INFERRED, HYPOTHESIS, NARRATIVE e UNKNOWN. Il bot deve poter restituire KNOWLEDGE_GAP, DATA_GAP e NOT_TRANSFERABLE. Documented non significa formalized, implementable o empirically validated. Nessuna regola diventa operativa per il solo fatto di essere stata estratta da un testo.
 
 Questo requisito è parte del gate documentale: non autorizza runtime, adapter, test/CI, ordini o deployment. Il gate pre-adapter resta aperto.
+
+
+## Addendum runtime — Macro Evidence Graph e confine di integrazione (24 novembre 2026)
+
+La costruzione del grafo macro giornaliero è una primitive source-agnostic ammessa dal §32.4: non è un adapter metodologico e non introduce predicate proprietari.
+
+- `analyze-macro` crea nodi `MACRO_OBSERVATION` (`OBSERVATION`) e `MACRO_FEATURE` (`CALCULATION`) con archi `DERIVED_FROM` verso gli observation ID effettivi.
+- Il grafo ha scope `US_MACRO_DAILY` e resta separato dai grafi XAUUSD/Nasdaq intraday/MTF.
+- La fusione cross-asset non è autorizzata per semplice somiglianza temporale: occorrono policy esplicite di timezone, release/availability, freshness, session calendar, staleness e mapping della feature al mercato/orizzonte.
+- Nessun calcolo Treasury è trasformato automaticamente in bullish/bearish, scenario attivo, forecast o trade decision. Le feature conservano natura CALCULATION e le proprie limitazioni.
+- Il gate metodologico del §32.4 resta NON CHIUSO per adapter TrendSurfer/AMD/Contrarian e per predicate proprietari; non blocca primitive comuni e integrazioni infrastrutturali prive di logica di strategia.
+
+Stato: implementato staticamente in `macro_evidence_graph.py` e `cli.py analyze-macro`; test scritti ma NON ESEGUITI. Treasury Source Registry resta DISCOVERED.
