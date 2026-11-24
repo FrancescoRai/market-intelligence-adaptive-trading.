@@ -199,13 +199,46 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
         if not isinstance(payload, dict):
             raise ValueError("release verification input must be a JSON object")
         required = (
-            "publisher", "event_id", "release_type", "expected_title",
-            "reference_period", "reference_period_label", "source_url",
+            "publisher", "event_id", "event_version_id", "event_version_source_id",
+            "release_type", "expected_title", "reference_period",
+            "reference_period_label", "source_url",
         )
         missing = [field for field in required if not isinstance(payload.get(field), str) or not payload[field].strip()]
         if missing:
             raise ValueError(f"release verification input is missing fields: {', '.join(missing)}")
         publisher = payload["publisher"].upper()
+        event_version_id = payload["event_version_id"]
+        event_version_source_id = payload["event_version_source_id"]
+        event_version_link_status = "EXTERNAL_REFERENCE_UNVERIFIED"
+        scheduled_at = payload.get("scheduled_at")
+        if publisher == "BLS":
+            from .economic_calendar import load_bls_release_snapshots
+            schedule_root = settings.data_dir / "macro" / "release_calendar" / "bls"
+            event_versions, _ = load_bls_release_snapshots(schedule_root)
+            matches = [
+                item for item in event_versions
+                if item.get("event_version_id") == event_version_id
+            ]
+            if len(matches) != 1:
+                raise ValueError(
+                    "BLS event_version_id must resolve to exactly one locally verified schedule version"
+                )
+            schedule_event = matches[0]
+            expected_event_code = {
+                "CPI": "BLS_CPI",
+                "EMPLOYMENT_SITUATION": "BLS_EMPLOYMENT_SITUATION",
+            }.get(payload["release_type"])
+            if (
+                schedule_event.get("event_id") != payload["event_id"]
+                or schedule_event.get("event_code") != expected_event_code
+                or schedule_event.get("reference_period") != payload["reference_period"]
+                or schedule_event.get("source_id") != event_version_source_id
+            ):
+                raise ValueError("BLS event version does not match event, release type, period or source")
+            if scheduled_at is not None and scheduled_at != schedule_event.get("scheduled_at"):
+                raise ValueError("Input scheduled_at conflicts with the selected BLS event version")
+            scheduled_at = schedule_event["scheduled_at"]
+            event_version_link_status = "VERIFIED_LOCAL_SCHEDULE_VERSION"
         raw_page, final_url = fetch_release_page(
             publisher, payload["source_url"], timeout=args.timeout
         )
@@ -220,7 +253,10 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
             reference_period_label=payload["reference_period_label"],
             source_url=final_url,
             observed_at=observed_at,
-            scheduled_at=payload.get("scheduled_at"),
+            scheduled_at=scheduled_at,
+            event_version_id=event_version_id,
+            event_version_source_id=event_version_source_id,
+            event_version_link_status=event_version_link_status,
         )
         output_dir = settings.data_dir / "macro" / "release_verifications"
         destination = write_release_verification(record, raw_page, output_dir)
@@ -235,6 +271,9 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
         "status": record["verification_status"],
         "public_data_eligible": record["public_data_eligible"],
         "event_id": record["event_id"],
+        "event_version_id": record["event_version_id"],
+        "event_version_link_status": record["event_version_link_status"],
+        "publisher_statement_kind": record["publisher_statement_kind"],
         "publisher": record["publisher"],
         "reference_period": record["reference_period"],
         "publisher_declared_release_at": record["publisher_declared_release_at"],
