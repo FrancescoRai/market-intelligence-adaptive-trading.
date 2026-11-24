@@ -1954,3 +1954,33 @@ Il grafo valida anche la coerenza availability_basis/temporal_integrity_status e
 4. Il consenso (median/mean/dispersion/revisions) richiede provider separato con historical snapshots e licenza/costo verificati. Nessun valore atteso fittizio.
 
 Visione end-to-end invariata: Market Intelligence per XAUUSD/Nasdaq, macro/Fed, eventi, intermarket, research/crowd intelligence, metodologie multiple, scenari e Forecast Ledger; Risk Engine deterministico. Nessun sistema ridotto a tre segnali o a un bot BUY/SELL.
+
+## Handoff aggiornato — BLS Macro Feature Engine (24 novembre 2026)
+
+### Implementato su main
+- bls_data.py: BLS API v1 CPI-U all items SA (CUSR0000SA0) e total nonfarm SA (CES0000000001); parser, raw/normalized snapshots SHA-256, loader as-of, footnotes, M13 escluso, revisioni first-seen.
+- bls_features.py: CPI SA m/m %, CPI SA y/y % e total nonfarm employment level change m/m in migliaia; esatti lag mensili, no interpolation, missing input espliciti, selezione revisione più recente nota al cutoff.
+- macro_evidence_graph.py distingue observation_id (contenuto) e observation_version_id (contenuto + first-seen available_at); conserva revisioni/reversioni e collega feature a versioni esatte.
+- analyze-macro integra BLS snapshots, BLS features e Treasury features nello stesso Macro Evidence Graph US_MACRO_DAILY; grafo resta separato dai grafi intraday/MTF.
+- Tests: test_bls_data.py, test_bls_features.py, test_macro_evidence_graph.py e test_cli.py aggiornati. Tutti NON ESEGUITI.
+- Source Registry BLS e Treasury restano DISCOVERED; source-verified è gate manuale e non promuove il registro.
+
+### Semantica importante
+- CPI m/m e y/y sono calcolati dalla serie CPI-U all-items seasonally adjusted. Non rinominare come official headline NSA.
+- Payroll feature è differenza dei livelli CES total nonfarm SA in migliaia, non il consensus surprise del report NFP.
+- available_at è first-seen API retrieval. BLS API v1 documenta un giorno di lag; non fornisce vintage timestamp o release timestamp nella risposta.
+- observation_id identifica i campi contenuto; observation_version_id identifica la specifica versione osservata al suo available_at. Il grafo conserva entrambe e non collassa reversioni a valori già osservati.
+- Ogni feature è CALCULATION, dipende da observation_version_id esatti e ha available_at pari al massimo degli input. Se manca il mese precedente/12 mesi prima non si interpola.
+- Nessun consenso, forecast, surprise, direzione, probabilità o decisione operativa viene prodotto.
+
+### Validazione e divieti
+- Test scritti ma NON ESEGUITI; nessun import/lint/runtime check/CI/Actions/download live/replay/backtest.
+- Nessun MT5, ordine, deployment, PR, branch o merge; commit diretti su main.
+
+### Prossimo lavoro
+1. Review statica completa di bls_data.py, bls_features.py, macro_evidence_graph.py e analyze-macro; correggere eventuali difetti senza eseguire test.
+2. Acquisizione di un calendario release ufficiale BLS/BEA con timezone, schedule updates e release timestamp, separato dall'API values endpoint.
+3. Ricerca provider consensus con snapshot storici di median/mean/dispersion/revisions, actual/expected, timestamp e licenza/costo. Non costruire consensus sintetico.
+4. Dopo la review fonti, estendere eventi CPI/PCE/NFP/FOMC e collegarli allo Scenario Engine con point-in-time, senza appiattire macro daily in un voto intraday.
+
+Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/event risk, intermarket, research/crowd intelligence, metodologia multi-framework, scenari e Forecast Ledger; Risk Engine deterministico.
