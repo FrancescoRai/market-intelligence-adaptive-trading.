@@ -1537,3 +1537,21 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Le interazioni restano osservazioni geometriche: nessuna inferenza automatica di mitigazione/invalidation, nessuna qualificazione AMD/BPR, nessun segnale operativo.
 - Test aggiunti per lifecycle, causalità, ultima barra non chiusa e filtro Market State; NON ESEGUITI.
 - Nessuna chiamata MT5, nessuna CI/Actions, nessun ordine.
+
+
+## Aggiornamento 24 novembre 2026 — Evidence Graph Engine prima tranche
+
+**Implementazione runtime completata nel repository (non ancora validata eseguendo test):**
+- Aggiunto `src/market_intelligence/evidence_graph.py` con `build_evidence_graph()`.
+- Nodi deterministici per `swing_points`, `structure_events`, `fair_value_gaps`, `fvg_interactions` e `liquidity_pools`.
+- Ogni nodo espone node ID stabile, tipo, collection/identity sorgente, strumento, timeframe, event_time, available_at, epistemic_class, source, detector_version e payload originale normalizzato.
+- Arco FVG interaction → FVG basato su `fvg_id`; arco structure event → swing basato su `level_pivot_time`. Riferimenti non univoci/non disponibili non producono archi.
+- Nessun support/contrary link, punteggio di confluenza o probabilità inferiti; vietati collegamenti per prossimità.
+- `cli.py analyze-features` crea il grafo con lo stesso `analysis_as_of` usato da Market State. Il grafo viene incorporato in `market_state.json`; riepilogo CLI include node/edge count.
+- `market_state.py` schema `0.5.0`.
+- Test aggiunti: `tests/test_evidence_graph.py`, aggiornati `tests/test_market_state.py` e `tests/test_cli.py`. Tutti NON ESEGUITI.
+- Nessun import/lint/CI/Actions, MT5, replay, backtest, ordine o deployment eseguito.
+
+**Review statica residua:** verificare la stabilità delle identità composte su timestamp reali dei diversi DataFrame; ampliare il grafo solo con riferimenti sorgente espliciti e con semantica verificabile. Non introdurre ancora relazioni support/contrary automatiche.
+
+**Prossima attività di prodotto:** collegare anche i livelli di riferimento/sessione e gli eventi di liquidità al grafo con chiavi canoniche esplicite; quindi progettare un primo evidence bundle che alimenti scenari descrittivi, senza score o trade decision.
