@@ -11,3 +11,13 @@ Store non-secret configuration templates here. Never commit credentials or API t
 - Rules use source collection, field path, operator (`eq`, `neq`, `in`, `gt`, `gte`, `lt`, `lte`) and expected value. Triggers and invalidations are separate.
 - The example file is intentionally empty: no methodology-specific trigger is enabled until it is mapped to an approved source rule.
 - `ACTIVE` means only that all configured trigger conditions matched; it is not a trade signal, probability or execution authorization.
+
+
+### Scenario Engine — valutazione condizionale dichiarativa (24 novembre 2026)
+
+- Aggiunto `src/market_intelligence/scenario_engine.py` con `evaluate_scenarios()`: valuta scenari definiti da configurazione contro nodi point-in-time dell'Evidence Graph.
+- Ogni scenario dichiara ID, titolo, ipotesi BULLISH/BEARISH/NEUTRAL, timeframe, orizzonte, sorgenti obbligatorie, trigger e invalidazioni. Le condizioni usano campi espliciti e operatori controllati (`eq/neq/in/gt/gte/lt/lte`), senza `eval` o codice dinamico.
+- Stati prodotti: `INSUFFICIENT_DATA`, `NOT_CONFIGURED`, `WAITING`, `WATCH`, `ACTIVE`, `INVALIDATED`. Se manca una sorgente usata da trigger/invalidation, il motore chiude su INSUFFICIENT_DATA.
+- Il motore rifiuta evidenze future, richiede corrispondenza timeframe e non attribuisce probabilità, score, expected return o autorizzazione operativa.
+- `config/scenarios.example.json` è intenzionalmente vuoto: nessuna regola metodologica è stata inventata. Configurazione opzionale tramite `analyze-features --scenarios-config`.
+- CLI integra gli scenari in Market State; schema aggiornato a `0.7.0`. Test aggiunti in `tests/test_scenario_engine.py` e aggiornati test Market State/CLI, NON ESEGUITI.
