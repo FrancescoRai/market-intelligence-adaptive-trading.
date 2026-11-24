@@ -959,3 +959,13 @@ Nessun codice runtime/test modificato o eseguito. Prossimo passo: definire persi
 **Impatto:** specifiche contrattuali incomplete nello storage; rilevante per il Risk Engine e per la corretta interpretazione dello strumento. Nessuna migrazione schema necessaria: la colonna esiste già.
 
 **Limiti:** il fix non risolve la mancanza di persistenza per tick value loss/profit separati, né la valuta/unità del tick value. Questi dati sono gestiti dal nuovo contratto snapshot docs/39. A-015 resta non validato; nessun test è stato eseguito.
+
+
+### Risk snapshots — primo bridge runtime read-only (24 novembre 2026)
+
+- Creato `src/market_intelligence/risk_snapshots.py`: dataclass frozen e normalizzatori puri per account, specifiche strumento e posizioni.
+- Aggiunto `MT5Adapter.read_risk_snapshots()`: richiede connessione già aperta, legge account_info/positions_get/symbol_info e acquisisce le specifiche di ogni simbolo presente nelle posizioni oltre a quello richiesto. Non seleziona simboli, non invia ordini e non modifica posizioni.
+- I valori tick loss/profit restano separati dal tick value generico; currency/unit richiedono metadati verificati per simbolo. Freshness resta UNKNOWN finché non esiste una policy di valutazione; quindi nessun output è automaticamente pronto per sizing.
+- Test scritti: `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py`; NON ESEGUITI.
+
+Il bridge non persiste ancora gli snapshot: A-015 non è validato e il protocollo append-only dovrà essere progettato separatamente. Non chiamare MT5 o eseguire il metodo senza autorizzazione esplicita.
