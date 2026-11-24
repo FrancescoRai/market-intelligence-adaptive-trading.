@@ -431,3 +431,15 @@ comprensione e confronto della conoscenza
 ## Stato runtime incrementale — 24 novembre 2026
 
 La prima acquisizione macro implementata è limitata al feed ufficiale U.S. Treasury Daily Interest Rate XML per curve nominali e reali giornaliere. Il contratto MacroObservation distingue observation_date, retrieved_at, available_at e published_at; il feed non viene assunto come fonte di publication timestamp storico o vintage completa. Sono inoltre calcolate le prime due feature descrittive (2s10s nominal slope e 10Y nominal-minus-real breakeven proxy) soltanto su date identiche e dati disponibili al cutoff. Nessuna correlazione, causalità, regime macro o direzione XAUUSD/Nasdaq viene ancora prodotta. Consenso, actual/revisions, calendario, banche centrali, geopolitica e storico macro point-in-time restano da implementare.
+
+
+
+## Runtime extension — Macro Evidence Graph (24 November 2026)
+
+`analyze-macro` ora costruisce anche un grafo macro giornaliero separato dal grafo price-action per strumento/timeframe:
+- `MACRO_OBSERVATION` conserva serie, valore, unità, observation date, source ID e available_at;
+- `MACRO_FEATURE` rappresenta esclusivamente calcoli deterministici con epistemic class `CALCULATION`;
+- gli archi `DERIVED_FROM` collegano ogni feature agli esatti observation ID usati;
+- il grafo rifiuta dipendenze mancanti, duplicati, dati oltre `as_of` e feature disponibili prima dei propri input.
+
+Il grafo usa scope `US_MACRO_DAILY` e non viene fuso automaticamente nei grafi intraday XAUUSD/Nasdaq: non esiste ancora una regola di allineamento temporale/cross-asset validata. Non inferisce direzione, causalità, regime o decisioni. Il contesto `macro_context.json` include gli snapshot osservativi selezionati per rendere la lineage verificabile. Test scritti, NON ESEGUITI.
