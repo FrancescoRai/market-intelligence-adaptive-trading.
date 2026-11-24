@@ -464,3 +464,5 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Produces `bar_volume_profile.parquet`, Evidence Graph nodes and Market State references for POC/value area bins.
 - The mandatory namespace is `BAR_VOLUME_PROXY_AT_PRICE`: completed-bar volume is assigned to one representative price. It is not trade-level Volume-at-Price and not TPO/Market Profile. With MT5 it uses broker-specific tick volume.
 - Tests authored but NOT EXECUTED. See A-072 in `docs/03_REGISTRO_AVANZAMENTO.md` and implementation limits in docs/29.
+
+**Configurazione:** il `tick_size` nel JSON è un esempio e deve essere sostituito con il tick size corretto dello specifico simbolo/feed; non riutilizzare automaticamente il valore tra XAUUSD, NQ/CFD o broker diversi. Il profilo è una proxy OHLC e non un profilo trade-level.
