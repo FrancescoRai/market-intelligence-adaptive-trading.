@@ -368,7 +368,7 @@ La prossima implementazione Macro/Intermarket deve rispettare l'ordine §15: dat
 
 ## Prima tranche runtime Macro Data Acquisition — 24 novembre 2026
 
-È stato aggiunto un adapter read-only per il feed XML ufficiale U.S. Treasury Daily Interest Rate, limitato alle curve nominali e reali giornaliere. Il contratto normalizzato conserva source ID, serie/maturity, observation date, valore e unità, frequenza, geografia, raw value, hash del payload, retrieved_at e first-seen available_at.
+È stato aggiunto un candidate adapter read-only per il feed XML ufficiale U.S. Treasury Daily Interest Rate, limitato alle curve nominali e reali giornaliere; il mapping nominale include BC_1_5MONTH introdotto nel 2025. I campi Atom updated (entry/feed) sono conservati come raw metadata e non vengono interpretati come publication timestamp. Il contratto normalizzato conserva source ID, serie/maturity, observation date, valore e unità, frequenza, geografia, raw value, hash del payload, retrieved_at e first-seen available_at.
 
 Il feed non espone nel contratto usato un publication timestamp storico verificato né una vintage/revision history completa. Perciò published_at resta null; available_at indica soltanto il primo momento di acquisizione da parte del sistema. I dati non possono essere retrodatati in replay anteriori a quel momento. Non vengono calcolati spread, breakeven o segnali direzionali in questa tranche.
 
