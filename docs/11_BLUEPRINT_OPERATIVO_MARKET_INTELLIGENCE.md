@@ -487,3 +487,9 @@ Il comando forecast-report riassume i record immutabili e i relativi outcome, ma
 Il replay causale è stato esteso per ricostruire il Macro Evidence Graph Treasury/BLS a ogni cutoff storico della timeline tecnica. Gli snapshot macro vengono filtrati con first-seen `available_at`; le feature Treasury e BLS vengono ricalcolate al cutoff. Il report conserva hash, node IDs, coverage e latest features con dipendenze esplicite.
 
 Il grafo macro resta separato dalle evidenze tecniche: non si applica majority voting, non si produce un bias direzionale e non si dichiara causalità. Il replay non può ricostruire publication timestamps o vintages non archiviate. Il calendario release BLS, actual publication, consensus/surprise e gli altri domini macro restano prossime tranche.
+
+### 24 novembre 2026 — Prima Episodic Memory dal replay
+
+Il Causal Replay conserva ora Evidence Bundles bullish/bearish e deriva episodi per sequenze contigue di stato dello Scenario Engine. Gli episodi collegano contesto tecnico/macro, dati disponibili, analisi trigger/invalidation, disaccordi e scenario. Gli ID sono deterministici e riferiti al replay sorgente.
+
+La slice è dichiaratamente parziale: decisione, esito e revisione restano NOT_RECORDED/NOT_EVALUATED. Non si inferisce una decisione operativa da ACTIVE o WAITING. Il replay cutoff interval non viene chiamato valid time dell'evento. La prossima integrazione deve collegare forecast/no-trade, decisioni esplicite e outcome, poi costruire retrieval storico per dimensioni verificabili.
