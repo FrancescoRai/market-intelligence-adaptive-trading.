@@ -313,3 +313,12 @@ def test_analyze_mtf_forecast_ledger_is_explicit_opt_in_and_blocks_historical_cu
     assert 'if args.record_forecast_ledger and args.as_of is not None:' in source
     assert 'if args.record_forecast_ledger and not args.scenarios_config:' in source
     assert "persist_scenario_ledger_records(" in source
+
+
+
+def test_evaluate_forecast_cli_is_registered_and_uses_local_archives():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser(\n        "evaluate-forecast"' in source
+    assert "evaluate_and_record_outcome(" in source
+    assert "settings.market_data_dir / \"features\" / safe_symbol / timeframe" in source
