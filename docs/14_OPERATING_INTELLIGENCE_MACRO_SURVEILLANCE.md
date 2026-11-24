@@ -1,6 +1,6 @@
 # 14 — Operating Intelligence, Macro Research e Market Surveillance
 
-Versione: 1.0 — 23 novembre 2026  
+Versione: 1.1 — 24 novembre 2026  
 Stato: specifica funzionale e architetturale; da integrare nel piano di implementazione  
 Dipendenza: Blueprint operativo (doc 11), prompt di ripresa (doc 12), matrice Pine (doc 13)
 
