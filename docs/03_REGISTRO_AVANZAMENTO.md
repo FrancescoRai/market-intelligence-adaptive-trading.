@@ -1952,3 +1952,7 @@ Aggiunti `examples/decision_memory/no_trade_decision.example.json` e `examples/d
 ### Estensione A-057 — Retrieval relazionale Decision Memory
 
 Aggiunti `search_decisions` e `search_no_trade_sessions`, con CLI `search-decision-memory` e `search-no-trade-sessions`. Filtri esatti per strumento, tipo decisione, scenario, intervallo temporale e stato di verifica. Nessuna similarità semantica. Test aggiunti ma NON ESEGUITI.
+
+### Estensione A-057 — Collegamento Decision Memory agli episodi
+
+La ricerca replay restituisce ora una vista `decision_memory_linkage` con collegamenti esatti per source_replay_id, scenario_id, strumento e intervallo decision_at. Le No-Trade Sessions sono collegate attraverso le decisioni già associate e la sovrapposizione temporale. I report di replay restano immutati; nessun match significa NOT_RECORDED, non assenza provata di decisioni.
