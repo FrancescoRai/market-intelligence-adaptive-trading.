@@ -1130,3 +1130,12 @@ La costruzione del grafo macro giornaliero è una primitive source-agnostic amme
 - Il gate metodologico del §32.4 resta NON CHIUSO per adapter TrendSurfer/AMD/Contrarian e per predicate proprietari; non blocca primitive comuni e integrazioni infrastrutturali prive di logica di strategia.
 
 Stato: implementato staticamente in `macro_evidence_graph.py` e `cli.py analyze-macro`; test scritti ma NON ESEGUITI. Treasury Source Registry resta DISCOVERED.
+
+
+## Addendum — BLS actual macro observations (24 novembre 2026)
+
+Il provider BLS è un candidato ufficiale per valori osservativi CPI e occupazione, non per consenso o forecast. Runtime `bls_data.py` implementa soltanto due serie allowlisted: CPI-U all items seasonally adjusted (`CUSR0000SA0`) e total nonfarm employment seasonally adjusted (`CES0000000001`).
+
+La API v1 ha limiti pubblicati di 25 query/giorno, 25 serie per richiesta e 10 anni per richiesta; restituisce valori e footnotes ma non metadati di serie o vintage timestamp. La documentazione BLS segnala un giorno di lag tra pubblicazione e disponibilità API. Il runtime conserva `retrieved_at/available_at` come FIRST_OBSERVED_BY_SYSTEM, `published_at=null` e snapshot distinti per eventuali revisioni. Non ricostruisce retroattivamente l'ora di pubblicazione.
+
+`analyze-macro` include le osservazioni BLS verificate nel Macro Evidence Graph daily, senza produrre ancora feature CPI/NFP, surprise, consenso o direzione. Per i calendari ufficiali occorre un'acquisizione distinta; per consenso e dispersione serve un provider con timestamp storico e licenza verificabili. Source Registry `SRC-BLS-PUBLIC-DATA-API-V1-2026-A` resta DISCOVERED e l'acquisizione è bloccata senza `--source-verified`. Nessun adapter metodologico è coinvolto.
