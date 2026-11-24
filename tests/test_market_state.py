@@ -28,7 +28,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
         bars, features, swings, structure, levels,
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
-    assert snapshot["schema_version"] == "0.3.0"
+    assert snapshot["schema_version"] == "0.4.0"
     assert snapshot["market_state"]["regime"] == "UNKNOWN"
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
@@ -184,3 +184,24 @@ def test_market_state_exposes_combined_reference_levels_point_in_time():
     ]
     assert snapshot["reference_levels"][0]["reference_period"] == "2025-12-31"
     assert snapshot["reference_levels"][1]["session_name"] == "EU"
+
+
+def test_market_state_filters_fvg_interactions_by_available_at():
+    times = pd.date_range("2026-01-01", periods=4, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        "low": [0, 1, 2, 3], "close": [1.5, 2.5, 3.5, 4.5],
+    })
+    interactions = pd.DataFrame([
+        {"interaction_id": "KNOWN", "fvg_id": "GAP", "event_type": "ZONE_INTERACTION",
+         "event_time": times[1], "available_at": times[2]},
+        {"interaction_id": "FUTURE", "fvg_id": "GAP", "event_type": "MIDPOINT_REACHED",
+         "event_time": times[2], "available_at": times[3]},
+    ])
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(),
+        fvg_interactions=interactions,
+    )
+    assert snapshot["schema_version"] == "0.4.0"
+    assert [item["interaction_id"] for item in snapshot["fvg_interactions"]] == ["KNOWN"]
