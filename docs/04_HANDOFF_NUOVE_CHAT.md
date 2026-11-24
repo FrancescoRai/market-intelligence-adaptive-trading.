@@ -1990,3 +1990,9 @@ Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/eve
 - load_treasury_snapshots ora accetta as_of e filtra anche conteggi/metadata degli snapshot futuri; analyze-macro passa as_of al loader Treasury e BLS.
 - Gli snapshot oltre cutoff vengono verificati ma non esposti nell'output storico; nessun conteggio futuro può influenzare il consumer.
 - Test aggiunti ma NON ESEGUITI; audit A-042 in docs/37. Non eseguire test/import/lint/CI/Actions.
+
+## Handoff — A-043 raw-to-normalized integrity
+
+- Treasury e BLS loader rianalizzano il raw payload e confrontano metadata e record normalizzati completi; non si affidano soltanto a hash raw e observation ID.
+- Test di normalized tampering con ID ricalcolati aggiunti ma NON ESEGUITI.
+- Questo prova coerenza della trasformazione raw→normalized, non autenticità della fonte. Nessun import/test/lint/CI/Actions eseguito.
