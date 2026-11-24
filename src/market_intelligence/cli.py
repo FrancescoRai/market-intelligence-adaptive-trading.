@@ -1032,6 +1032,8 @@ def cmd_search_replay_memory(args: argparse.Namespace) -> int:
             start_at=args.start_at,
             end_at=args.end_at,
             limit=args.limit,
+            decision_root=settings.data_dir,
+            forecast_root=settings.data_dir / "forecast_ledger",
         )
     except (ValueError, OSError) as exc:
         print(json.dumps({
