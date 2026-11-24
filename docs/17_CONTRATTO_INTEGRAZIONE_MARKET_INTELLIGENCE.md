@@ -1321,3 +1321,8 @@ The provider-neutral `consensus_ledger.py` now stores immutable expectation snap
 The CLI records a user-supplied local snapshot only after `--source-verified`; it does not fetch providers. No provider has been selected or activated. The next dependency is the Official Macro Actual Observation Ledger and source extraction adapter. Decimal surprise and prior revision delta follow only after actual/consensus comparability is enforceable.
 
 Tests authored, not executed. No live provider acquisition.
+
+
+### 51.3 Consensus source provenance boundary
+
+`source_reference` is mandatory. The first local-file CLI hashes canonical normalized input fields and marks the hash basis `NORMALIZED_INPUT_FIELDS`; it does not claim raw provider-response integrity. `provider_updated_at` is retained as a provider-declared timestamp, while system `first_seen_at` remains the availability boundary. Historical provider values without verified historical availability remain ineligible for pre-release use. `source_family_count` is optional and must not be confused with provider count; `source_family_id` is the dependency/deduplication key for downstream analysis.
