@@ -1,0 +1,88 @@
+import pandas as pd
+import pytest
+
+from market_intelligence.evidence_graph import build_evidence_graph
+
+
+def test_graph_links_only_explicit_fvg_and_structure_references():
+    times = pd.date_range("2026-01-01", periods=5, freq="15min", tz="UTC")
+    sources = {
+        "swing_points": pd.DataFrame([{
+            "pivot_time": times[0], "confirmed_at": times[1],
+            "event_type": "SWING_HIGH", "price": 10.0,
+        }]),
+        "structure_events": pd.DataFrame([{
+            "event_time": times[3], "level_pivot_time": times[0],
+            "event_type": "BREAK_ABOVE_SWING_HIGH",
+            "structure_event": "BULLISH_INITIAL_BREAK",
+        }]),
+        "fair_value_gaps": pd.DataFrame([{
+            "fvg_id": "FVG:1", "available_at": times[1],
+            "direction": "BULLISH", "lower": 9.0, "upper": 9.5,
+            "source": "MT5_BROKER_CFD",
+        }]),
+        "fvg_interactions": pd.DataFrame([{
+            "interaction_id": "FVG:1:ZONE_INTERACTION",
+            "fvg_id": "FVG:1", "event_time": times[2],
+            "available_at": times[3], "event_type": "ZONE_INTERACTION",
+        }]),
+        "liquidity_pools": pd.DataFrame(),
+    }
+
+    graph = build_evidence_graph(
+        sources, as_of=times[3].isoformat(),
+        instrument="EURUSD", timeframe="M15",
+    )
+
+    assert graph["node_count"] == 4
+    assert graph["edge_count"] == 2
+    assert {edge["relation"] for edge in graph["edges"]} == {
+        "INTERACTS_WITH", "BREAKS_LEVEL_DEFINED_BY"
+    }
+    assert graph["relationship_policy"]["support_and_contrary"] == "NOT_INFERRED"
+    assert all(edge["basis"].startswith("EXPLICIT_") for edge in graph["edges"])
+
+
+def test_graph_is_deterministic_and_excludes_future_evidence():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    sources = {
+        "fair_value_gaps": pd.DataFrame([
+            {"fvg_id": "KNOWN", "available_at": times[0], "direction": "BULLISH"},
+            {"fvg_id": "FUTURE", "available_at": times[2], "direction": "BEARISH"},
+        ])
+    }
+
+    first = build_evidence_graph(
+        sources, as_of=times[1].isoformat(), instrument="EURUSD", timeframe="M15"
+    )
+    second = build_evidence_graph(
+        sources, as_of=times[1].isoformat(), instrument="EURUSD", timeframe="M15"
+    )
+
+    assert first == second
+    assert [node["source_identity"] for node in first["nodes"]] == ["KNOWN"]
+
+
+def test_graph_rejects_duplicate_source_identity():
+    timestamp = pd.Timestamp("2026-01-01T00:00:00Z")
+    sources = {
+        "fair_value_gaps": pd.DataFrame([
+            {"fvg_id": "DUPLICATE", "available_at": timestamp},
+            {"fvg_id": "DUPLICATE", "available_at": timestamp},
+        ])
+    }
+
+    with pytest.raises(ValueError, match="Duplicate identity"):
+        build_evidence_graph(
+            sources, as_of=timestamp.isoformat(),
+            instrument="EURUSD", timeframe="M15",
+        )
+
+
+def test_graph_rejects_unregistered_source_collection():
+    with pytest.raises(ValueError, match="Unsupported evidence sources"):
+        build_evidence_graph(
+            {"invented_source": pd.DataFrame()},
+            as_of="2026-01-01T00:00:00Z",
+            instrument="EURUSD", timeframe="M15",
+        )
