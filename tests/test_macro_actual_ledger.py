@@ -183,3 +183,24 @@ def test_actual_ledger_accepts_fingerprinted_exact_table_extraction():
     assert record["extraction_method"] == "PUBLISHER_HTML_TABLE_EXACT_CELL"
     assert record["value"] == "0.3"
     assert record["table_fingerprint"] == "a" * 64
+
+
+
+def test_actual_ledger_rejects_value_that_differs_from_raw_table_cell():
+    with pytest.raises(MacroActualLedgerError, match="do not match the raw publisher table cell"):
+        validate_macro_actual_observation(actual_record(
+            extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
+            extractor_version="macro-release-tables/0.1.0",
+            table_id="tbl_001_" + "a" * 16,
+            table_fingerprint="a" * 64,
+            table_caption="Table A",
+            table_ordinal=1,
+            row_index=2,
+            column_index=2,
+            header_row_index=1,
+            row_label="All items",
+            column_header="September 2026",
+            raw_cell_text="0.5",
+            numeric_prefix="",
+            numeric_suffix="",
+        ))
