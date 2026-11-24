@@ -7,6 +7,7 @@ the next expected bar timestamp. No acceptance/rejection is inferred.
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta
+import hashlib
 import math
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -157,14 +158,14 @@ def build_session_initial_balance(
                 last_open = last_row["time"].isoformat()
             else:
                 ib_high = ib_low = ib_mid = ib_range = None
-                available_at = None
+                # The insufficiency assessment itself is known at the analysis cutoff.
+                available_at = cutoff.isoformat()
                 last_open = None
             identity = (
                 f"{instrument}|{session_name}|{session_date}|{source}|{zone.key}|"
                 f"{session_start.isoformat()}|{ib_end.isoformat()}|{initial_balance_minutes}|"
                 f"{bar_interval_minutes}|{tick}|{IB_SCHEMA_VERSION}"
             )
-            import hashlib
             ib_id = "ib_" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
             records.append({
                 "initial_balance_id": ib_id, "instrument": instrument, "source": source,
