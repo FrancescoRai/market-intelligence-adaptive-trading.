@@ -49,6 +49,7 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
 
 def cmd_analyze_macro(args: argparse.Namespace) -> int:
     """Build point-in-time Treasury curve features from verified local snapshots."""
+    from .bls_data import BLSFeedError, load_bls_snapshots
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
@@ -59,9 +60,14 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     target = settings.data_dir / "macro" / "macro_context.json"
     try:
         records, archive_metadata = load_treasury_snapshots(source_root)
+        bls_root = settings.data_dir / "macro" / "bls"
+        bls_records, bls_archive_metadata = load_bls_snapshots(bls_root, as_of=as_of)
         context = build_treasury_curve_features(records, as_of=as_of)
+        context["source_observations"].extend(bls_records)
+        context["source_observation_count"] = len(context["source_observations"])
         context["evidence_graph"] = build_macro_evidence_graph(context)
         context["source_archive"] = archive_metadata
+        context["bls_source_archive"] = bls_archive_metadata
         temporary = target.with_suffix(target.suffix + ".tmp")
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary.write_text(
@@ -69,7 +75,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
         temporary.replace(target)
-    except (TreasuryFeedError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (BLSFeedError, TreasuryFeedError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(json.dumps({
             "status": "FAILED",
             "as_of": as_of,
@@ -86,11 +92,73 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "latest_observation_date": context["latest_observation_date"],
         "latest_features": context["latest_features"],
-        "verified_snapshots": archive_metadata["snapshot_count"],
+        "verified_treasury_snapshots": archive_metadata["snapshot_count"],
+        "verified_bls_snapshots": bls_archive_metadata["snapshot_count"],
+        "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
+        "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
     return 0
 
+
+
+def cmd_sync_bls_series(args: argparse.Namespace) -> int:
+    """Acquire allowlisted BLS CPI and payroll observations through API v1."""
+    from .bls_data import (
+        BLSFeedError,
+        fetch_bls_data,
+        parse_bls_response,
+        write_bls_snapshot,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "source_id": "SRC-BLS-PUBLIC-DATA-API-V1-2026-A",
+            "source_registry_status": "DISCOVERED",
+            "reason": "Review API endpoint, series semantics, terms, limits and release lag before acquisition.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    settings.ensure_directories()
+    retrieved_at = datetime.now(timezone.utc)
+    try:
+        payload = fetch_bls_data(
+            args.start_year, args.end_year, timeout=args.timeout
+        )
+        observations, metadata = parse_bls_response(
+            payload,
+            start_year=args.start_year,
+            end_year=args.end_year,
+            retrieved_at=retrieved_at,
+        )
+        output_dir = settings.data_dir / "macro" / "bls"
+        raw_path, snapshot_path = write_bls_snapshot(
+            payload, observations, metadata, output_dir
+        )
+    except (BLSFeedError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "source_id": "SRC-BLS-PUBLIC-DATA-API-V1-2026-A",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "SUCCESS",
+        "source_id": metadata["source_id"],
+        "source_registry_status": "DISCOVERED",
+        "start_year": args.start_year,
+        "end_year": args.end_year,
+        "observations_written": metadata["observations_written"],
+        "skipped_annual_average_rows": metadata["skipped_annual_average_rows"],
+        "missing_value_rows": metadata["missing_value_rows"],
+        "raw_file": str(raw_path),
+        "snapshot_file": str(snapshot_path),
+        "retrieved_at": metadata["retrieved_at"],
+    }, indent=2, ensure_ascii=False))
+    return 0
 
 def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
     """Acquire official daily Treasury nominal or real yield-curve observations."""
@@ -564,6 +632,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma che endpoint, campi, termini/licenza e copertura siano stati revisionati",
     )
     treasury.set_defaults(func=cmd_sync_treasury_rates)
+    bls = sub.add_parser(
+        "sync-bls-series",
+        help="Acquisisce CPI-U e total nonfarm da BLS API v1",
+    )
+    bls.add_argument("--start-year", type=int, required=True)
+    bls.add_argument("--end-year", type=int, required=True)
+    bls.add_argument("--timeout", type=float, default=30.0)
+    bls.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review manuale di endpoint, serie, termini/limiti e ritardo API",
+    )
+    bls.set_defaults(func=cmd_sync_bls_series)
     macro = sub.add_parser(
         "analyze-macro",
         help="Calcola feature point-in-time dalle curve Treasury archiviate",
