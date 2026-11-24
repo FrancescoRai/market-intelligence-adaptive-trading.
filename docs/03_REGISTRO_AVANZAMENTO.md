@@ -1930,3 +1930,17 @@ Ulteriori correzioni incluse dopo il checkpoint precedente:
 - Retrieval esatto locale è disponibile come modulo/CLI, con integrità dichiarata come non autenticata a livello contenuto.
 
 Test scritti ma NON ESEGUITI. Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+
+## 2026-11-24 — Decision Memory e No-Trade Sessions (A-057)
+
+- Nuovo modulo `src/market_intelligence/decision_memory.py`: registrazione append-only di decisioni esplicite e sessioni dichiarate senza operazioni.
+- Decision record `decision-record/0.1.0`: strumento, decision_at (valid time), recorded_at (transaction time), information_cutoff, actor HUMAN/SYSTEM/HYBRID, decision_type, rationale, scenari/forecast/analisi/evidenze collegate, divergenze, risk assessment, stato di autorizzazione e riferimenti di contesto.
+- Tipi decisionali ammessi: TRADE_CANDIDATE, NO_TRADE, DEFER, ESCALATE, CANCEL_CANDIDATE. TRADE_CANDIDATE non è un ordine e non invia operazioni.
+- I forecast referenziati devono esistere nel Forecast Ledger, appartenere allo stesso strumento ed essere già stati emessi e conosciuti al cutoff della decisione.
+- `no-trade-session/0.1.0`: chiusura esplicita della sessione, motivazione, decisioni collegate e stato separato di verifica esecuzioni.
+- `NOT_VERIFIED` è ammesso e non prova assenza di esecuzioni. `RECONCILED_ZERO` richiede evidenze; `USER_ATTESTED_ZERO` richiede identità del dichiarante. Nessuna assenza di dati viene interpretata come zero operazioni.
+- Hash SHA-256 dei payload, scrittura esclusiva, retry identico idempotente e conflitto su ID riutilizzato con contenuto diverso.
+- CLI: `record-decision --input FILE.json` e `close-no-trade-session --input FILE.json`.
+- I dati sono salvati sotto `data/decisions` e `data/no_trade_sessions`; i riferimenti forecast puntano separatamente a `data/forecast_ledger`.
+- Test aggiunti in `tests/test_decision_memory.py` e coverage CLI in `tests/test_cli.py`. Test NON ESEGUITI.
+- Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
