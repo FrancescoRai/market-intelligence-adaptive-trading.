@@ -176,3 +176,14 @@ Queste capacità non equivalgono a un KME completo: ingestion locale dei PDF, OC
 ### Macro source provenance — 24 novembre 2026
 
 Il primo adapter Treasury registra esclusivamente osservazioni ufficiali di curva nominale/reale con provenienza e snapshot raw. La data di osservazione non equivale al timestamp di pubblicazione; il primo available_at è il retrieved_at del sistema. Le osservazioni non possono alimentare ricostruzioni storiche anteriori alla prima acquisizione. Il Source Registry mantiene lo stato DISCOVERED fino a verifica live e review della semantica. Nessun Knowledge Record macro viene considerato VERIFIED da questo solo adapter.
+
+
+## Runtime metodologico — 24 novembre 2026
+
+È stato aggiunto `src/market_intelligence/methodology_runtime.py` con API `evaluate_methodology_rules`. Il runtime valuta predicati dichiarativi di regole metodologiche revisionate contro nodi di un Evidence Graph point-in-time. Ogni predicato identifica raccolta, campo, operatore, valore, timeframe e ruolo SUPPORTS/CONTRADICTS. Ogni regola mantiene i propri evidence_ids documentali e la propria variante.
+
+Gli esiti sono separati: APPLICABLE, PARTIALLY_APPLICABLE, NOT_APPLICABLE, INSUFFICIENT_DATA e UNVALIDATED. I dati mancanti non sono trattati come controprova; le evidenze contrarie non vengono eliminate; regole SOURCE_ONLY non possono diventare APPLICABLE. Il runtime non genera probabilità, score aggregati o trade signal e non decide se una metodologia sia profittevole.
+
+Il Market State 0.9.0 può incorporare separatamente `multi_timeframe_context` e `methodology_assessments`, verificando coerenza di strumento e cutoff temporale.
+
+**Limite attuale:** il motore di valutazione è implementato, ma non esistono ancora schede runtime reali per Wyckoff, ICT/SMC, CRT, IPDA/AMD, Price Action o i tre indicatori proprietari. Non inventare predicati: occorre ricavarli dalle fonti effettivamente estratte, con pagina, autore/variante e revisione. L'ingestion completa e la review degli 86 PDF restano da completare. Test del runtime e integrazione aggiunti ma NON ESEGUITI.
