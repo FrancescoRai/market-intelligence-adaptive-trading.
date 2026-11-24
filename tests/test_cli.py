@@ -480,7 +480,8 @@ def test_record_macro_actual_cli_is_registered_and_source_review_gated():
     assert 'verification.get("event_version_id") != payload["event_version_id"]' in command
     assert "record_macro_actual_observation(" in command
     assert '"MANUAL_VERIFIED_TRANSCRIPTION"' in command
-    assert "first_seen_at" not in command
+    assert "first_seen_at =" not in command
+    assert '"availability_basis": "FIRST_OBSERVED_BY_SYSTEM"' not in command
 
 
 def test_analyze_macro_loads_actual_observations_into_evidence_graph():
