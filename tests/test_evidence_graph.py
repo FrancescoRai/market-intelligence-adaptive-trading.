@@ -128,6 +128,7 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         as_of="2026-01-01T00:00:00Z",
         instrument="EURUSD", timeframe="M15",
     )
+    assert graph["schema_version"] == "evidence-graph/0.2.0"
     assert graph["source_coverage"] == {
         "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
         "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
