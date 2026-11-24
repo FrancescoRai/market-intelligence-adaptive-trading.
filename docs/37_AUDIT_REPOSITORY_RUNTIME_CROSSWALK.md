@@ -1350,3 +1350,19 @@ Implementazione statica:
 - CLI forecast-report, output console o JSON opzionale.
 
 Limiti: frequenza storica descrittiva, non probabilità predittiva; nessuna inferenza sulla bontà economica del no-trade; nessuna metrica di performance o P&L. Test NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## A-052 — Candidate Risk Engine: policy validity and account scope
+
+Rilievo: docs/38 richiedeva policy con validità temporale, ma il runtime RiskPolicy conteneva soltanto ID/version/risk_fraction. Una size poteva quindi essere calcolata senza dimostrare che la policy fosse valida all'istante della proposta o destinata allo stesso account.
+
+Remediation statica:
+- RiskPolicy estesa con account_scope, valid_from, valid_until e approval_reference;
+- TradeProposal estesa con proposed_at;
+- policy validity window timezone-aware e semiaperta [valid_from, valid_until);
+- scope mismatch o policy fuori finestra → REJECTED;
+- timestamp/window non validi o approval reference assente → INSUFFICIENT_DATA;
+- PositionSizingResult conserva scope, finestra e approval reference;
+- test aggiunti per scadenza, not-yet-valid, scope, approval reference e timestamp invalidi.
+
+Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max skew non sono implementati; il modulo resta candidate sizing, non Risk Gate. Nessun open/pending exposure, margin estimator, daily risk ledger, drawdown o portfolio aggregation. Test NON ESEGUITI.
