@@ -947,3 +947,15 @@ Creato `docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md` per definire:
 Il contratto formalizza differenze critiche: query fallita vs nessuna posizione, stop assente vs rischio zero, raw broker field vs valore normalizzato, snapshot fresco vs stale e identità temporale/account coerente. Le funzioni MT5 citate sono candidate di mapping, non capability runtime già implementate o verificate sul terminale.
 
 Nessun codice runtime/test modificato o eseguito. Prossimo passo: definire persistenza append-only e adapter read-only, dopo review del data contract e senza invocare MT5 in questa tranche.
+
+
+
+### A-036 — mapping MT5 contract size errato nel persistence layer (24 novembre 2026)
+
+**Evidenza statica:** `MT5Adapter.instrument_info()` restituisce il campo MT5 `trade_contract_size` (MetaQuotes `symbol_info()`), mentre `SQLiteStore.record_instrument()` leggeva `contract_size`. Il valore veniva quindi persistito come NULL anche quando il broker lo forniva.
+
+**Correzione:** il mapping ora legge `trade_contract_size` e lo salva nella colonna SQLite stabile `contract_size`. Aggiunto `tests/test_storage_instruments.py` per verificare il dato persistito. Test scritto, NON eseguito.
+
+**Impatto:** specifiche contrattuali incomplete nello storage; rilevante per il Risk Engine e per la corretta interpretazione dello strumento. Nessuna migrazione schema necessaria: la colonna esiste già.
+
+**Limiti:** il fix non risolve la mancanza di persistenza per tick value loss/profit separati, né la valuta/unità del tick value. Questi dati sono gestiti dal nuovo contratto snapshot docs/39. A-015 resta non validato; nessun test è stato eseguito.
