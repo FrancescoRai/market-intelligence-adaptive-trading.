@@ -2300,3 +2300,9 @@ Esempi JSON dimostrativi aggiunti:
 - `examples/decision_memory/no_trade_session.example.json`
 
 Sono esempi statici, non record runtime. Prima di usarli vanno sostituiti ID, cutoff, timestamp, evidenze, attore e motivazione con dati reali disponibili; il valore NOT_VERIFIED non prova zero esecuzioni.
+
+Ricerca relazionale aggiunta:
+- `miat search-decision-memory --symbol NAS100 [--decision-type ...] [--scenario-id ...] [--start-at ...] [--end-at ...] [--limit ...]`
+- `miat search-no-trade-sessions --symbol NAS100 [--execution-verification NOT_VERIFIED|RECONCILED_ZERO|USER_ATTESTED_ZERO] [--start-at ...] [--end-at ...] [--limit ...]`
+
+Sono filtri esatti, senza embeddings/similarity. Le sessioni restano dichiarazioni con stato di verifica esplicito.
