@@ -1632,3 +1632,4 @@ Changes:
 8. `extract-macro-actual` still consumes only the primary release page. Supplementary actual extraction and its dual provenance checks are the next required tranche.
 
 Tests authored for record round-trip/hash, unlinked parent, foreign URL, missing markers, parent mismatch, raw-page tampering and graph parent linkage. NOT EXECUTED. No imports, lint, CLI, network, replay, backtest, CI/Actions, MT5, orders or deployment executed.
+Implementation commit: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` on `main`. Tests remain authored-only and were not executed.

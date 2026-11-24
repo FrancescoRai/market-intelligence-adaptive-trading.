@@ -145,3 +145,4 @@ Il parser exact-cell generico è stato creato. Non ripartire da un altro contrat
 La tranche A-064 introduce l'archivio di pagine ufficiali supplementari collegate a una release parent già verificata. `record-macro-supplementary-evidence` archivia HTML locale con review esplicita; `inspect-macro-release-tables` può ispezionare la pagina supplementare; `analyze-macro` la espone nel Macro Evidence Graph con edge verso il parent esatto. Non è una seconda release verification. Nessun fetch live e nessun actual extraction da pagina secondaria.
 
 Prossimo blocco: estendere `extract-macro-actual` e il ledger per conservare la doppia provenienza parent release + supplementary page, poi costruire selector pack source-specific soltanto da HTML reali acquisiti localmente. Non calcolare surprise prima della strict actual↔consensus comparability.
+Commit A-064: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` su `main`. Test authored ma non eseguiti; nessun fetch live.

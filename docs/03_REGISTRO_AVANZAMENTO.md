@@ -2112,3 +2112,4 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test deterministici aggiunti per round-trip/hash, parent unlinked, URL non allowlisted, marker mancanti, parent mismatch e tampering; test graph per edge esatto e parent errato. NON ESEGUITI.
 - Nessun import, lint, CLI, rete, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
 - Prossima dipendenza: estendere l'exact-cell extraction e l'actual ledger per consumare supplementary evidence conservando il suo hash/URL effettivi, senza falsare il parent release verification. Poi selector pack CPI/BEA basati solo su snapshot HTML reali archiviati.
+- Commit di implementazione A-064: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51` (24 novembre 2026). HEAD di implementazione verificato su `main`; test e verifiche runtime non eseguiti.

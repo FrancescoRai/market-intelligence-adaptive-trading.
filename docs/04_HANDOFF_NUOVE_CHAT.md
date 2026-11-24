@@ -2510,3 +2510,4 @@ Test deterministici aggiunti ma NON ESEGUITI. Nessun import, lint, CLI, rete, re
 3. Solo dopo ispezionare snapshot ufficiali CPI e BEA PIO locali e definire selector pack versionati reali.
 4. Poi Employment Situation Summary Table B, crosswalk actual↔consensus e infine Decimal surprise/prior revision delta separati.
 5. Nessun provider a pagamento, test/CLI/network/import/lint/CI/Actions/MT5 o execution senza nuova autorizzazione.
+Commit di implementazione A-064 su `main`: `be79cdd7681a9c1ecad101d4e10c4a49c19bff51`.
