@@ -259,3 +259,12 @@ The analysis pipeline now also tracks first observed interactions with each FVG:
 - Collegamenti ammessi in questa tranche: `INTERACTS_WITH` via `fvg_id` e `BREAKS_LEVEL_DEFINED_BY` via `level_pivot_time`. Nessuna relazione basata solo su prossimità.
 - Supporto/contrasto, probabilità, score di confluenza e decisioni operative NON sono inferiti. Il grafo conserva evidenza e lineage, non genera segnali.
 - Market State schema aggiornato a `0.5.0`. Test deterministici aggiunti, NON ESEGUITI.
+
+
+### Estensione Evidence Graph — liquidity lifecycle e reference levels (24 novembre 2026)
+
+- Il grafo include ora `liquidity_state_events` e `reference_levels` oltre alle fonti della prima tranche.
+- Gli eventi di stato liquidità sono disponibili dal proprio `event_time` e sono collegati al pool tramite `level_id` esplicito (`OBSERVES_LIQUIDITY_POOL_STATE`).
+- Previous-period e session levels entrano come nodi `REFERENCE_LEVEL` con il rispettivo `available_at`.
+- Gli ID dei nodi sono ora scoped per source collection, instrument e timeframe, così non collidono quando si aggregano grafi multi-strumento/timeframe.
+- Aggiunti test per edge liquidità→pool e inclusione reference levels; NON ESEGUITI.
