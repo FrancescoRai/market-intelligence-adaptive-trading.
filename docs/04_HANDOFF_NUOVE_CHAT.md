@@ -1886,3 +1886,36 @@ La fonte Treasury resta DISCOVERED. sync-treasury-rates è bloccato per default;
 ### Treasury XML source review refinement
 
 Il field map nominale include BC_1_5MONTH (aggiunto dal Treasury nel 2025). I campi Atom updated a livello feed/entry sono conservati come raw metadata e non vengono confusi con published_at. Test fixture aggiornato ma non eseguito; acquisizione live resta bloccata fino a review documentata della fonte.
+
+
+## Handoff aggiornato — Macro Evidence Graph (24 novembre 2026)
+
+HEAD di `main` aggiornato con A-039. Prima di proseguire, leggere i file correnti: non assumere che i commit successivi siano stati validati a runtime.
+
+### Implementato
+- `src/market_intelligence/macro_evidence_graph.py`: grafo macro US daily con nodi separati per osservazioni e calcoli; relazioni esplicite DERIVED_FROM.
+- `macro_features.py`: esporta le osservazioni selezionate point-in-time nel contesto per rendere il lineage ricostruibile.
+- `cli.py analyze-macro`: costruisce il grafo e lo include in `data/macro/macro_context.json`; stampa conteggi nodi/archi.
+- Test in `tests/test_macro_evidence_graph.py`, wiring CLI in `tests/test_cli.py`, coverage in `tests/README.md`.
+- Documentazione aggiornata in docs/02 e docs/37 (A-039), più Registro.
+
+### Semantica e limiti
+- Scope macro separato: `US_MACRO_DAILY`, strumento logico `US_MACRO`, timeframe `DAILY`.
+- Epistemic class: source observation = OBSERVATION; derived curve feature = CALCULATION.
+- Ogni feature deve referenziare gli observation ID esatti. Dipendenze mancanti, duplicate, fuori cutoff, di data diversa o temporalmente impossibili bloccano la costruzione.
+- Nessun support/contrary, causalità, direzione, probabilità, scenario o trade signal viene inferito.
+- Il grafo macro NON viene ancora unito ai grafi XAUUSD/Nasdaq intraday o MTF: manca una policy di allineamento e freshness cross-asset validata.
+- Treasury Source Registry resta DISCOVERED; `--source-verified` rimane gate manuale, nessun download live eseguito.
+
+### Stato di validazione / divieti
+- Test scritti ma NON ESEGUITI. Nessun import/lint/runtime check/CI/Actions/replay/backtest.
+- Nessun accesso MT5, ordine, deployment, PR, branch o merge.
+- Continuare commit diretti su main, tranche piccole, documentazione aggiornata e senza eseguire verifiche vietate.
+
+### Prossimo lavoro
+1. Review statica completa di `macro_evidence_graph.py`, `macro_features.py` e wiring CLI; correggere eventuali difetti senza eseguire test.
+2. Continuare lettura integrale dei Markdown rimanenti; non dichiarare completata la revisione totale finché ogni file non è stato letto.
+3. Studiare fonti per CPI/PCE/employment, calendari ufficiali, actual/revision e consenso timestamped; distinguere i dati ufficiali dal consenso proprietario e non inventare aspettative.
+4. Integrare il macro evidence nel Scenario Engine solo con regole esplicite di time alignment, freshness e dipendenze; mai appiattire il daily macro in un voto direzionale intraday.
+
+Visione invariata: sistema completo Market Intelligence & Adaptive Trading per XAUUSD/Nasdaq, non un combinatore di indicatori. Macro/Fed/event risk, intermarket, ricerca esterna, crowd sentiment, metodologie multiple, scenari concorrenti, Forecast Ledger e Risk Engine deterministico sono parti centrali. I tre Pine sono soltanto provider metodologici specializzati.
