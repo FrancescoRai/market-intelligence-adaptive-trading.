@@ -46,7 +46,7 @@ class PositionSizingResult:
     policy_valid_until: str
     policy_approval_reference: str
     proposed_at: str
-    proposal_id:
+    proposal_id: str
     account_snapshot_id: str
     instrument_snapshot_id: str
     account_currency: str | None
