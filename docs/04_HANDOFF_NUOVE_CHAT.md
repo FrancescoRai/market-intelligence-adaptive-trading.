@@ -2358,3 +2358,38 @@ Next implementation order:
 5. Only after source/rights review, optional provider adapter and live acquisition.
 
 Keep schedule, publisher-declared release time, first_seen_at, available_at and actual_published_at separate. No backdating. No automatic bullish/bearish inference. No tests executed; all tests must remain authored-only unless the user explicitly changes the restriction.
+
+
+
+## Handoff aggiornato — Macro Release Verification (24 novembre 2026)
+
+Ultimo checkpoint GitHub verificato dopo la tranche: `a2c1ccf2dcde298c07b4b899ff6cfd17fd42cc68`.
+
+Il checkpoint dell'altra chat (`1b89e74...`) era superato: `main` conteneva già 19 commit aggiuntivi, inclusa la prima implementazione di `release_verification.py`, il CLI `verify-macro-release` e i nodi nel Macro Evidence Graph.
+
+### Lavoro svolto in questa sessione
+- Review statica del verifier, del wiring CLI e del Macro Evidence Graph.
+- Corrette regex raw-string con escape errati.
+- Impedito il follow di redirect verso host/path non allowlisted prima dell'invio della richiesta.
+- Spostato `observed_at` a dopo il fetch riuscito.
+- Aggiunti test per publisher statement mancante, redirect esterno e ordine temporale del timestamp nel CLI.
+- Aggiornati README, docs/02, docs/14, docs/33, docs/37 e docs/45.
+
+### Stato e limiti
+- Il verifier registra la prima disponibilità osservata dal sistema e non retrodata `available_at`.
+- `actual_published_at` resta null; il record non ha ancora tutti i campi del target contract (`event_version_id`, classificazione della publisher statement).
+- Nessuna acquisizione live è stata eseguita; BLS/BEA source review e Source Registry approval restano aperti.
+- BEA schedule, FOMC verification, consensus ledger, provider consensus e Decimal surprise engine non sono implementati.
+- News/geopolitica/social intelligence non hanno ancora ingestion runtime.
+- Risk Gate completo resta assente; candidate sizing non è un Risk Gate.
+
+### Regole operative
+Nessun test/import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment senza autorizzazione. Test authored ma NON ESEGUITI. Nessun merge o PR; commit diretti su main secondo le regole del repository.
+
+### Prossima sequenza
+1. Terminare il crosswalk documentale e verificare che README, Registro, Handoff e audit descrivano lo stesso HEAD.
+2. Completare il contratto di release verification: event_version_id, source-statement kind, collegamento a schedule/event version e stati di errore persistiti.
+3. Definire il provider-neutral consensus observation ledger con first_seen/available_at e snapshot pre-release immutabili.
+4. Implementare Decimal surprise con unità, reference period, seasonal adjustment, rate basis e release stage comparabili; revisioni precedenti separate.
+5. Solo dopo la review delle fonti e dei termini, valutare un adapter consensus. Nessun account o abbonamento senza approvazione.
+6. In parallelo, progettare il News/Geopolitical Intelligence Engine come dominio separato, con deduplica, fact/claim distinction, source provenance e point-in-time availability.
