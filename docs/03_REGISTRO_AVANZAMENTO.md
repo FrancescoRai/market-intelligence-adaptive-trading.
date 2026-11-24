@@ -1,6 +1,6 @@
 # REGISTRO UFFICIALE DI AVANZAMENTO
-Ultimo aggiornamento: 2026-11-23  
-Stato complessivo: **FASE 0 — consolidamento documentale**.
+Ultimo aggiornamento: 2026-11-24  
+Stato complessivo: **FASE 1 — Data Foundation e Market Intelligence iniziale; sviluppo e audit in parallelo**.
 
 ## Regole
 Aggiornare questo file a ogni sessione, anche senza modifiche al codice. Associare ogni modifica a file e commit verificabili. Non marcare come testato ciò che è soltanto progettato o letto staticamente.
@@ -1803,6 +1803,6 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Staticamente verificato il flusso esistente: analyze-features legge tutto lo storico Parquet per default (--bars 0); analyze-mtf seleziona il contesto point-in-time dai feature archive. Prima di questa tranche il MTF esponeva soprattutto lo stato più recente, senza un riepilogo storico daily/weekly/monthly.
 - Aggiunto src/market_intelligence/market_history.py: aggregazione causale di barre chiuse in periodi di calendario giornalieri, settimanali e mensili, per ogni timeframe richiesto.
 - Integrato il modulo in cmd_analyze_mtf; aggiunti --history-days (default 90) e --history-timezone (default UTC); output in multi_timeframe_context.json sotto historical_context.
-- Aggiunto tests/test_market_history.py per cutoff/next-bar availability, esclusione del futuro, aggregazioni daily/weekly/monthly, timezone e input invalidi.
+- Aggiunto tests/test_market_history.py per cutoff/next-bar availability, esclusione del futuro, aggregazioni daily/weekly/monthly, timezone e input invalidi; aggiunta verifica statica del wiring CLI in tests/test_cli.py.
 - Precisazione: aggregazioni di calendario, non sessioni broker. Il modulo non sostituisce calendario sessioni, analoghi storici, interpretazione Wyckoff/AMD o vintage point-in-time di macro/news/options.
 - Test NON ESEGUITI; nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
