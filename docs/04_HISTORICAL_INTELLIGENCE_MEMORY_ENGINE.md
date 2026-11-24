@@ -242,6 +242,6 @@ I test sono stati scritti ma NON ESEGUITI. Nessun runtime o database HIME è sta
 
 ### Estensione Episodic Memory — schedule macro point-in-time
 
-La prima slice episodica ora conserva anche le versioni del calendario BLS note durante ciascun episodio, con event_id/event_version_id, scheduled_at, timezone, first-seen available_at e hash. Le revisioni diventano visibili soltanto dai cutoff successivi alla loro acquisizione. `actual_published_at` resta non valorizzato e non viene inferito dall'orario schedulato.
+La prima slice episodica ora conserva anche le versioni del calendario BLS note durante ciascun episodio, con event_id/event_version_id, scheduled_at, timezone, first-seen available_at e hash. Il replay ricostruisce lo snapshot completo più recente per release type, quindi anche la rimozione di un evento diventa visibile solo dalla relativa acquisizione. Le revisioni diventano visibili soltanto dai cutoff successivi alla loro acquisizione. `actual_published_at` resta non valorizzato e non viene inferito dall'orario schedulato.
 
 Il perimetro resta parziale: solo BLS CPI ed Employment Situation. Non sono ancora memorizzati actual release verificati, consensus/expected, surprise o altri calendari macro.
