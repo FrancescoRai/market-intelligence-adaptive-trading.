@@ -1531,3 +1531,22 @@ Changes:
 6. Added deterministic tests for publisher statement classification and exact calendar-version preservation.
 
 Static review only. No tests, imports, lint, CLI, live fetch, replay, backtest, CI/Actions, MT5, orders or deployment executed.
+
+
+## A-061 — Provider-neutral consensus ledger and macro graph integration
+
+**Status:** implementation and deterministic tests authored; no tests executed and no provider activated.
+
+Files: `src/market_intelligence/consensus_ledger.py`, `src/market_intelligence/cli.py`, `src/market_intelligence/macro_evidence_graph.py`, `tests/test_consensus_ledger.py`, `tests/test_macro_evidence_graph.py`, `tests/test_cli.py`.
+
+- Added immutable `macro-consensus-observation/0.1.0` snapshots with Decimal value normalization and strict event/metric/unit/reference-period/seasonal-adjustment/rate-basis/release-stage identity.
+- Preserved provider, source family, source edition, aggregation method, optional source-family count, provider update time, first_seen/available times and source payload hash basis.
+- Local ingestion assigns first_seen_at and available_at; they must match. Caller-supplied cutoff flags and availability timestamps are rejected. `cutoff_verified` is derived at load time for explicit `as_of`.
+- Historical availability without proof is explicitly ineligible. BLS event versions are checked against the local schedule archive; external references remain unverified.
+- Added `record-consensus-observation --input ... --source-verified`; this is local-file ingestion only and performs no provider fetch.
+- `analyze-macro` loads consensus snapshots and passes them into Macro Evidence Graph v0.3.
+- Graph now contains schedule-version and consensus-observation nodes, plus exact-version edges `EXPECTATION_FOR_EVENT_VERSION` and `VERIFIES_EVENT_VERSION` when linkage is verified.
+- Graph independently validates cutoff and pre-release eligibility metadata; it does not infer directional bias.
+- Next dependency: Official Macro Actual Observation Ledger/extraction adapter. Decimal surprise must wait for strict actual/consensus comparability; prior revision delta stays separate.
+
+Static review only. No tests/imports/lint/CLI/replay/backtest/network/CI/Actions/MT5/orders/deployment executed.
