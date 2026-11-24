@@ -79,6 +79,10 @@ def _load_methodology_runtime_rules(config_path: str | None):
             "prerequisites", "conditions", "invalidation_conditions",
             "evidence_ids", "counter_evidence_ids", "instruments_validated",
         )
+        for field in ("supported_timeframes", "supported_instruments"):
+            value = item.get(field, [])
+            if not isinstance(value, list):
+                raise ValueError(f"Methodology rule {field} must be a list")
         normalized = dict(rule_data)
         for field in tuple_fields:
             value = normalized.get(field, [])
