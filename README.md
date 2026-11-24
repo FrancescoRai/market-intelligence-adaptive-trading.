@@ -370,3 +370,5 @@ miat search-decision-memory --symbol NAS100 --decision-type NO_TRADE --scenario-
 miat search-no-trade-sessions --symbol NAS100 --execution-verification NOT_VERIFIED
 ```
 I filtri sono relazionali ed esatti. Il risultato mantiene esplicito se la sessione è NOT_VERIFIED, RECONCILED_ZERO o USER_ATTESTED_ZERO.
+
+La ricerca `search-replay-memory` include anche i collegamenti esatti ai record Decision Memory e alle No-Trade Sessions quando coincidono replay ID, scenario, strumento e intervallo temporale. Il collegamento è query-time e non modifica i report storici immutabili.
