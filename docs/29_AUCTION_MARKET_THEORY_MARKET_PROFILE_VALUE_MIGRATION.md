@@ -343,3 +343,20 @@ Integrazione:
 - Evidence Graph 0.4.0 e MIE 0.5.0.
 
 Non implementati: trade-level Volume-at-Price, TPO/Market Profile, composite/weekly/monthly profile, Initial Balance, HVN/LVN, profile lifecycle/retest, developing-profile history, acceptance/rejection e value migration. GAP-D01 resta aperto; questa tranche non dimostra comparabilità o valore predittivo. Test aggiunti ma NON ESEGUITI.
+
+## 21. Implementazione TPO proxy da range OHLC — 24 novembre 2026
+
+È disponibile `src/market_intelligence/tpo_profile.py`, funzione `build_session_bar_range_tpo()`, schema `bar-range-tpo/0.1.0`. È una prima rappresentazione temporale separata dal bar-volume proxy.
+
+- Sessioni esplicite con timezone IANA e confini locali convertiti in UTC.
+- Bracket temporali configurabili (default 30 minuti), tick size e row size distinti.
+- Per ogni barra completata, i bin intersecati dal range [low, high] sono marcati una sola volta per bracket, anche se nello stesso bracket sono presenti più barre.
+- Calcolo separato di TPO count/share, TPO POC, TPO VAH e TPO VAL, percentuale value area e tie-break deterministico.
+- Filtraggio point-in-time con `available_at` derivato dall'apertura della barra successiva e `derived_at` esplicito.
+- I nodi Evidence Graph sono `TPO_PROFILE_BIN`; namespace obbligatorio `BAR_RANGE_TPO_PROXY`.
+
+**Limite epistemico:** l'OHLC non rivela il percorso dei trade all'interno della barra. La proxy assume che i livelli compresi tra low e high siano stati visitati; può quindi sovrastimare i prezzi effettivamente toccati, soprattutto con barre ampie o mercati discontinui. Le barre che attraversano un confine bracket sono rifiutate; l'ultima barra di sessione senza prova temporale della chiusura entro session_end è esclusa. Non chiamare questa serie TPO exchange-grade e non inferire acceptance/rejection, responsive/initiative o failed auction da questa sola misura.
+
+CLI: `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`; output `bar_range_tpo.parquet`. Evidence Graph 0.5.0; Market State 0.12.0; MIE 0.6.0.
+
+Non implementati: trade-level TPO, Initial Balance, single prints, poor highs/lows, excess, composite profiles, developing profile history, acceptance/rejection e value migration. GAP-D01 resta aperto e la proxy non ne soddisfa il criterio di chiusura. Test aggiunti ma NON ESEGUITI.
