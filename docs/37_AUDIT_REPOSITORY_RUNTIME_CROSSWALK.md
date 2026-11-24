@@ -1580,3 +1580,8 @@ Files: `src/market_intelligence/macro_actual_ledger.py`, `src/market_intelligenc
 - Tests authored: ledger, revision chain, provenance, cutoff, graph linkage, CLI gating. NOT EXECUTED.
 
 Next: build publisher-specific extraction adapters with explicit table/row/column semantics and source-location evidence; then an actual↔consensus metric crosswalk; only after strict comparability implement Decimal surprise and prior revision delta separately.
+
+
+### A-062 period semantics refinement
+
+Actual schema v0.1 now requires both `reference_period` (measured data period) and `publisher_release_reference_period` (period declared by the page that published the value). CLI derives the publisher period from the verified release record. This permits a later release event to publish a revision to an earlier measured period without conflating the two. Revision chain identity is metric/reference-period based; source release event/version and raw evidence may change.
