@@ -1199,3 +1199,17 @@ Il modulo applica il cutoff as_of e considera una barra utilizzabile solo quando
 La denominazione daily/weekly/monthly descrive periodi di calendario, non sessioni ufficiali del broker. Il modulo non identifica ancora session boundaries, holiday/early close, analoghi storici, fasi Wyckoff/AMD o causalità macro. Non ricostruisce fonti storiche che non siano state archiviate point-in-time.
 
 Test aggiunti in tests/test_market_history.py ma NON ESEGUITI. Nessun import, lint, replay, backtest, CI/Actions, MT5, ordine o deployment.
+
+
+## 47. Bridge Scenario Engine → Forecast & No-Trade Ledger
+
+src/market_intelligence/forecast_integration.py trasforma gli output analyze-mtf in record ledger immutabili, solo quando l'utente abilita --record-forecast-ledger.
+
+- Il flag richiede --scenarios-config e rifiuta --as-of esplicito: un replay storico non viene registrato come forecast live.
+- Ogni scenario deve contenere un oggetto evaluation non vuoto, definito nella configurazione prima dell'emissione. Lo Scenario Engine lo conserva nel risultato senza attribuirgli un significato statistico.
+- ACTIVE produce un record FORECAST condizionale. WATCH, WAITING, INVALIDATED, INSUFFICIENT_DATA e NOT_CONFIGURED producono un record NO_TRADE riferito allo specifico scenario. Stati sconosciuti sono rifiutati.
+- Il record congela le definizioni e le valutazioni di trigger/invalidation, la coverage, le alternative concorrenti, tutti i node ID e available_at, l'hash del grafo e quello del Market History Context.
+- issued_at è catturato dopo l'analisi; l'orizzonte inizia all'emissione e termina dopo horizon_minutes. Il cutoff informativo resta quello del grafo.
+- Tutti i record vengono costruiti e validati prima della prima scrittura. La persistenza resta per-file: non esiste atomicità batch multi-file in caso di errore I/O.
+
+Il comando non è stato eseguito. Il flag non crea ordini e non valuta outcome. Il ledger congela la regola, ma il relativo evaluator e il causal replay sono ancora da implementare. Test scritti ma NON ESEGUITI.
