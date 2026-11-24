@@ -2674,3 +2674,5 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Limite: OHLC [low, high] è proxy di range, non percorso trade-level; non è exchange-grade TPO. Barre che attraversano bracket rifiutate; ultima barra senza chiusura provata entro la sessione esclusa.
 - Test aggiunti ma NON ESEGUITI. Nessuna esecuzione CLI/import/backtest/Actions/MT5/ordine.
 - GAP-D01 resta aperto. Restano trade-level TPO/Volume-at-Price, Initial Balance, single prints, excess, composite/developing profile, acceptance/rejection e value migration.
+
+- Commit A-073 ultimo verificato: `a3c0ee6bd108484354491953fc59370adf067a3f`. Il codice è stato aggiunto in commit precedenti; test scritti ma NON ESEGUITI. Ultimo controllo statico conferma modulo, CLI, Evidence Graph, Market State e test presenti.
