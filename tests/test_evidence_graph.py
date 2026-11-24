@@ -143,9 +143,9 @@ def test_merge_evidence_graphs_preserves_timeframe_and_filters_future_nodes():
             "as_of": cutoff,
             "source_coverage": {"swing_points": {"eligible_rows": 1, "included_nodes": 1}},
             "nodes": [
-                {"node_id": "h1-known", "source_collection": "swing_points",
+                {"node_id": "h1-known", "source_collection": "swing_points", "instrument": "EURUSD", "timeframe": "H1",
                  "available_at": "2026-01-01T01:00:00+00:00"},
-                {"node_id": "h1-future", "source_collection": "swing_points",
+                {"node_id": "h1-future", "source_collection": "swing_points", "instrument": "EURUSD", "timeframe": "H1",
                  "available_at": "2026-01-01T03:00:00+00:00"},
             ],
             "edges": [],
@@ -155,7 +155,7 @@ def test_merge_evidence_graphs_preserves_timeframe_and_filters_future_nodes():
             "as_of": cutoff,
             "source_coverage": {"fair_value_gaps": {"eligible_rows": 1, "included_nodes": 1}},
             "nodes": [
-                {"node_id": "m15-known", "source_collection": "fair_value_gaps",
+                {"node_id": "m15-known", "source_collection": "fair_value_gaps", "instrument": "EURUSD", "timeframe": "M15",
                  "available_at": "2026-01-01T01:45:00+00:00"},
             ],
             "edges": [],
@@ -178,13 +178,62 @@ def test_merge_evidence_graphs_rejects_duplicate_node_ids():
     }
     graphs = {
         "H1": {**base, "timeframe": "H1", "nodes": [{
-            "node_id": "duplicate", "available_at": "2026-01-01T00:30:00+00:00"
+            "node_id": "duplicate", "instrument": "EURUSD", "timeframe": "H1", "available_at": "2026-01-01T00:30:00+00:00"
         }]},
         "M15": {**base, "timeframe": "M15", "nodes": [{
-            "node_id": "duplicate", "available_at": "2026-01-01T00:45:00+00:00"
+            "node_id": "duplicate", "instrument": "EURUSD", "timeframe": "M15", "available_at": "2026-01-01T00:45:00+00:00"
         }]},
     }
     with pytest.raises(ValueError, match="Duplicate evidence node ID"):
         merge_evidence_graphs(
             graphs, as_of="2026-01-01T01:00:00+00:00", instrument="EURUSD"
         )
+
+
+
+def test_merge_evidence_graphs_preserves_source_coverage_per_timeframe():
+    cutoff = "2026-01-01T02:00:00+00:00"
+    graphs = {
+        "H1": {
+            "instrument": "EURUSD", "timeframe": "H1", "as_of": cutoff,
+            "source_coverage": {
+                "structure_events": {"eligible_rows": 1, "included_nodes": 1},
+                "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
+            },
+            "nodes": [{
+                "node_id": "h1-event", "instrument": "EURUSD", "timeframe": "H1",
+                "source_collection": "structure_events",
+                "available_at": "2026-01-01T01:00:00+00:00",
+            }],
+            "edges": [],
+        },
+        "M15": {
+            "instrument": "EURUSD", "timeframe": "M15", "as_of": cutoff,
+            "source_coverage": {
+                "structure_events": {"eligible_rows": 0, "included_nodes": 0},
+            },
+            "nodes": [], "edges": [],
+        },
+    }
+
+    merged = merge_evidence_graphs(graphs, as_of=cutoff, instrument="EURUSD")
+
+    assert merged["source_coverage_by_timeframe"]["H1"]["structure_events"]["included_nodes"] == 1
+    assert merged["source_coverage_by_timeframe"]["H1"]["reference_levels"]["included_nodes"] == 0
+    assert merged["source_coverage_by_timeframe"]["M15"]["structure_events"]["included_nodes"] == 0
+    assert "reference_levels" not in merged["source_coverage_by_timeframe"]["M15"]
+
+
+def test_merge_evidence_graphs_rejects_node_timeframe_mismatch():
+    graph = {
+        "instrument": "EURUSD", "timeframe": "H1",
+        "as_of": "2026-01-01T01:00:00+00:00",
+        "source_coverage": {}, "edges": [],
+        "nodes": [{
+            "node_id": "wrong-timeframe", "instrument": "EURUSD", "timeframe": "M15",
+            "available_at": "2026-01-01T00:30:00+00:00",
+        }],
+    }
+
+    with pytest.raises(ValueError, match="instrument/timeframe mismatch"):
+        merge_evidence_graphs({"H1": graph}, as_of=graph["as_of"], instrument="EURUSD")
