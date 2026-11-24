@@ -2126,3 +2126,17 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Nessuna pagina CPI/PCE/Employment reale acquisita o ispezionata; nessun selector pack di produzione configurato. Nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
 - Prossimo: completare static review A-065; poi acquisire localmente snapshot ufficiali BLS CPI e BEA PIO già verificati, ispezionare le tabelle reali e versionare selector pack con fingerprint/coordinate effettivi. Employment Table B sarà la prima applicazione supplementare reale. Crosswalk actual↔consensus e surprise restano bloccati.
 - Commit di implementazione A-065: `721557cee16caf62c2071054bc50252ac081c81d` (24 novembre 2026). Test e verifiche runtime non eseguiti.
+
+
+## 2026-11-24 — A-066: direzione strutturale causale nel Market State
+
+- **Capacità aggiunta:** il Market State non lascia più sempre `direction=UNKNOWN`: ricava la direzione strutturale dall'ultimo evento BOS/CHoCH che espone `resulting_trend` ed è disponibile al cutoff.
+- **Regole di sicurezza:** usa solo eventi con timestamp valido e non successivo ad `as_of`; richiede almeno una barra OHLC completata; se più eventi all'ultimo timestamp indicano direzioni opposte, restituisce `UNKNOWN` con stato `CONFLICTING_EVIDENCE`.
+- **Trasparenza:** espone `direction_status` e `direction_evidence`; non trasforma la direzione in segnale BUY/SELL, non assegna probabilità e non dichiara allineamento multi-timeframe.
+- **Versioni:** Market State schema `0.8.0`; analysis `mie-0.2.0`.
+- **File:** `src/market_intelligence/market_state.py`, `tests/test_market_state.py`.
+- **Test aggiunti:** direzione da ultimo evento causale, conflitto allo stesso timestamp, assenza di barra completata. Test NON ESEGUITI.
+- **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+- **Commit codice:** `ccd1ea66cf3db7db8c526a8f577f7d21a6da1107`; **versione analisi:** `28bc09e655d0c4dc16c2013c51344ec178c33c6e`; **test:** `3c840ee98d1fa564eee20108ddfac15f44f9df64`.
+- **Limite residuo:** direzione riferita alla struttura del timeframe passato al builder; non è ancora una lettura multi-timeframe integrata e non rappresenta una previsione.
+- **Prossimo passo:** collegare in modo esplicito gli snapshot dei timeframe superiori/inferiori e costruire la sintesi multi-timeframe senza cancellare i conflitti.
