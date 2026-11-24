@@ -101,7 +101,11 @@ def _macro_graph_summary(graph: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(name, str):
             continue
         previous = latest_by_name.get(name)
-        if previous is None or node["event_time"] > previous["event_time"]:
+        if previous is None or (
+            node["event_time"], node["available_at"]
+        ) > (
+            previous["observation_date"], previous["available_at"]
+        ):
             latest_by_name[name] = {
                 "feature_name": name,
                 "observation_date": node["event_time"],
