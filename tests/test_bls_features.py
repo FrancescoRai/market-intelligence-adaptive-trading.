@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from market_intelligence.bls_data import SOURCE_ID
+from market_intelligence.bls_data import SOURCE_ID, observation_version_id
 from market_intelligence.bls_features import build_bls_macro_features
 from market_intelligence.macro_data import stable_observation_id
 from market_intelligence.macro_evidence_graph import build_macro_evidence_graph
@@ -42,6 +42,7 @@ def record(series, observation_date, value, available_at="2026-11-24T10:00:00+00
         "notes": ["first-seen BLS observation"],
     }
     item["observation_id"] = stable_observation_id(item)
+    item["observation_version_id"] = observation_version_id(item)
     return item
 
 
@@ -78,7 +79,7 @@ def test_bls_features_calculate_cpi_yoy_from_exact_12_month_dependency():
     assert feature["feature_name"] == "US_BLS_CPI_U_ALL_ITEMS_SA_YOY_PERCENT"
     assert Decimal(feature["value"]).quantize(Decimal("0.0001")) == Decimal("3.4483")
     assert feature["derived_from_observation_ids"] == sorted(
-        item["observation_id"] for item in records
+        item["observation_version_id"] for item in records
     )
 
 
