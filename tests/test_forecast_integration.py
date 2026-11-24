@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from market_intelligence.forecast_integration import build_scenario_ledger_records
+from market_intelligence.forecast_ledger import validate_forecast_record
 
 
 def context_with_scenarios(statuses):
@@ -130,3 +131,15 @@ def test_forecast_snapshot_preserves_evaluation_and_all_evidence_ids():
     }
     assert record["context_refs"]["evidence_node_count"] == 2
     assert record["evaluation"] == definitions[0]["evaluation"]
+
+
+
+def test_both_forecast_and_no_trade_bridge_records_satisfy_ledger_contract():
+    context, definitions = context_with_scenarios([
+        ("active", "ACTIVE"), ("waiting", "WAITING")
+    ])
+    records = build_scenario_ledger_records(
+        context, definitions, issued_at="2026-11-24T13:01:00Z"
+    )
+    normalized = [validate_forecast_record(record) for record in records]
+    assert [item["record_type"] for item in normalized] == ["FORECAST", "NO_TRADE"]
