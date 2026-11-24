@@ -1884,3 +1884,14 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Separati `replay_cutoff_interval` e `valid_time`: l'intervallo del replay non viene spacciato per il tempo di validità di un evento di mercato. Gli event_time restano nei record di evidenza; i timestamp di acquisizione restano nelle fonti originali.
 - Test aggiornati per transizioni WAITING → ACTIVE, disaccordi non classificati e campi decision/outcome esplicitamente assenti. Test NON ESEGUITI.
 - Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+
+## 2026-11-24 — Calendario release BLS point-in-time nel replay (A-055)
+
+- `replay-scenarios` carica ora anche gli snapshot locali del calendario BLS CPI ed Employment Situation, verificati raw-to-normalized dal loader esistente.
+- A ogni cutoff vengono selezionate soltanto le versioni schedule con `available_at <= cutoff`; per ogni event_id viene conservata la versione più recente già nota al sistema.
+- Ogni snapshot del replay conserva eventi noti, upcoming events, event/version IDs, scheduled_at (UTC), orario locale/timezone, first-seen availability e hash del calendario.
+- `actual_published_at` resta null e `actual_release_verified=false` finché non esiste un detector/prova dedicata. Scheduled time non è trattato come publication time.
+- Gli episodi includono le versioni degli eventi schedule viste durante l'intervallo e gli ID/hash del calendario all'inizio/fine.
+- CLI include gli hash di raw HTML e snapshot JSON del calendario nel set di input. Nessun fetch di rete.
+- Test scritti per revisione schedule visibile solo dal cutoff di first-seen availability; test NON ESEGUITI. Nessun import/CLI/replay/backtest/CI/MT5/ordine/deployment.
+- Limiti: solo CPI ed Employment Situation BLS; nessun actual release detector, consensus provider, surprise, PCE/FOMC/BEA o news/geopolitica.
