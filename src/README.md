@@ -170,3 +170,11 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Raw response JSON and normalized snapshots are stored under `data/macro/bls` with SHA-256. Identical observations across snapshots are deduplicated; changed values are preserved as new first-seen observations.
 - `analyze-macro` loads eligible BLS snapshots and includes them as OBSERVATION nodes in the separate US_MACRO_DAILY graph. No CPI/NFP features, consensus, surprise, or directional interpretation is produced yet.
 - BLS API v1 has a documented one-day publication-to-API lag and does not expose release timestamps or vintage history in its response. `available_at` is first-seen retrieval time. Tests are authored but NOT EXECUTED.
+
+
+### BLS macro features
+
+- `bls_features.py` calculates CPI-U all-items SA month-over-month and year-over-year percent changes plus total nonfarm employment level change in thousands.
+- Uses exact prior-month/12-month dependencies, revision-aware as-of selection, explicit missing-input status, and no interpolation.
+- Feature available_at is the latest dependency availability. Dependencies point to observation_version_id, not only stable content identity.
+- Payroll level change is not an official NFP consensus surprise; no consensus, forecast, or directional bias is generated.
