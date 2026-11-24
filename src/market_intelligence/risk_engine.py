@@ -53,6 +53,10 @@ class PositionSizingResult:
     calculation_version: str = "1"
 
 
+def _nonblank(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def _decimal(value: object) -> Decimal | None:
     if isinstance(value, bool) or value is None:
         return None
@@ -108,7 +112,7 @@ def calculate_candidate_position_size(
     """
     reasons: list[str] = []
 
-    if not policy.policy_id.strip() or not policy.version.strip():
+    if not _nonblank(policy.policy_id) or not _nonblank(policy.version):
         reasons.append("RISK_POLICY_ID_OR_VERSION_MISSING")
     risk_fraction = _decimal(policy.risk_fraction)
     if risk_fraction is None:
@@ -138,9 +142,9 @@ def calculate_candidate_position_size(
     if identity != instrument_identity:
         reasons.append("SNAPSHOT_IDENTITY_MISMATCH")
 
-    if not proposal.proposal_id.strip():
+    if not _nonblank(proposal.proposal_id):
         reasons.append("PROPOSAL_ID_MISSING")
-    if not proposal.symbol.strip() or proposal.symbol != instrument.symbol:
+    if not _nonblank(proposal.symbol) or proposal.symbol != instrument.symbol:
         reasons.append("PROPOSAL_INSTRUMENT_MISMATCH")
     if proposal.side not in ("LONG", "SHORT"):
         reasons.append("UNSUPPORTED_TRADE_SIDE")
@@ -175,7 +179,7 @@ def calculate_candidate_position_size(
         reasons.append("COST_BUFFER_MISSING_OR_INVALID")
     elif cost_buffer < 0:
         reasons.append("COST_BUFFER_NEGATIVE")
-    if not proposal.cost_buffer_basis.strip():
+    if not _nonblank(proposal.cost_buffer_basis):
         reasons.append("COST_BUFFER_BASIS_MISSING")
     if volume_min is None:
         reasons.append("VOLUME_MIN_MISSING_OR_INVALID")
