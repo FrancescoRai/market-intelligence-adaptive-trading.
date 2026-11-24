@@ -74,7 +74,8 @@ class MT5Adapter:
 
         observed_at = utc_now()
         account = self.mt5.account_info()
-        positions = self.mt5.positions_get()
+        raw_positions = self.mt5.positions_get()
+        positions = tuple(raw_positions) if raw_positions is not None else None
 
         requested_symbols = {symbol}
         if positions is not None:
