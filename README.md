@@ -408,3 +408,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - Historical availability without proof is not treated as pre-release data.
 - Next: official actual-release observation ledger/extraction adapter. Decimal surprise waits until actual and consensus comparability is enforceable.
 - Tests authored but NOT EXECUTED. Details: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, A-061 in `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+
+
+**Provenienza:** ogni snapshot consenso richiede `source_reference`. Il CLI locale calcola SHA-256 dei campi normalizzati, non dichiara di aver acquisito l'HTTP raw del provider. `first_seen_at` è assegnato dal sistema; `provider_updated_at` è soltanto un timestamp dichiarato dalla fonte.
