@@ -560,6 +560,10 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         if release_node is None:
             raise ValueError("macro actual observation requires a verified publisher release node")
         release_payload = release_node["payload"]
+        if release_payload["event_version_link_status"] not in {
+            "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED",
+        }:
+            raise ValueError("macro actual requires an explicit, non-unlinked release event version")
         if (
             release_payload["event_id"] != record["event_id"]
             or release_payload["event_version_id"] != record["event_version_id"]
