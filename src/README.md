@@ -235,3 +235,14 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - CLI: evaluate-forecast --forecast-id ID [--evaluated-at ISO-8601]. It reads the local features/<instrument>/<timeframe>/regime_bars.parquet archive and writes a separate immutable outcome.
 - This is not profitability or strategy-performance evaluation. No entry/exit, stop/target, costs, spread, slippage, funding or edge are calculated; profitability_assessment remains NOT_EVALUATED.
 - Tests are in tests/test_outcome_evaluator.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
+
+
+## Causal Scenario Replay
+
+- replay.py re-evaluates configured scenarios over historical cutoffs generated from the clock timeframe's next-bar opens.
+- At every cutoff, it rebuilds the MTF context, filters archived evidence graph nodes by available_at, and evaluates the scenario definitions without voting.
+- Replay reports include per-scenario statuses, timeframe availability, evidence node IDs, graph hashes, input file hashes and a deterministic replay_id.
+- CLI: replay-scenarios --symbol SYMBOL --timeframes D1,H4,H1,M15 --start-at ISO --end-at ISO --clock-timeframe M15 --scenarios-config FILE.
+- --step-bars and --max-snapshots bound replay density and report size. Reports are immutable/idempotent JSON files under data/replays.
+- This is scenario-state replay, not a P&L backtest, execution simulation, probability or edge validation. It inherits the available_at semantics of the archived graph and cannot recreate missing historical macro/news/options vintages.
+- Tests are in tests/test_replay.py and tests/test_cli.py; authored but NOT EXECUTED. No CLI command, import, lint, replay, backtest, CI, MT5 connection or order was run.
