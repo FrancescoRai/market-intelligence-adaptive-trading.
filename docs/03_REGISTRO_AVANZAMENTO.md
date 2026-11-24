@@ -2125,3 +2125,4 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Aggiunti test per schema legacy/current, uso dell'identificativo supplementary, doppio lineage actual→parent/supplementary e mismatch dell'hash supplementare. NON ESEGUITI.
 - Nessuna pagina CPI/PCE/Employment reale acquisita o ispezionata; nessun selector pack di produzione configurato. Nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
 - Prossimo: completare static review A-065; poi acquisire localmente snapshot ufficiali BLS CPI e BEA PIO già verificati, ispezionare le tabelle reali e versionare selector pack con fingerprint/coordinate effettivi. Employment Table B sarà la prima applicazione supplementare reale. Crosswalk actual↔consensus e surprise restano bloccati.
+- Commit di implementazione A-065: `721557cee16caf62c2071054bc50252ac081c81d` (24 novembre 2026). Test e verifiche runtime non eseguiti.

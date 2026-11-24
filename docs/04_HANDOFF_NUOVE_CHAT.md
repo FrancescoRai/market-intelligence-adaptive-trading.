@@ -2529,3 +2529,4 @@ Test authored, NOT EXECUTED. Nessuna pagina reale acquisita, nessun selector pac
 
 ### Prossima attività
 Static review della nuova doppia provenienza e poi prima acquisizione locale controllata di pagine BLS CPI e BEA Personal Income and Outlays già passate da release verification. Eseguire inspector e definire selector pack versionati solo da fingerprint/coordinate osservati. Dopo CPI/PCE, processare Employment Situation Summary Table B tramite supplementary evidence. Non calcolare Decimal surprise finché actual↔consensus crosswalk non prova comparabilità rigorosa.
+Commit di implementazione A-065 su `main`: `721557cee16caf62c2071054bc50252ac081c81d`.

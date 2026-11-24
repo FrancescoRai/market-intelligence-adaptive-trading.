@@ -1648,3 +1648,4 @@ Files: `macro_actual_ledger.py`, `cli.py`, `macro_evidence_graph.py`, `tests/tes
 - Macro Evidence Graph advanced to `macro-evidence-graph/0.5.0`; it verifies the supplementary node and emits both parent-release and supplementary-page extraction edges. Summary exposes supplementary-page actual count.
 - Added tests for supplementary ledger schema, graph dual lineage and supplementary hash mismatch. NOT EXECUTED.
 - No provider fetch, live publisher acquisition, selector pack, surprise calculation or trading interpretation.
+Implementation commit A-065: `721557cee16caf62c2071054bc50252ac081c81d` on `main`. Static review only; tests NOT EXECUTED.
