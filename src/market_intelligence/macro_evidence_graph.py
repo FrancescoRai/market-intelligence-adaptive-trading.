@@ -13,7 +13,7 @@ from typing import Any
 from .macro_data import stable_observation_id
 
 
-MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.1.0"
+MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.2.0"
 
 
 def _timestamp(value: Any, field_name: str) -> datetime:
@@ -135,6 +135,91 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         nodes.append(node)
         series_counts[record["series_id"]] = series_counts.get(record["series_id"], 0) + 1
 
+    release_verifications = context.get("release_verifications", [])
+    if not isinstance(release_verifications, list):
+        raise ValueError("macro release_verifications must be a list")
+    release_verification_ids: set[str] = set()
+    release_verification_nodes = 0
+    non_public_release_verifications = 0
+    for record in release_verifications:
+        if not isinstance(record, dict):
+            raise ValueError("macro release verification records must be objects")
+        verification_id = record.get("verification_id")
+        event_id = record.get("event_id")
+        source_id = record.get("publisher_source_id")
+        if not all(isinstance(value, str) and value for value in (
+            verification_id, event_id, source_id,
+        )):
+            raise ValueError("macro release verification identity and publisher source are required")
+        if verification_id in release_verification_ids:
+            raise ValueError("duplicate macro release verification identity")
+        release_verification_ids.add(verification_id)
+        if record.get("verification_status") not in {
+            "VERIFIED_PUBLISHED", "EMBARGOED_OR_EARLY_ACCESS", "NOT_YET_OBSERVED",
+            "SCHEDULE_MISMATCH", "SOURCE_UNAVAILABLE", "INSUFFICIENT_EVIDENCE",
+        }:
+            raise ValueError("macro release verification status is unsupported")
+        first_seen_at = _timestamp(record.get("first_seen_at"), "release first_seen_at")
+        if first_seen_at > as_of:
+            raise ValueError("macro context contains a release verification after as_of")
+        if record.get("actual_published_at") is not None:
+            raise ValueError("release verification cannot infer actual_published_at")
+        evidence_hash = record.get("evidence_sha256")
+        if not isinstance(evidence_hash, str) or len(evidence_hash) != 64 or any(
+            character not in "0123456789abcdef" for character in evidence_hash
+        ):
+            raise ValueError("macro release verification evidence hash is invalid")
+        if record.get("public_data_eligible") is not True:
+            if record.get("available_at") is not None:
+                raise ValueError("non-public release verification cannot have available_at")
+            non_public_release_verifications += 1
+            continue
+        if record.get("verification_status") != "VERIFIED_PUBLISHED":
+            raise ValueError("publicly eligible release verification must be VERIFIED_PUBLISHED")
+        available_at = _timestamp(record.get("available_at"), "release available_at")
+        if available_at > as_of or available_at != first_seen_at:
+            raise ValueError("release verification availability must equal first_seen_at and be <= as_of")
+        declared_at = record.get("publisher_declared_release_at")
+        if declared_at is not None and _timestamp(
+            declared_at, "publisher_declared_release_at"
+        ) > available_at:
+            raise ValueError("release verification was observed before publisher-declared release time")
+        source_url = record.get("source_url")
+        if not isinstance(source_url, str) or not source_url.startswith("https://"):
+            raise ValueError("macro release verification source_url must be HTTPS")
+        event_time = declared_at or record.get("scheduled_at") or first_seen_at.isoformat()
+        _timestamp(event_time, "release event_time")
+        node = {
+            "node_id": _node_id("release_verification", verification_id),
+            "node_type": "MACRO_RELEASE_VERIFICATION",
+            "source_collection": "macro_release_verifications",
+            "source_identity": verification_id,
+            "instrument": "US_MACRO",
+            "timeframe": "EVENT",
+            "event_time": event_time,
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": source_id,
+            "detector_version": record.get("schema_version", "UNKNOWN"),
+            "payload": {
+                "verification_id": verification_id,
+                "event_id": event_id,
+                "release_type": record.get("release_type"),
+                "publisher": record.get("publisher"),
+                "reference_period": record.get("reference_period"),
+                "verification_status": record.get("verification_status"),
+                "publisher_declared_release_at": declared_at,
+                "first_seen_at": first_seen_at.isoformat(),
+                "available_at": available_at.isoformat(),
+                "actual_published_at": None,
+                "source_url": source_url,
+                "evidence_sha256": evidence_hash,
+                "public_data_eligible": True,
+            },
+        }
+        nodes.append(node)
+        release_verification_nodes += 1
+
     feature_ids: set[str] = set()
     for feature in features:
         if not isinstance(feature, dict):
@@ -251,6 +336,11 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "eligible_rows": len(feature_ids),
                 "included_nodes": len(feature_ids),
             },
+            "macro_release_verifications": {
+                "eligible_rows": len(release_verification_ids),
+                "included_nodes": release_verification_nodes,
+                "not_public_eligible_rows": non_public_release_verifications,
+            },
         },
         "nodes": nodes,
         "edges": edges,
@@ -258,5 +348,6 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "directional_interpretation": "NOT_INFERRED",
             "causality": "NOT_INFERRED",
             "feature_dependencies": "EXPLICIT_ONLY",
+            "release_publication": "VERIFIED_PUBLISHER_PAGE_AND_FIRST_SEEN_AFTER_RELEASE",
         },
     }
