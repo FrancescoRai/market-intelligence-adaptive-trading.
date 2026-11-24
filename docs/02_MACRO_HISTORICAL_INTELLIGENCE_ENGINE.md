@@ -515,3 +515,10 @@ The numerical surprise engine is deliberately not started yet: first build the o
 
 
 **Provenienza consenso:** `source_reference` è obbligatorio; il primo CLI calcola SHA-256 dei campi normalizzati (`NORMALIZED_INPUT_FIELDS`), non del body HTTP raw del provider. `provider_updated_at` è un timestamp dichiarato dalla fonte e non sostituisce `first_seen_at` assegnato localmente. `source_family_count` è distinto dal numero di provider. Nessun adapter provider raw è attivo.
+
+
+## Official Macro Actual Observation Ledger — 24 November 2026
+
+A first actual-value ledger is now implemented and connected to `analyze-macro`. It stores immutable actual observations linked to a public verified release record, preserving exact decimal string, metric definition, unit, reference period, seasonal adjustment, rate basis, publisher, source URL, raw release-page evidence hash and system first-seen availability. Initial print and revisions are separate records with explicit predecessor IDs. A later publisher release may carry a revision to an earlier reference period, so release event/version and raw evidence may differ while metric/period semantics remain fixed.
+
+The current ingestion command is a manual, reviewed transcription (`record-macro-actual`), not an automatic parser. It cannot backdate availability. The graph exposes actual nodes and exact release/revision edges. Automatic extraction and Decimal surprise remain future work; no value is inferred from a headline or from an unverified source.
