@@ -852,3 +852,13 @@ Commit runtime normalizzazione: `10953c03af57a2e2defd2248e17a9958fae1dfd9`.
 Commit test: `0a706ec891c3bb6327fd843496b577ad39244e76`.
 
 Stato A-015: implementazione iniziale presente; review statica in corso; non validato e non chiuso. A-016 resta bloccato. Docs/17 §32.4 resta NON CHIUSO.
+
+
+### Remediation mirata — rilevamento CHECK nel fingerprint (24 novembre 2026)
+
+Il fingerprint ora ispeziona anche il DDL delle tabelle in `sqlite_master` con uno scanner lessicale che ignora stringhe quotate, identificatori quotati e commenti SQL; un token `CHECK` non quotato seguito da parentesi viene rifiutato. Aggiunta fixture negativa: ricrea `instruments` con colonne e indici compatibili ma con un CHECK aggiuntivo, e richiede fail-closed senza mutazioni. Test scritto, NON eseguito.
+
+Commit runtime: `56ea12d51caea54f19e6ea016a809d0fe247363b`.
+Commit test: `9baa68f0807774537d002d526c09c50212871b41`.
+
+**Limite residuo:** questo controllo chiude il caso CHECK individuato, ma non equivale ancora a un confronto canonico integrale del DDL. Varianti di constraint o clausole di colonna non esposte dalle PRAGMA e diverse da CHECK devono ancora essere valutate. Non dichiarare A-015 chiuso finché il perimetro dei constraint legacy non è coperto e i test non sono eseguiti con autorizzazione.
