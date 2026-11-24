@@ -443,3 +443,14 @@ La prima acquisizione macro implementata è limitata al feed ufficiale U.S. Trea
 - il grafo rifiuta dipendenze mancanti, duplicati, dati oltre `as_of` e feature disponibili prima dei propri input.
 
 Il grafo usa scope `US_MACRO_DAILY` e non viene fuso automaticamente nei grafi intraday XAUUSD/Nasdaq: non esiste ancora una regola di allineamento temporale/cross-asset validata. Non inferisce direzione, causalità, regime o decisioni. Il contesto `macro_context.json` include gli snapshot osservativi selezionati per rendere la lineage verificabile. Test scritti, NON ESEGUITI.
+
+
+## BLS CPI and employment observations — first acquisition adapter (24 November 2026)
+
+`bls_data.py` aggiunge un adapter read-only allowlisted per due serie BLS:
+- `CUSR0000SA0`: CPI-U U.S. city average, all items, seasonally adjusted; unità indice 1982–84=100.
+- `CES0000000001`: total nonfarm all employees, seasonally adjusted; unità migliaia di occupati.
+
+Il comando `sync-bls-series --start-year YYYY --end-year YYYY` usa API v1, con `--source-verified` obbligatorio. Il parser conserva footnotes e raw value, esclude M13 annual average, rifiuta serie non allowlisted, periodi duplicati/fuori range e risposte API non riuscite. Raw JSON e snapshot normalizzati sono archiviati con SHA-256; revisioni con valore diverso sono conservate come nuove osservazioni first-seen, mentre copie identiche tra snapshot vengono deduplicate nel loader.
+
+Vincoli: API v1 non fornisce release timestamp, vintage history o metadata descrittivi; BLS documenta un giorno di ritardo tra pubblicazione e disponibilità API e limiti 25 query/giorno, 25 serie/query, 10 anni/query. `available_at` è il primo retrieval del sistema, non l'orario ufficiale di rilascio. Il consenso di mercato non è fornito. I record BLS vengono aggiunti al Macro Evidence Graph ma non alimentano ancora feature derivate. Source Registry resta DISCOVERED; nessuna acquisizione live eseguita; test NON ESEGUITI.
