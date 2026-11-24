@@ -2652,3 +2652,13 @@ Versioni: Evidence Graph 0.3.0; Market State 0.10.0; analysis mie-0.4.0; VWAP re
 Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
 
 **Limiti aperti:** anchored VWAP non ha ancora un loader config/CLI; mancano VWAP bands, weekly/monthly profiles, Volume Profile e TPO/Market Profile. Non inventare volume exchange da tick volume CFD.
+
+
+## Aggiornamento operativo — A-072 (24 novembre 2026)
+
+- HEAD da verificare: ultimo commit noto dopo A-072; consultare GitHub prima di ogni modifica.
+- Implementata proxy per sessione `BAR_VOLUME_PROXY_AT_PRICE` da barre OHLC, con POC/value area e cutoff causale. CLI: `analyze-features --profile-config config/volume_profile.example.json --sessions-config <sessioni.json>`.
+- Output: `bar_volume_profile.parquet`; Evidence Graph 0.4.0; Market State 0.11.0; MIE 0.5.0.
+- Non confondere con trade-level Volume-at-Price o TPO/Market Profile. Il volume di ogni barra è assegnato a un solo prezzo rappresentativo; MT5 tick volume è broker-specific.
+- Test aggiunti ma NON ESEGUITI. Nessun CLI/import/backtest/Actions/MT5/ordine eseguito.
+- GAP-D01 ancora aperto. Mancano feed trade-level, TPO, composite profile, IB, HVN/LVN, lifecycle e validazione incrementale.
