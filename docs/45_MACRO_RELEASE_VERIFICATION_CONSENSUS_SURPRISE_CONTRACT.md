@@ -265,3 +265,20 @@ For BLS, the version ID must already exist in the local BLS release-calendar arc
 For BEA, the supplied version/source pair is retained as an external reference and marked `EXTERNAL_REFERENCE_UNVERIFIED`. It is not promoted to verified calendar linkage until a BEA schedule adapter provides an independently loaded version archive.
 
 A record created directly through the Python verifier without a calendar reference receives a deterministic `derived-unlinked:` ID and `UNLINKED` status. This preserves the schema's identity field without implying that a calendar event was found.
+
+
+### 10.4 Provider-neutral Consensus Observation Ledger — 24 November 2026
+
+Added `src/market_intelligence/consensus_ledger.py` with immutable, append-only macro consensus/estimate snapshots. Each record preserves event and exact event-version references, metric identity/definition, unit, reference period, seasonal adjustment, rate basis, release stage, Decimal value, forecast type, provider, source family, source edition, aggregation method, optional source-family count, provider update timestamp, first system observation, availability, and source-payload hash/basis.
+
+The ledger assigns `first_seen_at` and `available_at` at local ingestion time and requires them to match. Caller-supplied availability/cutoff flags are rejected. `cutoff_verified` is derived only when loading against an explicit `as_of`. Historical values without independently verified historical availability are marked `HISTORICAL_AVAILABILITY_UNVERIFIED`; they cannot become pre-release eligible merely because their value is present in a file.
+
+The `record-consensus-observation` CLI is a local-file ingestion command, not a provider fetch. It requires `--source-verified`. BLS event references are resolved against the exact local schedule version; other calendar references remain `EXTERNAL_REFERENCE_UNVERIFIED`. Provider selection, API integration, licenses and costs remain unimplemented/not activated.
+
+`analyze-macro` loads the ledger at its point-in-time cutoff. Macro Evidence Graph schema advanced to `0.3.0` and now includes schedule-version nodes, consensus-observation nodes and explicit `EXPECTATION_FOR_EVENT_VERSION` / `VERIFIES_EVENT_VERSION` edges when the exact local event version is verified. The graph independently checks the cutoff and pre-release eligibility metadata; it does not infer direction or trading decisions.
+
+Tests were authored for immutable storage, Decimal preservation, cutoff filtering, after-release and historical-unverified states, provenance tampering, graph linkage and CLI wiring. Tests remain NOT EXECUTED.
+
+### 10.5 Required dependency before surprise calculations
+
+Do not implement or publish a numerical surprise merely because a consensus record exists. The next prerequisite is a separate Official Macro Actual Observation Ledger / extraction adapter linked to the exact verified publisher release and metric definition. It must preserve first print versus later revision, unit, seasonal adjustment, rate basis, reference period, release stage, raw evidence hash and availability. Only after actual and consensus records pass strict comparability may a Decimal surprise be computed. Prior revision delta remains a separate calculation. No implicit unit conversion, directional bias or automatic trade signal.
