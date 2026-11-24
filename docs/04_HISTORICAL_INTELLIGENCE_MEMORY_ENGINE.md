@@ -219,3 +219,23 @@ Il HIME deve:
 
 
 ───
+
+---
+
+## Stato runtime — 24 novembre 2026: prima slice episodica derivata dal replay
+
+**Implementato parzialmente:** il report `replay-scenarios` conserva snapshot tecnici e macro point-in-time, Evidence Bundles bullish/bearish e una prima rappresentazione `replay-episode/0.1.0` che raggruppa gli stati contigui per scenario.
+
+La slice registra:
+- contesto e timeframe disponibili;
+- ID e metadati delle evidenze tecniche;
+- ID delle evidenze macro, hash del grafo macro e feature con dipendenze;
+- analisi trigger/invalidation iniziale e finale;
+- disaccordi supporting/contrary/neutral/unclassified;
+- scenario, ipotesi, stato e intervallo dei cutoff del replay.
+
+**Non implementato in questa slice:** Forecast Memory completa, Decision Memory, Trade Memory, no-trade sessions indipendenti, outcome/P&L, review records, Historical Case Library interrogabile, memoria relazionale completa e retrieval semantico.
+
+Decisione/outcome/review sono marcati esplicitamente come non registrati/non valutati. Il record è `PARTIAL_REPLAY_EPISODE`, non un episodio completo. L'intervallo di cutoff non viene confuso con il valid time degli eventi; la provenienza temporale originale resta nei record sorgente.
+
+I test sono stati scritti ma NON ESEGUITI. Nessun runtime o database HIME è stato verificato.
