@@ -230,3 +230,6 @@ Implementazione iniziale dei Risk Input Snapshots: `src/market_intelligence/risk
 
 
 - [Risk Gate: Portfolio Exposure & Pre-Trade Admission](docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md): definisce l'ammissione pre-trade su esposizioni aperte, pending orders, margine post-trade, daily loss e drawdown. Contratto architetturale non implementato; docs/17 §32.4 resta aperto.
+
+
+- [Pending Order Exposure Snapshot](docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md): definisce ordini pendenti, stati query/coverage, partial fill, OCO/bracket, rischio potenziale e freshness. Contratto non implementato; docs/17 §32.4 resta aperto.
