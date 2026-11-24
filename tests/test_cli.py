@@ -589,3 +589,15 @@ def test_analyze_features_integrates_session_vwap_when_session_config_is_supplie
     assert '"vwap_references": vwap_references' in command
     assert "vwap_references=vwap_references" in command
     assert '"vwap_references.parquet"' in command
+
+
+
+def test_analyze_features_wires_explicit_bar_volume_profile_proxy():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .volume_profile import build_session_bar_volume_profile" in source
+    assert "bar_volume_profile = build_session_bar_volume_profile(" in source
+    assert '"bar_volume_profile": bar_volume_profile' in source
+    assert "bar_volume_profile=bar_volume_profile" in source
+    assert '"bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet")' in source
+    assert 'analyze.add_argument("--profile-config"' in source
