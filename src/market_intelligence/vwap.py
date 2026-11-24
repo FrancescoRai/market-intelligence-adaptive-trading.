@@ -5,8 +5,9 @@ renames broker tick volume as exchange-traded volume.
 """
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 import hashlib
+import numpy as np
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pandas as pd
@@ -46,6 +47,8 @@ def _validate_inputs(
     if price_basis not in {"close", "typical", "hl2", "ohlc4"}:
         raise ValueError("Unsupported VWAP price_basis")
     required = {"time", "high", "low", "close", volume_column}
+    if price_basis == "ohlc4":
+        required.add("open")
     if missing := sorted(required.difference(frame.columns)):
         raise ValueError(f"Missing VWAP input columns: {', '.join(missing)}")
     data = frame.copy()
@@ -56,8 +59,9 @@ def _validate_inputs(
     data["available_at"] = data["time"].shift(-1)
     for column in ("high", "low", "close", volume_column):
         data[column] = pd.to_numeric(data[column], errors="coerce")
-    if data[["high", "low", "close"]].isna().any().any():
-        raise ValueError("VWAP OHLC prices cannot be missing")
+    price_columns = ["high", "low", "close"] + (["open"] if price_basis == "ohlc4" else [])
+    if data[price_columns].isna().any().any() or not np.isfinite(data[price_columns].to_numpy(dtype=float)).all():
+        raise ValueError("VWAP OHLC prices must be finite and non-missing")
     if (data["high"] < data["low"]).any():
         raise ValueError("VWAP input contains high below low")
     if price_basis == "close":
@@ -68,16 +72,19 @@ def _validate_inputs(
         data["price"] = (data["high"] + data["low"]) / 2.0
     else:
         data["price"] = (data["open"] + data["high"] + data["low"] + data["close"]) / 4.0
-        if "open" not in data.columns:
-            raise ValueError("VWAP price_basis ohlc4 requires open")
     clock = pd.Timestamp(as_of)
     if pd.isna(clock):
         raise ValueError("Invalid VWAP as_of timestamp")
     clock = clock.tz_localize("UTC") if clock.tzinfo is None else clock.tz_convert("UTC")
     data = data.loc[data["available_at"].notna() & (data["available_at"] <= clock)].copy()
     if not data.empty:
-        if data[volume_column].isna().any() or (data[volume_column] < 0).any():
-            raise ValueError("Completed VWAP bars require non-missing, non-negative volume")
+        volume_values = data[volume_column].to_numpy(dtype=float)
+        if (
+            data[volume_column].isna().any()
+            or not np.isfinite(volume_values).all()
+            or (volume_values < 0).any()
+        ):
+            raise ValueError("Completed VWAP bars require finite, non-missing, non-negative volume")
     return data, clock
 
 
