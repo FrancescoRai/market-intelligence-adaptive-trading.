@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.6.0"
+MARKET_STATE_SCHEMA_VERSION = "0.7.0"
 ANALYSIS_VERSION = "mie-0.1.0"
 
 
@@ -31,6 +31,7 @@ def build_market_state(
     fvg_interactions: pd.DataFrame | None = None,
     evidence_graph: dict | None = None,
     evidence_bundles: list[dict] | None = None,
+    scenarios: list[dict] | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -166,7 +167,7 @@ def build_market_state(
             "edge_count": 0, "nodes": [], "edges": [],
         },
         "interpretations": [],
-        "scenarios": [],
+        "scenarios": list(scenarios or []),
         "uncertainties": [
             "Regime labels are heuristic and not statistically calibrated.",
             "Direction and session classification are not implemented yet.",
