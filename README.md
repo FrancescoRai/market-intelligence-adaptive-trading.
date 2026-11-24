@@ -389,3 +389,12 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - Static remediation applicata a regex, redirect e timestamp first-seen. Test aggiunti ma NON ESEGUITI.
 - Limiti: niente acquisizione live, BEA schedule adapter, consensus ledger, surprise engine o `actual_published_at` verificato; Finance Calendar non selezionato.
 - Dettagli e gap residui: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
+
+
+## Macro release verification — envelope v0.2 (24 novembre 2026)
+
+- Release verification ora conserva `event_version_id`, source ID, stato del linkage e tipo di dichiarazione publisher.
+- BLS: la CLI verifica il riferimento contro una versione esatta dell'archivio calendario locale; BEA: riferimento esterno esplicitamente non verificato fino al calendario BEA runtime.
+- Compatibilità di lettura mantenuta per record immutabili v0.1; il Macro Evidence Graph espone i campi nuovi.
+- Test aggiunti ma NON ESEGUITI; nessuna acquisizione live.
+- Dettagli: `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`, A-060 in `docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md`.
