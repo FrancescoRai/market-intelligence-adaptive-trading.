@@ -4,7 +4,7 @@ Repository privato per il sistema personale di Market Intelligence & Adaptive Tr
 
 **Repository:** `FrancescoRai/market-intelligence-adaptive-trading.`  
 **Branch:** `main`  
-**Fase:** implementazione Data Foundation v0.1.0 — acquisizione MT5 read-only.
+**Fase:** Data Foundation + Market Intelligence runtime in sviluppo (Market State 0.7.0); MT5 read-only, nessuna execution.
 
 ## Lettura obbligatoria a ogni nuova chat
 1. [Master Architecture](docs/00_MASTER_ARCHITECTURE.md)
