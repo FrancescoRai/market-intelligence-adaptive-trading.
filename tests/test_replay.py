@@ -11,6 +11,7 @@ from market_intelligence.bls_data import (
 )
 from market_intelligence.macro_data import MacroObservation, stable_observation_id
 from market_intelligence.economic_calendar import (
+    BLS_RELEASES,
     SCHEMA_VERSION as BLS_EVENT_SCHEMA_VERSION,
     SOURCE_ID as BLS_CALENDAR_SOURCE_ID,
 )
@@ -214,6 +215,22 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
         "2026-11-24T13:30:00+00:00",
         "2026-12-11T08:30:00",
     )
+    first_snapshot = {
+        "release_type": "CPI",
+        "retrieved_at": first["retrieved_at"],
+        "source_url": BLS_RELEASES["CPI"]["url"],
+        "snapshot_file": "snapshot-cpi-first.json",
+        "raw_sha256": "a" * 64,
+        "events": [first],
+    }
+    revised_snapshot = {
+        "release_type": "CPI",
+        "retrieved_at": revised["retrieved_at"],
+        "source_url": BLS_RELEASES["CPI"]["url"],
+        "snapshot_file": "snapshot-cpi-revised.json",
+        "raw_sha256": "b" * 64,
+        "events": [revised],
+    }
     report = build_scenario_replay(
         instrument="NAS100",
         timeframe_frames=frames(),
@@ -223,7 +240,7 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
         start_at="2026-11-24T13:00:00Z",
         end_at="2026-11-24T13:30:00Z",
         clock_timeframe="M15",
-        release_events=[first, revised],
+        release_schedule_snapshots=[first_snapshot, revised_snapshot],
     )
     first_known = report["snapshots"][1]["release_calendar"]
     revised_known = report["snapshots"][2]["release_calendar"]
