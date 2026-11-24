@@ -57,7 +57,10 @@ def _validate_inputs(
         raise ValueError("VWAP input timestamps must be valid and unique")
     data = data.sort_values("time").reset_index(drop=True)
     data["available_at"] = data["time"].shift(-1)
-    for column in ("high", "low", "close", volume_column):
+    numeric_columns = ["high", "low", "close", volume_column]
+    if price_basis == "ohlc4":
+        numeric_columns.append("open")
+    for column in numeric_columns:
         data[column] = pd.to_numeric(data[column], errors="coerce")
     price_columns = ["high", "low", "close"] + (["open"] if price_basis == "ohlc4" else [])
     if data[price_columns].isna().any().any() or not np.isfinite(data[price_columns].to_numpy(dtype=float)).all():
@@ -268,7 +271,8 @@ def build_anchored_vwap(
         group, instrument=instrument, vwap_type="ANCHORED",
         reference_id=ref_id, volume_column=volume_column,
         volume_type=volume_type, volume_source=volume_source,
-        price_basis=price_basis, anchor_id=anchor_id,
+        price_basis=price_basis, derived_at=clock.isoformat(),
+        anchor_id=anchor_id,
         anchor_time=anchor.isoformat(),
     )
     return pd.DataFrame(records, columns=COLUMNS)
