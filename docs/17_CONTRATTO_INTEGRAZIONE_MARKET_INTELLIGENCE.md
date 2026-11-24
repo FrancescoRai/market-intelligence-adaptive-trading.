@@ -953,6 +953,19 @@ Un adapter può iniziare soltanto quando:
 
 **Stato corrente:** sei famiglie confrontate in prima stesura; gate metodologico NON CHIUSO e nessun adapter autorizzato. Lo sviluppo delle primitive condivise e della pipeline generale prosegue in parallelo: deve essere source-agnostic, causale, versionato e privo di logiche proprietarie/decisioni operative. I test possono essere aggiunti ma non eseguiti senza autorizzazione; nessun ordine.
 
+### 32.5 Scenario Engine su Evidence Graph multi-timeframe
+
+L'estensione multi-timeframe resta una capacità infrastrutturale dichiarativa e non introduce predicate metodologici:
+
+- Il grafo MULTI conserva il timeframe originale di ogni nodo e la copertura delle sorgenti per singolo timeframe (source_coverage_by_timeframe).
+- Una definizione multi-timeframe dichiara timeframe = MULTI e un elenco esplicito timeframes.
+- Ogni trigger e invalidazione dichiara il proprio timeframe; required_sources usa coppie esplicite source_collection/timeframe. Non è consentito cercare una condizione su un altro timeframe per colmare un dato mancante.
+- Tutte le condizioni trigger configurate sono congiuntive; una invalidazione esplicita prevale. L'assenza di un timeframe o di una sorgente richiesta produce INSUFFICIENT_DATA; una sorgente presente senza eventi non diventa evidenza negativa.
+- Nessun voto, media, ranking, confluence automatica, probabilità, expected return o autorizzazione operativa viene prodotto. I conflitti restano distinti per timeframe.
+- analyze-mtf --scenarios-config applica la configurazione versionata al grafo unificato. Il loader mantiene compatibilità con scenario-config/0.1.0 e accetta scenario-config/0.2.0; l'output scenario è versionato scenario-evaluation/0.2.0, il grafo evidence-graph/0.2.0.
+
+Questa integrazione è ammessa dal §32.4 perché riusa evidenze source-agnostic e condizioni dichiarate dall'utente; non autorizza adapter TrendSurfer/AMD/Contrarian o regole proprietarie. Test deterministici aggiunti ma NON ESEGUITI.
+
 ## 33. Piano di test causali
 
 La specifica eseguibile dei casi deterministici è in docs/18_PIANO_TEST_CAUSALI_CROSS_SOURCE.md. Include fixture/aspettative per FVG/BPR, sweep, Reference Registry/OB, trend/momentum, rejection/acceptance, ATR, sessioni, volume, event graph e idempotenza.
