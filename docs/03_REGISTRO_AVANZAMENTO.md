@@ -1956,3 +1956,7 @@ Aggiunti `search_decisions` e `search_no_trade_sessions`, con CLI `search-decisi
 ### Estensione A-057 — Collegamento Decision Memory agli episodi
 
 La ricerca replay restituisce ora una vista `decision_memory_linkage` con collegamenti esatti per source_replay_id, scenario_id, strumento e intervallo decision_at. Le No-Trade Sessions sono collegate attraverso le decisioni già associate e la sovrapposizione temporale. I report di replay restano immutati; nessun match significa NOT_RECORDED, non assenza provata di decisioni.
+
+### Estensione A-057 — Catena Episodio → Decisione → Forecast → Outcome
+
+La vista di ricerca degli episodi include i forecast esplicitamente referenziati dalle decisioni collegate e i relativi outcome dal Forecast Ledger. La catena è transitiva ma basata solo su ID espliciti; gli outcome restano record separati e non vengono convertiti in P&L o metriche di redditività.
