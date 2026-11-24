@@ -1447,3 +1447,5 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 **Stato:** codice e test scritti; test NON ESEGUITI. Nessun import/lint/CLI/runtime/CI/MT5/ordine/deployment eseguito. Restano mancanti Trade Memory, trade events, riconciliazione automatica, Review Engine e Historical Case Library completa.
 
 **Hardening A-057:** lo stato `APPROVED_EXTERNALLY` richiede approval_reference, scope e un riferimento a evidenza inclusa nel set disponibile al cutoff della decisione. L'osservazione non concede autorizzazione operativa; il record dichiara `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
+
+**Estensione A-057:** Decision Memory e No-Trade Sessions sono ora recuperabili con query relazionali esatte (`search-decision-memory`, `search-no-trade-sessions`); il filtro sullo stato di verifica mantiene distinta una dichiarazione non verificata da una riconciliazione a zero. Nessun vector ranking.
