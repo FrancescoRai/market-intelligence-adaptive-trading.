@@ -1008,3 +1008,10 @@ Gap runtime confermati: PendingOrderExposureSnapshot assente; margin estimator p
 Creato `docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md`. Specifica envelope, query status/coverage, volume residuo, stati partial fill, tipi di ordine, stop/trigger, relazioni OCO/bracket, rischio potenziale, riconciliazione con posizioni e skew temporale. Le relazioni OCO non vengono dedotte da magic/comment e non consentono compensazioni se la semantica broker non è verificata.
 
 **Non implementato:** nessun PendingOrderExposureSnapshot, nessuna query MT5, nessuna persistenza o test. Docs/17 §32.4 resta NON CHIUSO; nessuna modifica runtime/adapter autorizzata.
+
+
+### Margin Estimation — contratto architetturale (24 novembre 2026)
+
+Creato `docs/43_MARGIN_ESTIMATION_CONTRACT.md`. Specifica input account/strumento/proposta, gerarchia delle fonti di stima, valute e conversioni FX point-in-time, distinzione initial/maintenance/used/free/hedged/pending margin, netting/hedging, scenari baseline/post-trade/pending fill, freshness/skew e risultati fail-closed.
+
+**Gap runtime confermato:** nessun margin estimator; semantica e formule broker-specifiche non verificate; nessuna chiamata `order_calc_margin` o altra API MT5 eseguita. Il Risk Gate non può ancora calcolare il margine post-trade. Docs/17 §32.4 resta NON CHIUSO e vieta modifiche runtime/adapter.
