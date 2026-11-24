@@ -304,6 +304,22 @@ def load_treasury_snapshots(
         expected_hash = metadata.get("payload_sha256")
         if not isinstance(expected_hash, str) or sha256_bytes(raw_payload) != expected_hash:
             raise TreasuryFeedError(f"Treasury raw payload hash mismatch: {raw_path}")
+        expected_observations, expected_metadata = parse_treasury_rates_xml(
+            raw_payload,
+            year=metadata["year"],
+            curve=str(metadata["curve"]),
+            retrieved_at=retrieved_at,
+        )
+        expected_records = []
+        for expected_observation in expected_observations:
+            expected_record = expected_observation.to_record()
+            expected_record["observation_id"] = stable_observation_id(expected_record)
+            expected_records.append(expected_record)
+        if expected_metadata != metadata or expected_records != observations:
+            raise TreasuryFeedError(
+                f"Treasury normalized snapshot does not match raw XML: {snapshot_path}"
+            )
+
         for record in observations:
             if not isinstance(record, dict):
                 raise TreasuryFeedError(f"Invalid observation in {snapshot_path}")
