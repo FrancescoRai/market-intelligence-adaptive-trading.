@@ -274,3 +274,5 @@ Questa slice non implementa ancora Trade Memory, trade events, broker reconcilia
 La ricerca `search-replay-memory` può ora arricchire la vista di un episodio con i record di Decision Memory collegati in modo esatto: stesso `source_replay_id`, `scenario_id`, strumento e `decision_at` compreso nell'intervallo dei cutoff dell'episodio. Le No-Trade Sessions vengono collegate solo se contengono una decisione già collegata e se il loro intervallo si sovrappone all'episodio.
 
 Il collegamento è una vista di query, non modifica il report di replay immutabile. Nessun match produce `NOT_RECORDED`, non la conclusione che nessuna decisione sia avvenuta. Lo stato di verifica delle esecuzioni della sessione resta invariato.
+
+La stessa vista di episodio include inoltre i Forecast Ledger record e i relativi outcome quando sono referenziati dalle decisioni collegate. Il join è quindi esplicito e transitivo: episodio → decisione → forecast → outcome. Gli outcome restano record separati e mantengono la loro evaluation rule congelata; la presenza di un outcome di condizione non equivale a P&L o redditività.
