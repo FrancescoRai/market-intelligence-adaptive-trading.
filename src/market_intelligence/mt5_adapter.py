@@ -49,7 +49,6 @@ class MT5Adapter:
             "terminal_name": getattr(terminal, "name", None),
             "company": getattr(account, "company", None),
             "server": getattr(account, "server", None),
-            "login": getattr(account, "login", None),
             "currency": getattr(account, "currency", None),
         }
 
