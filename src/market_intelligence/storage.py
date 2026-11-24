@@ -148,7 +148,7 @@ def _canonical_sql_tokens(sql: str | None) -> tuple[str, ...]:
             else:
                 return ("<unterminated-quote>",)
             content = "".join(value)
-            tokens.append(("literal:" + content) if quote == "'" else ("identifier:" + content.casefold()))
+            tokens.append(("literal:" if quote == "'" else "quoted:") + content)
             index = end
             continue
         if char == "[":
