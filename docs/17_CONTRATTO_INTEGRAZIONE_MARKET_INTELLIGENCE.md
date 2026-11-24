@@ -1285,7 +1285,7 @@ Prima slice runtime:
 Confini:
 - il record dimostra che una pagina ufficiale allowlisted è stata osservata con identità/periodo e statement compatibili; non contiene il valore numerico actual;
 - `actual_published_at` resta null se il publisher non espone un timestamp pubblico verificabile;
-- il runtime non contiene ancora `event_version_id` completo né la classificazione strutturata dello statement publisher;
+- il runtime v0.2 conserva `event_version_id`, `event_version_source_id`, `event_version_link_status` e `publisher_statement_kind`; il linkage BLS è verificato sulla versione locale, mentre BEA resta `EXTERNAL_REFERENCE_UNVERIFIED` finché manca il calendario BEA;
 - il verifier non sostituisce l'official observation adapter e non produce consensus, surprise, bias, forecast o decisione;
 - il Source Registry non viene promosso a VERIFIED dalla sola presenza del codice; nessuna acquisizione live è stata eseguita;
 - test authored ma NON ESEGUITI.
