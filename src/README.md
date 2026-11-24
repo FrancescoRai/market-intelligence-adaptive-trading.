@@ -68,4 +68,7 @@ The implementation and tests have been committed but are not yet declared locall
 - The shared three-candle FVG primitive is now part of `analyze-features`: the CLI writes `fvg_events.parquet` and includes point-in-time eligible events in `market_state.json` under `fair_value_gaps`.
 - Availability is the next candle open after the third candle, the first observable point at which its completed OHLC is known. Market State filters each event by `available_at <= as_of`.
 - This is a geometric base primitive only. It does not imply AMD qualification, BPR pairing, mitigation, a trade setup, or an order signal.
-- Market State schema: `0.3.0`. Tests added but not executed.
+- Market State schema: `0.4.0`. Tests added but not executed.
+
+- The CLI also persists `fvg_interactions.parquet` and includes the point-in-time event stream under `fvg_interactions` in Market State. First observed events are zone interaction, midpoint reached, far edge reached, and close beyond far edge; each is emitted once per FVG and becomes available only at the next observed bar open.
+- These are geometric observations, not labels such as mitigated/invalidated and not strategy decisions. The detector never emits an order signal.
