@@ -11,13 +11,12 @@ from decimal import Decimal, InvalidOperation
 import json
 import os
 from pathlib import Path
-import re
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from .macro_data import MacroObservation, sha256_bytes
+from .macro_data import MacroObservation, sha256_bytes, stable_observation_id
 
 
 SOURCE_ID = "SRC-TREASURY-DAILY-RATES-XML-2026-A"
@@ -113,7 +112,7 @@ def _properties(entry: ET.Element) -> dict[str, str | None]:
             (value for key, value in element.attrib.items() if _local_name(key) == "NULL"),
             None,
         )
-        properties[name] = None if null_flag == "true" or value.casefold() in {"", "null", "n/a"} else value
+        properties[name] = None if (null_flag or "").casefold() == "true" or value.casefold() in {"", "null", "n/a"} else value
     return properties
 
 
@@ -244,7 +243,6 @@ def write_treasury_snapshot(
     records = []
     for observation in observations:
         record = observation.to_record()
-        from .macro_data import stable_observation_id
         record["observation_id"] = stable_observation_id(record)
         records.append(record)
 
