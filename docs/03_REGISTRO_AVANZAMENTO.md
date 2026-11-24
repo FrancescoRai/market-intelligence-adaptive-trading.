@@ -2221,3 +2221,14 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Prossima azione:** controllare staticamente il wiring, quindi sviluppare input trade-level con feed/provenance reali e un motore TPO separato, senza etichettare le proxy come dati exchange.
 
 - Hardening A-072 successivo al primo riepilogo: sessioni a durata zero rifiutate; profile identity include timezone e confini UTC; nodi Evidence Graph conservano source e detector_version. Commit: `d41399abeccf576c218b35f3ab88fe2e0b65790c`, `539e03cae8e6144981f14993edd0a502f5b1baa5`, `bc17c7572e86fac50abd0524ca80edfeb6ba44bf`, `d6d8263bebbc6b48cda7d159744bc686ab46017e`, `fa1753692a14e4d2ad97cc5bd1c0052834e776ab`.
+
+## 2026-11-24 — A-073: TPO / Market Profile temporale separato
+
+- **Capability:** prima distribuzione temporale prezzo/bracket distinta dal volume.
+- **Implementazione:** `src/market_intelligence/tpo_profile.py`, `build_session_bar_range_tpo()`, schema `bar-range-tpo/0.1.0`; bracket configurabili, conteggio una volta per bracket/bin, TPO POC/VAH/VAL, value area, tie-break e provenance.
+- **Limite:** namespace obbligatorio `BAR_RANGE_TPO_PROXY`. Il range [low, high] della barra viene trattato come fascia visitata; OHLC non dimostra che ogni livello intermedio sia stato negoziato. Barre che attraversano un bracket sono rifiutate; ultima barra senza chiusura provata entro la sessione esclusa. Non è exchange-grade TPO.
+- **Integrazione:** `analyze-features --tpo-config config/tpo_profile.example.json --sessions-config <sessioni.json>`; output `bar_range_tpo.parquet`; Evidence Graph 0.5.0 (`TPO_PROFILE_BIN`); Market State 0.12.0 / MIE 0.6.0.
+- **Test:** `tests/test_tpo_profile.py` (5 test), copertura Evidence Graph, Market State e CLI. NON ESEGUITI.
+- **Non implementati:** trade-level TPO, Initial Balance, single prints, poor highs/lows, excess, composite/developing profile, acceptance/rejection, value migration.
+- **GAP:** GAP-D01 resta SOURCES_IDENTIFIED / aperto. La proxy non dimostra comparabilità tra feed/sessioni e non chiude il gap.
+- **Non eseguito:** nessun import, test, lint, CLI, acquisizione dati, replay, backtest, GitHub Actions, MT5, ordine o deployment.
