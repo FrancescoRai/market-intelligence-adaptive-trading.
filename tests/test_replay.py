@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import hashlib
 import pytest
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -9,6 +10,10 @@ from market_intelligence.bls_data import (
     API_URL, BLS_SERIES, SOURCE_ID, observation_version_id,
 )
 from market_intelligence.macro_data import MacroObservation, stable_observation_id
+from market_intelligence.economic_calendar import (
+    SCHEMA_VERSION as BLS_EVENT_SCHEMA_VERSION,
+    SOURCE_ID as BLS_CALENDAR_SOURCE_ID,
+)
 from market_intelligence.replay import build_scenario_replay, write_replay_report
 
 
@@ -164,6 +169,68 @@ def test_replay_macro_observation_enters_only_at_first_seen_availability():
     assert report["snapshots"][0]["macro_context"]["node_count"] == 0
     assert report["snapshots"][1]["macro_context"]["node_count"] == 1
     assert report["snapshots"][1]["macro_context"]["latest_features"] == []
+
+
+
+
+def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
+    event_id = "BLS_CPI:2026-11"
+
+    def event(scheduled_at: str, available_at: str):
+        version_id = hashlib.sha256(
+            f"{event_id}:{scheduled_at}:{available_at}".encode("utf-8")
+        ).hexdigest()
+        return {
+            "schema_version": BLS_EVENT_SCHEMA_VERSION,
+            "event_id": event_id,
+            "event_version_id": version_id,
+            "source_id": BLS_CALENDAR_SOURCE_ID,
+            "source_name": "U.S. Bureau of Labor Statistics — Release Schedule",
+            "event_code": "BLS_CPI",
+            "event_title": "Consumer Price Index",
+            "provider": "BLS",
+            "reference_period": "2026-11",
+            "scheduled_local": "2026-12-10T08:30:00",
+            "scheduled_timezone": "America/New_York",
+            "scheduled_at": scheduled_at,
+            "schedule_source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+            "retrieved_at": available_at,
+            "available_at": available_at,
+            "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
+            "epistemic_class": "OBSERVATION",
+            "event_status": "SCHEDULED",
+            "actual_published_at": None,
+            "actual_release_verified": False,
+            "notes": ["Schedule only; not proof of actual publication."],
+        }
+
+    first = event(
+        "2026-12-10T13:30:00+00:00",
+        "2026-11-24T13:15:00+00:00",
+    )
+    revised = event(
+        "2026-12-10T14:00:00+00:00",
+        "2026-11-24T13:30:00+00:00",
+    )
+    report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+        release_events=[first, revised],
+    )
+    first_known = report["snapshots"][1]["release_calendar"]
+    revised_known = report["snapshots"][2]["release_calendar"]
+    assert first_known["event_count"] == 1
+    assert first_known["events"][0]["scheduled_at"] == first["scheduled_at"]
+    assert revised_known["event_count"] == 1
+    assert revised_known["events"][0]["scheduled_at"] == revised["scheduled_at"]
+    assert revised_known["events"][0]["actual_published_at"] is None
+    assert revised_known["events"][0]["actual_release_verified"] is False
 
 
 
