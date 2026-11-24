@@ -1462,3 +1462,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Tick value raw/loss/profit distinti; valuta e unità devono provenire da metadati verificati per simbolo. Freshness resta UNKNOWN per fail-closed.
 - Test aggiunti in `tests/test_risk_snapshots.py` e `tests/test_mt5_risk_snapshots.py`; NON ESEGUITI.
 - Persistenza append-only non implementata; A-015 resta non validato. Nessuna chiamata MT5.
+
+
+## 2026-11-24 — Risk Snapshot Persistence Contract
+
+- Creato `docs/40_RISK_SNAPSHOT_PERSISTENCE_CONTRACT.md` per progettare la conservazione storica append-only dei tre snapshot Risk e il loro raggruppamento in capture.
+- Definiti identità/hash canonici, idempotenza, collisioni ID/contenuto, atomicità transazionale, membership e cardinalità, protezione da UPDATE/DELETE, query point-in-time, privacy e retention.
+- Le capture PARTIAL/FAILED sono conservabili per audit ma non diventano input idonei al Risk Gate. Gli observed_at dei singoli endpoint restano distinti.
+- Nessuna implementazione storage/schema v4: A-015 non è validato e resta un blocco. Nessun test/import/lint/CI eseguito; nessuna chiamata MT5.
+- Prossimo passo: review del contratto e, separatamente, chiusura controllata di A-015 dopo autorizzazione esplicita ai test.
