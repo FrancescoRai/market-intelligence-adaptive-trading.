@@ -15,7 +15,7 @@ def graph(nodes, source_coverage=None):
 
 
 def node(node_id, direction=None, source="fvg_events", available_at="2026-11-24T09:45:00+00:00"):
-    payload = {"direction": direction} if direction is not None else {}
+    payload = {"evidence_direction": direction} if direction is not None else {}
     return {
         "node_id": node_id,
         "node_type": "OBSERVATION",
@@ -49,9 +49,10 @@ def test_bundles_separate_explicit_support_and_contrary_evidence():
     assert bullish["assessment"]["probability"] is None
 
 
-def test_bundle_does_not_infer_direction_from_event_or_node_type():
+def test_bundle_does_not_infer_direction_from_event_or_node_type_or_geometry():
     evidence = node("choch")
     evidence["node_type"] = "BEARISH_CHOCH"
+    evidence["payload"] = {"direction": "BEARISH"}
     bundles = build_directional_evidence_bundles(graph([evidence]))
     assert bundles[0]["counts"]["unclassified"] == 1
     assert bundles[1]["counts"]["unclassified"] == 1
