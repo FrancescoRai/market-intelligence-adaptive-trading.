@@ -129,6 +129,6 @@ The implementation and tests have been committed but are not yet declared locall
 - Scenario evaluation schema: scenario-evaluation/0.2.0. Existing single-timeframe rules remain supported; multi-timeframe rules declare timeframe=MULTI, a timeframes list, and an explicit timeframe on every trigger/invalidation condition.
 - Multi-timeframe required source entries are pairs of source_collection and timeframe. Missing required timeframe/source returns INSUFFICIENT_DATA; evidence from one timeframe never satisfies another timeframe's condition.
 - Run after the relevant per-timeframe feature archives have been prepared: python -m market_intelligence analyze-mtf --symbol XAUUSD --timeframes D1,H4,H1,M15 --scenarios-config config/scenarios.json.
-- The CLI writes multi_timeframe_context.json with the merged graph, directional evidence bundles, scenario evaluations, coverage gaps and statuses.
+- The CLI writes multi_timeframe_context.json (schema 0.2.0) with the merged graph, directional evidence bundles, scenario evaluations, coverage gaps and statuses.
 - Scenario config loader accepts scenario-config/0.1.0 and scenario-config/0.2.0. The example remains empty until source-backed scenario rules are approved.
 - Tests are authored but NOT EXECUTED. No local runtime validation, CI, MT5 connection or order is claimed. Market State schema remains 0.7.0; this MTF tranche does not change its schema.
