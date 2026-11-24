@@ -60,7 +60,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     source_root = settings.data_dir / "macro" / "treasury_rates"
     target = settings.data_dir / "macro" / "macro_context.json"
     try:
-        records, archive_metadata = load_treasury_snapshots(source_root)
+        records, archive_metadata = load_treasury_snapshots(source_root, as_of=as_of)
         bls_root = settings.data_dir / "macro" / "bls"
         bls_records, bls_archive_metadata = load_bls_snapshots(bls_root, as_of=as_of)
         context = build_treasury_curve_features(records, as_of=as_of)
