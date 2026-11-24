@@ -155,26 +155,40 @@ def calculate_candidate_position_size(
     volume_max = _decimal(instrument.volume_max)
     volume_step = _decimal(instrument.volume_step)
 
-    if equity is None or equity <= 0:
-        reasons.append("ACCOUNT_EQUITY_MISSING_OR_NONPOSITIVE")
+    if equity is None:
+        reasons.append("ACCOUNT_EQUITY_MISSING_OR_INVALID")
+    elif equity <= 0:
+        reasons.append("ACCOUNT_EQUITY_NONPOSITIVE")
     if not isinstance(account.account_currency, str) or not account.account_currency.strip():
         reasons.append("ACCOUNT_CURRENCY_MISSING")
     if entry is None or stop is None:
         reasons.append("ENTRY_OR_STOP_MISSING_OR_INVALID")
-    if tick_size is None or tick_size <= 0:
-        reasons.append("TICK_SIZE_MISSING_OR_NONPOSITIVE")
-    if loss_tick_value is None or loss_tick_value <= 0:
-        reasons.append("LOSS_TICK_VALUE_MISSING_OR_NONPOSITIVE")
-    if cost_buffer is None or cost_buffer < 0:
+    if tick_size is None:
+        reasons.append("TICK_SIZE_MISSING_OR_INVALID")
+    elif tick_size <= 0:
+        reasons.append("TICK_SIZE_NONPOSITIVE")
+    if loss_tick_value is None:
+        reasons.append("LOSS_TICK_VALUE_MISSING_OR_INVALID")
+    elif loss_tick_value <= 0:
+        reasons.append("LOSS_TICK_VALUE_NONPOSITIVE")
+    if cost_buffer is None:
         reasons.append("COST_BUFFER_MISSING_OR_INVALID")
+    elif cost_buffer < 0:
+        reasons.append("COST_BUFFER_NEGATIVE")
     if not proposal.cost_buffer_basis.strip():
         reasons.append("COST_BUFFER_BASIS_MISSING")
-    if volume_min is None or volume_min <= 0:
-        reasons.append("VOLUME_MIN_MISSING_OR_NONPOSITIVE")
-    if volume_max is None or volume_max <= 0:
-        reasons.append("VOLUME_MAX_MISSING_OR_NONPOSITIVE")
-    if volume_step is None or volume_step <= 0:
-        reasons.append("VOLUME_STEP_MISSING_OR_NONPOSITIVE")
+    if volume_min is None:
+        reasons.append("VOLUME_MIN_MISSING_OR_INVALID")
+    elif volume_min <= 0:
+        reasons.append("VOLUME_MIN_NONPOSITIVE")
+    if volume_max is None:
+        reasons.append("VOLUME_MAX_MISSING_OR_INVALID")
+    elif volume_max <= 0:
+        reasons.append("VOLUME_MAX_NONPOSITIVE")
+    if volume_step is None:
+        reasons.append("VOLUME_STEP_MISSING_OR_INVALID")
+    elif volume_step <= 0:
+        reasons.append("VOLUME_STEP_NONPOSITIVE")
 
     if (account.account_currency and instrument.tick_value_currency
             and account.account_currency != instrument.tick_value_currency):
@@ -187,18 +201,19 @@ def calculate_candidate_position_size(
         reasons.append("TICK_VALUE_UNIT_UNVERIFIED")
 
     if (volume_min is not None and volume_max is not None
-            and volume_step is not None
-            and (volume_min > volume_max or volume_step <= 0)):
+            and volume_step is not None and volume_min > volume_max):
         reasons.append("BROKER_VOLUME_GRID_INVALID")
 
     if reasons:
         status: SizingStatus = (
             "REJECTED" if any(code in reasons for code in (
                 "RISK_FRACTION_OUT_OF_RANGE",
-                "ACCOUNT_EQUITY_MISSING_OR_NONPOSITIVE",
-                "ENTRY_OR_STOP_MISSING_OR_INVALID",
-                "COST_BUFFER_MISSING_OR_INVALID",
+                "ACCOUNT_EQUITY_NONPOSITIVE",
+                "COST_BUFFER_NEGATIVE",
                 "BROKER_VOLUME_GRID_INVALID",
+                "VOLUME_MIN_NONPOSITIVE",
+                "VOLUME_MAX_NONPOSITIVE",
+                "VOLUME_STEP_NONPOSITIVE",
                 "PROPOSAL_INSTRUMENT_MISMATCH",
                 "UNSUPPORTED_TRADE_SIDE",
             )) else "INSUFFICIENT_DATA"
