@@ -342,3 +342,5 @@ Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot
 Il comando `replay-scenarios` ricostruisce, a ogni cutoff storico, il grafo tecnico e un Macro Evidence Graph Treasury/BLS separato, usando soltanto osservazioni disponibili al cutoff. Il report conserva inoltre Evidence Bundles bullish/bearish e una prima memoria episodica delle transizioni di stato. Gli episodi sono marcati `PARTIAL_REPLAY_EPISODE`: decisione, outcome e review non vengono inventati. Test scritti ma NON ESEGUITI; nessun replay/backtest/runtime/CI/MT5/ordine è stato eseguito.
 
 Il replay usa snapshot completi del calendario BLS per release type: una revisione o rimozione diventa visibile solo dal timestamp di acquisizione dello snapshot. `scheduled_at` resta distinto da `actual_published_at`, che non viene inferito.
+
+La prima ricerca relazionale della memoria episodica è disponibile come `miat search-replay-memory --symbol SYMBOL`, con filtri esatti per scenario, stato, ipotesi e cutoff. Opera solo sui report locali e non usa similarity ranking; gli episodi restano parziali e non inventano decisioni o outcome.
