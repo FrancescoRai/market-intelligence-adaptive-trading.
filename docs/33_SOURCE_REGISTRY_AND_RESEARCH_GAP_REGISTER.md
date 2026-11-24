@@ -230,7 +230,7 @@ These are schedule sources, not actual-value or consensus providers. A scheduled
 
 ### BLS release schedule adapter — scope and verification (24 novembre 2026)
 
-Il runtime ora include `economic_calendar.py` per le sole pagine ufficiali BLS CPI (`cpi.htm`) ed Employment Situation (`empsit.htm`). La documentazione BLS di dissemination conferma che entrambi sono PFEI, programmati alle 08:30 Eastern Time; il codice converte `America/New_York` in UTC usando IANA ZoneInfo e conserva anche l'orario locale e il timezone identificativo. I due endpoint espongono reference month, release date e release time.
+Il runtime ora include `economic_calendar.py` per le sole pagine ufficiali BLS CPI (`cpi.htm`) ed Employment Situation (`empSit.htm`). La documentazione BLS di dissemination conferma che entrambi sono PFEI, programmati alle 08:30 Eastern Time; il codice converte `America/New_York` in UTC usando IANA ZoneInfo e conserva anche l'orario locale e il timezone identificativo. I due endpoint espongono reference month, release date e release time.
 
 Il calendario online BLS è aggiornato quando necessario e contiene la maggior parte dei comunicati del national office; il feed ICS è documentato dal BLS, ma non è stato usato perché il contenuto `text/calendar` non è stato verificabile direttamente nell'ambiente di ricerca. L'adapter usa quindi le due pagine HTML esplicite, non un ICS non ispezionato.
 
@@ -240,7 +240,7 @@ CLI `sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-
 
 Fonti ufficiali:
 - BLS CPI schedule: https://www.bls.gov/schedule/news_release/cpi.htm
-- BLS Employment Situation schedule: https://www.bls.gov/schedule/news_release/empsit.htm
+- BLS Employment Situation schedule: https://www.bls.gov/schedule/news_release/empSit.htm
 - BLS dissemination policy/timezone: https://www.bls.gov/about-bls/dissemination.htm
 - BLS annual calendar and Eastern Time note: https://www.bls.gov/schedule/2026/
 
