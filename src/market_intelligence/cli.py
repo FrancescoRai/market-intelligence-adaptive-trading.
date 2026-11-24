@@ -333,6 +333,210 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
 
 
 
+
+
+def cmd_inspect_macro_release_tables(args: argparse.Namespace) -> int:
+    """Inspect exact HTML table structure from a locally verified publisher release."""
+    from .release_verification import load_release_verification
+    from .macro_release_tables import MacroReleaseTableError, inspect_publisher_tables
+
+    try:
+        verification_id = args.verification_id
+        if len(verification_id) != 64 or any(
+            character not in "0123456789abcdef" for character in verification_id
+        ):
+            raise ValueError("verification_id must be a lowercase SHA-256 identity")
+        verification_root = settings.data_dir / "macro" / "release_verifications"
+        verification_dir = verification_root / verification_id
+        verification = load_release_verification(verification_dir)
+        if (
+            verification.get("verification_status") != "VERIFIED_PUBLISHED"
+            or verification.get("public_data_eligible") is not True
+            or verification.get("schema_version") != "macro-release-verification/0.2.0"
+            or verification.get("event_version_link_status") not in {
+                "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED",
+            }
+        ):
+            raise ValueError("table inspection requires a public verified release with explicit event-version identity")
+        raw_page = (verification_dir / "source.html").read_bytes()
+        inspection = inspect_publisher_tables(raw_page)
+    except (RuntimeError, OSError, ValueError, KeyError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "INSPECTED",
+        "verification_id": verification_id,
+        "event_id": verification["event_id"],
+        "event_version_id": verification["event_version_id"],
+        "source_evidence_sha256": verification["evidence_sha256"],
+        **inspection,
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
+    """Extract one exact numeric cell from a verified publisher HTML release."""
+    from .release_verification import load_release_verification
+    from .macro_release_tables import (
+        MacroReleaseTableError,
+        extract_exact_numeric_cell,
+    )
+    from .macro_actual_ledger import (
+        MacroActualLedgerError,
+        load_macro_actual_observations,
+        record_macro_actual_observation,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "reason": "Review the table fingerprint, exact row/column labels, metric semantics, unit and release stage before extraction.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    try:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("macro actual extraction input must be a JSON object")
+        required = (
+            "release_verification_id", "event_id", "event_version_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "release_stage",
+            "table_id", "table_fingerprint", "table_ordinal",
+            "row_index", "column_index", "header_row_index",
+            "expected_row_label", "expected_column_header",
+        )
+        missing = [
+            field for field in required
+            if field not in payload or payload[field] is None
+            or (isinstance(payload[field], str) and not payload[field].strip())
+        ]
+        if missing:
+            raise ValueError(
+                "macro actual extraction input is missing fields: " + ", ".join(missing)
+            )
+        reserved = {
+            "value", "publisher", "publisher_source_id",
+            "publisher_release_reference_period", "source_reference",
+            "source_evidence_sha256", "first_seen_at", "available_at",
+            "availability_basis", "actual_observation_id", "revision_number",
+            "extraction_method", "extractor_version", "epistemic_class",
+            "table_caption", "row_label", "column_header", "raw_cell_text",
+            "numeric_prefix", "numeric_suffix", "cutoff_verified",
+            "point_in_time_eligible", "actual_published_at",
+        }
+        supplied_reserved = sorted(reserved.intersection(payload))
+        if supplied_reserved:
+            raise ValueError(
+                "extracted and system-derived fields cannot be supplied: "
+                + ", ".join(supplied_reserved)
+            )
+        verification_id = payload["release_verification_id"]
+        if len(verification_id) != 64 or any(
+            character not in "0123456789abcdef" for character in verification_id
+        ):
+            raise ValueError("release_verification_id must be a lowercase SHA-256 identity")
+        verification_root = settings.data_dir / "macro" / "release_verifications"
+        verification_dir = verification_root / verification_id
+        verification = load_release_verification(verification_dir)
+        if (
+            verification.get("verification_status") != "VERIFIED_PUBLISHED"
+            or verification.get("public_data_eligible") is not True
+            or verification.get("schema_version") != "macro-release-verification/0.2.0"
+            or verification.get("event_version_link_status") not in {
+                "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED",
+            }
+        ):
+            raise ValueError("exact-cell extraction requires a public verified release with explicit event-version identity")
+        if (
+            verification.get("event_id") != payload["event_id"]
+            or verification.get("event_version_id") != payload["event_version_id"]
+        ):
+            raise ValueError("actual event identity does not match the verified publisher release")
+
+        raw_page = (verification_dir / "source.html").read_bytes()
+        extraction = extract_exact_numeric_cell(raw_page, {
+            field: payload[field]
+            for field in (
+                "table_id", "table_fingerprint", "table_ordinal",
+                "row_index", "column_index", "header_row_index",
+                "expected_row_label", "expected_column_header",
+            )
+        })
+        expected_cell_text = payload.get("expected_cell_text")
+        if expected_cell_text is not None and expected_cell_text != extraction["raw_cell_text"]:
+            raise ValueError("selected publisher cell does not match expected_cell_text")
+
+        record_fields = (
+            "release_verification_id", "event_id", "event_version_id",
+            "metric_id", "measure_definition", "unit", "reference_period",
+            "seasonal_adjustment", "rate_basis", "release_stage",
+            "supersedes_actual_observation_id",
+        )
+        record = {
+            field: payload[field] for field in record_fields if field in payload
+        }
+        record.update({
+            "value": extraction["numeric_value"],
+            "publisher": verification["publisher"],
+            "publisher_source_id": verification["publisher_source_id"],
+            "publisher_release_reference_period": verification["reference_period"],
+            "source_reference": verification["source_url"],
+            "source_evidence_sha256": verification["evidence_sha256"],
+            "extraction_method": "PUBLISHER_HTML_TABLE_EXACT_CELL",
+            "extractor_version": "macro-release-tables/0.1.0",
+            "epistemic_class": "OBSERVATION",
+            **extraction,
+        })
+        actual_root = settings.data_dir / "macro" / "actual_observations"
+        destination = record_macro_actual_observation(actual_root, record)
+        stored_records = load_macro_actual_observations(actual_root)
+        stored = next(
+            (
+                item for item in stored_records
+                if item["actual_observation_id"] == destination.stem
+            ),
+            None,
+        )
+        if stored is None:
+            raise MacroActualLedgerError("Persisted macro actual record could not be reloaded")
+    except (
+        RuntimeError, OSError, ValueError, KeyError, json.JSONDecodeError,
+    ) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "EXTRACTED",
+        "actual_observation_id": stored["actual_observation_id"],
+        "event_id": stored["event_id"],
+        "event_version_id": stored["event_version_id"],
+        "metric_id": stored["metric_id"],
+        "reference_period": stored["reference_period"],
+        "publisher_release_reference_period": stored["publisher_release_reference_period"],
+        "value": stored["value"],
+        "unit": stored["unit"],
+        "release_stage": stored["release_stage"],
+        "first_seen_at": stored["first_seen_at"],
+        "table_id": stored["table_id"],
+        "row_label": stored["row_label"],
+        "column_header": stored["column_header"],
+        "raw_cell_text": stored["raw_cell_text"],
+        "source_evidence_sha256": stored["source_evidence_sha256"],
+        "record_file": str(destination),
+        "extraction_method": stored["extraction_method"],
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_record_macro_actual(args: argparse.Namespace) -> int:
     """Record a reviewed transcription from one already verified publisher release."""
     from .release_verification import (
@@ -1680,6 +1884,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     macro.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
     macro.set_defaults(func=cmd_analyze_macro)
+    inspect_tables = sub.add_parser(
+        "inspect-macro-release-tables",
+        help="Ispeziona le tabelle HTML di una release ufficiale già verificata",
+    )
+    inspect_tables.add_argument("--verification-id", required=True)
+    inspect_tables.set_defaults(func=cmd_inspect_macro_release_tables)
+    extract_actual = sub.add_parser(
+        "extract-macro-actual",
+        help="Estrae una cella numerica con selettore esatto da una release ufficiale verificata",
+    )
+    extract_actual.add_argument("--input", required=True)
+    extract_actual.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review di tabella, fingerprint, riga, colonna e semantica metrica",
+    )
+    extract_actual.set_defaults(func=cmd_extract_macro_actual)
     actual = sub.add_parser(
         "record-macro-actual",
         help="Registra un valore trascritto da un comunicato macro ufficiale già verificato",
