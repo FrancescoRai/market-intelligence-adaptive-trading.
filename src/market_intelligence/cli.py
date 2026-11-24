@@ -395,6 +395,7 @@ def cmd_record_macro_actual(args: argparse.Namespace) -> int:
         if (
             verification.get("event_id") != payload["event_id"]
             or verification.get("event_version_id") != payload["event_version_id"]
+            or verification.get("reference_period") != payload["reference_period"]
         ):
             raise ValueError("actual event identity does not match the verified publisher release")
         if verification.get("available_at") is None:
