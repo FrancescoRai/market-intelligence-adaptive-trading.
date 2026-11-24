@@ -35,3 +35,8 @@ Tests cover deterministic construction of the separate US macro daily evidence g
 
 
 La review statica ha esteso i casi macro graph: identity tampering delle osservazioni e discordanza tra `source_ids` della feature e fonti effettive delle dipendenze. Test scritti ma NON ESEGUITI.
+
+
+## BLS CPI and payroll observations
+
+Tests cover BLS API v1 request allowlisting and range limits, response parsing for CPI-U and total nonfarm, first-seen availability, footnotes, annual-average M13 exclusion, rejection of failed/missing/unrequested/duplicate/out-of-range data, raw snapshot hash verification, unchanged-observation deduplication, revision preservation, and as-of filtering. CLI gate and macro graph wiring are covered statically. Tests are authored but NOT EXECUTED.
