@@ -104,8 +104,14 @@ class MacroObservation:
             if self.availability_basis != "FIRST_OBSERVED_BY_SYSTEM" or available is None:
                 raise ValueError("First-seen records require FIRST_OBSERVED_BY_SYSTEM and available_at")
         if self.temporal_integrity_status == "PUBLICATION_TIME_VERIFIED":
-            if self.availability_basis != "SOURCE_PUBLICATION_TIME" or published is None:
-                raise ValueError("Verified publication records require published_at and SOURCE_PUBLICATION_TIME")
+            if (
+                self.availability_basis != "SOURCE_PUBLICATION_TIME"
+                or published is None
+                or available is None
+            ):
+                raise ValueError(
+                    "Verified publication records require published_at, available_at and SOURCE_PUBLICATION_TIME"
+                )
         if not isinstance(self.notes, tuple) or not all(isinstance(item, str) for item in self.notes):
             raise ValueError("notes must be a tuple of strings")
 
