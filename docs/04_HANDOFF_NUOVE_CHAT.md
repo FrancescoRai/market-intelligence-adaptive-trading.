@@ -2633,3 +2633,22 @@ Commit:
 - tests: `f90436ddc9b6b38cbc26fde7e8590b26e752acc6`, `0fb64806d914dd98ec42ccbd6a5932fe1d8a37bc`.
 
 **Prossima attività concreta:** esaminare il formato reale dei nodi Evidence Graph e delle tre sorgenti indicatori; costruire i primi adapter di evidenza source-backed e le relative schede di regola, senza inventare semantiche mancanti.
+
+
+## Handoff — 24 novembre 2026: A-071 VWAP references
+
+Nuovo modulo `src/market_intelligence/vwap.py`:
+- `build_session_vwap(frame, sessions, ...)`: serie cumulativa per sessione, con timezone IANA, start/end espliciti, overnight e DST.
+- `build_anchored_vwap(frame, ... anchor_time, anchor_id ...)`: anchor esplicito che deve coincidere con un bar open realmente osservato.
+- Prezzo ponderato: close, typical, HL2 o OHLC4.
+- Volume type obbligatorio e dichiarato: EXCHANGE_TRADE_VOLUME, BROKER_TICK_VOLUME o BROKER_REPORTED_VOLUME; il source resta esplicito. Il flag `DECLARED_NOT_INDEPENDENTLY_VERIFIED` evita di confondere una dichiarazione di feed con verifica indipendente.
+- Ogni punto conserva bar_open_time, available_at (next bar open), derived_at (cutoff del calcolo), anchor/session metadata, volume type/source, cumulativi, formula version e stato.
+- Barre non completate escluse; volume mancante/non finito/negativo sulle barre completate rifiutato.
+
+In `analyze-features`, se viene passato `--sessions-config`, il runtime usa il campo MT5 `tick_volume` come `BROKER_TICK_VOLUME` e registra il VWAP session. L'output è scritto in `vwap_references.parquet`, aggiunto all'Evidence Graph e pubblicato in Market State. Nessun claim di equivalenza con VWAP futures/exchange.
+
+Versioni: Evidence Graph 0.3.0; Market State 0.10.0; analysis mie-0.4.0; VWAP reference 0.1.0.
+
+Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessun import/lint/CLI/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+**Limiti aperti:** anchored VWAP non ha ancora un loader config/CLI; mancano VWAP bands, weekly/monthly profiles, Volume Profile e TPO/Market Profile. Non inventare volume exchange da tick volume CFD.
