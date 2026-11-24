@@ -455,3 +455,12 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Il volume è dichiarato `BROKER_TICK_VOLUME`, mai rinominato exchange volume. La provenienza resta marcata non verificata indipendentemente.
 - Le serie session VWAP entrano in `vwap_references.parquet`, Evidence Graph e Market State. Anchored VWAP è disponibile come primitive Python con anchor esplicito; non ha ancora un'opzione CLI.
 - Test scritti ma NON ESEGUITI.
+
+
+## Session bar-volume profile proxy — 24 novembre 2026
+
+- Primitive: `build_session_bar_volume_profile()` in `src/market_intelligence/volume_profile.py`.
+- CLI: `analyze-features --profile-config config/volume_profile.example.json --sessions-config <sessioni.json>`.
+- Produces `bar_volume_profile.parquet`, Evidence Graph nodes and Market State references for POC/value area bins.
+- The mandatory namespace is `BAR_VOLUME_PROXY_AT_PRICE`: completed-bar volume is assigned to one representative price. It is not trade-level Volume-at-Price and not TPO/Market Profile. With MT5 it uses broker-specific tick volume.
+- Tests authored but NOT EXECUTED. See A-072 in `docs/03_REGISTRO_AVANZAMENTO.md` and implementation limits in docs/29.
