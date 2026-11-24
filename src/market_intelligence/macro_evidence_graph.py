@@ -369,7 +369,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "metric_id", "measure_definition", "unit", "reference_period",
             "seasonal_adjustment", "rate_basis", "release_stage",
             "source_family_id", "source_edition_id", "aggregation_method",
-            "forecast_type", "source_payload_sha256",
+            "source_reference", "forecast_type", "source_payload_sha256",
         ):
             if not isinstance(record.get(field), str) or not record[field]:
                 raise ValueError(f"consensus observation {field} is required")
@@ -470,6 +470,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "provider_id": provider_id,
                 "source_family_id": record["source_family_id"],
                 "source_edition_id": record["source_edition_id"],
+                "source_reference": record["source_reference"],
                 "aggregation_method": record["aggregation_method"],
                 "source_family_count": record.get("source_family_count"),
                 "provider_updated_at": record.get("provider_updated_at"),
