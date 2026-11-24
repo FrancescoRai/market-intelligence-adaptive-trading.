@@ -2078,7 +2078,7 @@ Il modulo aggrega barre chiuse disponibili al cutoff in periodi daily/weekly/mon
 
 Per una prima ricostruzione storica, assicurarsi che gli archivi OHLC siano stati acquisiti prima della data di avvio e che analyze-features sia stato applicato all'intero archivio (default --bars 0). Poi analyze-mtf può produrre il contesto precedente al cutoff. Questo non ricostruisce retroattivamente news/macro/options se i relativi snapshot point-in-time non esistono.
 
-Prossimo sviluppo: costruire il causal replay e il report di qualità delle previsioni/no-trade; estendere le evaluation rule solo con metriche esplicite e testabili. Non implementare adapter Pine prima del gate docs/17 §32.4.
+Prossimo sviluppo: estendere il replay a episodi e domini point-in-time, costruire un report di qualità scenario/outcome e solo successivamente metriche di performance con costi e regole di esecuzione esplicite. Non implementare adapter Pine prima del gate docs/17 §32.4.
 
 
 ## Handoff — 24 novembre 2026: Forecast Ledger integrato in analyze-mtf
@@ -2135,3 +2135,28 @@ Opzionale: --evaluated-at <ISO-8601>, purché sia successivo alla fine dell'oriz
 Il comando legge soltanto l'archivio locale features/<instrument>/<timeframe>/regime_bars.parquet e non effettua connessioni MT5 o download.
 
 Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## Handoff — 24 novembre 2026: Causal Scenario Replay implementato
+
+Nuovi file:
+- src/market_intelligence/replay.py
+- tests/test_replay.py
+
+Modificati:
+- src/market_intelligence/cli.py: comando replay-scenarios.
+- tests/test_cli.py: coverage statica del comando.
+
+Il replay legge Parquet features, structure events e market_state.json per ogni timeframe richiesto. Richiede che ogni timeframe abbia sia l'archivio feature sia il relativo grafo. La timeline viene generata dal clock timeframe usando la successiva apertura barra come available_at della close precedente. A ogni cutoff:
+1. ricostruisce il contesto multi-timeframe;
+2. filtra il grafo alle sole evidenze disponibili al cutoff;
+3. rivaluta gli scenari configurati;
+4. salva status, coverage, node IDs e hash del grafo.
+
+Il report è immutabile, con replay_id deterministico e hash degli input. Il comando non effettua fetch live, MT5, ordini o backtest. È un replay causale degli stati dello Scenario Engine, non una simulazione P&L o una validazione statistica dell'edge.
+
+Uso futuro, non eseguito:
+miat replay-scenarios --symbol NAS100 --timeframes D1,H4,H1,M15 --start-at <ISO-8601> --end-at <ISO-8601> --clock-timeframe M15 --scenarios-config <file.json>
+Step e limite opzionali: --step-bars 1 --max-snapshots 2000.
+
+Test scritti ma NON ESEGUITI. Nessun comando CLI, import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
