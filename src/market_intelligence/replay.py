@@ -10,6 +10,7 @@ from typing import Any
 import pandas as pd
 
 from .evidence_graph import merge_evidence_graphs
+from .evidence_bundle import build_directional_evidence_bundles
 from .multi_timeframe import build_multi_timeframe_context
 from .scenario_engine import evaluate_scenarios
 
@@ -133,6 +134,177 @@ def _macro_graph_summary(graph: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+
+def _episode_analysis(scenario: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "coverage": scenario.get("coverage"),
+        "trigger_evaluations": scenario.get("trigger_evaluations", []),
+        "invalidation_evaluations": scenario.get("invalidation_evaluations", []),
+        "trigger_definitions": scenario.get("trigger_definitions", []),
+        "invalidation_definitions": scenario.get("invalidation_definitions", []),
+    }
+
+
+def build_replay_episodes(
+    instrument: str,
+    snapshots: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Derive deterministic, explicitly partial episodes from contiguous scenario states."""
+    if not isinstance(snapshots, list):
+        raise ValueError("Replay snapshots must be a list")
+    scenario_ids = sorted({
+        scenario.get("scenario_id")
+        for snapshot in snapshots
+        for scenario in snapshot.get("scenarios", [])
+        if isinstance(scenario, dict) and isinstance(scenario.get("scenario_id"), str)
+    })
+    episodes: list[dict[str, Any]] = []
+
+    def close_segment(scenario_id: str, segment: list[tuple[dict, dict]]) -> None:
+        if not segment:
+            return
+        first_snapshot, first_scenario = segment[0]
+        last_snapshot, last_scenario = segment[-1]
+        status = first_scenario.get("status")
+        technical_node_ids: set[str] = set()
+        macro_node_ids: set[str] = set()
+        available_timeframes: set[str] = set()
+        disagreement_ids = {
+            hypothesis: {
+                group: set() for group in (
+                    "supporting", "contrary", "neutral", "unclassified",
+                )
+            }
+            for hypothesis in ("BULLISH", "BEARISH")
+        }
+        for snapshot, _scenario in segment:
+            technical_node_ids.update(
+                snapshot.get("evidence_graph", {}).get("node_ids", [])
+            )
+            macro_node_ids.update(
+                snapshot.get("macro_context", {}).get("node_ids", [])
+            )
+            available_timeframes.update(snapshot.get("available_timeframes", []))
+            for bundle in snapshot.get("evidence_bundles", []):
+                hypothesis = bundle.get("hypothesis")
+                if hypothesis not in disagreement_ids:
+                    continue
+                evidence = bundle.get("evidence", {})
+                for group in disagreement_ids[hypothesis]:
+                    disagreement_ids[hypothesis][group].update(
+                        item.get("node_id")
+                        for item in evidence.get(group, [])
+                        if isinstance(item, dict) and isinstance(item.get("node_id"), str)
+                    )
+
+        disagreement_summary = {
+            hypothesis: {
+                group: sorted(node_ids)
+                for group, node_ids in groups.items()
+            }
+            for hypothesis, groups in disagreement_ids.items()
+        }
+        scenario_definition = {
+            "title": first_scenario.get("title"),
+            "hypothesis": first_scenario.get("hypothesis"),
+            "timeframe": first_scenario.get("timeframe"),
+            "timeframes": first_scenario.get("timeframes", []),
+            "horizon_minutes": first_scenario.get("horizon_minutes"),
+            "required_sources": first_scenario.get("required_sources", []),
+        }
+        identity = {
+            "instrument": instrument,
+            "scenario_id": scenario_id,
+            "status": status,
+            "start_at": first_snapshot["as_of"],
+            "end_at": last_snapshot["as_of"],
+            "snapshot_count": len(segment),
+            "technical_node_ids": sorted(technical_node_ids),
+            "macro_node_ids": sorted(macro_node_ids),
+        }
+        episode_id = "ep_" + _sha256(_canonical(identity))[:32]
+        first_macro = first_snapshot.get("macro_context", {})
+        last_macro = last_snapshot.get("macro_context", {})
+        episodes.append({
+            "schema_version": "replay-episode/0.1.0",
+            "episode_id": episode_id,
+            "completeness": "PARTIAL_REPLAY_EPISODE",
+            "source_replay_id_pending": True,
+            "instrument": instrument,
+            "scenario_id": scenario_id,
+            "scenario": {
+                **scenario_definition,
+                "status": status,
+                "start_analysis": _episode_analysis(first_scenario),
+                "end_analysis": _episode_analysis(last_scenario),
+            },
+            "valid_time": {
+                "start_at": first_snapshot["as_of"],
+                "end_at": last_snapshot["as_of"],
+                "snapshot_count": len(segment),
+                "cutoff_times": [snapshot["as_of"] for snapshot, _ in segment],
+            },
+            "transaction_time_semantics": (
+                "Each cutoff represents what the replay could know at that time. "
+                "Original source available_at/retrieved_at values remain in the "
+                "source archives and are not replaced by replay generation time."
+            ),
+            "context": {
+                "available_timeframes": sorted(available_timeframes),
+                "technical_evidence_node_ids": sorted(technical_node_ids),
+                "macro_evidence_node_ids": sorted(macro_node_ids),
+                "macro_graph_sha256_start": first_macro.get("sha256"),
+                "macro_graph_sha256_end": last_macro.get("sha256"),
+                "macro_latest_features_start": first_macro.get("latest_features", []),
+                "macro_latest_features_end": last_macro.get("latest_features", []),
+            },
+            "disagreements": disagreement_summary,
+            "decision": {
+                "status": "NOT_RECORDED",
+                "reason": "Scenario replay does not record a human or automated trading decision.",
+            },
+            "outcome": {
+                "status": "NOT_EVALUATED",
+                "reason": "Scenario-state replay is not a trade/P&L outcome evaluation.",
+            },
+            "review": {"status": "NOT_RECORDED"},
+            "limitations": [
+                "This is a partial replay episode, not a complete decision/trade case.",
+                "No trade, no-trade decision, execution, P&L or human review is inferred.",
+                "Evidence categories preserve explicit source direction only; counts are not votes.",
+            ],
+        })
+
+    for scenario_id in scenario_ids:
+        segment: list[tuple[dict, dict]] = []
+        current_status = None
+        for snapshot in snapshots:
+            scenario = next(
+                (
+                    item for item in snapshot.get("scenarios", [])
+                    if item.get("scenario_id") == scenario_id
+                ),
+                None,
+            )
+            if scenario is None:
+                close_segment(scenario_id, segment)
+                segment = []
+                current_status = None
+                continue
+            status = scenario.get("status")
+            if segment and status != current_status:
+                close_segment(scenario_id, segment)
+                segment = []
+            segment.append((snapshot, scenario))
+            current_status = status
+        close_segment(scenario_id, segment)
+
+    episodes.sort(key=lambda item: (
+        item["valid_time"]["start_at"], item["scenario_id"], item["episode_id"]
+    ))
+    return episodes
+
+
 def build_scenario_replay(
     *,
     instrument: str,
@@ -207,6 +379,14 @@ def build_scenario_replay(
             evidence_graphs, as_of=context["as_of"], instrument=instrument,
         )
         scenarios = evaluate_scenarios(graph, scenario_definitions)
+        evidence_bundles = build_directional_evidence_bundles(
+            graph,
+            required_sources=(
+                "swing_points", "structure_events", "fair_value_gaps",
+                "fvg_interactions", "liquidity_pools",
+                "liquidity_state_events", "reference_levels",
+            ),
+        )
         macro_graph = (
             _build_macro_graph_at(macro_observations, cutoff=cutoff_iso)
             if macro_observations is not None else None
@@ -233,6 +413,7 @@ def build_scenario_replay(
                     "reason": "No macro archive was supplied to this replay.",
                 }
             ),
+            "evidence_bundles": evidence_bundles,
             "scenarios": scenarios,
         })
 
@@ -247,12 +428,18 @@ def build_scenario_replay(
         "macro_observations_included": macro_observations is not None,
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
+    episodes = build_replay_episodes(instrument, snapshots)
+    for episode in episodes:
+        episode["source_replay_id"] = replay_id
+        episode.pop("source_replay_id_pending", None)
     return {
         "schema_version": "scenario-replay/0.1.0",
         "replay_id": replay_id,
         "method": "POINT_IN_TIME_GRAPH_CUTOFF_NO_LOOKAHEAD",
         "parameters": replay_parameters,
         "snapshot_count": len(snapshots),
+        "episode_count": len(episodes),
+        "episodes": episodes,
         "scenario_status_counts": status_counts,
         "snapshots": snapshots,
         "limitations": [
