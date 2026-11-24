@@ -2458,3 +2458,8 @@ Creato il ledger actual macro immutabile e collegato a `analyze-macro`. CLI `rec
 
 
 The actual ledger distinguishes the measured `reference_period` from `publisher_release_reference_period` of the document publishing the value. This is required for later reports that revise prior periods. The publisher period is derived from the verified release page and is not user-editable.
+
+
+### A-063 — Exact publisher HTML table extraction
+
+Aggiunti inspector locale e parser esatto per tabelle di release ufficiali già verificate. `inspect-macro-release-tables` mostra fingerprint e preview; `extract-macro-actual` estrae solo con fingerprint, coordinate e label/header esatti, dopo conferma `--source-verified`. Nessun fuzzy matching; raw cell text e affissi numerici sono conservati e ricontrollati da ledger e graph. Non esistono ancora mapping metrici di produzione per CPI/PCE/Employment e le pagine BLS Employment separate richiedono un artefatto di evidenza collegato. Test sintetici NON ESEGUITI; nessuna pagina reale processata.
