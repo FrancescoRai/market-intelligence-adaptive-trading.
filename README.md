@@ -417,3 +417,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Official macro actuals:** added an immutable actual-value ledger, linked to public verified release records. First ingestion is manual reviewed transcription, not automatic extraction; the CLI assigns availability locally and does not backdate. First prints and revisions are separate, linked records. Macro Evidence Graph now represents actuals and revision chains. Surprise calculation remains blocked until automatic publisher extraction and strict actual/consensus comparability are implemented.
+
+
+**Period semantics:** the actual ledger keeps the measured reference period distinct from the publisher release's own reference period. This allows a later release to carry revisions for an earlier month without misidentifying the event. The CLI derives the publisher release period from the verified source record.
