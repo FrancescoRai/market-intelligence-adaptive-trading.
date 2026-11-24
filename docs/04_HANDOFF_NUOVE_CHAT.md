@@ -2314,3 +2314,5 @@ Sono filtri esatti, senza embeddings/similarity. Le sessioni restano dichiarazio
 Criteri di collegamento esatti: stesso source_replay_id, scenario_id, strumento e decision_at dentro replay_cutoff_interval. Le No-Trade Sessions sono incluse solo se referenziano una decisione collegata e se i relativi intervalli si sovrappongono. È una vista di query; il report immutabile non viene modificato. NOT_RECORDED non prova che non sia stata presa una decisione.
 
 La vista `decision_memory_linkage` include ora anche i forecast e gli outcome raggiungibili dai `forecast_refs` delle decisioni collegate: episodio → decisione → forecast → outcome. Gli outcome restano record immutabili separati; CONDITION_MET/CONDITION_NOT_MET non rappresentano P&L, win rate o edge.
+
+Nota di integrità: SHA-256 rileva mismatch del payload ma non è una firma digitale. Attore, approval evidence, broker reconciliation e user attestation sono riferimenti/asserzioni registrati, non autenticati indipendentemente dal modulo.
