@@ -288,3 +288,8 @@ References:
 Il repository ora contiene un verifier candidato per pagine ufficiali BLS/BEA (`release_verification.py`) e un comando gated `verify-macro-release`. Questo aggiorna lo stato di implementazione rispetto alla nota precedente: il parser/verifier di pagina e il collegamento al Macro Evidence Graph sono presenti, ma il BEA schedule adapter resta pending e il Source Registry non viene promosso automaticamente a VERIFIED. Nessuna acquisizione live è stata eseguita; endpoint, termini, licenza, copertura, semantica e comportamento reale restano da verificare.
 
 Finance Calendar resta `DISCOVERED / EVALUATION_PENDING`; non è stato scelto un provider consensus. Il consensus ledger, le snapshot pre-release, il calcolo surprise e le revisioni comparabili restano aperti. La presenza di una pagina release verificata non fornisce il valore actual né il consenso.
+
+
+## Aggiornamento runtime GAP-D01 — 24 novembre 2026
+
+La prima implementazione `BAR_VOLUME_PROXY_AT_PRICE` è disponibile nel runtime, ma non soddisfa il criterio di chiusura GAP-D01. È una proxy da barre OHLC, con volume assegnato a un singolo prezzo rappresentativo; non ricostruisce trade-level volume-at-price, non implementa TPO e non dimostra comparabilità tra feed/sessioni. Lo stato del gap resta **SOURCES_IDENTIFIED**; la capability è parziale e non validata a runtime. Per la specifica implementativa vedere docs/29 §20 e A-072 in docs/03.
