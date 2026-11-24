@@ -2078,7 +2078,7 @@ Il modulo aggrega barre chiuse disponibili al cutoff in periodi daily/weekly/mon
 
 Per una prima ricostruzione storica, assicurarsi che gli archivi OHLC siano stati acquisiti prima della data di avvio e che analyze-features sia stato applicato all'intero archivio (default --bars 0). Poi analyze-mtf può produrre il contesto precedente al cutoff. Questo non ricostruisce retroattivamente news/macro/options se i relativi snapshot point-in-time non esistono.
 
-Prossimo sviluppo: migliorare la memoria episodica e il replay causale, quindi costruire l'outcome evaluator che applica solo le evaluation rule già congelate. Non implementare adapter Pine prima del gate docs/17 §32.4.
+Prossimo sviluppo: costruire il causal replay e il report di qualità delle previsioni/no-trade; estendere le evaluation rule solo con metriche esplicite e testabili. Non implementare adapter Pine prima del gate docs/17 §32.4.
 
 
 ## Handoff — 24 novembre 2026: Forecast Ledger integrato in analyze-mtf
@@ -2104,3 +2104,34 @@ Non aggiungere --as-of a questo comando. Ogni scenario JSON deve includere evalu
 La semantica effettiva dell'evaluation deve essere definita dalla metodologia e implementata dall'outcome evaluator; il ledger congela il criterio ma non lo interpreta né calcola outcome.
 
 Test in tests/test_forecast_integration.py e tests/test_cli.py scritti ma NON ESEGUITI. Nessun comando CLI eseguito, nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## Handoff — 24 novembre 2026: Outcome Evaluator implementato (prima metrica)
+
+Nuovi file:
+- src/market_intelligence/outcome_evaluator.py
+- tests/test_outcome_evaluator.py
+
+Modificati:
+- src/market_intelligence/forecast_ledger.py: evaluation schema forecast-evaluation/0.1.0 e status CONDITION_MET / CONDITION_NOT_MET.
+- src/market_intelligence/cli.py: comando evaluate-forecast.
+- test_forecast_ledger.py, test_forecast_integration.py, test_cli.py.
+
+Prima regola supportata:
+{
+  "schema_version": "forecast-evaluation/0.1.0",
+  "metric": "closed_bar_threshold",
+  "timeframe": "M15",
+  "field": "close",
+  "operator": "gt",
+  "threshold": 21000
+}
+
+L'evaluator usa l'ultima barra la cui chiusura è provata dall'apertura della barra successiva entro horizon_end. Non usa barre successive al cutoff dell'orizzonte. Se non trova una barra eleggibile registra INDETERMINATE, mai CONDITION_NOT_MET per assenza dati. L'outcome conserva la stessa evaluation rule congelata. Il risultato NON misura redditività, P&L, slippage o edge; profitability_assessment resta NOT_EVALUATED.
+
+Uso futuro, non eseguito:
+miat evaluate-forecast --forecast-id <forecast_id>
+Opzionale: --evaluated-at <ISO-8601>, purché sia successivo alla fine dell'orizzonte.
+Il comando legge soltanto l'archivio locale features/<instrument>/<timeframe>/regime_bars.parquet e non effettua connessioni MT5 o download.
+
+Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
