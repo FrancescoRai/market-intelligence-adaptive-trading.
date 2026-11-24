@@ -454,3 +454,14 @@ Il grafo usa scope `US_MACRO_DAILY` e non viene fuso automaticamente nei grafi i
 Il comando `sync-bls-series --start-year YYYY --end-year YYYY` usa API v1, con `--source-verified` obbligatorio. Il parser conserva footnotes e raw value, esclude M13 annual average, rifiuta serie non allowlisted, periodi duplicati/fuori range e risposte API non riuscite. Raw JSON e snapshot normalizzati sono archiviati con SHA-256; revisioni con valore diverso sono conservate come nuove osservazioni first-seen, mentre copie identiche tra snapshot vengono deduplicate nel loader.
 
 Vincoli: API v1 non fornisce release timestamp, vintage history o metadata descrittivi; BLS documenta un giorno di ritardo tra pubblicazione e disponibilità API e limiti 25 query/giorno, 25 serie/query, 10 anni/query. `available_at` è il primo retrieval del sistema, non l'orario ufficiale di rilascio. Il consenso di mercato non è fornito. I record BLS vengono aggiunti al Macro Evidence Graph ma non alimentano ancora feature derivate. Source Registry resta DISCOVERED; nessuna acquisizione live eseguita; test NON ESEGUITI.
+
+
+## BLS monthly feature calculations — CPI and payroll (24 novembre 2026)
+
+`bls_features.py` aggiunge calcoli point-in-time dai livelli mensili BLS:
+- CPI-U all items SA: variazione m/m percentuale e variazione y/y percentuale rispetto all'indice di 12 mesi prima;
+- total nonfarm employment SA: differenza m/m dei livelli in migliaia di occupati.
+
+I nomi esplicitano serie e unità. La variazione del livello payroll non viene chiamata surprise o consenso NFP; le variazioni CPI SA non vengono presentate come headline NSA ufficiale. Ogni feature ha ID deterministico, formula versionata, available_at pari al massimo available_at degli input e dipendenze da observation_version_id esatti. La selezione usa la revisione più recente nota al cutoff; una revisione successiva cambia dipendenze, feature ID e available_at. Non si interpolano mesi mancanti.
+
+Il modello distingue observation_id (identità del contenuto) da observation_version_id (identità del valore osservato a uno specifico first-seen timestamp), così una revisione/reversione dello stesso valore non collassa eventi distinti. Il Macro Evidence Graph conserva tutte le versioni e collega le feature alla versione effettivamente usata. Nessun consenso, surprise, previsione o bias direzionale è prodotto. Test scritti ma NON ESEGUITI.
