@@ -357,3 +357,10 @@ Il sistema non deve essere costretto a scegliere un'unica «modalità» per tutt
 Un Opportunity/Methodology Router confronta le proposte, evita doppio conteggio di evidenze correlate, separa setup swing e intraday e individua conflitti tra segnali o posizioni. Non presume che un framework sia sempre superiore e può rifiutare tutte le opportunità. Le proposte convergono in un unico Risk/Position Manager deterministico, che mantiene autorità esclusiva su esposizione, sizing, stop, limiti e qualsiasi futura autorizzazione operativa. AI e ricerca esterna non possono aggirarlo.
 
 Nota di integrità: precedenti prototipi/analisi contenevano sentiment retail placeholder (ad esempio LONG 82%) e valori macro/news statici; non sono dati osservati e devono essere esclusi da inferenze e decisioni finché non sostituiti da feed verificabili. Un proxy OHLC/tick-volume non è order flow bid/ask né prova di flusso istituzionale.
+
+
+## Stato runtime e dipendenze — 24 novembre 2026
+
+La pipeline dispone ora di Evidence Graph multi-timeframe e Scenario Engine dichiarativo collegato a analyze-mtf. Questa integrazione gestisce condizioni tecniche esplicite per timeframe, copertura e stati di dati insufficienti; non implementa ancora acquisizione macro, calendario economico, consensus/actual/revisions, news/geopolitical ingestion, intermarket series, historical analogues o Forecast Ledger.
+
+La prossima implementazione Macro/Intermarket deve rispettare l'ordine §15: data contract, source registry e verifica di disponibilità/licenze/costi/semantica prima degli adapter. Non usare placeholder statici come se fossero dati acquisiti e non attribuire direzioni automatiche a una singola variabile. Docs/25 e docs/33 restano vincolanti per capability e provenienza.
