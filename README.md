@@ -207,3 +207,7 @@ La roadmap procede in parallelo su qualità tecnica delle primitive e ampiezza m
 
 ## Audit repository e crosswalk runtime
 - [Audit repository: documentazione ↔ runtime ↔ test](docs/37_AUDIT_REPOSITORY_RUNTIME_CROSSWALK.md): prima tranche di audit statico dell'albero Python e dei test, gap e backlog subordinato ai gate. Stato: audit in corso; nessun adapter Pine autorizzato.
+
+
+## Risk Engine — prima specifica runtime
+- [Deterministic Risk Engine: Position Sizing Contract](docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md): contratto iniziale per il solo calcolo deterministico della size candidata. Non equivale ad approvazione del trade né ad autorizzazione all'esecuzione; definisce input, formula, fail-closed, costi, unità e test richiesti.
