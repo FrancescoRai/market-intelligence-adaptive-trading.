@@ -1895,3 +1895,13 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - CLI include gli hash di raw HTML e snapshot JSON del calendario nel set di input. Nessun fetch di rete.
 - Test scritti per revisione schedule visibile solo dal cutoff di first-seen availability; test NON ESEGUITI. Nessun import/CLI/replay/backtest/CI/MT5/ordine/deployment.
 - Limiti: solo CPI ed Employment Situation BLS; nessun actual release detector, consensus provider, surprise, PCE/FOMC/BEA o news/geopolitica.
+
+## 2026-11-24 — Retrieval esatto della Episodic Memory (A-056)
+
+- Nuovo modulo `src/market_intelligence/episodic_memory.py`: ricerca locale dei `replay-episode/0.1.0` contenuti nei report immutabili di replay.
+- Filtri esatti: strumento, scenario_id, stato, ipotesi e intervallo temporale dei cutoff. Ordinamento per episodio più recente e limite massimo risultati.
+- Verifica che il replay_id corrisponda al digest dei parametri e che ogni episodio punti allo stesso replay sorgente.
+- Nuovo comando CLI `search-replay-memory`; nessun accesso di rete, vector DB o similarity score.
+- Il risultato espone `REPLAY_PARAMETER_ID_MATCHED_CONTENT_NOT_AUTHENTICATED`: l'identità dei parametri è controllata, ma il contenuto del report non è autenticato crittograficamente.
+- Test aggiunti in `tests/test_episodic_memory.py` e coverage CLI in `tests/test_cli.py`. Test NON ESEGUITI.
+- Limiti: ricerca solo su episodi parziali da replay; decisioni/outcome/review possono mancare; non è ancora Historical Case Library completa né memoria semantica/vector.
