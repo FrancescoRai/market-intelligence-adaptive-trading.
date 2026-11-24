@@ -116,16 +116,22 @@ def evaluate_methodology_rules(
     cutoff = _timestamp(as_of, "evidence_graph.as_of")
     graph_tf = evidence_graph.get("timeframe")
     is_multi = graph_tf == "MULTI"
-    if not is_multi and graph_tf != timeframe:
+    if not is_multi and (timeframe == "MULTI" or graph_tf != timeframe):
         raise ValueError("Requested timeframe does not match evidence graph timeframe")
     declared_timeframes = set(evidence_graph.get("timeframes", [])) if is_multi else {timeframe}
-    if is_multi and timeframe not in declared_timeframes:
+    if is_multi and timeframe != "MULTI" and timeframe not in declared_timeframes:
         raise ValueError("Requested timeframe is not declared by the evidence graph")
+    if is_multi and timeframe == "MULTI" and not declared_timeframes:
+        raise ValueError("Multi-timeframe evidence graph declares no timeframes")
 
     nodes = evidence_graph["nodes"]
     for node in nodes:
         if not isinstance(node, dict):
             raise ValueError("Every evidence node must be an object")
+        if not isinstance(node.get("node_id"), str) or not node["node_id"].strip():
+            raise ValueError("Every evidence node requires a stable node_id")
+        if not isinstance(node.get("source_collection"), str) or not node["source_collection"].strip():
+            raise ValueError("Every evidence node requires source_collection")
         available_at = _timestamp(node.get("available_at"), "evidence node available_at")
         if available_at > cutoff:
             raise ValueError("Evidence graph contains future evidence beyond as_of")
@@ -157,9 +163,14 @@ def evaluate_methodology_rules(
         else:
             for predicate in runtime_rule.predicates:
                 predicate_tf = (predicate.timeframe or timeframe).upper()
-                if predicate_tf != timeframe.upper():
-                    # One assessment is scoped to one timeframe. A separate
-                    # assessment must be requested for each timeframe.
+                if predicate_tf == "MULTI":
+                    missing.append(f"{predicate.source_collection}:{predicate.field}@explicit-timeframe-required")
+                    continue
+                if timeframe.upper() != "MULTI" and predicate_tf != timeframe.upper():
+                    missing.append(f"{predicate.source_collection}:{predicate.field}@{predicate_tf}")
+                    continue
+                if is_multi and predicate_tf not in declared_timeframes:
+                    missing.append(f"{predicate.source_collection}:{predicate.field}@{predicate_tf}")
                     continue
                 candidates = [
                     node for node in nodes
