@@ -601,3 +601,14 @@ def test_analyze_features_wires_explicit_bar_volume_profile_proxy():
     assert "bar_volume_profile=bar_volume_profile" in source
     assert '"bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet")' in source
     assert 'analyze.add_argument("--profile-config"' in source
+
+
+def test_analyze_features_wires_session_tpo_proxy():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .tpo_profile import build_session_bar_range_tpo" in source
+    assert "bar_range_tpo = build_session_bar_range_tpo(" in source
+    assert '"bar_range_tpo": bar_range_tpo' in source
+    assert "bar_range_tpo=bar_range_tpo" in source
+    assert '"bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet")' in source
+    assert 'analyze.add_argument("--tpo-config"' in source
