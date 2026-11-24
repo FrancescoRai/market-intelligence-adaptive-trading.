@@ -363,3 +363,10 @@ Esempi di payload (dimostrativi, da sostituire con dati e timestamp reali):
 - `examples/decision_memory/no_trade_session.example.json`
 
 Il secondo esempio collega la sessione alla decisione del primo e usa `NOT_VERIFIED`: non afferma che l'assenza di esecuzioni sia stata riconciliata.
+
+Per consultare i record senza similarity ranking:
+```bash
+miat search-decision-memory --symbol NAS100 --decision-type NO_TRADE --scenario-id amd_distribution --limit 50
+miat search-no-trade-sessions --symbol NAS100 --execution-verification NOT_VERIFIED
+```
+I filtri sono relazionali ed esatti. Il risultato mantiene esplicito se la sessione è NOT_VERIFIED, RECONCILED_ZERO o USER_ATTESTED_ZERO.
