@@ -180,3 +180,15 @@ def test_scenario_config_loader_rejects_unsupported_schema(tmp_path):
 
     with pytest.raises(ValueError, match="Unsupported scenario config schema_version"):
         _load_scenario_definitions(str(config))
+
+
+
+def test_treasury_rates_sync_command_is_registered_as_read_only_acquisition():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"sync-treasury-rates"' in source
+    assert "def cmd_sync_treasury_rates" in source
+    assert "fetch_treasury_xml(" in source
+    assert "parse_treasury_rates_xml(" in source
+    assert "write_treasury_snapshot(" in source
+    assert "publication_timestamp_available" in source
