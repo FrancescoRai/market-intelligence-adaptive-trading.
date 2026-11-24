@@ -89,7 +89,7 @@ def test_rejects_evidence_not_available_at_cutoff(tmp_path):
     record = forecast_record(evidence_refs=[
         {"evidence_id": "future-news", "available_at": "2026-11-24T13:01:00Z"}
     ])
-    with pytest.raises(ForecastLedgerError, match="information cutoff"):
+    with pytest.raises(ForecastLedgerError, match="declared cutoff"):
         record_forecast(tmp_path, record)
 
 
@@ -126,7 +126,7 @@ def test_outcome_evidence_cannot_be_from_after_evaluation_cutoff(tmp_path):
     outcome = outcome_record(evidence_refs=[
         {"evidence_id": "future-observation", "available_at": "2026-11-24T16:02:00Z"}
     ])
-    with pytest.raises(ForecastLedgerError, match="information cutoff"):
+    with pytest.raises(ForecastLedgerError, match="declared cutoff"):
         record_outcome(tmp_path, outcome)
 
 
