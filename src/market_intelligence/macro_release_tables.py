@@ -122,10 +122,13 @@ def _expand_rows(raw_rows: list[list[dict]]) -> list[list[dict]]:
     pending: dict[int, tuple[int, dict]] = {}
     expanded: list[list[dict]] = []
     for raw_row in raw_rows:
-        row_cells: dict[int, dict] = {
-            column: cell for column, (remaining, cell) in pending.items()
-            if remaining > 0
-        }
+        row_cells: dict[int, dict] = {}
+        next_pending: dict[int, tuple[int, dict]] = {}
+        for column, (remaining, cell) in pending.items():
+            row_cells[column] = cell
+            if remaining > 1:
+                next_pending[column] = (remaining - 1, cell)
+
         column = 0
         for cell in raw_row:
             while column in row_cells:
@@ -136,22 +139,16 @@ def _expand_rows(raw_rows: list[list[dict]]) -> list[list[dict]]:
                 target_column = column + offset
                 if target_column in row_cells:
                     raise MacroReleaseTableError("Publisher table spans overlap ambiguously")
-                row_cells[target_column] = {
+                expanded_cell = {
                     "kind": cell["kind"],
                     "text": cell["text"],
                 }
+                row_cells[target_column] = expanded_cell
                 if rowspan > 1:
-                    pending[target_column] = (rowspan - 1, {
-                        "kind": cell["kind"],
-                        "text": cell["text"],
-                    })
+                    next_pending[target_column] = (rowspan - 1, expanded_cell)
             column += colspan
-        for target_column, (remaining, cell) in list(pending.items()):
-            if target_column in row_cells:
-                if remaining <= 1:
-                    pending.pop(target_column, None)
-                else:
-                    pending[target_column] = (remaining - 1, cell)
+
+        pending = next_pending
         if not row_cells:
             continue
         width = max(row_cells) + 1
@@ -166,7 +163,6 @@ def _expand_rows(raw_rows: list[list[dict]]) -> list[list[dict]]:
         row + [{"kind": "EMPTY", "text": ""}] * (width - len(row))
         for row in expanded
     ]
-
 
 def inspect_publisher_tables(payload: bytes) -> dict:
     """Return a stable inventory and bounded preview of all HTML tables."""
