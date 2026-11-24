@@ -364,19 +364,28 @@ def load_bls_release_snapshots(
         if snapshot.get("source_id") != SOURCE_ID:
             raise ReleaseCalendarError(f"BLS release source identity mismatch: {snapshot_path}")
         release_type = snapshot.get("release_type")
-        if release_type not in BLS_RELEASES:
+        if not isinstance(release_type, str) or release_type not in BLS_RELEASES:
             raise ReleaseCalendarError(f"Unknown BLS release type: {snapshot_path}")
         source_url = snapshot.get("source_url")
-        if source_url != BLS_RELEASES[release_type]["url"]:
+        if not isinstance(source_url, str) or source_url != BLS_RELEASES[release_type]["url"]:
             raise ReleaseCalendarError(f"BLS release source URL mismatch: {snapshot_path}")
-        retrieved_at = _utc(
-            datetime.fromisoformat(snapshot["retrieved_at"].replace("Z", "+00:00")),
-            "snapshot retrieved_at",
-        )
+        retrieved_raw = snapshot.get("retrieved_at")
+        if not isinstance(retrieved_raw, str):
+            raise ReleaseCalendarError(f"BLS release retrieval timestamp missing: {snapshot_path}")
+        try:
+            retrieved_at = _utc(
+                datetime.fromisoformat(retrieved_raw.replace("Z", "+00:00")),
+                "snapshot retrieved_at",
+            )
+        except ValueError as exc:
+            raise ReleaseCalendarError(
+                f"BLS release retrieval timestamp invalid: {snapshot_path}"
+            ) from exc
         raw_filename = snapshot.get("raw_filename")
         if (
             not isinstance(raw_filename, str)
             or PurePosixPath(raw_filename).name != raw_filename
+            or Path(raw_filename).name != raw_filename
             or not raw_filename.startswith(f"raw-{release_type.lower()}-")
             or not raw_filename.endswith(".html")
         ):
