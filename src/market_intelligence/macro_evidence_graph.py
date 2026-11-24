@@ -1,0 +1,213 @@
+"""Point-in-time graph for macro observations and deterministic derived features.
+
+This graph is deliberately separate from instrument/timeframe price-action graphs:
+macro series are daily context, not intraday votes or directional trade signals.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+import hashlib
+from typing import Any
+
+
+MACRO_GRAPH_SCHEMA_VERSION = "macro-evidence-graph/0.1.0"
+
+
+def _timestamp(value: Any, field_name: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError(f"{field_name} must be an ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field_name} must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field_name} must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
+
+
+def _node_id(kind: str, identity: str) -> str:
+    digest = hashlib.sha256(f"{kind}:{identity}".encode("utf-8")).hexdigest()
+    return f"macro_ev_{digest[:24]}"
+
+
+def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
+    """Build observation/calculation nodes and explicit DERIVED_FROM edges."""
+    if not isinstance(context, dict):
+        raise ValueError("macro context must be an object")
+    as_of = _timestamp(context.get("as_of"), "as_of")
+    observations = context.get("source_observations")
+    features = context.get("features")
+    if not isinstance(observations, list) or not isinstance(features, list):
+        raise ValueError("macro context must contain source_observations and features lists")
+
+    nodes: list[dict[str, Any]] = []
+    edges: list[dict[str, Any]] = []
+    observation_nodes: dict[str, dict[str, Any]] = {}
+    series_counts: dict[str, int] = {}
+
+    for record in observations:
+        if not isinstance(record, dict):
+            raise ValueError("macro source observations must be objects")
+        identity = record.get("observation_id")
+        if not isinstance(identity, str) or not identity:
+            raise ValueError("macro observation_id is required")
+        if identity in observation_nodes:
+            raise ValueError(f"duplicate macro observation_id: {identity}")
+        if record.get("epistemic_class") != "OBSERVATION":
+            raise ValueError("macro source node must have OBSERVATION epistemic class")
+        if record.get("point_in_time_eligible") is not True:
+            raise ValueError("macro source observation is not point-in-time eligible")
+        available_at = _timestamp(record.get("available_at"), "observation available_at")
+        if available_at > as_of:
+            raise ValueError("macro context contains an observation after as_of")
+        if _timestamp(record.get("retrieved_at"), "observation retrieved_at") < available_at:
+            raise ValueError("macro observation available_at is later than retrieved_at")
+        if record.get("temporal_integrity_status") not in {
+            "FIRST_SEEN_SNAPSHOT_ONLY", "PUBLICATION_TIME_VERIFIED",
+        }:
+            raise ValueError("macro observation temporal integrity is not eligible")
+        try:
+            observation_date = date.fromisoformat(record["observation_date"])
+            value = Decimal(str(record["value"]))
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise ValueError("macro observation date/value is invalid") from exc
+        if not value.is_finite():
+            raise ValueError("macro observation value must be finite")
+        if not all(isinstance(record.get(key), str) and record[key] for key in (
+            "source_id", "series_id", "unit",
+        )):
+            raise ValueError("macro observation source_id, series_id and unit are required")
+
+        node = {
+            "node_id": _node_id("observation", identity),
+            "node_type": "MACRO_OBSERVATION",
+            "source_collection": "macro_observations",
+            "source_identity": identity,
+            "instrument": "US_MACRO",
+            "timeframe": "DAILY",
+            "event_time": observation_date.isoformat(),
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "OBSERVATION",
+            "source": record["source_id"],
+            "detector_version": record.get("schema_version", "UNKNOWN"),
+            "payload": {
+                "observation_id": identity,
+                "source_id": record["source_id"],
+                "series_id": record["series_id"],
+                "observation_date": observation_date.isoformat(),
+                "value": str(value),
+                "unit": record["unit"],
+                "available_at": available_at.isoformat(),
+                "published_at": record.get("published_at"),
+                "availability_basis": record.get("availability_basis"),
+                "temporal_integrity_status": record["temporal_integrity_status"],
+                "source_record_id": record.get("source_record_id"),
+                "source_record_updated_at_raw": record.get("source_record_updated_at_raw"),
+            },
+        }
+        observation_nodes[identity] = node
+        nodes.append(node)
+        series_counts[record["series_id"]] = series_counts.get(record["series_id"], 0) + 1
+
+    feature_ids: set[str] = set()
+    for feature in features:
+        if not isinstance(feature, dict):
+            raise ValueError("macro features must be objects")
+        identity = feature.get("feature_id")
+        if not isinstance(identity, str) or not identity or identity in feature_ids:
+            raise ValueError("macro feature_id must be unique and non-empty")
+        feature_ids.add(identity)
+        if feature.get("epistemic_class") != "CALCULATION":
+            raise ValueError("macro feature node must have CALCULATION epistemic class")
+        available_at = _timestamp(feature.get("available_at"), "feature available_at")
+        if available_at > as_of:
+            raise ValueError("macro context contains a feature after as_of")
+        try:
+            observation_date = date.fromisoformat(feature["observation_date"])
+            value = Decimal(str(feature["value"]))
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise ValueError("macro feature date/value is invalid") from exc
+        if not value.is_finite():
+            raise ValueError("macro feature value must be finite")
+        dependencies = feature.get("derived_from_observation_ids")
+        if not isinstance(dependencies, list) or not dependencies:
+            raise ValueError("macro feature must declare source observation dependencies")
+        if len(set(dependencies)) != len(dependencies):
+            raise ValueError("macro feature dependencies must be unique")
+        dependency_nodes = []
+        for dependency_id in dependencies:
+            dependency = observation_nodes.get(dependency_id)
+            if dependency is None:
+                raise ValueError(f"macro feature references missing observation: {dependency_id}")
+            if dependency["event_time"] != observation_date.isoformat():
+                raise ValueError("macro feature and dependency observation dates must match")
+            if _timestamp(dependency["available_at"], "dependency available_at") > available_at:
+                raise ValueError("macro feature available_at precedes a dependency")
+            dependency_nodes.append(dependency)
+
+        node = {
+            "node_id": _node_id("feature", identity),
+            "node_type": "MACRO_FEATURE",
+            "source_collection": "macro_features",
+            "source_identity": identity,
+            "instrument": "US_MACRO",
+            "timeframe": "DAILY",
+            "event_time": observation_date.isoformat(),
+            "available_at": available_at.isoformat(),
+            "epistemic_class": "CALCULATION",
+            "source": ",".join(sorted(set(feature.get("source_ids", [])))),
+            "detector_version": feature.get("schema_version", "UNKNOWN"),
+            "payload": {
+                "feature_id": identity,
+                "feature_name": feature.get("feature_name"),
+                "value": str(value),
+                "unit": feature.get("unit"),
+                "formula": feature.get("formula"),
+                "dependency_group": feature.get("dependency_group"),
+                "derived_from_observation_ids": sorted(dependencies),
+                "limitations": list(feature.get("limitations") or []),
+            },
+        }
+        nodes.append(node)
+        for dependency in dependency_nodes:
+            source_node_id = node["node_id"]
+            target_node_id = dependency["node_id"]
+            edge_identity = f"{source_node_id}:DERIVED_FROM:{target_node_id}"
+            edges.append({
+                "edge_id": _node_id("edge", edge_identity),
+                "source_node_id": source_node_id,
+                "target_node_id": target_node_id,
+                "relation": "DERIVED_FROM",
+                "basis": "EXPLICIT_OBSERVATION_ID_DEPENDENCY",
+            })
+
+    nodes.sort(key=lambda item: (item["available_at"], item["node_id"]))
+    edges.sort(key=lambda item: item["edge_id"])
+    return {
+        "schema_version": MACRO_GRAPH_SCHEMA_VERSION,
+        "scope": "US_MACRO_DAILY",
+        "instrument": "US_MACRO",
+        "timeframe": "DAILY",
+        "as_of": as_of.isoformat(),
+        "node_count": len(nodes),
+        "edge_count": len(edges),
+        "source_coverage": {
+            "macro_observations": {
+                "eligible_rows": len(observation_nodes),
+                "included_nodes": len(observation_nodes),
+                "series_counts": dict(sorted(series_counts.items())),
+            },
+            "macro_features": {
+                "eligible_rows": len(feature_ids),
+                "included_nodes": len(feature_ids),
+            },
+        },
+        "nodes": nodes,
+        "edges": edges,
+        "relationship_policy": {
+            "directional_interpretation": "NOT_INFERRED",
+            "causality": "NOT_INFERRED",
+            "feature_dependencies": "EXPLICIT_ONLY",
+        },
+    }
