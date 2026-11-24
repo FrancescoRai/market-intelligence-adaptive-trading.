@@ -1780,3 +1780,4 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiunta dipendenza tzdata>=2024.1 per garantire ZoneInfo America/New_York su Windows senza database IANA di sistema.
 - Test aggiunto per September/Sept.; NON ESEGUITO. Nessuna installazione dipendenze o import.
 - Audit A-045 in docs/37; docs/02, docs/17 e tests README aggiornati.
+- Ulteriore hardening: loader verifica che nomi file snapshot/raw corrispondano a retrieval timestamp e SHA-256; rifiuta due snapshot della stessa pagina con timestamp identico per non rendere ambiguo l'ordine. Nessun test eseguito.
