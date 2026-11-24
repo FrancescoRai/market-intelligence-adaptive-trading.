@@ -530,7 +530,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
         for field in (
             "event_id", "event_version_id", "release_verification_id",
             "metric_id", "measure_definition", "unit", "reference_period",
-            "seasonal_adjustment", "rate_basis", "publisher", "publisher_source_id",
+            "publisher_release_reference_period", "seasonal_adjustment",
+            "rate_basis", "publisher", "publisher_source_id",
             "source_reference", "source_evidence_sha256", "extraction_method",
             "extractor_version",
         ):
@@ -571,7 +572,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             or release_payload["source_url"] != record["source_reference"]
             or release_payload["publisher"] != record["publisher"]
             or release_node["source"] != record["publisher_source_id"]
-            or release_payload["reference_period"] != record["reference_period"]
+            or release_payload["reference_period"] != record["publisher_release_reference_period"]
         ):
             raise ValueError("macro actual observation provenance conflicts with its verified release")
         if available_at < _timestamp(release_node["available_at"], "verified release available_at"):
@@ -635,6 +636,7 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 "seasonal_adjustment": record["seasonal_adjustment"],
                 "rate_basis": record["rate_basis"],
                 "release_stage": stage,
+                "publisher_release_reference_period": record["publisher_release_reference_period"],
                 "revision_number": revision_number,
                 "supersedes_actual_observation_id": record.get("supersedes_actual_observation_id"),
                 "publisher": record["publisher"],
