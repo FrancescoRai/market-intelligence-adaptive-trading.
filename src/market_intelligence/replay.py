@@ -35,6 +35,93 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def _build_macro_graph_at(
+    observations: list[dict[str, Any]],
+    *,
+    cutoff: str,
+) -> dict[str, Any]:
+    """Build a separate Treasury/BLS graph using only observations known by cutoff."""
+    from .bls_data import SOURCE_ID as BLS_SOURCE_ID
+    from .bls_features import build_bls_macro_features
+    from .macro_evidence_graph import build_macro_evidence_graph
+    from .macro_features import build_treasury_curve_features
+    from .treasury_rates import SOURCE_ID as TREASURY_SOURCE_ID
+
+    if not isinstance(observations, list):
+        raise ValueError("macro_observations must be a list")
+    supported_sources = {TREASURY_SOURCE_ID, BLS_SOURCE_ID}
+    unknown_sources = {
+        item.get("source_id") for item in observations
+        if not isinstance(item, dict) or item.get("source_id") not in supported_sources
+    }
+    if unknown_sources:
+        raise ValueError(f"Unsupported macro replay sources: {sorted(str(item) for item in unknown_sources)}")
+
+    treasury_records = [
+        item for item in observations if item.get("source_id") == TREASURY_SOURCE_ID
+    ]
+    bls_records = [
+        item for item in observations if item.get("source_id") == BLS_SOURCE_ID
+    ]
+    treasury_context = build_treasury_curve_features(treasury_records, as_of=cutoff)
+    bls_context = build_bls_macro_features(bls_records, as_of=cutoff)
+
+    cutoff_utc = _utc(cutoff, "macro cutoff")
+    known_bls_records = [
+        item for item in bls_records
+        if _utc(item.get("available_at"), "BLS available_at") <= cutoff_utc
+    ]
+    context = {
+        "as_of": cutoff_utc.isoformat(),
+        "source_observations": (
+            treasury_context["source_observations"] + known_bls_records
+        ),
+        "features": treasury_context["features"] + bls_context["features"],
+    }
+    return build_macro_evidence_graph(context)
+
+
+def _macro_graph_summary(graph: dict[str, Any]) -> dict[str, Any]:
+    """Keep replay artifacts compact while retaining a reproducible graph identity."""
+    features = [
+        node for node in graph["nodes"]
+        if node.get("node_type") == "MACRO_FEATURE"
+    ]
+    latest_by_name: dict[str, dict[str, Any]] = {}
+    for node in features:
+        payload = node.get("payload", {})
+        name = payload.get("feature_name")
+        if not isinstance(name, str):
+            continue
+        previous = latest_by_name.get(name)
+        if previous is None or node["event_time"] > previous["event_time"]:
+            latest_by_name[name] = {
+                "feature_name": name,
+                "observation_date": node["event_time"],
+                "available_at": node["available_at"],
+                "value": payload.get("value"),
+                "unit": payload.get("unit"),
+                "formula": payload.get("formula"),
+                "derived_from_observation_ids": payload.get(
+                    "derived_from_observation_ids", []
+                ),
+            }
+    return {
+        "schema_version": graph["schema_version"],
+        "scope": graph["scope"],
+        "as_of": graph["as_of"],
+        "node_count": graph["node_count"],
+        "edge_count": graph["edge_count"],
+        "node_ids": [node["node_id"] for node in graph["nodes"]],
+        "sha256": _sha256(_canonical(graph)),
+        "source_coverage": graph["source_coverage"],
+        "latest_features": sorted(
+            latest_by_name.values(), key=lambda item: item["feature_name"]
+        ),
+        "relationship_policy": graph["relationship_policy"],
+    }
+
+
 def build_scenario_replay(
     *,
     instrument: str,
@@ -48,6 +135,7 @@ def build_scenario_replay(
     step_bars: int = 1,
     max_snapshots: int = 2000,
     input_hashes: dict[str, str] | None = None,
+    macro_observations: list[dict[str, Any]] | None = None,
 ) -> dict:
     """Replay scenarios at closed-bar availability times without future graph nodes."""
     if not isinstance(instrument, str) or not instrument.strip():
@@ -65,6 +153,8 @@ def build_scenario_replay(
         raise ValueError("max_snapshots must be a positive integer")
     if not scenario_definitions:
         raise ValueError("Causal replay requires at least one scenario definition")
+    if macro_observations is not None and not isinstance(macro_observations, list):
+        raise ValueError("macro_observations must be a list when supplied")
     if set(timeframe_frames) != set(evidence_graphs):
         missing = sorted(set(timeframe_frames).difference(evidence_graphs))
         extra = sorted(set(evidence_graphs).difference(timeframe_frames))
@@ -106,6 +196,10 @@ def build_scenario_replay(
             evidence_graphs, as_of=context["as_of"], instrument=instrument,
         )
         scenarios = evaluate_scenarios(graph, scenario_definitions)
+        macro_graph = (
+            _build_macro_graph_at(macro_observations, cutoff=cutoff_iso)
+            if macro_observations is not None else None
+        )
         for scenario in scenarios:
             scenario_counts = status_counts.setdefault(scenario["scenario_id"], {})
             scenario_counts[scenario["status"]] = scenario_counts.get(scenario["status"], 0) + 1
@@ -122,6 +216,12 @@ def build_scenario_replay(
                 "node_ids": [node["node_id"] for node in graph["nodes"]],
                 "sha256": _sha256(_canonical(graph)),
             },
+            "macro_context": (
+                _macro_graph_summary(macro_graph) if macro_graph is not None else {
+                    "status": "NOT_INCLUDED",
+                    "reason": "No macro archive was supplied to this replay.",
+                }
+            ),
             "scenarios": scenarios,
         })
 
@@ -133,6 +233,7 @@ def build_scenario_replay(
         "step_bars": step_bars,
         "scenario_definitions_sha256": _sha256(_canonical(scenario_definitions)),
         "input_hashes": dict(sorted((input_hashes or {}).items())),
+        "macro_observations_included": macro_observations is not None,
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
     return {
@@ -146,6 +247,8 @@ def build_scenario_replay(
         "limitations": [
             "Replay uses archived evidence graph nodes and their stored available_at semantics.",
             "It does not re-fetch or reconstruct missing historical source vintages.",
+            "Treasury/BLS observations use first-seen system availability; original release timestamps and unavailable historical vintages are not reconstructed.",
+            "Macro context remains a separate evidence graph; it is not merged into technical evidence or interpreted directionally.",
             "Scenario status is not a trade, order, P&L or profitability result.",
             "No majority voting, probability, score or edge is calculated.",
         ],
