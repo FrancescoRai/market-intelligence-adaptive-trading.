@@ -104,3 +104,29 @@ def test_ledger_bridge_rejects_future_evidence_and_historical_issuance():
         build_scenario_ledger_records(
             context, definitions, issued_at="2026-11-24T12:59:00Z"
         )
+
+
+
+def test_ledger_bridge_rejects_unknown_scenario_status():
+    context, definitions = context_with_scenarios([("breakout", "MAYBE")])
+    import pytest
+    with pytest.raises(ValueError, match="Unsupported scenario status"):
+        build_scenario_ledger_records(
+            context, definitions, issued_at="2026-11-24T13:01:00Z"
+        )
+
+
+def test_forecast_snapshot_preserves_evaluation_and_all_evidence_ids():
+    context, definitions = context_with_scenarios([("breakout", "ACTIVE")])
+    context["evidence_graph"]["nodes"].append({
+        "node_id": "ev_second",
+        "available_at": "2026-11-24T12:58:00Z",
+    })
+    record = build_scenario_ledger_records(
+        context, definitions, issued_at="2026-11-24T13:01:00Z"
+    )[0]
+    assert {item["evidence_id"] for item in record["evidence_refs"]} == {
+        "ev_trigger", "ev_second"
+    }
+    assert record["context_refs"]["evidence_node_count"] == 2
+    assert record["evaluation"] == definitions[0]["evaluation"]
