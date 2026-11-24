@@ -372,3 +372,5 @@ miat search-no-trade-sessions --symbol NAS100 --execution-verification NOT_VERIF
 I filtri sono relazionali ed esatti. Il risultato mantiene esplicito se la sessione è NOT_VERIFIED, RECONCILED_ZERO o USER_ATTESTED_ZERO.
 
 La ricerca `search-replay-memory` include anche i collegamenti esatti ai record Decision Memory e alle No-Trade Sessions quando coincidono replay ID, scenario, strumento e intervallo temporale. Il collegamento è query-time e non modifica i report storici immutabili.
+
+Quando una decisione collegata contiene `forecast_refs`, la vista dell'episodio include anche il Forecast Ledger e gli outcome associati. Il collegamento è esplicito tramite ID; gli outcome di condizione non vengono interpretati come redditività o edge.
