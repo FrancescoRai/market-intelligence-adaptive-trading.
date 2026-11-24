@@ -577,3 +577,15 @@ def test_analysis_commands_expose_methodology_config_and_runtime():
     assert "_load_methodology_runtime_rules(args.methodologies_config)" in source
     assert "evaluate_methodology_rules(" in source
     assert "methodology_assessments=methodology_assessments" in source
+
+
+
+def test_analyze_features_integrates_session_vwap_when_session_config_is_supplied():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[source.index("def cmd_analyze_features"):source.index("def cmd_analyze_mtf")]
+    assert "from .vwap import build_session_vwap" in command
+    assert 'volume_type="BROKER_TICK_VOLUME"' in command
+    assert '"vwap_references": vwap_references' in command
+    assert "vwap_references=vwap_references" in command
+    assert '"vwap_references.parquet"' in command
