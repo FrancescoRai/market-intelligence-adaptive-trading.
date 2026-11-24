@@ -1379,3 +1379,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Nessun test/import/lint/CI/Actions/replay/backtest/MT5/ordine eseguito. Nessun database locale aperto o modificato.
 - Stato: A-015 ancora NON VALIDATO/NON CHIUSO; A-016 bloccato; docs/17 §32.4 NON CHIUSO.
 - Prossima attività: implementare il controllo DDL per rilevare CHECK e constraint inattesi senza introdurre falsi mismatch tra gli schemi storici; aggiungere test deterministico, senza eseguirlo.
+
+
+### A-015 — rilevamento vincoli CHECK
+
+- Aggiunto controllo del DDL tabella in `sqlite_master` per rifiutare token CHECK effettivi, ignorando literal/identificatori quotati e commenti SQL.
+- Aggiunto test con schema legacy che conserva colonne/indici ma introduce un CHECK aggiuntivo; deve fallire senza mutazioni.
+- Commit runtime: `56ea12d51caea54f19e6ea016a809d0fe247363b`; commit test: `9baa68f0807774537d002d526c09c50212871b41`.
+- Test NON eseguito. Il controllo è mirato a CHECK e non sostituisce ancora il confronto canonico integrale del DDL.
+- A-015 resta NON VALIDATO/NON CHIUSO; A-016 bloccato. Nessun test/import/lint/CI/Actions/MT5/replay/backtest/ordine eseguito.
