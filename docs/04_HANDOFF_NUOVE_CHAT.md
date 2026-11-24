@@ -2029,3 +2029,8 @@ Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/eve
 5. Collegare gli eventi macro a scenario/event-risk engine senza trasformarli in bias direzionale.
 
 Visione invariata: sistema completo Market Intelligence + Adaptive Trading per XAUUSD/Nasdaq, macro/Fed/event risk, intermarket, research/crowd intelligence, metodologie multiple, scenari, Forecast Ledger e Risk Engine deterministico.
+
+### Hardening A-044
+
+- Il calendario distingue la cronologia delle revisioni dal set corrente dell'ultima pagina BLS acquisita. Le prossime release usano il set corrente; l'assenza dalla pagina non viene etichettata come cancellazione.
+- Endpoint Employment Situation corretto al path canonico `empSit.htm` (case-sensitive). Nessun fetch live.
