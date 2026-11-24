@@ -256,3 +256,12 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - CLI: forecast-report [--output PATH]. The report is descriptive, not predictive probability or strategy performance.
 - No P&L, win rate, expectancy, profit factor, drawdown, costs, spread or slippage are calculated.
 - Tests are in tests/test_forecast_analytics.py and tests/test_cli.py; authored but NOT EXECUTED.
+
+### Causal Scenario Replay — macro point-in-time extension
+
+- `replay.py` optionally accepts the local Treasury/BLS observation archives and rebuilds a separate `US_MACRO_DAILY` Evidence Graph at each technical replay cutoff.
+- Treasury curve features and BLS CPI/payroll level-change features are recalculated using only observations whose first-seen `available_at` is no later than the cutoff.
+- Each replay snapshot stores macro graph scope, counts, node IDs, SHA-256, source coverage and latest features with explicit dependencies. The macro graph is never merged into technical evidence or converted into a directional vote.
+- `replay-scenarios` loads local Treasury/BLS archives and hashes the archived files as replay inputs. It performs no network fetch.
+- Tests cover empty archives, omitted macro domain and BLS observation visibility at its first-seen availability cutoff; authored but NOT EXECUTED.
+- Limitations: Treasury/BLS only; first-seen system availability rather than original release timestamps; no missing historical vintage reconstruction; BLS release calendar, actual publication detector, consensus/surprise, news, geopolitics, options/flow and corporate events are not included. This remains scenario-state replay, not a P&L backtest or evidence of edge.
