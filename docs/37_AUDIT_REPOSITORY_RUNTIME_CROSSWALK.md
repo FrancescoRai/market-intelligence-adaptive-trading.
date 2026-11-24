@@ -1239,3 +1239,6 @@ Gli snapshot futuri vengono comunque letti e verificati come file, ma non entran
 **Limiti:** il calendario non prova la pubblicazione effettiva; actual_published_at resta null. Sono supportate solo le pagine BLS CPI/Employment Situation. BLS ICS non è stato usato perché non verificabile nel parser web; BEA schedule non è ancora implementato; consenso non disponibile. Source Registry resta DISCOVERED.
 
 **Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+
+**Ulteriore hardening A-044:** il loader distingue la storia delle versioni dal set corrente pubblicato nell'ultima snapshot nota per ogni pagina. `analyze-macro` costruisce le prossime release soltanto dal set corrente, evitando che un evento scomparso dalla pagina continui a essere mostrato come imminente. L'assenza non viene etichettata come cancellazione; serve evidenza esplicita.
