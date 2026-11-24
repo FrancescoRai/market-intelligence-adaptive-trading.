@@ -160,13 +160,15 @@ def validate_macro_actual_observation(record: dict) -> dict:
         pass
     elif extraction_method == "PUBLISHER_HTML_TABLE_EXACT_CELL":
         for field in (
-            "table_id", "table_fingerprint", "table_caption", "row_label",
+            "table_id", "table_fingerprint", "row_label",
             "column_header", "raw_cell_text", "extractor_version",
         ):
             if not isinstance(result.get(field), str) or not result[field]:
                 raise MacroActualLedgerError(f"{field} is required for exact table extraction")
         if not re.fullmatch(r"tbl_[0-9]{3,6}_[a-f0-9]{16}", result["table_id"]):
             raise MacroActualLedgerError("table_id is invalid")
+        if "table_caption" in result and not isinstance(result["table_caption"], str):
+            raise MacroActualLedgerError("table_caption must be a string when supplied")
         if not _SHA256.fullmatch(result["table_fingerprint"]):
             raise MacroActualLedgerError("table_fingerprint must be a SHA-256 digest")
         for field in ("table_ordinal", "row_index", "column_index", "header_row_index"):
