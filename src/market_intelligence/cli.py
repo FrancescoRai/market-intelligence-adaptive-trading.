@@ -213,6 +213,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "fair_value_gaps": fvg_events,
                 "fvg_interactions": fvg_interactions,
                 "liquidity_pools": swing_pools,
+                "liquidity_state_events": liquidity_states,
+                "reference_levels": all_reference_levels,
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
