@@ -179,6 +179,9 @@ def validate_macro_actual_observation(record: dict) -> dict:
                 raise MacroActualLedgerError(f"{field} must be a non-negative integer")
         if result["table_ordinal"] < 1:
             raise MacroActualLedgerError("table_ordinal must be positive")
+        expected_table_id = f"tbl_{result['table_ordinal']:03d}_{result['table_fingerprint'][:16]}"
+        if result["table_id"] != expected_table_id:
+            raise MacroActualLedgerError("table_id does not match its ordinal and fingerprint")
         if result.get("numeric_prefix") not in {"", "$"}:
             raise MacroActualLedgerError("numeric_prefix is unsupported")
         if result.get("numeric_suffix") not in {"", "%"}:
