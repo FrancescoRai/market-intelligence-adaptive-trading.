@@ -2069,3 +2069,6 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test aggiunti: `tests/test_macro_actual_ledger.py`, `tests/test_macro_evidence_graph.py`, `tests/test_cli.py`. NON ESEGUITI.
 - Commit principali: ledger `304f84d`, timestamp ingestion `0d44277`; CLI `76ea887`, `ad13774`, `cb76454`, hardening `5303efd`, `91a78a5`; graph `e9b1fd0`, `06d2185`, `2c3095d`, `23aa8b0`; test `ee31c11`, `d4ef00e`, `ee6bb36`, `d59173f`, `223973b`, `2dd65ff`, `81d4eee`, `79aef74`, `487bff8`.
 - Nessun test/import/lint/CLI/rete/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+**Period semantics:** actual observations now distinguish `reference_period` (period measured) from `publisher_release_reference_period` (period/report of the publisher page). A later release can publish a revision for an earlier measured period; the two dates/period identifiers are not conflated. The graph checks the publisher period against the linked release record.
