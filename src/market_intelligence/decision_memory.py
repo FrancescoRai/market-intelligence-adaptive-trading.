@@ -111,13 +111,13 @@ def validate_decision(record: dict) -> dict:
     if result["recorded_at"] < result["decision_at"]:
         raise DecisionMemoryError("recorded_at cannot precede decision_at")
     decision_type = result.get("decision_type")
-    if decision_type not in _DECISION_TYPES:
+    if not isinstance(decision_type, str) or decision_type not in _DECISION_TYPES:
         raise DecisionMemoryError("Unsupported decision_type")
     actor = result.get("actor")
     if not isinstance(actor, dict):
         raise DecisionMemoryError("actor must be an object")
     actor_type = actor.get("type")
-    if actor_type not in {"HUMAN", "SYSTEM", "HYBRID"}:
+    if not isinstance(actor_type, str) or actor_type not in {"HUMAN", "SYSTEM", "HYBRID"}:
         raise DecisionMemoryError("actor.type must be HUMAN, SYSTEM or HYBRID")
     result["actor"] = {
         **actor,
@@ -155,10 +155,10 @@ def validate_decision(record: dict) -> dict:
         if not isinstance(result.get(field), dict):
             raise DecisionMemoryError(f"{field} must be an object")
     risk = result["risk_assessment"]
-    if risk.get("status") not in _RISK_STATES:
+    if not isinstance(risk.get("status"), str) or risk.get("status") not in _RISK_STATES:
         raise DecisionMemoryError("risk_assessment.status is unsupported")
     authorization = result["authorization"]
-    if authorization.get("status") not in _AUTHORIZATION_STATES:
+    if not isinstance(authorization.get("status"), str) or authorization.get("status") not in _AUTHORIZATION_STATES:
         raise DecisionMemoryError("authorization.status is unsupported")
     if authorization["status"] == "APPROVED_EXTERNALLY":
         _nonempty(authorization.get("approval_reference"), "authorization.approval_reference")
@@ -197,7 +197,7 @@ def validate_no_trade_session(record: dict) -> dict:
         raise DecisionMemoryError("decision_ids must be unique")
     result["decision_ids"] = normalized_ids
     verification = result.get("execution_verification")
-    if not isinstance(verification, dict) or verification.get("status") not in _EXECUTION_VERIFICATION:
+    if not isinstance(verification, dict) or not isinstance(verification.get("status"), str) or verification.get("status") not in _EXECUTION_VERIFICATION:
         raise DecisionMemoryError("execution_verification.status is unsupported")
     verification_refs = verification.get("evidence_refs", [])
     result["execution_verification"] = {
@@ -254,6 +254,22 @@ def _write(path: Path, payload: dict) -> Path:
 
 def record_decision(root: str | Path, record: dict) -> Path:
     validated = validate_decision(record)
+    if validated["forecast_refs"]:
+        from .forecast_ledger import ForecastLedgerError, load_forecast
+
+        for reference in validated["forecast_refs"]:
+            try:
+                forecast = load_forecast(root, reference["forecast_id"])
+            except (ForecastLedgerError, OSError) as exc:
+                raise DecisionMemoryError(
+                    f"Decision references an unavailable forecast: {reference['forecast_id']}"
+                ) from exc
+            if forecast["instrument"].strip().upper() != validated["instrument"]:
+                raise DecisionMemoryError("Referenced forecast instrument differs from decision")
+            if forecast["issued_at"] > validated["decision_at"]:
+                raise DecisionMemoryError("Decision cannot reference a forecast issued in its future")
+            if forecast["information_cutoff"] > validated["information_cutoff"]:
+                raise DecisionMemoryError("Referenced forecast contains information after decision cutoff")
     return _write(Path(root) / "decisions" / f"{validated['decision_id']}.json", validated)
 
 
@@ -281,8 +297,14 @@ def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[d
 
 def record_no_trade_session(root: str | Path, record: dict) -> Path:
     validated = validate_no_trade_session(record)
+    start_at = validated["session_start_at"]
+    end_at = validated["session_end_at"]
     for decision_id in validated["decision_ids"]:
-        load_decision(root, decision_id)
+        decision = load_decision(root, decision_id)
+        if decision["instrument"] != validated["instrument"]:
+            raise DecisionMemoryError("No-trade session decision instrument mismatch")
+        if not start_at <= decision["decision_at"] <= end_at:
+            raise DecisionMemoryError("No-trade session contains a decision outside its interval")
     return _write(
         Path(root) / "no_trade_sessions" / f"{validated['session_id']}.json",
         validated,
