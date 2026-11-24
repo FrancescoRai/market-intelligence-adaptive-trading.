@@ -1677,3 +1677,15 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Il componente non valuta posizioni aperte, pending orders, margine, rischio aggregato, drawdown, perdita giornaliera, correlazioni o spread. Non è Risk Gate completo e non può autorizzare ordini.
 - Persistenza snapshot: solo contratto docs/40, non implementata. A-015 ancora non validato; nessuna migrazione v4.
 - Prossima attività: review statica del nuovo sizing e dei test, correggere eventuali difetti senza eseguire test; poi progettare la composizione del Risk Gate (non la execution). Nessun MT5, test/import/lint/CI o ordine senza autorizzazione.
+
+
+
+### Aggiornamento 2026-11-24 — Risk Gate Portfolio Admission
+
+- Nuovo contratto: `docs/41_RISK_GATE_PORTFOLIO_ADMISSION_CONTRACT.md`.
+- Il Gate è distinto da candidate sizing e Execution Engine. Output consentiti: ELIGIBLE_FOR_EXECUTION_REVIEW (non APPROVED), BLOCKED, INSUFFICIENT_DATA, HUMAN_REVIEW_REQUIRED.
+- Deve controllare tutte le posizioni aperte e i pending orders, rischio per trade/simbolo/portafoglio, margine post-trade, daily loss, drawdown, limiti numero posizioni, freshness/skew e lineage.
+- Gap da costruire: PendingOrderExposureSnapshot; margin estimator post-trade verificato per broker/simbolo; daily P&L/high-water-mark ledger; costi residui per posizione; Risk Gate Policy esplicita approvata. Senza questi input il Gate deve fail-closed e non può emettere ELIGIBLE_FOR_EXECUTION_REVIEW.
+- **Non implementare ora il runtime:** docs/17 §32.4 è NON CHIUSO e vieta modifiche runtime/adapter prima dell'approvazione documentale complessiva. Questa tranche aggiunge solo il contratto e allinea la roadmap.
+- Divieti invariati: no test/import/lint/replay/backtest senza autorizzazione, no CI/Actions, no chiamate MT5, no ordini/trading. A-015 non validato; docs/40 resta solo specifica.
+- Prossimo passo: formalizzare i contratti mancanti (pending orders, margin estimation, daily risk ledger) e allineare il gate documentale; non creare un Gate runtime anticipato.
