@@ -36,7 +36,7 @@ BLS_RELEASES = {
         "expected_time": "08:30 AM",
     },
     "EMPLOYMENT_SITUATION": {
-        "url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+        "url": "https://www.bls.gov/schedule/news_release/empSit.htm",
         "title": "Employment Situation",
         "event_code": "BLS_EMPLOYMENT_SITUATION",
         "expected_time": "08:30 AM",
