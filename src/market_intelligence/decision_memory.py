@@ -252,14 +252,14 @@ def _write(path: Path, payload: dict) -> Path:
     return path
 
 
-def _validate_forecast_links(root: str | Path, decision: dict) -> None:
+def _validate_forecast_links(forecast_root: str | Path, decision: dict) -> None:
     if not decision["forecast_refs"]:
         return
     from .forecast_ledger import ForecastLedgerError, load_forecast
 
     for reference in decision["forecast_refs"]:
         try:
-            forecast = load_forecast(root, reference["forecast_id"])
+            forecast = load_forecast(forecast_root, reference["forecast_id"])
         except (ForecastLedgerError, OSError) as exc:
             raise DecisionMemoryError(
                 f"Decision references an unavailable forecast: {reference['forecast_id']}"
@@ -272,33 +272,48 @@ def _validate_forecast_links(root: str | Path, decision: dict) -> None:
             raise DecisionMemoryError("Referenced forecast contains information after decision cutoff")
 
 
-def _validate_session_links(root: str | Path, session: dict) -> None:
+def _validate_session_links(root: str | Path, session: dict, *, forecast_root: str | Path | None = None) -> None:
     start_at = session["session_start_at"]
     end_at = session["session_end_at"]
     for decision_id in session["decision_ids"]:
-        decision = load_decision(root, decision_id)
+        decision = load_decision(root, decision_id, forecast_root=forecast_root)
         if decision["instrument"] != session["instrument"]:
             raise DecisionMemoryError("No-trade session decision instrument mismatch")
         if not start_at <= decision["decision_at"] <= end_at:
             raise DecisionMemoryError("No-trade session contains a decision outside its interval")
 
 
-def record_decision(root: str | Path, record: dict) -> Path:
+def record_decision(
+    root: str | Path,
+    record: dict,
+    *,
+    forecast_root: str | Path | None = None,
+) -> Path:
     validated = validate_decision(record)
-    _validate_forecast_links(root, validated)
+    _validate_forecast_links(forecast_root if forecast_root is not None else root, validated)
     return _write(Path(root) / "decisions" / f"{validated['decision_id']}.json", validated)
 
 
-def load_decision(root: str | Path, decision_id: str) -> dict:
+def load_decision(
+    root: str | Path,
+    decision_id: str,
+    *,
+    forecast_root: str | Path | None = None,
+) -> dict:
     safe_id = _id(decision_id, "decision_id")
     payload = _read(Path(root) / "decisions" / f"{safe_id}.json")
     if validate_decision(payload) != payload:
         raise DecisionMemoryError("Stored decision is not normalized")
-    _validate_forecast_links(root, payload)
+    _validate_forecast_links(forecast_root if forecast_root is not None else root, payload)
     return payload
 
 
-def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[dict]:
+def list_decisions(
+    root: str | Path,
+    *,
+    instrument: str | None = None,
+    forecast_root: str | Path | None = None,
+) -> list[dict]:
     directory = Path(root) / "decisions"
     if not directory.exists():
         return []
@@ -307,31 +322,46 @@ def list_decisions(root: str | Path, *, instrument: str | None = None) -> list[d
         payload = _read(path)
         if validate_decision(payload) != payload:
             raise DecisionMemoryError(f"Stored decision is not normalized: {path}")
-        _validate_forecast_links(root, payload)
+        _validate_forecast_links(forecast_root if forecast_root is not None else root, payload)
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
 
 
-def record_no_trade_session(root: str | Path, record: dict) -> Path:
+def record_no_trade_session(
+    root: str | Path,
+    record: dict,
+    *,
+    forecast_root: str | Path | None = None,
+) -> Path:
     validated = validate_no_trade_session(record)
-    _validate_session_links(root, validated)
+    _validate_session_links(root, validated, forecast_root=forecast_root)
     return _write(
         Path(root) / "no_trade_sessions" / f"{validated['session_id']}.json",
         validated,
     )
 
 
-def load_no_trade_session(root: str | Path, session_id: str) -> dict:
+def load_no_trade_session(
+    root: str | Path,
+    session_id: str,
+    *,
+    forecast_root: str | Path | None = None,
+) -> dict:
     safe_id = _id(session_id, "session_id")
     payload = _read(Path(root) / "no_trade_sessions" / f"{safe_id}.json")
     if validate_no_trade_session(payload) != payload:
         raise DecisionMemoryError("Stored no-trade session is not normalized")
-    _validate_session_links(root, payload)
+    _validate_session_links(root, payload, forecast_root=forecast_root)
     return payload
 
 
-def list_no_trade_sessions(root: str | Path, *, instrument: str | None = None) -> list[dict]:
+def list_no_trade_sessions(
+    root: str | Path,
+    *,
+    instrument: str | None = None,
+    forecast_root: str | Path | None = None,
+) -> list[dict]:
     directory = Path(root) / "no_trade_sessions"
     if not directory.exists():
         return []
