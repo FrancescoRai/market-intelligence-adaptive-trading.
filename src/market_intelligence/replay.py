@@ -15,7 +15,12 @@ from .scenario_engine import evaluate_scenarios
 
 
 def _utc(value: str, field: str) -> pd.Timestamp:
-    timestamp = pd.Timestamp(value)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty timezone-aware timestamp")
+    try:
+        timestamp = pd.Timestamp(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be a valid timezone-aware timestamp") from exc
     if timestamp.tzinfo is None:
         raise ValueError(f"{field} must be timezone-aware")
     return timestamp.tz_convert("UTC")
@@ -49,10 +54,12 @@ def _build_macro_graph_at(
 
     if not isinstance(observations, list):
         raise ValueError("macro_observations must be a list")
+    if not all(isinstance(item, dict) for item in observations):
+        raise ValueError("macro observation records must be objects")
     supported_sources = {TREASURY_SOURCE_ID, BLS_SOURCE_ID}
     unknown_sources = {
         item.get("source_id") for item in observations
-        if not isinstance(item, dict) or item.get("source_id") not in supported_sources
+        if item.get("source_id") not in supported_sources
     }
     if unknown_sources:
         raise ValueError(f"Unsupported macro replay sources: {sorted(str(item) for item in unknown_sources)}")
