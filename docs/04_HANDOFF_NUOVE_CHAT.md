@@ -2662,3 +2662,5 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Non confondere con trade-level Volume-at-Price o TPO/Market Profile. Il volume di ogni barra è assegnato a un solo prezzo rappresentativo; MT5 tick volume è broker-specific.
 - Test aggiunti ma NON ESEGUITI. Nessun CLI/import/backtest/Actions/MT5/ordine eseguito.
 - GAP-D01 ancora aperto. Mancano feed trade-level, TPO, composite profile, IB, HVN/LVN, lifecycle e validazione incrementale.
+
+- Hardening A-072: session window a durata zero rifiutata; ID del profilo ora cambia anche al variare di timezone/confini sessione; Evidence Graph riceve source e detector_version. Ultimo commit noto: `fa1753692a14e4d2ad97cc5bd1c0052834e776ab`.
