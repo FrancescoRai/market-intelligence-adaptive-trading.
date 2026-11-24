@@ -305,8 +305,14 @@ def load_treasury_snapshots(root: Path) -> tuple[list[dict], dict]:
             expected_prefix = "TREASURY_NOMINAL_" if metadata.get("curve") == "nominal" else "TREASURY_REAL_"
             if not str(record.get("series_id", "")).startswith(expected_prefix):
                 raise TreasuryFeedError(f"Series/curve mismatch in {snapshot_path}")
-            if record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY":
-                raise TreasuryFeedError(f"Unexpected temporal status in {snapshot_path}")
+            if (
+                record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY"
+                or record.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM"
+                or record.get("published_at") is not None
+                or record.get("point_in_time_eligible") is not True
+                or record.get("epistemic_class") != "OBSERVATION"
+            ):
+                raise TreasuryFeedError(f"Unexpected temporal/epistemic status in {snapshot_path}")
             if record.get("observation_id") != stable_observation_id(record):
                 raise TreasuryFeedError(f"Observation identity mismatch in {snapshot_path}")
             records.append(record)
