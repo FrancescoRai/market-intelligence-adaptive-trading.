@@ -1555,3 +1555,10 @@ Static review only. No tests/imports/lint/CLI/replay/backtest/network/CI/Actions
 ### A-061 provenance note
 
 The consensus ledger requires `source_reference`. Current CLI hashes canonical normalized input fields (`source_payload_hash_basis=NORMALIZED_INPUT_FIELDS`), not raw provider HTTP bytes. Provider-updated timestamps are source-declared only; first_seen_at is assigned locally. `source_family_count` is optional and distinct from provider count. No provider raw-response adapter is active.
+
+
+### A-061 static hardening follow-up
+
+- Il valore consensus è ora obbligatoriamente una stringa decimale; float binari rifiutati.
+- Il grafo ricalcola autonomamente il point-in-time status e richiede che la versione calendario collegata fosse già disponibile al first_seen del record release/consensus. Vietato il linkage retroattivo a snapshot calendario osservati successivamente.
+- Test aggiunti: calendario successivo al first_seen (`d235f96`), input float (`e756893`). Hardening code: Decimal string (`b7da34f`, `75b6027`), causal linkage (`aaa2902`). NON ESEGUITI.
