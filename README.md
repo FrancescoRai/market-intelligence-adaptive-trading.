@@ -423,3 +423,6 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 
 
 **Exact macro table extraction:** added a local table inspector and exact-cell parser for verified publisher HTML. It requires a table fingerprint, row/column coordinates and exact labels; preserves raw cell text and numeric affixes; rejects fuzzy/changed selectors. The actual ledger and graph keep extraction lineage. Source-specific CPI/PCE/employment mappings are not yet activated, and separate BLS Employment table pages need supplementary-evidence linking. Synthetic tests authored but NOT EXECUTED; no live release page was parsed.
+
+
+**Next implementation slice:** supplementary official release evidence for separate table pages (needed for BLS Employment Summary Table B), then reviewed CPI/BEA source-specific selector packs based on real locally inspected HTML snapshots. Do not invent table fingerprints or coordinates. Add archived HTML fixtures and deterministic tests before building the actual↔consensus metric crosswalk. Decimal surprise remains blocked until comparability is proven.
