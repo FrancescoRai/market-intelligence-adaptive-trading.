@@ -2265,3 +2265,14 @@ Limiti: episodi parziali da replay, nessuna decisione/outcome/review se non regi
 Ultimo commit codice/test verificato: `dba96f2903d37777661d4fcb2a07f28563f97089`. Il branch `main` era 74 commit avanti rispetto al checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e` al momento del confronto. Dopo questo checkpoint sono stati aggiornati anche i documenti di handoff/registro/audit.
 
 Nessun test, import, lint, CLI, replay, backtest, CI/Actions, connessione MT5, ordine o deployment è stato eseguito. I test sono solo scritti.
+## Ultimo checkpoint verificato — 24 novembre 2026
+
+HEAD codice/test: `ca93b68485ae440d0cddadbd8599c3d647726289`; 79 commit ahead rispetto al checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e4`.
+
+Ultime correzioni:
+- replay_id incorpora hash dei contenuti macro e degli snapshot completi BLS;
+- il replay BLS usa l'ultimo snapshot completo per release type, preservando aggiunte, revisioni e rimozioni;
+- riepiloghi schedule/evidence per cutoff compatti; le versioni complete vengono aggregate negli episodi;
+- ricerca esatta locale della memoria episodica implementata, senza similarity ranking.
+
+Prima di altre modifiche: rileggere le sezioni A-053–A-056, `docs/04_HISTORICAL_INTELLIGENCE_MEMORY_ENGINE.md`, `src/market_intelligence/replay.py`, `src/market_intelligence/episodic_memory.py` e la funzione `cmd_replay_scenarios`. Test NON ESEGUITI; non avviare test/CI/runtime senza autorizzazione.
