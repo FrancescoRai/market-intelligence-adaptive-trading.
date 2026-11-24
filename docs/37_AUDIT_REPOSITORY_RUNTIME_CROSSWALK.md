@@ -1117,3 +1117,17 @@ Creato `docs/44_DAILY_RISK_LEDGER_CONTRACT.md`. Definisce eventi append-only e p
 
 ### Riconciliazione A-015
 Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati sono scritti. Le sezioni storiche precedenti di questo audit descrivono correttamente lo stato al momento della loro stesura; la remediation successiva è registrata in docs/03 e docs/04. A-015 resta NON CHIUSO: test non eseguiti e compatibilità delle PRAGMA SQLite sull'ambiente target non verificata. A-016 resta bloccato fino alla chiusura autorizzata di A-015.
+
+
+## A-036 — MacroObservation contract and Treasury daily rates adapter
+
+- **Stato:** IMPLEMENTED_NOT_VALIDATED.
+- **Priorità:** P1 per il primo dataset macro/financial; non chiude GAP-I01/I02.
+- **Evidenza runtime:** src/market_intelligence/macro_data.py (macro-observation/0.1.0); src/market_intelligence/treasury_rates.py; comando sync-treasury-rates in cli.py.
+- **Fonte:** U.S. Treasury Daily Treasury Interest Rate XML Feed. Source Registry ID SRC-TREASURY-DAILY-RATES-XML-2026-A, ancora DISCOVERED.
+- **Capacità:** acquisizione nominal/real per anno; parsing XML Atom/OData; valori Decimal e unità percentuali annue; raw XML + snapshot JSON con hash; missing values per serie; scrittura atomica dei singoli file.
+- **Temporal integrity:** observation_date distinto da retrieved_at/available_at/published_at. Il feed non viene trattato come fonte di publication timestamp storico o vintage. available_at è FIRST_OBSERVED_BY_SYSTEM; published_at resta null. Nessuna ricostruzione PIT precedente alla prima acquisizione.
+- **Non implementato:** calendario eventi, consenso, actual/revisions, release timestamp verificati, FRED/BLS/BEA adapter, intermarket feature, causal model, macro-to-scenario evidence integration, Forecast Ledger.
+- **Test:** tests/test_macro_data.py, tests/test_treasury_rates.py e wiring statico in tests/test_cli.py. Scritti ma NON ESEGUITI.
+- **Accettazione residua:** verificare il feed live e i nomi dei campi su risposta ufficiale; verificare licenza/termini del feed specifico; confrontare un campione con i valori ufficiali visualizzati; verificare coverage, null/missing e comportamento su correzioni; solo dopo promuovere Source Registry oltre DISCOVERED.
+- **Vincoli:** nessun test/import/lint/CI/backtest eseguito; nessuna connessione MT5 o ordine. Nessun valore macro dichiarato acquisito durante questa sessione.
