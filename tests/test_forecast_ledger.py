@@ -33,6 +33,7 @@ def forecast_record(**overrides):
             "trigger": {"field": "close", "operator": "gt", "value": 21000},
             "invalidation": {"field": "close", "operator": "lt", "value": 20900},
         },
+        "evaluation": {"metric": "close_vs_threshold", "success_condition": "close > 21000"},
         "evidence_refs": [
             {"evidence_id": "market-state-001", "available_at": "2026-11-24T12:58:00Z"}
         ],
@@ -55,6 +56,7 @@ def outcome_record(**overrides):
             "definition": "Close above the predeclared scenario threshold",
             "observed_value": 21045.0,
             "threshold": 21000.0,
+            "evaluation": {"metric": "close_vs_threshold", "success_condition": "close > 21000"},
         },
         "evidence_refs": [
             {"evidence_id": "closed-bar-001", "available_at": "2026-11-24T16:00:00Z"}
@@ -137,3 +139,20 @@ def test_payload_tampering_is_detected(tmp_path):
     path.write_text(json.dumps(envelope), encoding="utf-8")
     with pytest.raises(ForecastLedgerError, match="hash mismatch"):
         load_forecast(tmp_path, "nq-2026-11-24-open")
+
+
+def test_outcome_cannot_change_predeclared_evaluation_rule(tmp_path):
+    record_forecast(tmp_path, forecast_record())
+    outcome = outcome_record()
+    outcome["result"]["evaluation"] = {
+        "metric": "different_metric",
+        "success_condition": "close < 20000",
+    }
+    with pytest.raises(ForecastLedgerError, match="frozen in the forecast"):
+        record_outcome(tmp_path, outcome)
+
+
+def test_rejects_unsupported_schema_version(tmp_path):
+    record = forecast_record(schema_version="forecast-record/9.9.9")
+    with pytest.raises(ForecastLedgerError, match="Unsupported forecast schema_version"):
+        record_forecast(tmp_path, record)
