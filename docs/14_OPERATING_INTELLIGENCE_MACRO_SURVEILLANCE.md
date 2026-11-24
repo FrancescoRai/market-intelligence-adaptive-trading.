@@ -431,3 +431,13 @@ Surprise:
 - surprise è una misura, non un segnale direzionale o un'autorizzazione al trade.
 
 Nessun account o abbonamento Finance Calendar è stato creato e nessuna acquisizione live è stata eseguita. Implementazione runtime ancora pending.
+
+## Runtime update — Macro Release Verification (24 novembre 2026)
+
+La prima slice runtime di verifica delle pagine ufficiali BLS/BEA è ora presente in `src/market_intelligence/release_verification.py` e collegata a `verify-macro-release` e al Macro Evidence Graph. Il comando richiede `--source-verified`; l'acquisizione è limitata a host e path allowlisted e conserva HTML raw, hash, event identity, periodo, publisher-declared embargo/release time, first_seen_at, available_at e stato di verifica. L'available_at è il primo momento di osservazione del sistema, non viene retrodatato.
+
+La slice è limitata alla verifica di una pagina fornita nell'input: non implementa ancora un BEA release schedule adapter, l'autodiscovery degli eventi BLS/BEA, l'osservazione dei valori numerici actual, il consensus ledger o il surprise engine. `actual_published_at` resta null quando il publisher non espone un timestamp verificabile. L'evento verificato entra nel grafo macro come evidenza di pubblicazione, non come dato numerico macro e non come segnale direzionale.
+
+La review statica ha corretto regex, redirect cross-host e timestamp first-seen catturato prima del fetch. I test sono stati aggiunti ma NON ESEGUITI. Nessuna acquisizione live è stata eseguita; Source Registry e diritti/semantica delle fonti restano soggetti a review.
+
+Prossime dipendenze: completare l'envelope con event_version_id e classificazione della dichiarazione publisher; collegare la verifica agli eventi/versioni del calendario; poi implementare consensus observations point-in-time e surprise Decimal con comparabilità rigorosa. News/geopolitica e social intelligence restano moduli separati, non implementati nel runtime.
