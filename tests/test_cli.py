@@ -273,3 +273,23 @@ def test_analyze_macro_applies_as_of_to_treasury_archive_loader():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
     assert "load_treasury_snapshots(source_root, as_of=as_of)" in source
+
+
+
+def test_analyze_macro_loads_release_calendar_as_of_and_exposes_upcoming_events():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_bls_release_snapshots(" in source
+    assert 'release_calendar_root = settings.data_dir / "macro" / "release_calendar" / "bls"' in source
+    assert 'load_bls_release_snapshots(\n            release_calendar_root, as_of=as_of' in source
+    assert '"upcoming_events": upcoming_release_events' in source
+    assert '"verified_bls_release_calendar_snapshots"' in source
+
+
+def test_bls_release_calendar_cli_has_manual_source_verification_gate():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[source.index("def cmd_sync_bls_release_calendar"):source.index("def cmd_sync_bls_series")]
+    assert "if not args.source_verified:" in command
+    assert '"status": "BLOCKED"' in command
+    assert "fetch_bls_release_schedule(" in command
