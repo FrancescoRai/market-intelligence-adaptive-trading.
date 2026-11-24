@@ -167,12 +167,19 @@ def _envelope(
 ) -> SnapshotEnvelope:
     if freshness_status not in {"FRESH", "STALE", "UNKNOWN"}:
         raise ValueError("Unsupported snapshot freshness status")
-    if not source or not source_api or not account_scope:
+    if not source.strip() or not source_api.strip() or not account_scope.strip():
         raise ValueError("Snapshot source, source_api and account_scope are required")
     observed = _iso_utc(observed_at)
     received = _iso_utc(received_at)
     source_stamp = _iso_utc(source_time) if source_time is not None else None
-    missing = tuple(sorted(set(missing_fields)))
+    missing_set = set(missing_fields)
+    if not isinstance(broker, str) or not broker.strip():
+        missing_set.add("broker")
+    if not isinstance(server, str) or not server.strip():
+        missing_set.add("server")
+    if quality_status == "VALID" and missing_set:
+        quality_status = "PARTIAL"
+    missing = tuple(sorted(missing_set))
     warning_items = tuple(warnings)
     identity_payload = {
         **payload,
