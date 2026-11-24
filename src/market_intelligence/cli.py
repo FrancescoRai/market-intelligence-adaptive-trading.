@@ -64,10 +64,17 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         bls_root = settings.data_dir / "macro" / "bls"
         bls_records, bls_archive_metadata = load_bls_snapshots(bls_root, as_of=as_of)
         context = build_treasury_curve_features(records, as_of=as_of)
+        context["treasury_feature_count"] = context["feature_count"]
         bls_feature_context = build_bls_macro_features(bls_records, as_of=as_of)
         context["features"].extend(bls_feature_context["features"])
         context["feature_count"] = len(context["features"])
+        context["bls_feature_count"] = bls_feature_context["feature_count"]
+        context["status"] = "AVAILABLE" if context["features"] else "INSUFFICIENT_DATA"
         context["bls_feature_status"] = bls_feature_context["status"]
+        context["bls_latest_observation_date"] = max(
+            (record["observation_date"] for record in bls_records),
+            default=None,
+        )
         context["bls_latest_features"] = bls_feature_context["latest_features"]
         context["bls_missing_inputs_by_date"] = bls_feature_context["missing_inputs_by_date"]
         context["source_observations"].extend(bls_records)
@@ -95,7 +102,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "as_of": context["as_of"],
         "source_observation_count": context["source_observation_count"],
         "feature_count": context["feature_count"],
+        "treasury_feature_count": context["treasury_feature_count"],
+        "bls_feature_count": context["bls_feature_count"],
         "bls_feature_status": context["bls_feature_status"],
+        "bls_latest_observation_date": context["bls_latest_observation_date"],
         "bls_latest_features": context["bls_latest_features"],
         "latest_observation_date": context["latest_observation_date"],
         "latest_features": context["latest_features"],
