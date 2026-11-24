@@ -10,7 +10,7 @@ CUTOFF = "2026-11-24T12:00:00+00:00"
 AVAILABLE = "2026-11-24T10:00:00+00:00"
 
 
-def record(series_id, value, *, available_at=AVAILABLE, observation_date="2026-11-23", suffix="a"):
+def record(series_id, value, *, available_at=AVAILABLE, observation_date="2026-11-23"):
     item = {
         "schema_version": "macro-observation/0.1.0",
         "source_id": "SRC-TREASURY-DAILY-RATES-XML-2026-A",
@@ -77,8 +77,8 @@ def test_treasury_curve_features_do_not_interpolate_or_mix_observation_dates():
 
 def test_treasury_curve_features_fail_closed_on_same_time_conflicting_values():
     records = [
-        record("TREASURY_NOMINAL_2Y", "4.00", suffix="first"),
-        record("TREASURY_NOMINAL_2Y", "4.10", suffix="conflict"),
+        record("TREASURY_NOMINAL_2Y", "4.00"),
+        record("TREASURY_NOMINAL_2Y", "4.10"),
         record("TREASURY_NOMINAL_10Y", "4.50"),
     ]
 
