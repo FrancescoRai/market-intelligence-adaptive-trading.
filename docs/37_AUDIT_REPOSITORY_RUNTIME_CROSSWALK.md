@@ -1305,3 +1305,18 @@ Implementazione statica:
 - prevalidazione dell'intero batch prima delle scritture; persistenza immutabile per record, senza atomicità multi-file.
 
 Limiti: non è un order signal; ACTIVE è solo match delle condizioni dichiarate. L'evaluation rule è congelata ma non interpretata. Outcome evaluator, replay causale e calibrazione mancanti. Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## A-049 — Deterministic closed-bar outcome evaluator
+
+Gap: il Forecast Ledger congelava l'evaluation rule ma non disponeva di un consumer che la applicasse a dati successivi senza look-ahead.
+
+Implementazione statica:
+- forecast_ledger.py valida evaluation schema forecast-evaluation/0.1.0 e gli operatori ammessi;
+- outcome_evaluator.py valuta la regola closed_bar_threshold usando close e disponibilità dimostrata dall'apertura della barra successiva;
+- la selezione è limitata a available_at <= horizon_end; evaluated_at deve essere successivo o uguale alla fine dell'orizzonte;
+- CONDITION_MET/CONDITION_NOT_MET indicano solo l'esito del confronto; assenza di barra eleggibile → INDETERMINATE;
+- CLI evaluate-forecast legge il solo archivio Parquet locale e registra un outcome immutabile separato;
+- test contrattuali aggiunti per cutoff, esclusione del futuro, indeterminate e timestamp naive.
+
+Non è P&L o performance evaluator: nessuna simulazione di entrata/uscita, stop, target, costi, spread, slippage, funding o edge. profitability_assessment=NOT_EVALUATED. Test NON ESEGUITI; nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
