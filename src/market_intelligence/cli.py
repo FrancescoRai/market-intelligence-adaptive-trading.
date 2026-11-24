@@ -348,18 +348,22 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         return 1
     context["instrument"] = args.symbol
     context["missing_timeframes"] = missing
-    merged_graph = merge_evidence_graphs(
-        evidence_graphs, as_of=context["as_of"], instrument=args.symbol,
-    )
-    context["evidence_graph"] = merged_graph
-    context["evidence_bundles"] = build_directional_evidence_bundles(
-        merged_graph,
-        required_sources=(
-            "swing_points", "structure_events", "fair_value_gaps",
-            "fvg_interactions", "liquidity_pools",
-            "liquidity_state_events", "reference_levels",
-        ),
-    )
+    try:
+        merged_graph = merge_evidence_graphs(
+            evidence_graphs, as_of=context["as_of"], instrument=args.symbol,
+        )
+        context["evidence_graph"] = merged_graph
+        context["evidence_bundles"] = build_directional_evidence_bundles(
+            merged_graph,
+            required_sources=(
+                "swing_points", "structure_events", "fair_value_gaps",
+                "fvg_interactions", "liquidity_pools",
+                "liquidity_state_events", "reference_levels",
+            ),
+        )
+    except ValueError as exc:
+        print(f"Aggregazione evidenze multi-timeframe fallita: {exc}", file=sys.stderr)
+        return 1
     context["missing_evidence_graph_timeframes"] = missing_evidence_graphs
     target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
     write_multi_timeframe_context(context, target)
@@ -410,6 +414,11 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--sessions-config", default=None, help="JSON con timezone/start/end per sessione")
     analyze.add_argument("--scenarios-config", default=None, help="JSON con scenari e condizioni esplicite")
     analyze.set_defaults(func=cmd_analyze_features)
+    analyze_mtf = sub.add_parser("analyze-mtf", help="Unifica contesto ed evidenze su più timeframe")
+    analyze_mtf.add_argument("--symbol", required=True)
+    analyze_mtf.add_argument("--timeframes", default="D1,H4,H1,M15")
+    analyze_mtf.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
+    analyze_mtf.set_defaults(func=cmd_analyze_mtf)
     return parser
 
 
