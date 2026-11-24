@@ -1695,3 +1695,7 @@ Commit di tranche: `dd303a9` (macro graph), `fec834c` (source observations), `65
 
 ### Prossimo passo
 Review statica approfondita del nuovo grafo e del contratto macro; poi definire il collegamento macro→Scenario Engine senza unire timeframe incompatibili o introdurre bias direzionali. Prima di creare scenari operativi servono eventi macro, release timestamps e consenso/actual point-in-time verificabili. Continuare la revisione integrale dei Markdown ancora non letti riga per riga.
+
+### A-039 — review statica e hardening lineage
+
+La review statica del nuovo grafo ha aggiunto controlli su availability_basis e temporal_integrity_status, publication timestamp quando dichiarato, observation identity ricalcolata dai campi sorgente, dipendenze composte da ID stringa e source_ids coerenti con gli input effettivi. Test aggiunti per identity tampering, source mismatch, availability basis e dependency type; NON ESEGUITI. Nessuna esecuzione di codice.
