@@ -1148,3 +1148,8 @@ La API v1 ha limiti pubblicati di 25 query/giorno, 25 serie per richiesta e 10 a
 Ogni feature dichiara formula, unità, dependency group, source IDs, observation version IDs, available_at=max(available_at degli input) ed epistemic class CALCULATION. La selezione usa la versione più recente conosciuta al cutoff; revisioni tardive non possono influenzare replay precedenti. Il delta payroll è un calcolo dai livelli, non il consensus surprise del report Employment Situation. CPI SA m/m e y/y non sono rinominati come le misure ufficiali headline NSA.
 
 `observation_id` identifica i campi contenuto; `observation_version_id` identifica la specifica prima osservazione del contenuto al suo available_at. Il grafo conserva versioni successive anche quando il valore ritorna a un valore già visto e rifiuta collisioni tra record discordanti con la stessa versione. Nessuna direzione, causalità o decisione viene inferita.
+
+
+## Addendum — as-of anche per metadati di archivio
+
+Il cutoff point-in-time deve governare sia le osservazioni sia i metadati derivati dall'archivio. `load_treasury_snapshots(as_of=...)` e `load_bls_snapshots(as_of=...)` restituiscono conteggi, nomi snapshot e record soltanto per acquisizioni note al cutoff. I file successivi possono essere verificati per integrità, ma non devono comparire nell'output storico né influenzare i conteggi presentati al consumer. `analyze-macro` passa lo stesso as_of a entrambi i loader.
