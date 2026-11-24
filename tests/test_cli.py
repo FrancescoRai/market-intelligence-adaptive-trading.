@@ -504,3 +504,24 @@ def test_record_macro_actual_requires_non_unlinked_release_event_reference():
     assert '"VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED"' in command
     assert "explicit, non-unlinked event-version reference" in command
     assert '"publisher_release_reference_period": verification["reference_period"]' in command
+
+
+
+def test_macro_release_table_inspection_and_exact_extraction_cli_are_registered():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"inspect-macro-release-tables"' in source
+    assert "def cmd_inspect_macro_release_tables" in source
+    assert "inspect_publisher_tables(raw_page)" in source
+    assert '"extract-macro-actual"' in source
+    assert "def cmd_extract_macro_actual" in source
+    command = source[
+        source.index("def cmd_extract_macro_actual"):
+        source.index("def cmd_record_macro_actual")
+    ]
+    assert "if not args.source_verified:" in command
+    assert "extract_exact_numeric_cell(raw_page" in command
+    assert '"PUBLISHER_HTML_TABLE_EXACT_CELL"' in command
+    assert "table_fingerprint" in command
+    assert "expected_row_label" in command
+    assert "expected_column_header" in command
