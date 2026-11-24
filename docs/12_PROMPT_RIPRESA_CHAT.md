@@ -19,7 +19,7 @@ I tre Pine Script inclusi nella fonte `Sistema Istituzionale di Trading Oro-Nasd
 - AMD: sequenza stateful accumulazione → possibile manipolazione → possibile espansione/distribuzione; FVG è una possibile componente/retest, non l'intero detector AMD.
 - Contrarian Level Strength PRO v20 FIX: qualità contestuale dei livelli, avvicinamento, sweep, rejection/response, accettazione/rottura e valutazione contrarian; nessuno score opaco o inversione automatica.
 
-Prima di aggiungere altro codice, scomporre i tre Pine Script funzione per funzione e input per input. Creare una matrice di tracciabilità: funzione, input, output, calcolo, significato, dipendenze, causalità/repaint/look-ahead, ruolo nella pipeline, primitive condivise, adapter, test richiesti, limiti. Conservare la distinzione tra logica sorgente e interpretazione progettuale. Consultare esattamente la fonte PDF prima di affermare dettagli non già visibili.
+Prima di aggiungere adapter metodologici, scomporre i tre Pine Script funzione per funzione e input per input. Questo gate non blocca primitive comuni source-agnostic o infrastruttura indipendente (per esempio data provenance, macro release verification, consensus ledger, news ingestion, replay e Risk Gate contracts), purché restino causali, versionate e senza predicate proprietari; vedere docs/17 §32.4. Creare una matrice di tracciabilità: funzione, input, output, calcolo, significato, dipendenze, causalità/repaint/look-ahead, ruolo nella pipeline, primitive condivise, adapter, test richiesti, limiti. Conservare la distinzione tra logica sorgente e interpretazione progettuale. Consultare esattamente la fonte PDF prima di affermare dettagli non già visibili.
 
 ## Pipeline richiesta
 Data Foundation → misure quantitative condivise → primitive detectors → methodology adapters → Market State/Context multi-timeframe → Scenario Intelligence → Opportunity Assessment → Risk/Trade Management → Research/Validation.
@@ -34,14 +34,15 @@ Contrarian Level Strength deve valutare livello + approccio + reazione + contest
 
 La pipeline deve scoprire anche concetti e casi studio presenti negli 86 PDF pertinenti, non soltanto gli esempi nominati dall'utente o il catalogo seed.
 
-## Prossimo lavoro concreto
-1. Leggere i tre codici Pine Script originali nella fonte Gemini e completare la matrice di scomposizione.
-2. Evidenziare funzioni visive/dashboard non necessarie, funzioni statistiche, segnali, filtri e trade management, con dipendenze.
-3. Identificare primitive comuni da implementare una volta sola (ATR, swing, livelli, sweep, FVG/BPR, rejection, OB/Breaker, volatilità, sessioni ecc. solo quando la fonte supporta la definizione).
-4. Progettare contratti comuni e integrare i detector nel Market State; non creare moduli standalone senza piano d'integrazione.
-5. Implementare gli adapter TrendSurfer, AMD e Contrarian sopra le primitive condivise.
-6. Aggiungere test ma NON eseguirli in questa fase; non dichiarare runtime verificato.
-7. Aggiornare brevemente Registro e Handoff con file, commit, limiti e prossimo step.
+## Prossimo lavoro concreto — aggiornamento 24 novembre 2026
+1. Completare la lettura e il crosswalk dei Markdown del repository, verificando coerenza tra README, Registro, Handoff, contratti e codice; non usare riepiloghi precedenti al posto dei file correnti.
+2. Revisionare e completare il target contract di Macro Release Verification: event_version_id, publisher statement kind e collegamento alla versione esatta dell'evento calendario.
+3. Implementare il consensus observation ledger provider-neutral: snapshot append-only, metric/unit/reference-period identity, provider/source family, first_seen_at, available_at e cutoff verification.
+4. Implementare Decimal surprise e prior revision delta separati, con comparabilità rigorosa; nessuna conversione implicita e nessuna direzione automatica.
+5. Progettare e poi implementare News & Geopolitical Intelligence come dominio distinto: fonti primarie, deduplica, fact/claim classification, timestamp, correzioni, entità e market relevance point-in-time. Valutare provider/costi/licenze prima degli adapter.
+6. Portare avanti il Risk Gate solo dopo aver completato i prerequisiti di pending-order exposure, margin estimation e daily risk ledger; candidate sizing non equivale a Risk Gate.
+7. Proseguire la formalizzazione delle metodologie e il gate cross-source; nessun adapter TrendSurfer/AMD/Contrarian finché docs/17 §32.4 non è chiuso e approvato.
+8. Aggiungere test deterministici ma NON eseguirli in questa fase; aggiornare Registro, Handoff e documenti di modulo a ogni milestone.
 
 ## Vincoli di lavoro
 - Italiano, pratico e diretto; anticipa requisiti senza chiedere all'utente quali concetti implementare.
