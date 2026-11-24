@@ -1,0 +1,53 @@
+{
+  "schema_version": "decision-record/0.1.0",
+  "decision_id": "decision-nas100-no-trade-example",
+  "instrument": "NAS100",
+  "decision_at": "2026-11-24T13:00:00Z",
+  "recorded_at": "2026-11-24T13:00:05Z",
+  "information_cutoff": "2026-11-24T12:59:00Z",
+  "actor": {
+    "type": "HUMAN",
+    "id": "replace-with-operator-id"
+  },
+  "decision_type": "NO_TRADE",
+  "rationale": "The configured scenario remained WAITING and confirmation was incomplete.",
+  "scenario_refs": [
+    {
+      "scenario_id": "amd_distribution",
+      "status": "WAITING"
+    }
+  ],
+  "forecast_refs": [],
+  "analysis_refs": [
+    {
+      "ref_id": "analysis-example-001",
+      "available_at": "2026-11-24T12:58:30Z"
+    }
+  ],
+  "evidence_refs": [
+    {
+      "ref_id": "evidence-example-001",
+      "available_at": "2026-11-24T12:58:45Z"
+    }
+  ],
+  "disagreements": {
+    "supporting": [],
+    "contrary": [],
+    "neutral": [],
+    "unclassified": [
+      "evidence-example-001"
+    ]
+  },
+  "risk_assessment": {
+    "status": "BLOCKED",
+    "reasons": [
+      "Replace with actual risk assessment; do not infer missing exposure."
+    ]
+  },
+  "authorization": {
+    "status": "NOT_REQUESTED"
+  },
+  "context_refs": {
+    "replay_id": "replace-with-real-replay-id"
+  }
+}
