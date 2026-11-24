@@ -1631,3 +1631,12 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 ### Risk Engine — dipendenze MT5 da risolvere
 
 La review statica ha confermato che lo storage salva il tick value generico, non un loss-side esplicito; l'account context non acquisisce equity, balance o free margin; non esiste uno snapshot versionato delle posizioni aperte. Non implementare sizing finché questi dati non hanno semantica, unità, valuta, timestamp e freshness verificati. Prossimo task: data contract read-only per account, instrument risk specification e open-position exposure. Nessun ordine.
+
+
+### Risk Engine — input snapshots formalizzati
+
+- Nuovo `docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md`: AccountSnapshot, InstrumentRiskSnapshot, OpenPositionExposureSnapshot.
+- Distinguere sempre raw broker fields da normalized fields; account_info/positions_get falliti da valori zero o lista vuota; stop assente da rischio zero.
+- Snapshot immutabili con provenance, observed_at, freshness, quality, account scope e cross-snapshot skew.
+- MT5 mappings sono candidate da verificare, non implementate/verificate.
+- Prossimo lavoro: progettare persistenza append-only e adapter read-only; test da scrivere ma non eseguire senza autorizzazione.
