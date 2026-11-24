@@ -29,7 +29,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
         bars, features, swings, structure, levels,
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert snapshot["market_state"]["regime"] == "UNKNOWN"
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
@@ -59,7 +59,7 @@ def test_market_state_exposes_only_fvgs_available_at_cutoff():
         instrument="XAUUSD", as_of=times[2].isoformat(), fvg_events=fvgs,
     )
 
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert [item["fvg_id"] for item in snapshot["fair_value_gaps"]] == ["FVG:KNOWN"]
     assert pd.Timestamp(snapshot["fair_value_gaps"][0]["available_at"]) == times[1]
 
@@ -178,7 +178,7 @@ def test_market_state_exposes_combined_reference_levels_point_in_time():
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
 
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert len(snapshot["liquidity_levels"]) == 1
     assert [item["level_type"] for item in snapshot["reference_levels"]] == [
         "PREVIOUS_DAY_HIGH", "SESSION_HIGH"
@@ -204,7 +204,7 @@ def test_market_state_filters_fvg_interactions_by_available_at():
         instrument="XAUUSD", as_of=times[2].isoformat(),
         fvg_interactions=interactions,
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert [item["interaction_id"] for item in snapshot["fvg_interactions"]] == ["KNOWN"]
 
 
@@ -225,7 +225,7 @@ def test_market_state_includes_supplied_evidence_graph():
         instrument="EURUSD", as_of=times[1].isoformat(),
         evidence_graph=graph,
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert snapshot["evidence_graph"] == graph
 
 
@@ -242,7 +242,7 @@ def test_market_state_exposes_competing_evidence_bundles():
         instrument="EURUSD", as_of=times[1].isoformat(),
         evidence_bundles=bundles,
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert snapshot["evidence_bundles"] == bundles
 
 
@@ -259,7 +259,7 @@ def test_market_state_exposes_scenario_evaluations():
         instrument="EURUSD", as_of=times[1].isoformat(),
         scenarios=scenarios,
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert snapshot["scenarios"] == scenarios
 
 
@@ -352,7 +352,7 @@ def test_market_state_embeds_point_in_time_mtf_and_methodology_assessments():
         instrument="XAUUSD", as_of=times[2].isoformat(),
         multi_timeframe_context=mtf, methodology_assessments=[assessment],
     )
-    assert snapshot["schema_version"] == "0.10.0"
+    assert snapshot["schema_version"] == "0.11.0"
     assert snapshot["analysis_version"] == "mie-0.4.0"
     assert snapshot["multi_timeframe_context"]["alignment"] == "CONFLICTING_TIMEFRAME_EVIDENCE"
     assert snapshot["methodology_assessments"][0]["methodology_id"] == "WYCKOFF"
@@ -434,3 +434,25 @@ def test_market_state_rejects_vwap_reference_without_available_at():
             instrument="XAUUSD", as_of=times[2].isoformat(),
             vwap_references=pd.DataFrame([{"reference_id": "missing-time", "vwap": 2.0}]),
         )
+
+
+
+def test_market_state_exposes_only_available_bar_profile_proxy_bins():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2, 3], "high": [2, 3, 4],
+        "low": [0, 1, 2], "close": [1.5, 2.5, 3.5],
+    })
+    profiles = pd.DataFrame([
+        {"profile_id": "P1", "bin_index": 1, "available_at": times[1],
+         "metric_namespace": "BAR_VOLUME_PROXY_AT_PRICE", "volume_semantics_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED"},
+        {"profile_id": "P1", "bin_index": 2, "available_at": times[2] + pd.Timedelta(minutes=15),
+         "metric_namespace": "BAR_VOLUME_PROXY_AT_PRICE", "volume_semantics_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED"},
+    ])
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="XAUUSD", as_of=times[2].isoformat(), bar_volume_profile=profiles,
+    )
+    assert len(snapshot["bar_volume_profile"]) == 1
+    assert snapshot["bar_volume_profile"][0]["bin_index"] == 1
+    assert any("not trade-level Volume-at-Price" in item for item in snapshot["uncertainties"])
