@@ -104,7 +104,7 @@ A consensus observation must identify:
 - seasonal adjustment, rate basis and release stage where applicable;
 - value as a decimal string/Decimal;
 - `forecast_type`: `SURVEY_CONSENSUS`, `PROVIDER_CONSENSUS` or `MODEL_ESTIMATE`;
-- provider/source identity, aggregation method and source-family count when available;
+- provider/source identity, aggregation method, traceable `source_reference` and source-family count when available;
 - source edition/record ID and payload hash;
 - provider update time, `first_seen_at`, `available_at` and `cutoff_verified`;
 - historical basis and any limitation on original pre-release availability.
@@ -282,3 +282,10 @@ Tests were authored for immutable storage, Decimal preservation, cutoff filterin
 ### 10.5 Required dependency before surprise calculations
 
 Do not implement or publish a numerical surprise merely because a consensus record exists. The next prerequisite is a separate Official Macro Actual Observation Ledger / extraction adapter linked to the exact verified publisher release and metric definition. It must preserve first print versus later revision, unit, seasonal adjustment, rate basis, reference period, release stage, raw evidence hash and availability. Only after actual and consensus records pass strict comparability may a Decimal surprise be computed. Prior revision delta remains a separate calculation. No implicit unit conversion, directional bias or automatic trade signal.
+
+
+### 10.6 Provenance precision for the first consensus CLI
+
+`source_reference` is required so a snapshot can be traced to a provider page, endpoint, document or local source artifact. The current local-file CLI computes `source_payload_sha256` over canonical normalized input fields and labels the basis `NORMALIZED_INPUT_FIELDS`; it does not claim to have captured or hashed the provider's raw HTTP response. Future provider adapters may use `RAW_PROVIDER_RESPONSE` only when the exact response bytes are available and hashed by the adapter. `provider_updated_at` remains a source-declared timestamp; it does not replace system `first_seen_at` and does not prove historical availability.
+
+`source_family_count` is optional metadata about the number of independent source families represented by an aggregate, not the number of providers or quotes. The ledger preserves `source_family_id` so downstream aggregation/ablation can avoid treating correlated providers as independent evidence.
