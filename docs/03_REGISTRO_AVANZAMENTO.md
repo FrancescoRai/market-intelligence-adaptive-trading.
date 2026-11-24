@@ -1527,3 +1527,13 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Il detector resta una primitive geometrica comune: non equivale a AMD, BPR, mitigazione, opportunità o segnale.
 - Modificato docs/17 §32.4 per distinguere il blocco sugli adapter metodologici dalla costruzione consentita di primitive source-agnostic e pipeline generale. Il gate adapter resta NON CHIUSO.
 - Nessun MT5 invocato, nessun ordine, nessuna CI/Actions.
+
+
+## 2026-11-24 — FVG interaction lifecycle nel Market State
+
+- Aggiunta `track_fvg_interactions`: registra la prima interazione zona, il primo raggiungimento midpoint, il primo raggiungimento del far edge e la prima chiusura oltre il far edge per ogni FVG.
+- Solo barre chiuse; ogni interazione diventa disponibile all'open della barra successiva. L'ultima barra senza successiva non viene trattata come confermata.
+- CLI produce `fvg_interactions.parquet`; Market State include `fvg_interactions` e passa allo schema `0.4.0`.
+- Le interazioni restano osservazioni geometriche: nessuna inferenza automatica di mitigazione/invalidation, nessuna qualificazione AMD/BPR, nessun segnale operativo.
+- Test aggiunti per lifecycle, causalità, ultima barra non chiusa e filtro Market State; NON ESEGUITI.
+- Nessuna chiamata MT5, nessuna CI/Actions, nessun ordine.
