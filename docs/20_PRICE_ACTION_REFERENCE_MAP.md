@@ -438,3 +438,17 @@ Per XAUUSD e Nasdaq CFD la mappa conserva il CFD broker e i benchmark spot/futur
 ## Auction / Value Reference Map
 
 Aggiungere namespace distinti: TPO_POC/TPO_VAH/TPO_VAL e VOLUME_POC/VOLUME_VAH/VOLUME_VAL; session/composite/weekly/monthly; Initial Balance; HVN/LVN; single prints/excess tails; VWAP/anchored VWAP separati. Ogni reference deve contenere session calendar, feed semantics, algorithm version, availability timestamp, parent profile, lifecycle e test history. Non chiamare exchange volume il tick volume CFD. Dettagli in [docs/29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md](29_AUCTION_MARKET_THEORY_MARKET_PROFILE_VALUE_MIGRATION.md).
+
+
+## Stato implementativo VWAP — 24 novembre 2026
+
+Aggiunto `src/market_intelligence/vwap.py`:
+- Session VWAP con session windows esplicite, timezone IANA e sessioni overnight.
+- Anchored VWAP con anchor_id e bar-open timestamp espliciti.
+- Price basis close/typical/HL2/OHLC4.
+- Volume source/type obbligatori e feed-aware; tick volume CFD resta BROKER_TICK_VOLUME, non exchange volume.
+- Point-in-time: solo barre completate, available_at al successivo bar open e derived_at distinto.
+
+`analyze-features --sessions-config` integra Session VWAP nel Market State e nell'Evidence Graph. Market State 0.10.0; Evidence Graph 0.3.0. Test scritti ma NON ESEGUITI.
+
+Non ancora implementati: anchored VWAP via CLI/config, VWAP bands, weekly/monthly reset, Volume Profile, TPO/Market Profile, POC/VAH/VAL/HVN/LVN. Non inferire questi livelli dal solo VWAP.
