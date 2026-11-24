@@ -28,7 +28,7 @@ def test_market_state_is_versioned_and_filters_future_events(tmp_path):
         bars, features, swings, structure, levels,
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
-    assert snapshot["schema_version"] == "0.4.0"
+    assert snapshot["schema_version"] == "0.5.0"
     assert snapshot["market_state"]["regime"] == "UNKNOWN"
     assert len(snapshot["swing_points"]) == 1
     assert len(snapshot["structural_events"]) == 1
@@ -58,7 +58,7 @@ def test_market_state_exposes_only_fvgs_available_at_cutoff():
         instrument="XAUUSD", as_of=times[2].isoformat(), fvg_events=fvgs,
     )
 
-    assert snapshot["schema_version"] == "0.3.0"
+    assert snapshot["schema_version"] == "0.5.0"
     assert [item["fvg_id"] for item in snapshot["fair_value_gaps"]] == ["FVG:KNOWN"]
     assert pd.Timestamp(snapshot["fair_value_gaps"][0]["available_at"]) == times[1]
 
@@ -177,7 +177,7 @@ def test_market_state_exposes_combined_reference_levels_point_in_time():
         instrument="XAUUSD", as_of=times[2].isoformat(),
     )
 
-    assert snapshot["schema_version"] == "0.2.0"
+    assert snapshot["schema_version"] == "0.5.0"
     assert len(snapshot["liquidity_levels"]) == 1
     assert [item["level_type"] for item in snapshot["reference_levels"]] == [
         "PREVIOUS_DAY_HIGH", "SESSION_HIGH"
@@ -203,5 +203,26 @@ def test_market_state_filters_fvg_interactions_by_available_at():
         instrument="XAUUSD", as_of=times[2].isoformat(),
         fvg_interactions=interactions,
     )
-    assert snapshot["schema_version"] == "0.4.0"
+    assert snapshot["schema_version"] == "0.5.0"
     assert [item["interaction_id"] for item in snapshot["fvg_interactions"]] == ["KNOWN"]
+
+
+
+def test_market_state_includes_supplied_evidence_graph():
+    times = pd.date_range("2026-01-01", periods=2, freq="15min", tz="UTC")
+    bars = pd.DataFrame({
+        "time": times, "open": [1, 2], "high": [2, 3],
+        "low": [0, 1], "close": [1.5, 2.5],
+    })
+    graph = {
+        "schema_version": "evidence-graph/0.1.0",
+        "node_count": 1, "edge_count": 0,
+        "nodes": [{"node_id": "ev_1"}], "edges": [],
+    }
+    snapshot = build_market_state(
+        bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        instrument="EURUSD", as_of=times[1].isoformat(),
+        evidence_graph=graph,
+    )
+    assert snapshot["schema_version"] == "0.5.0"
+    assert snapshot["evidence_graph"] == graph
