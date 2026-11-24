@@ -1308,3 +1308,16 @@ Publisher statement classification is explicit: `EMBARGO_NOTICE`, `RELEASE_STATE
 Schema is `macro-release-verification/0.2.0`. The reader remains compatible with immutable `0.1.0` records and labels their missing linkage/classification as legacy unknowns. Macro Evidence Graph exposes the new fields without changing directional or execution semantics.
 
 Remaining: implement BEA schedule ingestion and exact linkage; review actual publisher parsing against live official pages only after explicit source approval; implement numerical official actual observations separately. No tests or live acquisition executed.
+
+
+### 51.2 Consensus Observation Ledger and graph integration
+
+The provider-neutral `consensus_ledger.py` now stores immutable expectation snapshots. It keeps survey/provider consensus distinct from model estimates, preserves metric/unit/reference-period/seasonal-adjustment/rate-basis/release-stage identity, provider and source-family provenance, source edition, aggregation method, optional source-family count, provider update time, first system observation and source-payload hash. Values are normalized through `Decimal`; no float arithmetic is used for the stored value.
+
+`first_seen_at` and `available_at` are assigned by the local ingestion command and must match. `cutoff_verified` is derived on load for an explicit `as_of`, never accepted from input. Historical snapshots without independently verified historical availability are ineligible for point-in-time pre-release use. BLS event-version links are resolved against the local BLS calendar; other calendar references remain unverified.
+
+`analyze-macro` loads the ledger and Macro Evidence Graph v0.3 adds explicit schedule-version and consensus nodes. A verified consensus observation links to its exact schedule event version with `EXPECTATION_FOR_EVENT_VERSION`; a verified release-page observation links with `VERIFIES_EVENT_VERSION`. External/unlinked references are preserved without false graph edges. No direction, surprise or trading decision is inferred.
+
+The CLI records a user-supplied local snapshot only after `--source-verified`; it does not fetch providers. No provider has been selected or activated. The next dependency is the Official Macro Actual Observation Ledger and source extraction adapter. Decimal surprise and prior revision delta follow only after actual/consensus comparability is enforceable.
+
+Tests authored, not executed. No live provider acquisition.
