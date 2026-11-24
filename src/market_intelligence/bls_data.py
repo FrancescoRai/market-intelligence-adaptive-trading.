@@ -505,6 +505,11 @@ def load_bls_snapshots(
                 raise BLSFeedError(f"BLS observation version identity mismatch: {snapshot_path.name}")
             if cutoff is None or retrieved_at <= cutoff:
                 version_id = record["observation_version_id"]
+                existing = records_by_identity.get(version_id)
+                if existing is not None and existing != record:
+                    raise BLSFeedError(
+                        f"Conflicting BLS records share an observation version: {version_id}"
+                    )
                 records_by_identity[version_id] = record
         seen_snapshot_names.add(snapshot_path.name)
 
