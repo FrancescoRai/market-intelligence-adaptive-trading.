@@ -1905,3 +1905,17 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Il risultato espone `REPLAY_PARAMETER_ID_MATCHED_CONTENT_NOT_AUTHENTICATED`: l'identità dei parametri è controllata, ma il contenuto del report non è autenticato crittograficamente.
 - Test aggiunti in `tests/test_episodic_memory.py` e coverage CLI in `tests/test_cli.py`. Test NON ESEGUITI.
 - Limiti: ricerca solo su episodi parziali da replay; decisioni/outcome/review possono mancare; non è ancora Historical Case Library completa né memoria semantica/vector.
+
+### Commit checkpoint — tranche replay/macro/HIME (24 novembre 2026)
+
+Ultimo commit codice/test prima di questo aggiornamento documentale: `dba96f2903d37777661d4fcb2a07f28563f97089`.
+
+Commit principali:
+- Macro graph nel replay: `2f42f621839957cf8effd2d288652053575e0715`, `a4a7944c23339365c334bfe8b15c036e24f1468a`.
+- Episodi e disaccordi: `a94c1a58f893d76e3776188c128f9a6e710bee7b`, `0ba40acc005a0cd70192ffc8baa787e0d4f85c0e`.
+- BLS schedule snapshot history e replay: `11035d6e4db2b3b6212bb6fd984b806d8e3dd93f`, `043db9c81300ed3b696875cf9bbea0842089115e`, `5645a2fb3cdcf7e3a548c75e11f63e38fd5fd651`.
+- Replay identity e compact evidence: `6fe3f12c13a56660bf5f822de7c521901009980a`, `7c7bf85b249e8eac1f6a1dc2305626891d954d3e`.
+- Retrieval Episodic Memory: `431a324995e29d8e0fce216786156365748a52be`, `28f1517f86c4b4a01316e75783d64d66d38a0829`, `ad452c386e7c875a6101e5a4bd3423228a7d7acd`, `a4ac7a261fdce129f5be515d584b98c353596e9b`, `dba96f2903d37777661d4fcb2a07f28563f97089`.
+- Test file additions/updates sono elencati nei commit dedicati del branch; tutti i test restano NON ESEGUITI.
+
+Confronto GitHub dal checkpoint precedente `53af94536cab274fbaeaca26aa4170049ca8a10e`: 74 commit ahead al momento del confronto. Nessun PR, merge o workflow avviato.
