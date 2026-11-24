@@ -644,7 +644,7 @@ def build_parser() -> argparse.ArgumentParser:
     bls.set_defaults(func=cmd_sync_bls_series)
     macro = sub.add_parser(
         "analyze-macro",
-        help="Calcola feature point-in-time dalle curve Treasury archiviate",
+        help="Costruisce il contesto macro point-in-time da snapshot Treasury e BLS locali",
     )
     macro.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
     macro.set_defaults(func=cmd_analyze_macro)
