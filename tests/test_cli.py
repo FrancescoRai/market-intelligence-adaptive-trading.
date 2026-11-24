@@ -398,3 +398,27 @@ def test_forecast_report_cli_is_registered_and_uses_local_ledger():
     assert 'sub.add_parser(\n        "forecast-report"' in source
     assert "build_forecast_quality_report(" in source
     assert 'settings.data_dir / "forecast_ledger"' in source
+
+
+
+def test_verify_macro_release_cli_is_registered_and_gated():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert '"verify-macro-release"' in source
+    assert "def cmd_verify_macro_release" in source
+    command = source[source.index("def cmd_verify_macro_release"):source.index("def cmd_sync_bls_release_calendar")]
+    assert "if not args.source_verified:" in command
+    assert "fetch_release_page(" in command
+    assert "verify_release_page(" in command
+    assert "write_release_verification(" in command
+    assert 'settings.data_dir / "macro" / "release_verifications"' in command
+
+
+def test_analyze_macro_loads_verified_release_pages_into_macro_graph():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_release_verifications(" in source
+    assert 'context["release_verifications"] = release_verifications' in source
+    assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
+    assert '"verified_macro_release_pages"' in source
+    assert '"macro_release_verification_nodes"' in source
