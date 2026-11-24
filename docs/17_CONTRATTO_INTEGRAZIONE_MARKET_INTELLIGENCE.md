@@ -1331,3 +1331,10 @@ Tests authored, not executed. No live provider acquisition.
 ### 51.4 Causal linkage and exact Decimal input
 
 Macro Evidence Graph independently recomputes consensus pre-release status and rejects a schedule event version whose own `available_at` is later than the consensus/release record's `first_seen_at`. This prevents retroactive event-version linkage. Consensus numeric values must enter as decimal strings; binary floats are rejected at ingestion. Tests authored, not executed.
+
+
+### 51.5 Official actual observation ledger
+
+`macro_actual_ledger.py` adds an append-only official actual-value ledger. The initial CLI path is a reviewed manual transcription from an immutable `VERIFIED_PUBLISHED` release record (`record-macro-actual --input ... --source-verified`). The caller supplies the metric definition, unit, reference period, seasonal adjustment, rate basis, release stage and decimal-string value. Publisher, source URL, release-verification ID and raw evidence hash are bound to the verified release record. The ledger assigns first-seen availability locally and does not backdate extraction time.
+
+`INITIAL` and `REVISION_n` records are immutable. Revisions point to the immediately preceding observation and preserve metric semantics/reference period, while the publishing event/version and source evidence may change because a later release can revise an earlier reference period. Macro Evidence Graph v0.3 includes actual nodes and exact release/predecessor edges. Surprise is still blocked: it needs publisher-specific extraction adapters plus an explicit actual-to-consensus metric mapping and exact event-version comparability.
