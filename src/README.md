@@ -150,3 +150,6 @@ The implementation and tests have been committed but are not yet declared locall
 - Features: 2s10s nominal slope and 10Y nominal-minus-real breakeven proxy, in basis points.
 - Inputs must share the exact observation date and be available by the requested cutoff. No interpolation or forward-fill.
 - The breakeven proxy is not pure expected inflation and does not establish a causal or directional relationship with Gold/Nasdaq.
+
+
+Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads previously acquired Treasury snapshots only; it does not perform network acquisition. It verifies raw hashes and observation IDs before feature calculation.
