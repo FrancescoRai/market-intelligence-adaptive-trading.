@@ -215,7 +215,7 @@ def test_market_state_includes_supplied_evidence_graph():
         "low": [0, 1], "close": [1.5, 2.5],
     })
     graph = {
-        "schema_version": "evidence-graph/0.1.0",
+        "schema_version": "evidence-graph/0.2.0",
         "node_count": 1, "edge_count": 0,
         "nodes": [{"node_id": "ev_1"}], "edges": [],
     }
