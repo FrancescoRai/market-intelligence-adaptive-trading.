@@ -164,3 +164,10 @@ Il KME deve conservare definizioni concorrenti, varianti, prerequisiti, sequenze
 - [docs/22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md](22_ANALISI_FONTI_PRICE_ACTION_WYCKOFF_ICT_CRT.md): prime evidenze con documento/pagina su Price Action/S&R, Wyckoff, ICT/SMC, CRT e VPOC/VWAP.
 
 La ricerca semantica è soltanto un punto di accesso. Ogni metodologia deve essere letta nel contesto del documento, con pagine, varianti, prerequisiti, controesempi e review. Non trasformare un estratto o una dichiarazione dell'autore in una regola validata.
+
+
+## Riconciliazione runtime — 24 novembre 2026
+
+Le note precedenti del 23 novembre che descrivevano FVG come modulo standalone sono storiche e superate: fvg.py è ora collegato a analyze-features e Market State, con FVG interactions point-in-time. Il runtime dispone inoltre di Evidence Graph 0.2.0, Evidence Bundles e Scenario Engine 0.2.0, inclusa la valutazione dichiarativa multi-timeframe descritta in docs/17 §32.5.
+
+Queste capacità non equivalgono a un KME completo: ingestion locale dei PDF, OCR, review pagina per pagina, estrazione semantica/casi studio, Knowledge Graph e retrieval integrato restano non implementati o parziali. Nessuna metodologia è promossa a regola operativa e il gate pre-adapter resta aperto. Test non eseguiti.
