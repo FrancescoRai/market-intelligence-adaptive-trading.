@@ -153,6 +153,8 @@ def build_session_bar_volume_profile(
             zone = ZoneInfo(definition["timezone"])
             start = time.fromisoformat(definition["start"])
             end = time.fromisoformat(definition["end"])
+            if start == end:
+                raise ValueError("Session start and end must differ")
         except (KeyError, ValueError, ZoneInfoNotFoundError) as exc:
             raise ValueError(f"Invalid profile session definition for {session_name}: {exc}") from exc
         if data.empty:
