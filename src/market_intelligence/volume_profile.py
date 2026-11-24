@@ -19,7 +19,7 @@ PROFILE_SCHEMA_VERSION = "bar-price-profile/0.1.0"
 PROFILE_NAMESPACE = "BAR_VOLUME_PROXY_AT_PRICE"
 
 COLUMNS = [
-    "profile_id", "instrument", "metric_namespace", "session_name",
+    "profile_id", "instrument", "source", "detector_version", "metric_namespace", "session_name",
     "session_date", "timezone", "session_start", "session_end",
     "bin_index", "price_low", "price_high", "price_center",
     "activity", "activity_share", "is_poc", "in_value_area",
@@ -205,7 +205,8 @@ def build_session_bar_volume_profile(
                 return float((Decimal(index) + Decimal("0.5")) * bin_width)
             identity = (
                 f"{instrument}|{session_name}|{session_date}|{volume_source}|{volume_type}|"
-                f"{price_basis}|{tick}|{row_size_ticks}|{target}|{tie_break}"
+                f"{price_basis}|{tick}|{row_size_ticks}|{target}|{tie_break}|"
+                f"{definition['timezone']}|{session_start}|{session_end}|{PROFILE_SCHEMA_VERSION}"
             )
             profile_id = "barprof_" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
             last = group.sort_values("time").iloc[-1]
@@ -214,6 +215,8 @@ def build_session_bar_volume_profile(
                 records.append({
                     "profile_id": profile_id,
                     "instrument": instrument,
+                    "source": volume_source,
+                    "detector_version": PROFILE_SCHEMA_VERSION,
                     "metric_namespace": PROFILE_NAMESPACE,
                     "session_name": session_name,
                     "session_date": str(session_date),
