@@ -51,13 +51,13 @@ def test_bls_cpi_schedule_parser_creates_eastern_time_and_first_seen_versions():
 
 
 def test_bls_schedule_parser_applies_daylight_saving_offset():
-    html = schedule_html(cpi_date="Mar. 10, 2027", include_second=False)
+    html = schedule_html(cpi_date="Mar. 17, 2027", include_second=False)
     events, _ = parse_bls_release_schedule(
         html, release_type="CPI", retrieved_at=RETRIEVED_1
     )
 
-    assert events[0]["scheduled_local"] == "2027-03-10T08:30:00"
-    assert events[0]["scheduled_at"] == "2027-03-10T12:30:00+00:00"
+    assert events[0]["scheduled_local"] == "2027-03-17T08:30:00"
+    assert events[0]["scheduled_at"] == "2027-03-17T12:30:00+00:00"
 
 
 def test_bls_schedule_parser_rejects_unknown_source_and_unexpected_time():
