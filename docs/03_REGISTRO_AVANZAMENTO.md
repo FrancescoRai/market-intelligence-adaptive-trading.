@@ -1829,3 +1829,15 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Aggiunto comando locale evaluate-forecast --forecast-id [--evaluated-at], che legge esclusivamente il Parquet locale del timeframe dichiarato e persiste il risultato nel Forecast Ledger.
 - Il risultato dichiara sempre profitability_assessment=NOT_EVALUATED: il confronto soglia non è P&L, trade simulation o edge.
 - Aggiunti tests/test_outcome_evaluator.py e aggiornati test ledger/bridge/CLI. Test NON ESEGUITI; nessun comando CLI eseguito, nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## 2026-11-24 — Causal Scenario Replay su archivi locali
+
+- Aggiunto src/market_intelligence/replay.py: replay di scenari configurati su una timeline di disponibilità delle barre chiuse del timeframe di riferimento.
+- A ogni cutoff ricostruisce il contesto MTF, filtra i nodi del grafo tramite available_at <= as_of, ricalcola gli scenari e conserva stati/coverage/evidence node IDs e hash del grafo.
+- La timeline usa l'apertura della barra successiva come prova di disponibilità della close; la barra più recente senza successiva apertura è esclusa.
+- Il report include hash dei Parquet, snapshot dei grafi e configurazione scenari; replay_id deterministico; scrittura JSON immutabile e idempotente.
+- Aggiunto CLI replay-scenarios con start/end timezone-aware, clock timeframe, step-bars e limite massimo snapshot. Usa solo archivi locali; non esegue fetch o connessioni MT5.
+- Aggiunti tests/test_replay.py e coverage CLI in tests/test_cli.py. Test NON ESEGUITI.
+- Limiti: replay di stati Scenario Engine, non backtest o P&L; eredita la semantica available_at degli archivi; non ricostruisce vintage macro/news/options non archiviate; non calcola probabilità, edge o majority vote.
+- Nessun comando CLI, test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
