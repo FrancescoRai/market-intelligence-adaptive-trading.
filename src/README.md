@@ -312,3 +312,7 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - CLI: `search-decision-memory --symbol SYMBOL [--decision-type ...] [--scenario-id ...] [--start-at ISO] [--end-at ISO] [--limit N]`.
 - CLI: `search-no-trade-sessions --symbol SYMBOL [--execution-verification NOT_VERIFIED|RECONCILED_ZERO|USER_ATTESTED_ZERO] [--start-at ISO] [--end-at ISO] [--limit N]`.
 - Retrieval is exact relational filtering; no semantic/vector similarity ranking.
+
+- Replay episode search accepts a Decision Memory root and returns query-time `decision_memory_linkage` using exact replay ID, scenario ID, instrument and decision cutoff interval.
+- No-Trade Sessions are linked only through already-linked decision IDs and overlapping session intervals.
+- The immutable replay report is not modified; no match is `NOT_RECORDED`, not proof that no decision occurred.
