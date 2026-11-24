@@ -227,3 +227,23 @@ def test_analyze_macro_builds_and_persists_macro_evidence_graph():
     assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
     assert '"evidence_graph_nodes": context["evidence_graph"]["node_count"]' in source
     assert '"evidence_graph_edges": context["evidence_graph"]["edge_count"]' in source
+
+
+
+def test_bls_acquisition_cli_is_gated_and_wired_to_local_snapshots():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser(\n        "sync-bls-series"' in source
+    assert 'if not args.source_verified:' in source
+    assert "fetch_bls_data(" in source
+    assert "parse_bls_response(" in source
+    assert "write_bls_snapshot(" in source
+    assert 'settings.data_dir / "macro" / "bls"' in source
+
+
+def test_analyze_macro_loads_bls_observations_into_macro_graph():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "load_bls_snapshots(bls_root, as_of=as_of)" in source
+    assert "context[\"source_observations\"].extend(bls_records)" in source
+    assert "context[\"evidence_graph\"] = build_macro_evidence_graph(context)" in source
