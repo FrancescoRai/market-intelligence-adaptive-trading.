@@ -113,7 +113,7 @@ def _validate_evaluation(value: Any) -> dict:
     if result.get("field") != "close":
         raise ForecastLedgerError("evaluation.field must be close")
     operator = result.get("operator")
-    if operator not in {"gt", "gte", "lt", "lte", "eq"}:
+    if not isinstance(operator, str) or operator not in {"gt", "gte", "lt", "lte", "eq"}:
         raise ForecastLedgerError("evaluation.operator is unsupported")
     threshold = result.get("threshold")
     if (
