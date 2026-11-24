@@ -5,6 +5,7 @@ those rules; it does not invent methodology predicates or probabilities.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -90,6 +91,20 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
     if not isinstance(scenario_definitions, list):
         raise ValueError("Scenario definitions must be a list")
 
+    as_of = evidence_graph.get("as_of")
+    if not isinstance(as_of, str):
+        raise ValueError("Evidence graph as_of timestamp is required")
+    cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    cutoff = cutoff.replace(tzinfo=timezone.utc) if cutoff.tzinfo is None else cutoff.astimezone(timezone.utc)
+    for node in nodes:
+        timestamp = node.get("available_at")
+        if not isinstance(timestamp, str):
+            raise ValueError("Every evidence node requires an ISO available_at")
+        available = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        available = available.replace(tzinfo=timezone.utc) if available.tzinfo is None else available.astimezone(timezone.utc)
+        if available > cutoff:
+            raise ValueError("Evidence graph contains future evidence beyond as_of")
+
     graph_sources = evidence_graph.get("source_coverage") or {}
     present_sources = set(graph_sources) if isinstance(graph_sources, dict) else {
         node.get("source_collection") for node in evidence_graph["nodes"]
@@ -117,6 +132,8 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
             raise ValueError(f"{scenario_id} has unsupported hypothesis")
         if not isinstance(timeframe, str) or not timeframe.strip():
             raise ValueError(f"{scenario_id} requires a timeframe")
+        if timeframe != evidence_graph.get("timeframe"):
+            raise ValueError(f"{scenario_id} timeframe does not match evidence graph timeframe")
         if not isinstance(horizon, int) or isinstance(horizon, bool) or horizon <= 0:
             raise ValueError(f"{scenario_id} horizon_minutes must be positive")
         required_sources = definition.get("required_sources", [])
@@ -131,6 +148,11 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
         for condition in invalidations:
             _validate_condition(condition, scenario_id, "invalidation")
 
+        condition_sources = {
+            condition["source_collection"]
+            for condition in (*triggers, *invalidations)
+        }
+        required_sources = sorted(set(required_sources) | condition_sources)
         missing_sources = sorted(set(required_sources).difference(present_sources))
         trigger_results = [_evaluate_condition(condition, nodes) for condition in triggers]
         invalidation_results = [_evaluate_condition(condition, nodes) for condition in invalidations]
