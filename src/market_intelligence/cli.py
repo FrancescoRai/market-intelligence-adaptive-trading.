@@ -964,6 +964,59 @@ def cmd_close_no_trade_session(args: argparse.Namespace) -> int:
 
 
 
+
+def cmd_search_decision_memory(args: argparse.Namespace) -> int:
+    """Search explicit decisions using exact local relational filters."""
+    from .decision_memory import search_decisions
+
+    try:
+        result = search_decisions(
+            settings.data_dir,
+            instrument=args.symbol,
+            decision_type=args.decision_type,
+            scenario_id=args.scenario_id,
+            start_at=args.start_at,
+            end_at=args.end_at,
+            limit=args.limit,
+            forecast_root=settings.data_dir / "forecast_ledger",
+        )
+    except (ValueError, OSError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    result["status"] = "SUCCESS"
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+def cmd_search_no_trade_sessions(args: argparse.Namespace) -> int:
+    """Search explicit no-trade session closures using exact local filters."""
+    from .decision_memory import search_no_trade_sessions
+
+    try:
+        result = search_no_trade_sessions(
+            settings.data_dir,
+            instrument=args.symbol,
+            execution_verification=args.execution_verification,
+            start_at=args.start_at,
+            end_at=args.end_at,
+            limit=args.limit,
+            forecast_root=settings.data_dir / "forecast_ledger",
+        )
+    except (ValueError, OSError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    result["status"] = "SUCCESS"
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+
 def cmd_search_replay_memory(args: argparse.Namespace) -> int:
     """Retrieve partial replay episodes by exact local filters; no similarity ranking."""
     from .episodic_memory import search_replay_episodes
@@ -1107,6 +1160,36 @@ def build_parser() -> argparse.ArgumentParser:
     )
     close_no_trade_parser.add_argument("--input", required=True)
     close_no_trade_parser.set_defaults(func=cmd_close_no_trade_session)
+    search_decisions = sub.add_parser(
+        "search-decision-memory",
+        help="Cerca decisioni storiche con filtri relazionali esatti",
+    )
+    search_decisions.add_argument("--symbol", required=True)
+    search_decisions.add_argument(
+        "--decision-type",
+        choices=("TRADE_CANDIDATE", "NO_TRADE", "DEFER", "ESCALATE", "CANCEL_CANDIDATE"),
+        default=None,
+    )
+    search_decisions.add_argument("--scenario-id", default=None)
+    search_decisions.add_argument("--start-at", default=None)
+    search_decisions.add_argument("--end-at", default=None)
+    search_decisions.add_argument("--limit", type=int, default=100)
+    search_decisions.set_defaults(func=cmd_search_decision_memory)
+
+    search_no_trade = sub.add_parser(
+        "search-no-trade-sessions",
+        help="Cerca sessioni dichiarate senza operazioni e il relativo stato di verifica",
+    )
+    search_no_trade.add_argument("--symbol", required=True)
+    search_no_trade.add_argument(
+        "--execution-verification",
+        choices=("NOT_VERIFIED", "RECONCILED_ZERO", "USER_ATTESTED_ZERO"),
+        default=None,
+    )
+    search_no_trade.add_argument("--start-at", default=None)
+    search_no_trade.add_argument("--end-at", default=None)
+    search_no_trade.add_argument("--limit", type=int, default=100)
+    search_no_trade.set_defaults(func=cmd_search_no_trade_sessions)
     evaluate_forecast = sub.add_parser(
         "evaluate-forecast", help="Valuta un forecast congelato usando solo barre chiuse locali"
     )
