@@ -71,7 +71,7 @@ def valid_symbol_info(**overrides):
         "trade_tick_value": 1.0,
         "trade_tick_value_profit": 1.0,
         "trade_tick_value_loss": 1.0,
-        "contract_size": 100,
+        "trade_contract_size": 100,
         "volume_min": 0.01,
         "volume_max": 100,
         "volume_step": 0.01,
