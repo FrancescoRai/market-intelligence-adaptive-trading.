@@ -427,7 +427,7 @@ def cmd_extract_macro_actual(args: argparse.Namespace) -> int:
             "availability_basis", "actual_observation_id", "revision_number",
             "extraction_method", "extractor_version", "epistemic_class",
             "table_caption", "row_label", "column_header", "raw_cell_text",
-            "numeric_prefix", "numeric_suffix", "cutoff_verified",
+            "numeric_value", "numeric_prefix", "numeric_suffix", "cutoff_verified",
             "point_in_time_eligible", "actual_published_at",
         }
         supplied_reserved = sorted(reserved.intersection(payload))
