@@ -254,3 +254,14 @@ BEA can currently retain an explicit external calendar reference, but its linkag
 The graph exposes these fields. Legacy `0.1.0` records are read as `LEGACY_UNLINKED` / `LEGACY_UNCLASSIFIED`; they are not silently upgraded or backfilled. New writes use `0.2.0`.
 
 Two deterministic test cases were authored for classification and exact version preservation. Tests remain NOT EXECUTED. No live acquisition was performed.
+
+
+### 10.3 CLI input contract for exact event linkage
+
+The JSON input to `verify-macro-release` must now include `event_version_id` and `event_version_source_id` in addition to publisher, event ID, release type, expected title, reference period/label and source URL.
+
+For BLS, the version ID must already exist in the local BLS release-calendar archive. The CLI resolves that exact version and validates its event ID, release code, reference period and source ID. The selected version supplies `scheduled_at`; an optional caller-supplied value must match exactly.
+
+For BEA, the supplied version/source pair is retained as an external reference and marked `EXTERNAL_REFERENCE_UNVERIFIED`. It is not promoted to verified calendar linkage until a BEA schedule adapter provides an independently loaded version archive.
+
+A record created directly through the Python verifier without a calendar reference receives a deterministic `derived-unlinked:` ID and `UNLINKED` status. This preserves the schema's identity field without implying that a calendar event was found.
