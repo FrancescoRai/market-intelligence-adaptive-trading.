@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.11.0"
-ANALYSIS_VERSION = "mie-0.5.0"
+MARKET_STATE_SCHEMA_VERSION = "0.12.0"
+ANALYSIS_VERSION = "mie-0.6.0"
 
 
 def build_market_state(
@@ -36,6 +36,7 @@ def build_market_state(
     methodology_assessments: list[dict] | None = None,
     vwap_references: pd.DataFrame | None = None,
     bar_volume_profile: pd.DataFrame | None = None,
+    bar_range_tpo: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -119,6 +120,15 @@ def build_market_state(
         if available_profile["available_at"].isna().any():
             raise ValueError("Bar profile bins contain invalid available_at")
         available_profile = available_profile.loc[available_profile["available_at"] <= pd.Timestamp(as_of)]
+
+    available_tpo = bar_range_tpo.copy() if bar_range_tpo is not None else pd.DataFrame()
+    if not available_tpo.empty:
+        if "available_at" not in available_tpo.columns:
+            raise ValueError("TPO profile bins require available_at")
+        available_tpo["available_at"] = pd.to_datetime(available_tpo["available_at"], utc=True, errors="coerce")
+        if available_tpo["available_at"].isna().any():
+            raise ValueError("TPO profile bins contain invalid available_at")
+        available_tpo = available_tpo.loc[available_tpo["available_at"] <= pd.Timestamp(as_of)]
 
     available_levels = liquidity_levels.copy()
     if not available_levels.empty:
@@ -256,8 +266,9 @@ def build_market_state(
         "methodology_assessments": list(methodology_assessments or []),
         "vwap_references": records(available_vwap, "available_at"),
         "bar_volume_profile": records(available_profile, "available_at", limit=200),
+        "bar_range_tpo": records(available_tpo, "available_at", limit=200),
         "evidence_graph": evidence_graph or {
-            "schema_version": "evidence-graph/0.4.0", "node_count": 0,
+            "schema_version": "evidence-graph/0.5.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
         },
         "interpretations": [],
