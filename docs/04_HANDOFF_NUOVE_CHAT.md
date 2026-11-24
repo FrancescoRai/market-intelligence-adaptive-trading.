@@ -2425,3 +2425,16 @@ Test scritti ma NON ESEGUITI. Nessuna acquisizione live, nessun import/lint/CLI/
 ### A-060 — follow-up di validazione statica
 
 Ulteriore hardening del Macro Evidence Graph: accetta esplicitamente soltanto gli schemi release v0.1/v0.2; un linkage locale dichiarato verificato deve includere il source ID; una release eleggibile pubblicamente non può avere classificazione publisher `NONE`. Aggiunti test per linkage nel grafo, source ID mancante e gate CLI BLS. Commit: `4ca3c6e`, `bdcb0a0`, `a8f431a`. Test NON ESEGUITI.
+
+
+## Handoff — 24 novembre 2026: A-061 Consensus Observation Ledger
+
+Implementato un primo ledger provider-neutral di aspettative macro e collegato alla pipeline:
+- `src/market_intelligence/consensus_ledger.py` con schema `macro-consensus-observation/0.1.0`, record append-only, Decimal, identità metrica/unità/periodo/seasonal adjustment/rate basis/release stage, provider/source family/source edition, aggregation method, source hash e timestamp.
+- Il sistema assegna first_seen_at e available_at; non accetta timestamp di disponibilità o cutoff flag forniti dal chiamante. Il loader calcola `cutoff_verified` solo con `as_of` esplicito.
+- Storico provider senza prova della disponibilità storica non è pre-release eligible.
+- CLI `record-consensus-observation` accetta un file locale e richiede `--source-verified`; non fa fetch. BLS event version viene verificata sul calendario locale; fonti esterne restano unverified.
+- `analyze-macro` carica il ledger. Macro Evidence Graph v0.3 rappresenta schedule versions e consensus observations con edges esatti quando la versione è verificata.
+- Aggiunti test per immutabilità, Decimal, cutoff, stati non eleggibili, tampering, graph linkage e CLI. Test NON ESEGUITI.
+
+**Prossimo blocco obbligatorio:** Official Macro Actual Observation Ledger + estrazione di valori numerici da comunicati ufficiali verificati, con distinzione first print/revision e provenienza raw. Solo dopo implementare Decimal Surprise e prior revision delta separati. Non attivare provider a pagamento; News & Geopolitical Intelligence resta dominio successivo separato. Risk Gate non va anticipato senza pending orders, margin e daily ledger.
