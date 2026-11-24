@@ -1555,3 +1555,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 **Review statica residua:** verificare la stabilità delle identità composte su timestamp reali dei diversi DataFrame; ampliare il grafo solo con riferimenti sorgente espliciti e con semantica verificabile. Non introdurre ancora relazioni support/contrary automatiche.
 
 **Prossima attività di prodotto:** collegare anche i livelli di riferimento/sessione e gli eventi di liquidità al grafo con chiavi canoniche esplicite; quindi progettare un primo evidence bundle che alimenti scenari descrittivi, senza score o trade decision.
+
+
+### Estensione Evidence Graph — liquidity lifecycle e reference levels (24 novembre 2026)
+
+- Il grafo include ora `liquidity_state_events` e `reference_levels` oltre alle fonti della prima tranche.
+- Gli eventi di stato liquidità sono disponibili dal proprio `event_time` e sono collegati al pool tramite `level_id` esplicito (`OBSERVES_LIQUIDITY_POOL_STATE`).
+- Previous-period e session levels entrano come nodi `REFERENCE_LEVEL` con il rispettivo `available_at`.
+- Gli ID dei nodi sono ora scoped per source collection, instrument e timeframe, così non collidono quando si aggregano grafi multi-strumento/timeframe.
+- Aggiunti test per edge liquidità→pool e inclusione reference levels; NON ESEGUITI.
