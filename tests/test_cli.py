@@ -143,7 +143,8 @@ def test_analyze_mtf_wires_configured_multi_timeframe_scenarios():
     assert "context[\"scenarios\"] = evaluate_scenarios(merged_graph, scenario_definitions)" in source
     assert "context[\"scenario_evaluation_status\"]" in source
     assert 'analyze_mtf.add_argument("--scenarios-config"' in source
-    assert "source_coverage_by_timeframe" in source
+    assert "merged_graph = merge_evidence_graphs(" in source
+    assert 'context["evidence_graph"] = merged_graph' in source
 
 
 
