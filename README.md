@@ -4,7 +4,7 @@ Repository privato per il sistema personale di Market Intelligence & Adaptive Tr
 
 **Repository:** `FrancescoRai/market-intelligence-adaptive-trading.`  
 **Branch:** `main`  
-**Fase:** Data Foundation + Market Intelligence runtime in sviluppo (Market State 0.8.0); MT5 read-only, nessuna execution.
+**Fase:** Data Foundation + Market Intelligence runtime in sviluppo (Market State 0.9.0 / MTF 0.3.0 / Methodology Runtime 0.1.0); MT5 read-only, nessuna execution.
 
 ## Lettura obbligatoria a ogni nuova chat
 1. [Master Architecture](docs/00_MASTER_ARCHITECTURE.md)
@@ -432,3 +432,10 @@ See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs
 - Il runtime archivia pagine ufficiali supplementari già acquisite localmente, collegate a una release verificata e ispezionabili tramite `inspect-macro-release-tables --supplementary-evidence-id`. La registrazione richiede `record-macro-supplementary-evidence --source-verified`; non esegue fetch di rete. L'estrazione actual da pagine supplementari resta in sviluppo.
 
 - `extract-macro-actual` può usare anche una pagina supplementary già archiviata tramite `supplementary_evidence_id`; l'actual conserva hash e URL della pagina realmente letta e il link al parent release.
+
+
+## Market Intelligence runtime — 24 novembre 2026
+
+- Market State 0.9.0 incorpora contesto multi-timeframe e valutazioni metodologiche con cutoff coerente.
+- Methodology Runtime 0.1.0 valuta regole source-backed esplicite, mantenendo evidenze favorevoli/contrarie, varianti e dati mancanti. Non crea regole metodologiche né probabilità.
+- Test A-068/A-069 aggiunti ma NON ESEGUITI. Nessuna validazione runtime, replay, backtest, CI/Actions, MT5 o execution.
