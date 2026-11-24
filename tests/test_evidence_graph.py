@@ -128,7 +128,7 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         as_of="2026-01-01T00:00:00Z",
         instrument="EURUSD", timeframe="M15",
     )
-    assert graph["schema_version"] == "evidence-graph/0.2.0"
+    assert graph["schema_version"] == "evidence-graph/0.3.0"
     assert graph["source_coverage"] == {
         "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
         "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
@@ -238,3 +238,22 @@ def test_merge_evidence_graphs_rejects_node_timeframe_mismatch():
 
     with pytest.raises(ValueError, match="instrument/timeframe mismatch"):
         merge_evidence_graphs({"H1": graph}, as_of=graph["as_of"], instrument="EURUSD")
+
+
+
+def test_graph_registers_vwap_as_a_feed_specific_benchmark_reference():
+    timestamp = pd.Timestamp("2026-01-01T01:00:00Z")
+    graph = build_evidence_graph(
+        {"vwap_references": pd.DataFrame([{
+            "reference_id": "vwap-session-1",
+            "available_at": timestamp,
+            "vwap": 2050.5,
+            "volume_type": "BROKER_TICK_VOLUME",
+            "volume_source": "MT5_BROKER_CFD:Demo",
+        }])},
+        as_of=timestamp.isoformat(), instrument="XAUUSD", timeframe="M15",
+    )
+    node = graph["nodes"][0]
+    assert node["node_type"] == "VWAP_REFERENCE"
+    assert node["source_collection"] == "vwap_references"
+    assert node["payload"]["volume_type"] == "BROKER_TICK_VOLUME"
