@@ -962,7 +962,7 @@ L'estensione multi-timeframe resta una capacità infrastrutturale dichiarativa e
 - Ogni trigger e invalidazione dichiara il proprio timeframe; required_sources usa coppie esplicite source_collection/timeframe. Non è consentito cercare una condizione su un altro timeframe per colmare un dato mancante.
 - Tutte le condizioni trigger configurate sono congiuntive; una invalidazione esplicita prevale. L'assenza di un timeframe o di una sorgente richiesta produce INSUFFICIENT_DATA; una sorgente presente senza eventi non diventa evidenza negativa.
 - Nessun voto, media, ranking, confluence automatica, probabilità, expected return o autorizzazione operativa viene prodotto. I conflitti restano distinti per timeframe.
-- analyze-mtf --scenarios-config applica la configurazione versionata al grafo unificato. Il loader mantiene compatibilità con scenario-config/0.1.0 e accetta scenario-config/0.2.0; l'output scenario è versionato scenario-evaluation/0.2.0, il grafo evidence-graph/0.2.0 e il contesto multi-timeframe multi-timeframe-context/0.2.0.
+- analyze-mtf --scenarios-config applica la configurazione versionata al grafo unificato. Il loader mantiene compatibilità con scenario-config/0.1.0 e accetta scenario-config/0.2.0; l'output scenario è versionato scenario-evaluation/0.2.0, il grafo evidence-graph/0.2.0 e il contesto multi-timeframe multi_timeframe_context.json schema 0.2.0.
 
 Questa integrazione è ammessa dal §32.4 perché riusa evidenze source-agnostic e condizioni dichiarate dall'utente; non autorizza adapter TrendSurfer/AMD/Contrarian o regole proprietarie. Test deterministici aggiunti ma NON ESEGUITI.
 
