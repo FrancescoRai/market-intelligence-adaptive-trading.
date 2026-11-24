@@ -1803,3 +1803,14 @@ Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità
 - Il motore rifiuta evidenze future, richiede corrispondenza timeframe e non attribuisce probabilità, score, expected return o autorizzazione operativa.
 - `config/scenarios.example.json` è intenzionalmente vuoto: nessuna regola metodologica è stata inventata. Configurazione opzionale tramite `analyze-features --scenarios-config`.
 - CLI integra gli scenari in Market State; schema aggiornato a `0.7.0`. Test aggiunti in `tests/test_scenario_engine.py` e aggiornati test Market State/CLI, NON ESEGUITI.
+
+
+### Scenario Engine — note operative aggiuntive
+
+- Modulo src/market_intelligence/scenario_engine.py; funzione evaluate_scenarios(evidence_graph, scenario_definitions).
+- CLI: analyze-features --scenarios-config path/to/scenarios.json; formato scenario-config/0.1.0. Il file config/scenarios.example.json contiene una lista vuota, senza trigger fittizi.
+- Condizioni: source_collection, field, operator, value, opzionale min_matches. Operatori whitelist: eq, neq, in, gt, gte, lt, lte.
+- Sorgenti usate da trigger e invalidazioni sono automaticamente richieste. Il motore verifica available_at <= as_of e timeframe coerente.
+- Stati: INSUFFICIENT_DATA, NOT_CONFIGURED, WAITING, WATCH, ACTIVE, INVALIDATED. ACTIVE non è segnale né autorizzazione.
+- horizon_minutes non determina ancora expiry; serve definire e implementare la semantica di inizio/validità scenario.
+- Test tests/test_scenario_engine.py scritti, NON ESEGUITI.
