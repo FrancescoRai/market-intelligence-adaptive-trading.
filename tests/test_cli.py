@@ -257,3 +257,12 @@ def test_analyze_macro_builds_bls_features_before_macro_evidence_graph():
     assert "bls_feature_context = build_bls_macro_features(bls_records, as_of=as_of)" in source
     assert 'context["features"].extend(bls_feature_context["features"])' in source
     assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
+
+
+
+def test_analyze_macro_status_uses_combined_treasury_and_bls_features():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'context["status"] = "AVAILABLE" if context["features"] else "INSUFFICIENT_DATA"' in source
+    assert 'context["treasury_feature_count"] = context["feature_count"]' in source
+    assert 'context["bls_feature_count"] = bls_feature_context["feature_count"]' in source
