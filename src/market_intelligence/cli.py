@@ -142,7 +142,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         track_liquidity_level_states,
     )
     from .sessions import build_session_levels
-    from .fvg import detect_fair_value_gaps
+    from .fvg import detect_fair_value_gaps, track_fvg_interactions
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -188,6 +188,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         fvg_input["timeframe"] = args.timeframe
         fvg_input["source"] = "MT5_BROKER_CFD"
         fvg_events = detect_fair_value_gaps(fvg_input)
+        fvg_interactions = track_fvg_interactions(fvg_input, fvg_events)
         session_config = {}
         if args.sessions_config:
             config_path = Path(args.sessions_config)
@@ -211,7 +212,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             data_quality="PASSED_LOCAL_OHLC_VALIDATION",
             missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],
             liquidity_pools=swing_pools, liquidity_state_events=liquidity_states,
-            fvg_events=fvg_events,
+            fvg_events=fvg_events, fvg_interactions=fvg_interactions,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -228,6 +229,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "swing_liquidity_pools_file": (swing_pools, "swing_liquidity_pools.parquet"),
         "liquidity_state_events_file": (liquidity_states, "liquidity_state_events.parquet"),
         "fvg_file": (fvg_events, "fvg_events.parquet"),
+        "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
     written = {}
@@ -247,7 +249,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "input_bars": len(frame), "confirmed_swings": len(swings),
         "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
         "swing_liquidity_pools": len(swing_pools), "liquidity_state_events": len(liquidity_states),
-        "session_levels": len(session_levels), "fair_value_gaps": len(fvg_events),
+        "session_levels": len(session_levels), "fair_value_gaps": len(fvg_events), "fvg_interactions": len(fvg_interactions),
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
