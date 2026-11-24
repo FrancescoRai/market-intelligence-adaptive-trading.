@@ -1987,3 +1987,17 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - BEA release pages provide publisher-declared embargo date/time; this is retained separately from first system observation.
 - Finance Calendar remains DISCOVERED / EVALUATION_PENDING. No account, API key, subscription or live request.
 - Runtime implementation NOT STARTED. No tests, imports, lint, CI/Actions, MT5, order or deployment.
+
+
+
+## 2026-11-24 — Macro Release Verification: static review and remediation
+
+- Stato iniziale verificato: il checkpoint indicato dall'utente era `1b89e74c698903756cd3bfb3d2aa2b1f109b9d06`; il branch `main` risultava 19 commit avanti e includeva già il primo verifier BLS/BEA, CLI e Macro Evidence Graph.
+- Review statica di `release_verification.py`, `cli.py`, `macro_evidence_graph.py`, `tests/test_release_verification.py` e `tests/test_cli.py`.
+- Rilievi corretti: regex raw-string con backslash doppi; redirect esterno potenzialmente seguito prima della verifica finale; `observed_at` catturato prima del fetch. Aggiunto publisher-scoped redirect handler e test authored per statement mancante, redirect esterno e ordine temporale del CLI.
+- Commit codice/test: `2124c2372285a862a4edf3be7687756aa1c80da2`, `4df5573ec4129bc23b1409a0af6134afadebd3bd`, `db490143fd81346edaa73d0fb77003ceaeab2811`, `d6b6d7259052d27b1324aa3adb8bf85ac0c685bd`.
+- Documentazione riallineata: README, docs/02, docs/14, docs/33, docs/37 e docs/45.
+- Limiti residui: event_version_id e source-statement classification non ancora completi; actual_published_at resta null; nessuna acquisizione live; BEA schedule, consensus e surprise non implementati; Finance Calendar non selezionato.
+- Verifiche eseguite: lettura statica dei file e confronto GitHub. Test NON ESEGUITI; nessun import, lint, CLI, fetch live, replay, backtest, CI/Actions, MT5, ordine o deployment.
+- Ultimo commit al momento dell'aggiornamento: `a2c1ccf2dcde298c07b4b899ff6cfd17fd42cc68`.
+- Prossimo passo: completare la lettura documentale rimanente e il crosswalk del verifier; chiudere i campi del release record e il collegamento event/version; quindi progettare e implementare consensus observation ledger e Decimal surprise engine senza selezionare un provider prima della review di semantica, copertura, licenze e disponibilità point-in-time.
