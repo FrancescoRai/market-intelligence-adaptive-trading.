@@ -36,7 +36,9 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
     payload = json.loads(config_file.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
         raise ValueError("Scenario config must contain a JSON object")
-    if payload.get("schema_version") != "scenario-config/0.1.0":
+    if payload.get("schema_version") not in {
+        "scenario-config/0.1.0", "scenario-config/0.2.0",
+    }:
         raise ValueError("Unsupported scenario config schema_version")
     scenarios = payload.get("scenarios", [])
     if not isinstance(scenarios, list):
