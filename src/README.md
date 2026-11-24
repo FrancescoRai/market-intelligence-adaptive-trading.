@@ -265,3 +265,12 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - `replay-scenarios` loads local Treasury/BLS archives and hashes the archived files as replay inputs. It performs no network fetch.
 - Tests cover empty archives, omitted macro domain and BLS observation visibility at its first-seen availability cutoff; authored but NOT EXECUTED.
 - Limitations: Treasury/BLS only; first-seen system availability rather than original release timestamps; no missing historical vintage reconstruction; BLS release calendar, actual publication detector, consensus/surprise, news, geopolitics, options/flow and corporate events are not included. This remains scenario-state replay, not a P&L backtest or evidence of edge.
+
+### Replay Episodic Memory — first partial slice
+
+- Every replay cutoff now stores bullish/bearish Evidence Bundles with explicit supporting, contrary, neutral and unclassified evidence. No counts are votes or scores.
+- `build_replay_episodes` groups contiguous states per scenario into deterministic `replay-episode/0.1.0` records linked to the source replay ID.
+- Episodes preserve instrument/scenario/hypothesis/status, replay cutoff interval, available timeframes, technical evidence metadata and IDs, macro evidence IDs/hashes/features/dependencies, start/end trigger and invalidation analysis, and disagreement groups.
+- Decision, outcome and review are explicitly NOT_RECORDED / NOT_EVALUATED. The schema is `PARTIAL_REPLAY_EPISODE`; it is not the complete HIME memory model.
+- Replay cutoff intervals are not mislabeled as market-event valid time. Event time remains on evidence records; original availability/retrieval timestamps remain in source archives.
+- Tests cover WAITING → ACTIVE segmentation and unclassified evidence preservation; authored but NOT EXECUTED.
