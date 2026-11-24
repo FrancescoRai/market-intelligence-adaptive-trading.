@@ -245,59 +245,6 @@ def _ddl_matches(connection: sqlite3.Connection, object_name: str) -> bool:
     )
 
 
-def _has_check_constraint(connection: sqlite3.Connection, table: str) -> bool:
-    row = connection.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
-        (table,),
-    ).fetchone()
-    if row is None or row[0] is None:
-        return False
-    sql = row[0]
-    index = 0
-    while index < len(sql):
-        char = sql[index]
-        if char in ("'", '"', "`"):
-            quote = char
-            index += 1
-            while index < len(sql):
-                if sql[index] == quote:
-                    if index + 1 < len(sql) and sql[index + 1] == quote:
-                        index += 2
-                        continue
-                    index += 1
-                    break
-                index += 1
-            continue
-        if char == "[":
-            index += 1
-            while index < len(sql) and sql[index] != "]":
-                index += 1
-            index += 1
-            continue
-        if sql.startswith("--", index):
-            newline = sql.find("\n", index + 2)
-            index = len(sql) if newline < 0 else newline + 1
-            continue
-        if sql.startswith("/*", index):
-            end = sql.find("*/", index + 2)
-            index = len(sql) if end < 0 else end + 2
-            continue
-        if char.isalpha() or char == "_":
-            end = index + 1
-            while end < len(sql) and (sql[end].isalnum() or sql[end] == "_"):
-                end += 1
-            if sql[index:end].upper() == "CHECK":
-                lookahead = end
-                while lookahead < len(sql) and sql[lookahead].isspace():
-                    lookahead += 1
-                if lookahead < len(sql) and sql[lookahead] == "(":
-                    return True
-            index = end
-            continue
-        index += 1
-    return False
-
-
 def _application_objects(connection: sqlite3.Connection) -> tuple:
     rows = connection.execute(
         """SELECT type, name, tbl_name FROM sqlite_master
@@ -438,8 +385,6 @@ def _fingerprint_matches(connection: sqlite3.Connection, version: int) -> bool:
         for index in expected_indexes[table]:
             if not index[0].startswith("sqlite_autoindex_") and not _ddl_matches(connection, index[0]):
                 return False
-        if _has_check_constraint(connection, table):
-            return False
     return True
 
 
