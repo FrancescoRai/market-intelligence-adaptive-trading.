@@ -133,3 +133,14 @@ def test_analyze_mtf_is_registered_and_merges_point_in_time_evidence():
     assert "merge_evidence_graphs(" in source
     assert "build_directional_evidence_bundles(" in source
     assert 'context["evidence_graph"] = merged_graph' in source
+
+
+
+def test_analyze_mtf_wires_configured_multi_timeframe_scenarios():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .scenario_engine import evaluate_scenarios" in source
+    assert "context[\"scenarios\"] = evaluate_scenarios(merged_graph, scenario_definitions)" in source
+    assert "context[\"scenario_evaluation_status\"]" in source
+    assert 'analyze_mtf.add_argument("--scenarios-config"' in source
+    assert "source_coverage_by_timeframe" in source
