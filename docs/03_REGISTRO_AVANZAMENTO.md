@@ -2093,3 +2093,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test sintetici aggiunti per raggruppamenti invalidi, mismatch raw-cell/value e identità table-id/fingerprint; NON ESEGUITI.
 - Ultimi commit codice/test: `f2ff428`, `7795c60`, `b33e8c1`, `cd92ba6`, `7a909dc`, `c19636d`, `26e0511`, `3c4ccfb`, `26c29e7`.
 - HEAD verificato: `26c29e7a3a0c862f71ae73cc571eb0f6a4550743`.
+
+
+### A-063 raw-cell confirmation
+
+`extract-macro-actual` ora richiede `expected_cell_text`: il raw cell text estratto deve coincidere esattamente con il valore revisionato nell'input prima della persistenza. Il valore numerico finale continua a essere calcolato dal parser, non copiato dal campo di conferma.
