@@ -2448,3 +2448,10 @@ Il consensus ledger richiede ora `source_reference`. Il primo CLI calcola l'hash
 ### A-061 — ultimo hardening statico
 
 I valori consensus entrano solo come stringhe decimali, non float. Il Macro Evidence Graph verifica che la versione calendario collegata fosse già disponibile al first_seen del record; non è consentito usare retroattivamente uno snapshot calendario acquisito dopo. Test aggiunti per entrambi i casi, NON ESEGUITI. Commit: `b7da34f`, `75b6027`, `aaa2902`, `d235f96`, `e756893`.
+
+
+### A-062 — Official Macro Actual Observation Ledger
+
+Creato il ledger actual macro immutabile e collegato a `analyze-macro`. CLI `record-macro-actual` accetta trascrizione manuale confermata da release page già verificata e pubblica. Publisher, URL e raw evidence hash derivano dal record di verifica; first_seen/available vengono assegnati al momento della trascrizione. `INITIAL` e `REVISION_n` sono record separati; una revisione può essere pubblicata da un evento successivo ma resta legata allo stesso metric/reference period. Macro Evidence Graph v0.3 rappresenta actual, provenienza e catena revisioni. Test aggiunti ma NON ESEGUITI. Non è ancora estrazione automatica e non calcola surprise.
+
+**Prossimo blocco:** publisher-specific actual extraction parsers con prove di posizione/semantica tabella, quindi crosswalk metrica actual↔consensus. Solo dopo surprise Decimal e prior revision delta separati.
