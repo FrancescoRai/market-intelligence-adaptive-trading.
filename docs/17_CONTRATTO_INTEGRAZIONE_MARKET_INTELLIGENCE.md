@@ -1372,3 +1372,17 @@ Macro Evidence Graph represents the supplementary page as `MACRO_SUPPLEMENTARY_R
 `extract-macro-actual` accepts an optional `supplementary_evidence_id` in its reviewed input. When supplied, the CLI loads the immutable supplementary HTML record against the exact parent release verification and event version, then runs the same fingerprint/coordinate/label exact-cell parser on those raw bytes. The actual record keeps `release_verification_id`, event identity and `publisher_release_reference_period` from the parent, while `source_reference` and `source_evidence_sha256` identify the supplementary page actually parsed. This prevents attributing the primary release page's hash to a separate table page.
 
 Actual ledger schema is now `macro-actual-observation/0.2.0`; legacy `0.1.0` records remain readable. A supplementary ID is allowed only for exact HTML cell extraction and requires schema 0.2.0. Macro Evidence Graph v0.5.0 verifies the supplementary node's parent, event/version, publisher, URL, raw hash and availability, then links the actual to both the parent release and the supplementary evidence node. No source-specific selector pack is yet configured; tests authored, NOT EXECUTED.
+
+## 39. Session VWAP e Anchored VWAP — prima implementazione source-agnostic
+
+`src/market_intelligence/vwap.py` implementa:
+- Session VWAP su session windows esplicite con IANA timezone, start/end e gestione overnight/DST.
+- Anchored VWAP soltanto da anchor_id e bar-open timestamp espliciti; nessun anchor automatico.
+- Price basis close, typical, HL2 e OHLC4.
+- Volume type e volume source obbligatori; le classi sono EXCHANGE_TRADE_VOLUME, BROKER_TICK_VOLUME e BROKER_REPORTED_VOLUME.
+- Temporal integrity: il bar contribuisce solo dopo che il successivo bar open ne prova la chiusura; available_at e derived_at sono distinti.
+- Input volume/price mancanti, non finiti o negativi sulle barre completate vengono rifiutati.
+
+La CLI `analyze-features --sessions-config` produce Session VWAP da MT5 `tick_volume`, etichettato BROKER_TICK_VOLUME e con semantica non verificata indipendentemente. Il benchmark resta feed-specific e non equivale a VWAP exchange/futures. La reference viene inclusa in Evidence Graph 0.3.0 e Market State 0.10.0.
+
+Limiti: nessun VWAP bands, weekly/monthly, Volume Profile, TPO, POC/VAH/VAL/HVN/LVN; Anchored VWAP non è ancora esposto da CLI/config. Test scritti ma NON ESEGUITI. Questa è una primitive di misura, non un segnale o una metodologia.
