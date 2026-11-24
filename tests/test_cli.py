@@ -123,3 +123,13 @@ def test_analyze_pipeline_wires_configurable_scenario_engine():
     assert "scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)" in source
     assert "scenarios=scenarios" in source
     assert 'analyze.add_argument("--scenarios-config"' in source
+
+
+
+def test_analyze_mtf_is_registered_and_merges_point_in_time_evidence():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser("analyze-mtf"' in source
+    assert "merge_evidence_graphs(" in source
+    assert "build_directional_evidence_bundles(" in source
+    assert 'context["evidence_graph"] = merged_graph' in source
