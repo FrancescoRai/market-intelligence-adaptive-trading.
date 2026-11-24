@@ -1976,3 +1976,14 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Commit: `c953f5339d33daa6d4b62bcf61508c35037d8174`, `61ee95e263d834123a24154c441300b8d89b1d59`, `1243f489c323bf2f59de213b0e7cd2b0e25a55d8`.
 - Verifica: modifica e test riletti staticamente; test NON ESEGUITO. Nessun import, CLI, connessione MT5, lint, CI/Actions o ordine.
 - Stato: A-017 corretto nel percorso `account_context → cmd_mt5_check`; resta da verificare l'eventuale presenza di identificativi in log/report storici o altri output.
+
+
+## 2026-11-24 — Macro Release Verification, Consensus & Surprise design baseline (A-058)
+
+- Added `docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md`.
+- Extended `docs/33_SOURCE_REGISTRY_AND_RESEARCH_GAP_REGISTER.md` with BEA official schedule/release pages, FOMC materials and Finance Calendar provider evaluation.
+- Updated `docs/14_OPERATING_INTELLIGENCE_MACRO_SURVEILLANCE.md` with separate release-verification, consensus and surprise responsibilities.
+- Core temporal rule: scheduled_at, publisher_declared_release_at, first_seen_at, available_at and actual_published_at remain distinct. The system does not backdate availability.
+- BEA release pages provide publisher-declared embargo date/time; this is retained separately from first system observation.
+- Finance Calendar remains DISCOVERED / EVALUATION_PENDING. No account, API key, subscription or live request.
+- Runtime implementation NOT STARTED. No tests, imports, lint, CI/Actions, MT5, order or deployment.
