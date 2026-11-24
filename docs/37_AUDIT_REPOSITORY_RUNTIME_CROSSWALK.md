@@ -1394,3 +1394,16 @@ Limiti: approval_reference è audit metadata, non prova crittografica; TTL/max s
 - L'intervallo dei cutoff è distinto dal valid time degli eventi; non vengono inventati transaction timestamps.
 
 **Stato:** codice e test scritti; test NON ESEGUITI. Nessuna verifica runtime. Restano fuori Forecast/Decision/Trade Memory completa, no-trade sessions indipendenti, outcome/P&L, review, relational queries e Historical Case Library.
+
+## A-055 — Replay non includeva le versioni point-in-time degli eventi macro schedulati
+
+**Rischio:** una schedule revisionata dopo il cutoff poteva contaminare la ricostruzione storica se veniva letta soltanto la schedule corrente. Inoltre scheduled_at non deve essere confuso con actual_published_at.
+
+**Modifica:**
+- Il replay riceve versioni BLS CPI/Employment Situation dal loader locale raw-to-normalized.
+- A ogni cutoff seleziona solo versioni con first-seen available_at <= cutoff e la versione più recente per event_id nota in quel momento.
+- Il report conserva schedule events/upcoming, timezone, available_at, event/version IDs e hash in un dominio separato dal macro observation graph.
+- Episodic Memory conserva versioni di schedule osservate durante l'episodio e hash/event IDs ai cutoff iniziale/finale.
+- actual_published_at resta null e actual_release_verified false: nessuna inferenza da scheduled_at.
+
+**Stato:** codice e test scritti, NON ESEGUITI. Nessuna verifica runtime. Perimetro limitato a CPI/Employment Situation; detector actual publication, consensus/surprise, BEA/PCE/FOMC e altri eventi restano mancanti.
