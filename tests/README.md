@@ -53,3 +53,8 @@ The Treasury snapshot loader also has an as-of test: snapshots retrieved after t
 ## Raw-to-normalized reconciliation
 
 Treasury and BLS loader tests alter normalized values and recompute local observation identities while leaving raw payloads unchanged. Loaders must reject the normalized snapshots because they no longer match a fresh parse of the raw source. Tests are authored but NOT EXECUTED.
+
+
+## BLS release calendar
+
+Tests cover allowlisted CPI/Employment Situation pages, reference month parsing, Eastern Time to UTC conversion across DST, expected 08:30 PFEI time, rejection of duplicate periods/unexpected times/foreign URLs, raw snapshot hashing and raw-to-normalized reconciliation, as-of filtering, unchanged-snapshot deduplication, schedule revisions and reversions, and CLI integration/source verification gate. Tests are authored but NOT EXECUTED.
