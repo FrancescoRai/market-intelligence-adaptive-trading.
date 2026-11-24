@@ -45,6 +45,8 @@ def _matches(actual: Any, operator: str, expected: Any) -> bool:
 
 
 def _validate_condition(condition: dict, scenario_id: str, group: str) -> None:
+    if not isinstance(condition, dict):
+        raise ValueError(f"{scenario_id} {group} conditions must be objects")
     required = {"source_collection", "field", "operator", "value"}
     missing = sorted(required.difference(condition))
     if missing:
@@ -91,6 +93,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
     if not isinstance(scenario_definitions, list):
         raise ValueError("Scenario definitions must be a list")
 
+    nodes = evidence_graph["nodes"]
     as_of = evidence_graph.get("as_of")
     if not isinstance(as_of, str):
         raise ValueError("Evidence graph as_of timestamp is required")
@@ -109,7 +112,6 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
     present_sources = set(graph_sources) if isinstance(graph_sources, dict) else {
         node.get("source_collection") for node in evidence_graph["nodes"]
     }
-    nodes = evidence_graph["nodes"]
     seen_ids = set()
     results = []
 
