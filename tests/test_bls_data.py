@@ -210,6 +210,9 @@ def test_bls_snapshot_loader_excludes_snapshots_after_cutoff(tmp_path):
 
     assert records == []
     assert archive["observation_count"] == 0
+    assert archive["snapshot_count"] == 0
+    assert archive["payload_hashes"] == []
+    assert archive["snapshot_files"] == []
 
 
 def test_bls_snapshot_loader_fails_on_raw_payload_tampering(tmp_path):
