@@ -1699,3 +1699,13 @@ Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva errone
 - Non dedurre OCO da magic/comment. Non ignorare ordini UNKNOWN o non valutabili; non trasformare query ERROR in zero ordini. Partial fill deve essere riconciliato con le posizioni per evitare double counting.
 - Runtime non implementato: nessuna query MT5, nessun test, nessuna persistenza. Docs/17 §32.4 resta NON CHIUSO e vieta nuove modifiche runtime/adapter.
 - Prossimi gap Risk Gate: margin estimator post-trade verificato e daily P&L/high-water-mark ledger; poi review documentale completa e chiusura formale del gate.
+
+
+### Aggiornamento 2026-11-24 — Margin Estimation
+
+- Nuovo contratto: `docs/43_MARGIN_ESTIMATION_CONTRACT.md`.
+- Definisce stima del margine incrementale e post-trade specifica per broker/account/simbolo; distingue initial, maintenance, used/free, margin level, hedged e pending-order margin.
+- Richiede metodo documentato/verificato, account mode netting/hedging, regole tier, valuta margine e conversion snapshot FX, posizioni e pending orders, scenari baseline/fill/partial fill, freshness e skew.
+- Vietato usare formule generiche basate solo su leverage/contract size o assumere compensazioni OCO/hedge non verificate. ESTIMATED non significa APPROVED o garantito.
+- Nessun runtime o test aggiunto/eseguito; nessuna chiamata MT5/order_calc_margin. Docs/17 §32.4 resta NON CHIUSO e continua a bloccare nuove modifiche runtime/adapter.
+- Prossimo gap documentale: Daily Risk Ledger (P&L giornaliero, equity high-water mark, depositi/prelievi, calendario/timezone e snapshot point-in-time). Dopo i contratti mancanti: review complessiva e chiusura formale del gate, non implementazione anticipata.
