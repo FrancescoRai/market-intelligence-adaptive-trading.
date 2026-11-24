@@ -6,7 +6,7 @@ import hashlib
 import json
 from typing import Any
 
-from .forecast_ledger import record_forecast
+from .forecast_ledger import record_forecast, validate_forecast_record
 
 
 def _canonical_hash(value: Any) -> str:
@@ -217,6 +217,8 @@ def persist_scenario_ledger_records(
     records = build_scenario_ledger_records(
         context, scenario_definitions, issued_at=issued_at
     )
+    # Validate the complete batch before the first immutable write.
+    records = [validate_forecast_record(record) for record in records]
     persisted = []
     for record in records:
         path = record_forecast(root, record)
