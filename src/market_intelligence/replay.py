@@ -65,9 +65,12 @@ def build_scenario_replay(
         raise ValueError("max_snapshots must be a positive integer")
     if not scenario_definitions:
         raise ValueError("Causal replay requires at least one scenario definition")
-    if set(timeframe_frames).difference(evidence_graphs):
+    if set(timeframe_frames) != set(evidence_graphs):
         missing = sorted(set(timeframe_frames).difference(evidence_graphs))
-        raise ValueError(f"Missing evidence graph snapshots for timeframes: {', '.join(missing)}")
+        extra = sorted(set(evidence_graphs).difference(timeframe_frames))
+        raise ValueError(
+            f"Timeframe archive/graph sets differ; missing graphs={missing}, extra graphs={extra}"
+        )
 
     clock = timeframe_frames[clock_tf]
     if "time" not in clock.columns:
