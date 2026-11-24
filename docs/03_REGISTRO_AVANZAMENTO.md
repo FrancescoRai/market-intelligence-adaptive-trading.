@@ -1678,3 +1678,20 @@ La Source Registry resta DISCOVERED. Il comando sync-treasury-rates ora blocca l
 ### Review fonte Treasury — field map e metadata updated
 
 La pagina ufficiale Treasury documenta l'aggiunta di BC_1_5MONTH dal 18 febbraio 2025; il mapping nominale è stato esteso. L'esempio XML ufficiale mostra anche Atom updated a livello feed ed entry: l'adapter li conserva come raw metadata, senza interpretarli come publication timestamp. Test fixture aggiornato, NON ESEGUITO. La verifica del payload live resta bloccata dalla review manuale.
+
+
+## 2026-11-24 — Macro Evidence Graph (A-039)
+
+- Nuovo runtime: `src/market_intelligence/macro_evidence_graph.py`, grafo macro daily separato dal grafo price-action per strumento/timeframe.
+- `macro_features.py` include `source_observations` point-in-time selezionate nel contesto macro; `analyze-macro` costruisce e persiste `evidence_graph` dentro `macro_context.json`.
+- Nodi distinti `MACRO_OBSERVATION/OBSERVATION` e `MACRO_FEATURE/CALCULATION`; archi `DERIVED_FROM` basati su observation ID espliciti.
+- Validazioni: cutoff, disponibilità feature non anteriore agli input, stessa observation date, dipendenze presenti, identità univoche e valori finiti. Nessuna inferenza direzionale/causale.
+- Test aggiunti: `tests/test_macro_evidence_graph.py`, wiring statico in `tests/test_cli.py`, coverage in `tests/README.md`. Tutti NON ESEGUITI.
+- A-039 in docs/37: corretto staticamente. Il grafo macro non è ancora fuso nel grafo intraday/MTF; non esiste una regola cross-asset/temporal alignment validata.
+- Source Registry Treasury resta DISCOVERED; nessuna acquisizione live, nessuna promozione della fonte.
+- Vincoli rispettati: nessun test/import/lint/CI/Actions/replay/backtest/MT5/ordine; nessuna PR/branch/merge.
+
+Commit di tranche: `dd303a9` (macro graph), `fec834c` (source observations), `65a00b4` (CLI), `6326463` (graph tests), `a836d54` (CLI test), `cb136ee` (tests README), `3e3dcfa` (macro docs), `dc957c3` (audit A-039).
+
+### Prossimo passo
+Review statica approfondita del nuovo grafo e del contratto macro; poi definire il collegamento macro→Scenario Engine senza unire timeframe incompatibili o introdurre bias direzionali. Prima di creare scenari operativi servono eventi macro, release timestamps e consenso/actual point-in-time verificabili. Continuare la revisione integrale dei Markdown ancora non letti riga per riga.
