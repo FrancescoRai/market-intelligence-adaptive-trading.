@@ -2181,3 +2181,17 @@ miat forecast-report
 Opzionale: --output data/reports/forecast_quality.json
 
 Test scritti ma NON ESEGUITI. Nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## Handoff — 24 novembre 2026: Risk Engine policy validity hardening
+
+Modificati:
+- src/market_intelligence/risk_engine.py
+- tests/test_risk_engine.py
+- docs/38_RISK_ENGINE_POSITION_SIZING_CONTRACT.md
+
+RiskPolicy ora richiede account_scope, valid_from, valid_until e approval_reference. TradeProposal richiede proposed_at. La policy deve essere valida all'istante proposed_at, con finestra semiaperta [valid_from, valid_until), e deve corrispondere allo scope account dello snapshot. La reference di approvazione viene conservata nell'output ma non è verificata crittograficamente.
+
+Non confondere questa funzione con il Risk Gate: il modulo continua a calcolare soltanto candidate position size. Non considera posizioni già aperte, pending orders, margine incrementale, daily loss, drawdown, correlazioni o limiti aggregati. Freshness FRESH è un'etichetta dello snapshot; TTL e max skew restano policy esterne. MT5Adapter continua a produrre freshness UNKNOWN, quindi i suoi snapshot reali non alimentano automaticamente il sizing.
+
+Test aggiornati/scritti ma NON ESEGUITI.
