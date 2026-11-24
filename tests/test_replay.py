@@ -257,6 +257,14 @@ def test_replay_uses_only_latest_bls_schedule_version_known_by_cutoff():
     assert revised_known["events"][0]["scheduled_at"] == revised["scheduled_at"]
     assert revised_known["events"][0]["actual_published_at"] is None
     assert revised_known["events"][0]["actual_release_verified"] is False
+    active_episode = report["episodes"][1]
+    assert len(active_episode["data_available"]["release_calendar_events"]) == 3
+    assert active_episode["context"]["known_release_event_ids_start"] == [
+        "BLS_CPI:2026-11", "BLS_CPI:2026-12",
+    ]
+    assert active_episode["context"]["known_release_event_ids_end"] == [
+        "BLS_CPI:2026-11",
+    ]
 
 
 
