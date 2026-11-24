@@ -85,9 +85,15 @@ def valid_symbol_info(**overrides):
     return SimpleNamespace(**values)
 
 
+TICK_VALUE_METADATA = {
+    "tick_value_currency": "USD",
+    "tick_value_unit": "USD_PER_TICK_PER_LOT",
+}
+
+
 def test_instrument_snapshot_keeps_raw_and_loss_side_tick_values_separate():
     info = valid_symbol_info(trade_tick_value=2.0, trade_tick_value_loss=1.7)
-    snapshot = build_instrument_risk_snapshot(info, symbol="XAUUSD", **COMMON)
+    snapshot = build_instrument_risk_snapshot(info, symbol="XAUUSD", **COMMON, **TICK_VALUE_METADATA)
 
     assert snapshot.trade_tick_value_raw == Decimal("2.0")
     assert snapshot.trade_tick_value_loss == Decimal("1.7")
