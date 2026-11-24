@@ -2042,3 +2042,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test aggiunti: `tests/test_consensus_ledger.py`, test graph e CLI. NON ESEGUITI.
 - Commit principali: ledger `f5ff4cb`; CLI wiring `9d54e0f` e normalized record `92c51cf`; graph integration `9f4397b`; graph hardening `4dffc0d` e `96617bb`; test ledger `1158a12`; test graph `a85be83` e fixture fix `a631e4e`; CLI tests `3878756`.
 - Nessun provider/API attivato; nessun test/import/lint/CLI/replay/backtest/network/CI/Actions/MT5/ordine/deployment eseguito.
+
+
+## 2026-11-24 — A-061 provenance boundary
+
+- Aggiunto `source_reference` obbligatorio ai record consensus e al payload Macro Evidence Graph.
+- Il CLI calcola `source_payload_sha256` sui campi normalizzati (`NORMALIZED_INPUT_FIELDS`); non afferma di aver catturato/hashato la risposta HTTP raw. `provider_updated_at` è dichiarato dalla fonte e non sostituisce first_seen locale.
+- `source_family_count` resta opzionale e distinto dal provider count. Test aggiunti per source reference e preservazione nel grafo; NON ESEGUITI.
+- Commit: module `c835c59`; CLI `43373ba`; graph `1e4949b`; test `1d9ef15`, `250bb67`, `55d2358`, `079cfab`, `8cd7da2`.
