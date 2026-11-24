@@ -2003,3 +2003,29 @@ Visione invariata: Market Intelligence completa per XAUUSD/Nasdaq, macro/Fed/eve
 - BLS schedule tables espongono reference month/date/time; calendario aggiornato dinamicamente. ICS field mapping e timezone devono essere verificati prima del parser.
 - BEA schedule espone date/time per GDP e PIO/PCE; singoli comunicati riportano embargo EDT/EST. Event schedule availability va separata da scheduled_at e actual publication time.
 - Nessun adapter calendar e nessun provider consensus implementati o acquisiti live.
+
+## Handoff — BLS Release Calendar Engine (A-044)
+
+### Implementato
+- src/market_intelligence/economic_calendar.py: parser allowlisted BLS CPI + Employment Situation schedule pages; reference month/date/time; America/New_York -> UTC.
+- Validazione orario 08:30 ET per entrambi i PFEI; conversione DST tramite IANA ZoneInfo.
+- Event model distingue scheduled_at, available_at (first-seen retrieval) e actual_published_at (sempre null, actual_release_verified false).
+- Raw HTML + normalized snapshots SHA-256; raw-to-normalized verification; cutoff as-of; dedup unchanged snapshots; preserves changed schedules and later reversions.
+- CLI sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-verified, blocked without manual confirmation.
+- analyze-macro include release_calendar con eventi futuri conosciuti al cutoff, oltre a Treasury/BLS features.
+- Tests test_economic_calendar.py e CLI wiring tests aggiunti ma NON ESEGUITI.
+
+### Limiti
+- Solo due pagine BLS supportate; nessun BLS ICS parser perché il payload text/calendar non è stato ispezionato; nessun BEA calendar adapter.
+- Scheduled time non prova actual publication. Actual release detector non esiste; actual_published_at null.
+- Nessun consenso, surprise, event risk score o directional bias. Source Registry resta DISCOVERED.
+- Nessun fetch live, import, test, lint, CI/Actions, replay/backtest, MT5, ordine o deployment.
+
+### Prossimi passi
+1. Review statica riga per riga di economic_calendar.py, CLI e test; correggere i difetti senza eseguire test.
+2. Estendere il calendario BEA PIO/PCE e GDP con timezone esplicitamente verificato per singola pagina.
+3. Implementare actual-release observation separata: verificare timestamp del comunicato pubblicato, non inferirlo dal calendario.
+4. Ricercare provider consensus con median/mean/dispersion e forecast revisions storiche, timestamp e licenza/costo.
+5. Collegare gli eventi macro a scenario/event-risk engine senza trasformarli in bias direzionale.
+
+Visione invariata: sistema completo Market Intelligence + Adaptive Trading per XAUUSD/Nasdaq, macro/Fed/event risk, intermarket, research/crowd intelligence, metodologie multiple, scenari, Forecast Ledger e Risk Engine deterministico.
