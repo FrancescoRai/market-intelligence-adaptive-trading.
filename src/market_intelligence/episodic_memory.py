@@ -52,6 +52,8 @@ def search_replay_episodes(
     start_at: str | None = None,
     end_at: str | None = None,
     limit: int = 50,
+    decision_root: str | Path | None = None,
+    forecast_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Search replay episodes using exact filters and replay cutoff intervals."""
     if not isinstance(instrument, str) or not instrument.strip():
@@ -138,12 +140,24 @@ def search_replay_episodes(
             if upper is not None and episode_start > upper:
                 continue
 
-            matches.append({
+            match = {
                 "replay_id": replay_id,
                 "replay_file": report_path.relative_to(archive).as_posix(),
                 "integrity_status": "REPLAY_PARAMETER_ID_MATCHED_CONTENT_NOT_AUTHENTICATED",
                 "episode": episode,
-            })
+            }
+            if decision_root is not None:
+                from .decision_memory import link_decisions_to_episode
+
+                match["decision_memory_linkage"] = link_decisions_to_episode(
+                    decision_root, episode, forecast_root=forecast_root
+                )
+            else:
+                match["decision_memory_linkage"] = {
+                    "status": "NOT_QUERIED",
+                    "reason": "No Decision Memory root was supplied to this search.",
+                }
+            matches.append(match)
 
     matches.sort(
         key=lambda item: (
@@ -165,6 +179,7 @@ def search_replay_episodes(
             "end_at": upper.isoformat() if upper else None,
             "limit": limit,
             "match_mode": "EXACT_FILTERS_NO_SIMILARITY_RANKING",
+            "decision_memory_linkage_included": decision_root is not None,
         },
         "result_count": len(selected),
         "total_matches_before_limit": len(matches),
