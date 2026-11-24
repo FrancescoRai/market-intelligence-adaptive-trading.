@@ -441,3 +441,8 @@ La slice è limitata alla verifica di una pagina fornita nell'input: non impleme
 La review statica ha corretto regex, redirect cross-host e timestamp first-seen catturato prima del fetch. I test sono stati aggiunti ma NON ESEGUITI. Nessuna acquisizione live è stata eseguita; Source Registry e diritti/semantica delle fonti restano soggetti a review.
 
 Prossime dipendenze: completare l'envelope con event_version_id e classificazione della dichiarazione publisher; collegare la verifica agli eventi/versioni del calendario; poi implementare consensus observations point-in-time e surprise Decimal con comparabilità rigorosa. News/geopolitica e social intelligence restano moduli separati, non implementati nel runtime.
+
+
+## Macro release verification — event-version envelope (24 novembre 2026)
+
+Il record runtime v0.2 conserva l'identità esatta della versione evento e distingue linkage BLS verificato localmente, riferimento esterno BEA non verificato e identità non collegata. La dichiarazione publisher è classificata come EMBARGO_NOTICE, RELEASE_STATEMENT o NONE. Il grafo macro espone questi attributi senza dedurre actual numerici o direzione. Il calendario BEA resta da implementare; nessun dato live acquisito e test NON ESEGUITI.
