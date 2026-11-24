@@ -127,3 +127,8 @@ Official Macro Actual Observation Ledger v0.1 implementato e collegato al graph.
 
 
 **Actual period semantics:** every actual preserves both the measured `reference_period` and the publisher page's `publisher_release_reference_period`; they may differ when a later report revises an earlier period. The publishing period is derived from the verified release record.
+
+
+### Checkpoint A-063 — 24 novembre 2026
+
+Aggiunti inspector e exact-cell parser per tabelle HTML ufficiali, con fingerprint, coordinate, label/header esatti, raw cell text e validazione Decimal. CLI: `inspect-macro-release-tables`, `extract-macro-actual`. Questo è un primitivo deterministico; non c'è ancora auto-discovery né catalogo selettori metrici CPI/PCE/Employment. La pagina primaria verificata è l'unica sorgente; BLS Employment Summary Table B separata necessita supplementary evidence. Test sintetici NON ESEGUITI e nessuna pagina reale processata.
