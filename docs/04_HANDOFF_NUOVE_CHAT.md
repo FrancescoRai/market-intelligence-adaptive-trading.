@@ -1575,3 +1575,13 @@ Le PRAGMA usate dal fingerprint non rilevano vincoli CHECK aggiuntivi nella defi
 - Docs/17 §32.4: gate pre-adapter NON CHIUSO; vietati adapter metodologici bloccati.
 - Nessun test/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment senza autorizzazione esplicita.
 - Proseguire in parallelo con componenti bot indipendenti dal gate, senza ripartire da zero e senza trasformare l'audit in un'attività fine a sé stessa.
+
+
+### Ultimo avanzamento A-015 — CHECK constraints
+
+- `storage.py`: aggiunto scanner lessicale del DDL `sqlite_master` per rifiutare CHECK inattesi, senza falsi positivi da stringhe/identificatori quotati o commenti.
+- `tests/test_storage_migrations.py`: aggiunta fixture negativa con CHECK inatteso e verifica di fail-closed senza mutazioni.
+- Commit runtime: `56ea12d51caea54f19e6ea016a809d0fe247363b`.
+- Commit test: `9baa68f0807774537d002d526c09c50212871b41`.
+- Test NON eseguiti.
+- Residuo: valutare altre clausole/constraint DDL non rappresentati dalle PRAGMA; il rilevamento CHECK è mirato, non un parser/compare completo dello schema. A-015 non è chiuso.
