@@ -178,3 +178,14 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - Uses exact prior-month/12-month dependencies, revision-aware as-of selection, explicit missing-input status, and no interpolation.
 - Feature available_at is the latest dependency availability. Dependencies point to observation_version_id, not only stable content identity.
 - Payroll level change is not an official NFP consensus surprise; no consensus, forecast, or directional bias is generated.
+
+
+### BLS economic release calendar
+
+- `economic_calendar.py` supports only the official BLS CPI and Employment Situation schedule pages.
+- Schedule timestamps are parsed as `America/New_York` and converted to UTC; the adapter validates the documented 08:30 Eastern Time PFEI release time.
+- Raw HTML and normalized event snapshots are stored under `data/macro/release_calendar/bls` with SHA-256 and raw-to-normalized reconciliation.
+- Schedule changes are preserved as first-seen versions; unchanged snapshots are deduplicated; later reversions remain distinct revisions.
+- CLI: `miat sync-bls-release-calendar --release-type CPI --source-verified` or `--release-type EMPLOYMENT_SITUATION`. The manual gate is mandatory; Source Registry remains DISCOVERED.
+- `analyze-macro` exposes upcoming BLS events known at the requested cutoff. `actual_published_at` remains null; scheduled time is not proof of actual publication.
+- BEA calendar, actual publication detector, consensus provider and event-driven scenario scoring are not implemented yet. Tests authored but NOT EXECUTED.
