@@ -14,12 +14,63 @@ LATEST_SCHEMA_VERSION = 3
 
 
 def _normalize_default(value: object) -> str | None:
+    """Normalize SQL formatting without changing quoted literal contents."""
     if value is None:
         return None
-    normalized = "".join(str(value).split())
-    while normalized.startswith("(") and normalized.endswith(")"):
-        normalized = normalized[1:-1]
-    return normalized
+    source = str(value).strip()
+    normalized = []
+    quote = None
+    index = 0
+    while index < len(source):
+        char = source[index]
+        if quote is not None:
+            normalized.append(char)
+            if char == quote:
+                if index + 1 < len(source) and source[index + 1] == quote:
+                    normalized.append(source[index + 1])
+                    index += 1
+                else:
+                    quote = None
+        elif char in ("'", '"', "`"):
+            quote = char
+            normalized.append(char)
+        elif char == "[":
+            quote = "]"
+            normalized.append(char)
+        elif not char.isspace():
+            normalized.append(char)
+        index += 1
+
+    result = "".join(normalized)
+    while result.startswith("(") and result.endswith(")"):
+        depth = 0
+        quote = None
+        wraps_expression = True
+        index = 0
+        while index < len(result):
+            char = result[index]
+            if quote is not None:
+                if char == quote:
+                    if index + 1 < len(result) and result[index + 1] == quote:
+                        index += 1
+                    else:
+                        quote = None
+            elif char in ("'", '"', "`"):
+                quote = char
+            elif char == "[":
+                quote = "]"
+            elif char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0 and index != len(result) - 1:
+                    wraps_expression = False
+                    break
+            index += 1
+        if not wraps_expression or depth != 0:
+            break
+        result = result[1:-1]
+    return result
 
 
 def _table_columns(connection: sqlite3.Connection, table: str) -> tuple:
