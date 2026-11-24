@@ -16,6 +16,8 @@ import os
 import re
 from typing import Any
 
+from .macro_release_tables import parse_numeric_cell_text
+
 
 ACTUAL_SCHEMA_VERSION = "macro-actual-observation/0.1.0"
 PUBLISHER_SOURCE_IDS = {
@@ -183,6 +185,13 @@ def validate_macro_actual_observation(record: dict) -> dict:
             raise MacroActualLedgerError("numeric_suffix is unsupported")
         if _decimal_string(result["value"]) != result["value"]:
             raise MacroActualLedgerError("extracted value must be normalized as a decimal string")
+        parsed_value, parsed_prefix, parsed_suffix = parse_numeric_cell_text(result["raw_cell_text"])
+        if (
+            parsed_value != result["value"]
+            or parsed_prefix != result["numeric_prefix"]
+            or parsed_suffix != result["numeric_suffix"]
+        ):
+            raise MacroActualLedgerError("extracted value or affixes do not match the raw publisher table cell")
     else:
         raise MacroActualLedgerError("Unsupported macro actual extraction_method")
     if result.get("epistemic_class", "OBSERVATION") != "OBSERVATION":
