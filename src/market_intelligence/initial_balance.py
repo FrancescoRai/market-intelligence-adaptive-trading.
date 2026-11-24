@@ -59,7 +59,8 @@ def build_session_initial_balance(
         return pd.DataFrame(columns=COLUMNS)
     required = {"time", "high", "low"}
     if missing := sorted(required.difference(frame.columns)):
-        raise ValueError(f"Missing Initial Balance input columns: {", ".join(missing)}")
+        missing_text = ", ".join(missing)
+        raise ValueError(f"Missing Initial Balance input columns: {missing_text}")
 
     data = frame.copy()
     data["time"] = pd.to_datetime(data["time"], utc=True, errors="coerce")
