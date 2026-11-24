@@ -322,3 +322,13 @@ def test_evaluate_forecast_cli_is_registered_and_uses_local_archives():
     assert 'sub.add_parser(\n        "evaluate-forecast"' in source
     assert "evaluate_and_record_outcome(" in source
     assert "settings.market_data_dir / \"features\" / safe_symbol / timeframe" in source
+
+
+
+def test_replay_scenarios_cli_is_registered_and_uses_archived_graphs():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser(\n        "replay-scenarios"' in source
+    assert "build_scenario_replay(" in source
+    assert 'settings.market_data_dir / "features" / safe_symbol / timeframe' in source
+    assert "input_hashes[f\"{timeframe}:evidence_graph\"]" in source
