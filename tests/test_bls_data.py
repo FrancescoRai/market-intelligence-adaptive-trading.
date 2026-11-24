@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from market_intelligence.macro_data import stable_observation_id
 from market_intelligence.bls_data import (
     API_URL,
     BLSFeedError,
@@ -244,4 +245,23 @@ def test_bls_loader_rejects_conflicting_same_time_observation_versions(tmp_path)
     write_bls_snapshot(raw_second, second, second_meta, tmp_path)
 
     with pytest.raises(BLSFeedError, match="Conflicting BLS records"):
+        load_bls_snapshots(tmp_path)
+
+
+
+def test_bls_snapshot_loader_rejects_normalized_record_tampering_even_with_rehashed_ids(tmp_path):
+    raw = payload()
+    observations, metadata = parse_bls_response(
+        raw, start_year=2026, end_year=2026, retrieved_at=RETRIEVED
+    )
+    _, snapshot_path = write_bls_snapshot(raw, observations, metadata, tmp_path)
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    record = snapshot["observations"][0]
+    record["value"] = "999.999"
+    record["raw_value"] = "999.999"
+    record["observation_id"] = stable_observation_id(record)
+    record["observation_version_id"] = observation_version_id(record)
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+
+    with pytest.raises(BLSFeedError, match="does not match raw payload"):
         load_bls_snapshots(tmp_path)
