@@ -72,3 +72,13 @@ The implementation and tests have been committed but are not yet declared locall
 
 - The CLI also persists `fvg_interactions.parquet` and includes the point-in-time event stream under `fvg_interactions` in Market State. First observed events are zone interaction, midpoint reached, far edge reached, and close beyond far edge; each is emitted once per FVG and becomes available only at the next observed bar open.
 - These are geometric observations, not labels such as mitigated/invalidated and not strategy decisions. The detector never emits an order signal.
+
+
+## Evidence Graph Engine
+
+- `evidence_graph.py` assembla un grafo point-in-time con ID stabili, provenienza, detector version, event/availability time ed epistemic class.
+- Fonti attualmente integrate: swing points, structure events, FVG, FVG interactions e liquidity pools.
+- Relazioni esplicite: FVG interaction → FVG (`INTERACTS_WITH`); structure break → swing level (`BREAKS_LEVEL_DEFINED_BY`). Se il riferimento non è univoco, il collegamento viene omesso.
+- Non inferisce supporto/contrasto, confluence, probabilità o trade signals. Nessuna relazione per sola vicinanza di tempo/prezzo.
+- `analyze-features` incorpora il grafo nel Market State con cutoff identico. Market State schema `0.5.0`.
+- Test aggiunti ma NON ESEGUITI; nessun import, lint, replay, backtest, MT5 o ordine eseguito.
