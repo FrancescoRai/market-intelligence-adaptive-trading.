@@ -163,9 +163,15 @@ def _envelope(
     missing_fields: Iterable[str],
     warnings: Iterable[str] = (),
 ) -> SnapshotEnvelope:
+    if freshness_status not in {"FRESH", "STALE", "UNKNOWN"}:
+        raise ValueError("Unsupported snapshot freshness status")
+    if not source or not source_api or not account_scope:
+        raise ValueError("Snapshot source, source_api and account_scope are required")
     observed = _iso_utc(observed_at)
     received = _iso_utc(received_at)
     source_stamp = _iso_utc(source_time) if source_time is not None else None
+    missing = tuple(sorted(set(missing_fields)))
+    warning_items = tuple(warnings)
     identity_payload = {
         **payload,
         "source": source,
@@ -177,6 +183,10 @@ def _envelope(
         "received_at": received,
         "source_time": source_stamp,
         "normalizer_version": NORMALIZER_VERSION,
+        "freshness_status": freshness_status,
+        "quality_status": quality_status,
+        "missing_fields": missing,
+        "warnings": warning_items,
     }
     return SnapshotEnvelope(
         schema_name=schema_name,
@@ -192,8 +202,8 @@ def _envelope(
         source_time=source_stamp,
         freshness_status=freshness_status,
         quality_status=quality_status,
-        missing_fields=tuple(sorted(set(missing_fields))),
-        warnings=tuple(warnings),
+        missing_fields=missing,
+        warnings=warning_items,
     )
 
 
