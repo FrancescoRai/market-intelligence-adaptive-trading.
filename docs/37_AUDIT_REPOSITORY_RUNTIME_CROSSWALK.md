@@ -872,3 +872,23 @@ Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
 Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
 
 Il controllo resta un rilevatore mirato dei CHECK, non una canonicalizzazione integrale del DDL. A-015 resta aperto e non validato.
+
+
+### Estensione A-015 — confronto canonico del DDL (24 novembre 2026)
+
+Il fingerprint non si limita più alle PRAGMA e al rilevamento mirato di CHECK: ora tokenizza e confronta il DDL memorizzato in `sqlite_master` con le definizioni attese per ciascuna tabella legacy e per gli indici espliciti. La tokenizzazione ignora differenze di spaziatura/commenti e normalizza gli identificatori non quotati; conserva invece il contenuto e il case dei token quotati, inclusi i literal, così da non collassare valori SQL distinti.
+
+Questo controllo rileva anche differenze non esposte da `table_info`, ad esempio una collation aggiunta a una colonna non indicizzata, e clausole DDL inattese. Le PRAGMA restano come controlli strutturali indipendenti (colonne, PK, indici, ordinamento/collation, foreign key, table flags); il confronto DDL ne completa la verifica, non le sostituisce.
+
+Test deterministici aggiunti:
+- rifiuto di una collation `NOCASE` introdotta su una colonna non indicizzata;
+- distinzione tra literal SQL con case diverso;
+- normalizzazione del case degli identificatori non quotati;
+- conservazione del case dei token quotati.
+
+Test NON eseguiti. La canonicalizzazione è intenzionalmente conservativa: differenze di quoting non equivalenti potrebbero produrre un rifiuto fail-closed, mai un'adozione permissiva.
+
+Commit runtime DDL compare: `3303a73e6eb1df436bc285a9e4bf4f3e4118e634`; correzione case literal: `468c79ed2fe0cbd0e912ba0d506a695ba22e8da9`; hardening token quotati: `4707c3537f03bd5f571c37a71b79008f57a60756`.
+Commit test: `fbf54348bbf6c2662fa993ca4eb32540d1e35cf5`; test case literal: `066764c93bb7e59154e7f945b4ecb5384875f8bb`; test token quotati: `94f8779eecfd8464dc37bb939171cf6f9d04c044`.
+
+A-015 resta NON VALIDATO: serve esecuzione autorizzata dei test, inclusa compatibilità delle PRAGMA sulla versione SQLite target. A-016 resta bloccato.
