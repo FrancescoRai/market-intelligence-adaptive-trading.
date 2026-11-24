@@ -1960,3 +1960,8 @@ La ricerca replay restituisce ora una vista `decision_memory_linkage` con colleg
 ### Estensione A-057 — Catena Episodio → Decisione → Forecast → Outcome
 
 La vista di ricerca degli episodi include i forecast esplicitamente referenziati dalle decisioni collegate e i relativi outcome dal Forecast Ledger. La catena è transitiva ma basata solo su ID espliciti; gli outcome restano record separati e non vengono convertiti in P&L o metriche di redditività.
+### Checkpoint codice/test — 24 novembre 2026
+
+HEAD codice/test: `bc9ae7c341a2be1337256d32383cbd7ec1d7e38f`, 71 commit ahead dal precedente checkpoint `d92f52d9d503456ac3c45f0667dd13136340476e`.
+
+A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale esatto, join query-time episodio → decisione → forecast → outcome → sessione, esempi JSON, limiti espliciti su autenticità e assenza di esecuzione. I test sono authored ma NON ESEGUITI.
