@@ -60,8 +60,12 @@ def build_market_state(
     observation_time = latest["time"] if latest is not None else None
 
     if multi_timeframe_context is not None:
+        if not isinstance(multi_timeframe_context, dict):
+            raise ValueError("Multi-timeframe context must be an object")
         if multi_timeframe_context.get("schema_version") != "0.3.0":
             raise ValueError("Market State requires multi-timeframe-context schema 0.3.0")
+        if not isinstance(multi_timeframe_context.get("as_of"), str):
+            raise ValueError("Multi-timeframe context requires an ISO as_of timestamp")
         mtf_as_of = pd.Timestamp(multi_timeframe_context.get("as_of"))
         mtf_as_of = mtf_as_of.tz_localize("UTC") if mtf_as_of.tzinfo is None else mtf_as_of.tz_convert("UTC")
         if mtf_as_of > clock:
@@ -72,6 +76,8 @@ def build_market_state(
             raise ValueError("Methodology assessments must be objects")
         if str(assessment.get("instrument", "")).upper() != instrument.upper():
             raise ValueError("Methodology assessment instrument does not match Market State")
+        if not isinstance(assessment.get("as_of"), str):
+            raise ValueError("Methodology assessment requires an ISO as_of timestamp")
         assessment_as_of = pd.Timestamp(assessment.get("as_of"))
         assessment_as_of = (
             assessment_as_of.tz_localize("UTC")
