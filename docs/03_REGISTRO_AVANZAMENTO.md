@@ -1874,3 +1874,13 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - Test scritti ma **NON ESEGUITI**. Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
 - Limiti: solo fonti Treasury/BLS attualmente allowlisted; first-seen availability, non timestamp originale di pubblicazione; vintage storiche mancanti non ricostruite; calendario release, consensus, actual/surprise, news/geopolitica/options e altri domini non inclusi in questa tranche.
 - Commit codice/test: `2f42f621839957cf8effd2d288652053575e0715`, `a4a7944c23339365c334bfe8b15c036e24f1468a`, `99e13ed79810f62bd9f4b14d63d85357a23b67e5`, `701ff52c24620ca8ae600477d71ec2a4b0f5712f`, `213c671cfd395584265584b87472756ec4155ff8`, `7122274c32ce3f31e6d3930f6cccb5d76267fe7e`, `656d07c280348f797d5c4442eea124830ffe9bbb`.
+
+## 2026-11-24 — Prima Episodic Memory derivata dal replay (A-054)
+
+- Il replay conserva ora `evidence_bundles` bullish/bearish a ogni cutoff, mantenendo separati supporting, contrary, neutral e unclassified. La classificazione resta basata solo sui campi direzionali espliciti delle sorgenti; nessun conteggio è un voto.
+- Nuova funzione `build_replay_episodes` in `replay.py`: raggruppa gli stati contigui di ogni scenario in episodi immutabili derivati dal report, con ID deterministico legato al replay sorgente.
+- Ogni episodio conserva: strumento/scenario/ipotesi/stato; intervallo dei cutoff del replay; contesto timeframe; ID delle evidenze tecniche e macro; metadati delle evidenze classificate; hash del grafo macro iniziale/finale e feature/dependency summary; analisi trigger/invalidation iniziale e finale; disaccordi per ipotesi.
+- Decisione, esito e revisione sono marcati esplicitamente `NOT_RECORDED` / `NOT_EVALUATED`: il replay non inventa decisioni, trade, no-trade, P&L o review. Lo schema dichiara `PARTIAL_REPLAY_EPISODE`, non HIME completo.
+- Separati `replay_cutoff_interval` e `valid_time`: l'intervallo del replay non viene spacciato per il tempo di validità di un evento di mercato. Gli event_time restano nei record di evidenza; i timestamp di acquisizione restano nelle fonti originali.
+- Test aggiornati per transizioni WAITING → ACTIVE, disaccordi non classificati e campi decision/outcome esplicitamente assenti. Test NON ESEGUITI.
+- Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
