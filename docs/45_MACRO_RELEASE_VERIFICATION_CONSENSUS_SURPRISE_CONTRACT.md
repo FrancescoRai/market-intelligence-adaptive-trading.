@@ -307,3 +307,8 @@ First print and revisions are separate immutable records: `INITIAL`, `REVISION_1
 `analyze-macro` loads the ledger at its `as_of` cutoff. Macro Evidence Graph v0.3 now contains `MACRO_ACTUAL_OBSERVATION` nodes and `EXTRACTED_FROM_VERIFIED_RELEASE` / `REVISES` edges. It independently checks release identity, publisher, reference period, source URL, raw evidence hash and cutoff. No surprise, directional interpretation or trade signal is produced.
 
 The current scope does not include automatic metric extraction, publisher-specific table parsers, semantic mapping between actual and consensus metric IDs, or numeric surprise calculation. Those remain blocked until extraction adapters are built and actual/consensus comparability is formally validated. Tests were authored, NOT EXECUTED.
+
+
+### 10.9 Distinguish the metric reference period from the publishing release period
+
+The actual ledger now stores both `reference_period` and `publisher_release_reference_period`. `reference_period` identifies the period measured by the actual value; `publisher_release_reference_period` is copied from the publisher release-verification record and identifies the report/event that exposed the value. They may differ when a later monthly release revises a prior period. The CLI derives the publisher period from the verified release record; the caller cannot override it. The graph checks the derived field against the linked release node. Revision-chain identity remains anchored to publisher + metric definition + unit + measured reference period + seasonal/rate basis, while each revision keeps its own publishing event/version, release-verification ID, source URL and raw evidence hash.
