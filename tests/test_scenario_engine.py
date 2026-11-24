@@ -107,3 +107,163 @@ def test_scenario_rejects_future_evidence_and_invalid_rules():
     invalid = scenario(triggers=[{"source_collection": "structure_events", "field": "payload.x", "operator": "eval", "value": 1}])
     with pytest.raises(ValueError, match="unsupported operator"):
         evaluate_scenarios(graph([]), [invalid])
+
+
+
+def mtf_node(node_id, timeframe, payload, collection="structure_events"):
+    return {
+        "node_id": node_id,
+        "instrument": "XAUUSD",
+        "timeframe": timeframe,
+        "source_collection": collection,
+        "available_at": "2026-11-24T09:45:00+00:00",
+        "payload": payload,
+    }
+
+
+def mtf_graph(nodes, timeframes=("D1", "M15"), coverage=None):
+    return {
+        "instrument": "XAUUSD",
+        "timeframe": "MULTI",
+        "timeframes": list(timeframes),
+        "as_of": "2026-11-24T10:00:00+00:00",
+        "source_coverage_by_timeframe": coverage if coverage is not None else {
+            timeframe: {"structure_events": {"eligible_rows": 0, "included_nodes": 0}}
+            for timeframe in timeframes
+        },
+        "nodes": nodes,
+    }
+
+
+def mtf_scenario(**overrides):
+    definition = {
+        "scenario_id": "XAU_MTF_BULLISH_CONTINUATION",
+        "title": "Higher-timeframe context with operational confirmation",
+        "hypothesis": "BULLISH",
+        "timeframe": "MULTI",
+        "timeframes": ["D1", "M15"],
+        "horizon_minutes": 1440,
+        "required_sources": [
+            {"source_collection": "structure_events", "timeframe": "D1"},
+            {"source_collection": "structure_events", "timeframe": "M15"},
+        ],
+        "triggers": [
+            {
+                "source_collection": "structure_events",
+                "timeframe": "D1",
+                "field": "payload.resulting_trend",
+                "operator": "eq",
+                "value": "BULLISH",
+            },
+            {
+                "source_collection": "structure_events",
+                "timeframe": "M15",
+                "field": "payload.event_class",
+                "operator": "eq",
+                "value": "BULLISH_BREAK",
+            },
+        ],
+        "invalidations": [],
+    }
+    definition.update(overrides)
+    return definition
+
+
+def test_multi_timeframe_scenario_requires_all_explicit_timeframe_conditions():
+    evidence = mtf_graph([
+        mtf_node("daily-context", "D1", {"resulting_trend": "BULLISH"}),
+        mtf_node("intraday-break", "M15", {"event_class": "BULLISH_BREAK"}),
+    ], coverage={
+        "D1": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+        "M15": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+    })
+
+    result = evaluate_scenarios(evidence, [mtf_scenario()])[0]
+
+    assert result["status"] == "ACTIVE"
+    assert result["timeframe"] == "MULTI"
+    assert result["timeframes"] == ["D1", "M15"]
+    assert [item["timeframe"] for item in result["trigger_evaluations"]] == ["D1", "M15"]
+
+
+def test_multi_timeframe_scenario_does_not_match_evidence_from_another_timeframe():
+    evidence = mtf_graph([
+        mtf_node("daily-bearish", "D1", {"resulting_trend": "BEARISH"}),
+        mtf_node("intraday-break", "M15", {"event_class": "BULLISH_BREAK"}),
+    ], coverage={
+        "D1": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+        "M15": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+    })
+
+    result = evaluate_scenarios(evidence, [mtf_scenario()])[0]
+
+    assert result["status"] == "WATCH"
+    assert result["trigger_evaluations"][0]["matched"] is False
+    assert result["trigger_evaluations"][1]["matched"] is True
+    assert result["trigger_evaluations"][0]["matched_node_ids"] == []
+
+
+def test_multi_timeframe_scenario_fails_closed_when_a_required_timeframe_is_missing():
+    evidence = mtf_graph([
+        mtf_node("intraday-break", "M15", {"event_class": "BULLISH_BREAK"}),
+    ], timeframes=("M15",), coverage={
+        "M15": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+    })
+
+    result = evaluate_scenarios(evidence, [mtf_scenario()])[0]
+
+    assert result["status"] == "INSUFFICIENT_DATA"
+    assert result["coverage"]["missing_timeframes"] == ["D1"]
+
+
+def test_multi_timeframe_scenario_fails_closed_when_source_is_missing_on_one_timeframe():
+    evidence = mtf_graph([
+        mtf_node("intraday-break", "M15", {"event_class": "BULLISH_BREAK"}),
+    ], coverage={
+        "D1": {},
+        "M15": {"structure_events": {"eligible_rows": 1, "included_nodes": 1}},
+    })
+
+    result = evaluate_scenarios(evidence, [mtf_scenario()])[0]
+
+    assert result["status"] == "INSUFFICIENT_DATA"
+    assert result["coverage"]["missing_sources"] == [
+        {"source_collection": "structure_events", "timeframe": "D1"}
+    ]
+
+
+def test_multi_timeframe_scenario_requires_timeframe_on_each_condition():
+    configured = mtf_scenario()
+    del configured["triggers"][0]["timeframe"]
+
+    with pytest.raises(ValueError, match="require an explicit timeframe"):
+        evaluate_scenarios(mtf_graph([]), [configured])
+
+
+def test_multi_timeframe_scenario_normalizes_timeframes_without_mutating_config():
+    configured = mtf_scenario(
+        timeframes=["d1", "m15"],
+        required_sources=[
+            {"source_collection": "structure_events", "timeframe": "d1"},
+            {"source_collection": "structure_events", "timeframe": "m15"},
+        ],
+        triggers=[
+            {
+                "source_collection": "structure_events", "timeframe": "d1",
+                "field": "payload.resulting_trend", "operator": "eq", "value": "BULLISH",
+            },
+            {
+                "source_collection": "structure_events", "timeframe": "m15",
+                "field": "payload.event_class", "operator": "eq", "value": "BULLISH_BREAK",
+            },
+        ],
+    )
+    original_timeframe = configured["triggers"][0]["timeframe"]
+
+    result = evaluate_scenarios(mtf_graph([
+        mtf_node("daily-context", "D1", {"resulting_trend": "BULLISH"}),
+        mtf_node("intraday-break", "M15", {"event_class": "BULLISH_BREAK"}),
+    ]), [configured])[0]
+
+    assert result["status"] == "ACTIVE"
+    assert configured["triggers"][0]["timeframe"] == original_timeframe == "d1"
