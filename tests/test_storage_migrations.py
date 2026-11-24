@@ -427,3 +427,9 @@ def test_canonical_ddl_tokens_preserve_string_literal_case():
     assert _canonical_sql_tokens("CREATE TABLE T (V TEXT)") == (
         _canonical_sql_tokens("create table t (v text)")
     )
+
+
+def test_canonical_ddl_tokens_preserve_case_in_quoted_tokens():
+    assert _canonical_sql_tokens('CREATE TABLE "T" (v TEXT DEFAULT "Ab")') != (
+        _canonical_sql_tokens('CREATE TABLE "T" (v TEXT DEFAULT "ab")')
+    )
