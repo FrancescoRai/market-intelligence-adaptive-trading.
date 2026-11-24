@@ -1388,3 +1388,12 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Commit runtime: `56ea12d51caea54f19e6ea016a809d0fe247363b`; commit test: `9baa68f0807774537d002d526c09c50212871b41`.
 - Test NON eseguito. Il controllo è mirato a CHECK e non sostituisce ancora il confronto canonico integrale del DDL.
 - A-015 resta NON VALIDATO/NON CHIUSO; A-016 bloccato. Nessun test/import/lint/CI/Actions/MT5/replay/backtest/ordine eseguito.
+
+
+### A-015 — scanner CHECK: correzione commenti
+
+- Corretto il riconoscimento del newline nei commenti SQL `--`: ora lo scanner salta il commento fino alla nuova riga reale.
+- Aggiunti test per evitare falsi positivi su CHECK presente in commenti/literal e per rilevare CHECK reale.
+- Commit runtime: `066247c4fa437f38b180fa78c7d84ed1d7934068`.
+- Commit test: `77031182d34b911608b8035785a597c8c1ae9cc6`.
+- Test NON eseguiti. A-015 ancora non validato e non chiuso.
