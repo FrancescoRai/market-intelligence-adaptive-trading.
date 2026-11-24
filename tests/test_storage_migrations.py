@@ -416,7 +416,7 @@ def test_fingerprint_rejects_unindexed_column_collation_change(tmp_path):
                FROM old_instruments"""
         )
         connection.execute("DROP TABLE old_instruments")
-        assert storage_fingerprint_rejected(connection)
+        assert _fingerprint_matches(connection, 1) is False
 
 
 
@@ -433,3 +433,63 @@ def test_canonical_ddl_tokens_preserve_case_in_quoted_tokens():
     assert _canonical_sql_tokens('CREATE TABLE "T" (v TEXT DEFAULT "Ab")') != (
         _canonical_sql_tokens('CREATE TABLE "T" (v TEXT DEFAULT "ab")')
     )
+
+
+@pytest.mark.parametrize("stage", ["S2", "S2_MS"])
+def test_failed_v3_migration_rolls_back_creation_or_adoption(
+    tmp_path, monkeypatch, stage
+):
+    import market_intelligence.storage as storage
+
+    database = tmp_path / f"rollback-v3-{stage}.sqlite"
+    create_legacy_database(database, stage)
+
+    with sqlite3.connect(database) as connection:
+        before_objects = connection.execute(
+            "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+        before_snapshot_rows = (
+            connection.execute(
+                "SELECT * FROM market_state_snapshots ORDER BY snapshot_id"
+            ).fetchall()
+            if stage == "S2_MS"
+            else None
+        )
+
+    original_v3 = storage._migration_v3
+
+    def fail_after_v3(connection):
+        original_v3(connection)
+        raise RuntimeError("injected v3 failure")
+
+    monkeypatch.setattr(
+        storage,
+        "_MIGRATIONS",
+        (
+            (1, storage._migration_v1),
+            (2, storage._migration_v2),
+            (3, fail_after_v3),
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="injected v3 failure"):
+        SQLiteStore(database).initialize()
+
+    with sqlite3.connect(database) as connection:
+        after_objects = connection.execute(
+            "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+        assert after_objects == before_objects
+        assert tuple(
+            row[0] for row in connection.execute(
+                "SELECT version FROM schema_migrations ORDER BY version"
+            )
+        ) == (1, 2)
+        if stage == "S2_MS":
+            assert connection.execute(
+                "SELECT * FROM market_state_snapshots ORDER BY snapshot_id"
+            ).fetchall() == before_snapshot_rows
+        else:
+            assert connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='market_state_snapshots'"
+            ).fetchone() is None
