@@ -1153,3 +1153,8 @@ Ogni feature dichiara formula, unità, dependency group, source IDs, observation
 ## Addendum — as-of anche per metadati di archivio
 
 Il cutoff point-in-time deve governare sia le osservazioni sia i metadati derivati dall'archivio. `load_treasury_snapshots(as_of=...)` e `load_bls_snapshots(as_of=...)` restituiscono conteggi, nomi snapshot e record soltanto per acquisizioni note al cutoff. I file successivi possono essere verificati per integrità, ma non devono comparire nell'output storico né influenzare i conteggi presentati al consumer. `analyze-macro` passa lo stesso as_of a entrambi i loader.
+
+
+## Addendum — integrità della trasformazione raw→normalized
+
+Ogni adapter con snapshot deve verificare sia il raw payload hash sia la riproducibilità della normalizzazione: il loader riesegue il parser sul raw acquisito usando i parametri registrati e confronta metadata e record normalizzati completi. La sola verifica dell'observation ID non prova che il valore locale provenga dal raw originale, perché l'ID potrebbe essere ricalcolato dopo una modifica. Questo controllo prova coerenza di trasformazione, non autenticità del provider o correttezza della fonte.
