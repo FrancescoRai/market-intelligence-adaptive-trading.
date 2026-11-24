@@ -376,3 +376,8 @@ La ricerca `search-replay-memory` include anche i collegamenti esatti ai record 
 Quando una decisione collegata contiene `forecast_refs`, la vista dell'episodio include anche il Forecast Ledger e gli outcome associati. Il collegamento è esplicito tramite ID; gli outcome di condizione non vengono interpretati come redditività o edge.
 
 I record Decision Memory usano un hash SHA-256 per rilevare mismatch del payload, ma non una firma digitale: autore, approvazioni esterne, attestazioni e riconciliazioni non sono autenticati indipendentemente.
+
+
+### Macro Release Verification, Consensus & Surprise — design baseline
+
+See [docs/45 — Macro Release Verification, Consensus & Surprise Contract](docs/45_MACRO_RELEASE_VERIFICATION_CONSENSUS_SURPRISE_CONTRACT.md). The system distinguishes scheduled events from verified publisher releases, first-seen availability, consensus snapshots and comparable actual-minus-consensus calculations. BEA and FOMC official sources are under evaluation; no consensus provider is selected and no paid provider has been activated.
