@@ -1490,3 +1490,11 @@ La lettura incrociata dei documenti operativi centrali e delle sezioni rilevanti
 - Specificati rischio residuo delle posizioni, pending orders, margine post-trade, daily loss, drawdown, limiti per trade/simbolo/portafoglio, freshness/skew e lineage.
 - Gap runtime espliciti: PendingOrderExposureSnapshot, margin estimator, daily risk ledger, costi residui posizioni e policy approvata non sono ancora disponibili. Il Gate oggi non può emettere ELIGIBLE_FOR_EXECUTION_REVIEW.
 - Nessun codice runtime aggiunto: docs/17 §32.4 resta NON CHIUSO e vieta nuove modifiche runtime/adapter prima dell'approvazione documentale complessiva. Nessun test/import/lint/CI/MT5.
+
+
+## 2026-11-24 — Pending Order Exposure Snapshot Contract
+
+- Creato `docs/42_PENDING_ORDER_EXPOSURE_SNAPSHOT_CONTRACT.md`.
+- Specificati query SUCCESS/ERROR/UNKNOWN, coverage COMPLETE/PARTIAL, volume residuo, partial fill, riconciliazione con posizioni, tipi ordine, OCO/bracket verificati, stop/trigger, rischio potenziale e freshness/skew.
+- Le relazioni OCO non sono dedotte da magic/comment e non compensano esposizioni senza semantica broker verificata. Gli ordini non valutabili non vengono ignorati.
+- Solo contratto documentale: nessun codice, query MT5, test, persistenza o ordine. Docs/17 §32.4 resta NON CHIUSO.
