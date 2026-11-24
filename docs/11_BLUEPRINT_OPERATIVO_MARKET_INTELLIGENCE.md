@@ -496,4 +496,4 @@ La slice è dichiaratamente parziale: decisione, esito e revisione restano NOT_R
 
 ### 24 novembre 2026 — BLS Release Calendar point-in-time nel replay
 
-Il replay include ora le versioni locali del calendario CPI/Employment Situation. A ogni cutoff usa la versione più recente per evento già acquisita entro quel momento; le revisioni future non vengono anticipate. Scheduled time, first-seen availability e actual publication restano campi distinti. L'actual publication non viene inferita; consenso/surprise e altri calendari macro restano mancanti.
+Il replay include ora le versioni locali del calendario CPI/Employment Situation. A ogni cutoff usa l'ultimo snapshot completo per release type già acquisito entro quel momento; revisioni e rimozioni future non vengono anticipate. Scheduled time, first-seen availability e actual publication restano campi distinti. L'actual publication non viene inferita; consenso/surprise e altri calendari macro restano mancanti.
