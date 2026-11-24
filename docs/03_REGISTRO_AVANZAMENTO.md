@@ -1714,3 +1714,20 @@ Commit A-040: 816dee4 (adapter), 78e0d61 (snapshot/dedup), 5767eb7 (CLI), 17afab
 
 ### Prossimo passo
 Review statica dell'adapter BLS e dei loader, quindi costruire feature macro mensili solo dopo aver formalizzato la gestione point-in-time delle revisioni: CPI m/m e y/y, payroll change e unemployment rate devono restare calcoli distinti, non sinonimi di surprise ufficiale. Il prossimo blocco mancante è un calendario release ufficiale e, separatamente, un provider di consenso con snapshot timestamped; nessun consensus sintetico.
+
+## 2026-11-24 — BLS Macro Feature Engine e observation versions (A-041)
+
+- Nuovo modulo src/market_intelligence/bls_features.py: CPI-U all items SA m/m %, CPI-U all items SA y/y % e variazione m/m del livello total nonfarm in migliaia.
+- Calcolo solo su mese precedente o 12 mesi prima esatti; missing input se il mese richiesto manca, nessuna interpolazione/forward fill.
+- Selezione point-in-time della revisione più recente nota al cutoff; conflitti tra valori con stesso available_at bloccano il calcolo. available_at della feature = massimo available_at delle dipendenze.
+- Feature epistemic class CALCULATION, formula/unità/dependency group espliciti e dipendenze su observation_version_id.
+- Introdotto observation_version_id distinto da observation_id: conserva revisioni e reversioni anche quando un valore torna uguale a una versione storica. Macro Evidence Graph verifica l'hash versione e crea nodi separati.
+- CLI analyze-macro integra feature BLS nel grafo e conserva bls_feature_status/latest/missing inputs separati.
+- Test aggiunti tests/test_bls_features.py e ampliati tests/test_bls_data.py, test_cli.py, tests README. NON ESEGUITI.
+- Audit A-041 in docs/37; docs/02, docs/17, docs/33, README e src README aggiornati.
+- Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+Commit A-041: 08eddad (feature module), ce51e48 (series mapping), 5c0aee5 (CLI integration), ebae158 (feature tests), be706f3 (CLI tests), 8c8de1a (version IDs), c19135b (graph version nodes), 86043af (feature version dependencies), 488cac7 (identity diagnostics), d05ed92 (BLS loader tests), a01b4bc (feature tests update), 59642b3 (graph version validation), 21c3947 (version tampering test), 09b6e7a (version collision guard), ae6f025 (collision test), fddf92c (macro docs), f4f5339 (integration contract), aebb73b (audit), d722882 (test docs), 30d8760 (README), 52cb792 (src README), 9d64430 (Source Registry).
+
+### Prossimo passo
+Review statica completa dei moduli BLS e macro graph; quindi progettare il calendario release ufficiale separato dai valori API e valutare un provider di consensus con historical snapshots e licenza/costo. Non confondere release timestamp, first-seen API retrieval e consensus forecast. Solo dopo queste basi estendere gli eventi a CPI/PCE/NFP/FOMC e Scenario Engine.
