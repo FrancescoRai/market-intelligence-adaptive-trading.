@@ -7,6 +7,7 @@ every traded price, so this must not be represented as exchange-grade TPO.
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta
+import math
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR
 import hashlib
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -120,7 +121,7 @@ def build_session_bar_range_tpo(
         data[column] = pd.to_numeric(data[column], errors="coerce")
     if not data.empty:
         values = data[["high", "low"]].to_numpy(dtype=float)
-        if not pd.notna(values).all() or not __import__("numpy").isfinite(values).all():
+        if not all(math.isfinite(float(value)) for value in values.flat):
             raise ValueError("Completed TPO bars require finite high/low")
         if (data["high"] < data["low"]).any():
             raise ValueError("TPO input contains high below low")
