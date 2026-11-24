@@ -469,3 +469,10 @@ Ogni scenario ACTIVE produce un FORECAST condizionale; ogni stato non attivo pro
 Il Forecast Ledger ora dispone di una prima regola eseguibile e versionata: closed_bar_threshold. L'oggetto evaluation congela timeframe, close, operatore, soglia e policy di osservazione. Il comando evaluate-forecast seleziona l'ultima barra il cui close è provato disponibile entro la fine dell'orizzonte, grazie all'apertura della barra successiva.
 
 L'assenza di una barra eleggibile produce INDETERMINATE, non un fallimento. CONDITION_MET/CONDITION_NOT_MET descrivono esclusivamente il confronto con la soglia congelata. Non sono giudizi sulla bontà della decisione NO_TRADE, sulla redditività o sull'edge. P&L, spread, slippage, costi e causal replay restano da implementare.
+
+
+### 24 novembre 2026 — Causal Scenario Replay
+
+È stata aggiunta una prima pipeline di replay causale per lo Scenario Engine, con CLI replay-scenarios. La timeline deriva dagli orari di disponibilità delle barre chiuse; a ogni cutoff vengono filtrate le evidenze con available_at e ricalcolati gli scenari, senza usare nodi futuri. I report includono hash degli input e sono immutabili.
+
+Questo replay misura la sequenza degli stati dichiarativi (ACTIVE/WATCH/WAITING/INVALIDATED/INSUFFICIENT_DATA/NOT_CONFIGURED), non il P&L di una strategia. Non è un backtest e non dimostra edge. Il passo successivo è collegare gli stati del replay agli outcome misurati e costruire report di qualità, poi estendere il replay a snapshot macro/news/options storici point-in-time.
