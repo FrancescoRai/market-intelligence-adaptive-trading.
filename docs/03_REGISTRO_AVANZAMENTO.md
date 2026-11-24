@@ -1863,3 +1863,14 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - PositionSizingResult conserva i riferimenti di validità e approvazione insieme agli snapshot IDs.
 - Aggiunti test per policy scaduta/non ancora valida, scope errato, approval reference mancante e timestamp naive/finestra invalida. Test NON ESEGUITI.
 - Il riferimento di approvazione è audit metadata, non firma digitale. Risk Gate completo non implementato; pending exposure, margin estimator, daily risk ledger, drawdown e portfolio aggregation restano gap.
+
+## 2026-11-24 — Macro point-in-time integrato nel Causal Scenario Replay (A-053)
+
+- Esteso `src/market_intelligence/replay.py`: a ogni cutoff del replay viene ricostruito anche il Macro Evidence Graph separato, usando esclusivamente osservazioni Treasury/BLS con `available_at <= cutoff`.
+- Il replay ricalcola al cutoff le feature Treasury (2s10s e breakeven proxy) e BLS (CPI MoM/YoY e variazione mensile total nonfarm) a partire dagli archivi locali verificati. Non usa il solo `macro_context.json` corrente.
+- Il riepilogo per snapshot conserva scope, conteggi, node IDs, hash del grafo, coverage e ultime feature con dipendenze esplicite. Il grafo macro non viene fuso nel grafo tecnico e non produce voto, bias direzionale o causalità.
+- CLI `replay-scenarios` carica gli archivi locali Treasury/BLS, li include negli input hash e li passa al replay. Nessun fetch di rete e nessuna connessione MT5.
+- Test aggiunti in `tests/test_replay.py` per archivio vuoto, assenza esplicita del dominio e disponibilità BLS che entra soltanto al primo cutoff successivo a `available_at`. Test statico CLI aggiornato in `tests/test_cli.py`.
+- Test scritti ma **NON ESEGUITI**. Nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment eseguito.
+- Limiti: solo fonti Treasury/BLS attualmente allowlisted; first-seen availability, non timestamp originale di pubblicazione; vintage storiche mancanti non ricostruite; calendario release, consensus, actual/surprise, news/geopolitica/options e altri domini non inclusi in questa tranche.
+- Commit codice/test: `2f42f621839957cf8effd2d288652053575e0715`, `a4a7944c23339365c334bfe8b15c036e24f1468a`, `99e13ed79810f62bd9f4b14d63d85357a23b67e5`, `701ff52c24620ca8ae600477d71ec2a4b0f5712f`, `213c671cfd395584265584b87472756ec4155ff8`, `7122274c32ce3f31e6d3930f6cccb5d76267fe7e`, `656d07c280348f797d5c4442eea124830ffe9bbb`.
