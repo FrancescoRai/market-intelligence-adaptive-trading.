@@ -293,3 +293,13 @@ def test_bls_release_calendar_cli_has_manual_source_verification_gate():
     assert "if not args.source_verified:" in command
     assert '"status": "BLOCKED"' in command
     assert "fetch_bls_release_schedule(" in command
+
+
+
+def test_analyze_mtf_wires_historical_context_and_calendar_lookback():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "from .market_history import build_multi_timeframe_market_history" in source
+    assert 'context["historical_context"] = build_multi_timeframe_market_history(' in source
+    assert 'analyze_mtf.add_argument("--history-days"' in source
+    assert 'analyze_mtf.add_argument("--history-timezone"' in source
