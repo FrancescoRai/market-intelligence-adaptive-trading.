@@ -326,3 +326,8 @@ Comando locale di analisi: analyze-macro --as-of ISO-8601. Verifica gli snapshot
 ### BLS CPI & Employment — official observation adapter (24 novembre 2026)
 
 `bls_data.py` acquisisce due serie BLS allowlisted (CPI-U all items SA e total nonfarm employment SA) via API v1. `sync-bls-series` è bloccato senza `--source-verified`; salva raw JSON e snapshot hashati. `analyze-macro` aggiunge gli snapshot BLS locali al Macro Evidence Graph. API v1 non fornisce release timestamp/vintage e ha un giorno di lag documentato; `available_at` resta first-seen retrieval. Nessun consenso, surprise o segnale è generato. Source Registry DISCOVERED; test NON ESEGUITI.
+
+
+### BLS Macro Feature Engine — CPI/payroll calculations (24 novembre 2026)
+
+`bls_features.py` calcola CPI-U SA m/m e y/y e variazione m/m del livello total nonfarm in migliaia, con dipendenze esplicite da observation_version_id e selezione revision-aware al cutoff. Le feature sono CALCULATION, non consensus surprise o segnali. `analyze-macro` le include nel Macro Evidence Graph. Test scritti ma NON ESEGUITI.
