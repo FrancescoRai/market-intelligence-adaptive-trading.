@@ -87,7 +87,7 @@ def test_short_candidate_accepts_stop_above_entry():
 
 
 def test_volume_is_always_rounded_down_on_grid_anchored_at_minimum():
-    account, instrument = snapshots(tick_value="2", volume_min="0.1",
+    account, instrument = snapshots(tick_value="0.2", volume_min="0.1",
                                     volume_max="20", volume_step="0.3")
     result = calculate_candidate_position_size(
         account, instrument, policy(), proposal()
