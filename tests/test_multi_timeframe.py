@@ -21,6 +21,7 @@ def test_mtf_uses_only_bars_whose_close_is_provably_available():
         {"H1": data}, as_of="2026-01-01T01:30:00Z"
     )
     h1 = context["timeframes"]["H1"]
+    assert context["schema_version"] == "0.2.0"
     assert h1["status"] == "AVAILABLE"
     assert h1["ohlc"]["close"] == 10
     assert h1["bar_available_at"] == "2026-01-01T01:00:00+00:00"
