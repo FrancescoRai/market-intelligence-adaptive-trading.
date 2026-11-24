@@ -65,28 +65,6 @@ def _validate_condition(condition: dict, scenario_id: str, group: str) -> None:
 
 
 def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
-    candidates = [
-        node for node in nodes
-        if node.get("source_collection") == condition["source_collection"]
-    ]
-    matched = [
-        node["node_id"] for node in candidates
-        if _matches(_read_field(node, condition["field"]), condition["operator"], condition["value"])
-    ]
-    minimum = condition.get("min_matches", 1)
-    return {
-        "source_collection": condition["source_collection"],
-        "field": condition["field"],
-        "operator": condition["operator"],
-        "required_matches": minimum,
-        "observed_matches": len(matched),
-        "matched": len(matched) >= minimum,
-        "matched_node_ids": matched,
-        "candidate_node_count": len(candidates),
-    }
-
-
-def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
     timeframe = condition.get("timeframe")
     timeframe = timeframe.upper() if isinstance(timeframe, str) else timeframe
     candidates = [
