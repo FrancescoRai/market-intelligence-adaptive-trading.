@@ -935,3 +935,15 @@ Stato: specifica iniziale pubblicata; nessun runtime/test modificato o eseguito;
 La lettura di `mt5_adapter.py` e `storage.py` conferma che il runtime persiste `trade_tick_size` e `trade_tick_value` generico, ma non un valore loss-side esplicito; `account_context()` non fornisce equity, balance o margine disponibile. Non è presente uno snapshot account/posizioni versionato per il Risk Engine. Dettaglio e contratto: docs/38 §8.
 
 Il prossimo task indipendente è definire il data contract read-only per account, specifiche di rischio strumento e posizioni aperte. Non calcolare size su campi generici non verificati e non collegare il lavoro a ordini o operatività.
+
+
+## 2026-11-24 — Risk Engine: contratto input snapshots
+
+Creato `docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md` per definire:
+- AccountSnapshot (equity, balance, margini, valuta);
+- InstrumentRiskSnapshot (tick size, tick value raw/loss/profit, valute, contract size, volume grid);
+- OpenPositionExposureSnapshot (query status, coverage, posizioni e stop espliciti).
+
+Il contratto formalizza differenze critiche: query fallita vs nessuna posizione, stop assente vs rischio zero, raw broker field vs valore normalizzato, snapshot fresco vs stale e identità temporale/account coerente. Le funzioni MT5 citate sono candidate di mapping, non capability runtime già implementate o verificate sul terminale.
+
+Nessun codice runtime/test modificato o eseguito. Prossimo passo: definire persistenza append-only e adapter read-only, dopo review del data contract e senza invocare MT5 in questa tranche.
