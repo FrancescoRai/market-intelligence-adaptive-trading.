@@ -1320,3 +1320,18 @@ Implementazione statica:
 - test contrattuali aggiunti per cutoff, esclusione del futuro, indeterminate e timestamp naive.
 
 Non è P&L o performance evaluator: nessuna simulazione di entrata/uscita, stop, target, costi, spread, slippage, funding o edge. profitability_assessment=NOT_EVALUATED. Test NON ESEGUITI; nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
+
+
+## A-050 — Causal Scenario Replay
+
+Gap: lo Scenario Engine era valutabile su un cutoff singolo, ma mancava una ricostruzione ripetibile della sequenza degli stati nel tempo.
+
+Implementazione statica:
+- replay.py genera cutoffs dalle disponibilità delle barre chiuse nel clock timeframe;
+- ad ogni cutoff ricostruisce il contesto MTF, unisce i grafi archiviati filtrando available_at, e rivaluta le configurazioni scenario;
+- report include status per scenario, alignment, timeframe disponibili, evidence IDs, hash dei grafi, hash di tutti gli input e replay_id deterministico;
+- write_replay_report è immutabile/idempotente;
+- CLI replay-scenarios legge esclusivamente archivi locali e non effettua fetch o connessioni MT5;
+- tests/test_replay.py e test CLI aggiunti.
+
+Limiti: scenario replay, non P&L/backtest/edge; dipende dalla correttezza e completezza delle timestamp semantics degli archivi; nessuna ricostruzione vintage di fonti non archiviate. Test NON ESEGUITI; nessun comando CLI/import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment eseguito.
