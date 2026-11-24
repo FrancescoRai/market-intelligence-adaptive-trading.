@@ -115,18 +115,28 @@ class MT5Adapter:
             raise MT5Unavailable("Costanti MT5 POSITION_TYPE_BUY/SELL non disponibili")
 
         account_snapshot = build_account_snapshot(account, **common)
+
+        def tick_metadata(item: str) -> tuple[str | None, str | None]:
+            metadata = (tick_value_metadata_by_symbol or {}).get(item)
+            if metadata is None:
+                return None, None
+            if not isinstance(metadata, tuple) or len(metadata) != 2:
+                raise ValueError(
+                    f"Tick-value metadata non valido per {item}: attesa tupla (currency, unit)"
+                )
+            currency, unit = metadata
+            if not isinstance(currency, str) or not currency.strip():
+                raise ValueError(f"Tick-value currency non verificata per {item}")
+            if not isinstance(unit, str) or not unit.strip():
+                raise ValueError(f"Tick-value unit non verificata per {item}")
+            return currency, unit
+
         instrument_snapshots = tuple(
             build_instrument_risk_snapshot(
                 info,
                 symbol=item,
-                tick_value_currency=(
-                    tick_value_metadata_by_symbol.get(item, (None, None))[0]
-                    if tick_value_metadata_by_symbol else None
-                ),
-                tick_value_unit=(
-                    tick_value_metadata_by_symbol.get(item, (None, None))[1]
-                    if tick_value_metadata_by_symbol else None
-                ),
+                tick_value_currency=tick_metadata(item)[0],
+                tick_value_unit=tick_metadata(item)[1],
                 **common,
             )
             for item, info in instrument_info.items()
