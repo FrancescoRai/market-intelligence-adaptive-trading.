@@ -179,6 +179,8 @@ def parse_bls_response(
                 year = int(row["year"])
             except (KeyError, TypeError, ValueError) as exc:
                 raise BLSFeedError(f"Invalid BLS year for {series_id}") from exc
+            if year < start_year or year > end_year:
+                raise BLSFeedError(f"BLS API returned out-of-range observation year: {year}")
             period = row.get("period")
             if period == "M13":
                 skipped_annual_average_rows += 1
@@ -190,8 +192,6 @@ def parse_bls_response(
                 observation_date = date(year, month, 1)
             except (TypeError, ValueError) as exc:
                 raise BLSFeedError(f"Invalid BLS monthly period {year}/{period}") from exc
-            if year < start_year or year > end_year:
-                raise BLSFeedError(f"BLS API returned out-of-range observation: {year}/{period}")
             identity = (series_id, year, month)
             if identity in seen_records:
                 raise BLSFeedError(f"Duplicate BLS observation: {series_id} {year}/{period}")
@@ -300,8 +300,20 @@ def write_bls_snapshot(
     metadata: dict[str, Any],
     output_dir: Path,
 ) -> tuple[Path, Path]:
+    if metadata.get("source_id") != SOURCE_ID or metadata.get("source_url") != API_URL:
+        raise ValueError("BLS snapshot metadata source identity mismatch")
+    if not observations:
+        raise ValueError("BLS snapshot requires at least one observation")
     payload_hash = sha256_bytes(raw_payload)
     retrieved_at = datetime.fromisoformat(metadata["retrieved_at"].replace("Z", "+00:00"))
+    if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+        raise ValueError("BLS snapshot retrieved_at must be timezone-aware")
+    if any(
+        item.source_id != SOURCE_ID or item.retrieved_at != retrieved_at
+        or item.series_id.removeprefix("BLS_") not in BLS_SERIES
+        for item in observations
+    ):
+        raise ValueError("BLS snapshot observations do not match metadata source/retrieval")
     snapshot_identity = hashlib.sha256(
         f"{payload_hash}:{retrieved_at.isoformat()}".encode("utf-8")
     ).hexdigest()
@@ -373,7 +385,13 @@ def load_bls_snapshots(
             raise BLSFeedError(f"Unsupported BLS snapshot schema: {snapshot_path.name}")
         if snapshot.get("source_id") != SOURCE_ID or snapshot.get("source_url") != API_URL:
             raise BLSFeedError(f"BLS snapshot source mismatch: {snapshot_path.name}")
-        retrieved_at = datetime.fromisoformat(snapshot["retrieved_at"].replace("Z", "+00:00"))
+        raw_retrieved_at = snapshot.get("retrieved_at")
+        if not isinstance(raw_retrieved_at, str):
+            raise BLSFeedError(f"BLS snapshot retrieved_at is missing: {snapshot_path.name}")
+        try:
+            retrieved_at = datetime.fromisoformat(raw_retrieved_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise BLSFeedError(f"BLS snapshot retrieved_at is invalid: {snapshot_path.name}") from exc
         if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
             raise BLSFeedError(f"BLS snapshot retrieved_at is not timezone-aware: {snapshot_path.name}")
         retrieved_at = retrieved_at.astimezone(timezone.utc)
@@ -396,6 +414,11 @@ def load_bls_snapshots(
             raise BLSFeedError(f"Missing BLS raw payload: {raw_file}") from exc
         if sha256_bytes(raw_payload) != raw_hash:
             raise BLSFeedError(f"BLS raw payload hash mismatch: {snapshot_path.name}")
+        expected_snapshot_identity = hashlib.sha256(
+            f"{raw_hash}:{retrieved_at.isoformat()}".encode("utf-8")
+        ).hexdigest()
+        if snapshot_path.name != f"bls_snapshot_{expected_snapshot_identity}.json":
+            raise BLSFeedError(f"BLS snapshot filename identity mismatch: {snapshot_path.name}")
 
         observations = snapshot.get("observations")
         if not isinstance(observations, list):
@@ -421,6 +444,8 @@ def load_bls_snapshots(
         for record in observations:
             if not isinstance(record, dict) or record.get("source_id") != SOURCE_ID:
                 raise BLSFeedError(f"Invalid BLS observation in {snapshot_path.name}")
+            if record.get("schema_version") != "macro-observation/0.1.0":
+                raise BLSFeedError(f"BLS observation schema mismatch: {snapshot_path.name}")
             if record.get("source_url") != API_URL:
                 raise BLSFeedError(f"BLS observation source URL mismatch: {snapshot_path.name}")
             if record.get("retrieved_at") != snapshot["retrieved_at"]:
@@ -431,6 +456,32 @@ def load_bls_snapshots(
                 raise BLSFeedError(f"BLS observation availability basis mismatch: {snapshot_path.name}")
             if record.get("temporal_integrity_status") != "FIRST_SEEN_SNAPSHOT_ONLY":
                 raise BLSFeedError(f"BLS observation temporal status mismatch: {snapshot_path.name}")
+            if record.get("epistemic_class") != "OBSERVATION" or record.get("point_in_time_eligible") is not True:
+                raise BLSFeedError(f"BLS observation epistemic/PIT status mismatch: {snapshot_path.name}")
+            series_id = record.get("series_id", "").removeprefix("BLS_")
+            spec = BLS_SERIES.get(series_id)
+            if spec is None or series_id not in requested_ids:
+                raise BLSFeedError(f"BLS observation series is not in snapshot request: {snapshot_path.name}")
+            if (
+                record.get("unit") != spec["unit"]
+                or record.get("frequency") != spec["frequency"]
+                or record.get("geography") != "US"
+                or record.get("series_label") != spec["label"]
+                or record.get("published_at") is not None
+            ):
+                raise BLSFeedError(f"BLS observation series metadata mismatch: {snapshot_path.name}")
+            try:
+                observation_date = date.fromisoformat(record["observation_date"])
+                numeric_value = Decimal(str(record["value"]))
+            except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+                raise BLSFeedError(f"BLS observation date/value invalid: {snapshot_path.name}") from exc
+            if observation_date.day != 1 or not numeric_value.is_finite():
+                raise BLSFeedError(f"BLS observation date/value invalid: {snapshot_path.name}")
+            expected_source_record_id = (
+                f"{series_id}:{observation_date.year}:M{observation_date.month:02d}"
+            )
+            if record.get("source_record_id") != expected_source_record_id:
+                raise BLSFeedError(f"BLS observation source record identity mismatch: {snapshot_path.name}")
             if record.get("observation_id") != stable_observation_id(record):
                 raise BLSFeedError(f"BLS observation identity mismatch: {snapshot_path.name}")
             if cutoff is None or retrieved_at <= cutoff:
