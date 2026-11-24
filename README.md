@@ -357,3 +357,9 @@ miat close-no-trade-session --input no-trade-session.json
 I record sono append-only sotto `data/decisions` e `data/no_trade_sessions`. Le decisioni conservano valid time, transaction time, cutoff informativo, motivazione, scenari/forecast/evidenze, divergenze, risk assessment e osservazione dell'autorizzazione esterna. Un'autorizzazione esterna deve essere collegata a evidenza disponibile al cutoff; non viene concessa dal sistema.
 
 Una sessione `NO_TRADE_DECLARED` non dimostra da sola che non siano avvenute esecuzioni. La verifica resta `NOT_VERIFIED`, salvo riconciliazione documentata o attestazione esplicita. Nessuno dei due comandi invia ordini.
+
+Esempi di payload (dimostrativi, da sostituire con dati e timestamp reali):
+- `examples/decision_memory/no_trade_decision.example.json`
+- `examples/decision_memory/no_trade_session.example.json`
+
+Il secondo esempio collega la sessione alla decisione del primo e usa `NOT_VERIFIED`: non afferma che l'assenza di esecuzioni sia stata riconciliata.
