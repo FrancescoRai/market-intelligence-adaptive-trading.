@@ -1404,7 +1404,9 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                     "MT5_BROKER_CFD:"
                     + str(frame["broker_server"].iloc[-1])
                     if "broker_server" in frame.columns
-                    else "MT5_BROKER_CFD"
+                    and pd.notna(frame["broker_server"].iloc[-1])
+                    and str(frame["broker_server"].iloc[-1]).strip()
+                    else "MT5_BROKER_CFD:SERVER_UNVERIFIED"
                 ),
             )
             if session_config else pd.DataFrame()
