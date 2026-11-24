@@ -310,3 +310,6 @@ La configurazione config/scenarios.example.json resta intenzionalmente vuota: no
 ### Macro Data Acquisition — prima tranche (24 novembre 2026)
 
 È presente il contratto MacroObservation 0.1.0 e un adapter read-only per il feed ufficiale U.S. Treasury Daily Interest Rate XML (curve nominali e reali). Comando: sync-treasury-rates. La prima acquisizione archivia raw XML e snapshot normalizzato con hash e provenienza. Il feed non è trattato come fonte di publication timestamp/vintage storico: available_at è first-seen retrieval time e published_at resta null. Source Registry ancora DISCOVERED; test scritti ma NON ESEGUITI; nessun download live dichiarato.
+
+
+Il comando analyze-macro legge soltanto snapshot Treasury locali con raw payload hash verificato e produce due feature descrittive: 2s10s nominal slope e 10Y breakeven proxy. Richiede date identiche e disponibilità al cutoff; non interpola e non produce bias direzionali. Il feed non ricostruisce release timestamp/vintage storici. Test scritti ma NON ESEGUITI.
