@@ -1754,3 +1754,16 @@ Review statica completa dei moduli BLS e macro graph; quindi progettare il calen
 - BLS pubblica reference month, release date e release time; il calendario nazionale copre la maggior parte dei comunicati ed è aggiornato quando necessario, spesso almeno una settimana prima. Timezone/offset e formato ICS non ancora verificati direttamente.
 - BEA pubblica date/orari per GDP e Personal Income and Outlays/PCE; i singoli comunicati espongono timestamp embargo EDT/EST. Manca ancora un parser snapshot e una policy di revisione schedule.
 - Nessun event adapter implementato o acquisito live; nessun provider consensus selezionato.
+
+## 2026-11-24 — BLS Release Calendar Engine (A-044)
+
+- Nuovo modulo src/market_intelligence/economic_calendar.py: parser delle pagine ufficiali BLS CPI ed Employment Situation, allowlist chiusa.
+- Estrae reference month, release date e release time; valida 08:30 per i due PFEI e converte America/New_York in UTC tramite ZoneInfo, con offset DST corretto.
+- Eventi distinguono event_id stabile, event_version_id first-seen, scheduled_local/scheduled_at, retrieved_at/available_at e actual publication. actual_published_at resta null e actual_release_verified false.
+- Snapshot raw HTML + normalizzato SHA-256; loader ricalcola il parsing dal raw, filtra as_of e conserva modifiche/reversioni. Snapshot invariati non duplicano la versione evento.
+- Nuovo CLI sync-bls-release-calendar --release-type CPI|EMPLOYMENT_SITUATION --source-verified, fail-closed senza flag.
+- analyze-macro carica il calendario locale e include eventi futuri conosciuti al cutoff in release_calendar; non genera bias o score di rischio evento.
+- Test aggiunti tests/test_economic_calendar.py e wiring tests/test_cli.py. NON ESEGUITI.
+- Fonti ufficiali verificate: BLS CPI schedule, Employment Situation schedule, dissemination policy (PFEI 08:30 Eastern Time). BLS ICS non usato perché content type text/calendar non verificabile nell'ambiente; BEA adapter non implementato.
+- Source Registry resta DISCOVERED; nessun fetch live eseguito. A-044 aggiunto a docs/37; docs/02, docs/17, docs/33, README, src README e tests README aggiornati.
+- Nessun import/test/lint/CI/Actions/replay/backtest/MT5/ordine/deployment eseguito.
