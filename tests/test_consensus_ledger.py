@@ -139,3 +139,9 @@ def test_consensus_payload_tampering_is_detected(tmp_path):
 def test_consensus_requires_traceable_source_reference():
     with pytest.raises(ConsensusLedgerError, match="source_reference"):
         validate_consensus_observation(consensus_record(source_reference=None))
+
+
+
+def test_consensus_rejects_binary_float_value_input():
+    with pytest.raises(ConsensusLedgerError, match="decimal string"):
+        validate_consensus_observation(consensus_record(value=0.2))
