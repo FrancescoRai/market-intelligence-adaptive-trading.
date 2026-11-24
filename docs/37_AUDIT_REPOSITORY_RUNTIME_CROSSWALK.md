@@ -1162,3 +1162,19 @@ Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati 
 Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclusivamente su observation ID espliciti. Verifica cutoff, ricalcolo dell'observation identity dai campi sorgente, identità duplicate, availability_basis coerente con temporal_integrity_status, timestamp pubblicazione quando dichiarato, dipendenze presenti e string-typed, stessa observation date, source_ids coerenti con le fonti effettive e disponibilità della feature non anteriore agli input. Scope `US_MACRO_DAILY` separato: non è ancora integrato nel grafo intraday/MTF e non produce direzione, causalità o scenari.
 
 **Stato:** CORRETTO STATICAMENTE; test aggiunti ma NON ESEGUITI. Nessun import, lint, CI/Actions, download live, replay, backtest, MT5 o ordine. Source Registry Treasury resta `DISCOVERED`.
+
+
+## A-040 — Mancavano actual CPI/employment observations nel Macro Evidence Graph
+
+**Rilievo:** la prima tranche macro comprendeva curve Treasury ma nessun adapter per dati ufficiali CPI/occupazione. Il contesto non poteva ancora rappresentare osservazioni macro mensili oltre ai rendimenti.
+
+**Remediation statica — 24 novembre 2026:**
+- aggiunto `src/market_intelligence/bls_data.py` con BLS Public Data API v1 e allowlist `CUSR0000SA0` / `CES0000000001`;
+- parser mensile con footnotes, valori Decimal, M13 annual average esplicitamente escluso e validazione range/duplicati;
+- raw JSON + snapshot normalizzati con SHA-256, controllo identità, loader point-in-time e deduplica dei record invariati tra snapshot; revisioni con valore diverso restano osservazioni first-seen separate;
+- CLI `sync-bls-series` con gate `--source-verified`; `analyze-macro` carica gli snapshot BLS locali e li inserisce nel Macro Evidence Graph;
+- test in `tests/test_bls_data.py` e wiring CLI in `tests/test_cli.py`.
+
+**Limiti espliciti:** API v1 non restituisce release timestamp, vintage history o metadata completi; BLS documenta un giorno di lag tra pubblicazione e disponibilità API, 25 query/giorno, 25 serie/query e 10 anni/query. Il timestamp usato è first-seen retrieval; non esistono ancora feature CPI/NFP, consensus, surprise o release calendar. Il consenso non è inventato. Source Registry `SRC-BLS-PUBLIC-DATA-API-V1-2026-A` resta DISCOVERED.
+
+**Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessuna acquisizione live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
