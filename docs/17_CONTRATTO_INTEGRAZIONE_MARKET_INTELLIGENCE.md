@@ -1252,3 +1252,17 @@ src/market_intelligence/replay.py ricostruisce la sequenza di valutazioni dello 
 La funzione richiede archivi e grafi per lo stesso insieme esatto di timeframe, cutoff timezone-aware, start < end e limite massimo snapshot. Il report contiene gli hash di Parquet, graph snapshot e scenario config, replay_id deterministico e scrittura JSON immutabile/idempotente. CLI: replay-scenarios.
 
 Limiti: il replay eredita la semantica temporale degli archivi e non ricostruisce vintage di fonti non archiviate. Non è backtest, simulazione di esecuzione, P&L, probabilità, edge o performance analysis. Test scritti ma NON ESEGUITI.
+
+
+## 50. Forecast Quality Report — forecast-quality-report/0.1.0
+
+forecast_analytics.py legge forecast e outcome immutabili e produce una sintesi descrittiva:
+- separazione FORECAST/NO_TRADE;
+- raggruppamento per scenario_id e fingerprint evaluation;
+- record totali, pending, outcome history e status più recente;
+- CONDITION_MET e CONDITION_NOT_MET come campione osservato per la specifica regola;
+- INDETERMINATE separato ed escluso dal denominatore della frequenza di match.
+
+Per ogni forecast con più outcome viene usato il più recente nella sintesi, mentre tutte le versioni rimangono nel conteggio storico. Il report non chiama la frequenza osservata probabilità predittiva e non deduce la correttezza economica di una decisione NO_TRADE. CLI: forecast-report [--output path.json].
+
+Nessuna metrica P&L, win rate, expectancy, profit factor, drawdown, commissione, spread o slippage viene prodotta. Un execution simulator separato è prerequisito per tali metriche. Test scritti ma NON ESEGUITI.
