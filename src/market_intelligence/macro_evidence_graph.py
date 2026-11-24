@@ -318,6 +318,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 or schedule_node["payload"]["source_id"] != record.get("event_version_source_id")
             ):
                 raise ValueError("verified release event version conflicts with calendar graph identity")
+            if _timestamp(schedule_node["available_at"], "release schedule version available_at") > available_at:
+                raise ValueError("release verification references a calendar version not yet available at first_seen_at")
             edges.append({
                 "edge_id": _node_id(
                     "edge",
@@ -440,6 +442,8 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 or schedule_node["payload"]["source_id"] != record.get("event_version_source_id")
             ):
                 raise ValueError("verified consensus event version conflicts with calendar graph identity")
+            if _timestamp(schedule_node["available_at"], "consensus schedule version available_at") > available_at:
+                raise ValueError("consensus references a calendar version not yet available at first_seen_at")
         event_time = record.get("scheduled_at") or first_seen_at.isoformat()
         event_time = _timestamp(event_time, "consensus event_time")
         node = {
