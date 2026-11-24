@@ -210,6 +210,9 @@ def verify_release_page(
     normalized = text.casefold()
     title_match = " ".join(expected_title.split()).casefold() in normalized
     period_match = " ".join(reference_period_label.split()).casefold() in normalized
+    publication_statement_match = bool(
+        re.search(r"\\b(?:released|reported|issued|announced)\\s+today\\b", normalized)
+    )
     declared_at, declared_zone = _parse_declared_release(text, publisher)
     scheduled = _iso_utc(scheduled_at, "scheduled_at") if scheduled_at is not None else None
     raw_hash = hashlib.sha256(payload).hexdigest()
@@ -223,6 +226,9 @@ def verify_release_page(
 
     if not title_match or not period_match:
         status = "SCHEDULE_MISMATCH"
+    elif not publication_statement_match:
+        status = "INSUFFICIENT_EVIDENCE"
+        reasons.append("PUBLISHER_RELEASE_STATEMENT_NOT_FOUND")
     elif declared_at is not None and scheduled is not None:
         if abs((declared_at - scheduled).total_seconds()) > 60:
             status = "SCHEDULE_MISMATCH"
@@ -264,9 +270,10 @@ def verify_release_page(
         "actual_published_at": None,
         "verification_status": status,
         "public_data_eligible": public_eligible,
-        "verification_method": "OFFICIAL_PUBLISHER_PAGE_TITLE_PERIOD_AND_RELEASE_TIME",
+        "verification_method": "OFFICIAL_PUBLISHER_PAGE_TITLE_PERIOD_RELEASE_STATEMENT_AND_TIME",
         "title_match": title_match,
         "reference_period_match": period_match,
+        "publication_statement_match": publication_statement_match,
         "evidence_sha256": raw_hash,
         "evidence_bytes": len(payload),
         "warnings": reasons,
