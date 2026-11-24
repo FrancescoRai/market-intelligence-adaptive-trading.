@@ -217,7 +217,6 @@ def test_no_trade_session_rejects_decisions_outside_session_or_other_instrument(
     with pytest.raises(DecisionMemoryError, match="instrument mismatch"):
         record_no_trade_session(tmp_path, mismatch)
 
-\n
 def test_decision_search_uses_exact_instrument_type_scenario_and_time_filters(tmp_path):
     record_decision(tmp_path, decision_record())
     result = search_decisions(
