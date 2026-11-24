@@ -362,3 +362,13 @@ CLI: `analyze-features --tpo-config config/tpo_profile.example.json --sessions-c
 Non implementati: trade-level TPO, Initial Balance, single prints, poor highs/lows, excess, composite profiles, developing profile history, acceptance/rejection e value migration. GAP-D01 resta aperto e la proxy non ne soddisfa il criterio di chiusura. Test aggiunti ma NON ESEGUITI.
 
 **Aggiornamento successivo:** la lista sopra descriveva lo stato alla tranche A-072. Il TPO proxy OHLC è stato aggiunto nella tranche A-073 (§21); resta non trade-level e non exchange-grade.
+
+## 22. Initial Balance runtime — 24 novembre 2026
+
+È disponibile `src/market_intelligence/initial_balance.py`, funzione `build_session_initial_balance()`, schema `initial-balance-ohlc/0.1.0`. Calcola IB High/Low/Mid/Range e range in tick su una finestra iniziale configurabile (default 60 minuti), con session template/timezone espliciti, bar interval e tick size espliciti.
+
+La copertura è rigorosa: la durata IB deve essere divisibile per il timeframe barra; ogni apertura attesa deve essere presente e la chiusura della barra deve essere provata dal timestamp della successiva apertura attesa. Gli stati sono `DEVELOPING`, `COMPLETE`, `INSUFFICIENT_DATA`. Un gap o una barra mancante non viene colmato per interpolazione. La misura è una descrizione del range iniziale, non una previsione; non implica acceptance/rejection o direzione.
+
+CLI: `analyze-features --initial-balance-config config/initial_balance.example.json --sessions-config <sessioni.json>`; output `initial_balance.parquet`; Evidence Graph `INITIAL_BALANCE`; Market State 0.13.0 / MIE 0.7.0; Evidence Graph 0.6.0.
+
+Restano non implementati range extension e relative misure, acceptance/rejection, IB multi-sessione/composite e confronto incrementale OOS. Il tick size e il bar interval devono corrispondere al feed effettivo. Test aggiunti ma NON ESEGUITI.
