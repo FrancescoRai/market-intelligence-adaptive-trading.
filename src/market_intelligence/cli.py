@@ -27,6 +27,23 @@ def _sync_failure_metadata(frame, output_paths: list, phase: str, exc: Exception
     return received_bars, first_timestamp, last_timestamp, output_path, error
 
 
+def _load_scenario_definitions(config_path: str | None) -> list[dict]:
+    if not config_path:
+        return []
+    config_file = Path(config_path)
+    if not config_file.exists():
+        raise ValueError(f"Scenario config not found: {config_file}")
+    payload = json.loads(config_file.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Scenario config must contain a JSON object")
+    if payload.get("schema_version") != "scenario-config/0.1.0":
+        raise ValueError("Unsupported scenario config schema_version")
+    scenarios = payload.get("scenarios", [])
+    if not isinstance(scenarios, list):
+        raise ValueError("Scenario config scenarios must be a list")
+    return scenarios
+
+
 def cmd_status(_: argparse.Namespace) -> int:
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
@@ -228,17 +245,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "liquidity_state_events", "reference_levels",
             ),
         )
-        scenario_definitions = []
-        if args.scenarios_config:
-            scenarios_path = Path(args.scenarios_config)
-            if not scenarios_path.exists():
-                raise ValueError(f"Scenario config not found: {scenarios_path}")
-            scenario_payload = json.loads(scenarios_path.read_text(encoding="utf-8"))
-            if not isinstance(scenario_payload, dict):
-                raise ValueError("Scenario config must contain a JSON object")
-            if scenario_payload.get("schema_version") != "scenario-config/0.1.0":
-                raise ValueError("Unsupported scenario config schema_version")
-            scenario_definitions = scenario_payload.get("scenarios", [])
+        scenario_definitions = _load_scenario_definitions(args.scenarios_config)
         scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
@@ -309,6 +316,7 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
     from .multi_timeframe import build_multi_timeframe_context, write_multi_timeframe_context
     from .evidence_graph import merge_evidence_graphs
     from .evidence_bundle import build_directional_evidence_bundles
+    from .scenario_engine import evaluate_scenarios
     from .mt5_adapter import utc_now
 
     settings.ensure_directories()
@@ -361,6 +369,11 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
                 "liquidity_state_events", "reference_levels",
             ),
         )
+        scenario_definitions = _load_scenario_definitions(args.scenarios_config)
+        context["scenarios"] = evaluate_scenarios(merged_graph, scenario_definitions)
+        context["scenario_evaluation_status"] = (
+            "CONFIGURED" if args.scenarios_config else "NOT_CONFIGURED"
+        )
     except ValueError as exc:
         print(f"Aggregazione evidenze multi-timeframe fallita: {exc}", file=sys.stderr)
         return 1
@@ -378,6 +391,9 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         "evidence_graph_nodes": merged_graph["node_count"],
         "evidence_graph_edges": merged_graph["edge_count"],
         "evidence_bundles": len(context["evidence_bundles"]),
+        "scenario_evaluation_status": context["scenario_evaluation_status"],
+        "scenarios": len(context["scenarios"]),
+        "scenario_statuses": [item["status"] for item in context["scenarios"]],
         "missing_evidence_graph_timeframes": missing_evidence_graphs,
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
@@ -418,6 +434,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--symbol", required=True)
     analyze_mtf.add_argument("--timeframes", default="D1,H4,H1,M15")
     analyze_mtf.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
+    analyze_mtf.add_argument("--scenarios-config", default=None, help="JSON con scenari multi-timeframe e condizioni esplicite")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
     return parser
 
