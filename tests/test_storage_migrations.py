@@ -309,3 +309,53 @@ def test_index_collation_mismatch_fails_closed(tmp_path):
 
     with pytest.raises(RuntimeError, match="Ambiguous"):
         SQLiteStore(database).initialize()
+
+
+def test_unexpected_check_constraint_fails_closed_without_mutation(tmp_path):
+    database = tmp_path / "unexpected-check.sqlite"
+    create_legacy_database(database, "S1")
+    with sqlite3.connect(database) as connection:
+        connection.execute("ALTER TABLE instruments RENAME TO old_instruments")
+        connection.execute(
+            """CREATE TABLE instruments (
+                id INTEGER PRIMARY KEY,
+                broker TEXT NOT NULL CHECK (broker <> ''),
+                server TEXT,
+                symbol TEXT NOT NULL,
+                description TEXT,
+                currency_base TEXT,
+                currency_profit TEXT,
+                currency_margin TEXT,
+                contract_size REAL,
+                tick_size REAL,
+                tick_value REAL,
+                volume_min REAL,
+                volume_max REAL,
+                volume_step REAL,
+                digits INTEGER,
+                trade_mode INTEGER,
+                observed_at TEXT NOT NULL,
+                UNIQUE(broker, server, symbol)
+            )"""
+        )
+        connection.execute(
+            """INSERT INTO instruments
+               SELECT id, broker, server, symbol, description, currency_base,
+                      currency_profit, currency_margin, contract_size, tick_size,
+                      tick_value, volume_min, volume_max, volume_step, digits,
+                      trade_mode, observed_at
+               FROM old_instruments"""
+        )
+        connection.execute("DROP TABLE old_instruments")
+        before = connection.execute(
+            "SELECT type, name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+
+    with pytest.raises(RuntimeError, match="Ambiguous"):
+        SQLiteStore(database).initialize()
+
+    with sqlite3.connect(database) as connection:
+        after = connection.execute(
+            "SELECT type, name, sql FROM sqlite_master ORDER BY type, name"
+        ).fetchall()
+    assert after == before
