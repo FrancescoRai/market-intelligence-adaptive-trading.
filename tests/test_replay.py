@@ -81,6 +81,42 @@ def test_replay_excludes_future_evidence_then_includes_it_when_available():
     assert report["snapshots"][1]["scenarios"][0]["status"] == "ACTIVE"
 
 
+
+def test_replay_includes_separate_empty_macro_graph_when_archive_is_empty():
+    report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+        macro_observations=[],
+    )
+    assert report["parameters"]["macro_observations_included"] is True
+    macro = report["snapshots"][0]["macro_context"]
+    assert macro["scope"] == "US_MACRO_DAILY"
+    assert macro["node_count"] == 0
+    assert macro["edge_count"] == 0
+    assert macro["latest_features"] == []
+
+
+def test_replay_marks_macro_context_not_included_when_not_supplied():
+    report = build_scenario_replay(
+        instrument="NAS100",
+        timeframe_frames=frames(),
+        structure_events={"M15": pd.DataFrame()},
+        evidence_graphs={"M15": graph()},
+        scenario_definitions=definitions(),
+        start_at="2026-11-24T13:00:00Z",
+        end_at="2026-11-24T13:30:00Z",
+        clock_timeframe="M15",
+    )
+    assert report["parameters"]["macro_observations_included"] is False
+    assert report["snapshots"][0]["macro_context"]["status"] == "NOT_INCLUDED"
+
+
 def test_replay_rejects_naive_time_and_unknown_clock_timeframe():
     with pytest.raises(ValueError, match="timezone-aware"):
         build_scenario_replay(
