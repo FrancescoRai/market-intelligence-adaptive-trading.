@@ -505,3 +505,10 @@ Limiti: non è un feed actual numerico né un calendario BEA; `actual_published_
 ## Macro Release Verification — envelope v0.2 and calendar linkage (24 November 2026)
 
 Il verifier emette ora schema `0.2.0` con event_version_id, source ID della versione calendario, stato esplicito del linkage e classificazione della dichiarazione publisher. Per BLS la CLI risolve la versione esatta nell'archivio locale e verifica evento, release type, reference period e source. BEA resta su riferimento esterno non verificato finché non esiste il relativo calendario runtime. I record immutabili v0.1 restano leggibili come legacy non collegati/non classificati. Test aggiunti ma NON ESEGUITI.
+
+
+## Provider-neutral consensus ledger and graph integration — 24 November 2026
+
+Added an append-only consensus observation ledger with Decimal value normalization, exact metric/unit/reference-period identity, provider/source-family/source-edition provenance, first_seen_at and available_at assigned by local ingestion, and cutoff verification derived at load time. Historical availability without proof is not point-in-time eligible. BLS event versions resolve against the local calendar; other event references remain unverified. `analyze-macro` now loads these snapshots into Macro Evidence Graph v0.3 with schedule and consensus nodes and exact-version edges. CLI ingestion is local-file only and gated by `--source-verified`; no provider fetch or activation.
+
+The numerical surprise engine is deliberately not started yet: first build the official actual-release observation ledger/extractor with first-print/revision semantics and source evidence. Only then compute Decimal surprise and prior revision delta separately.
