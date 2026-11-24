@@ -195,6 +195,7 @@ def evaluate_scenarios(evidence_graph: dict, scenario_definitions: list[dict]) -
                 "Scenario rules are explicit configuration, not inferred methodology.",
                 "ACTIVE means configured trigger conditions matched; it is not a trade signal or execution approval.",
                 "No probability, expected return or confidence score is produced.",
+                "horizon_minutes is descriptive metadata; expiry requires an explicit scenario-start policy and is not inferred.",
                 "A scenario is evaluated only from nodes already present in the point-in-time evidence graph.",
             ],
         })
