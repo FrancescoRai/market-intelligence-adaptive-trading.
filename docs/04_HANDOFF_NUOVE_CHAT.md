@@ -2676,3 +2676,5 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - GAP-D01 resta aperto. Restano trade-level TPO/Volume-at-Price, Initial Balance, single prints, excess, composite/developing profile, acceptance/rejection e value migration.
 
 - Commit A-073 ultimo verificato: `a3c0ee6bd108484354491953fc59370adf067a3f`. Il codice è stato aggiunto in commit precedenti; test scritti ma NON ESEGUITI. Ultimo controllo statico conferma modulo, CLI, Evidence Graph, Market State e test presenti.
+
+- Test TPO aggiuntivo: `test_tpo_does_not_publish_unclosed_final_bar` (NON ESEGUITO), commit `95bbddeaea378b44de65b12975e124a88f4abbf3`.
