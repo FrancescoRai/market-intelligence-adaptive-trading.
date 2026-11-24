@@ -1449,3 +1449,5 @@ La tranche include A-053–A-056 e ulteriori correzioni statiche: digest contenu
 **Hardening A-057:** lo stato `APPROVED_EXTERNALLY` richiede approval_reference, scope e un riferimento a evidenza inclusa nel set disponibile al cutoff della decisione. L'osservazione non concede autorizzazione operativa; il record dichiara `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
 
 **Estensione A-057:** Decision Memory e No-Trade Sessions sono ora recuperabili con query relazionali esatte (`search-decision-memory`, `search-no-trade-sessions`); il filtro sullo stato di verifica mantiene distinta una dichiarazione non verificata da una riconciliazione a zero. Nessun vector ranking.
+
+**Estensione A-057:** `search-replay-memory` arricchisce la vista di ogni episodio con Decision Memory tramite join esatto su source_replay_id, scenario_id, strumento e intervallo decision_at. Le No-Trade Sessions si collegano tramite decision_ids e sovrapposizione degli intervalli. È linkage query-time; i replay immutabili non sono modificati e l'assenza di match non viene interpretata come assenza di decisioni.
