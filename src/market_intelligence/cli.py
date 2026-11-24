@@ -56,6 +56,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     from .macro_evidence_graph import build_macro_evidence_graph
     from .release_verification import ReleaseVerificationError, load_release_verifications
     from .consensus_ledger import ConsensusLedgerError, load_consensus_observations
+    from .macro_actual_ledger import (
+        MacroActualLedgerError,
+        load_macro_actual_observations,
+    )
     from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
 
     settings.ensure_directories()
@@ -77,10 +81,6 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         consensus_root = settings.data_dir / "macro" / "consensus"
         consensus_observations = load_consensus_observations(
             consensus_root, as_of=as_of
-        )
-        from .macro_actual_ledger import (
-            MacroActualLedgerError,
-            load_macro_actual_observations,
         )
         actual_root = settings.data_dir / "macro" / "actual_observations"
         actual_observations = load_macro_actual_observations(actual_root, as_of=as_of)
