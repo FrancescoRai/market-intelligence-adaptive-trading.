@@ -1213,3 +1213,29 @@ src/market_intelligence/forecast_integration.py trasforma gli output analyze-mtf
 - Tutti i record vengono costruiti e validati prima della prima scrittura. La persistenza resta per-file: non esiste atomicità batch multi-file in caso di errore I/O.
 
 Il comando non è stato eseguito. Il flag non crea ordini e non valuta outcome. Il ledger congela la regola, ma il relativo evaluator e il causal replay sono ancora da implementare. Test scritti ma NON ESEGUITI.
+
+
+## 48. Outcome Evaluator — closed_bar_threshold/0.1.0
+
+Il primo evaluator deterministico applica soltanto una regola congelata nel forecast:
+
+{
+  "schema_version": "forecast-evaluation/0.1.0",
+  "metric": "closed_bar_threshold",
+  "timeframe": "M15",
+  "field": "close",
+  "operator": "gt",
+  "threshold": 21000,
+  "observation_policy": "last_closed_bar_available_by_horizon_end"
+}
+
+Operatori ammessi: gt, gte, lt, lte, eq. Il campo è attualmente limitato a close. L'evaluator seleziona l'ultima barra per cui la successiva apertura prova la disponibilità della close e tale available_at non supera horizon_end. L'esecuzione può avvenire solo quando evaluated_at è successivo o uguale alla fine dell'orizzonte.
+
+Esiti:
+- CONDITION_MET: la condizione congelata è vera;
+- CONDITION_NOT_MET: la condizione congelata è falsa;
+- INDETERMINATE: nessuna barra chiusa eleggibile disponibile; non equivale a condizione falsa.
+
+Il comando CLI evaluate-forecast carica il forecast immutabile, legge il Parquet locale del timeframe richiesto e registra un outcome separato con la stessa evaluation rule e le evidenze della barra. Non scarica dati e non si connette a MT5.
+
+Limite fondamentale: il confronto soglia non valuta il profitto di una strategia, la correttezza economica di una decisione NO_TRADE, stop/target, costi, spread, slippage o edge. profitability_assessment è sempre NOT_EVALUATED. Il causal replay e il report statistico restano tranche successive. Test scritti ma NON ESEGUITI.
