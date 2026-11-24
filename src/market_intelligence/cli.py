@@ -50,6 +50,7 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
 def cmd_analyze_macro(args: argparse.Namespace) -> int:
     """Build point-in-time macro context from verified local Treasury and BLS snapshots."""
     from .bls_data import BLSFeedError, load_bls_snapshots
+    from .economic_calendar import ReleaseCalendarError, load_bls_release_snapshots
     from .bls_features import build_bls_macro_features
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
@@ -63,6 +64,23 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         records, archive_metadata = load_treasury_snapshots(source_root, as_of=as_of)
         bls_root = settings.data_dir / "macro" / "bls"
         bls_records, bls_archive_metadata = load_bls_snapshots(bls_root, as_of=as_of)
+        release_calendar_root = settings.data_dir / "macro" / "release_calendar" / "bls"
+        release_events, release_archive_metadata = load_bls_release_snapshots(
+            release_calendar_root, as_of=as_of
+        )
+        cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+        latest_release_versions = {}
+        for event in release_events:
+            current = latest_release_versions.get(event["event_id"])
+            if current is None or event["available_at"] > current["available_at"]:
+                latest_release_versions[event["event_id"]] = event
+        upcoming_release_events = sorted(
+            (
+                event for event in latest_release_versions.values()
+                if datetime.fromisoformat(event["scheduled_at"].replace("Z", "+00:00")) >= cutoff
+            ),
+            key=lambda item: (item["scheduled_at"], item["event_id"]),
+        )
         context = build_treasury_curve_features(records, as_of=as_of)
         context["treasury_feature_count"] = context["feature_count"]
         bls_feature_context = build_bls_macro_features(bls_records, as_of=as_of)
@@ -82,6 +100,19 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["evidence_graph"] = build_macro_evidence_graph(context)
         context["source_archive"] = archive_metadata
         context["bls_source_archive"] = bls_archive_metadata
+        context["release_calendar"] = {
+            "schema_version": "bls-release-calendar-context/0.1.0",
+            "source_archive": release_archive_metadata,
+            "event_version_count": len(release_events),
+            "latest_event_count": len(latest_release_versions),
+            "upcoming_events": upcoming_release_events,
+            "limitations": [
+                "Scheduled timestamps are BLS calendar observations, not proof of actual publication.",
+                "All supported BLS schedule times are interpreted as America/New_York.",
+                "Only CPI and Employment Situation schedule pages are currently supported.",
+                "Schedule versions are first-seen snapshots; no actual release timestamp is inferred.",
+            ],
+        }
         temporary = target.with_suffix(target.suffix + ".tmp")
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary.write_text(
@@ -89,7 +120,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
         temporary.replace(target)
-    except (BLSFeedError, TreasuryFeedError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (
+        BLSFeedError, TreasuryFeedError, ReleaseCalendarError,
+        OSError, ValueError, json.JSONDecodeError,
+    ) as exc:
         print(json.dumps({
             "status": "FAILED",
             "as_of": as_of,
@@ -111,6 +145,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "latest_features": context["latest_features"],
         "verified_treasury_snapshots": archive_metadata["snapshot_count"],
         "verified_bls_snapshots": bls_archive_metadata["snapshot_count"],
+        "verified_bls_release_calendar_snapshots": context["release_calendar"]["source_archive"]["snapshot_count"],
+        "upcoming_bls_release_events": context["release_calendar"]["upcoming_events"],
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
@@ -118,6 +154,65 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+def cmd_sync_bls_release_calendar(args: argparse.Namespace) -> int:
+    """Acquire one allowlisted BLS release schedule page and preserve its versions."""
+    from .economic_calendar import (
+        BLS_RELEASES,
+        ReleaseCalendarError,
+        fetch_bls_release_schedule,
+        parse_bls_release_schedule,
+        write_bls_release_snapshot,
+    )
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "source_id": "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+            "source_registry_status": "DISCOVERED",
+            "reason": "Review official schedule pages, Eastern Time semantics, terms and snapshot behavior before acquisition.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+    settings.ensure_directories()
+    retrieved_at = datetime.now(timezone.utc)
+    try:
+        payload, source_url = fetch_bls_release_schedule(
+            args.release_type, timeout=args.timeout
+        )
+        events, metadata = parse_bls_release_schedule(
+            payload,
+            release_type=args.release_type,
+            retrieved_at=retrieved_at,
+            source_url=source_url,
+        )
+        output_dir = settings.data_dir / "macro" / "release_calendar" / "bls"
+        raw_path, snapshot_path = write_bls_release_snapshot(
+            payload, events, metadata, output_dir
+        )
+    except (ReleaseCalendarError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "source_id": "SRC-BLS-RELEASE-SCHEDULE-HTML-2026-A",
+            "release_type": args.release_type,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": "SUCCESS",
+        "source_id": metadata["source_id"],
+        "source_registry_status": "DISCOVERED",
+        "release_type": metadata["release_type"],
+        "events_written": metadata["rows_seen"],
+        "timezone": metadata["timezone"],
+        "retrieved_at": metadata["retrieved_at"],
+        "raw_file": str(raw_path),
+        "snapshot_file": str(snapshot_path),
+    }, indent=2, ensure_ascii=False))
+    return 0
 
 def cmd_sync_bls_series(args: argparse.Namespace) -> int:
     """Acquire allowlisted BLS CPI and payroll observations through API v1."""
@@ -661,6 +756,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di endpoint, serie, termini/limiti e ritardo API",
     )
     bls.set_defaults(func=cmd_sync_bls_series)
+    bls_calendar = sub.add_parser(
+        "sync-bls-release-calendar",
+        help="Acquisisce il calendario ufficiale BLS CPI o Employment Situation",
+    )
+    bls_calendar.add_argument(
+        "--release-type",
+        choices=("CPI", "EMPLOYMENT_SITUATION"),
+        required=True,
+    )
+    bls_calendar.add_argument("--timeout", type=float, default=30.0)
+    bls_calendar.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review manuale di pagina, fuso orario, termini e snapshot",
+    )
+    bls_calendar.set_defaults(func=cmd_sync_bls_release_calendar)
     macro = sub.add_parser(
         "analyze-macro",
         help="Costruisce il contesto macro point-in-time da snapshot Treasury e BLS locali",
