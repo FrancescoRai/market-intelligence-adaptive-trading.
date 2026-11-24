@@ -47,6 +47,47 @@ def _load_scenario_definitions(config_path: str | None) -> list[dict]:
     return scenarios
 
 
+def cmd_analyze_macro(args: argparse.Namespace) -> int:
+    """Build point-in-time Treasury curve features from verified local snapshots."""
+    from .macro_features import build_treasury_curve_features
+    from .treasury_rates import TreasuryFeedError, load_treasury_snapshots
+
+    settings.ensure_directories()
+    as_of = args.as_of or datetime.now(timezone.utc).isoformat()
+    source_root = settings.data_dir / "macro" / "treasury_rates"
+    target = settings.data_dir / "macro" / "macro_context.json"
+    try:
+        records, archive_metadata = load_treasury_snapshots(source_root)
+        context = build_treasury_curve_features(records, as_of=as_of)
+        context["source_archive"] = archive_metadata
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary.write_text(
+            json.dumps(context, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(target)
+    except (TreasuryFeedError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "as_of": as_of,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "status": context["status"],
+        "as_of": context["as_of"],
+        "source_observation_count": context["source_observation_count"],
+        "feature_count": context["feature_count"],
+        "latest_observation_date": context["latest_observation_date"],
+        "latest_features": context["latest_features"],
+        "verified_snapshots": archive_metadata["snapshot_count"],
+        "output_file": str(target),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
     """Acquire official daily Treasury nominal or real yield-curve observations."""
     from .treasury_rates import (
@@ -504,6 +545,12 @@ def build_parser() -> argparse.ArgumentParser:
     treasury.add_argument("--curve", choices=("nominal", "real"), default="nominal")
     treasury.add_argument("--timeout", type=float, default=30.0)
     treasury.set_defaults(func=cmd_sync_treasury_rates)
+    macro = sub.add_parser(
+        "analyze-macro",
+        help="Calcola feature point-in-time dalle curve Treasury archiviate",
+    )
+    macro.add_argument("--as-of", default=None, help="Cutoff ISO-8601; default UTC now")
+    macro.set_defaults(func=cmd_analyze_macro)
     return parser
 
 
