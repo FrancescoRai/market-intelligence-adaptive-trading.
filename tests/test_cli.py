@@ -343,6 +343,9 @@ def test_replay_scenarios_cli_loads_and_hashes_macro_archives():
     command = source[source.index("def cmd_replay_scenarios"):source.index("def cmd_forecast_report")]
     assert "load_treasury_snapshots(" in command
     assert "load_bls_snapshots(" in command
+    assert "load_bls_release_snapshots(" in command
+    assert "release_events=release_events" in command
+    assert "ReleaseCalendarError" in command
     assert "macro_observations=macro_observations" in command
     assert 'settings.data_dir / "macro" / "treasury_rates"' in command
     assert 'settings.data_dir / "macro" / "bls"' in command
