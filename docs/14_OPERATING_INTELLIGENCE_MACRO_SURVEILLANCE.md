@@ -453,3 +453,6 @@ Il record runtime v0.2 conserva l'identità esatta della versione evento e disti
 The provider-neutral consensus ledger is now implemented and connected to `analyze-macro` and Macro Evidence Graph v0.3. It preserves forecast type, provider/source-family provenance, source edition, measure/unit/period semantics, Decimal value, provider update time and system first-seen availability. Pre-release eligibility requires an exact verified local schedule-version link and a first-seen time before scheduled release. Historical provider values with unknown availability are excluded from pre-release eligibility. CLI ingestion is local-file only and requires manual source confirmation; no provider/API is selected or activated.
 
 The next required macro dependency is the official actual-release observation ledger/extractor. Surprise calculation remains blocked until actual and consensus observations are comparable in event version, metric definition, unit, period, seasonal adjustment, rate basis and release stage.
+
+
+**Limite di provenienza del primo ledger:** il campo `source_reference` è obbligatorio, ma il CLI locale calcola l'hash dei campi normalizzati in input, non di una risposta HTTP raw non acquisita. Il timestamp provider è conservato come dichiarato dalla fonte; la disponibilità point-in-time resta ancorata a first_seen_at locale. Nessun provider è attivato.
