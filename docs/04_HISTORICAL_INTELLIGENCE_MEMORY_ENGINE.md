@@ -268,3 +268,9 @@ I record sono append-only con hash del payload e conflitto su ID riutilizzato. I
 Questa slice non implementa ancora Trade Memory, trade events, broker reconciliation automatica, review engine o Historical Case Library completa. Test scritti ma NON ESEGUITI.
 
 **Vincolo di autorizzazione:** `APPROVED_EXTERNALLY` è una registrazione di approvazione osservata al di fuori del modulo; richiede riferimento, scope ed evidenza disponibile al cutoff. Non è una concessione di permessi da parte del sistema e non abilita l'invio di ordini. Ogni decision record normalizzato espone `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
+
+### Collegamento Decision Memory → Episodic Memory
+
+La ricerca `search-replay-memory` può ora arricchire la vista di un episodio con i record di Decision Memory collegati in modo esatto: stesso `source_replay_id`, `scenario_id`, strumento e `decision_at` compreso nell'intervallo dei cutoff dell'episodio. Le No-Trade Sessions vengono collegate solo se contengono una decisione già collegata e se il loro intervallo si sovrappone all'episodio.
+
+Il collegamento è una vista di query, non modifica il report di replay immutabile. Nessun match produce `NOT_RECORDED`, non la conclusione che nessuna decisione sia avvenuta. Lo stato di verifica delle esecuzioni della sessione resta invariato.
