@@ -1645,3 +1645,12 @@ La review statica ha confermato che lo storage salva il tick value generico, non
 ### A-036 — mapping contract size MT5
 
 Il campo reale MT5 è `trade_contract_size`; il persistence layer leggeva erroneamente `contract_size`. Corretto il mapping verso la colonna SQLite `contract_size` e scritto `tests/test_storage_instruments.py`. Test NON eseguito. Restano separati tick value loss/profit e valuta/unità verificata. Nessuna migrazione schema.
+
+
+### Risk snapshots — implementazione iniziale
+
+- `src/market_intelligence/risk_snapshots.py`: normalizzatori puri e dataclass frozen per AccountSnapshot, InstrumentRiskSnapshot, OpenPositionExposureSnapshot.
+- `MT5Adapter.read_risk_snapshots(symbol, account_scope=..., tick_value_metadata_by_symbol=...)`: metodo read-only, richiede adapter già connesso; acquisisce specifiche di tutti i simboli presenti nelle posizioni e del simbolo richiesto. Non seleziona simboli né invia/modifica ordini.
+- Non presumere valuta/unità tick: passare metadati verificati per simbolo. Senza tali metadati, InstrumentRiskSnapshot è PARTIAL. Freshness rimane UNKNOWN finché non viene implementata policy.
+- Test scritti ma NON ESEGUITI: `tests/test_risk_snapshots.py`, `tests/test_mt5_risk_snapshots.py`, `tests/test_storage_instruments.py`.
+- Nessuna persistenza snapshot; A-015 ancora non validato. Non invocare MT5 senza autorizzazione.
