@@ -1146,3 +1146,19 @@ Il migration runner SQLite v1/v2/v3 è presente in storage.py e i test dedicati 
 - **Test:** tests/test_macro_features.py, test_treasury_rates.py (loader/hash) e test_cli.py. Scritti ma NON ESEGUITI.
 - **Accettazione residua:** endpoint e campi XML live, licenza/termini, confronto dei valori, copertura e correzioni non verificati. Source Registry resta DISCOVERED; nessun dato acquisito durante la sessione.
 - **Vincoli:** nessun import/test/lint/CI/backtest/MT5/ordine eseguito.
+
+
+
+## A-039 — Macro features non erano collegate a un Evidence Graph
+
+**Rilievo iniziale:** `analyze-macro` calcolava slope 2s10s e breakeven proxy in un JSON separato, ma il runtime non rappresentava come nodi distinti le osservazioni Treasury e i calcoli derivati, né conservava nel contesto macro un grafo di dipendenze esplicite. La sola presenza di `derived_from_observation_ids` dentro le feature non rendeva consultabile il lineage come struttura.
+
+**Remediation statica — 24 novembre 2026:**
+- aggiunto `src/market_intelligence/macro_evidence_graph.py`;
+- `macro_features.py` espone in `source_observations` gli input point-in-time selezionati;
+- `analyze-macro` inserisce `evidence_graph` nel `macro_context.json` e riporta i conteggi;
+- aggiunti `tests/test_macro_evidence_graph.py` e verifica statica del wiring CLI; `tests/README.md` aggiornato.
+
+Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclusivamente su observation ID espliciti. Verifica cutoff, identità duplicate, dipendenze presenti, stessa observation date e disponibilità della feature non anteriore agli input. Scope `US_MACRO_DAILY` separato: non è ancora integrato nel grafo intraday/MTF e non produce direzione, causalità o scenari.
+
+**Stato:** CORRETTO STATICAMENTE; test aggiunti ma NON ESEGUITI. Nessun import, lint, CI/Actions, download live, replay, backtest, MT5 o ordine. Source Registry Treasury resta `DISCOVERED`.
