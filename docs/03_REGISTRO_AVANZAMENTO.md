@@ -1731,3 +1731,11 @@ Commit A-041: 08eddad (feature module), ce51e48 (series mapping), 5c0aee5 (CLI i
 
 ### Prossimo passo
 Review statica completa dei moduli BLS e macro graph; quindi progettare il calendario release ufficiale separato dai valori API e valutare un provider di consensus con historical snapshots e licenza/costo. Non confondere release timestamp, first-seen API retrieval e consensus forecast. Solo dopo queste basi estendere gli eventi a CPI/PCE/NFP/FOMC e Scenario Engine.
+
+## 2026-11-24 — Point-in-time archive metadata hardening (A-042)
+
+- Review statica ha rilevato che il loader Treasury filtrava i dati al cutoff solo nel feature builder, ma esponeva conteggi di tutti gli snapshot archiviati anche successivi ad as_of.
+- load_treasury_snapshots(root, as_of=...) filtra ora records e archive metadata (snapshot_count/observation_record_count) per retrieval time; analyze-macro passa lo stesso cutoff a Treasury e BLS.
+- Gli snapshot successivi vengono comunque verificati per integrità, ma non compaiono nell'output storico o nei conteggi esposti.
+- Test aggiunti in tests/test_treasury_rates.py e test statico CLI in tests/test_cli.py; NON ESEGUITI. Audit A-042 aggiunto in docs/37; docs/02, docs/17 e tests README aggiornati.
+- Nessun import/test/lint/CI/Actions/replay/backtest/MT5/ordine eseguito.
