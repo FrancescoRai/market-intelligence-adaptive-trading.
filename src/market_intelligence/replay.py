@@ -91,95 +91,132 @@ def _build_macro_graph_at(
 
 
 def _release_calendar_at(
-    events: list[dict[str, Any]],
+    schedule_snapshots: list[dict[str, Any]],
     *,
     cutoff: str,
 ) -> dict[str, Any]:
-    """Select the latest BLS schedule version known by cutoff, never infer publication."""
-    from .economic_calendar import SCHEMA_VERSION, SOURCE_ID as BLS_CALENDAR_SOURCE_ID
-
-    if not isinstance(events, list):
-        raise ValueError("release_events must be a list")
-    cutoff_utc = _utc(cutoff, "release calendar cutoff")
-    latest_by_event: dict[str, dict[str, Any]] = {}
-    latest_available: dict[str, pd.Timestamp] = {}
-    for event in events:
-        if not isinstance(event, dict):
-            raise ValueError("BLS release event records must be objects")
-        if (
-            event.get("schema_version") != SCHEMA_VERSION
-            or event.get("source_id") != BLS_CALENDAR_SOURCE_ID
-        ):
-            raise ValueError("Unsupported BLS release event schema or source")
-        event_id = event.get("event_id")
-        event_version_id = event.get("event_version_id")
-        scheduled_at = event.get("scheduled_at")
-        if not all(isinstance(value, str) and value.strip() for value in (
-            event_id, event_version_id, scheduled_at,
-        )):
-            raise ValueError("BLS release event identity and scheduled_at are required")
-        available_at = _utc(event.get("available_at"), "release event available_at")
-        retrieved_at = _utc(event.get("retrieved_at"), "release event retrieved_at")
-        scheduled = _utc(scheduled_at, "release event scheduled_at")
-        if available_at > retrieved_at:
-            raise ValueError("BLS release event available_at is later than retrieved_at")
-        if (
-            event.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM"
-            or event.get("epistemic_class") != "OBSERVATION"
-        ):
-            raise ValueError("BLS release event must retain first-seen OBSERVATION semantics")
-        expected_version = hashlib.sha256(
-            f"{event_id}:{scheduled_at}:{event.get('available_at')}".encode("utf-8")
-        ).hexdigest()
-        if event_version_id != expected_version:
-            raise ValueError("BLS release event version identity mismatch")
-        actual_verified = event.get("actual_release_verified")
-        actual_published_at = event.get("actual_published_at")
-        if not isinstance(actual_verified, bool):
-            raise ValueError("BLS actual_release_verified must be boolean")
-        if actual_verified:
-            if not isinstance(actual_published_at, str) or not actual_published_at:
-                raise ValueError("Verified BLS release requires actual_published_at")
-            actual_time = _utc(actual_published_at, "actual_published_at")
-            if actual_time > available_at or actual_time > cutoff_utc:
-                raise ValueError("BLS actual publication time is not available by this cutoff")
-        elif actual_published_at is not None:
-            raise ValueError("Unverified BLS schedule cannot claim actual_published_at")
-        if available_at > cutoff_utc:
-            continue
-        previous_available = latest_available.get(event_id)
-        if previous_available is None or available_at > previous_available:
-            latest_by_event[event_id] = dict(event)
-            latest_available[event_id] = available_at
-        elif available_at == previous_available:
-            previous = latest_by_event[event_id]
-            if previous.get("event_version_id") != event_version_id:
-                raise ValueError("Conflicting BLS schedule versions share available_at")
-
-    selected = sorted(
-        latest_by_event.values(),
-        key=lambda item: (item["scheduled_at"], item["event_id"]),
+    """Select the latest complete BLS schedule snapshot per release type by cutoff."""
+    from .economic_calendar import (
+        BLS_RELEASES, SCHEMA_VERSION, SOURCE_ID as BLS_CALENDAR_SOURCE_ID,
     )
+
+    if not isinstance(schedule_snapshots, list):
+        raise ValueError("release_schedule_snapshots must be a list")
+    cutoff_utc = _utc(cutoff, "release calendar cutoff")
+    latest_by_type: dict[str, dict[str, Any]] = {}
+    latest_retrieval: dict[str, pd.Timestamp] = {}
+    for snapshot in schedule_snapshots:
+        if not isinstance(snapshot, dict):
+            raise ValueError("BLS schedule snapshot records must be objects")
+        release_type = snapshot.get("release_type")
+        if release_type not in BLS_RELEASES:
+            raise ValueError("Unsupported BLS release schedule type")
+        retrieved_at = _utc(snapshot.get("retrieved_at"), "schedule snapshot retrieved_at")
+        if snapshot.get("source_url") != BLS_RELEASES[release_type]["url"]:
+            raise ValueError("BLS schedule snapshot source URL mismatch")
+        raw_hash = snapshot.get("raw_sha256")
+        if not isinstance(raw_hash, str) or len(raw_hash) != 64:
+            raise ValueError("BLS schedule snapshot raw hash is invalid")
+        snapshot_file = snapshot.get("snapshot_file")
+        if not isinstance(snapshot_file, str) or not snapshot_file:
+            raise ValueError("BLS schedule snapshot filename is required")
+        events = snapshot.get("events")
+        if not isinstance(events, list) or not events:
+            raise ValueError("BLS schedule snapshot must contain events")
+        if retrieved_at > cutoff_utc:
+            continue
+        previous = latest_retrieval.get(release_type)
+        if previous is None or retrieved_at > previous:
+            latest_by_type[release_type] = snapshot
+            latest_retrieval[release_type] = retrieved_at
+        elif retrieved_at == previous:
+            if latest_by_type[release_type].get("raw_sha256") != raw_hash:
+                raise ValueError("Conflicting BLS schedule snapshots share retrieved_at")
+
+    selected_events = []
+    selected_snapshot_metadata = []
+    for release_type, snapshot in sorted(latest_by_type.items()):
+        retrieved_at = _utc(snapshot["retrieved_at"], "schedule snapshot retrieved_at")
+        spec = BLS_RELEASES[release_type]
+        selected_snapshot_metadata.append({
+            "release_type": release_type,
+            "retrieved_at": retrieved_at.isoformat(),
+            "snapshot_file": snapshot["snapshot_file"],
+            "raw_sha256": snapshot["raw_sha256"],
+        })
+        seen_event_ids = set()
+        for event in snapshot["events"]:
+            if not isinstance(event, dict):
+                raise ValueError("BLS schedule events must be objects")
+            if (
+                event.get("schema_version") != SCHEMA_VERSION
+                or event.get("source_id") != BLS_CALENDAR_SOURCE_ID
+                or event.get("schedule_source_url") != spec["url"]
+            ):
+                raise ValueError("BLS schedule event schema or source mismatch")
+            event_id = event.get("event_id")
+            event_version_id = event.get("event_version_id")
+            scheduled_at = event.get("scheduled_at")
+            available_at = _utc(event.get("available_at"), "release event available_at")
+            event_retrieved_at = _utc(event.get("retrieved_at"), "release event retrieved_at")
+            if not all(isinstance(value, str) and value.strip() for value in (
+                event_id, event_version_id, scheduled_at,
+            )):
+                raise ValueError("BLS release event identity and scheduled_at are required")
+            _utc(scheduled_at, "release event scheduled_at")
+            if available_at != retrieved_at or retrieved_at != event_retrieved_at:
+                raise ValueError("BLS schedule event first-seen timestamps mismatch snapshot")
+            if available_at > cutoff_utc:
+                raise ValueError("BLS schedule snapshot contains an event after cutoff")
+            if (
+                event.get("availability_basis") != "FIRST_OBSERVED_BY_SYSTEM"
+                or event.get("epistemic_class") != "OBSERVATION"
+                or event.get("event_status") != "SCHEDULED"
+                or event.get("event_code") != spec["event_code"]
+            ):
+                raise ValueError("BLS schedule event semantics mismatch")
+            reference_period = event.get("reference_period")
+            if not isinstance(reference_period, str) or event_id != f"{spec['event_code']}:{reference_period}":
+                raise ValueError("BLS schedule event identity does not match its reference period")
+            expected_version = hashlib.sha256(
+                f"{event_id}:{scheduled_at}:{event.get('available_at')}".encode("utf-8")
+            ).hexdigest()
+            if event_version_id != expected_version:
+                raise ValueError("BLS release event version identity mismatch")
+            actual_verified = event.get("actual_release_verified")
+            actual_published_at = event.get("actual_published_at")
+            if actual_verified is not False or actual_published_at is not None:
+                raise ValueError("Schedule adapter cannot claim verified actual publication")
+            if event_id in seen_event_ids:
+                raise ValueError(f"Duplicate BLS schedule event ID in snapshot: {event_id}")
+            seen_event_ids.add(event_id)
+            selected_events.append(dict(event))
+
+    selected_events.sort(key=lambda item: (item["scheduled_at"], item["event_id"]))
     upcoming = [
-        item for item in selected
+        item for item in selected_events
         if _utc(item["scheduled_at"], "scheduled_at") >= cutoff_utc
     ]
-    digest = _sha256(_canonical(selected))
+    digest = _sha256(_canonical({
+        "snapshots": selected_snapshot_metadata,
+        "events": selected_events,
+    }))
     return {
         "schema_version": "bls-release-calendar-context/0.1.0",
-        "source_id": BLS_CALENDAR_SOURCE_ID,
-        "status": "AVAILABLE" if selected else "INSUFFICIENT_DATA",
+        "status": "AVAILABLE" if selected_snapshot_metadata else "INSUFFICIENT_DATA",
         "as_of": cutoff_utc.isoformat(),
-        "event_count": len(selected),
+        "snapshot_count": len(selected_snapshot_metadata),
+        "event_count": len(selected_events),
         "upcoming_event_count": len(upcoming),
         "sha256": digest,
-        "event_ids": [item["event_id"] for item in selected],
+        "snapshot_metadata": selected_snapshot_metadata,
+        "event_ids": [item["event_id"] for item in selected_events],
         "upcoming_event_ids": [item["event_id"] for item in upcoming],
-        "events": selected,
+        "events": selected_events,
         "upcoming_events": upcoming,
         "limitations": [
+            "Each release type uses the latest complete schedule snapshot known by the cutoff.",
             "Scheduled timestamps are planned release times, not proof of actual publication.",
-            "Schedule versions become known only at their first-seen available_at.",
             "No actual release timestamp is inferred from scheduled_at or elapsed time.",
             "Only the allowlisted BLS CPI and Employment Situation schedules are represented.",
         ],
@@ -464,7 +501,7 @@ def build_scenario_replay(
     max_snapshots: int = 2000,
     input_hashes: dict[str, str] | None = None,
     macro_observations: list[dict[str, Any]] | None = None,
-    release_events: list[dict[str, Any]] | None = None,
+    release_schedule_snapshots: list[dict[str, Any]] | None = None,
 ) -> dict:
     """Replay scenarios at closed-bar availability times without future graph nodes."""
     if not isinstance(instrument, str) or not instrument.strip():
@@ -484,8 +521,8 @@ def build_scenario_replay(
         raise ValueError("Causal replay requires at least one scenario definition")
     if macro_observations is not None and not isinstance(macro_observations, list):
         raise ValueError("macro_observations must be a list when supplied")
-    if release_events is not None and not isinstance(release_events, list):
-        raise ValueError("release_events must be a list when supplied")
+    if release_schedule_snapshots is not None and not isinstance(release_schedule_snapshots, list):
+        raise ValueError("release_schedule_snapshots must be a list when supplied")
     if set(timeframe_frames) != set(evidence_graphs):
         missing = sorted(set(timeframe_frames).difference(evidence_graphs))
         extra = sorted(set(evidence_graphs).difference(timeframe_frames))
@@ -540,8 +577,8 @@ def build_scenario_replay(
             if macro_observations is not None else None
         )
         release_calendar = (
-            _release_calendar_at(release_events, cutoff=cutoff_iso)
-            if release_events is not None else None
+            _release_calendar_at(release_schedule_snapshots, cutoff=cutoff_iso)
+            if release_schedule_snapshots is not None else None
         )
         for scenario in scenarios:
             scenario_counts = status_counts.setdefault(scenario["scenario_id"], {})
@@ -584,7 +621,7 @@ def build_scenario_replay(
         "scenario_definitions_sha256": _sha256(_canonical(scenario_definitions)),
         "input_hashes": dict(sorted((input_hashes or {}).items())),
         "macro_observations_included": macro_observations is not None,
-        "release_calendar_included": release_events is not None,
+        "release_calendar_included": release_schedule_snapshots is not None,
     }
     replay_id = "rp_" + _sha256(_canonical(replay_parameters))[:32]
     episodes = build_replay_episodes(instrument, replay_id, snapshots)
