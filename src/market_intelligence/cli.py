@@ -143,6 +143,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     )
     from .sessions import build_session_levels
     from .fvg import detect_fair_value_gaps, track_fvg_interactions
+    from .evidence_graph import build_evidence_graph
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -204,6 +205,16 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             features, efficiency_period=args.regime_efficiency_period,
             volatility_baseline_period=args.regime_baseline_period,
         )
+        evidence_graph = build_evidence_graph(
+            {
+                "swing_points": swings,
+                "structure_events": structure_events,
+                "fair_value_gaps": fvg_events,
+                "fvg_interactions": fvg_interactions,
+                "liquidity_pools": swing_pools,
+            },
+            as_of=utc_now(), instrument=args.symbol, timeframe=args.timeframe,
+        )
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
             reference_levels=all_reference_levels,
@@ -213,6 +224,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],
             liquidity_pools=swing_pools, liquidity_state_events=liquidity_states,
             fvg_events=fvg_events, fvg_interactions=fvg_interactions,
+            evidence_graph=evidence_graph,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -250,6 +262,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "structure_events": len(structure_events), "previous_period_levels": len(previous_levels),
         "swing_liquidity_pools": len(swing_pools), "liquidity_state_events": len(liquidity_states),
         "session_levels": len(session_levels), "fair_value_gaps": len(fvg_events), "fvg_interactions": len(fvg_interactions),
+        "evidence_graph_nodes": evidence_graph["node_count"],
+        "evidence_graph_edges": evidence_graph["edge_count"],
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
