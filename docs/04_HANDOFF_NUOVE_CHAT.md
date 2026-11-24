@@ -1830,7 +1830,7 @@ Review statica mirata di `evidence_graph.py` (normalizzazione payload, identità
 ### Stato runtime corrente
 - Evidence Graph schema 0.2.0: il grafo MULTI conserva copertura delle sorgenti per timeframe e rifiuta nodi con identità instrument/timeframe incoerente.
 - Scenario Engine schema 0.2.0: scenari MULTI con elenco timeframe, condizioni trigger/invalidation che indicano ciascuna il proprio timeframe e required_sources per coppia sorgente/timeframe.
-- analyze-mtf supporta --scenarios-config e incorpora la valutazione nel file multi_timeframe_context.json. Il loader accetta config 0.1.0 e 0.2.0.
+- analyze-mtf supporta --scenarios-config e incorpora la valutazione nel file multi_timeframe_context.json (schema 0.2.0). Il loader accetta config 0.1.0 e 0.2.0.
 - I timeframe non votano tra loro. Le condizioni sono congiuntive; timeframe/sorgenti richieste mancanti producono INSUFFICIENT_DATA. Una sorgente presente senza eventi non è prova contraria.
 - Test aggiunti/aggiornati, ma NON ESEGUITI. Nessun import/lint/CI/replay/backtest/MT5/ordine.
 
