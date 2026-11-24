@@ -2177,3 +2177,16 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Test aggiunti:** incorporamento MTF/metodologie, assessment futuro rifiutato, strumento non corrispondente rifiutato. NON ESEGUITI.
 - **Commit:** integrazione `594612acbb827f45bab7b1cfd69fc3b98a342ccc`; test `a37e38ce51c5646af3070d4f238b797225c53046`; validazione metadati temporali `009fc236c5c3ad7a01cbf586b53591c1097990d0`.
 - **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+
+
+## 2026-11-24 — A-070: collegamento del Methodology Runtime alla CLI
+
+- **Capacità aggiunta:** `analyze-features` e `analyze-mtf` possono caricare regole metodologiche source-backed da JSON, valutarle contro il rispettivo Evidence Graph e pubblicare le assessment nel Market State o nel contesto MTF.
+- **Interfaccia:** nuovo parametro `--methodologies-config`; formato `methodology-runtime-config/0.1.0`. Template iniziale `config/methodologies.example.json` intenzionalmente vuoto.
+- **Provenienza:** ogni regola richiede evidence_ids documentali e predicati espliciti. I predicati possono puntare anche a campi annidati dei nodi, per esempio `payload.resulting_trend`. Non sono state inserite regole fittizie.
+- **Output CLI:** numero di assessment e relativi stati di applicabilità; l'intero dettaglio resta nel file Market State/MTF JSON.
+- **File:** `src/market_intelligence/cli.py`, `config/methodologies.example.json`, `tests/test_cli.py`.
+- **Test aggiunti:** loader del config e verifica statica delle opzioni/integrazione CLI. NON ESEGUITI.
+- **Commit:** integrazione `5062424b279e2f5f1f9b6714a493267d27b99873`; validazione scope config `31f243a51a0fd2000331cd83f1cbae2468499339`; template `c14e9610df50df6cfa3c51b5fdb1b359bf86791a`; test `f90436ddc9b6b38cbc26fde7e8590b26e752acc6`, correzione fixture `0fb64806d914dd98ec42ccbd6a5932fe1d8a37bc`.
+- **Verifiche non eseguite:** nessun import, lint, CLI, replay, backtest, CI/Actions, MT5, ordine o deployment.
+- **Prossimo passo:** creare le prime schede di regola a partire da fonti effettivamente estratte e revisionate, poi usarle in analisi su dati reali locali. Non popolare il file di esempio con regole arbitrarie.
