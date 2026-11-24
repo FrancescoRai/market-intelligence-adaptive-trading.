@@ -1288,6 +1288,6 @@ Implementazione statica:
 - filtro point-in-time con available_at = apertura della barra successiva e cutoff as_of;
 - OHLC aggregato, bar_count, range, return, ultimo regime e volatility_ratio se disponibili;
 - integrazione in cmd_analyze_mtf con --history-days e --history-timezone;
-- test contrattuali tests/test_market_history.py.
+- test contrattuali tests/test_market_history.py e verifica statica del wiring CLI in tests/test_cli.py.
 
 Limiti: periodi di calendario, non sessioni broker; non implementa analoghi storici, etichette Wyckoff/AMD, session calendar, corporate/options/news/macro historical vintages o decision replay. Dipende dalla presenza dello storico OHLC/features locale. Test NON ESEGUITI. Nessun import/lint/replay/backtest/CI/Actions/MT5/ordine/deployment.
