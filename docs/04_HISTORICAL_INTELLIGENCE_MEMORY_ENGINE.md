@@ -276,3 +276,5 @@ La ricerca `search-replay-memory` può ora arricchire la vista di un episodio co
 Il collegamento è una vista di query, non modifica il report di replay immutabile. Nessun match produce `NOT_RECORDED`, non la conclusione che nessuna decisione sia avvenuta. Lo stato di verifica delle esecuzioni della sessione resta invariato.
 
 La stessa vista di episodio include inoltre i Forecast Ledger record e i relativi outcome quando sono referenziati dalle decisioni collegate. Il join è quindi esplicito e transitivo: episodio → decisione → forecast → outcome. Gli outcome restano record separati e mantengono la loro evaluation rule congelata; la presenza di un outcome di condizione non equivale a P&L o redditività.
+
+**Integrità e autenticità:** il digest SHA-256 del payload rileva modifiche incoerenti con l'hash registrato, ma non è una firma digitale e non autentica da solo autore, evidenze, riconciliazione o approvazione esterna. I record espongono queste limitazioni; non devono essere presentati come prove indipendenti.
