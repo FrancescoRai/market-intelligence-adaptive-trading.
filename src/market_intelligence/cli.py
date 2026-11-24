@@ -162,7 +162,6 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
 def cmd_sync_bls_release_calendar(args: argparse.Namespace) -> int:
     """Acquire one allowlisted BLS release schedule page and preserve its versions."""
     from .economic_calendar import (
-        BLS_RELEASES,
         ReleaseCalendarError,
         fetch_bls_release_schedule,
         parse_bls_release_schedule,
