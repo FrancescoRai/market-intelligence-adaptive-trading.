@@ -1242,3 +1242,15 @@ Gli snapshot futuri vengono comunque letti e verificati come file, ma non entran
 
 
 **Ulteriore hardening A-044:** il loader distingue la storia delle versioni dal set corrente pubblicato nell'ultima snapshot nota per ogni pagina. `analyze-macro` costruisce le prossime release soltanto dal set corrente, evitando che un evento scomparso dalla pagina continui a essere mostrato come imminente. L'assenza non viene etichettata come cancellazione; serve evidenza esplicita.
+
+
+## A-045 — Parsing calendario BLS dipendente dalla locale e database timezone non garantito su Windows
+
+**Rilievo:** `datetime.strptime` con nomi mese inglesi dipende dalla locale del processo; su workstation con locale italiana può non riconoscere `November`/`Nov.`. Inoltre `zoneinfo` su Windows richiede un database IANA disponibile, non garantito nell'installazione Python standard.
+
+**Remediation statica — 24 novembre 2026:**
+- parser mesi inglesi sostituito con mapping esplicito e parsing numerico di data/ora, indipendente dalla locale di sistema;
+- aggiunta dipendenza `tzdata>=2024.1` per fornire il database IANA anche su Windows;
+- test aggiunto per mese `September` e data `Sept.` senza mutare la locale globale.
+
+**Stato:** CORRETTO STATICAMENTE; test NON ESEGUITI. Nessun import o installazione dipendenze eseguita.
