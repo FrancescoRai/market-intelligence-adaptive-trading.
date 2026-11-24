@@ -1602,3 +1602,8 @@ Files: `src/market_intelligence/macro_release_tables.py`, `src/market_intelligen
 - Synthetic tests authored, NOT EXECUTED. No real publisher HTML was run through the parser.
 
 Official format references reviewed: BLS CPI Table A (`https://www.bls.gov/news.release/CPI.htm`), BLS Employment Situation Summary Table B (`https://www.bls.gov/news.release/empsit.b.htm`), BEA Personal Income and Outlays (`https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026`).
+
+
+### A-063 next dependency
+
+The exact-cell parser currently consumes the primary captured release page. Implement supplementary official release evidence linked to the parent release verification/event version for separate BLS Employment tables. Then inspect real locally captured CPI/BEA pages and create versioned selector packs. Do not invent coordinates or fingerprints; archive HTML fixtures and test before building actual↔consensus crosswalk or surprise.
