@@ -75,3 +75,12 @@ def test_analyze_pipeline_wires_fvg_detector_and_persists_events():
     assert "fvg_events = detect_fair_value_gaps(fvg_input)" in source
     assert '"fvg_file": (fvg_events, "fvg_events.parquet")' in source
     assert "fvg_events=fvg_events" in source
+
+
+def test_analyze_pipeline_persists_fvg_interaction_events():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert "track_fvg_interactions" in source
+    assert "fvg_interactions = track_fvg_interactions(fvg_input, fvg_events)" in source
+    assert '"fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet")' in source
+    assert "fvg_interactions=fvg_interactions" in source
