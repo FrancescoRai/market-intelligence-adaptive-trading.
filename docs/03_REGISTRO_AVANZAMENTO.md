@@ -1921,7 +1921,7 @@ Commit principali:
 Confronto GitHub dal checkpoint precedente `53af94536cab274fbaeaca26aa4170049ca8a10e`: 74 commit ahead al momento del confronto. Nessun PR, merge o workflow avviato.
 ### Checkpoint aggiornato — 24 novembre 2026, fine tranche
 
-Ultimo commit codice/test verificato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto GitHub dal checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e4`: **79 commit ahead**.
+Ultimo commit codice/test verificato: `ca93b68485ae440d0cddadbd8599c3d647726289`. Confronto GitHub dal checkpoint `53af94536cab274fbaeaca26aa4170049ca8a10e`: 79 commit fino al codice/test HEAD e 3 commit documentali successivi; HEAD finale `0c0a2817d43c5dc9407288190854ad3c122251e6`, **82 commit ahead**.
 
 Ulteriori correzioni incluse dopo il checkpoint precedente:
 - Replay identity ora include digest dei contenuti macro e degli snapshot completi BLS.
