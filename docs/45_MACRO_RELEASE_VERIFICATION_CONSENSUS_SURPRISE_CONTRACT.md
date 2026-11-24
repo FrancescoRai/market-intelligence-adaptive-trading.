@@ -1,6 +1,6 @@
 # Macro Release Verification, Consensus & Surprise Contract
 
-**Document status:** design baseline / runtime implementation pending  
+**Document status:** first publisher-verification runtime slice implemented; consensus and surprise pending  
 **Date:** 24 November 2026  
 **Scope:** official release verification, point-in-time consensus capture, numerical surprise calculation and integration boundaries.
 
@@ -199,9 +199,41 @@ Tests may be authored but must not be executed while the current operating restr
 ## 10. Current status
 
 - BLS schedule: existing runtime, CPI and Employment Situation only.
-- BLS actual publication verification: not implemented.
-- BEA schedule and actual publication verification: not implemented.
-- FOMC event/document verification: not implemented.
-- Consensus provider: none selected.
-- Surprise engine: not implemented.
-- No live source acquisition or paid provider activation performed.
+- BLS/BEA publisher-page verification: first runtime slice implemented in `release_verification.py`; the adapter is allowlisted by publisher host/path and requires explicit `--source-verified`.
+- The verifier preserves scheduled time, publisher-declared embargo/release time, first system observation, available_at, raw HTML hash and verification status. It does not backdate availability.
+- `verify-macro-release --input FILE.json --source-verified` fetches and stores one release-page observation. `analyze-macro` loads eligible records into the separate Macro Evidence Graph.
+- BLS and BEA official page parsing is still a candidate adapter, not a completed publisher certification. No live acquisition has been performed and Source Registry status remains subject to manual review.
+- `actual_published_at` remains null; the runtime records first-seen public availability, not a publisher timestamp that the source contract does not expose.
+- The current runtime record still needs alignment with the full target envelope: explicit `event_version_id` and source-statement classification are not yet complete.
+- BEA schedule ingestion and Federal Reserve event/document verification remain unimplemented.
+- Consensus provider: none selected. Finance Calendar remains DISCOVERED / EVALUATION_PENDING.
+- Consensus observation ledger and Decimal surprise engine: not implemented.
+- Tests are authored but NOT EXECUTED. No live source acquisition, account, API key or paid provider activation performed.
+
+### 10.1 Runtime implementation and static remediation — 24 November 2026
+
+The first implementation tranche added:
+
+- `src/market_intelligence/release_verification.py`;
+- CLI command `verify-macro-release`, gated by `--source-verified`;
+- local immutable raw-page and verification-record storage;
+- Macro Evidence Graph nodes with first-seen cutoff checks;
+- contract and CLI tests in `tests/test_release_verification.py` and `tests/test_cli.py`.
+
+Static review then found and corrected three defects before any test execution:
+1. doubled backslashes in regular-expression patterns prevented reliable parsing of publisher times and publication statements;
+2. foreign redirects could be followed before the final URL allowlist check;
+3. the CLI captured `observed_at` before the network fetch rather than after successful acquisition.
+
+The parser now recognizes the explicit BLS/BEA embargo statement as publisher evidence, and the no-embargo path requires a publisher release statement rather than treating elapsed schedule time alone as proof. Redirect targets are checked before following them.
+
+Relevant commits:
+- `2ff77df795e29756a3a905d74df7aba8cc446ad5` — first point-in-time release verifier;
+- `d392c12d3c7a9a20f13032a9549b5a6283e0a18d` — Macro Evidence Graph integration;
+- `f6dee35b1b43a635321edd18b2fef3101309f46a` — CLI integration;
+- `2124c2372285a862a4edf3be7687756aa1c80da2` — regex and redirect remediation;
+- `4df5573ec4129bc23b1409a0af6134afadebd3bd` — release verification test cases;
+- `db490143fd81346edaa73d0fb77003ceaeab2811` — first-seen timestamp moved after successful fetch;
+- `d6b6d7259052d27b1324aa3adb8bf85ac0c685bd` — CLI ordering assertion.
+
+All tests remain authored but NOT EXECUTED. This update is a static repository review, not runtime validation.
