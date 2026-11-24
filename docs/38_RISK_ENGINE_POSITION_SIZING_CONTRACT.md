@@ -143,3 +143,15 @@ La lettura di `mt5_adapter.py` e `storage.py` su `main` conferma che:
 Queste sono assenze osservate nel percorso runtime esaminato, non prove che ogni broker/strumento esponga gli stessi campi. Prima di estendere il contratto dati occorre verificare le proprietà effettivamente disponibili nell'API MT5 e la semantica per ogni simbolo. La persistenza deve distinguere il dato raw del broker dal valore normalizzato e non deve sovrascrivere uno dei due con l'altro.
 
 **Conseguenza:** il position sizing non è implementabile in sicurezza usando soltanto i campi storage correnti. Il prossimo task data-contract, prima del motore di calcolo, è definire e acquisire in modo read-only: account snapshot (equity, balance, free margin, currency, observed_at), instrument risk specification (tick size, tick value loss/profit, valuta/unità, contract size, volume grid, observed_at) e open-position exposure snapshot. Non attivare ordini né modifiche MT5.
+
+
+## 9. Contratto degli input snapshot
+
+Il sizing dipende dai tre contratti definiti in `docs/39_RISK_INPUT_SNAPSHOTS_CONTRACT.md`:
+- `AccountSnapshot`;
+- `InstrumentRiskSnapshot`;
+- `OpenPositionExposureSnapshot`.
+
+Il Risk Engine deve usare esclusivamente snapshot immutabili, freschi, coerenti per broker/server/account scope e con skew temporale entro policy versionata. L'assenza di posizioni può essere dichiarata soltanto dopo query riuscita e completa; `positions_get() is None` è errore, non lista vuota. Una posizione senza stop non equivale a rischio zero.
+
+Prima di implementare il sizing vanno acquisiti e normalizzati questi snapshot in modalità read-only. Pending orders e conversioni valutarie restano dipendenze separate.
