@@ -66,7 +66,7 @@ def _validate_condition(condition: dict, scenario_id: str, group: str) -> None:
 
 def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
     timeframe = condition.get("timeframe")
-    timeframe = timeframe.upper() if isinstance(timeframe, str) else timeframe
+    timeframe = timeframe.strip().upper() if isinstance(timeframe, str) else timeframe
     candidates = [
         node for node in nodes
         if node.get("source_collection") == condition["source_collection"]
