@@ -91,7 +91,7 @@ def build_multi_timeframe_context(
         alignment = "CONFLICTING_TIMEFRAME_EVIDENCE"
 
     return {
-        "schema_version": "0.1.0",
+        "schema_version": "0.2.0",
         "as_of": clock.isoformat(),
         "method": "POINT_IN_TIME_NO_LOOKAHEAD_NO_MAJORITY_VOTE",
         "alignment": alignment,
