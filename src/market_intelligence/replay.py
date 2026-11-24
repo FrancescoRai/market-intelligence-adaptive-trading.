@@ -229,9 +229,10 @@ def build_replay_episodes(
             "schema_version": "replay-episode/0.1.0",
             "episode_id": episode_id,
             "completeness": "PARTIAL_REPLAY_EPISODE",
-            "source_replay_id_pending": True,
             "instrument": instrument,
             "scenario_id": scenario_id,
+            "scenario_status": status,
+            "hypothesis": first_scenario.get("hypothesis"),
             "scenario": {
                 **scenario_definition,
                 "status": status,
@@ -431,7 +432,6 @@ def build_scenario_replay(
     episodes = build_replay_episodes(instrument, snapshots)
     for episode in episodes:
         episode["source_replay_id"] = replay_id
-        episode.pop("source_replay_id_pending", None)
     return {
         "schema_version": "scenario-replay/0.1.0",
         "replay_id": replay_id,
