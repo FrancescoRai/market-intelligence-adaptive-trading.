@@ -206,10 +206,10 @@ def cmd_verify_macro_release(args: argparse.Namespace) -> int:
         if missing:
             raise ValueError(f"release verification input is missing fields: {', '.join(missing)}")
         publisher = payload["publisher"].upper()
-        observed_at = datetime.now(timezone.utc)
         raw_page, final_url = fetch_release_page(
             publisher, payload["source_url"], timeout=args.timeout
         )
+        observed_at = datetime.now(timezone.utc)
         record = verify_release_page(
             raw_page,
             publisher=publisher,
