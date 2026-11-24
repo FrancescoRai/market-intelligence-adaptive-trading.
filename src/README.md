@@ -304,3 +304,6 @@ Command invocation: miat analyze-macro --as-of 2026-11-24T12:00:00Z. It reads pr
 - No-trade session execution verification distinguishes `NOT_VERIFIED`, `RECONCILED_ZERO` (evidence required), and `USER_ATTESTED_ZERO` (attester required). Missing data is never treated as zero executions.
 - CLI: `record-decision --input FILE.json`; `close-no-trade-session --input FILE.json`.
 - Tests in `tests/test_decision_memory.py` and `tests/test_cli.py`; authored but NOT EXECUTED.
+
+- `APPROVED_EXTERNALLY` is observational metadata only and requires an approval reference, scope, and a linked evidence item available by the decision cutoff. It does not grant execution permission.
+- Every normalized decision record states `execution_status=NOT_PERFORMED_BY_DECISION_MEMORY`.
