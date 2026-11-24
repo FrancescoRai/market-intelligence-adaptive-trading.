@@ -89,7 +89,7 @@ def test_replay_excludes_future_evidence_then_includes_it_when_available():
     waiting, active = report["episodes"]
     assert waiting["scenario_status"] == "WAITING"
     assert active["scenario_status"] == "ACTIVE"
-    assert waiting["valid_time"]["start_at"] == "2026-11-24T13:00:00+00:00"
+    assert waiting["replay_cutoff_interval"]["start_at"] == "2026-11-24T13:00:00+00:00"
     assert active["valid_time"]["start_at"] == "2026-11-24T13:15:00+00:00"
     assert active["decision"]["status"] == "NOT_RECORDED"
     assert active["outcome"]["status"] == "NOT_EVALUATED"
