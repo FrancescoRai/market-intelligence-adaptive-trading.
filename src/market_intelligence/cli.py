@@ -144,6 +144,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .sessions import build_session_levels
     from .fvg import detect_fair_value_gaps, track_fvg_interactions
     from .evidence_graph import build_evidence_graph
+    from .evidence_bundle import build_directional_evidence_bundles
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -218,6 +219,14 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
+        evidence_bundles = build_directional_evidence_bundles(
+            evidence_graph,
+            required_sources=(
+                "swing_points", "structure_events", "fair_value_gaps",
+                "fvg_interactions", "liquidity_pools",
+                "liquidity_state_events", "reference_levels",
+            ),
+        )
         snapshot = build_market_state(
             frame, features, swings, structure_events, previous_levels,
             reference_levels=all_reference_levels,
@@ -227,7 +236,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             missing_information=["Broker trading calendar", "Session definitions", "Tick and spread history"],
             liquidity_pools=swing_pools, liquidity_state_events=liquidity_states,
             fvg_events=fvg_events, fvg_interactions=fvg_interactions,
-            evidence_graph=evidence_graph,
+            evidence_graph=evidence_graph, evidence_bundles=evidence_bundles,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -267,6 +276,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "session_levels": len(session_levels), "fair_value_gaps": len(fvg_events), "fvg_interactions": len(fvg_interactions),
         "evidence_graph_nodes": evidence_graph["node_count"],
         "evidence_graph_edges": evidence_graph["edge_count"],
+        "evidence_bundles": len(evidence_bundles),
         "latest_regime": str(regime_frame["regime"].iloc[-1]),
         "snapshot_id": snapshot_id,
         "parameters": {
