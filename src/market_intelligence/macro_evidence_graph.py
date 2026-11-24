@@ -159,6 +159,24 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "SCHEDULE_MISMATCH", "SOURCE_UNAVAILABLE", "INSUFFICIENT_EVIDENCE",
         }:
             raise ValueError("macro release verification status is unsupported")
+        event_version_id = record.get("event_version_id")
+        event_version_link_status = record.get("event_version_link_status")
+        publisher_statement_kind = record.get("publisher_statement_kind")
+        if record.get("schema_version") == "macro-release-verification/0.2.0":
+            if not isinstance(event_version_id, str) or not event_version_id:
+                raise ValueError("macro release verification event_version_id is required")
+            if event_version_link_status not in {
+                "VERIFIED_LOCAL_SCHEDULE_VERSION", "EXTERNAL_REFERENCE_UNVERIFIED", "UNLINKED",
+            }:
+                raise ValueError("macro release verification event version linkage is invalid")
+            if publisher_statement_kind not in {
+                "EMBARGO_NOTICE", "RELEASE_STATEMENT", "NONE",
+            }:
+                raise ValueError("macro release publisher statement kind is invalid")
+        else:
+            event_version_id = None
+            event_version_link_status = "LEGACY_UNLINKED"
+            publisher_statement_kind = "LEGACY_UNCLASSIFIED"
         first_seen_at = _timestamp(record.get("first_seen_at"), "release first_seen_at")
         if first_seen_at > as_of:
             raise ValueError("macro context contains a release verification after as_of")
@@ -204,6 +222,10 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
             "payload": {
                 "verification_id": verification_id,
                 "event_id": event_id,
+                "event_version_id": event_version_id,
+                "event_version_source_id": record.get("event_version_source_id"),
+                "event_version_link_status": event_version_link_status,
+                "publisher_statement_kind": publisher_statement_kind,
                 "release_type": record.get("release_type"),
                 "publisher": record.get("publisher"),
                 "reference_period": record.get("reference_period"),
