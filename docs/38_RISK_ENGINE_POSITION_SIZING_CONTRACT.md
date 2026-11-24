@@ -130,3 +130,16 @@ Prima del runtime:
 6. implementare il nucleo puro solo quando il gate documentale/runtime del progetto lo consente.
 
 Questo documento non chiude A-015/A-016, non autorizza adapter metodologici, non modifica il Risk Policy e non autorizza operatività demo o reale.
+
+
+## 8. Verifica statica del runtime attuale (24 novembre 2026)
+
+La lettura di `mt5_adapter.py` e `storage.py` su `main` conferma che:
+- `MT5Adapter.instrument_info()` recupera l'oggetto simbolo da `symbol_info`, ma non espone un contratto normalizzato per il tick value loss-side;
+- `SQLiteStore.record_instrument()` persiste `trade_tick_size` e `trade_tick_value` generico, non `trade_tick_value_loss` e `trade_tick_value_profit`;
+- `MT5Adapter.account_context()` espone valuta, broker/server, login e stato terminale, ma non equity, balance, free margin o margine usato;
+- non esiste ancora un account snapshot versionato con timestamp/freshness e provenienza, né un registro delle posizioni aperte con rischio residuo.
+
+Queste sono assenze osservate nel percorso runtime esaminato, non prove che ogni broker/strumento esponga gli stessi campi. Prima di estendere il contratto dati occorre verificare le proprietà effettivamente disponibili nell'API MT5 e la semantica per ogni simbolo. La persistenza deve distinguere il dato raw del broker dal valore normalizzato e non deve sovrascrivere uno dei due con l'altro.
+
+**Conseguenza:** il position sizing non è implementabile in sicurezza usando soltanto i campi storage correnti. Il prossimo task data-contract, prima del motore di calcolo, è definire e acquisire in modo read-only: account snapshot (equity, balance, free margin, currency, observed_at), instrument risk specification (tick size, tick value loss/profit, valuta/unità, contract size, volume grid, observed_at) e open-position exposure snapshot. Non attivare ordini né modifiche MT5.
