@@ -476,3 +476,8 @@ L'assenza di una barra eleggibile produce INDETERMINATE, non un fallimento. COND
 È stata aggiunta una prima pipeline di replay causale per lo Scenario Engine, con CLI replay-scenarios. La timeline deriva dagli orari di disponibilità delle barre chiuse; a ogni cutoff vengono filtrate le evidenze con available_at e ricalcolati gli scenari, senza usare nodi futuri. I report includono hash degli input e sono immutabili.
 
 Questo replay misura la sequenza degli stati dichiarativi (ACTIVE/WATCH/WAITING/INVALIDATED/INSUFFICIENT_DATA/NOT_CONFIGURED), non il P&L di una strategia. Non è un backtest e non dimostra edge. Il passo successivo è collegare gli stati del replay agli outcome misurati e costruire report di qualità, poi estendere il replay a snapshot macro/news/options storici point-in-time.
+
+
+### 24 novembre 2026 — Forecast Quality Report descrittivo
+
+Il comando forecast-report riassume i record immutabili e i relativi outcome, mantenendo separati FORECAST e NO_TRADE e raggruppando per scenario e regola di valutazione. Le frequenze osservate sono descrittive e non probabilità predittive; i casi indeterminati sono separati e non vengono trattati come errori. Nessuna metrica di redditività è calcolata. La fase successiva deve definire un execution simulator indipendente prima di produrre P&L, expectancy o profit factor.
