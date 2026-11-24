@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR, localcontext
 from typing import Literal
 
@@ -16,6 +17,10 @@ class RiskPolicy:
     policy_id: str
     version: str
     risk_fraction: Decimal
+    account_scope: str
+    valid_from: str
+    valid_until: str
+    approval_reference: str
 
 
 @dataclass(frozen=True)
@@ -27,6 +32,7 @@ class TradeProposal:
     stop_price: Decimal
     round_turn_cost_buffer_account_currency_per_lot: Decimal
     cost_buffer_basis: str
+    proposed_at: str
 
 
 @dataclass(frozen=True)
@@ -35,7 +41,12 @@ class PositionSizingResult:
     reason_codes: tuple[str, ...]
     policy_id: str
     policy_version: str
-    proposal_id: str
+    policy_account_scope: str
+    policy_valid_from: str
+    policy_valid_until: str
+    policy_approval_reference: str
+    proposed_at: str
+    proposal_id:
     account_snapshot_id: str
     instrument_snapshot_id: str
     account_currency: str | None
@@ -67,6 +78,19 @@ def _decimal(value: object) -> Decimal | None:
     return number if number.is_finite() else None
 
 
+
+def _aware_utc(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.astimezone(timezone.utc)
+
+
 def _result(
     status: SizingStatus,
     reasons: list[str],
@@ -81,6 +105,11 @@ def _result(
         reason_codes=tuple(sorted(set(reasons))),
         policy_id=policy.policy_id,
         policy_version=policy.version,
+        policy_account_scope=policy.account_scope,
+        policy_valid_from=policy.valid_from,
+        policy_valid_until=policy.valid_until,
+        policy_approval_reference=policy.approval_reference,
+        proposed_at=proposal.proposed_at,
         proposal_id=proposal.proposal_id,
         account_snapshot_id=account.envelope.snapshot_id,
         instrument_snapshot_id=instrument.envelope.snapshot_id,
@@ -114,6 +143,28 @@ def calculate_candidate_position_size(
 
     if not _nonblank(policy.policy_id) or not _nonblank(policy.version):
         reasons.append("RISK_POLICY_ID_OR_VERSION_MISSING")
+    if not _nonblank(policy.approval_reference):
+        reasons.append("RISK_POLICY_APPROVAL_REFERENCE_MISSING")
+    if not _nonblank(policy.account_scope):
+        reasons.append("RISK_POLICY_ACCOUNT_SCOPE_MISSING")
+    if not _nonblank(proposal.proposed_at):
+        reasons.append("PROPOSAL_TIMESTAMP_MISSING_OR_INVALID")
+    policy_start = _aware_utc(policy.valid_from)
+    policy_end = _aware_utc(policy.valid_until)
+    proposed_at = _aware_utc(proposal.proposed_at)
+    if policy_start is None or policy_end is None:
+        reasons.append("RISK_POLICY_VALIDITY_WINDOW_MISSING_OR_INVALID")
+    elif policy_start >= policy_end:
+        reasons.append("RISK_POLICY_VALIDITY_WINDOW_INVALID")
+    if proposed_at is None:
+        reasons.append("PROPOSAL_TIMESTAMP_MISSING_OR_INVALID")
+    elif policy_start is not None and policy_end is not None:
+        if proposed_at < policy_start:
+            reasons.append("RISK_POLICY_NOT_YET_VALID")
+        elif proposed_at >= policy_end:
+            reasons.append("RISK_POLICY_EXPIRED")
+    if policy.account_scope and policy.account_scope != account.envelope.account_scope:
+        reasons.append("RISK_POLICY_ACCOUNT_SCOPE_MISMATCH")
     risk_fraction = _decimal(policy.risk_fraction)
     if risk_fraction is None:
         reasons.append("RISK_FRACTION_MISSING_OR_INVALID")
@@ -220,6 +271,10 @@ def calculate_candidate_position_size(
                 "VOLUME_STEP_NONPOSITIVE",
                 "PROPOSAL_INSTRUMENT_MISMATCH",
                 "UNSUPPORTED_TRADE_SIDE",
+                "RISK_POLICY_VALIDITY_WINDOW_INVALID",
+                "RISK_POLICY_NOT_YET_VALID",
+                "RISK_POLICY_EXPIRED",
+                "RISK_POLICY_ACCOUNT_SCOPE_MISMATCH",
             )) else "INSUFFICIENT_DATA"
         )
         return _result(status, reasons, policy, proposal, account, instrument)
