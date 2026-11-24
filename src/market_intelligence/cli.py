@@ -1332,6 +1332,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .evidence_bundle import build_directional_evidence_bundles
     from .scenario_engine import evaluate_scenarios
     from .methodology_runtime import evaluate_methodology_rules
+    from .vwap import build_session_vwap
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1394,6 +1395,20 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             volatility_baseline_period=args.regime_baseline_period,
         )
         analysis_as_of = utc_now()
+        vwap_references = (
+            build_session_vwap(
+                frame, session_config, instrument=args.symbol,
+                as_of=analysis_as_of, volume_column="tick_volume",
+                volume_type="BROKER_TICK_VOLUME",
+                volume_source=(
+                    "MT5_BROKER_CFD:"
+                    + str(frame["broker_server"].iloc[-1])
+                    if "broker_server" in frame.columns
+                    else "MT5_BROKER_CFD"
+                ),
+            )
+            if session_config else pd.DataFrame()
+        )
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -1403,6 +1418,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "liquidity_pools": swing_pools,
                 "liquidity_state_events": liquidity_states,
                 "reference_levels": all_reference_levels,
+                "vwap_references": vwap_references,
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
@@ -1435,6 +1451,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             fvg_events=fvg_events, fvg_interactions=fvg_interactions,
             evidence_graph=evidence_graph, evidence_bundles=evidence_bundles,
             scenarios=scenarios, methodology_assessments=methodology_assessments,
+            vwap_references=vwap_references,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1451,6 +1468,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "swing_liquidity_pools_file": (swing_pools, "swing_liquidity_pools.parquet"),
         "liquidity_state_events_file": (liquidity_states, "liquidity_state_events.parquet"),
         "fvg_file": (fvg_events, "fvg_events.parquet"),
+        "vwap_file": (vwap_references, "vwap_references.parquet"),
         "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
@@ -1477,6 +1495,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "evidence_bundles": len(evidence_bundles),
         "scenarios": len(scenarios),
         "methodology_assessments": len(methodology_assessments),
+        "vwap_references": len(vwap_references),
         "methodology_applicability": [
             item["applicability"] for item in methodology_assessments
         ],
