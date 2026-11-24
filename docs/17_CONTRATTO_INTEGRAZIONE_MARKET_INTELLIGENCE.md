@@ -949,9 +949,9 @@ Un adapter può iniziare soltanto quando:
 4. i test deterministici sopra applicabili sono scritti e revisionati;
 5. le ambiguità realtime/Pine non risolte sono marcate e non simulate come certezze;
 6. Registro, Handoff, matrice e README sono allineati;
-7. resta valido il vincolo di non modificare runtime/adapter prima dell'approvazione documentale complessiva.
+7. gli adapter metodologici restano bloccati fino all'approvazione documentale complessiva; questo gate non blocca la costruzione incrementale di primitive comuni source-agnostic, la loro integrazione nel Market State/CLI e i componenti infrastrutturali non metodologici, purché non incorporino predicate proprietari o decisioni di strategia.
 
-**Stato corrente:** sei famiglie confrontate in prima stesura; gate NON CHIUSO. Nessun adapter autorizzato, nessuna modifica runtime, nessun test eseguito, nessun ordine.
+**Stato corrente:** sei famiglie confrontate in prima stesura; gate metodologico NON CHIUSO e nessun adapter autorizzato. Lo sviluppo delle primitive condivise e della pipeline generale prosegue in parallelo: deve essere source-agnostic, causale, versionato e privo di logiche proprietarie/decisioni operative. I test possono essere aggiunti ma non eseguiti senza autorizzazione; nessun ordine.
 
 ## 33. Piano di test causali
 
