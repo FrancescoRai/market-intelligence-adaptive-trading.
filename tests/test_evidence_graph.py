@@ -129,6 +129,6 @@ def test_graph_reports_supplied_empty_sources_in_coverage():
         instrument="EURUSD", timeframe="M15",
     )
     assert graph["source_coverage"] == {
-        "fair_value_gaps": {"input_rows": 0, "included_nodes": 0},
-        "reference_levels": {"input_rows": 0, "included_nodes": 0},
+        "fair_value_gaps": {"eligible_rows": 0, "included_nodes": 0},
+        "reference_levels": {"eligible_rows": 0, "included_nodes": 0},
     }
