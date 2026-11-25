@@ -2910,3 +2910,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Uso: `miat risk-baseline initialize --database PATH --account-scope SCOPE --session-date YYYY-MM-DD --equity VALUE --observed-at ISO_TIMESTAMP`; `observe` richiede gli stessi parametri; `show` non richiede equity/timestamp. SCOPE e session-date devono essere definiti dall'operatore. Non usare come automatismo di trading.
 - Nessuna autorizzazione ordini, live execution o broker fetch. Il prossimo lavoro: evaluation/report guard integrato, snapshot provenance e test.
 - Test e runtime restano NON ESEGUITI.
+
+
+## A-103 — Persisted baseline risk evaluation
+- Comando aggiunto: `miat evaluate-risk-baseline --database PATH --account-scope SCOPE --session-date YYYY-MM-DD --current-equity VALUE --max-daily-loss-fraction VALUE --max-drawdown-fraction VALUE`.
+- È un evaluator snapshot, fail-closed, NO-ORDER e non autorizza trading. Input ancora manuali, non broker-verificati.
+- Test aggiunto ma NON ESEGUITO.
