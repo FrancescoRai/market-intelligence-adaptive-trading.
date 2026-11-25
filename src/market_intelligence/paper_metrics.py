@@ -29,11 +29,11 @@ def evaluate_closed_paper_results(results):
    if dt.tzinfo is None:raise ValueError("closed_at must include timezone")
    times.append(dt)
  if times and len(times)!=len(vals):raise ValueError("chronology must be supplied for every CLOSED record or none")
- if times and any(times[i]>times[i+1] for i in range(len(times)-1)):raise ValueError("results not chronological")
- if times and any(times[i].utcoffset()!=times[0].utcoffset() for i in range(len(times))):
-  # Comparisons already use aware datetimes, but normalize offsets explicitly for clarity.
+ if times:
   from datetime import timezone
   times=[t.astimezone(timezone.utc) for t in times]
+  if any(times[i]>times[i+1] for i in range(len(times)-1)):
+   raise ValueError("results not chronological")
  n=len(vals);wins=[x for x in vals if x>0];losses=[x for x in vals if x<0];be=n-len(wins)-len(losses)
  win_rate=Decimal(len(wins))/n if n else None;expect=sum(vals,Decimal(0))/n if n else None
  gp=sum(wins,Decimal(0));gl=abs(sum(losses,Decimal(0)));pf=gp/gl if gl else None
