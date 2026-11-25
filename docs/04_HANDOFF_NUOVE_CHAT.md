@@ -2814,3 +2814,7 @@ A-089 implementa `src/market_intelligence/decision_assessment.py`, bridge determ
 
 ## Ripresa — A-090
 A-090 aggiunge normalizzazione envelope per assessment a partire da MIE context, briefing e Evidence Graph. Controlla identity/cutoff e richiede node_id e available_at. 3 test authored, non eseguiti. Nessuna CLI wiring/runtime validata. Commit modulo `3775f2ec`, test `162b63d6`, documentazione `eda54dc4`.
+
+
+## A-090 checkpoint — Decision Assessment integrated into analyze-mtf
+The MTF CLI now builds the A-089 envelope from briefing, scenario results and merged evidence graph node IDs/availability; invokes assessment and writes `decision_assessment.json` atomically. CLI summary includes classification/path. Static wiring test authored. Test/runtime still NOT EXECUTED. Methodology adapter gate still open; assessment readiness never authorizes execution. Commit CLI `c6dcea87`, wiring test `645f74a3`, document `cd1afd69`.
