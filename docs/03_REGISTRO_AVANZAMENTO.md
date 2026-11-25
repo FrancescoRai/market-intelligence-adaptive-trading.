@@ -2316,3 +2316,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test aggiunto/esteso, NON ESEGUITO.
 - Documento `docs/50_A081_BRIEFING_COMPLETENESS_GATES.md`.
 - Commit modulo `7c005ee2ff5f405f5947dda61b608d4b3332b9f7`; test `888d3876ff4ace34c6f50a8aeb8fd0cd2735f6e2`.
+
+
+## 2026-11-25 — A-082: hardening scrittura briefing
+
+- Output `market_briefing.json` ora usa file temporaneo, JSON strict (`allow_nan=False`) e sostituzione atomica.
+- Review statica ha corretto il wiring multilinea del blocco A-080 che inizialmente conteneva escape letterali; runtime/test non sono stati eseguiti.
+- Documento `docs/51_A082_BRIEFING_PERSISTENCE_HARDENING.md`. Commit CLI `50adaef830cb5234c11c08d8d72dd9c0808487c6`.
