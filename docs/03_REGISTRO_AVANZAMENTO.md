@@ -2562,3 +2562,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test regression aggiunto per ID duplicati; test authored, NON ESEGUITI. Runtime locale, backtest, broker e MT5 NOT VERIFIED.
 - Documento: docs/78_A120_REPLAY_LAB_ORDERING_INTEGRITY.md.
 - Commit: runtime a8ef987a947842e55699278f11aa5f222a644e5f; test 62b4fbb526fe0e5448ce9c91e92fa9e38ff8f524; documentazione f6697117022c187bb24ad3b270675044b72b0a69.
+
+
+## A-121 — 25 novembre 2026 — Replay dataset fingerprint
+- Replay Lab accetta metadata provenance opzionali e calcola fingerprint SHA-256 del payload setups+candle_map con JSON canonico; schema 0.4. Se metadata omessi, status UNSPECIFIED esplicito.
+- Test deterministico fingerprint/metadata authored, NOT EXECUTED; fingerprint non attesta autenticità o qualità dataset.
+- Documento docs/79_A121_REPLAY_DATASET_FINGERPRINT.md.
+- Commit runtime 7949a58a7ce131cf24d15bfec469276667e22832; test 8d0b09129c8eedafb9472c8a7f3bec7bfb992e74; doc b8944e0207a5cf76aa58aeebe3ec13ff1f4cb50d.
