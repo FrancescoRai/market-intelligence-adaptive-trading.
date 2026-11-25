@@ -2885,3 +2885,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - A-098 account loss-limit veto added for daily session loss and peak-equity drawdown, with explicit baseline/session ID matching. No implicit timezone/reset derivation.
 - Tests authored but NOT EXECUTED. Runtime and broker semantics remain unverified.
 - Next: build guarded decision orchestration that requires Market Intelligence assessment, candidate sizing, portfolio stop-risk and account limits to all pass; connect read-only acquisition, never execution until safeguards validated.
+
+
+## A-099 checkpoint — 2026-11-25
+- Guarded decision assembly added: assessment readiness, candidate sizing, portfolio stop-risk and account loss-limit gates must all pass. Output remains NO_ORDER and only flags operator/paper review readiness.
+- Tests authored, NOT EXECUTED. Next integration remains local runtime wiring, baselines/persistence, margin/pending-order coverage and paper-mode validation.
