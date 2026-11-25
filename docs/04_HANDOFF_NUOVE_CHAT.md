@@ -2695,3 +2695,12 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Correzione statica post-review del messaggio missing-columns in `initial_balance.py`: `128025e36d53995d503e49d0fbaab939a76c5fac`. Ultimo HEAD da verificare dopo l'aggiornamento documentale.
 
 - HEAD aggiornato al termine della tranche A-074: `d540c18104b3893f19ed93d954639a243ef26d6e`.
+
+
+## Checkpoint 2026-11-25 — A-075
+- A-075 aggiunge un tracker indipendente per Initial Balance extensions: `src/market_intelligence/initial_balance_extensions.py`, default multipli 0.5/1/1.5/2.0; solo IB COMPLETE e barre post-IB completate causali.
+- Output descriptive, namespace `INITIAL_BALANCE_EXTENSION_OHLC`; il raggiungimento è rilevato da OHLC high/low, senza inferire acceptance/rejection.
+- Test: `tests/test_initial_balance_extensions.py`, 4 casi aggiunti, NON ESEGUITI.
+- Documentazione: `docs/46_INITIAL_BALANCE_EXTENSION_TRACKER.md`; registro aggiornato.
+- Non integrato ancora nella CLI, Evidence Graph o Market State. Non eseguiti import, test, lint, runtime, replay, backtest, Actions o MT5.
+- Continuare con integrazione controllata e test dedicati; non aprire gate metodologico Pine né implementare adapter proprietari.
