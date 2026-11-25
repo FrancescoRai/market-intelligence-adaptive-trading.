@@ -3067,3 +3067,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Preflight freshness policy hardening: fail-closed when max-age supplied without reference time; reject negative/nonfinite limits. Test authored, NOT EXECUTED.
 - Replay cost-spec regression coverage authored: assumptions recorded, geometry consistency and malformed/duplicate inputs rejected. NOT EXECUTED.
 - Next work prioritizes persistent recovery, idempotency and operational wiring. No live trading.
+
+
+## A-152 — Replay gate identity hardening (26 novembre 2026)
+- Replay Gate ora controlla la coerenza del timeframe frame/gate e, se dichiarati nel setup, symbol/timeframe del dataset associato; mismatch o metadata symbol assenti in presenza di symbol dichiarato bloccano fail-closed.
+- Test regressione aggiunti: mismatch symbol setup/dataset, timeframe dataset/gate, timeframe setup/gate. Tests authored, NON EXECUTED.
+- Implementazione e test modificati via GitHub API. Runtime, Windows, MT5 e backtest NON VERIFIED.
+- Doc: docs/103_A152_REPLAY_GATE_IDENTITY_HARDENING.md. Commit code 801c17fc70625f71fb0fb06c3332c137be36d60f; tests 43256435ca64c8791e52814a42db59da4a0961e; doc dd7df59570a6bfcbef9e3714a89760fe34bb5e6f.
+- Next: continue replay metrics/statistical validation work and integrate market intelligence scenario/decision assessment; keep execution disabled.
