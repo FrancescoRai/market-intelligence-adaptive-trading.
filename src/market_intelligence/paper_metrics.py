@@ -6,6 +6,7 @@ from decimal import Decimal,InvalidOperation
 @dataclass(frozen=True)
 class PaperMetrics:
  total:int; wins:int; losses:int; breakeven:int; win_rate:Decimal|None; expectancy_r:Decimal|None; profit_factor:Decimal|None; max_drawdown_r:Decimal|None
+ gross_profit_r:Decimal; gross_loss_r:Decimal; average_win_r:Decimal|None; average_loss_r:Decimal|None; largest_win_r:Decimal|None; largest_loss_r:Decimal|None; consecutive_losses_max:int; consecutive_wins_max:int
 
 def _num(x):
  try:d=Decimal(str(x))
@@ -14,9 +15,7 @@ def _num(x):
  return d
 
 def evaluate_closed_paper_results(results):
- """Only CLOSED records count. Optional closed_at timestamps must be chronological.
- Profit factor is None if no losses exist (undefined/infinite convention).
- """
+ """Aggregate CLOSED outcomes only; undefined ratios remain None, not fabricated zeroes."""
  vals=[];times=[]
  for row in results:
   if not isinstance(row,dict):continue
@@ -31,10 +30,14 @@ def evaluate_closed_paper_results(results):
    times.append(dt)
  if times and len(times)!=len(vals):raise ValueError("chronology must be supplied for every CLOSED record or none")
  if times and any(times[i]>times[i+1] for i in range(len(times)-1)):raise ValueError("results not chronological")
- n=len(vals);wins=sum(x>0 for x in vals);losses=sum(x<0 for x in vals);be=n-wins-losses
- win_rate=Decimal(wins)/n if n else None;expect=sum(vals,Decimal(0))/n if n else None
- positive=sum((x for x in vals if x>0),Decimal(0));negative=abs(sum((x for x in vals if x<0),Decimal(0)))
- pf=positive/negative if negative else None
+ n=len(vals);wins=[x for x in vals if x>0];losses=[x for x in vals if x<0];be=n-len(wins)-len(losses)
+ win_rate=Decimal(len(wins))/n if n else None;expect=sum(vals,Decimal(0))/n if n else None
+ gp=sum(wins,Decimal(0));gl=abs(sum(losses,Decimal(0)));pf=gp/gl if gl else None
  equity=peak=maxdd=Decimal(0)
  for x in vals:equity+=x;peak=max(peak,equity);maxdd=max(maxdd,peak-equity)
- return PaperMetrics(n,wins,losses,be,win_rate,expect,pf,maxdd)
+ cw=cl=mw=ml=0
+ for x in vals:
+  if x>0:cw+=1;cl=0;mw=max(mw,cw)
+  elif x<0:cl+=1;cw=0;ml=max(ml,cl)
+  else:cw=cl=0
+ return PaperMetrics(n,len(wins),len(losses),be,win_rate,expect,pf,maxdd,gp,gl,gp/len(wins) if wins else None, sum(losses,Decimal(0))/len(losses) if losses else None,max(wins) if wins else None,min(losses) if losses else None,ml,mw)
