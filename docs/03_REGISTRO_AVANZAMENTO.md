@@ -2518,3 +2518,12 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Tests authored, NON EXECUTED; runtime, integrazione, MT5, backtest e paper execution non verificati.
 - Commit: A-109 hardening module 4cfe7b71058728343601da1a0d268ab8fa4216f0; test 4e29a76db5cb45a57ec5c7414c042e19457d6a0b. A-110 module ea0cf5a58459910351458dff4858458ada6ea222; test 16bbce016f55402ec950b4a2b05dfdadbe7919e9; doc bc0d1e08df1b6f92dde4d6aa2557b7d5b2193477. A-111 module 88f853cd5650421d45549fffd95fe060e3416b93; test 229ae3e6aecb8941c5aac943a412336f064e9b91; doc 3f95e8c6bcce96584a8d8e3596021cbd87c27ddc.
 - Next: cross-review contracts; build deterministic causal replay from candle inputs and explicit rule definitions; outcome/cost attribution and integration validation.
+
+
+## A-112/A-113 — Causal replay e Replay Lab (25 novembre 2026)
+- A-112: primitive OHLC replay deterministica, cutoff, timestamp timezone-aware, OHLC validation, ordering, gap handling, esplicita policy stop-first in barre ambigue, output open-at-end; R lordo/net e costi R input.
+- A-113: batch Replay Lab e aggregazione closed outcomes tramite paper metrics esistente; OPEN esclusi; output include validation_claim NOT_ESTABLISHED. Static review sort chronological results.
+- Docs docs/76 e docs/77; tests authored, NON EXECUTED.
+- Limiti: OHLC approximation, niente tick-level/fill engine, cost model solo parametro costs_r, niente broker/runtime/backtest validation.
+- Commit: replay module 3b38f33b1e3c24bc72b90c6777f57e861f33914b; test 6f2877d369247ff91a47b1e7098d2f2552b483e3; doc 4b168244ceded6e08de5e2ffd0fa66f57eba2846. Replay lab module 286ae77fe369ba2f14ab0f59a908c06a2587de54; test c756928cea0a5fd79cb1a5c1a5a3dc522b8afe17; doc 612753590a3e042952fa2e180382a76aa4666a81; chronological fix 73b4c0779ffebefa635b0d86e4fd3076f458a803.
+- Next: model costs with instrument metadata and explicit data provenance; validation splits and robustness analysis, avoiding lookahead and optimizing on test samples.
