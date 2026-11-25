@@ -1338,6 +1338,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .initial_balance import build_session_initial_balance
     from .initial_balance_extensions import measure_ib_extensions
     from .value_migration import measure_value_migration
+    from .auction_context import build_auction_context
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1506,6 +1507,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             )
         profile_inputs = pd.concat([bar_volume_profile, bar_range_tpo], ignore_index=True) if not bar_volume_profile.empty or not bar_range_tpo.empty else pd.DataFrame()
         value_migration = measure_value_migration(profile_inputs, as_of=analysis_as_of) if not profile_inputs.empty else pd.DataFrame()
+        auction_context = build_auction_context(profile_inputs, value_migration, instrument=args.symbol, as_of=analysis_as_of, current_price=float(frame["close"].iloc[-1]))
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -1557,6 +1559,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             bar_range_tpo=bar_range_tpo,
             initial_balance=initial_balance,
             initial_balance_extensions=initial_balance_extensions,
+            auction_context=auction_context,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1607,6 +1610,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "vwap_references": len(vwap_references),
         "bar_volume_profile_bins": len(bar_volume_profile),
         "bar_range_tpo_bins": len(bar_range_tpo),\n        "value_migration_records": len(value_migration),
+        "auction_context_status": auction_context["status"],
+        "auction_context_profile_count": len(auction_context["profiles"]),
         "initial_balance_sessions": len(initial_balance),
         "initial_balance_extensions": len(initial_balance_extensions),
         "initial_balance_status": (str(initial_balance["status"].iloc[-1]) if not initial_balance.empty else "NOT_CONFIGURED"),
