@@ -1,7 +1,7 @@
 from decimal import Decimal
 from types import SimpleNamespace
 
-from market_intelligence.portfolio_stop_risk import evaluate_portfolio_stop_risk, evaluate_portfolio_stop_risk_from_sizing
+from market_intelligence.portfolio_stop_risk import evaluate_portfolio_stop_risk, evaluate_portfolio_stop_risk_from_sizing, portfolio_stop_risk_to_dict
 
 
 def env(id="s",scope="A"):
@@ -108,3 +108,13 @@ def test_sizing_bridge_requires_same_account_snapshot():
         max_combined_risk_fraction=Decimal("0.02"),pending_orders_verified_absent=True)
     assert r.status=="INSUFFICIENT_DATA"
     assert "CANDIDATE_ACCOUNT_SNAPSHOT_MISMATCH" in r.reason_codes
+
+
+def test_report_serialization_uses_decimal_strings_and_schema():
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("100"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    report=portfolio_stop_risk_to_dict(r)
+    assert report["schema_version"]=="portfolio-stop-risk-1"
+    assert report["combined_stop_risk"]=="200"
+    assert report["equity"]=="10000"
