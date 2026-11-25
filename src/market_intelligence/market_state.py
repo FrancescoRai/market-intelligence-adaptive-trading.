@@ -38,6 +38,7 @@ def build_market_state(
     bar_volume_profile: pd.DataFrame | None = None,
     bar_range_tpo: pd.DataFrame | None = None,
     initial_balance: pd.DataFrame | None = None,
+    initial_balance_extensions: pd.DataFrame | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -139,6 +140,19 @@ def build_market_state(
         if available_initial_balance["available_at"].isna().any():
             raise ValueError("Initial Balance rows contain invalid available_at")
         available_initial_balance = available_initial_balance.loc[available_initial_balance["available_at"] <= pd.Timestamp(as_of)]
+
+    available_initial_balance_extensions = initial_balance_extensions.copy() if initial_balance_extensions is not None else pd.DataFrame()
+    if not available_initial_balance_extensions.empty:
+        if "available_at" not in available_initial_balance_extensions.columns:
+            raise ValueError("Initial Balance extension rows require available_at")
+        available_initial_balance_extensions["available_at"] = pd.to_datetime(
+            available_initial_balance_extensions["available_at"], utc=True, errors="coerce"
+        )
+        if available_initial_balance_extensions["available_at"].isna().any():
+            raise ValueError("Initial Balance extensions contain invalid available_at")
+        available_initial_balance_extensions = available_initial_balance_extensions.loc[
+            available_initial_balance_extensions["available_at"] <= pd.Timestamp(as_of)
+        ]
 
     available_levels = liquidity_levels.copy()
     if not available_levels.empty:
@@ -277,7 +291,7 @@ def build_market_state(
         "vwap_references": records(available_vwap, "available_at"),
         "bar_volume_profile": records(available_profile, "available_at", limit=200),
         "bar_range_tpo": records(available_tpo, "available_at", limit=200),
-        "initial_balance": records(available_initial_balance, "available_at", limit=50),
+        "initial_balance": records(available_initial_balance, "available_at", limit=50),\n        "initial_balance_extensions": records(available_initial_balance_extensions, "available_at", limit=200),
         "evidence_graph": evidence_graph or {
             "schema_version": "evidence-graph/0.6.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
@@ -328,8 +342,7 @@ def build_market_state(
                 and available_initial_balance.get("status", pd.Series(dtype=object)).ne("COMPLETE").any()
                 else []
             ),
-            *(
-                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
+            *(\n                ["Initial Balance extensions are descriptive OHLC range reach measurements, not acceptance/rejection or trade signals."]\n                if not available_initial_balance_extensions.empty\n                else []\n            ),\n            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
                 if not available_initial_balance.empty
                 else []
             ),
