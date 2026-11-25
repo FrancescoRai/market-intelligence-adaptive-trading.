@@ -2946,3 +2946,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Supervised paper activation helper requires operator_reviewed=True, READY_FOR_PAPER status, and paper-only provenance flags before PAPER_ACTIVE transition. No broker/order permission.
 - Test files authored but NOT EXECUTED. Local runtime/MT5/backtest and integration not verified.
 - Current next focus: replay/outcome lab, point-in-time candle integrity, spread/slippage/commission model inputs, and independent static review of bridges. Do not activate Pine adapters; pre-adapter gate remains open.
+
+
+## A-112/A-113 handoff — Causal replay
+- Added deterministic OHLC replay primitive with causal cutoff, chronology/OHLC checks, gap rules, same-candle ambiguity handled stop-first and reported; costs supplied in R; unresolved trade returns OPEN_AT_REPLAY_END.
+- Replay Lab runs batches and aggregates closed outcomes; open outcomes excluded from metrics and result ordering is chronological. Summary deliberately says validation NOT ESTABLISHED.
+- Tests authored but NOT EXECUTED. OHLC is approximate, not tick simulation; no broker/runtime/backtest verification.
+- Next: instrument-specific cost metadata and model, causal data splits/robustness; continue to preserve gate pre-adapter and no live orders.
