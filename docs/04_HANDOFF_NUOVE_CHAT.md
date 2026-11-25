@@ -3003,3 +3003,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## A-126/A-127 — Replay UTC ordering regression
 - Test offset normalization/naive rejection aggiunto; insertion malformata scoperta in review e riscritta. Tests NOT EXECUTED.
 - Doc docs/82_A126_A127_UTC_SORT_REGRESSION.md; commit 77662b80b5f6773c3ef30a2afab9e83b5c45439.
+
+
+## Continuità — A-129 quality gate
+- OHLC quality validator hardened for non-finite values and malformed tabular inputs; per-bar zero-range warning introduced. Tests authored, not executed. See docs/84 and progress register.
+- Priority: data assembly, candle completeness/timeframe gap semantics, provenance checks and integration of QualityReport into every ingestion/replay boundary. Verify with actual local tests before claiming runtime quality.
