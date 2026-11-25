@@ -2933,3 +2933,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Tests authored, NOT EXECUTED. Journal still manual/operator-supplied; no simulation/feed/broker or execution integration.
 - Docs: `docs/72_A107_A108_LIFECYCLE_HARDENING_PAPER_JOURNAL.md`.
 - Next: connect candidate→assessment/scenario/evidence provenance→paper trade record; implement deterministic replay/outcome lab, costs, and point-in-time validation.
+
+
+## A-109 — Provenance linkage
+- Added candidate provenance envelope connecting assessment, scenario and causal evidence refs with hash and cutoff validation. Test authored, NOT EXECUTED. Not wired automatically yet.
+- Document `docs/73_A109_CANDIDATE_PROVENANCE_BRIDGE.md`. Next work: wire candidate creation and paper lifecycle orchestration; causal replay and outcome lab.
