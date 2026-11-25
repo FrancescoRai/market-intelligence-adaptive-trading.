@@ -21,6 +21,12 @@ def evaluate_replay_batch(*, setups, candle_map):
             if not isinstance(spec,dict): raise ReplayLabError("cost_spec must be object")
             required=("stop_distance","tick_size","tick_value_per_lot","volume","spread_ticks","slippage_ticks","commission_round_trip")
             if any(k not in spec for k in required): raise ReplayLabError("cost_spec incomplete")
+            from decimal import Decimal
+            try:
+                actual_risk=abs(Decimal(str(setup.get("entry")))-Decimal(str(setup.get("stop"))))
+                supplied_risk=Decimal(str(spec["stop_distance"]))
+            except Exception as exc: raise ReplayLabError("cost_spec stop distance invalid") from exc
+            if not actual_risk.is_finite() or actual_risk != supplied_risk: raise ReplayLabError("cost_spec stop_distance must match replay entry-stop distance")
             try: estimate=estimate_round_trip_cost_r(**{k:spec[k] for k in required}); costs_r=estimate["estimated_cost_r"]
             except CostModelError as exc: raise ReplayLabError(f"{ident}: cost estimate invalid: {exc}") from exc
         try: result=replay_trade(side=setup.get("side"),entry=setup.get("entry"),stop=setup.get("stop"),target=setup.get("target"),candles=candles,entry_at=setup.get("entry_at"),costs_r=costs_r)
