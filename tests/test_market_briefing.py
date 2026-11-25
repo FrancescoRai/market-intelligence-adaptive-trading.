@@ -1,0 +1,46 @@
+from market_intelligence.market_briefing import build_market_briefing
+
+
+def _context():
+    return {
+        "instrument": "XAUUSD", "as_of": "2026-11-25T12:00:00Z",
+        "alignment": "CONFLICTING_TIMEFRAME_EVIDENCE",
+        "timeframes": {
+            "H1": {"status": "AVAILABLE", "structure_direction": "BULLISH",
+                   "direction_status": "AVAILABLE", "regime": "TREND"},
+            "M15": {"status": "AVAILABLE", "structure_direction": "BEARISH",
+                    "direction_status": "AVAILABLE", "regime": "TRANSITION"},
+            "M5": {"status": "INSUFFICIENT_DATA", "reason": "No closed bar"},
+        },
+        "historical_context": {"timeframes": {"H1": {"status": "AVAILABLE",
+                                                       "closed_bar_count": 100}}},
+        "evidence_graph": {"node_count": 7, "edge_count": 3},
+        "scenarios": [{"scenario_id": "s1", "status": "WATCH"}],
+        "scenario_evaluation_status": "CONFIGURED",
+        "methodology_assessments": [{"rule_id": "r1", "applicability": "INSUFFICIENT_DATA"}],
+        "methodology_evaluation_status": "CONFIGURED",
+        "missing_timeframes": ["M5"],
+        "missing_evidence_graph_timeframes": ["M5"],
+    }
+
+
+def test_briefing_preserves_conflicts_and_missing_coverage():
+    result = build_market_briefing(_context())
+    assert result["status"] == "AVAILABLE"
+    assert result["structure"]["alignment"] == "CONFLICTING_TIMEFRAME_EVIDENCE"
+    assert result["coverage"]["unavailable_timeframes"][0]["timeframe"] == "M5"
+    assert result["structure"]["timeframe_directions"] == [
+        {"timeframe": "H1", "direction": "BULLISH", "direction_status": "AVAILABLE"},
+        {"timeframe": "M15", "direction": "BEARISH", "direction_status": "AVAILABLE"},
+    ]
+    assert result["scenarios"]["items"][0]["status"] == "WATCH"
+
+
+def test_briefing_fails_closed_without_identity():
+    context = _context()
+    del context["instrument"]
+    try:
+        build_market_briefing(context)
+    except ValueError:
+        return
+    raise AssertionError("instrument must be required")
