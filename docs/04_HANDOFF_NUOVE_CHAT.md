@@ -2988,3 +2988,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Replay Lab schema 0.4; metadata provenance opzionali e fingerprint SHA-256 reproducibile sul payload esatto di setups e candle map; metadata non forniti dichiarati UNSPECIFIED.
 - Test authored, NOT EXECUTED. Fingerprint non prova correttezza/completezza/autenticità.
 - Documento docs/79_A121_REPLAY_DATASET_FINGERPRINT.md. Next: dataset assembly pipeline e runtime test locale.
+
+
+## A-122/A-123/A-124 — Provenance repair note
+- Review statica ha trovato source/test malformed nella integrazione fingerprint. Riparato codice e test; nessun test eseguito. Runtime NOT VERIFIED.
+- Schema Replay Lab 0.4 fingerprint + metadata; serialization validation; test file riscritto.
+- Doc docs/80_A122_A124_REPLAY_PROVENANCE_REPAIR.md. Continue prioritizing actual runtime verification and data assembly integration.
