@@ -25,7 +25,7 @@ def _utc_sort_key(timestamp: str):
     return parsed.astimezone(timezone.utc)
 
 
-def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None):
+def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, preflight_frames=None, preflight_timeframe=None, preflight_now=None, preflight_max_age_seconds=None):
     if not isinstance(setups, list) or not setups:
         raise ReplayLabError("setups list required")
     if not isinstance(candle_map, dict):
@@ -108,7 +108,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None):
     metrics = evaluate_closed_paper_results(closed)
     try:
         canonical = json.dumps(
-            {"setups": setups, "candles": candle_map}, sort_keys=True,
+            {"setups": setups, "candles": candle_map, "preflight_timeframe": preflight_timeframe,\n             "preflight_enabled": preflight_frames is not None}, sort_keys=True,
             separators=(",", ":"), default=str, allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
