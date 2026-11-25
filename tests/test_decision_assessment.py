@@ -56,3 +56,17 @@ def test_unknown_scenario_status_requires_operator_review():
     data = _base()
     data["scenarios"][0]["status"] = "UNKNOWN_BUT_CLAIMED"
     assert assess_decision_context(data)["classification"] == "REQUIRES_OPERATOR_REVIEW"
+
+
+def test_no_active_scenario_with_failed_context_is_blocked():
+    data = _base()
+    data["scenarios"][0]["status"] = "WAITING"
+    data["evidence_refs"][0]["available_at"] = "2026-11-25T12:01:00Z"
+    assert assess_decision_context(data)["classification"] == "ASSESSMENT_BLOCKED"
+
+
+def test_no_active_scenario_with_unresolved_gate_is_blocked():
+    data = _base()
+    data["scenarios"][0]["status"] = "WAITING"
+    data["briefing"]["review_gates"][0]["status"] = "UNRESOLVED"
+    assert assess_decision_context(data)["classification"] == "ASSESSMENT_BLOCKED"
