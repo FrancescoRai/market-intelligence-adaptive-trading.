@@ -32,6 +32,14 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         raise ReplayLabError("candle_map required")
     if dataset_metadata is not None and not isinstance(dataset_metadata, dict):
         raise ReplayLabError("dataset_metadata must be an object")
+    if preflight_frames is not None:
+        if not isinstance(preflight_frames, dict) or not preflight_timeframe:
+            raise ReplayLabError("preflight_frames requires mapping and preflight_timeframe")
+        from .replay_preflight import replay_preflight
+        for ident, frame in preflight_frames.items():
+            report = replay_preflight(frame, preflight_timeframe, now=preflight_now, max_age_seconds=preflight_max_age_seconds)
+            if not report["ready"]:
+                raise ReplayLabError(f"Dataset preflight blocked {ident}: {report['blockers']}")
 
     outputs = []
     seen_ids = set()
