@@ -2502,3 +2502,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Modules/tests: `candidate_lifecycle.py`, `paper_metrics.py`, `readiness_bundle.py`, `paper_trade_store.py`; regression tests expanded/added.
 - Test authored but NOT EXECUTED. No runtime, replay, broker or paper validation.
 - Document: `docs/72_A107_A108_LIFECYCLE_HARDENING_PAPER_JOURNAL.md`.
+
+
+## A-109 — Candidate provenance bridge
+- Nuovo bridge deterministico `candidate_provenance.py`: collega assessment ID/hash, scenario, instrument, cutoff e riferimenti evidenza al candidato; valida identità e causalità point-in-time.
+- Hash di provenance, esplicito paper-only e trading unauthorized. Test authored, NOT EXECUTED; non ancora wiring automatico.
+- Documento `docs/73_A109_CANDIDATE_PROVENANCE_BRIDGE.md`.
