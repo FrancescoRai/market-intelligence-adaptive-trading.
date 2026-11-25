@@ -2430,3 +2430,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-096 static review: duplicate position ticket and instrument-symbol mismatch now fail closed; open-risk total is withheld unless all positions are calculated; Decimal precision set explicitly.
 - Added sizing bridge accepting only SIZED_CANDIDATE with loss estimate and matching account snapshot identity.
 - Regression tests added. NOT EXECUTED; static only. See docs/66_A097_PORTFOLIO_RISK_HARDENING.md.
+
+
+## A-098 — Daily loss guard (2026-11-25)
+- Implementato guard deterministico che confronta equity corrente con equity iniziale della sessione UTC e limite percentuale di perdita.
+- Validazione timezone-aware, sessione UTC, scope e input; diagnostic JSON.
+- Tests authored, NOT EXECUTED. Non è ancora persistente né collegato a enforcement/orchestrator. Dettagli docs/67_A098_DAILY_LOSS_GUARD.md.
