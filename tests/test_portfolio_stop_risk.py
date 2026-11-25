@@ -1,0 +1,71 @@
+from decimal import Decimal
+from types import SimpleNamespace
+
+from market_intelligence.portfolio_stop_risk import evaluate_portfolio_stop_risk
+
+
+def env(id="s",scope="A"):
+    return SimpleNamespace(quality_status="VALID", freshness_status="FRESH",
+        broker="B",server="S",account_scope=scope,snapshot_id=id)
+
+
+def account():
+    return SimpleNamespace(envelope=env("a"),equity=Decimal("10000"),account_currency="USD")
+
+
+def instrument(symbol="XAUUSD"):
+    return SimpleNamespace(envelope=env("i"),symbol=symbol,trade_tick_size=Decimal("0.1"),
+        trade_tick_value_loss=Decimal("1"),tick_value_currency="USD",
+        tick_value_unit="USD_PER_TICK_PER_LOT")
+
+
+def position():
+    return SimpleNamespace(ticket="1",symbol="XAUUSD",side="LONG",volume=Decimal("1"),
+        price_current=Decimal("2000"),stop_loss=Decimal("1990"),
+        stop_loss_status="SET",missing_fields=())
+
+
+def exposure(positions=(position(),)):
+    return SimpleNamespace(envelope=env("e"),query_status="SUCCESS",coverage="COMPLETE",
+        positions_count=len(positions),positions=positions)
+
+
+def test_open_stop_risk_and_candidate_within_limit():
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("100"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    assert r.status=="WITHIN_LIMIT"
+    assert r.open_stop_risk==Decimal("100")
+    assert r.combined_stop_risk==Decimal("200")
+
+
+def test_combined_risk_exceeds_limit_blocks():
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("150"),max_combined_risk_fraction=Decimal("0.01"),
+        pending_orders_verified_absent=True)
+    assert r.status=="BLOCKED"
+    assert "COMBINED_STOP_RISK_LIMIT_EXCEEDED" in r.reason_codes
+
+
+def test_pending_order_risk_missing_fails_closed():
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("100"),max_combined_risk_fraction=Decimal("0.02"))
+    assert r.status=="INSUFFICIENT_DATA"
+    assert "PENDING_ORDER_RISK_NOT_VERIFIED" in r.reason_codes
+
+
+def test_instrument_missing_fails_closed():
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{},
+        candidate_risk=Decimal("100"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    assert r.status=="INSUFFICIENT_DATA"
+    assert "INSTRUMENT_SNAPSHOT_MISSING" in r.reason_codes
+
+
+def test_stop_risk_uses_current_price_to_stop_distance():
+    p=position()
+    p.price_current=Decimal("1995")
+    r=evaluate_portfolio_stop_risk(account(),exposure((p,)),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("0"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    assert r.open_stop_risk==Decimal("50")
