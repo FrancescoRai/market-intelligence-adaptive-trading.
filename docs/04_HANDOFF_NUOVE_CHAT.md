@@ -2854,3 +2854,12 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Nuovo calcolo puro `portfolio_stop_risk.py` aggrega rischio stop delle posizioni aperte (distanza prezzo corrente-stop × tick loss value × volume) e rischio candidato fornito dall'upstream sizing.
 - Confronto contro cap esplicito % equity; snapshot e tick value devono essere valid/fresh e coerenti; verifica pending orders assenti esplicitamente; fail-closed se incomplete.
 - Test `tests/test_portfolio_stop_risk.py` authored, NON ESEGUITI. Non stima margine, FX, correlation, pending orders presenti o execution. Documento `docs/65_A096_PORTFOLIO_STOP_RISK.md`.
+
+
+## Checkpoint aggiornato — 2026-11-25 (A-097)
+
+- A-096 portfolio stop-risk aggregator sottoposto a review statica e hardening A-097: duplicate ticket, mismatch del simbolo snapshot, precisione Decimal esplicita, totale rischio aperto non esposto come completo se anche una posizione non è validata.
+- Bridge sizing->portfolio aggiunto: accetta esclusivamente status `SIZED_CANDIDATE`, stima loss valida e snapshot account corrispondente.
+- Tests authored, NON ESEGUITI. No runtime MT5, backtest, broker execution or live validation.
+- Gate metodologico pre-adapter remains open; no proprietary Pine adapters.
+- Riprendere con review di Risk Engine end-to-end (daily loss/drawdown, pending orders, margin projection, currency conversion, portfolio concentration/correlation) e collegamenti orchestration, senza trasformare readiness in permesso di trading.
