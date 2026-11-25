@@ -2352,3 +2352,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Documento: `docs/56_A087_STATIC_REVIEW_BRIEFING.md`.
 - Commit test `cad16986b31171f064f03ca3546ee168d2ca6165`; documentazione `1be17128e44d1cd7b38a8b58f6edde77b7b873ec`.
 - Nessun test/runtime/import eseguito; correttezza runtime ancora non verificata.
+
+
+## 2026-11-25 — A-088: contratto Decision Assembly preparatorio
+- Definito bridge documentale tra Market Briefing/scenari e assessment ricostruibile: cutoff, coverage, conflitti, trigger/invalidation, lineage e stati di avanzamento.
+- Esclude scoring/voting, probabilità, sizing, execution e adapter proprietari; Risk Engine resta separato e veto-capable.
+- Documento `docs/57_A088_DECISION_ASSEMBLY_CONTRACT.md`; contratto richiamato in docs/17 §32.8.
+- Commit contract `9720e8b58039a09edd20944432ac9c9f490b528f`.
+- Verifiche: review statica documentale; test/runtime non applicabili a questa tranche. Gate metodologico non chiuso.
