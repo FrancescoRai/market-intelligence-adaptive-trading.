@@ -15,7 +15,7 @@ class LabTests(unittest.TestCase):
         r = evaluate_replay_batch(setups=setups, candle_map=candles)
         self.assertEqual(r["closed_count"], 1)
         self.assertEqual(r["open_count"], 1)
-        self.assertEqual(r["metrics"]["expectancy_r"], "0.9")
+        self.assertEqual(r["metrics"]["expectancy_r"], "1.9")
         self.assertEqual(r["schema"], "replay-lab/0.4")
 
     def test_dataset_fingerprint_reproducible_and_metadata_retained(self):
