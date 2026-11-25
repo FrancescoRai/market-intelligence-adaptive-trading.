@@ -2445,3 +2445,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 
 ### A-098 extension — CLI (2026-11-25)
 - CLI command `evaluate-daily-loss-guard` accepts JSON inputs, emits report to stdout and optional file, and returns exit status 0 only for WITHIN_LIMIT (otherwise 2). Inputs remain externally supplied, not verified MT5 snapshots. Parser regression test authored, NOT EXECUTED.
+
+
+## A-098 — Daily loss and drawdown veto (2026-11-25)
+- Added pure deterministic `account_loss_limits.py`: session loss and peak-equity drawdown caps, session-baseline identity and fail-closed input validation.
+- Added regression tests and docs/67. Tests NOT EXECUTED; session baselines/reset clock are caller responsibilities; no execution authorization.
