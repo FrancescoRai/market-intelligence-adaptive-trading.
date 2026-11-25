@@ -2818,3 +2818,10 @@ A-090 aggiunge normalizzazione envelope per assessment a partire da MIE context,
 
 ## A-090 checkpoint — Decision Assessment integrated into analyze-mtf
 The MTF CLI now builds the A-089 envelope from briefing, scenario results and merged evidence graph node IDs/availability; invokes assessment and writes `decision_assessment.json` atomically. CLI summary includes classification/path. Static wiring test authored. Test/runtime still NOT EXECUTED. Methodology adapter gate still open; assessment readiness never authorizes execution. Commit CLI `c6dcea87`, wiring test `645f74a3`, document `cd1afd69`.
+
+
+## Ripresa operativa — A-091
+- Gate portfolio exposure veto-only aggiunto in `src/market_intelligence/portfolio_exposure_gate.py`, test e documento A-091.
+- Verifica snapshot validi/freschi, identità, copertura posizioni, stop verificato e floor margine opzionale.
+- NON aggrega rischio monetario, posizioni correlate, ordini pendenti o impatto del candidato; non è execution/authorization.
+- Test non eseguiti. Continuare verificando schema snapshot, wiring e lacune Risk Engine. Il gate pre-adapter proprietario resta aperto.
