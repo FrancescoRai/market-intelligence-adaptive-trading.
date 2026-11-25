@@ -2810,3 +2810,7 @@ A-089 implementa `src/market_intelligence/decision_assessment.py`, bridge determ
 - Readiness non equivale a Risk approval. No sizing/ordine/execution. Nessun Pine adapter; gate §32.4 aperto.
 - Limite: non è ancora collegato alla CLI; occorre integrare e validare l'envelope e collegarlo ai risk snapshots dopo le review contrattuali.
 - Commit: modulo `921fdf3f`, test `ac6be644`, doc `325cfc3e`, fix `facddfd8`.
+
+
+## Ripresa — A-090
+A-090 aggiunge normalizzazione envelope per assessment a partire da MIE context, briefing e Evidence Graph. Controlla identity/cutoff e richiede node_id e available_at. 3 test authored, non eseguiti. Nessuna CLI wiring/runtime validata. Commit modulo `3775f2ec`, test `162b63d6`, documentazione `eda54dc4`.
