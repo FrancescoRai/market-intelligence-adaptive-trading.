@@ -48,6 +48,10 @@ def build_auction_context(profile_bins: pd.DataFrame, value_migration: pd.DataFr
         cols = ["migration_id", "metric_namespace", "session_name", "previous_profile_id",
                 "current_profile_id", "poc_delta", "poc_migration", "value_area_low_delta",
                 "value_area_high_delta", "value_area_overlap_ratio", "available_at"]
-        result["value_migration"] = migrations[[c for c in cols if c in migrations.columns]].to_dict("records")
+        selected = migrations[[c for c in cols if c in migrations.columns]].copy()
+        if "available_at" in selected.columns:
+            selected["available_at"] = selected["available_at"].map(lambda x: x.isoformat() if hasattr(x, "isoformat") else str(x))
+        selected = selected.astype(object).where(pd.notna(selected), None)
+        result["value_migration"] = selected.to_dict("records")
     result["status"] = "AVAILABLE" if result["profiles"] or result["value_migration"] else "INSUFFICIENT_DATA"
     return result
