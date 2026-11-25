@@ -2870,3 +2870,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Guard not yet connected to persistent session anchor, broker snapshots, kill-switch or orchestration; it is not live protection until integrated and validated.
 - A-097 portfolio aggregator source formatting corrected in the repository; static inspection only, tests not run.
 - Next: audit account/session persistence and risk-policy config; integrate daily-loss + portfolio risk into decision pipeline, with explicit fail-closed status and no live execution.
+
+
+## Checkpoint A-099 — 2026-11-25
+- Implementata composizione fail-closed di assessment, candidate sizing, portfolio stop-risk e daily loss guard: Risk Review Envelope. Tutti i gate devono passare; altrimenti BLOCKED. Nessuna autorizzazione di esecuzione ('NOT_AUTHORIZED').
+- Test authored, NOT EXECUTED. Next: data/session-anchor persistence, integration with CLI/orchestrator, risk-policy validation and a supervised offline workflow. Execution remains gated.
