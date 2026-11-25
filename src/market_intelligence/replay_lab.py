@@ -1,4 +1,4 @@
-"""Batch causal replay with optional explicit cost-model inputs."""
+"""Batch causal replay with optional explicit cost-model inputs and provenance."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -30,6 +30,8 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None):
         raise ReplayLabError("setups list required")
     if not isinstance(candle_map, dict):
         raise ReplayLabError("candle_map required")
+    if dataset_metadata is not None and not isinstance(dataset_metadata, dict):
+        raise ReplayLabError("dataset_metadata must be an object")
 
     outputs = []
     seen_ids = set()
@@ -104,8 +106,22 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None):
     ]
     closed.sort(key=lambda row: _utc_sort_key(row["closed_at"]))
     metrics = evaluate_closed_paper_results(closed)
+    try:
+        canonical = json.dumps(
+            {"setups": setups, "candles": candle_map}, sort_keys=True,
+            separators=(",", ":"), default=str, allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ReplayLabError("replay input cannot be fingerprinted as valid JSON") from exc
+    dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
     return {
-        "schema": "replay-lab/0.4",\n        "dataset_fingerprint": dataset_fingerprint,\n        "dataset_metadata": dataset_metadata or {"status": "UNSPECIFIED", "limitations": ["Source identity and coverage were not supplied."]},
+        "schema": "replay-lab/0.4",
+        "dataset_fingerprint": dataset_fingerprint,
+        "dataset_metadata": dataset_metadata or {
+            "status": "UNSPECIFIED",
+            "limitations": ["Source identity and coverage were not supplied."],
+        },
         "setups_count": len(outputs),
         "closed_count": len(closed),
         "open_count": len(outputs) - len(closed),
