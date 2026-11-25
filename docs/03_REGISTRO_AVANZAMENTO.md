@@ -2369,3 +2369,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Static review ha corretto il riconoscimento dei normali stati non-ACTIVE.
 - Commit: modulo `921fdf3f`, test `ac6be644`, doc `325cfc3e`, fix `facddfd8`.
 - Limite: bridge per envelope normalizzato; integrazione CLI e snapshot risk non ancora realizzati.
+
+
+## 2026-11-25 — A-090 normalized assessment envelope
+- Nuovo `assessment_envelope.py`: adapter sottile per estrarre instrument/cutoff/scenari/briefing ed Evidence Graph nodes in envelope A-089; respinge mismatch identità/cutoff e nodi senza ID/timestamp, senza inventare evidenze.
+- 3 test authored, NON ESEGUITI. Nessun CLI/runtime test.
+- Documento `docs/59_A090_ASSESSMENT_ENVELOPE.md`.
+- Commit: modulo `3775f2ec`, test `162b63d6`, doc `eda54dc4`.
+- Prossimo: review statico dei call-site/schema graph per compatibilità e CLI wiring controllato; non dichiarare integrazione runtime completata.
