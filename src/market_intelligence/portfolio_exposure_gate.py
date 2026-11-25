@@ -41,11 +41,29 @@ def review_portfolio_exposure(
     if exposure.query_status != "SUCCESS" or exposure.coverage != "COMPLETE":
         reasons.append("POSITION_QUERY_OR_COVERAGE_INCOMPLETE")
     positions = exposure.positions
+    if exposure.positions_count is None or exposure.positions_count != len(positions):
+        reasons.append("POSITION_COUNT_MISMATCH")
+    seen_tickets: set[str] = set()
     for p in positions:
         if p.missing_fields:
             reasons.append("POSITION_FIELDS_INCOMPLETE")
+        if not isinstance(p.ticket, str) or not p.ticket.strip():
+            reasons.append("POSITION_TICKET_MISSING")
+        elif p.ticket in seen_tickets:
+            reasons.append("DUPLICATE_POSITION_TICKET")
+        else:
+            seen_tickets.add(p.ticket)
+        if not isinstance(p.symbol, str) or not p.symbol.strip():
+            reasons.append("POSITION_SYMBOL_MISSING")
+        if p.side not in {"LONG", "SHORT"}:
+            reasons.append("POSITION_SIDE_UNKNOWN")
         if p.stop_loss_status != "SET" or p.stop_loss is None:
             reasons.append("OPEN_POSITION_WITHOUT_VERIFIED_STOP")
+        elif p.price_open is not None:
+            if p.side == "LONG" and p.stop_loss >= p.price_open:
+                reasons.append("LONG_STOP_NOT_BELOW_OPEN_PRICE")
+            elif p.side == "SHORT" and p.stop_loss <= p.price_open:
+                reasons.append("SHORT_STOP_NOT_ABOVE_OPEN_PRICE")
         if p.volume is None or p.volume <= 0:
             reasons.append("POSITION_VOLUME_INVALID")
     margin_level = account.margin_level_percent
