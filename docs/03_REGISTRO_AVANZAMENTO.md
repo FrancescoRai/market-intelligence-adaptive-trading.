@@ -2424,3 +2424,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Nuovo calcolo puro `portfolio_stop_risk.py` aggrega rischio stop delle posizioni aperte (distanza prezzo corrente-stop × tick loss value × volume) e rischio candidato fornito dall'upstream sizing.
 - Confronto contro cap esplicito % equity; snapshot e tick value devono essere valid/fresh e coerenti; verifica pending orders assenti esplicitamente; fail-closed se incomplete.
 - Test `tests/test_portfolio_stop_risk.py` authored, NON ESEGUITI. Non stima margine, FX, correlation, pending orders presenti o execution. Documento `docs/65_A096_PORTFOLIO_STOP_RISK.md`.
+
+
+## A-097 — Portfolio risk hardening and sizing bridge (2026-11-25)
+- A-096 static review: duplicate position ticket and instrument-symbol mismatch now fail closed; open-risk total is withheld unless all positions are calculated; Decimal precision set explicitly.
+- Added sizing bridge accepting only SIZED_CANDIDATE with loss estimate and matching account snapshot identity.
+- Regression tests added. NOT EXECUTED; static only. See docs/66_A097_PORTFOLIO_RISK_HARDENING.md.
