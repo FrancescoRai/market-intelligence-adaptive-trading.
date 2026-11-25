@@ -2589,3 +2589,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Aggiunto test per timezone offset normalization e rifiuto timestamp naive; insertion iniziale malformed rilevata staticamente e test file riscritto con source Python valido.
 - Tests authored, NOT EXECUTED. Doc docs/82_A126_A127_UTC_SORT_REGRESSION.md.
 - Commit test A-127 77662b80b5f6773c3ef30a2afab9e83b5c45439; doc e95ce6a0fdd64a8555461ef10a2e649290359852.
+
+
+## A-128 — 25 novembre 2026 — Replay gap/cutoff regressions
+- Aggiunti regression tests per stop-gap LONG e target-gap SHORT: assert exit price al prezzo open e R conseguente (gap beyond level), non fill idealizzato al livello stop/target.
+- Test sul candle pre-cutoff: non influenza l'outcome; chronology dell'intera lista input resta validata.
+- Test authored, NOT EXECUTED; OHLC approximation, no runtime/broker/MT5 verification.
+- Doc docs/83_A128_REPLAY_GAP_CUTOFF_TESTS.md. Commit tests 84755942c6233bd2f17a6b16b63fa86df1cb0f73; doc 44c341ebb052119a2eb28f524c89116ad2dfb938.
