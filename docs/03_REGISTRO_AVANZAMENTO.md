@@ -2508,3 +2508,13 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Nuovo bridge deterministico `candidate_provenance.py`: collega assessment ID/hash, scenario, instrument, cutoff e riferimenti evidenza al candidato; valida identità e causalità point-in-time.
 - Hash di provenance, esplicito paper-only e trading unauthorized. Test authored, NOT EXECUTED; non ancora wiring automatico.
 - Documento `docs/73_A109_CANDIDATE_PROVENANCE_BRIDGE.md`.
+
+
+## A-110/A-111 — Provenance candidate integration e supervised paper workflow (25 novembre 2026)
+- Hardening A-109: cutoff assessment e timestamp evidence obbligatori timezone-aware; input identity fields required; recorded_at non antecedente al cutoff; evidence causalmente disponibile; envelope schema v0.2.
+- A-110: candidate_provenance_integration.py crea candidate persistente tramite CandidateStore soltanto da provenance v0.2 con safety flags validi. Test authored.
+- A-111: paper_candidate_activation.py richiede review esplicita e status READY_FOR_PAPER, provenance paper-only, e transizione controllata PAPER_ACTIVE. Non costituisce fill simulation o autorizzazione broker.
+- Docs: docs/74 e docs/75.
+- Tests authored, NON EXECUTED; runtime, integrazione, MT5, backtest e paper execution non verificati.
+- Commit: A-109 hardening module 4cfe7b71058728343601da1a0d268ab8fa4216f0; test 4e29a76db5cb45a57ec5c7414c042e19457d6a0b. A-110 module ea0cf5a58459910351458dff4858458ada6ea222; test 16bbce016f55402ec950b4a2b05dfdadbe7919e9; doc bc0d1e08df1b6f92dde4d6aa2557b7d5b2193477. A-111 module 88f853cd5650421d45549fffd95fe060e3416b93; test 229ae3e6aecb8941c5aac943a412336f064e9b91; doc 3f95e8c6bcce96584a8d8e3596021cbd87c27ddc.
+- Next: cross-review contracts; build deterministic causal replay from candle inputs and explicit rule definitions; outcome/cost attribution and integration validation.
