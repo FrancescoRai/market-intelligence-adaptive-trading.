@@ -3023,3 +3023,8 @@ Replay Lab now supports an opt-in preflight gate using supplied normalized OHLC 
 ## Continuità — checkpoint A-134–A-138 (25 novembre 2026)
 
 Nuovi componenti su main: provenance/lineage manifest, explicit-calendar gap classification, integrated dataset pipeline, replay gated entry point e regression slice. Consultare Registro e docs/89–93. Tests authored but NOT EXECUTED. Il pipeline non è ancora collegato alla CLI MT5 o storage persistente; legacy Replay Lab resta opt-in preflight. Prima prossima tranche: verifica locale eseguibile/syntax/test suite, correggere difetti, persistenza lineage e wiring ingestion. Non attivare trading live.
+
+
+## Checkpoint A-139–A-140
+
+Lineage hash verification and safe JSON manifest export added (docs/94–95). Test code authored, NOT EXECUTED. These tools are not yet wired into MT5 ingestion or durable database persistence.
