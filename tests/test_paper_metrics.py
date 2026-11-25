@@ -11,3 +11,13 @@ class PaperMetricTests(unittest.TestCase):
  def test_missing_closed_outcome_rejected(self):
   with self.assertRaises(ValueError):evaluate_closed_paper_results([{"status":"CLOSED"}])
 if __name__=="__main__":unittest.main()
+
+ def test_expanded_aggregates_and_streaks(self):
+  m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":2},{"status":"CLOSED","outcome_r":1},{"status":"CLOSED","outcome_r":-1},{"status":"CLOSED","outcome_r":-2},{"status":"CLOSED","outcome_r":-0.5},{"status":"CLOSED","outcome_r":0},{"status":"CLOSED","outcome_r":3}])
+  self.assertEqual(m.gross_profit_r,Decimal("6"));self.assertEqual(m.gross_loss_r,Decimal("3.5"))
+  self.assertEqual(m.average_win_r,Decimal("2"));self.assertEqual(m.average_loss_r,Decimal("-1.166666666666666666666666667"))
+  self.assertEqual(m.largest_win_r,Decimal("3"));self.assertEqual(m.largest_loss_r,Decimal("-2"))
+  self.assertEqual(m.consecutive_losses_max,3);self.assertEqual(m.consecutive_wins_max,2)
+ def test_undefined_win_loss_metrics_are_none(self):
+  m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":1}])
+  self.assertIsNone(m.average_loss_r);self.assertIsNone(m.largest_loss_r);self.assertIsNone(m.profit_factor)
