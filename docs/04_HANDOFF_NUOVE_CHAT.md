@@ -2704,3 +2704,11 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Documentazione: `docs/46_INITIAL_BALANCE_EXTENSION_TRACKER.md`; registro aggiornato.
 - Non integrato ancora nella CLI, Evidence Graph o Market State. Non eseguiti import, test, lint, runtime, replay, backtest, Actions o MT5.
 - Continuare con integrazione controllata e test dedicati; non aprire gate metodologico Pine né implementare adapter proprietari.
+
+
+## Checkpoint 2026-11-25 — A-076
+- Market State exposes `initial_balance_extensions` filtered by causal `available_at` cutoff and includes explicit uncertainty text.
+- Evidence Graph registry includes source collection `initial_balance_extensions` (node type INITIAL_BALANCE_EXTENSION, identity extension_id).
+- Tests added: 2 for Market State causal filtering/required availability; 1 graph registry test. NOT EXECUTED.
+- Commits: `0f6390a0cb4a35a85cc6a49a54ce0302090fc229`, `3cdb2ba93e16147f926700074152a33b7f4efff7`, `61fc3c6230960396ec98f668ebccbe9c7aeb7032`, `24a1f8cf758e377a7a871003e8861a5397f3de6a`.
+- Still not CLI/orchestrator wired; next step: complete command analyze orchestration for profile/TPO/IB/extension pipeline after reviewing call sites, then developing value migration.
