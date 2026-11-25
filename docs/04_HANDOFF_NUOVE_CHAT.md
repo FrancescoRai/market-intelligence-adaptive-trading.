@@ -3055,3 +3055,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-147 — Parquet persistence postconditions
 
 `cmd_sync` now requires a nonempty output-path list and verifies each reported file exists before manifest creation or cursor progression. Documented in `docs/102_A147_SYNC_PERSISTENCE_POSTCONDITION.md`. Readability, durability, idempotency and crash recovery remain unverified.
+
+
+## A-148/A-149 handoff
+- Replay archive loader added (Parquet + checked sidecar, recomputed fingerprint, manifest consistency and replay preflight). No trading authorization; tests NOT EXECUTED.
+- Cost-model edge-case tests authored: zero, invalid inputs, nonfinite and cost >1R. Inputs remain assumptions, not broker-calibrated.
+- Next: A-150 integrated test/syntax audit; local test execution on Windows with project dependencies, resolve failures; archive recovery/idempotency tests; further wire replay gate into operational CLI. Live MT5 execution remains prohibited/unvalidated.
