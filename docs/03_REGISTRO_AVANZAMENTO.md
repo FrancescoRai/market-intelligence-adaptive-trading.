@@ -2477,3 +2477,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Commit CLI: `5eb07175a58f6de78650c0d35f47d839235cf993`; input guard: `cbf1c12f3eb539fb9aea08327d07fca39f370dde`; bridge cleanup: `24354fe6eddbad2973cffb14f2ce3e2f73e62479`.
 - Test NON eseguiti; runtime CLI, Windows, SQLite recovery e MT5 non verificati.
 - Limite: la CLI non esegue ancora valutazione integrata loss/drawdown né assemblaggio decisionale; prossima tranche collega baseline evaluation al report guard senza order path.
+
+
+## 2026-11-25 — A-103 CLI risk guard evaluation
+- Esposto `evaluate-risk-baseline`: recupera il baseline persistente per account/date e delega al bridge A-101 daily-loss/drawdown evaluator.
+- Input limiti e current equity espliciti; baseline assente o mismatched produce fail-closed. Output dichiara `trading_authorized=false`; il comando non genera ordini né candidate trade.
+- Test authored `tests/test_persisted_baseline_cli.py` per baseline missing/fail-closed. Test NON ESEGUITI.
+- Commit CLI: `f4cdd1d7436a4d2d2578d7f5b15e3f687735fa5b`; test: `5e3808cb12e2d50694655d2e62a8b0c85154a0ab`.
+- Limiti: input non ancora collegato a snapshot broker verificato; parametri risk sono forniti manualmente; non certifica readiness del sistema.
