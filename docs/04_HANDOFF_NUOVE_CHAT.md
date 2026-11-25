@@ -2971,3 +2971,7 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## A-118 checkpoint
 - Static hardening ties the A-114 cost estimate's stop distance exactly to the replay entry-stop distance; mismatch rejected. Regression tests authored, NOT EXECUTED.
 - Next: source/timeframe/candle snapshot provenance, complete dataset assembly and end-to-end replay reporting; preserve holdout and paper-only safeguards.
+
+
+## A-119 checkpoint
+- Static arithmetic review corrected A-116 cost-integration fixture expected net R (+2R gross, 0.4R costs, +1.6R net). Test authored, NOT EXECUTED.
