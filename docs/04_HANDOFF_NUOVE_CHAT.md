@@ -2793,3 +2793,11 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Documento: `docs/56_A087_STATIC_REVIEW_BRIEFING.md`.
 - Commit test `cad16986b31171f064f03ca3546ee168d2ca6165`; documentazione `1be17128e44d1cd7b38a8b58f6edde77b7b873ec`.
 - Nessun test/runtime/import eseguito; correttezza runtime ancora non verificata.
+
+
+## Aggiornamento 2026-11-25 — continuità sviluppo
+- A-087: static review briefing e correzione aspettativa gate nel test; test NON eseguito. Documento docs/56.
+- A-088: Decision Assembly contract preparatorio, docs/57 e richiamo docs/17 §32.8. Nessun codice decisionale o adapter proprietario aggiunto.
+- Gate pre-adapter Pine ancora NON CHIUSO; sono ammesse primitive source-agnostic e infrastruttura comune come chiarito docs/17 §32.4.
+- Prima di codificare il bridge: verificare shapes scenario, Decision Memory, Forecast Ledger e Risk contract; definire fixture/test deterministici (non eseguirli sotto vincolo attuale).
+- Non assumere test/runtime passati; nessun live, backtest operativo o order permission.
