@@ -5,3 +5,5 @@
 - Added `evaluate_portfolio_stop_risk_from_sizing`: consumes only a `SIZED_CANDIDATE` result, validates candidate loss estimate and account snapshot identity, then delegates to the aggregator. Does not bypass sizing.
 - Added regression tests for duplicate tickets, instrument symbol mismatch, rejected sizing result, and snapshot mismatch.
 - Tests NOT EXECUTED; static changes only. Pending orders remain explicitly excluded unless their absence is verified. Still not execution authorization.
+
+- Added stable JSON-friendly report serialization ('portfolio-stop-risk-1'), preserving Decimal values as strings, and a regression test. Tests remain NOT EXECUTED.
