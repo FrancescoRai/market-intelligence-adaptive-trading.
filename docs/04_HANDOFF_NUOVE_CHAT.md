@@ -3033,3 +3033,8 @@ Lineage hash verification and safe JSON manifest export added (docs/94–95). Te
 ## A-141
 
 MT5 `miat sync` now uses dataset pipeline and sidecar manifest lineage before cursor advance. See docs/96. Runtime and tests not executed; next verify source syntax, tests, manifest failure/recovery behavior, then persistent lineage integration.
+
+
+## A-142–A-144 checkpoint
+
+Checked sidecar loader, internal manifest consistency and sync read-back verification before cursor advancement added. See docs/97–99. Runtime/tests not executed; next work should prioritize executable validation and crash/failure recovery, not add more isolated modules.
