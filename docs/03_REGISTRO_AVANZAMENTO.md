@@ -2674,3 +2674,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-149 — Cost model regression
 - Regression tests su zero cost, metadati invalidi, input non finite/negative e costi superiori a 1R. Convention esplicita: spread/slippage tick ROUND-TRIP e commissione round-trip; evitare doppio conteggio nei caller.
 - Test authored, NON ESEGUITI; assumptions non broker-calibrated. Doc `docs/104_A149_COST_MODEL_REGRESSION.md`.
+
+
+## A-150–A-151 — Replay freshness and cost-spec integration (25 novembre 2026)
+- A-150 preflight now blocks max-age policy without explicit timezone-aware `now`, and rejects negative/nonfinite limits. Regression tests authored, NOT EXECUTED. Doc `docs/105_A150_REPLAY_FRESHNESS_GATE.md`.
+- A-151 Replay Lab cost_spec regression tests: cost assumptions are recorded, stop distance must match entry-stop geometry, incomplete spec and dual cost inputs rejected. Tests authored, NOT EXECUTED. Doc `docs/106_A151_REPLAY_COST_SPEC_INTEGRATION.md`.
+- Static repository checks only; no local test/runtime verification. Next: recovery/idempotency tests, durable archive integration, wider regression and Windows/MT5 validation.
