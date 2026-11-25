@@ -2583,3 +2583,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Review statica fixture Replay Lab: 2R gross reward meno 0.1R costi = 1.9R; expected 0.9R era errato. Assertion corretta.
 - Tests authored, NOT EXECUTED. Doc docs/81_A125_REPLAY_EXPECTANCY_FIXTURE.md.
 - Commit test 9f578f44ffbd9b9a80edc7d0a62dc152c12d98e3; doc 8f3a84c6207a1a7bc63acd24026d529d42deef77.
+
+
+## A-126/A-127 — UTC sort regression coverage
+- Aggiunto test per timezone offset normalization e rifiuto timestamp naive; insertion iniziale malformed rilevata staticamente e test file riscritto con source Python valido.
+- Tests authored, NOT EXECUTED. Doc docs/82_A126_A127_UTC_SORT_REGRESSION.md.
+- Commit test A-127 77662b80b5f6773c3ef30a2afab9e83b5c45439; doc e95ce6a0fdd64a8555461ef10a2e649290359852.
