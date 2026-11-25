@@ -2732,3 +2732,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added docs 110 (program registry) and 111 (multidisciplinary end-to-end acceptance/research sprint framework).
 - Module commit `f4ba37b8ae235c8283be41fbadf5b627b2f0b246`; test `797750a45fb22db73699b506fce14f5a147a3e5d`; doc110 `7d7279dc565b07924f4891e0fd1c1f7a54220fcf`; doc111 `c41b53dd7b5dea2d48dea5f64424f89d752e9752`.
 - Registro/Handoff must not imply packages are implemented: registry is PLANNED_NOT_VERIFIED, execution unauthorized.
+
+
+## 2026-11-26 — A-161: Build-program DAG integrity
+- Il build-program ora calcola un ordine topologico deterministico, profondità delle dipendenze e longest dependency path (critical path) dai package effettivi, invece di mantenere un percorso manuale potenzialmente incoerente.
+- Rileva cicli nel grafo e blocca il report; conserva fail-closed e execution_authorized=false.
+- Test aggiunti per topological order, cycle detection e report vuoto.
+- Test non eseguiti: richiede runtime locale.
+- Commit codice: 388f5d2e53aa4ad5347d40f4ddf115eff454869d; test: eb0406ddf4bfdd9f8c8c8ccc8f3475290d00ffd3.
