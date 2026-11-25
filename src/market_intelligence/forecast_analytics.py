@@ -49,13 +49,18 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
                 indeterminate_records += 1
 
         evaluation_hash = hashlib.sha256(_canonical(forecast["evaluation"])).hexdigest()
+        # Keep instrument and timeframe isolated to avoid misleading pooled statistics.
         group_key = (
             forecast["record_type"],
+            forecast["instrument"],
+            forecast["timeframe"],
             _scenario_id(forecast),
             evaluation_hash,
         )
         group = groups.setdefault(group_key, {
             "record_type": forecast["record_type"],
+            "instrument": forecast["instrument"],
+            "timeframe": forecast["timeframe"],
             "scenario_id": _scenario_id(forecast),
             "evaluation": forecast["evaluation"],
             "forecast_count": 0,
@@ -89,7 +94,7 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
             group["indeterminate_count"] += 1
 
     rendered_groups = []
-    for key in sorted(groups, key=lambda item: (item[0], item[1] or "", item[2])):
+    for key in sorted(groups, key=lambda item: (item[0], item[1], item[2], item[3] or "", item[4])):
         group = groups[key]
         sample_count = group["condition_sample_count"]
         group["observed_condition_match_fraction"] = (
