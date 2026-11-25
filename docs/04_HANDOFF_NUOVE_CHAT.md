@@ -2875,3 +2875,6 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## Checkpoint A-099 — 2026-11-25
 - Implementata composizione fail-closed di assessment, candidate sizing, portfolio stop-risk e daily loss guard: Risk Review Envelope. Tutti i gate devono passare; altrimenti BLOCKED. Nessuna autorizzazione di esecuzione ('NOT_AUTHORIZED').
 - Test authored, NOT EXECUTED. Next: data/session-anchor persistence, integration with CLI/orchestrator, risk-policy validation and a supervised offline workflow. Execution remains gated.
+
+
+- A-098 CLI extension: `evaluate-daily-loss-guard --input FILE [--output FILE]` added. Exit 0 only if guard WITHIN_LIMIT; non-pass returns 2. Input is manually supplied JSON, not live verified snapshot. Parser test authored, NOT EXECUTED.
