@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.market_intelligence.auction_context import build_auction_context
+from market_intelligence.auction_context import build_auction_context
 
 
 def test_auction_context_reports_price_location_and_filters_future_profiles():
