@@ -2712,3 +2712,12 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Tests added: 2 for Market State causal filtering/required availability; 1 graph registry test. NOT EXECUTED.
 - Commits: `0f6390a0cb4a35a85cc6a49a54ce0302090fc229`, `3cdb2ba93e16147f926700074152a33b7f4efff7`, `61fc3c6230960396ec98f668ebccbe9c7aeb7032`, `24a1f8cf758e377a7a871003e8861a5397f3de6a`.
 - Still not CLI/orchestrator wired; next step: complete command analyze orchestration for profile/TPO/IB/extension pipeline after reviewing call sites, then developing value migration.
+
+
+## 2026-11-25 — A-077: integrazione CLI IB extensions
+
+- `analyze-features` calcola ora le estensioni Initial Balance quando IB è disponibile, collegandole all'Evidence Graph e Market State.
+- Output Parquet dedicato `initial_balance_extensions.parquet` e conteggio nel report CLI.
+- Multipli predefiniti 0.5/1.0/1.5/2.0; solo IB COMPLETE e barre completate, cutoff causale.
+- Documentazione: `docs/47_A077_INITIAL_BALANCE_EXTENSION_PIPELINE.md`.
+- Test e runtime NON eseguiti.
