@@ -496,3 +496,18 @@ def test_market_state_exposes_initial_balance_and_flags_developing_status():
     assert len(snapshot["initial_balance"]) == 1
     assert snapshot["initial_balance"][0]["status"] == "DEVELOPING"
     assert any("Initial Balance is developing" in item for item in snapshot["uncertainties"])
+
+def test_market_state_exposes_causal_initial_balance_extensions():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    bars = pd.DataFrame({"time": times, "open": [1, 2, 3], "high": [2, 3, 4], "low": [0, 1, 2], "close": [1.5, 2.5, 3.5]})
+    extensions = pd.DataFrame([{"extension_id": "known", "available_at": times[1], "extension_multiple": 1.0, "up_reached": True}, {"extension_id": "future", "available_at": times[2] + pd.Timedelta(minutes=1), "extension_multiple": 2.0, "up_reached": False}])
+    snapshot = build_market_state(bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), instrument="NQ", as_of=times[2].isoformat(), initial_balance_extensions=extensions)
+    assert [r["extension_id"] for r in snapshot["initial_balance_extensions"]] == ["known"]
+    assert any("extensions are descriptive OHLC" in u for u in snapshot["uncertainties"])
+
+
+def test_market_state_rejects_extension_without_available_at():
+    times = pd.date_range("2026-01-01", periods=3, freq="15min", tz="UTC")
+    bars = pd.DataFrame({"time": times, "open": [1, 2, 3], "high": [2, 3, 4], "low": [0, 1, 2], "close": [1.5, 2.5, 3.5]})
+    with pytest.raises(ValueError, match="require available_at"):
+        build_market_state(bars, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), instrument="NQ", initial_balance_extensions=pd.DataFrame([{"extension_id": "missing"}]))
