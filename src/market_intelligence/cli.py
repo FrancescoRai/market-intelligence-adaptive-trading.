@@ -1744,7 +1744,13 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
             return 1
     else:
         context["forecast_ledger"] = {"status": "NOT_REQUESTED", "records": []}
-    from .market_briefing import build_market_briefing\n    context["market_briefing"] = build_market_briefing(context)\n    briefing_target = settings.market_data_dir / "features" / safe_symbol / "market_briefing.json"\n    briefing_target.write_text(json.dumps(context["market_briefing"], indent=2, ensure_ascii=False), encoding="utf-8")\n    target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
+    from .market_briefing import build_market_briefing
+    context["market_briefing"] = build_market_briefing(context)
+    briefing_target = settings.market_data_dir / "features" / safe_symbol / "market_briefing.json"
+    briefing_temp = briefing_target.with_suffix(briefing_target.suffix + ".tmp")
+    briefing_temp.write_text(json.dumps(context["market_briefing"], indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    briefing_temp.replace(briefing_target)
+    target = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
     write_multi_timeframe_context(context, target)
     print(json.dumps({
         "status": "SUCCESS", "instrument": args.symbol, "as_of": context["as_of"],
