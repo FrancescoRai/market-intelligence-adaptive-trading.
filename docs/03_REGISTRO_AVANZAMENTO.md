@@ -2385,3 +2385,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Documento `docs/59_A090_DECISION_ASSESSMENT_CLI_INTEGRATION.md`. Commit CLI `c6dcea87`, test wiring `645f74a3`, doc `cd1afd69`.
 - Test NON ESEGUITI; nessuna verifica runtime, CLI, replay, backtest o MT5. Gate pre-adapter ancora aperto.
 - Caveat statico: dipende dalla forma effettiva dei nodi graph e dagli stati gate upstream; va verificato esecutivamente prima dell'uso operativo.
+
+
+## 2026-11-25 — A-091 Portfolio Exposure pre-review gate
+- Implementato `portfolio_exposure_gate.py`: gate conservativo su snapshot account e posizioni, verifica validità/freschezza, identità broker/server/account, copertura completa, campi posizione, stop protettivo verificato e floor margine opzionale.
+- Risultato REVIEWABLE/BLOCKED con reason codes e ID snapshot. Veto-only: nessun calcolo rischio aggregato, esposizione ordini pendenti, correlazioni o sizing; non autorizza operazioni.
+- Test `tests/test_portfolio_exposure_gate.py` aggiunti, NON ESEGUITI. Runtime non verificato.
+- Commit codice `afb00b03fda868744cfc0e527a929a9654a973d2`; test `581e0fdd8737710f0e6ba5e4b049d04d061d5f4d`; documento `b7cfb0aed360d70033dd85270f70b1241b2d0fd2`.
+- Prossimo: validare staticamente la costruzione degli snapshot e collegare gate solo al percorso di review, senza passaggio automatico verso ordini.
