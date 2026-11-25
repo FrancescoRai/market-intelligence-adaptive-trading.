@@ -2721,3 +2721,12 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Multipli predefiniti 0.5/1.0/1.5/2.0; solo IB COMPLETE e barre completate, cutoff causale.
 - Documentazione: `docs/47_A077_INITIAL_BALANCE_EXTENSION_PIPELINE.md`.
 - Test e runtime NON eseguiti.
+
+
+## 2026-11-25 — A-078: Value Migration descrittiva
+
+- Nuovo modulo `src/market_intelligence/value_migration.py`: confronta profili consecutivi per strumento/sessione/namespace, misura delta POC, spostamenti VA e overlap della value area, mantenendo TPO e volume separati.
+- Pipeline CLI: `analyze-features` genera `value_migration.parquet`, include conteggio e Evidence Graph collection.
+- Test `tests/test_value_migration.py` (4 casi) scritti, NON ESEGUITI.
+- Documento `docs/48_A078_VALUE_MIGRATION.md`.
+- Nessun runtime/test/backtest/MT5 eseguito.
