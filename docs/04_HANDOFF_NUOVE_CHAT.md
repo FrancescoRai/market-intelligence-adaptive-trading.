@@ -2975,3 +2975,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 
 ## A-119 checkpoint
 - Static arithmetic review corrected A-116 cost-integration fixture expected net R (+2R gross, 0.4R costs, +1.6R net). Test authored, NOT EXECUTED.
+
+
+## A-120 checkpoint — Replay Lab ordering integrity
+- Replay Lab rifiuta setup IDs duplicati nel batch e normalizza i timestamp dei risultati CLOSED a UTC prima del calcolo metriche, prevenendo ordinamento lessicale errato in presenza di offset diversi. Schema replay-lab/0.3.
+- Regression test authored, NON ESEGUITO. Runtime e backtest NON VERIFICATI.
+- Documento: docs/78_A120_REPLAY_LAB_ORDERING_INTEGRITY.md.
+- Next: integrazione provenance/dataset completeness e robustezza cross-workflow; non attivare trading live.
