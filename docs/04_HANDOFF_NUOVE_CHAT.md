@@ -2903,3 +2903,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - `risk_baseline_evaluation.py` passes a matching persisted baseline to the existing account loss/drawdown evaluator; missing baseline or account/session mismatch fails closed.
 - Tests authored `tests/test_risk_baseline_evaluation.py`, NOT EXECUTED. No broker/runtime validation.
 - Document `docs/70_A101_BASELINE_EVALUATION_BRIDGE.md`.
+
+
+## Checkpoint operativo aggiornato — 25 novembre 2026 (A-102)
+- A-100 baseline persistence e A-101 evaluation bridge; A-102 CLI esplicita `risk-baseline initialize|observe|show`.
+- Uso: `miat risk-baseline initialize --database PATH --account-scope SCOPE --session-date YYYY-MM-DD --equity VALUE --observed-at ISO_TIMESTAMP`; `observe` richiede gli stessi parametri; `show` non richiede equity/timestamp. SCOPE e session-date devono essere definiti dall'operatore. Non usare come automatismo di trading.
+- Nessuna autorizzazione ordini, live execution o broker fetch. Il prossimo lavoro: evaluation/report guard integrato, snapshot provenance e test.
+- Test e runtime restano NON ESEGUITI.
