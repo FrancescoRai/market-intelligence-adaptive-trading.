@@ -663,3 +663,27 @@ class SQLiteStore:
                 "sync_cursors": db.execute("SELECT COUNT(*) FROM sync_cursors").fetchone()[0],
                 "market_state_snapshots": db.execute("SELECT COUNT(*) FROM market_state_snapshots").fetchone()[0],
             }
+
+    def record_sync_and_advance_cursor(self, values: tuple, *, source: str, symbol: str, timeframe: str, last_closed_bar_time: str, updated_at: str, advance_cursor: bool) -> None:
+        """Atomically record a sync attempt and optionally advance its cursor."""
+        with sqlite3.connect(self.path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                """INSERT INTO data_sync_runs (
+                    source, symbol, timeframe, requested_bars, received_bars,
+                    first_timestamp, last_timestamp, output_path, status, error,
+                    started_at, completed_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""", values,
+            )
+            if advance_cursor:
+                db.execute(
+                    """INSERT INTO sync_cursors
+                       (source, symbol, timeframe, last_closed_bar_time, updated_at)
+                       VALUES (?,?,?,?,?)
+                       ON CONFLICT(source, symbol, timeframe) DO UPDATE SET
+                       last_closed_bar_time=excluded.last_closed_bar_time,
+                       updated_at=excluded.updated_at
+                       WHERE excluded.last_closed_bar_time >= sync_cursors.last_closed_bar_time""",
+                    (source, symbol, timeframe, last_closed_bar_time, updated_at),
+                )
+            db.commit()
