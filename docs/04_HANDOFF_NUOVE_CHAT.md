@@ -2830,3 +2830,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## A-092 static hardening
 - Decision Assessment ora rifiuta implicitamente l'interpretazione NO_ACTION di stati scenario sconosciuti: operator review fail-closed.
 - Regression test authored (non eseguito). Documento A-092 nel repository.
+
+
+## A-093 — No-active assessment precedence hardening (2026-11-25)
+- Corretto edge case: in assenza di scenario ACTIVE, gate briefing/evidenze invalidi non possono più essere classificati NO_ACTION; ora ASSESSMENT_BLOCKED. NO_ACTION rimane solo per contesto valido senza scenario attivo. Multipli ACTIVE e stati malformed/unknown restano REQUIRES_OPERATOR_REVIEW.
+- Due test regressione aggiunti (future evidence e gate unresolved), NON ESEGUITI. Static-only; nessuna verifica runtime/CLI.
+- Documento `docs/62_A093_NO_ACTIVE_ASSESSMENT_PRECEDENCE.md`. Commit codice `4e04827672c03c856ec5b4f61c36df6375f9a613`, test `b349b1ceefd9aec740bf135a68ee222a080592e8`, doc `04b0905fa5773371da584557b4d297c9dff9a3bb`.
