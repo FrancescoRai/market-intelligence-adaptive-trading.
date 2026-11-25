@@ -19,8 +19,10 @@ def _position(stop="SET", missing=()):
                           missing_fields=tuple(missing), volume=Decimal("1"))
 
 
-def _exposure(positions=(), coverage="COMPLETE", query="SUCCESS"):
-    return SimpleNamespace(envelope=_snap(id="pos"), positions=tuple(positions),
+def _exposure(positions=(), coverage="COMPLETE", query="SUCCESS", count=None):
+    positions = tuple(positions)
+    return SimpleNamespace(envelope=_snap(id="pos"), positions=positions,
+                           positions_count=len(positions) if count is None else count,
                            coverage=coverage, query_status=query)
 
 
@@ -51,3 +53,26 @@ def test_margin_floor_blocks_below_threshold():
     result = review_portfolio_exposure(_account(), _exposure(),
                                       minimum_margin_level_percent=Decimal("600"))
     assert "MARGIN_LEVEL_BELOW_POLICY_FLOOR" in result.reason_codes
+
+
+def test_position_count_mismatch_blocks():
+    result = review_portfolio_exposure(_account(), _exposure(count=1))
+    assert result.status == "BLOCKED"
+    assert "POSITION_COUNT_MISMATCH" in result.reason_codes
+
+
+def test_long_stop_wrong_side_blocks():
+    position = _position()
+    position.side = "LONG"
+    position.price_open = Decimal("9")
+    position.stop_loss = Decimal("10")
+    result = review_portfolio_exposure(_account(), _exposure([position]))
+    assert "LONG_STOP_NOT_BELOW_OPEN_PRICE" in result.reason_codes
+
+
+def test_duplicate_position_tickets_block():
+    first = _position()
+    second = _position()
+    first.ticket = second.ticket = "same-ticket"
+    result = review_portfolio_exposure(_account(), _exposure([first, second]))
+    assert "DUPLICATE_POSITION_TICKET" in result.reason_codes
