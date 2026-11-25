@@ -21,3 +21,10 @@ class PaperMetricTests(unittest.TestCase):
   m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":1}])
   self.assertIsNone(m.average_loss_r);self.assertIsNone(m.largest_loss_r);self.assertIsNone(m.profit_factor)
 if __name__=="__main__":unittest.main()
+
+ def test_timezone_offsets_are_compared_in_utc(self):
+  rows=[
+   {"status":"CLOSED","outcome_r":1,"closed_at":"2026-01-01T10:00:00+02:00"},
+   {"status":"CLOSED","outcome_r":-1,"closed_at":"2026-01-01T09:30:00+01:00"},
+  ]
+  with self.assertRaises(ValueError):evaluate_closed_paper_results(rows)
