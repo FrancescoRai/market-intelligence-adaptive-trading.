@@ -82,3 +82,9 @@ def test_briefing_counts_conflicting_timeframe_directions_without_vote():
     assert counts['BULLISH'] == 1
     assert counts['BEARISH'] == 1
     assert result['structure']['conflicting_directional_timeframes'] is True
+
+def test_briefing_completeness_requires_review_when_timeframes_conflict():
+    result = build_market_briefing(_context())
+    gate = next(item for item in result['review_gates'] if item['id'] == 'TIMEFRAME_DIRECTION_CONFLICT')
+    assert gate['status'] == 'REVIEW_REQUIRED'
+    assert result['context_completeness'] == 'CONTEXT_REQUIRES_REVIEW'
