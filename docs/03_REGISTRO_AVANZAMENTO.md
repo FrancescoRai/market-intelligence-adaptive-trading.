@@ -2527,3 +2527,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Limiti: OHLC approximation, niente tick-level/fill engine, cost model solo parametro costs_r, niente broker/runtime/backtest validation.
 - Commit: replay module 3b38f33b1e3c24bc72b90c6777f57e861f33914b; test 6f2877d369247ff91a47b1e7098d2f2552b483e3; doc 4b168244ceded6e08de5e2ffd0fa66f57eba2846. Replay lab module 286ae77fe369ba2f14ab0f59a908c06a2587de54; test c756928cea0a5fd79cb1a5c1a5a3dc522b8afe17; doc 612753590a3e042952fa2e180382a76aa4666a81; chronological fix 73b4c0779ffebefa635b0d86e4fd3076f458a803.
 - Next: model costs with instrument metadata and explicit data provenance; validation splits and robustness analysis, avoiding lookahead and optimizing on test samples.
+
+
+## A-114/A-115 — Cost Model e dataset splitting (25 novembre 2026)
+- A-114: calculator round-trip costs cash/R da spread/slippage ticks, commissioni, tick size/value, stop distance e volume; input manuali espliciti e no conversione FX. Test authored.
+- A-115: split chronologico train/validation/test dei CLOSED outcome, timezone e timestamp unici, nessun shuffle; partition default 60/20/20. Nessun tuning.
+- Docs docs/78 e docs/79. Test NON EXECUTED; nessuna calibrazione broker, runtime o validazione statistica.
+- Commits cost module 8068bb373fcbb129107d76fd30cb602f85feaf7c; test ae4ac8436603844c87c0d9f3e30f13edebfe096e; doc 9d35c19e0040244434a3391b4e2d5643c19dee61. Split module 60b87a53928cf037693f6df8fde06735d867b795; test 159ad433de3519576a6af473eeacb7d4d0db3117; doc 5614c4f368d69a8c7ba6c60e7da3f0d512776b31.
+- Next: integrate cost estimates into replay pipeline using explicit metadata, causal robustness evaluation and feature coverage/reliability controls.
