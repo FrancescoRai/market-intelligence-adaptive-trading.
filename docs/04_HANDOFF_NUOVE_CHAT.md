@@ -2966,3 +2966,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Chronological partition evaluation reports descriptive train/validation/test metrics and declares test held-out/no tuning. Statistical validation is NOT ESTABLISHED.
 - Tests authored but NOT EXECUTED; no local runtime or MT5 verification.
 - Next: integrate dataset provenance/source completeness metadata, preconditions and cross-workflow CLI; conduct static review of replay/cost/split assumptions; add robustness summaries without tuning against held-out data.
+
+
+## A-118 checkpoint
+- Static hardening ties the A-114 cost estimate's stop distance exactly to the replay entry-stop distance; mismatch rejected. Regression tests authored, NOT EXECUTED.
+- Next: source/timeframe/candle snapshot provenance, complete dataset assembly and end-to-end replay reporting; preserve holdout and paper-only safeguards.
