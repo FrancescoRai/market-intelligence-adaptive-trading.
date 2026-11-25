@@ -12,7 +12,7 @@ def sample():
 def write_archive(tmp_path,frame):
  p=tmp_path/"bars.parquet"; frame.to_parquet(p)
  assembled,am=assemble_ohlc_chunks([frame],symbol="EURUSD",timeframe="M1")
- lineage=build_lineage_manifest(dataset_fingerprint=am["fingerprint_sha256"],sources=[{"source_id":"test","content_hash":"a"*64}],transformations=[],retrieved_at="2026-11-24T10:02:00Z")
+ lineage=build_lineage_manifest(dataset_fingerprint=am["fingerprint_sha256"],sources=[{"source_id":"test","content_sha256":"a"*64}],transformations=[],retrieved_at="2026-11-24T10:02:00Z")
  from market_intelligence.dataset_integrity import inspect_dataset
  integ=inspect_dataset(assembled,"M1").to_dict()
  manifest={"schema":"dataset-pipeline/0.1","assembly":am,"integrity":integ,"lineage":lineage,"ready":True}
