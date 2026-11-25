@@ -2709,3 +2709,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc: `docs/106_A155_FORECAST_ANALYTICS_GROUP_ISOLATION.md`.
 - Commit codice: `adaaf98b0880facd0ceebafaee5da79ecc5204e0`; test: `b1aa247f8c344b058e070665c4a7cf9afa55c8a3`; doc: `c1927d0bf7493714837fde2aad832ee3b3e058ca`.
 - Test NON ESEGUITI. Runtime/CI non disponibile. Nessuna calibrazione o autorizzazione trading.
+
+
+## 2026-11-26 — A-156 Replay split fraction hardening
+- Validazione `validation_splits.py` rifiuta NaN, Infinity, booleani e valori non numerici nelle frazioni train/validation.
+- Test aggiunti in `tests/test_replay_evaluation.py`, NON ESEGUITI.
+- Doc `docs/107_A156_SPLIT_FRACTION_VALIDATION.md`.
+- Commit code `4fdb56eedb3803b184b57b85df04988c457d806e`; test `8deadac8b52b537393923fb2b275fe813509de92`; doc `9625b5ff15583d872cbb87943bbd5e98f4e3c1ca`.
