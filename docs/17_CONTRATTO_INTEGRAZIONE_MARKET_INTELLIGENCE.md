@@ -1409,3 +1409,7 @@ Il runtime dispone ora di `build_session_bar_range_tpo()` in `src/market_intelli
 ### 32.8 Decision Assembly — contract preparatorio (A-088)
 
 `docs/57_A088_DECISION_ASSEMBLY_CONTRACT.md` formalizza un bridge source-agnostic tra briefing/scenari ed assessment, senza codice runtime. Definisce input causali, output classificati, blocchi, lineage e criteri per una futura implementazione. Non introduce predicate proprietari, score, probabilità, sizing, ordini o autorizzazioni. Prima di codificare è richiesta review dei contratti scenario, Decision Memory, Forecast e Risk. Gate Pine §32.4 resta NON CHIUSO; test non eseguiti.
+
+
+### 32.9 — Assessment envelope normalization (A-090)
+The normalization bridge extracts instrument, cutoff, scenarios, briefing and timestamped Evidence Graph nodes into the A-089 envelope. It rejects identity/cutoff mismatch and missing node IDs or availability timestamps; it does not synthesize or interpret evidence. Runtime/CLI integration remains unverified.
