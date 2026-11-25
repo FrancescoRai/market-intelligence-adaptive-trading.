@@ -2329,3 +2329,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Integrato nel market briefing; test nuovi `tests/test_scenario_review.py` e test integrazione `tests/test_market_briefing.py`, NON ESEGUITI.
 - Documento `docs/52_A083_SCENARIO_PORTFOLIO_REVIEW.md`; no runtime/backtest/MT5/live trading verificati.
 - Commit modulo `f7cc5b433dbcaba85e4793d67b4317075ed6d18b`; test `ca65e507f8af3ac3f709fb5a4df4c4ae10747890`; integrazione briefing `4e91a25213c4955a767b91dfeb8dd273082daef6`; wiring fix `8a7195cd507d515dfcc4a732f4fa6617fbbfed77`; test integration `58d9843f4c7b7657cfb5d7053920c0d3d9ad6552`.
+
+## 2026-11-25 — A-084: gate di review portfolio scenari
+- `market_briefing.py` aggiunge `SCENARIO_PORTFOLIO`; conflitti/stati che richiedono review impediscono `CONTEXT_REVIEWABLE`.
+- Test aggiunto, NON ESEGUITO. Documento `docs/53_A084_SCENARIO_REVIEW_GATE.md`.
+- Commit briefing `92969c18e8e58dd6039dc3b84f8e9914a54b7096`; test `d81cbbcbbdaf8b83311b1637ec81d4082888e92a`.
