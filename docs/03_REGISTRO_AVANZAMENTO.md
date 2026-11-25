@@ -2344,3 +2344,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Gate `TIMEFRAME_DIRECTION_CONFLICT` aggiunto: direzioni timeframe opposte impediscono classificazione `CONTEXT_REVIEWABLE`.
 - Test aggiunto, NON ESEGUITO. Documento `docs/55_A086_DIRECTION_CONFLICT_GATE.md`.
 - Commit briefing `2d6c84460572114fc3dac3e1a33a8cbc672e3bc8`; test `3236300ceab00a7c95ae8e1a4f1a340f9e38b296`.
+
+
+## 2026-11-25 — A-087: review statico gate Market Briefing
+- Review statica dei file correnti `market_briefing.py`, `scenario_review.py` e `tests/test_market_briefing.py`.
+- Individuata incongruenza nel test che verificava l'insieme esatto dei gate: la fixture attesa non includeva `TIMEFRAME_DIRECTION_CONFLICT` e `SCENARIO_PORTFOLIO`. Corretto il test contract.
+- Documento: `docs/56_A087_STATIC_REVIEW_BRIEFING.md`.
+- Commit test `cad16986b31171f064f03ca3546ee168d2ca6165`; documentazione `1be17128e44d1cd7b38a8b58f6edde77b7b873ec`.
+- Nessun test/runtime/import eseguito; correttezza runtime ancora non verificata.
