@@ -126,7 +126,9 @@ def evaluate_portfolio_stop_risk(
             position_data_errors = True
             continue
         stop_distance = abs(p.price_current - p.stop_loss)
-        with localcontext() as context:\n            context.prec = 50\n            risk = (stop_distance / tick_size) * tick_value * p.volume
+        with localcontext() as context:
+            context.prec = 50
+            risk = (stop_distance / tick_size) * tick_value * p.volume
         if not risk.is_finite() or risk < 0:
             reasons.append("POSITION_RISK_CALCULATION_INVALID")
             continue
