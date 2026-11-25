@@ -1336,6 +1336,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
     from .volume_profile import build_session_bar_volume_profile
     from .tpo_profile import build_session_bar_range_tpo
     from .initial_balance import build_session_initial_balance
+    from .initial_balance_extensions import measure_ib_extensions
     from .market_state import build_market_state, write_market_state
     from .regime import classify_market_regime
     from .mt5_adapter import utc_now
@@ -1497,6 +1498,11 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 tick_size=ib_payload.get("tick_size"),
                 source=ib_source,
             )
+        initial_balance_extensions = pd.DataFrame()
+        if not initial_balance.empty:
+            initial_balance_extensions = measure_ib_extensions(
+                initial_balance, frame, as_of=analysis_as_of,
+            )
         evidence_graph = build_evidence_graph(
             {
                 "swing_points": swings,
@@ -1510,6 +1516,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
                 "bar_volume_profile": bar_volume_profile,
                 "bar_range_tpo": bar_range_tpo,
                 "initial_balance": initial_balance,
+                "initial_balance_extensions": initial_balance_extensions,
             },
             as_of=analysis_as_of, instrument=args.symbol, timeframe=args.timeframe,
         )
@@ -1546,6 +1553,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
             bar_volume_profile=bar_volume_profile,
             bar_range_tpo=bar_range_tpo,
             initial_balance=initial_balance,
+            initial_balance_extensions=initial_balance_extensions,
         )
     except ValueError as exc:
         print(f"Analisi MIE fallita: {exc}", file=sys.stderr)
@@ -1566,6 +1574,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet"),
         "bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet"),
         "initial_balance_file": (initial_balance, "initial_balance.parquet"),
+        "initial_balance_extensions_file": (initial_balance_extensions, "initial_balance_extensions.parquet"),
         "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
         "regime_file": (regime_frame, "regime_bars.parquet"),
     }
@@ -1596,6 +1605,7 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "bar_volume_profile_bins": len(bar_volume_profile),
         "bar_range_tpo_bins": len(bar_range_tpo),
         "initial_balance_sessions": len(initial_balance),
+        "initial_balance_extensions": len(initial_balance_extensions),
         "initial_balance_status": (str(initial_balance["status"].iloc[-1]) if not initial_balance.empty else "NOT_CONFIGURED"),
         "bar_range_tpo_namespace": (str(bar_range_tpo["metric_namespace"].iloc[0]) if not bar_range_tpo.empty else "NOT_CONFIGURED"),
         "bar_volume_profile_namespace": (str(bar_volume_profile["metric_namespace"].iloc[0]) if not bar_volume_profile.empty else "NOT_CONFIGURED"),
