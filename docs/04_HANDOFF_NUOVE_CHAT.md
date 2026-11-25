@@ -3018,3 +3018,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 
 ## A-132/A-133 continuation checkpoint
 Replay Lab now supports an opt-in preflight gate using supplied normalized OHLC frames keyed by setup IDs; gate is not automatic unless callers supply frames. A dataset assembly primitive validates chunk quality and identity, merges chronologically, rejects overlapping timestamps, and produces a fingerprint manifest. Tests authored only, NOT EXECUTED. Runtime NOT VERIFIED. Next: enforce provenance/identity matching, calendar-aware gaps, integration into ingestion callers and local test execution.
+
+
+## Continuità — checkpoint A-134–A-138 (25 novembre 2026)
+
+Nuovi componenti su main: provenance/lineage manifest, explicit-calendar gap classification, integrated dataset pipeline, replay gated entry point e regression slice. Consultare Registro e docs/89–93. Tests authored but NOT EXECUTED. Il pipeline non è ancora collegato alla CLI MT5 o storage persistente; legacy Replay Lab resta opt-in preflight. Prima prossima tranche: verifica locale eseguibile/syntax/test suite, correggere difetti, persistenza lineage e wiring ingestion. Non attivare trading live.
