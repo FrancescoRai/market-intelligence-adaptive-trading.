@@ -35,7 +35,8 @@ def build_market_briefing(context: dict) -> dict:
 
     scenarios = context.get("scenarios", [])
     from .scenario_review import review_scenarios
-    scenario_review = review_scenarios(scenarios)\n    scenario_statuses = [
+    scenario_review = review_scenarios(scenarios)
+    scenario_statuses = [
         {"scenario_id": item.get("scenario_id"), "status": item.get("status")}
         for item in scenarios if isinstance(item, dict)
     ]
