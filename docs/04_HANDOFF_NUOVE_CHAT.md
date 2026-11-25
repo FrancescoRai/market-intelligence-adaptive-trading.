@@ -2825,3 +2825,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Verifica snapshot validi/freschi, identità, copertura posizioni, stop verificato e floor margine opzionale.
 - NON aggrega rischio monetario, posizioni correlate, ordini pendenti o impatto del candidato; non è execution/authorization.
 - Test non eseguiti. Continuare verificando schema snapshot, wiring e lacune Risk Engine. Il gate pre-adapter proprietario resta aperto.
+
+
+## A-092 static hardening
+- Decision Assessment ora rifiuta implicitamente l'interpretazione NO_ACTION di stati scenario sconosciuti: operator review fail-closed.
+- Regression test authored (non eseguito). Documento A-092 nel repository.
