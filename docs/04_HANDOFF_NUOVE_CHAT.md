@@ -2863,3 +2863,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Tests authored, NON ESEGUITI. No runtime MT5, backtest, broker execution or live validation.
 - Gate metodologico pre-adapter remains open; no proprietary Pine adapters.
 - Riprendere con review di Risk Engine end-to-end (daily loss/drawdown, pending orders, margin projection, currency conversion, portfolio concentration/correlation) e collegamenti orchestration, senza trasformare readiness in permesso di trading.
+
+
+## Checkpoint A-098 — 2026-11-25
+- Added calculation-only daily loss guard (`daily_loss_guard.py`) with UTC session-day validation, threshold evaluation and report serialization. Tests authored, NOT EXECUTED.
+- Guard not yet connected to persistent session anchor, broker snapshots, kill-switch or orchestration; it is not live protection until integrated and validated.
+- A-097 portfolio aggregator source formatting corrected in the repository; static inspection only, tests not run.
+- Next: audit account/session persistence and risk-policy config; integrate daily-loss + portfolio risk into decision pipeline, with explicit fail-closed status and no live execution.
