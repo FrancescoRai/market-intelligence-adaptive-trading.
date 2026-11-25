@@ -2647,3 +2647,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-143 internal consistency checks for assembly fingerprint, row counts, integrity acceptance and lineage binding: code `5c84fc9b4aa37d49a69ba898e3424953fe91bb72`; tests `9e4dd183ce0e7acece8c82ea693c18c8a6875e73`; doc `0685c2a1b41acc914f9be0c158fc00f35b5746c1`.
 - A-144 `cmd_sync` reads back the sidecar and verifies lineage and consistency before proceeding to cursor advance: code `a07e99a0b3da754ba802401c1a6aafb7e54c48b0`; doc `99d2c5cdd1d37df56149bcbe3f198b077fac2a80`.
 - Tests NOT EXECUTED, no MT5 runtime. Next focus: local execution/repair and failure/recovery tests; don't claim durability or operational readiness.
+
+
+## A-145 — Static sync recovery audit (25 novembre 2026)
+
+Review statica di `cmd_sync` e Replay Lab. Evidenziata una finestra di inconsistenza: cursor advance precede `record_sync`; se il log SUCCESS fallisce, il cursore potrebbe essere avanzato senza audit SUCCESS coerente. Parquet può essere persistito prima del sidecar, ma cursor held favorisce retry (idempotenza da verificare). Errori nella registrazione failure sono silenziati best-effort. Audit `docs/100_A145_SYNC_RECOVERY_STATIC_AUDIT.md`. Nessun runtime/test eseguito: clone locale non disponibile per DNS.
+
+Next: sync attempt idempotency, transactional cursor/audit state machine, failure journal visibility, crash-point tests e validazione runtime Windows/MT5.
