@@ -2467,3 +2467,13 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - `risk_baseline_evaluation.py` passes a matching persisted baseline to the existing account loss/drawdown evaluator; missing baseline or account/session mismatch fails closed.
 - Tests authored `tests/test_risk_baseline_evaluation.py`, NOT EXECUTED. No broker/runtime validation.
 - Document `docs/70_A101_BASELINE_EVALUATION_BRIDGE.md`.
+
+
+## 2026-11-25 — A-102 Risk Baseline CLI bridge
+- Aggiunto comando CLI `risk-baseline` con operazioni esplicite `initialize`, `observe`, `show`; database, account scope e data sessione sono forniti dall'operatore.
+- initialize/observe richiedono equity e timestamp ISO-8601 con timezone. Nessun reset automatico, nessuna connessione broker e nessuna autorizzazione trading.
+- Output include session-start equity, peak equity, versione e flag esplicito `trading_authorized=false`. Il baseline persistente resta bookkeeping, non risk clearance.
+- Ripulita la dipendenza clock inutilizzata dal bridge A-101.
+- Commit CLI: `5eb07175a58f6de78650c0d35f47d839235cf993`; input guard: `cbf1c12f3eb539fb9aea08327d07fca39f370dde`; bridge cleanup: `24354fe6eddbad2973cffb14f2ce3e2f73e62479`.
+- Test NON eseguiti; runtime CLI, Windows, SQLite recovery e MT5 non verificati.
+- Limite: la CLI non esegue ancora valutazione integrata loss/drawdown né assemblaggio decisionale; prossima tranche collega baseline evaluation al report guard senza order path.
