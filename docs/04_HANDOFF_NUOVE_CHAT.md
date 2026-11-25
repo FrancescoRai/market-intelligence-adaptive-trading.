@@ -2916,3 +2916,11 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Comando aggiunto: `miat evaluate-risk-baseline --database PATH --account-scope SCOPE --session-date YYYY-MM-DD --current-equity VALUE --max-daily-loss-fraction VALUE --max-drawdown-fraction VALUE`.
 - È un evaluator snapshot, fail-closed, NO-ORDER e non autorizza trading. Input ancora manuali, non broker-verificati.
 - Test aggiunto ma NON ESEGUITO.
+
+
+## Ripresa — 25 novembre 2026, A-104–A-106
+- Unificato review gate bundle (NO ORDER), persisted opportunity candidate lifecycle e metrics closed paper outcomes in R.
+- Moduli nuovi: `readiness_bundle.py`, `candidate_lifecycle.py`, `paper_metrics.py`; test authored ma NON eseguiti.
+- Nessun live trading. Readiness resta operator/paper-review; metrics non costituiscono validation.
+- Documentazione batch: `docs/71_A104_A106_READINESS_CANDIDATE_PAPER_METRICS.md`.
+- Prossimo: integrazione snapshot provenance/decision memory per candidate, paper record schema, workflow lifecycle, causal validation dataset/replay.
