@@ -2412,3 +2412,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Portfolio exposure gate ora verifica count consistency, ticket presenti/univoci, symbol/side, volume positivo e stop protettivo coerente col lato LONG/SHORT e prezzo apertura, oltre ai controlli già presenti.
 - Test regressione aggiunti per count mismatch, stop lato errato e ticket duplicati. NON ESEGUITI; runtime/MT5 non verificati.
 - Documento `docs/63_A094_EXPOSURE_SNAPSHOT_HARDENING.md`. Commit gate `9f7aa91bae6ef01084daf69a74f9026db724b35d`, test `70e3695368a530519f4e00b75b12e9c434eb7d13`, doc `9a60991ee38adeb2d016b03bc37b22f7197859ef`.
+
+
+## A-095 — Stop validation against current price (2026-11-25)
+- Gate portfolio aggiornato: validazione stop LONG/SHORT rispetto al prezzo corrente snapshot, non prezzo di apertura. Questo evita il blocco improprio degli stop breakeven/profit-lock e verifica la protezione attuale.
+- Prezzo corrente mancante blocca la review; test regressione aggiunti (profit-lock, invalid stop, missing price), NON ESEGUITI.
+- Documento docs/64_A095_CURRENT_PRICE_STOP_VALIDATION.md. Runtime/broker/MT5 non verificati.
