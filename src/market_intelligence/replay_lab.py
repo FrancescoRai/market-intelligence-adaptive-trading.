@@ -20,6 +20,6 @@ def evaluate_replay_batch(*,setups,candle_map):
         except ReplayError as exc:raise ReplayLabError(f"{ident}: {exc}") from exc
         result["setup_id"]=ident
         outputs.append(result)
-    closed=[{"status":"CLOSED","closed_at":x["exit_time"],"outcome_r":x["net_r"]} for x in outputs if x["status"]=="CLOSED"]
+    closed=sorted([{"status":"CLOSED","closed_at":x["exit_time"],"outcome_r":x["net_r"]} for x in outputs if x["status"]=="CLOSED"],key=lambda x:x["closed_at"])
     metrics=evaluate_closed_paper_results(closed)
     return {"schema":"replay-lab/0.1","setups_count":len(outputs),"closed_count":len(closed),"open_count":len(outputs)-len(closed),"results":outputs,"metrics":{"total":metrics.total,"wins":metrics.wins,"losses":metrics.losses,"breakeven":metrics.breakeven,"win_rate":str(metrics.win_rate) if metrics.win_rate is not None else None,"expectancy_r":str(metrics.expectancy_r) if metrics.expectancy_r is not None else None,"profit_factor":str(metrics.profit_factor) if metrics.profit_factor is not None else None,"max_drawdown_r":str(metrics.max_drawdown_r) if metrics.max_drawdown_r is not None else None},"trading_authorized":False,"validation_claim":"NOT_ESTABLISHED"}
