@@ -3082,3 +3082,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - OPEN esclusi; valori non definiti restano null; streak azzerate sul breakeven. Test authored, NOT EXECUTED.
 - Doc docs/104_A153_EXPANDED_REPLAY_METRICS.md. Commit metrics 1596946e3e45bb8c95960a96ae634f31c94ecf70; ReplayLab serialization 0b4a9a4d3f84f760c45d3aaf911947125c14c30; tests 9513884b18d452c90c4d5f6ac438a1b25d9f98f4; doc a9e5f46870c4394a950354f62732514f890598ff.
 - Status IMPLEMENTED / TESTS AUTHORED / NOT EXECUTED; no runtime, Windows, MT5 or backtest validation.
+
+
+## A-154 — Paper metric test discovery correction
+- Review statico successivo ad A-153 ha rilevato che due test erano collocati dopo il main guard e non venivano scoperti come metodi della classe. File test riscritto con metodi dentro PaperMetricTests, prima del guard.
+- Correzione implementata; test NOT EXECUTED. Commit test 7004fde491a44300745ddc51e40b74225ee69a82; doc 5ce7a587d0a2be2107ecef79eb92986b93125641.
