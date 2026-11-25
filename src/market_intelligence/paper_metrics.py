@@ -1,4 +1,4 @@
-"""Deterministic paper-result aggregation with explicit closed outcomes only."""
+"""Closed-paper outcome aggregation; chronology is caller-supplied and validated."""
 from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal,InvalidOperation
@@ -14,16 +14,27 @@ def _num(x):
  return d
 
 def evaluate_closed_paper_results(results):
- """Accept only closed, explicit R-multiple observations; preserve input order as chronology."""
- vals=[]
+ """Only CLOSED records count. Optional closed_at timestamps must be chronological.
+ Profit factor is None if no losses exist (undefined/infinite convention).
+ """
+ vals=[];times=[]
  for row in results:
-  if not isinstance(row,dict) or row.get("status")!="CLOSED" or row.get("outcome_r") is None:continue
+  if not isinstance(row,dict):continue
+  if row.get("status")!="CLOSED":continue
+  if row.get("outcome_r") is None: raise ValueError("CLOSED record missing outcome_r")
   vals.append(_num(row["outcome_r"]))
- n=len(vals);wins=sum(1 for x in vals if x>0);losses=sum(1 for x in vals if x<0);be=n-wins-losses
+  if row.get("closed_at") is not None:
+   from datetime import datetime
+   try:dt=datetime.fromisoformat(str(row["closed_at"]).replace("Z","+00:00"))
+   except ValueError as e:raise ValueError("invalid closed_at") from e
+   if dt.tzinfo is None:raise ValueError("closed_at must include timezone")
+   times.append(dt)
+ if times and len(times)!=len(vals):raise ValueError("chronology must be supplied for every CLOSED record or none")
+ if times and any(times[i]>times[i+1] for i in range(len(times)-1)):raise ValueError("results not chronological")
+ n=len(vals);wins=sum(x>0 for x in vals);losses=sum(x<0 for x in vals);be=n-wins-losses
  win_rate=Decimal(wins)/n if n else None;expect=sum(vals,Decimal(0))/n if n else None
  positive=sum((x for x in vals if x>0),Decimal(0));negative=abs(sum((x for x in vals if x<0),Decimal(0)))
- pf=positive/negative if negative else (None if not positive else Decimal("Infinity"))
- if pf is not None and not pf.is_finite():pf=None
- equity=peak=Decimal(0);maxdd=Decimal(0)
+ pf=positive/negative if negative else None
+ equity=peak=maxdd=Decimal(0)
  for x in vals:equity+=x;peak=max(peak,equity);maxdd=max(maxdd,peak-equity)
  return PaperMetrics(n,wins,losses,be,win_rate,expect,pf,maxdd)
