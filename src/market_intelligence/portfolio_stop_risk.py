@@ -141,3 +141,48 @@ def evaluate_portfolio_stop_risk(
         reasons.append("COMBINED_STOP_RISK_LIMIT_EXCEEDED")
     status = "INSUFFICIENT_DATA" if reasons and any(code != "COMBINED_STOP_RISK_LIMIT_EXCEEDED" for code in reasons) else ("BLOCKED" if reasons else "WITHIN_LIMIT")
     return PortfolioStopRiskResult(status, tuple(sorted(set(reasons))), a.snapshot_id, e.snapshot_id, tuple(sorted(set(used_ids))), equity, open_risk, candidate, combined, limit_amount, combined_fraction)
+
+
+def evaluate_portfolio_stop_risk_from_sizing(
+    account: AccountSnapshot,
+    exposure: OpenPositionExposureSnapshot,
+    instruments: Mapping[str, InstrumentRiskSnapshot],
+    sizing_result,
+    *,
+    max_combined_risk_fraction: Decimal,
+    pending_orders_verified_absent: bool = False,
+) -> PortfolioStopRiskResult:
+    """Bridge candidate sizing to portfolio aggregation without bypassing sizing status."""
+    if getattr(sizing_result, "status", None) != "SIZED_CANDIDATE":
+        return PortfolioStopRiskResult(
+            status="INSUFFICIENT_DATA", reason_codes=("CANDIDATE_SIZING_NOT_APPROVED",),
+            account_snapshot_id=account.envelope.snapshot_id,
+            exposure_snapshot_id=exposure.envelope.snapshot_id,
+            instrument_snapshot_ids=(), equity=_d(account.equity), open_stop_risk=None,
+            candidate_risk=None, combined_stop_risk=None, risk_limit_amount=None,
+            combined_risk_fraction=None,
+        )
+    candidate_risk = _d(getattr(sizing_result, "estimated_loss_at_candidate", None))
+    if candidate_risk is None or candidate_risk <= 0:
+        return PortfolioStopRiskResult(
+            status="INSUFFICIENT_DATA", reason_codes=("CANDIDATE_SIZING_RISK_INVALID",),
+            account_snapshot_id=account.envelope.snapshot_id,
+            exposure_snapshot_id=exposure.envelope.snapshot_id,
+            instrument_snapshot_ids=(), equity=_d(account.equity), open_stop_risk=None,
+            candidate_risk=None, combined_stop_risk=None, risk_limit_amount=None,
+            combined_risk_fraction=None,
+        )
+    if getattr(sizing_result, "account_snapshot_id", None) != account.envelope.snapshot_id:
+        return PortfolioStopRiskResult(
+            status="INSUFFICIENT_DATA", reason_codes=("CANDIDATE_ACCOUNT_SNAPSHOT_MISMATCH",),
+            account_snapshot_id=account.envelope.snapshot_id,
+            exposure_snapshot_id=exposure.envelope.snapshot_id,
+            instrument_snapshot_ids=(), equity=_d(account.equity), open_stop_risk=None,
+            candidate_risk=None, combined_stop_risk=None, risk_limit_amount=None,
+            combined_risk_fraction=None,
+        )
+    return evaluate_portfolio_stop_risk(
+        account, exposure, instruments, candidate_risk=candidate_risk,
+        max_combined_risk_fraction=max_combined_risk_fraction,
+        pending_orders_verified_absent=pending_orders_verified_absent,
+    )
