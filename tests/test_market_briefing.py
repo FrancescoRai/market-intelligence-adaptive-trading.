@@ -50,7 +50,7 @@ def test_briefing_marks_conflicting_partial_context_for_review():
     result = build_market_briefing(_context())
     assert result["context_completeness"] == "CONTEXT_REQUIRES_REVIEW"
     assert {item["id"] for item in result["review_gates"]} == {
-        "TIMEFRAME_COVERAGE", "EVIDENCE_GRAPH_COVERAGE", "STRUCTURAL_ALIGNMENT", "SCENARIOS", "METHODOLOGIES"
+        "TIMEFRAME_COVERAGE", "EVIDENCE_GRAPH_COVERAGE", "STRUCTURAL_ALIGNMENT", "TIMEFRAME_DIRECTION_CONFLICT", "SCENARIOS", "SCENARIO_PORTFOLIO", "METHODOLOGIES"
     }
 
 def test_briefing_embeds_scenario_portfolio_review():
