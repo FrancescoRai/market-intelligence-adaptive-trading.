@@ -2360,3 +2360,12 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Documento `docs/57_A088_DECISION_ASSEMBLY_CONTRACT.md`; contratto richiamato in docs/17 §32.8.
 - Commit contract `9720e8b58039a09edd20944432ac9c9f490b528f`.
 - Verifiche: review statica documentale; test/runtime non applicabili a questa tranche. Gate metodologico non chiuso.
+
+
+## 2026-11-25 — A-089 Decision Assessment bridge
+- Implementato bridge source-agnostic `decision_assessment.py`: identità/cutoff, completezza briefing e gate, evidenze causali, singolo scenario ACTIVE, trigger/invalidation, copertura e horizon; output NO_ACTION, ASSESSMENT_BLOCKED, REQUIRES_OPERATOR_REVIEW o ASSESSMENT_READY_FOR_RISK_REVIEW.
+- Hash input/briefing e assessment ID deterministici; nessuna probabilità, sizing, ordine, execution o autorizzazione. Risk Engine separato. Gate Pine §32.4 non chiuso.
+- 6 test aggiunti in `tests/test_decision_assessment.py`, NON ESEGUITI. Nessuna CLI/runtime/import/MT5 verifica.
+- Static review ha corretto il riconoscimento dei normali stati non-ACTIVE.
+- Commit: modulo `921fdf3f`, test `ac6be644`, doc `325cfc3e`, fix `facddfd8`.
+- Limite: bridge per envelope normalizzato; integrazione CLI e snapshot risk non ancora realizzati.
