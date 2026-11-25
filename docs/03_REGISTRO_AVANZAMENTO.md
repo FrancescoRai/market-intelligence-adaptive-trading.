@@ -2664,3 +2664,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-147 — Parquet persistence postconditions
 
 `cmd_sync` now requires a nonempty output-path list and verifies each reported file exists before manifest creation or cursor progression. Documented in `docs/102_A147_SYNC_PERSISTENCE_POSTCONDITION.md`. Readability, durability, idempotency and crash recovery remain unverified.
+
+
+## A-148 — Verified replay archive loader (25 novembre 2026)
+- Nuovo `replay_archive_loader.py`: legge Parquet locale e sidecar, ricostruisce fingerprint dal dataset reale, confronta righe/instrument/timeframe con assembly manifest, verifica lineage (default required), consistenza manifest e preflight.
+- Return envelope esplicita `replay_authorized=False`. Test valid archive/tampering/sidecar missing authored, NON ESEGUITI. Doc `docs/103_A148_VERIFIED_REPLAY_ARCHIVE_LOADER.md`.
+- Caveat: dipendenze Parquet e test runtime non verificati.
+
+## A-149 — Cost model regression
+- Regression tests su zero cost, metadati invalidi, input non finite/negative e costi superiori a 1R. Convention esplicita: spread/slippage tick ROUND-TRIP e commissione round-trip; evitare doppio conteggio nei caller.
+- Test authored, NON ESEGUITI; assumptions non broker-calibrated. Doc `docs/104_A149_COST_MODEL_REGRESSION.md`.
