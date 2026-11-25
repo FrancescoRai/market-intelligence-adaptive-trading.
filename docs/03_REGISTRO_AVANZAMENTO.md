@@ -2639,3 +2639,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - `cmd_sync` now passes fetched bars through `build_dataset` (assembly + integrity) and saves an adjacent `.manifest.json` sidecar containing assembly, integrity and lineage before advancing sync cursor.
 - Code commit `a9cd3f7d663b235198987028da9c5baaa1d1c6c4`; doc `docs/96_A141_MT5_SYNC_DATASET_PIPELINE.md`, commit `6f964ceaa6e5b1dfbae2dc86fced49e2c444eae5`.
 - Note: lineage source hash is the canonical normalized dataset fingerprint (not raw wire hash); runtime and tests not executed. Parquet files may already be written if manifest export fails, while cursor advancement remains later in flow.
+
+
+## A-142–A-144 — Manifest checks / sync verification
+
+- A-142 checked JSON sidecar loader with mandatory lineage hash verification by default: code `cde6dbc27bb01332ccf5697cab0f00564908bb10`; tests `513488089a4fd1d6b895304cae94a097bba3c750`; doc `86d6712ddb70425d8ba30543e54a95e42bfd88a0`.
+- A-143 internal consistency checks for assembly fingerprint, row counts, integrity acceptance and lineage binding: code `5c84fc9b4aa37d49a69ba898e3424953fe91bb72`; tests `9e4dd183ce0e7acece8c82ea693c18c8a6875e73`; doc `0685c2a1b41acc914f9be0c158fc00f35b5746c1`.
+- A-144 `cmd_sync` reads back the sidecar and verifies lineage and consistency before proceeding to cursor advance: code `a07e99a0b3da754ba802401c1a6aafb7e54c48b0`; doc `99d2c5cdd1d37df56149bcbe3f198b077fac2a80`.
+- Tests NOT EXECUTED, no MT5 runtime. Next focus: local execution/repair and failure/recovery tests; don't claim durability or operational readiness.
