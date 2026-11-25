@@ -52,3 +52,14 @@ def test_briefing_marks_conflicting_partial_context_for_review():
     assert {item["id"] for item in result["review_gates"]} == {
         "TIMEFRAME_COVERAGE", "EVIDENCE_GRAPH_COVERAGE", "STRUCTURAL_ALIGNMENT", "SCENARIOS", "METHODOLOGIES"
     }
+
+def test_briefing_embeds_scenario_portfolio_review():
+    context = _context()
+    context['scenarios'] = [
+        {'scenario_id': 'bull', 'status': 'ACTIVE', 'trigger_evaluations': [{'matched': True}]},
+        {'scenario_id': 'bear', 'status': 'ACTIVE', 'trigger_evaluations': [{'matched': True}]},
+    ]
+    result = build_market_briefing(context)
+    review = result['scenarios']['portfolio_review']
+    assert review['active_scenario_conflict'] is True
+    assert review['status_counts']['ACTIVE'] == 2
