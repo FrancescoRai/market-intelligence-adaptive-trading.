@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-MARKET_STATE_SCHEMA_VERSION = "0.13.0"
-ANALYSIS_VERSION = "mie-0.7.0"
+MARKET_STATE_SCHEMA_VERSION = "0.14.0"
+ANALYSIS_VERSION = "mie-0.8.0"
 
 
 def build_market_state(
@@ -39,6 +39,7 @@ def build_market_state(
     bar_range_tpo: pd.DataFrame | None = None,
     initial_balance: pd.DataFrame | None = None,
     initial_balance_extensions: pd.DataFrame | None = None,
+    auction_context: dict | None = None,
 ) -> dict:
     if bars.empty:
         raise ValueError("Cannot build Market State without bars")
@@ -292,6 +293,7 @@ def build_market_state(
         "bar_volume_profile": records(available_profile, "available_at", limit=200),
         "bar_range_tpo": records(available_tpo, "available_at", limit=200),
         "initial_balance": records(available_initial_balance, "available_at", limit=50),\n        "initial_balance_extensions": records(available_initial_balance_extensions, "available_at", limit=200),
+        "auction_context": auction_context or {"schema_version": "auction-context/0.1.0", "status": "NOT_CONFIGURED", "profiles": [], "value_migration": []},
         "evidence_graph": evidence_graph or {
             "schema_version": "evidence-graph/0.6.0", "node_count": 0,
             "edge_count": 0, "nodes": [], "edges": [],
