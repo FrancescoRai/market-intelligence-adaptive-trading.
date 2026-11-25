@@ -2187,11 +2187,38 @@ def cmd_risk_baseline(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+def cmd_evaluate_persisted_baseline(args: argparse.Namespace) -> int:
+    from .risk_baseline_store import RiskBaselineStore
+    from .risk_baseline_evaluation import evaluate_with_persisted_baseline
+    store=RiskBaselineStore(args.database)
+    baseline=store.get(account_scope=args.account_scope,session_date_utc=args.session_date)
+    result=evaluate_with_persisted_baseline(baseline=baseline,account_scope=args.account_scope,
+        session_date_utc=args.session_date,current_equity=args.current_equity,
+        max_daily_loss_fraction=args.max_daily_loss_fraction,
+        max_drawdown_fraction=args.max_drawdown_fraction)
+    report={"status":result.status,"reason":result.reason,
+        "baseline_version":result.baseline_version,"trading_authorized":False,
+        "result":None if result.result is None else result.result.__dict__}
+    print(json.dumps(report,indent=2,sort_keys=True,default=str))
+    return 0 if result.status=="WITHIN_LIMIT" else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
     )
     sub = parser.add_subparsers(dest="command", required=True)
+    baseline_eval = sub.add_parser("evaluate-risk-baseline", help="Valuta limiti daily-loss/drawdown su baseline persistente; output NO-ORDER")
+    baseline_eval.add_argument("--database", required=True)
+    baseline_eval.add_argument("--account-scope", required=True)
+    baseline_eval.add_argument("--session-date", required=True)
+    baseline_eval.add_argument("--current-equity", required=True)
+    baseline_eval.add_argument("--max-daily-loss-fraction", required=True)
+    baseline_eval.add_argument("--max-drawdown-fraction", required=True)
+    baseline_eval.set_defaults(func=cmd_evaluate_persisted_baseline)
+
     baseline = sub.add_parser("risk-baseline", help="Gestione esplicita del baseline persistente; nessuna autorizzazione ordini")
     baseline.add_argument("operation", choices=("initialize", "observe", "show"))
     baseline.add_argument("--database", required=True)
