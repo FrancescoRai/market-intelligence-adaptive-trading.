@@ -1281,6 +1281,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
         )
         manifest_path = Path(output_paths[0]).with_suffix(".manifest.json")
         export_dataset_manifest(dataset_report, manifest_path)
+        from .manifest_loader import load_checked_manifest
+        from .dataset_manifest_consistency import validate_dataset_manifest_consistency
+        checked_manifest = load_checked_manifest(manifest_path)
+        validate_dataset_manifest_consistency(checked_manifest)
         phase = "PERSISTED"
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
