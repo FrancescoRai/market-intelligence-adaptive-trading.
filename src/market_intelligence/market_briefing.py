@@ -1,0 +1,83 @@
+"""Human-readable, deterministic market briefing assembled from existing context.
+
+This layer summarizes evidence already produced by MIE. It never adds signals,
+votes, probabilities, directional inference, or execution permissions.
+"""
+from __future__ import annotations
+
+
+def build_market_briefing(context: dict) -> dict:
+    if not isinstance(context, dict):
+        raise ValueError("context must be an object")
+    instrument = context.get("instrument")
+    as_of = context.get("as_of")
+    if not instrument or not as_of:
+        raise ValueError("context requires instrument and as_of")
+
+    timeframes = context.get("timeframes", {})
+    available = []
+    unavailable = []
+    directions = []
+    regimes = []
+    for tf, state in sorted(timeframes.items()):
+        if not isinstance(state, dict):
+            unavailable.append({"timeframe": tf, "status": "INVALID_STATE"})
+            continue
+        if state.get("status") == "AVAILABLE":
+            available.append(tf)
+            direction = state.get("structure_direction", "UNKNOWN")
+            directions.append({"timeframe": tf, "direction": direction,
+                               "direction_status": state.get("direction_status", "UNKNOWN")})
+            regimes.append({"timeframe": tf, "regime": state.get("regime", "UNKNOWN")})
+        else:
+            unavailable.append({"timeframe": tf, "status": state.get("status", "UNKNOWN"),
+                                "reason": state.get("reason")})
+
+    scenarios = context.get("scenarios", [])
+    scenario_statuses = [
+        {"scenario_id": item.get("scenario_id"), "status": item.get("status")}
+        for item in scenarios if isinstance(item, dict)
+    ]
+    methodology = context.get("methodology_assessments", [])
+    method_statuses = [
+        {"methodology_id": item.get("methodology_id", item.get("rule_id")),
+         "applicability": item.get("applicability", item.get("status", "UNKNOWN"))}
+        for item in methodology if isinstance(item, dict)
+    ]
+    history = context.get("historical_context", {})
+    history_status = {
+        tf: {"status": item.get("status"), "closed_bar_count": item.get("closed_bar_count")}
+        for tf, item in sorted(history.get("timeframes", {}).items())
+        if isinstance(item, dict)
+    }
+    graph = context.get("evidence_graph", {})
+    coverage_missing = context.get("missing_timeframes", [])
+    missing_graphs = context.get("missing_evidence_graph_timeframes", [])
+
+    return {
+        "schema_version": "market-briefing/0.1.0",
+        "instrument": instrument,
+        "as_of": as_of,
+        "status": "AVAILABLE" if available else "INSUFFICIENT_DATA",
+        "coverage": {"available_timeframes": available, "unavailable_timeframes": unavailable,
+                     "missing_feature_timeframes": coverage_missing,
+                     "missing_evidence_graph_timeframes": missing_graphs},
+        "structure": {"timeframe_directions": directions,
+                      "alignment": context.get("alignment", "UNKNOWN"),
+                      "regimes": regimes,
+                      "interpretation": "Descriptive; no majority vote or direction selection."},
+        "historical_context": history_status,
+        "evidence": {"node_count": graph.get("node_count", 0),
+                     "edge_count": graph.get("edge_count", 0)},
+        "scenarios": {"evaluation_status": context.get("scenario_evaluation_status", "UNKNOWN"),
+                      "items": scenario_statuses},
+        "methodologies": {"evaluation_status": context.get("methodology_evaluation_status", "UNKNOWN"),
+                          "items": method_statuses},
+        "limitations": [
+            "This briefing reorganizes existing data and does not create new evidence.",
+            "Timeframe agreement is descriptive, not a trade direction or signal.",
+            "Scenario statuses depend on explicit configured conditions.",
+            "Methodology applicability is not proof of predictive edge.",
+            "No probability, trade recommendation, risk authorization or order is produced.",
+        ],
+    }
