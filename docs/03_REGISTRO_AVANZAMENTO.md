@@ -2535,3 +2535,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Docs docs/78 e docs/79. Test NON EXECUTED; nessuna calibrazione broker, runtime o validazione statistica.
 - Commits cost module 8068bb373fcbb129107d76fd30cb602f85feaf7c; test ae4ac8436603844c87c0d9f3e30f13edebfe096e; doc 9d35c19e0040244434a3391b4e2d5643c19dee61. Split module 60b87a53928cf037693f6df8fde06735d867b795; test 159ad433de3519576a6af473eeacb7d4d0db3117; doc 5614c4f368d69a8c7ba6c60e7da3f0d512776b31.
 - Next: integrate cost estimates into replay pipeline using explicit metadata, causal robustness evaluation and feature coverage/reliability controls.
+
+
+## A-116/A-117 — 25 novembre 2026
+- A-116 Replay Lab v0.2 integrato con A-114 cost model: cost_spec per setup oppure costs_r diretto, mutuamente esclusivi; estimate assumptions tracciate nel risultato.
+- A-117 valutazione separata train/validation/test, cronologica, metrics descrittive e avviso esplicito contro tuning sul test.
+- Tests authored, NON ESEGUITI; niente runtime/backtest/MT5/broker calibration/ordini/live verificati.
+- Documentazione `docs/75_A116_A117_REPLAY_COST_EVALUATION.md`.
+- Commit: replay `2498731e7839b85dda99db76d570f5cbecbd3a67`; evaluation `fd5442f12f1f66290a6330b64dfa71ee0b45dcda`; tests `dc48c0a6c53b7a3f88a86fd7ff9b3f28774b7eae`, `75bfdc1fbb039ac23329ed8e92bdb92f697be30a`; doc `91c14edc34bfd9999b7816857c9751fe47d29573`.
