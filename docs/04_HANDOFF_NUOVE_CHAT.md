@@ -3028,3 +3028,8 @@ Nuovi componenti su main: provenance/lineage manifest, explicit-calendar gap cla
 ## Checkpoint A-139–A-140
 
 Lineage hash verification and safe JSON manifest export added (docs/94–95). Test code authored, NOT EXECUTED. These tools are not yet wired into MT5 ingestion or durable database persistence.
+
+
+## A-141
+
+MT5 `miat sync` now uses dataset pipeline and sidecar manifest lineage before cursor advance. See docs/96. Runtime and tests not executed; next verify source syntax, tests, manifest failure/recovery behavior, then persistent lineage integration.
