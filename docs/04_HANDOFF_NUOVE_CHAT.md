@@ -2982,3 +2982,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Regression test authored, NON ESEGUITO. Runtime e backtest NON VERIFICATI.
 - Documento: docs/78_A120_REPLAY_LAB_ORDERING_INTEGRITY.md.
 - Next: integrazione provenance/dataset completeness e robustezza cross-workflow; non attivare trading live.
+
+
+## A-121 checkpoint — Dataset provenance fingerprint
+- Replay Lab schema 0.4; metadata provenance opzionali e fingerprint SHA-256 reproducibile sul payload esatto di setups e candle map; metadata non forniti dichiarati UNSPECIFIED.
+- Test authored, NOT EXECUTED. Fingerprint non prova correttezza/completezza/autenticità.
+- Documento docs/79_A121_REPLAY_DATASET_FINGERPRINT.md. Next: dataset assembly pipeline e runtime test locale.
