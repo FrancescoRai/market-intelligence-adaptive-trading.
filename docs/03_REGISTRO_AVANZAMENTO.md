@@ -2577,3 +2577,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-124: riscritto test file con newline reali e test fingerprint reproducibility, metadata, invalid metadata/nonfinite, duplicati e metrics.
 - Test AUTHORED, NOT EXECUTED. Runtime NOT VERIFIED. Doc docs/80_A122_A124_REPLAY_PROVENANCE_REPAIR.md.
 - Commit A-123 a8f4d76bbc75b8cce28dc2b9b81ee0382ce9c1bb; A-124 496f0535fd5c98e6ea8ea4ec828ecfc10fa10d39; doc 4e7855d2e2be9d58382ff96b44c6253f803d9190.
+
+
+## A-125 — 25 novembre 2026 — Correzione fixture expectancy
+- Review statica fixture Replay Lab: 2R gross reward meno 0.1R costi = 1.9R; expected 0.9R era errato. Assertion corretta.
+- Tests authored, NOT EXECUTED. Doc docs/81_A125_REPLAY_EXPECTANCY_FIXTURE.md.
+- Commit test 9f578f44ffbd9b9a80edc7d0a62dc152c12d98e3; doc 8f3a84c6207a1a7bc63acd24026d529d42deef77.
