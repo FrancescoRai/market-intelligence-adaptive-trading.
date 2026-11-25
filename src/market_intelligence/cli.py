@@ -2159,6 +2159,8 @@ def cmd_risk_baseline(args: argparse.Namespace) -> int:
     """Explicit baseline operations; never auto-reset or authorize trading."""
     from .risk_baseline_store import RiskBaselineStore
     store = RiskBaselineStore(args.database)
+    if args.operation in ("initialize", "observe") and (args.equity is None or args.observed_at is None):
+        raise ValueError("initialize/observe require --equity and --observed-at")
     if args.operation == "initialize":
         observed = datetime.fromisoformat(args.observed_at.replace("Z", "+00:00"))
         if observed.tzinfo is None or observed.utcoffset() is None:
