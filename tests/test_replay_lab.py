@@ -1,0 +1,11 @@
+import unittest
+from market_intelligence.replay_lab import evaluate_replay_batch,ReplayLabError
+class LabTests(unittest.TestCase):
+ def test_batch_and_open_exclusion(self):
+  setups=[{"setup_id":"a","side":"LONG","entry":100,"stop":95,"target":110,"entry_at":"2026-11-25T10:00:00Z","costs_r":".1"},{"setup_id":"b","side":"SHORT","entry":100,"stop":105,"target":90,"entry_at":"2026-11-25T10:00:00Z"}]
+  candles={"a":[{"time":"2026-11-25T10:01:00Z","open":100,"high":111,"low":99,"close":108}],"b":[{"time":"2026-11-25T10:01:00Z","open":100,"high":101,"low":99,"close":100}]}
+  r=evaluate_replay_batch(setups=setups,candle_map=candles)
+  self.assertEqual(r["closed_count"],1);self.assertEqual(r["open_count"],1);self.assertEqual(r["metrics"]["expectancy_r"],"0.9")
+ def test_missing_data_fails(self):
+  with self.assertRaises(ReplayLabError):evaluate_replay_batch(setups=[{"setup_id":"x"}],candle_map={})
+if __name__=="__main__":unittest.main()
