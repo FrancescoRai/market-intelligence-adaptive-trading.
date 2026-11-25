@@ -94,7 +94,7 @@ def assess_decision_context(context: dict) -> dict:
     check("causal_evidence", evidence_valid, "Evidence references invalid, duplicated, or after cutoff")
 
     active = [s for s in scenarios if isinstance(s, dict) and s.get("status") == "ACTIVE"]
-    malformed = len(active) != len([s for s in scenarios if isinstance(s, dict)]) or any(not isinstance(s, dict) for s in scenarios)
+    malformed = any(not isinstance(s, dict) or not isinstance(s.get("status"), str) for s in scenarios)
     if not active:
         classification = NO_ACTION
         reasons.append("No ACTIVE configured scenario")
