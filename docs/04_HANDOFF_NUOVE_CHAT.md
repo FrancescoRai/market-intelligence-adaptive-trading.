@@ -2938,3 +2938,11 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## A-109 — Provenance linkage
 - Added candidate provenance envelope connecting assessment, scenario and causal evidence refs with hash and cutoff validation. Test authored, NOT EXECUTED. Not wired automatically yet.
 - Document `docs/73_A109_CANDIDATE_PROVENANCE_BRIDGE.md`. Next work: wire candidate creation and paper lifecycle orchestration; causal replay and outcome lab.
+
+
+## A-110/A-111 handoff — 25 novembre 2026
+- Provenance bridge hardened (schema v0.2), rejects timezone-naive cutoffs/observations and evidence after cutoff, recorded before cutoff, malformed identity or duplicate refs.
+- Provenance-driven CandidateStore creation added. Candidate is created in CREATED state and retains envelope/hash; no implicit transitions.
+- Supervised paper activation helper requires operator_reviewed=True, READY_FOR_PAPER status, and paper-only provenance flags before PAPER_ACTIVE transition. No broker/order permission.
+- Test files authored but NOT EXECUTED. Local runtime/MT5/backtest and integration not verified.
+- Current next focus: replay/outcome lab, point-in-time candle integrity, spread/slippage/commission model inputs, and independent static review of bridges. Do not activate Pine adapters; pre-adapter gate remains open.
