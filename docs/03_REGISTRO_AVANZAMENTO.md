@@ -2724,3 +2724,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test regressione schema analytics e offset timezone added, NOT EXECUTED.
 - Doc `docs/108_A157_EXPANDED_REPLAY_PARTITION_METRICS.md` e `docs/109_A158_UTC_CHRONOLOGY_AND_METRICS.md`.
 - Commit: `63d2c8ac861bb4ed8602f673fb77ee47ee533cd9`, `d39a0a5f73accd9f891601e8263c63552397bd25`, tests `ba4d046fa086642dc278996cd4eed0f4a77e6926`, `f4f20fcad8979c4db8003edb4c95404d6c72ab12`.
+
+
+## 2026-11-26 — A-159/A-160 System completion program
+- Aggiunto `src/market_intelligence/build_program.py`: registry 13 work packages, dependencies, acceptance criteria, domain and fail-safe planning status; validates duplicate IDs and unknown dependencies.
+- Added tests in `tests/test_build_program.py` (NOT EXECUTED).
+- Added docs 110 (program registry) and 111 (multidisciplinary end-to-end acceptance/research sprint framework).
+- Module commit `f4ba37b8ae235c8283be41fbadf5b627b2f0b246`; test `797750a45fb22db73699b506fce14f5a147a3e5d`; doc110 `7d7279dc565b07924f4891e0fd1c1f7a54220fcf`; doc111 `c41b53dd7b5dea2d48dea5f64424f89d752e9752`.
+- Registro/Handoff must not imply packages are implemented: registry is PLANNED_NOT_VERIFIED, execution unauthorized.
