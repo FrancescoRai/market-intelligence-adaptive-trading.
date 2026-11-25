@@ -63,3 +63,15 @@ def test_briefing_embeds_scenario_portfolio_review():
     review = result['scenarios']['portfolio_review']
     assert review['active_scenario_conflict'] is True
     assert review['status_counts']['ACTIVE'] == 2
+
+def test_briefing_review_gate_blocks_multiple_active_scenarios():
+    context = _context()
+    context['scenarios'] = [
+        {'scenario_id': 'a', 'status': 'ACTIVE', 'trigger_evaluations': [{'matched': True}]},
+        {'scenario_id': 'b', 'status': 'ACTIVE', 'trigger_evaluations': [{'matched': True}]},
+    ]
+    result = build_market_briefing(context)
+    gate = next(item for item in result['review_gates'] if item['id'] == 'SCENARIO_PORTFOLIO')
+    assert gate['status'] == 'REVIEW_REQUIRED'
+    assert gate['active_conflict'] is True
+    assert result['context_completeness'] == 'CONTEXT_REQUIRES_REVIEW'
