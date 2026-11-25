@@ -40,6 +40,14 @@ def build_market_briefing(context: dict) -> dict:
         {"scenario_id": item.get("scenario_id"), "status": item.get("status")}
         for item in scenarios if isinstance(item, dict)
     ]
+    direction_counts = {"BULLISH": 0, "BEARISH": 0, "NEUTRAL": 0, "UNKNOWN": 0}
+    for item in directions:
+        label = item.get("direction")
+        if label not in {"BULLISH", "BEARISH", "NEUTRAL"} or item.get("direction_status") not in {"AVAILABLE", "CONFIRMED"}:
+            direction_counts["UNKNOWN"] += 1
+        else:
+            direction_counts[label] += 1
+    structural_conflict = direction_counts["BULLISH"] > 0 and direction_counts["BEARISH"] > 0
     methodology = context.get("methodology_assessments", [])
     method_statuses = [
         {"methodology_id": item.get("methodology_id", item.get("rule_id")),
@@ -81,10 +89,14 @@ def build_market_briefing(context: dict) -> dict:
         "coverage": {"available_timeframes": available, "unavailable_timeframes": unavailable,
                      "missing_feature_timeframes": coverage_missing,
                      "missing_evidence_graph_timeframes": missing_graphs},
-        "structure": {"timeframe_directions": directions,
-                      "alignment": context.get("alignment", "UNKNOWN"),
-                      "regimes": regimes,
-                      "interpretation": "Descriptive; no majority vote or direction selection."},
+                "structure": {
+            "timeframe_directions": directions,
+            "alignment": context.get("alignment", "UNKNOWN"),
+            "direction_counts": direction_counts,
+            "conflicting_directional_timeframes": structural_conflict,
+            "regimes": regimes,
+            "interpretation": "Descriptive; counts expose disagreement and never select a majority direction.",
+        },
         "historical_context": history_status,
         "evidence": {"node_count": graph.get("node_count", 0),
                      "edge_count": graph.get("edge_count", 0)},
