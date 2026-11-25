@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
+import json
 from decimal import Decimal, InvalidOperation
 
 from .causal_replay import replay_trade, ReplayError
@@ -23,7 +25,7 @@ def _utc_sort_key(timestamp: str):
     return parsed.astimezone(timezone.utc)
 
 
-def evaluate_replay_batch(*, setups, candle_map):
+def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None):
     if not isinstance(setups, list) or not setups:
         raise ReplayLabError("setups list required")
     if not isinstance(candle_map, dict):
@@ -103,7 +105,7 @@ def evaluate_replay_batch(*, setups, candle_map):
     closed.sort(key=lambda row: _utc_sort_key(row["closed_at"]))
     metrics = evaluate_closed_paper_results(closed)
     return {
-        "schema": "replay-lab/0.3",
+        "schema": "replay-lab/0.4",\n        "dataset_fingerprint": dataset_fingerprint,\n        "dataset_metadata": dataset_metadata or {"status": "UNSPECIFIED", "limitations": ["Source identity and coverage were not supplied."]},
         "setups_count": len(outputs),
         "closed_count": len(closed),
         "open_count": len(outputs) - len(closed),
