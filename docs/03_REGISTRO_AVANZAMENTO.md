@@ -2554,3 +2554,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 ## A-119 — Review aritmetica test costi replay
 - Review statica della fixture A-116 ha rilevato expected net R errato: gross +2R meno cost estimate 0.4R = +1.6R. Test corretto; test NON ESEGUITO.
 - Doc `docs/77_A119_REPLAY_COST_TEST_ARITHMETIC.md`; commit test `fdde63b7e26dff888485e4bed69e3b133585a68f`, doc `878517dd6a96491b528706650a17b5860e258fde`.
+
+
+## A-120 — 25 novembre 2026 — Replay Lab ordering integrity
+- Replay Lab rifiuta setup_id duplicati all'interno del batch; risultati CLOSED ordinati tramite timestamp parse e normalizzazione UTC prima delle metriche aggregate, non più ordinamento lessicale.
+- Schema aggiornato replay-lab/0.3.
+- Test regression aggiunto per ID duplicati; test authored, NON ESEGUITI. Runtime locale, backtest, broker e MT5 NOT VERIFIED.
+- Documento: docs/78_A120_REPLAY_LAB_ORDERING_INTEGRITY.md.
+- Commit: runtime a8ef987a947842e55699278f11aa5f222a644e5f; test 62b4fbb526fe0e5448ce9c91e92fa9e38ff8f524; documentazione f6697117022c187bb24ad3b270675044b72b0a69.
