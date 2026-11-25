@@ -50,3 +50,9 @@ def test_missing_invalidation_blocks():
     data = _base()
     data["scenarios"][0]["invalidation_definitions"] = []
     assert assess_decision_context(data)["classification"] == "ASSESSMENT_BLOCKED"
+
+
+def test_unknown_scenario_status_requires_operator_review():
+    data = _base()
+    data["scenarios"][0]["status"] = "UNKNOWN_BUT_CLAIMED"
+    assert assess_decision_context(data)["classification"] == "REQUIRES_OPERATOR_REVIEW"
