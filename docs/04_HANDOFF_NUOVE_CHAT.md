@@ -2878,3 +2878,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 
 
 - A-098 CLI extension: `evaluate-daily-loss-guard --input FILE [--output FILE]` added. Exit 0 only if guard WITHIN_LIMIT; non-pass returns 2. Input is manually supplied JSON, not live verified snapshot. Parser test authored, NOT EXECUTED.
+
+
+## Checkpoint 2026-11-25 — A-098
+- A-097 hardening and sizing bridge: duplicate tickets, symbol match, full-position coverage and candidate snapshot alignment checks, plus diagnostic serialization. One source review caught a literal escaped newline in a calculation block; corrected it in a follow-up commit. No execution/test validation.
+- A-098 account loss-limit veto added for daily session loss and peak-equity drawdown, with explicit baseline/session ID matching. No implicit timezone/reset derivation.
+- Tests authored but NOT EXECUTED. Runtime and broker semantics remain unverified.
+- Next: build guarded decision orchestration that requires Market Intelligence assessment, candidate sizing, portfolio stop-risk and account limits to all pass; connect read-only acquisition, never execution until safeguards validated.
