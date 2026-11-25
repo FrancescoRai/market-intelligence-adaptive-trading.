@@ -1267,6 +1267,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
         phase = "VALIDATED"
         context = adapter.account_context()
         output_paths = save_parquet(dataset_frame, settings.market_data_dir, args.symbol, args.timeframe)
+        if not isinstance(output_paths, (list, tuple)) or not output_paths:
+            raise RuntimeError("Parquet persistence returned no output paths; sync cursor remains held")
+        if any(not Path(path).exists() for path in output_paths):
+            raise RuntimeError("Parquet persistence reported a path that does not exist")
         from .provenance import build_lineage_manifest
         from .manifest_export import export_dataset_manifest
         dataset_report["lineage"] = build_lineage_manifest(
