@@ -2780,3 +2780,8 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Market Briefing espone conteggi BULLISH/BEARISH/NEUTRAL/UNKNOWN e flag di conflitto quando coesistono direzioni opposte; nessun voto o selezione direzionale.
 - Test aggiunto, NON ESEGUITO. Documento `docs/54_A085_TIMEFRAME_CONFLICTS.md`.
 - Commit briefing `e1645ea84d872bc032a1a3cef415e166a94eaa54`; test `0a59baaf61c33fba94801bd978ef9861a026c63f`.
+
+## 2026-11-25 — A-086: gate divergenze timeframe
+- Gate `TIMEFRAME_DIRECTION_CONFLICT` aggiunto: direzioni timeframe opposte impediscono classificazione `CONTEXT_REVIEWABLE`.
+- Test aggiunto, NON ESEGUITO. Documento `docs/55_A086_DIRECTION_CONFLICT_GATE.md`.
+- Commit briefing `2d6c84460572114fc3dac3e1a33a8cbc672e3bc8`; test `3236300ceab00a7c95ae8e1a4f1a340f9e38b296`.
