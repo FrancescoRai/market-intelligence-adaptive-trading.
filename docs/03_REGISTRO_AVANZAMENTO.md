@@ -2436,3 +2436,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Implementato guard deterministico che confronta equity corrente con equity iniziale della sessione UTC e limite percentuale di perdita.
 - Validazione timezone-aware, sessione UTC, scope e input; diagnostic JSON.
 - Tests authored, NOT EXECUTED. Non è ancora persistente né collegato a enforcement/orchestrator. Dettagli docs/67_A098_DAILY_LOSS_GUARD.md.
+
+
+## A-099 — Risk review envelope (2026-11-25)
+- Composition primitive now combines assessment, sizing, portfolio risk and daily loss guard. Only all-pass produces RISK_REVIEW_READY; veto status BLOCKED. Execution remains NOT_AUTHORIZED.
+- Tests authored, NOT EXECUTED. See docs/68_A099_RISK_REVIEW_ENVELOPE.md.
