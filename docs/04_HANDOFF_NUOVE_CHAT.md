@@ -3014,3 +3014,7 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Dataset integrity primitive added: timestamp ordering/duplicates, gap diagnostics and optional freshness; does not mislabel weekend/session gaps. Supported timeframes limited to M1–D1 for gap logic.
 - Replay preflight combines OHLC validator and coverage and emits READY/BLOCKED. It is not yet integrated into existing Replay Lab entrypoints; do not claim replay enforcement until integration and runtime tests.
 - Tests authored, NOT EXECUTED. Next work: wire preflight into Replay Lab, dataset assembly and ingestion boundary, then local execution.
+
+
+## A-132/A-133 continuation checkpoint
+Replay Lab now supports an opt-in preflight gate using supplied normalized OHLC frames keyed by setup IDs; gate is not automatic unless callers supply frames. A dataset assembly primitive validates chunk quality and identity, merges chronologically, rejects overlapping timestamps, and produces a fingerprint manifest. Tests authored only, NOT EXECUTED. Runtime NOT VERIFIED. Next: enforce provenance/identity matching, calendar-aware gaps, integration into ingestion callers and local test execution.
