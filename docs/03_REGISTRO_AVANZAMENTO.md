@@ -2596,3 +2596,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test sul candle pre-cutoff: non influenza l'outcome; chronology dell'intera lista input resta validata.
 - Test authored, NOT EXECUTED; OHLC approximation, no runtime/broker/MT5 verification.
 - Doc docs/83_A128_REPLAY_GAP_CUTOFF_TESTS.md. Commit tests 84755942c6233bd2f17a6b16b63fa86df1cb0f73; doc 44c341ebb052119a2eb28f524c89116ad2dfb938.
+
+
+## A-129 — OHLC quality hardening
+- Quality validator fail-closed su input tabulare, numeric NaN/nonfinite, OHLC integrity, provenance e volume. Zero-range bars individuali ora warning.
+- Test regressioni authored (non eseguiti). Runtime/feed/broker/MT5 NOT VERIFIED.
+- Documento docs/84_A129_OHLC_QUALITY_HARDENING.md. Code 9d855bdaef031de6bac218c1be40c6ad81524cef; tests e6aa42060d16b4285b52bef95d74955e6ce1dae1; doc fba39f3867c01a127c7689e1562ac3ed8ae64572.
