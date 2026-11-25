@@ -2153,11 +2153,52 @@ def cmd_forecast_report(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+def cmd_risk_baseline(args: argparse.Namespace) -> int:
+    """Explicit baseline operations; never auto-reset or authorize trading."""
+    from .risk_baseline_store import RiskBaselineStore
+    store = RiskBaselineStore(args.database)
+    if args.operation == "initialize":
+        observed = datetime.fromisoformat(args.observed_at.replace("Z", "+00:00"))
+        if observed.tzinfo is None or observed.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        baseline = store.initialize_session(account_scope=args.account_scope,
+            session_date_utc=args.session_date, equity=args.equity, observed_at=observed)
+    elif args.operation == "observe":
+        observed = datetime.fromisoformat(args.observed_at.replace("Z", "+00:00"))
+        if observed.tzinfo is None or observed.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        baseline = store.observe_equity(account_scope=args.account_scope,
+            session_date_utc=args.session_date, equity=args.equity, observed_at=observed)
+    else:
+        baseline = store.get(account_scope=args.account_scope, session_date_utc=args.session_date)
+    if baseline is None:
+        print(json.dumps({"status":"INSUFFICIENT_DATA","reason":"BASELINE_MISSING"},indent=2))
+        return 2
+    report={"status":"AVAILABLE","account_scope":baseline.account_scope,
+        "session_date_utc":baseline.session_date_utc,
+        "session_start_equity":str(baseline.session_start_equity),
+        "peak_equity":str(baseline.peak_equity),"updated_at":baseline.updated_at,
+        "version":baseline.version,"trading_authorized":False}
+    print(json.dumps(report,indent=2,sort_keys=True))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
     )
     sub = parser.add_subparsers(dest="command", required=True)
+    baseline = sub.add_parser("risk-baseline", help="Gestione esplicita del baseline persistente; nessuna autorizzazione ordini")
+    baseline.add_argument("operation", choices=("initialize", "observe", "show"))
+    baseline.add_argument("--database", required=True)
+    baseline.add_argument("--account-scope", required=True)
+    baseline.add_argument("--session-date", required=True, help="UTC date YYYY-MM-DD, supplied explicitly")
+    baseline.add_argument("--equity", help="Positive equity; required for initialize/observe")
+    baseline.add_argument("--observed-at", help="Timezone-aware ISO-8601 timestamp; required for initialize/observe")
+    baseline.set_defaults(func=cmd_risk_baseline)
+
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
