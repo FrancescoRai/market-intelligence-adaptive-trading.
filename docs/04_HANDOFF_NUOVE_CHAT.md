@@ -2998,3 +2998,8 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 
 ## A-125 — Replay arithmetic fixture
 - Static review: 2R gross minus 0.1R cost = 1.9R; fixture assertion corrected. Test not executed. Doc docs/81_A125_REPLAY_EXPECTANCY_FIXTURE.md.
+
+
+## A-126/A-127 — Replay UTC ordering regression
+- Test offset normalization/naive rejection aggiunto; insertion malformata scoperta in review e riscritta. Tests NOT EXECUTED.
+- Doc docs/82_A126_A127_UTC_SORT_REGRESSION.md; commit 77662b80b5f6773c3ef30a2afab9e83b5c45439.
