@@ -2700,3 +2700,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-154 — Paper metric test discovery correction
 - Review statico successivo ad A-153 ha rilevato che due test erano collocati dopo il main guard e non venivano scoperti come metodi della classe. File test riscritto con metodi dentro PaperMetricTests, prima del guard.
 - Correzione implementata; test NOT EXECUTED. Commit test 7004fde491a44300745ddc51e40b74225ee69a82; doc 5ce7a587d0a2be2107ecef79eb92986b93125641.
+
+
+## 2026-11-26 — A-155 Forecast aggregation isolation
+- Review statica ha identificato pooling cross-market/timeframe nel report qualità forecast.
+- `forecast_analytics.py`: gruppi ora separati per record type, instrument, timeframe, scenario ID e hash regola di valutazione; strumento e timeframe esplicitati nel report.
+- Test regressione aggiunto in `tests/test_forecast_analytics.py` per tre combinazioni market/timeframe.
+- Doc: `docs/106_A155_FORECAST_ANALYTICS_GROUP_ISOLATION.md`.
+- Commit codice: `adaaf98b0880facd0ceebafaee5da79ecc5204e0`; test: `b1aa247f8c344b058e070665c4a7cf9afa55c8a3`; doc: `c1927d0bf7493714837fde2aad832ee3b3e058ca`.
+- Test NON ESEGUITI. Runtime/CI non disponibile. Nessuna calibrazione o autorizzazione trading.
