@@ -2,7 +2,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
-from datetime import datetime, timezone
 
 from .account_loss_limits import AccountLimitResult, evaluate_account_loss_limits
 from .risk_baseline_store import RiskBaseline
@@ -25,7 +24,6 @@ def evaluate_with_persisted_baseline(*, baseline: RiskBaseline | None,
     if baseline.account_scope != account_scope or baseline.session_date_utc != session_date_utc:
         return BaselineEvaluation("INSUFFICIENT_DATA", "RISK_BASELINE_SCOPE_OR_DATE_MISMATCH", baseline.version, None)
     try:
-        cutoff = datetime.now(timezone.utc).isoformat()
         result = evaluate_account_loss_limits(
             current_equity=current_equity,
             session_start_equity=baseline.session_start_equity,
