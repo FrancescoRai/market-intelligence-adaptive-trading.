@@ -2897,3 +2897,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Tests authored in `tests/test_risk_baseline_store.py`, NOT EXECUTED. No broker/runtime verification.
 - Contract/document `docs/69_A100_RISK_BASELINE_PERSISTENCE.md`.
 - Next: wire store to verified read-only account snapshots and guarded review, configure session identity explicitly, and add integration/recovery tests.
+
+
+## A-101 — Persisted baseline evaluation bridge (2026-11-25)
+- `risk_baseline_evaluation.py` passes a matching persisted baseline to the existing account loss/drawdown evaluator; missing baseline or account/session mismatch fails closed.
+- Tests authored `tests/test_risk_baseline_evaluation.py`, NOT EXECUTED. No broker/runtime validation.
+- Document `docs/70_A101_BASELINE_EVALUATION_BRIDGE.md`.
