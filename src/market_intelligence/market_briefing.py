@@ -53,12 +53,28 @@ def build_market_briefing(context: dict) -> dict:
     graph = context.get("evidence_graph", {})
     coverage_missing = context.get("missing_timeframes", [])
     missing_graphs = context.get("missing_evidence_graph_timeframes", [])
+    review_gates = []
+    if unavailable or coverage_missing:
+        review_gates.append({"id": "TIMEFRAME_COVERAGE", "status": "INCOMPLETE"})
+    else:
+        review_gates.append({"id": "TIMEFRAME_COVERAGE", "status": "AVAILABLE"})
+    if missing_graphs:
+        review_gates.append({"id": "EVIDENCE_GRAPH_COVERAGE", "status": "INCOMPLETE"})
+    else:
+        review_gates.append({"id": "EVIDENCE_GRAPH_COVERAGE", "status": "AVAILABLE"})
+    alignment = context.get("alignment", "UNKNOWN")
+    review_gates.append({"id": "STRUCTURAL_ALIGNMENT", "status": alignment})
+    review_gates.append({"id": "SCENARIOS", "status": context.get("scenario_evaluation_status", "UNKNOWN")})
+    review_gates.append({"id": "METHODOLOGIES", "status": context.get("methodology_evaluation_status", "UNKNOWN")})
+    completeness = "CONTEXT_REVIEWABLE" if available and not unavailable and not coverage_missing and not missing_graphs and alignment == "CONSISTENT_DIRECTIONAL_EVIDENCE" and context.get("scenario_evaluation_status") == "CONFIGURED" else "CONTEXT_REQUIRES_REVIEW"
 
     return {
         "schema_version": "market-briefing/0.1.0",
         "instrument": instrument,
         "as_of": as_of,
         "status": "AVAILABLE" if available else "INSUFFICIENT_DATA",
+        "context_completeness": completeness,
+        "review_gates": review_gates,
         "coverage": {"available_timeframes": available, "unavailable_timeframes": unavailable,
                      "missing_feature_timeframes": coverage_missing,
                      "missing_evidence_graph_timeframes": missing_graphs},
