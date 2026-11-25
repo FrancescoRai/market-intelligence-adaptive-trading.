@@ -1,8 +1,10 @@
 """Chronological outcome splits; no randomization or model tuning performed."""
 from datetime import datetime
+import math
 class ValidationSplitError(ValueError):pass
 def chronological_split(records,*,train_fraction=.6,validation_fraction=.2):
  if not isinstance(records,list) or len(records)<3:raise ValidationSplitError("at least three records required")
+ if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in (train_fraction,validation_fraction)):raise ValidationSplitError("fractions must be finite numeric values")
  if not (0<train_fraction<1 and 0<validation_fraction<1 and train_fraction+validation_fraction<1):raise ValidationSplitError("fractions must form three positive chronological splits")
  rows=[]
  for r in records:
