@@ -44,3 +44,11 @@ def test_briefing_fails_closed_without_identity():
     except ValueError:
         return
     raise AssertionError("instrument must be required")
+
+
+def test_briefing_marks_conflicting_partial_context_for_review():
+    result = build_market_briefing(_context())
+    assert result["context_completeness"] == "CONTEXT_REQUIRES_REVIEW"
+    assert {item["id"] for item in result["review_gates"]} == {
+        "TIMEFRAME_COVERAGE", "EVIDENCE_GRAPH_COVERAGE", "STRUCTURAL_ALIGNMENT", "SCENARIOS", "METHODOLOGIES"
+    }
