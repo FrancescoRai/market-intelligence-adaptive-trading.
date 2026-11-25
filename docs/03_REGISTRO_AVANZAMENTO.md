@@ -2494,3 +2494,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Documentazione: `docs/71_A104_A106_READINESS_CANDIDATE_PAPER_METRICS.md`.
 - Commit moduli/tests: readiness `541b7bcc`, test `e125783a`; lifecycle `02050f60`, test `4d71bf7c`; metrics `a658e896`, test `10398daf`; document `4cb7f35836436aa8e7dae979b5f97e420e429ce5`.
 - Test NON ESEGUITI; nessuna runtime/MT5/paper validation.
+
+
+## A-107/A-108 — 25 novembre 2026
+- Static review/hardening: readiness wrapper contract; Candidate lifecycle strict JSON, UTC timestamps and optimistic concurrency rowcount; Paper metrics closed outcome/chronology integrity.
+- A-108 journal SQLite OPEN/CLOSED trade records, append-only events, candidate linkage and export chronologically ordered closed results.
+- Modules/tests: `candidate_lifecycle.py`, `paper_metrics.py`, `readiness_bundle.py`, `paper_trade_store.py`; regression tests expanded/added.
+- Test authored but NOT EXECUTED. No runtime, replay, broker or paper validation.
+- Document: `docs/72_A107_A108_LIFECYCLE_HARDENING_PAPER_JOURNAL.md`.
