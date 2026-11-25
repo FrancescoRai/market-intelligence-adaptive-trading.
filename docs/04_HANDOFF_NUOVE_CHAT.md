@@ -2890,3 +2890,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## A-099 checkpoint — 2026-11-25
 - Guarded decision assembly added: assessment readiness, candidate sizing, portfolio stop-risk and account loss-limit gates must all pass. Output remains NO_ORDER and only flags operator/paper review readiness.
 - Tests authored, NOT EXECUTED. Next integration remains local runtime wiring, baselines/persistence, margin/pending-order coverage and paper-mode validation.
+
+
+## A-100 — Risk baseline persistence (2026-11-25)
+- Added SQLite `risk_baseline_store.py`: durable baseline keyed by account scope and UTC session date; session initialization is idempotent, peak equity advances only upward, missing baselines are rejected, finite positive equity is enforced.
+- Tests authored in `tests/test_risk_baseline_store.py`, NOT EXECUTED. No broker/runtime verification.
+- Contract/document `docs/69_A100_RISK_BASELINE_PERSISTENCE.md`.
+- Next: wire store to verified read-only account snapshots and guarded review, configure session identity explicitly, and add integration/recovery tests.
