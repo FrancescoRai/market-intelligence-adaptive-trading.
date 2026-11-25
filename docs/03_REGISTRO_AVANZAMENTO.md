@@ -2688,3 +2688,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Implementazione e test modificati via GitHub API. Runtime, Windows, MT5 e backtest NON VERIFIED.
 - Doc: docs/103_A152_REPLAY_GATE_IDENTITY_HARDENING.md. Commit code 801c17fc70625f71fb0fb06c3332c137be36d60f; tests 43256435ca64c8791e52814a42db59da4a0961e; doc dd7df59570a6bfcbef9e3714a89760fe34bb5e6f.
 - Next: continue replay metrics/statistical validation work and integrate market intelligence scenario/decision assessment; keep execution disabled.
+
+
+## A-153 — Expanded replay/paper outcome metrics (26 novembre 2026)
+- Metrics closed-paper ampliati: gross profit/loss R, average win/loss, largest win/loss e streak massime consecutive di win/loss; Replay Lab espone i nuovi campi.
+- OPEN esclusi; valori non definiti restano null; streak azzerate sul breakeven. Test authored, NOT EXECUTED.
+- Doc docs/104_A153_EXPANDED_REPLAY_METRICS.md. Commit metrics 1596946e3e45bb8c95960a96ae634f31c94ecf70; ReplayLab serialization 0b4a9a4d3f84f760c45d3aaf911947125c14c30; tests 9513884b18d452c90c4d5f6ac438a1b25d9f98f4; doc a9e5f46870c4394a950354f62732514f890598ff.
+- Status IMPLEMENTED / TESTS AUTHORED / NOT EXECUTED; no runtime, Windows, MT5 or backtest validation.
