@@ -2614,3 +2614,14 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-132 Replay Lab optional preflight gate: caller supplies normalized frames keyed by setup ID; invalid or configured stale data blocks batch before outcomes. Opt-in for backward compatibility. Test authored, NOT EXECUTED. Code commits f120843e and cdf7c0a3 (repair/completion); tests 228d3c8c; doc 7466d712.
 - A-133 dataset assembly: validate chunks, enforce symbol/timeframe, chronological merge, reject overlap, fingerprint + manifest. Tests authored, NOT EXECUTED. Code db159d9a; tests df07d999; doc ce832758.
 - Runtime/test execution NOT VERIFIED. Next: harden provenance consistency, session-aware gap classification, audit interface and local verification.
+
+
+## 2026-11-25 — A-134–A-138 Dataset Pipeline / Replay Gate tranche
+
+- A-134 `provenance.py`: deterministic lineage manifest (source IDs/content hashes, optional provider/instrument, retrieval timestamps, transformation/version/parameters), canonical lineage SHA-256. Commit `c52546c0be0df5cfe60142f864855569a0630097`; tests `5ef159fad2c0106c48a8a86a41bea1e2c3d70501`; doc `39da75f62bc255294dc73530598b68d5baf41ba1`.
+- A-135 `session_gap_classifier.py`: explicit-calendar classification only; UNKNOWN, EXPECTED_CLOSED_OVERLAP, UNEXPECTED_CANDIDATE. No inferred broker calendars. Commit `0290fd7cf5559c9c87a3820b7c1cd01db110a29b`; tests `f3a943ac22f28b6a9a644dbd4004e3941a561237`; doc `cba4da04484c7376df5425bb2be99f9ae4ceb13f`.
+- A-136 `dataset_pipeline.py`: integrated assembly, integrity, optional freshness rejection and lineage. Commit `845687b4ce4adaa0a3589e9c3d78dbd22a6cb0a8`; tests `d26b0d93788047bb5e409868a36c555ae0d87b2b`; doc `d455c048633f53af125c0c158fd8b5c6ba0a4d4f`.
+- A-137 `replay_gate.py`: standardized replay path requires dataset frame per setup and preflight; legacy API remains. Commit `581574fafeb7bfbbc4368c8e8ae61e50bc6815a0`; tests `25e8dc8ad8808fd0698a40078c3da1fe8d523824`; doc `4d726498789bf0fe386c584ec043745e8d1d9f75`.
+- A-138 integrated dataset regression: `c39897c6ef6e310a3f1dac147bc20bf431c20130`; doc `258da789d8c8b1bce7318df1bc69937a4c5e5143`.
+- Replay Lab source reviewed; preflight is currently opt-in on legacy API. No runtime or tests executed; modules are not wired to MT5 CLI/storage end-to-end. No live trading authorization.
+- Next: locally execute tests, repair failures; persist lineage manifests and wire integrated pipeline to MT5 sync/archive; then close replay caller coverage.
