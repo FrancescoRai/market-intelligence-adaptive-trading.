@@ -2382,8 +2382,34 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di provider, semantica misura, diritti e provenienza",
     )
     consensus.set_defaults(func=cmd_record_consensus_observation)
+    daily_guard = sub.add_parser("evaluate-daily-loss-guard", help="Valuta il limite giornaliero su input snapshot JSON")
+    daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
+    daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
+    daily_guard.set_defaults(func=cmd_evaluate_daily_loss_guard)
     return parser
 
+
+
+
+def cmd_evaluate_daily_loss_guard(args: argparse.Namespace) -> int:
+    from .daily_loss_guard import evaluate_daily_loss_guard, daily_loss_guard_to_dict
+    payload=json.loads(Path(args.input).read_text(encoding="utf-8"))
+    if not isinstance(payload,dict):
+        raise ValueError("Daily loss guard input must be a JSON object")
+    result=evaluate_daily_loss_guard(account_scope=payload.get("account_scope"),
+        session_start_equity=payload.get("session_start_equity"),
+        current_equity=payload.get("current_equity"),
+        session_start_at=payload.get("session_start_at"),
+        as_of=payload.get("as_of"),
+        max_daily_loss_fraction=payload.get("max_daily_loss_fraction"))
+    report=daily_loss_guard_to_dict(result)
+    output=json.dumps(report,indent=2,sort_keys=True)
+    if args.output:
+        target=Path(args.output)
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(output+"\n",encoding="utf-8")
+    print(output)
+    return 0 if result.status=="WITHIN_LIMIT" else 2
 
 def main() -> int:
     args = build_parser().parse_args()
