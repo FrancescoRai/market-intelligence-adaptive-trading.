@@ -1,6 +1,7 @@
 import unittest
 from decimal import Decimal
 from market_intelligence.paper_metrics import evaluate_closed_paper_results
+
 class PaperMetricTests(unittest.TestCase):
  def test_metrics_closed_only(self):
   m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":1,"closed_at":"2026-01-01T00:00:00Z"},{"status":"CLOSED","outcome_r":-0.5,"closed_at":"2026-01-02T00:00:00Z"},{"status":"OPEN","outcome_r":5}])
@@ -10,8 +11,6 @@ class PaperMetricTests(unittest.TestCase):
   with self.assertRaises(ValueError):evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":1,"closed_at":"2026-01-02T00:00:00Z"},{"status":"CLOSED","outcome_r":-1,"closed_at":"2026-01-01T00:00:00Z"}])
  def test_missing_closed_outcome_rejected(self):
   with self.assertRaises(ValueError):evaluate_closed_paper_results([{"status":"CLOSED"}])
-if __name__=="__main__":unittest.main()
-
  def test_expanded_aggregates_and_streaks(self):
   m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":2},{"status":"CLOSED","outcome_r":1},{"status":"CLOSED","outcome_r":-1},{"status":"CLOSED","outcome_r":-2},{"status":"CLOSED","outcome_r":-0.5},{"status":"CLOSED","outcome_r":0},{"status":"CLOSED","outcome_r":3}])
   self.assertEqual(m.gross_profit_r,Decimal("6"));self.assertEqual(m.gross_loss_r,Decimal("3.5"))
@@ -21,3 +20,4 @@ if __name__=="__main__":unittest.main()
  def test_undefined_win_loss_metrics_are_none(self):
   m=evaluate_closed_paper_results([{"status":"CLOSED","outcome_r":1}])
   self.assertIsNone(m.average_loss_r);self.assertIsNone(m.largest_loss_r);self.assertIsNone(m.profit_factor)
+if __name__=="__main__":unittest.main()
