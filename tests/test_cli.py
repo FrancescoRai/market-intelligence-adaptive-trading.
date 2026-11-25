@@ -631,3 +631,10 @@ def test_analyze_mtf_wires_decision_assessment_and_persistence():
     assert '"decision_assessment"' in command
     assert 'decision_assessment.json' in command
     assert '"decision_assessment_file"' in command
+
+
+def test_daily_loss_guard_cli_registered():
+    from market_intelligence.cli import build_parser
+    args=build_parser().parse_args(["evaluate-daily-loss-guard","--input","guard.json"])
+    assert args.command=="evaluate-daily-loss-guard"
+    assert args.func.__name__=="cmd_evaluate_daily_loss_guard"
