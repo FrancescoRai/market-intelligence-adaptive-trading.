@@ -2994,3 +2994,7 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Review statica ha trovato source/test malformed nella integrazione fingerprint. Riparato codice e test; nessun test eseguito. Runtime NOT VERIFIED.
 - Schema Replay Lab 0.4 fingerprint + metadata; serialization validation; test file riscritto.
 - Doc docs/80_A122_A124_REPLAY_PROVENANCE_REPAIR.md. Continue prioritizing actual runtime verification and data assembly integration.
+
+
+## A-125 — Replay arithmetic fixture
+- Static review: 2R gross minus 0.1R cost = 1.9R; fixture assertion corrected. Test not executed. Doc docs/81_A125_REPLAY_EXPECTANCY_FIXTURE.md.
