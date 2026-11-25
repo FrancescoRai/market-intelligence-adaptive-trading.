@@ -2262,3 +2262,12 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - **Commit modulo:** `8cb402307b6082a268169a6b5a046e144c1d3abf`; test `762a8eab12dcdb861165d9494297b703cb9d2620`; documento `cb43654f57e06ec2a25ec4ab6bfefe5740633e6b`.
 - **Limiti:** solo IB COMPLETE; nessuna acceptance/rejection, segnale, risk o execution; integrazione CLI/Market State/Evidence Graph ancora non realizzata. Verifiche runtime/test non eseguite.
 - **Prossima azione:** integrazione causale e controllata in Market State/Evidence Graph/CLI, poi developing value/POC migration.
+
+
+## 2026-11-25 — A-076 Market State / Evidence Graph integration for IB extensions
+- Market State ora accetta `initial_balance_extensions`, filtra causalmente per `available_at <= as_of`, espone il payload e aggiunge incertezza esplicita che vieta interpretazione come acceptance/rejection o signal.
+- Evidence Graph registra `initial_balance_extensions` come source collection con identity `extension_id`, namespace e provenance nel payload.
+- Test aggiunti: 2 Market State (filter future / required availability) e 1 Evidence Graph registry.
+- **Test non eseguiti**; nessun runtime, CLI, replay, backtest o MT5.
+- Commit: Market State `0f6390a0cb4a35a85cc6a49a54ce0302090fc229`; graph `3cdb2ba93e16147f926700074152a33b7f4efff7`; tests `61fc3c6230960396ec98f668ebccbe9c7aeb7032`, `24a1f8cf758e377a7a871003e8861a5397f3de6a`.
+- **Limite:** questa tranche aggiunge call-contract e registrazione graph, ma non ancora orchestrazione CLI o auto-computazione extensions nel command analyze.
