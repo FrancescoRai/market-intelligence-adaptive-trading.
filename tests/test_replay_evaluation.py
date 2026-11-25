@@ -8,3 +8,7 @@ class ReplayEvaluationTests(unittest.TestCase):
  def test_reject_open(self):
   rows=self.records();rows[0]["status"]="OPEN"
   with self.assertRaises(ReplayEvaluationError):evaluate_replay_partitions(rows)
+
+ def test_reject_nonfinite_and_boolean_fractions(self):
+  for value in (float('nan'),float('inf'),True):
+   with self.assertRaises(ReplayEvaluationError):evaluate_replay_partitions(self.records(),train_fraction=value)
