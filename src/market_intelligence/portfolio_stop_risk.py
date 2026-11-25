@@ -74,46 +74,66 @@ def evaluate_portfolio_stop_risk(
 
     risks = []
     used_ids = []
+    seen_tickets = set()
+    position_data_errors = False
     for p in exposure.positions:
         if p.missing_fields or not p.ticket or not p.symbol or p.side not in {"LONG", "SHORT"}:
             reasons.append("POSITION_DATA_INCOMPLETE")
+            position_data_errors = True
             continue
+        if p.ticket in seen_tickets:
+            reasons.append("POSITION_TICKET_DUPLICATE")
+            position_data_errors = True
+            continue
+        seen_tickets.add(p.ticket)
         if p.stop_loss_status != "SET" or p.stop_loss is None:
             reasons.append("POSITION_STOP_UNVERIFIED")
+            position_data_errors = True
             continue
         if p.price_current is None or p.volume is None or p.volume <= 0:
             reasons.append("POSITION_PRICE_OR_VOLUME_INVALID")
+            position_data_errors = True
             continue
         if (p.side == "LONG" and p.stop_loss >= p.price_current) or (p.side == "SHORT" and p.stop_loss <= p.price_current):
             reasons.append("POSITION_STOP_NOT_PROTECTIVE")
+            position_data_errors = True
             continue
         inst = instruments.get(p.symbol)
         if inst is None:
             reasons.append("INSTRUMENT_SNAPSHOT_MISSING")
+            position_data_errors = True
+            continue
+        if inst.symbol != p.symbol:
+            reasons.append("INSTRUMENT_SYMBOL_MISMATCH")
+            position_data_errors = True
             continue
         ie = inst.envelope
         if ie.quality_status != "VALID" or ie.freshness_status != "FRESH":
             reasons.append("INSTRUMENT_NOT_VALID_AND_FRESH")
+            position_data_errors = True
             continue
         if (ie.broker, ie.server, ie.account_scope) != (a.broker, a.server, a.account_scope):
             reasons.append("INSTRUMENT_IDENTITY_MISMATCH")
+            position_data_errors = True
             continue
         tick_size, tick_value = _d(inst.trade_tick_size), _d(inst.trade_tick_value_loss)
         if tick_size is None or tick_value is None or tick_size <= 0 or tick_value <= 0:
             reasons.append("LOSS_TICK_DATA_INVALID")
+            position_data_errors = True
             continue
         if inst.tick_value_currency != account.account_currency or inst.tick_value_unit != f"{account.account_currency}_PER_TICK_PER_LOT":
             reasons.append("TICK_VALUE_CURRENCY_OR_UNIT_UNVERIFIED")
+            position_data_errors = True
             continue
         stop_distance = abs(p.price_current - p.stop_loss)
-        risk = (stop_distance / tick_size) * tick_value * p.volume
+        with localcontext() as context:\n            context.prec = 50\n            risk = (stop_distance / tick_size) * tick_value * p.volume
         if not risk.is_finite() or risk < 0:
             reasons.append("POSITION_RISK_CALCULATION_INVALID")
             continue
         risks.append(risk)
         used_ids.append(ie.snapshot_id)
 
-    open_risk = sum(risks, Decimal("0")) if not reasons or not any(x.startswith("POSITION_") or x.startswith("INSTRUMENT_") or x.startswith("LOSS_") or x.startswith("TICK_") for x in reasons) else None
+    open_risk = sum(risks, Decimal("0")) if not position_data_errors and len(risks) == len(exposure.positions) else None
     combined = open_risk + candidate if open_risk is not None and candidate is not None else None
     limit_amount = equity * limit_fraction if equity is not None and limit_fraction is not None else None
     combined_fraction = combined / equity if combined is not None and equity is not None and equity > 0 else None
