@@ -1259,12 +1259,28 @@ def cmd_sync(args: argparse.Namespace) -> int:
             args.symbol, args.timeframe, args.bars, last_closed_bar_time=cursor
         )
         phase = "FETCHED"
-        quality = validate_ohlc(frame)
+        from .dataset_pipeline import build_dataset
+        dataset_frame, dataset_report = build_dataset([frame], symbol=args.symbol, timeframe=args.timeframe)
+        quality = validate_ohlc(dataset_frame)
         if not quality.accepted:
             raise ValueError("Controllo qualità OHLC fallito: " + "; ".join(quality.errors))
         phase = "VALIDATED"
         context = adapter.account_context()
-        output_paths = save_parquet(frame, settings.market_data_dir, args.symbol, args.timeframe)
+        output_paths = save_parquet(dataset_frame, settings.market_data_dir, args.symbol, args.timeframe)
+        from .provenance import build_lineage_manifest
+        from .manifest_export import export_dataset_manifest
+        dataset_report["lineage"] = build_lineage_manifest(
+            dataset_fingerprint=dataset_report["assembly"]["fingerprint_sha256"],
+            sources=[{"source_id": "MT5_BROKER_CFD",
+                      "content_sha256": dataset_report["assembly"]["fingerprint_sha256"],
+                      "provider": context.get("company") or "MT5",
+                      "instrument": args.symbol}],
+            transformations=[{"name": "mt5_sync_dataset_pipeline", "version": "cli-sync/0.1",
+                             "parameters": {"timeframe": args.timeframe}}],
+            retrieved_at=started,
+        )
+        manifest_path = Path(output_paths[0]).with_suffix(".manifest.json")
+        export_dataset_manifest(dataset_report, manifest_path)
         phase = "PERSISTED"
         store.record_instrument(
             broker=context.get("company") or "MT5", server=context.get("server"),
@@ -1294,7 +1310,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": last_closed, "source": "MT5_BROKER_CFD",
             "parquet_partitions": [str(path) for path in output_paths],
-            "quality": quality.to_dict(), "fetch": fetch_meta,
+            "quality": quality.to_dict(), "dataset_pipeline": dataset_report,\n            "manifest_path": str(manifest_path), "fetch": fetch_meta,
             "gap_candidates": gap_candidates(frame, args.timeframe),
             "sync_cursor": last_closed if cursor_advance_allowed else cursor,
         }, indent=2, ensure_ascii=False))
