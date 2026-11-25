@@ -3095,3 +3095,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc A-155: `docs/106_A155_FORECAST_ANALYTICS_GROUP_ISOLATION.md`.
 - Commit codice `adaaf98b0880facd0ceebafaee5da79ecc5204e`; test `b1aa247f8c344b058e070665c4a7cf9afa55c8a3`; doc `c1927d0bf7493714837fde2aad832ee3b3e058ca`.
 - Next: approfondire Forecast outcome integrity, cost/coverage/data lineage, scenario review and Risk analytics. Non dichiarare test eseguiti.
+
+
+## Ripresa — A-156
+- Hardening split cronologico: valori frazione NaN/Infinity, booleani e non numerici respinti.
+- Test regression added, not executed. Doc 107 A-156.
+- Commit code `4fdb56eedb3803b184b57b85df04988c457d806e`, test `8deadac8b52b537393923fb2b275fe813509de92`, doc `9625b5ff15583d872cbb87943bbd5e98f4e3c1ca`.
+- Continuare review replay causale, metriche, risk analytics e integrazione scenario; niente live.
