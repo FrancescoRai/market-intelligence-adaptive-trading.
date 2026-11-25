@@ -2543,3 +2543,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Tests authored, NON ESEGUITI; niente runtime/backtest/MT5/broker calibration/ordini/live verificati.
 - Documentazione `docs/75_A116_A117_REPLAY_COST_EVALUATION.md`.
 - Commit: replay `2498731e7839b85dda99db76d570f5cbecbd3a67`; evaluation `fd5442f12f1f66290a6330b64dfa71ee0b45dcda`; tests `dc48c0a6c53b7a3f88a86fd7ff9b3f28774b7eae`, `75bfdc1fbb039ac23329ed8e92bdb92f697be30a`; doc `91c14edc34bfd9999b7816857c9751fe47d29573`.
+
+
+## A-118 — 25 novembre 2026
+- Hardening replay/cost: `cost_spec.stop_distance` deve coincidere esattamente con la distanza entry-stop del setup, evitando denominatori R incoerenti tra modello costi e replay.
+- Regression tests authored, NON ESEGUITI; static-only, no broker/runtime validation.
+- Documento `docs/76_A118_REPLAY_COST_RISK_CONSISTENCY.md`. Commit codice `d07b5666a511ae1973646427c42830f4dd1bf712`; test `59e8c1a9ec8e53e23c93a1d4cc6779ff38bf3a95`; doc `eb6d1e0b4f8712132d889e0d18092671fa32eecd`.
