@@ -2455,3 +2455,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 ## A-099 — Guarded decision assembly (2026-11-25)
 - Added a fail-closed assembly function requiring assessment readiness, SIZED_CANDIDATE, portfolio risk WITHIN_LIMIT and account loss limits WITHIN_LIMIT. Any gate failure blocks.
 - Result is explicitly NO_ORDER; readiness is for operator/paper review only. Tests authored NOT EXECUTED. See docs/68.
+
+
+## A-100 — Risk baseline persistence (2026-11-25)
+- Added `risk_baseline_store.py`: transactional SQLite persistence keyed by account scope and UTC session date. Session baseline is idempotent; peak equity moves upward only; observation requires existing baseline; positive finite equity validated.
+- Added `tests/test_risk_baseline_store.py` regression tests and `docs/69_A100_RISK_BASELINE_PERSISTENCE.md`.
+- Test suite NOT EXECUTED. Runtime/recovery/broker semantics unverified. No live authorization.
