@@ -99,15 +99,17 @@ def assess_decision_context(context: dict) -> dict:
         not isinstance(s, dict) or s.get("status") not in allowed_statuses
         for s in scenarios
     )
-    if not active:
-        classification = NO_ACTION
-        reasons.append("No ACTIVE configured scenario")
-    elif len(active) > 1:
+    if len(active) > 1:
         classification = REVIEW
         reasons.append("Multiple ACTIVE scenarios require operator review")
     elif malformed:
         classification = REVIEW
         reasons.append("Scenario input contains malformed or unsupported entries")
+    elif not active:
+        # A lack of an active setup is NO_ACTION only when the context itself
+        # passed the upstream identity, completeness, gate and causality checks.
+        classification = BLOCKED if reasons else NO_ACTION
+        reasons.append("No ACTIVE configured scenario")
     else:
         scenario = active[0]
         sid = scenario.get("scenario_id")
@@ -126,10 +128,14 @@ def assess_decision_context(context: dict) -> dict:
         else:
             classification = READY
 
-    if not active and not malformed:
-        classification = NO_ACTION
-    elif len(active) > 1 or malformed:
+    # Keep the final precedence explicit: malformed/multiple scenarios require
+    # review; otherwise any failed context check blocks even when no setup is active.
+    if len(active) > 1 or malformed:
         classification = REVIEW
+    elif not active and reasons:
+        classification = BLOCKED
+    elif not active:
+        classification = NO_ACTION
 
     payload = {
         "schema_version": ASSESSMENT_SCHEMA,
