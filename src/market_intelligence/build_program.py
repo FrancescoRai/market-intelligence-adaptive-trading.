@@ -50,17 +50,54 @@ def build_program_report(packages: Iterable[WorkPackage] = PACKAGES) -> dict:
             raise BuildProgramError(f"unknown dependencies for {p.package_id}: {sorted(missing)}")
         if p.package_id in p.dependencies:
             raise BuildProgramError(f"self dependency: {p.package_id}")
+
+    # Deterministic topological ordering and longest dependency-chain calculation.
+    children = {p.package_id: [] for p in items}
+    indegree = {p.package_id: len(p.dependencies) for p in items}
+    package_by_id = {p.package_id: p for p in items}
+    for p in items:
+        for dep in p.dependencies:
+            children[dep].append(p.package_id)
+    ready = sorted(pid for pid, degree in indegree.items() if degree == 0)
+    topo = []
+    depth = {pid: 1 for pid in ids}
+    predecessor = {pid: None for pid in ids}
+    while ready:
+        pid = ready.pop(0)
+        topo.append(pid)
+        for child in sorted(children[pid]):
+            candidate = depth[pid] + 1
+            if candidate > depth[child]:
+                depth[child] = candidate
+                predecessor[child] = pid
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+                ready.sort()
+    if len(topo) != len(items):
+        cyclic = sorted(pid for pid, degree in indegree.items() if degree > 0)
+        raise BuildProgramError(f"dependency cycle detected: {cyclic}")
+
+    endpoint = max(topo, key=lambda pid: depth[pid]) if topo else None
+    critical_path = []
+    while endpoint is not None:
+        critical_path.append(endpoint)
+        endpoint = predecessor[endpoint]
+    critical_path.reverse()
+
     return {
-        "schema_version": "build-program/0.1.0",
+        "schema_version": "build-program/0.2.0",
         "package_count": len(items),
         "domains": sorted({p.domain for p in items}),
+        "topological_order": topo,
+        "dependency_depth": max(depth.values(), default=0),
+        "critical_path": critical_path,
         "packages": [
             {"package_id": p.package_id, "domain": p.domain, "title": p.title,
              "dependencies": list(p.dependencies), "acceptance_criteria": list(p.acceptance_criteria),
              "gate": p.gate, "status": "PLANNED_NOT_VERIFIED"}
             for p in items
         ],
-        "critical_path": ["WP-DATA-01", "WP-DATA-02", "WP-MI-01", "WP-SCENARIO-01", "WP-RISK-01", "WP-DECISION-01", "WP-REPLAY-01", "WP-PAPER-01", "WP-MONITOR-01", "WP-ADAPTER-01"],
         "execution_authorized": False,
         "limitations": ["Registry is an operational planning scaffold; package status is not evidence of implementation.", "Live execution remains disabled."],
     }
