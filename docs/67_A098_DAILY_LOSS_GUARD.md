@@ -6,3 +6,5 @@
 - JSON-friendly diagnostic serialization included.
 - This slice is not a persisted session-anchor manager, broker/account snapshot connector, order cancellation mechanism, or trading kill-switch implementation. The guard must be wired to verified session snapshots and an enforcement orchestrator before it can protect a live account.
 - Tests authored, NOT EXECUTED.
+
+- Added CLI command `evaluate-daily-loss-guard --input FILE [--output FILE]`; returns exit code 0 for WITHIN_LIMIT, 2 for other guard statuses. Input is user-provided snapshot data and not automatically sourced/verified from MT5.
