@@ -2953,3 +2953,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Replay Lab runs batches and aggregates closed outcomes; open outcomes excluded from metrics and result ordering is chronological. Summary deliberately says validation NOT ESTABLISHED.
 - Tests authored but NOT EXECUTED. OHLC is approximate, not tick simulation; no broker/runtime/backtest verification.
 - Next: instrument-specific cost metadata and model, causal data splits/robustness; continue to preserve gate pre-adapter and no live orders.
+
+
+## A-114/A-115 handoff
+- Cost model computes explicit round-trip cash/R estimate from provided tick metadata, spread/slippage assumptions and commission. Assumptions are inputs, not broker-calibrated data.
+- Chronological splitting helper partitions closed outcomes 60/20/20 (configurable) without shuffle and requires aware, unique timestamps. Not evidence of model validity.
+- Tests authored but NOT EXECUTED. Continue integration and robustness, avoid test leakage and parameter selection from held-out data.
