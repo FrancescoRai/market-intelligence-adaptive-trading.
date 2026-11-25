@@ -1,40 +1,121 @@
 """Batch causal replay with optional explicit cost-model inputs."""
 from __future__ import annotations
+
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+
 from .causal_replay import replay_trade, ReplayError
 from .paper_metrics import evaluate_closed_paper_results
 from .cost_model import estimate_round_trip_cost_r, CostModelError
-class ReplayLabError(ValueError): pass
+
+
+class ReplayLabError(ValueError):
+    pass
+
+
+def _utc_sort_key(timestamp: str):
+    try:
+        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise ReplayLabError("invalid replay outcome timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ReplayLabError("replay outcome timestamp must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
+
+
 def evaluate_replay_batch(*, setups, candle_map):
-    if not isinstance(setups,list) or not setups: raise ReplayLabError("setups list required")
-    if not isinstance(candle_map,dict): raise ReplayLabError("candle_map required")
-    outputs=[]
+    if not isinstance(setups, list) or not setups:
+        raise ReplayLabError("setups list required")
+    if not isinstance(candle_map, dict):
+        raise ReplayLabError("candle_map required")
+
+    outputs = []
+    seen_ids = set()
     for setup in setups:
-        if not isinstance(setup,dict): raise ReplayLabError("setup invalid")
-        ident=setup.get("setup_id")
-        if not isinstance(ident,str) or not ident: raise ReplayLabError("setup_id required")
-        candles=candle_map.get(ident)
-        if not isinstance(candles,list): raise ReplayLabError("candles missing for setup")
-        if "cost_spec" in setup and "costs_r" in setup: raise ReplayLabError("provide cost_spec OR costs_r, not both")
-        costs_r=setup.get("costs_r",0); estimate=None
+        if not isinstance(setup, dict):
+            raise ReplayLabError("setup invalid")
+        ident = setup.get("setup_id")
+        if not isinstance(ident, str) or not ident:
+            raise ReplayLabError("setup_id required")
+        if ident in seen_ids:
+            raise ReplayLabError(f"duplicate setup_id: {ident}")
+        seen_ids.add(ident)
+
+        candles = candle_map.get(ident)
+        if not isinstance(candles, list):
+            raise ReplayLabError("candles missing for setup")
+        if "cost_spec" in setup and "costs_r" in setup:
+            raise ReplayLabError("provide cost_spec OR costs_r, not both")
+
+        costs_r = setup.get("costs_r", 0)
+        estimate = None
         if "cost_spec" in setup:
-            spec=setup["cost_spec"]
-            if not isinstance(spec,dict): raise ReplayLabError("cost_spec must be object")
-            required=("stop_distance","tick_size","tick_value_per_lot","volume","spread_ticks","slippage_ticks","commission_round_trip")
-            if any(k not in spec for k in required): raise ReplayLabError("cost_spec incomplete")
-            from decimal import Decimal
+            spec = setup["cost_spec"]
+            if not isinstance(spec, dict):
+                raise ReplayLabError("cost_spec must be object")
+            required = (
+                "stop_distance", "tick_size", "tick_value_per_lot", "volume",
+                "spread_ticks", "slippage_ticks", "commission_round_trip",
+            )
+            if any(k not in spec for k in required):
+                raise ReplayLabError("cost_spec incomplete")
             try:
-                actual_risk=abs(Decimal(str(setup.get("entry")))-Decimal(str(setup.get("stop"))))
-                supplied_risk=Decimal(str(spec["stop_distance"]))
-            except Exception as exc: raise ReplayLabError("cost_spec stop distance invalid") from exc
-            if not actual_risk.is_finite() or actual_risk != supplied_risk: raise ReplayLabError("cost_spec stop_distance must match replay entry-stop distance")
-            try: estimate=estimate_round_trip_cost_r(**{k:spec[k] for k in required}); costs_r=estimate["estimated_cost_r"]
-            except CostModelError as exc: raise ReplayLabError(f"{ident}: cost estimate invalid: {exc}") from exc
-        try: result=replay_trade(side=setup.get("side"),entry=setup.get("entry"),stop=setup.get("stop"),target=setup.get("target"),candles=candles,entry_at=setup.get("entry_at"),costs_r=costs_r)
-        except ReplayError as exc: raise ReplayLabError(f"{ident}: {exc}") from exc
-        result["setup_id"]=ident
-        result["cost_source"]="EXPLICIT_ASSUMPTIONS_ESTIMATE" if estimate is not None else "EXPLICIT_COSTS_R_INPUT"
-        if estimate is not None: result["cost_estimate"]=estimate
+                actual_risk = abs(
+                    Decimal(str(setup.get("entry"))) - Decimal(str(setup.get("stop")))
+                )
+                supplied_risk = Decimal(str(spec["stop_distance"]))
+            except (InvalidOperation, TypeError, ValueError) as exc:
+                raise ReplayLabError("cost_spec stop distance invalid") from exc
+            if not actual_risk.is_finite() or not supplied_risk.is_finite():
+                raise ReplayLabError("cost_spec stop distance must be finite")
+            if actual_risk != supplied_risk:
+                raise ReplayLabError(
+                    "cost_spec stop_distance must match replay entry-stop distance"
+                )
+            try:
+                estimate = estimate_round_trip_cost_r(**{k: spec[k] for k in required})
+                costs_r = estimate["estimated_cost_r"]
+            except CostModelError as exc:
+                raise ReplayLabError(f"{ident}: cost estimate invalid: {exc}") from exc
+
+        try:
+            result = replay_trade(
+                side=setup.get("side"), entry=setup.get("entry"),
+                stop=setup.get("stop"), target=setup.get("target"),
+                candles=candles, entry_at=setup.get("entry_at"), costs_r=costs_r,
+            )
+        except ReplayError as exc:
+            raise ReplayLabError(f"{ident}: {exc}") from exc
+
+        result["setup_id"] = ident
+        result["cost_source"] = (
+            "EXPLICIT_ASSUMPTIONS_ESTIMATE" if estimate is not None
+            else "EXPLICIT_COSTS_R_INPUT"
+        )
+        if estimate is not None:
+            result["cost_estimate"] = estimate
         outputs.append(result)
-    closed=sorted([{"status":"CLOSED","closed_at":x["exit_time"],"outcome_r":x["net_r"]} for x in outputs if x["status"]=="CLOSED"],key=lambda x:x["closed_at"])
-    metrics=evaluate_closed_paper_results(closed)
-    return {"schema":"replay-lab/0.2","setups_count":len(outputs),"closed_count":len(closed),"open_count":len(outputs)-len(closed),"results":outputs,"metrics":{"total":metrics.total,"wins":metrics.wins,"losses":metrics.losses,"breakeven":metrics.breakeven,"win_rate":str(metrics.win_rate) if metrics.win_rate is not None else None,"expectancy_r":str(metrics.expectancy_r) if metrics.expectancy_r is not None else None,"profit_factor":str(metrics.profit_factor) if metrics.profit_factor is not None else None,"max_drawdown_r":str(metrics.max_drawdown_r) if metrics.max_drawdown_r is not None else None},"trading_authorized":False,"validation_claim":"NOT_ESTABLISHED"}
+
+    closed = [
+        {"status": "CLOSED", "closed_at": x["exit_time"], "outcome_r": x["net_r"]}
+        for x in outputs if x["status"] == "CLOSED"
+    ]
+    closed.sort(key=lambda row: _utc_sort_key(row["closed_at"]))
+    metrics = evaluate_closed_paper_results(closed)
+    return {
+        "schema": "replay-lab/0.3",
+        "setups_count": len(outputs),
+        "closed_count": len(closed),
+        "open_count": len(outputs) - len(closed),
+        "results": outputs,
+        "metrics": {
+            "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
+            "breakeven": metrics.breakeven,
+            "win_rate": str(metrics.win_rate) if metrics.win_rate is not None else None,
+            "expectancy_r": str(metrics.expectancy_r) if metrics.expectancy_r is not None else None,
+            "profit_factor": str(metrics.profit_factor) if metrics.profit_factor is not None else None,
+            "max_drawdown_r": str(metrics.max_drawdown_r) if metrics.max_drawdown_r is not None else None,
+        },
+        "trading_authorized": False,
+        "validation_claim": "NOT_ESTABLISHED",
+    }
