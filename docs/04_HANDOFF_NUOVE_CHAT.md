@@ -2848,3 +2848,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Gate portfolio aggiornato: validazione stop LONG/SHORT rispetto al prezzo corrente snapshot, non prezzo di apertura. Questo evita il blocco improprio degli stop breakeven/profit-lock e verifica la protezione attuale.
 - Prezzo corrente mancante blocca la review; test regressione aggiunti (profit-lock, invalid stop, missing price), NON ESEGUITI.
 - Documento docs/64_A095_CURRENT_PRICE_STOP_VALIDATION.md. Runtime/broker/MT5 non verificati.
+
+
+## A-096 — Portfolio stop-risk aggregation (2026-11-25)
+- Nuovo calcolo puro `portfolio_stop_risk.py` aggrega rischio stop delle posizioni aperte (distanza prezzo corrente-stop × tick loss value × volume) e rischio candidato fornito dall'upstream sizing.
+- Confronto contro cap esplicito % equity; snapshot e tick value devono essere valid/fresh e coerenti; verifica pending orders assenti esplicitamente; fail-closed se incomplete.
+- Test `tests/test_portfolio_stop_risk.py` authored, NON ESEGUITI. Non stima margine, FX, correlation, pending orders presenti o execution. Documento `docs/65_A096_PORTFOLIO_STOP_RISK.md`.
