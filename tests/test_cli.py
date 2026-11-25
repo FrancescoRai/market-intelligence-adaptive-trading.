@@ -622,3 +622,12 @@ def test_analyze_features_wires_initial_balance_levels():
     assert "initial_balance=initial_balance" in source
     assert '"initial_balance_file": (initial_balance, "initial_balance.parquet")' in source
     assert 'analyze.add_argument("--initial-balance-config"' in source
+
+def test_analyze_mtf_wires_decision_assessment_and_persistence():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    command = source[source.index("def cmd_analyze_mtf"):source.index("def cmd_evaluate_forecast")]
+    assert "assess_decision_context(decision_envelope)" in command
+    assert '"decision_assessment"' in command
+    assert 'decision_assessment.json' in command
+    assert '"decision_assessment_file"' in command
