@@ -3008,3 +3008,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 ## Continuità — A-129 quality gate
 - OHLC quality validator hardened for non-finite values and malformed tabular inputs; per-bar zero-range warning introduced. Tests authored, not executed. See docs/84 and progress register.
 - Priority: data assembly, candle completeness/timeframe gap semantics, provenance checks and integration of QualityReport into every ingestion/replay boundary. Verify with actual local tests before claiming runtime quality.
+
+
+## A-130/A-131 checkpoint
+- Dataset integrity primitive added: timestamp ordering/duplicates, gap diagnostics and optional freshness; does not mislabel weekend/session gaps. Supported timeframes limited to M1–D1 for gap logic.
+- Replay preflight combines OHLC validator and coverage and emits READY/BLOCKED. It is not yet integrated into existing Replay Lab entrypoints; do not claim replay enforcement until integration and runtime tests.
+- Tests authored, NOT EXECUTED. Next work: wire preflight into Replay Lab, dataset assembly and ingestion boundary, then local execution.
