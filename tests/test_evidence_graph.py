@@ -307,3 +307,12 @@ def test_graph_registers_initial_balance_as_derived_session_evidence():
     assert graph["node_count"] == 1
     assert graph["nodes"][0]["node_type"] == "INITIAL_BALANCE"
     assert graph["nodes"][0]["epistemic_class"] == "DERIVED_EVENT"
+
+def test_graph_registers_initial_balance_extension_tracker_evidence():
+    timestamp = pd.Timestamp("2026-01-01T10:30:00Z")
+    graph = build_evidence_graph({"initial_balance_extensions": pd.DataFrame([{"extension_id": "ibe:1", "initial_balance_id": "IB:1", "available_at": timestamp, "metric_namespace": "INITIAL_BALANCE_EXTENSION_OHLC", "extension_multiple": 1.0, "up_reached": True, "observation_basis": "COMPLETED_OHLC_RANGE", "source": "OHLC_PROXY", "detector_version": "ib-extension/0.1.0"}])}, as_of=timestamp.isoformat(), instrument="NQ", timeframe="M15")
+    assert graph["node_count"] == 1
+    node = graph["nodes"][0]
+    assert node["node_type"] == "INITIAL_BALANCE_EXTENSION"
+    assert node["payload"]["metric_namespace"] == "INITIAL_BALANCE_EXTENSION_OHLC"
+    assert node["payload"]["observation_basis"] == "COMPLETED_OHLC_RANGE"
