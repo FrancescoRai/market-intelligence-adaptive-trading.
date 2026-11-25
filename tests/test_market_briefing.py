@@ -75,3 +75,10 @@ def test_briefing_review_gate_blocks_multiple_active_scenarios():
     assert gate['status'] == 'REVIEW_REQUIRED'
     assert gate['active_conflict'] is True
     assert result['context_completeness'] == 'CONTEXT_REQUIRES_REVIEW'
+
+def test_briefing_counts_conflicting_timeframe_directions_without_vote():
+    result = build_market_briefing(_context())
+    counts = result['structure']['direction_counts']
+    assert counts['BULLISH'] == 1
+    assert counts['BEARISH'] == 1
+    assert result['structure']['conflicting_directional_timeframes'] is True
