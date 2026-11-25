@@ -2549,3 +2549,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Hardening replay/cost: `cost_spec.stop_distance` deve coincidere esattamente con la distanza entry-stop del setup, evitando denominatori R incoerenti tra modello costi e replay.
 - Regression tests authored, NON ESEGUITI; static-only, no broker/runtime validation.
 - Documento `docs/76_A118_REPLAY_COST_RISK_CONSISTENCY.md`. Commit codice `d07b5666a511ae1973646427c42830f4dd1bf712`; test `59e8c1a9ec8e53e23c93a1d4cc6779ff38bf3a95`; doc `eb6d1e0b4f8712132d889e0d18092671fa32eecd`.
+
+
+## A-119 — Review aritmetica test costi replay
+- Review statica della fixture A-116 ha rilevato expected net R errato: gross +2R meno cost estimate 0.4R = +1.6R. Test corretto; test NON ESEGUITO.
+- Doc `docs/77_A119_REPLAY_COST_TEST_ARITHMETIC.md`; commit test `fdde63b7e26dff888485e4bed69e3b133585a68f`, doc `878517dd6a96491b528706650a17b5860e258fde`.
