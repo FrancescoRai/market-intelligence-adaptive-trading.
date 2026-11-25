@@ -15,7 +15,9 @@ def _account():
 
 
 def _position(stop="SET", missing=()):
-    return SimpleNamespace(stop_loss_status=stop, stop_loss=Decimal("10") if stop == "SET" else None,
+    return SimpleNamespace(ticket="ticket-1", symbol="XAUUSD", side="LONG",
+                          price_open=Decimal("20"), stop_loss_status=stop,
+                          stop_loss=Decimal("10") if stop == "SET" else None,
                           missing_fields=tuple(missing), volume=Decimal("1"))
 
 
