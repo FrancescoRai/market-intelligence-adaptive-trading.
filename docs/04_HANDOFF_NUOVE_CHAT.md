@@ -2924,3 +2924,12 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Nessun live trading. Readiness resta operator/paper-review; metrics non costituiscono validation.
 - Documentazione batch: `docs/71_A104_A106_READINESS_CANDIDATE_PAPER_METRICS.md`.
 - Prossimo: integrazione snapshot provenance/decision memory per candidate, paper record schema, workflow lifecycle, causal validation dataset/replay.
+
+
+## A-107/A-108 checkpoint
+- Reviewed readiness bundle against `guarded_decision_assembly.py`; hardening candidate storage with UTC normalization, strict JSON and rowcount concurrency checks.
+- Paper metrics require valid closed outcome, finite R and chronological timestamps when supplied consistently.
+- Added durable paper journal `paper_trade_store.py`: OPEN/CLOSED, append-only event log, stop-side checks, timestamps, R outcome and candidate linkage.
+- Tests authored, NOT EXECUTED. Journal still manual/operator-supplied; no simulation/feed/broker or execution integration.
+- Docs: `docs/72_A107_A108_LIFECYCLE_HARDENING_PAPER_JOURNAL.md`.
+- Next: connect candidate→assessment/scenario/evidence provenance→paper trade record; implement deterministic replay/outcome lab, costs, and point-in-time validation.
