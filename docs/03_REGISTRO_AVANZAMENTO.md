@@ -2625,3 +2625,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-138 integrated dataset regression: `c39897c6ef6e310a3f1dac147bc20bf431c20130`; doc `258da789d8c8b1bce7318df1bc69937a4c5e5143`.
 - Replay Lab source reviewed; preflight is currently opt-in on legacy API. No runtime or tests executed; modules are not wired to MT5 CLI/storage end-to-end. No live trading authorization.
 - Next: locally execute tests, repair failures; persist lineage manifests and wire integrated pipeline to MT5 sync/archive; then close replay caller coverage.
+
+
+## 2026-11-25 — A-139–A-140 lineage integrity / export
+
+- A-139 `lineage_verification.py`: recomputes lineage hash for stored manifest and flags mismatch. Code `71137c8f75ecc9935e4a0bb67d509eeb52846bc9`; tests `58c879a4815e42b6deb5891ed05ac9740c4c5656`; doc `11ebf4bda627bab64438beb4255c30aba22d1e45`.
+- A-140 `manifest_export.py`: JSON sidecar exporter using same-directory temporary file and atomic replace. Code `f1407c0a08f6fbc112e49ec97d0bf381cfc765e9`; tests `66c2abba3e9d9fa0b5cbfa1cd6afe4b7f0549f2d`; doc `f2ecbdd7d4ec42b594cca0b8ad2b5575c57a72fb`.
+- Tests authored, NOT EXECUTED; no ingestion CLI wiring/runtime verification. Atomic replacement availability/semantics depend on filesystem.
