@@ -2461,3 +2461,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Added `risk_baseline_store.py`: transactional SQLite persistence keyed by account scope and UTC session date. Session baseline is idempotent; peak equity moves upward only; observation requires existing baseline; positive finite equity validated.
 - Added `tests/test_risk_baseline_store.py` regression tests and `docs/69_A100_RISK_BASELINE_PERSISTENCE.md`.
 - Test suite NOT EXECUTED. Runtime/recovery/broker semantics unverified. No live authorization.
+
+
+## A-101 — Persisted baseline evaluation bridge (2026-11-25)
+- `risk_baseline_evaluation.py` passes a matching persisted baseline to the existing account loss/drawdown evaluator; missing baseline or account/session mismatch fails closed.
+- Tests authored `tests/test_risk_baseline_evaluation.py`, NOT EXECUTED. No broker/runtime validation.
+- Document `docs/70_A101_BASELINE_EVALUATION_BRIDGE.md`.
