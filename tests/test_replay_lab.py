@@ -1,5 +1,5 @@
 import unittest
-from market_intelligence.replay_lab import evaluate_replay_batch, ReplayLabError
+from market_intelligence.replay_lab import evaluate_replay_batch, ReplayLabError, _utc_sort_key
 
 
 class LabTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class LabTests(unittest.TestCase):
         with self.assertRaises(ReplayLabError):
             evaluate_replay_batch(setups=[setup], candle_map=candles)
 
-    def test_missing_data_fails(self):
+    def test_utc_sort_key_offset_normalization_and_naive_rejection(self):\n        earlier = _utc_sort_key("2026-11-25T10:00:00+02:00")\n        later = _utc_sort_key("2026-11-25T09:00:00Z")\n        self.assertLess(earlier, later)\n        with self.assertRaises(ReplayLabError):\n            _utc_sort_key("2026-11-25T09:00:00")\n\n    def test_missing_data_fails(self):
         with self.assertRaises(ReplayLabError):
             evaluate_replay_batch(setups=[{"setup_id": "x"}], candle_map={})
 
