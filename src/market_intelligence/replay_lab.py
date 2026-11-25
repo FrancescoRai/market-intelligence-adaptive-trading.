@@ -116,7 +116,8 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
     metrics = evaluate_closed_paper_results(closed)
     try:
         canonical = json.dumps(
-            {"setups": setups, "candles": candle_map, "preflight_timeframe": preflight_timeframe,\n             "preflight_enabled": preflight_frames is not None}, sort_keys=True,
+            {"setups": setups, "candles": candle_map, "preflight_timeframe": preflight_timeframe,
+             "preflight_enabled": preflight_frames is not None}, sort_keys=True,
             separators=(",", ":"), default=str, allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
