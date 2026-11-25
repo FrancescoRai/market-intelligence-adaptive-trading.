@@ -2608,3 +2608,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - A-130 aggiunto dataset coverage/gap/freshness diagnostic; timeframe M1–D1 supportati, gap senza classificazione calendar/session. Test authored, NOT EXECUTED. Commit code f3dd3da1704a1de7114fcd288a191a67f90c870b; test a6078b5eb3947263ecd3559978e0e875c50f57a8; doc efba0844dbb7205c84a0a6e65aa538e725e61572.
 - A-131 preflight READY/BLOCKED combina quality e coverage e blocca invalid/stale data; primitive non ancora wired all Replay Lab entrypoints. Test authored, NOT EXECUTED. Code a59152a855edff053310095aa814a615da5c4680; tests 7f0c0c5648437310f248f5a950dba13bfd3b5931; doc 029ee0618c48930391222cc90737214c91cc5490.
 - Nessuna esecuzione locale/runtime. Next: integrate preflight at replay boundary, add timezone/session-aware gap classification and run locally.
+
+
+## A-132/A-133 — Integration and assembly
+- A-132 Replay Lab optional preflight gate: caller supplies normalized frames keyed by setup ID; invalid or configured stale data blocks batch before outcomes. Opt-in for backward compatibility. Test authored, NOT EXECUTED. Code commits f120843e and cdf7c0a3 (repair/completion); tests 228d3c8c; doc 7466d712.
+- A-133 dataset assembly: validate chunks, enforce symbol/timeframe, chronological merge, reject overlap, fingerprint + manifest. Tests authored, NOT EXECUTED. Code db159d9a; tests df07d999; doc ce832758.
+- Runtime/test execution NOT VERIFIED. Next: harden provenance consistency, session-aware gap classification, audit interface and local verification.
