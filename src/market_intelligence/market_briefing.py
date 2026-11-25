@@ -74,10 +74,11 @@ def build_market_briefing(context: dict) -> dict:
         review_gates.append({"id": "EVIDENCE_GRAPH_COVERAGE", "status": "AVAILABLE"})
     alignment = context.get("alignment", "UNKNOWN")
     review_gates.append({"id": "STRUCTURAL_ALIGNMENT", "status": alignment})
+    review_gates.append({"id": "TIMEFRAME_DIRECTION_CONFLICT", "status": "REVIEW_REQUIRED" if structural_conflict else "NO_CONFLICT"})
     review_gates.append({"id": "SCENARIOS", "status": context.get("scenario_evaluation_status", "UNKNOWN")})
     review_gates.append({"id": "SCENARIO_PORTFOLIO", "status": "REVIEW_REQUIRED" if scenario_review["review_required"] else "NO_REVIEW_FLAGS", "active_conflict": scenario_review["active_scenario_conflict"]})
     review_gates.append({"id": "METHODOLOGIES", "status": context.get("methodology_evaluation_status", "UNKNOWN")})
-    completeness = "CONTEXT_REVIEWABLE" if available and not unavailable and not coverage_missing and not missing_graphs and alignment == "CONSISTENT_DIRECTIONAL_EVIDENCE" and context.get("scenario_evaluation_status") == "CONFIGURED" and not scenario_review["review_required"] else "CONTEXT_REQUIRES_REVIEW"
+    completeness = "CONTEXT_REVIEWABLE" if available and not unavailable and not coverage_missing and not missing_graphs and alignment == "CONSISTENT_DIRECTIONAL_EVIDENCE" and context.get("scenario_evaluation_status") == "CONFIGURED" and not scenario_review["review_required"] and not structural_conflict else "CONTEXT_REQUIRES_REVIEW"
 
     return {
         "schema_version": "market-briefing/0.1.0",
