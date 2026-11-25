@@ -3038,3 +3038,10 @@ MT5 `miat sync` now uses dataset pipeline and sidecar manifest lineage before cu
 ## A-142–A-144 checkpoint
 
 Checked sidecar loader, internal manifest consistency and sync read-back verification before cursor advancement added. See docs/97–99. Runtime/tests not executed; next work should prioritize executable validation and crash/failure recovery, not add more isolated modules.
+
+
+## A-145 — Static sync recovery audit (25 novembre 2026)
+
+Review statica di `cmd_sync` e Replay Lab. Evidenziata una finestra di inconsistenza: cursor advance precede `record_sync`; se il log SUCCESS fallisce, il cursore potrebbe essere avanzato senza audit SUCCESS coerente. Parquet può essere persistito prima del sidecar, ma cursor held favorisce retry (idempotenza da verificare). Errori nella registrazione failure sono silenziati best-effort. Audit `docs/100_A145_SYNC_RECOVERY_STATIC_AUDIT.md`. Nessun runtime/test eseguito: clone locale non disponibile per DNS.
+
+Next: sync attempt idempotency, transactional cursor/audit state machine, failure journal visibility, crash-point tests e validazione runtime Windows/MT5.
