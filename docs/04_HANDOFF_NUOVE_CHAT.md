@@ -2775,3 +2775,8 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - `market_briefing.py` aggiunge `SCENARIO_PORTFOLIO`; conflitti/stati che richiedono review impediscono `CONTEXT_REVIEWABLE`.
 - Test aggiunto, NON ESEGUITO. Documento `docs/53_A084_SCENARIO_REVIEW_GATE.md`.
 - Commit briefing `92969c18e8e58dd6039dc3b84f8e9914a54b7096`; test `d81cbbcbbdaf8b83311b1637ec81d4082888e92a`.
+
+## 2026-11-25 — A-085: divergenze direzionali timeframe
+- Market Briefing espone conteggi BULLISH/BEARISH/NEUTRAL/UNKNOWN e flag di conflitto quando coesistono direzioni opposte; nessun voto o selezione direzionale.
+- Test aggiunto, NON ESEGUITO. Documento `docs/54_A085_TIMEFRAME_CONFLICTS.md`.
+- Commit briefing `e1645ea84d872bc032a1a3cef415e166a94eaa54`; test `0a59baaf61c33fba94801bd978ef9861a026c63f`.
