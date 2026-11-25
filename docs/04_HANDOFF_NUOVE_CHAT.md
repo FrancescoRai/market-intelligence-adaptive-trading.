@@ -3045,3 +3045,8 @@ Checked sidecar loader, internal manifest consistency and sync read-back verific
 Review statica di `cmd_sync` e Replay Lab. Evidenziata una finestra di inconsistenza: cursor advance precede `record_sync`; se il log SUCCESS fallisce, il cursore potrebbe essere avanzato senza audit SUCCESS coerente. Parquet può essere persistito prima del sidecar, ma cursor held favorisce retry (idempotenza da verificare). Errori nella registrazione failure sono silenziati best-effort. Audit `docs/100_A145_SYNC_RECOVERY_STATIC_AUDIT.md`. Nessun runtime/test eseguito: clone locale non disponibile per DNS.
 
 Next: sync attempt idempotency, transactional cursor/audit state machine, failure journal visibility, crash-point tests e validazione runtime Windows/MT5.
+
+
+## A-146 — Atomic sync audit/cursor transaction
+
+`SQLiteStore.record_sync_and_advance_cursor()` writes the sync-run record and optionally advances the cursor in one SQLite transaction. `cmd_sync` uses this operation for SUCCESS and PARTIAL_CURSOR_HELD states. Failure during cursor update rolls back the audit insertion. Tests added in `tests/test_sync_atomicity.py` (not executed). Filesystem Parquet/manifest persistence remains outside the DB transaction; recovery/idempotency is the next task. Documentation: `docs/101_A146_ATOMIC_SYNC_AUDIT_CURSOR.md`.
