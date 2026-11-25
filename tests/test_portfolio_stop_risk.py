@@ -1,7 +1,7 @@
 from decimal import Decimal
 from types import SimpleNamespace
 
-from market_intelligence.portfolio_stop_risk import evaluate_portfolio_stop_risk
+from market_intelligence.portfolio_stop_risk import evaluate_portfolio_stop_risk, evaluate_portfolio_stop_risk_from_sizing
 
 
 def env(id="s",scope="A"):
@@ -92,3 +92,19 @@ def test_instrument_key_and_symbol_must_match_position():
     assert r.status=="INSUFFICIENT_DATA"
     assert r.open_stop_risk is None
     assert "INSTRUMENT_SYMBOL_MISMATCH" in r.reason_codes
+
+
+def test_sizing_bridge_rejects_non_candidate_status():
+    sizing=SimpleNamespace(status="REJECTED",estimated_loss_at_candidate=None,account_snapshot_id="a")
+    r=evaluate_portfolio_stop_risk_from_sizing(account(),exposure(),{"XAUUSD":instrument()},sizing,
+        max_combined_risk_fraction=Decimal("0.02"),pending_orders_verified_absent=True)
+    assert r.status=="INSUFFICIENT_DATA"
+    assert "CANDIDATE_SIZING_NOT_APPROVED" in r.reason_codes
+
+
+def test_sizing_bridge_requires_same_account_snapshot():
+    sizing=SimpleNamespace(status="SIZED_CANDIDATE",estimated_loss_at_candidate=Decimal("100"),account_snapshot_id="different")
+    r=evaluate_portfolio_stop_risk_from_sizing(account(),exposure(),{"XAUUSD":instrument()},sizing,
+        max_combined_risk_fraction=Decimal("0.02"),pending_orders_verified_absent=True)
+    assert r.status=="INSUFFICIENT_DATA"
+    assert "CANDIDATE_ACCOUNT_SNAPSHOT_MISMATCH" in r.reason_codes
