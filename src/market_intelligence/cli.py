@@ -1293,20 +1293,17 @@ def cmd_sync(args: argparse.Namespace) -> int:
         last_closed = frame["time"].iloc[-1].isoformat()
         cursor_advance_allowed = _cursor_advance_allowed(fetch_meta)
         sync_status = "SUCCESS" if cursor_advance_allowed else "PARTIAL_CURSOR_HELD"
-        if cursor_advance_allowed:
-            store.advance_sync_cursor(
-                "MT5_BROKER_CFD", args.symbol, args.timeframe, last_closed, utc_now()
-            )
-            phase = "CURSOR_ADVANCED"
-        else:
-            phase = "CURSOR_HELD"
-        store.record_sync((
+        phase = "CURSOR_ADVANCED" if cursor_advance_allowed else "CURSOR_HELD"
+        store.record_sync_and_advance_cursor((
             "MT5_BROKER_CFD", args.symbol, args.timeframe, args.bars, len(frame),
             frame["time"].iloc[0].isoformat(), last_closed,
             ";".join(str(path) for path in output_paths), sync_status,
             None if cursor_advance_allowed else "Incremental fetch reached the adapter cap; cursor was not advanced.",
             started, utc_now(),
-        ))
+        ), source="MT5_BROKER_CFD", symbol=args.symbol, timeframe=args.timeframe,
+        last_closed_bar_time=last_closed, updated_at=utc_now(),
+        advance_cursor=cursor_advance_allowed,
+        )
         sync_recorded = True
         print(json.dumps({
             "status": sync_status, "symbol": args.symbol, "timeframe": args.timeframe,
