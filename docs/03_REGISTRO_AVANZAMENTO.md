@@ -2485,3 +2485,12 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test authored `tests/test_persisted_baseline_cli.py` per baseline missing/fail-closed. Test NON ESEGUITI.
 - Commit CLI: `f4cdd1d7436a4d2d2578d7f5b15e3f687735fa5b`; test: `5e3808cb12e2d50694655d2e62a8b0c85154a0ab`.
 - Limiti: input non ancora collegato a snapshot broker verificato; parametri risk sono forniti manualmente; non certifica readiness del sistema.
+
+
+## 2026-11-25 — A-104/A-105/A-106 batch
+- A-104: `readiness_bundle.py` unifica assessment, sizing, portfolio risk e account limits; missing input blocca; output sempre NO_ORDER e operator/paper review only. Test authored.
+- A-105: `candidate_lifecycle.py` persistenza SQLite del ciclo candidate, transizioni ammesse e storico/versione. Nessun order endpoint. Test authored.
+- A-106: `paper_metrics.py` aggregazione deterministica risultati CLOSED in R: win/loss/breakeven, win-rate, expectancy, profit factor e drawdown in R; open records esclusi. Non è validazione statistica o prova di performance. Test authored.
+- Documentazione: `docs/71_A104_A106_READINESS_CANDIDATE_PAPER_METRICS.md`.
+- Commit moduli/tests: readiness `541b7bcc`, test `e125783a`; lifecycle `02050f60`, test `4d71bf7c`; metrics `a658e896`, test `10398daf`; document `4cb7f35836436aa8e7dae979b5f97e420e429ce5`.
+- Test NON ESEGUITI; nessuna runtime/MT5/paper validation.
