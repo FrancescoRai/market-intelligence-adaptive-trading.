@@ -165,3 +165,25 @@ def test_mt5_fetch_rejects_unsupported_timeframe(monkeypatch):
         assert "Timeframe non supportato" in str(exc)
     else:
         raise AssertionError("Unsupported timeframe should fail")
+
+
+def test_non_finite_ohlc_is_rejected():
+    frame = valid_frame()
+    frame.loc[0, "close"] = float("inf")
+    report = validate_ohlc(frame)
+    assert not report.accepted
+    assert any("Non-finite" in error for error in report.errors)
+
+
+def test_zero_range_bar_warns_without_rejecting_valid_batch():
+    frame = valid_frame()
+    frame.loc[0, ["open", "high", "low", "close"]] = 100.0
+    report = validate_ohlc(frame)
+    assert report.accepted
+    assert any("zero range" in warning for warning in report.warnings)
+
+
+def test_non_dataframe_input_rejected():
+    report = validate_ohlc(None)
+    assert not report.accepted
+    assert any("dataframe" in error for error in report.errors)
