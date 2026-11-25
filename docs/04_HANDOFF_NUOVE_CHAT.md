@@ -2836,3 +2836,9 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Corretto edge case: in assenza di scenario ACTIVE, gate briefing/evidenze invalidi non possono più essere classificati NO_ACTION; ora ASSESSMENT_BLOCKED. NO_ACTION rimane solo per contesto valido senza scenario attivo. Multipli ACTIVE e stati malformed/unknown restano REQUIRES_OPERATOR_REVIEW.
 - Due test regressione aggiunti (future evidence e gate unresolved), NON ESEGUITI. Static-only; nessuna verifica runtime/CLI.
 - Documento `docs/62_A093_NO_ACTIVE_ASSESSMENT_PRECEDENCE.md`. Commit codice `4e04827672c03c856ec5b4f61c36df6375f9a613`, test `b349b1ceefd9aec740bf135a68ee222a080592e8`, doc `04b0905fa5773371da584557b4d297c9dff9a3bb`.
+
+
+## A-094 — Exposure snapshot validation hardening (2026-11-25)
+- Portfolio exposure gate ora verifica count consistency, ticket presenti/univoci, symbol/side, volume positivo e stop protettivo coerente col lato LONG/SHORT e prezzo apertura, oltre ai controlli già presenti.
+- Test regressione aggiunti per count mismatch, stop lato errato e ticket duplicati. NON ESEGUITI; runtime/MT5 non verificati.
+- Documento `docs/63_A094_EXPOSURE_SNAPSHOT_HARDENING.md`. Commit gate `9f7aa91bae6ef01084daf69a74f9026db724b35d`, test `70e3695368a530519f4e00b75b12e9c434eb7d13`, doc `9a60991ee38adeb2d016b03bc37b22f7197859ef`.
