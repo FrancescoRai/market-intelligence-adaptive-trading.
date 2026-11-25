@@ -186,3 +186,22 @@ def evaluate_portfolio_stop_risk_from_sizing(
         max_combined_risk_fraction=max_combined_risk_fraction,
         pending_orders_verified_absent=pending_orders_verified_absent,
     )
+
+
+def portfolio_stop_risk_to_dict(result: PortfolioStopRiskResult) -> dict:
+    """Stable JSON-friendly diagnostics; Decimal values are serialized as strings."""
+    return {
+        "schema_version": "portfolio-stop-risk-1",
+        "status": result.status,
+        "reason_codes": list(result.reason_codes),
+        "account_snapshot_id": result.account_snapshot_id,
+        "exposure_snapshot_id": result.exposure_snapshot_id,
+        "instrument_snapshot_ids": list(result.instrument_snapshot_ids),
+        "equity": str(result.equity) if result.equity is not None else None,
+        "open_stop_risk": str(result.open_stop_risk) if result.open_stop_risk is not None else None,
+        "candidate_risk": str(result.candidate_risk) if result.candidate_risk is not None else None,
+        "combined_stop_risk": str(result.combined_stop_risk) if result.combined_stop_risk is not None else None,
+        "risk_limit_amount": str(result.risk_limit_amount) if result.risk_limit_amount is not None else None,
+        "combined_risk_fraction": str(result.combined_risk_fraction) if result.combined_risk_fraction is not None else None,
+        "calculation_version": result.calculation_version,
+    }
