@@ -2959,3 +2959,10 @@ The MTF CLI now builds the A-089 envelope from briefing, scenario results and me
 - Cost model computes explicit round-trip cash/R estimate from provided tick metadata, spread/slippage assumptions and commission. Assumptions are inputs, not broker-calibrated data.
 - Chronological splitting helper partitions closed outcomes 60/20/20 (configurable) without shuffle and requires aware, unique timestamps. Not evidence of model validity.
 - Tests authored but NOT EXECUTED. Continue integration and robustness, avoid test leakage and parameter selection from held-out data.
+
+
+## A-116/A-117 checkpoint
+- Replay Lab supports cost estimates from explicit A-114 inputs, with a mutually-exclusive explicit costs-R option and assumptions provenance. Replay schema v0.2.
+- Chronological partition evaluation reports descriptive train/validation/test metrics and declares test held-out/no tuning. Statistical validation is NOT ESTABLISHED.
+- Tests authored but NOT EXECUTED; no local runtime or MT5 verification.
+- Next: integrate dataset provenance/source completeness metadata, preconditions and cross-workflow CLI; conduct static review of replay/cost/split assumptions; add robustness summaries without tuning against held-out data.
