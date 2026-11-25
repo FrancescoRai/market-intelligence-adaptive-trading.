@@ -2377,3 +2377,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Documento `docs/59_A090_ASSESSMENT_ENVELOPE.md`.
 - Commit: modulo `3775f2ec`, test `162b63d6`, doc `eda54dc4`.
 - Prossimo: review statico dei call-site/schema graph per compatibilità e CLI wiring controllato; non dichiarare integrazione runtime completata.
+
+
+## 2026-11-25 — A-090 integrazione Decision Assessment CLI
+- `analyze-mtf` assembla l'envelope assessment dal briefing, scenari valutati e nodi del merged Evidence Graph (`node_id`/`available_at`) e invoca A-089.
+- Persistenza atomica strict JSON `decision_assessment.json`; riepilogo CLI espone classificazione/percorso. Test statico wiring aggiunto.
+- Documento `docs/59_A090_DECISION_ASSESSMENT_CLI_INTEGRATION.md`. Commit CLI `c6dcea87`, test wiring `645f74a3`, doc `cd1afd69`.
+- Test NON ESEGUITI; nessuna verifica runtime, CLI, replay, backtest o MT5. Gate pre-adapter ancora aperto.
+- Caveat statico: dipende dalla forma effettiva dei nodi graph e dagli stati gate upstream; va verificato esecutivamente prima dell'uso operativo.
