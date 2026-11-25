@@ -2730,3 +2730,13 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Test `tests/test_value_migration.py` (4 casi) scritti, NON ESEGUITI.
 - Documento `docs/48_A078_VALUE_MIGRATION.md`.
 - Nessun runtime/test/backtest/MT5 eseguito.
+
+
+## 2026-11-25 — A-079: Auction Context assembly
+
+- Added `auction_context.py`: causal, descriptive summary of available profile/value references and current price location relative to each value area. Keeps namespaces separate and filters observations by `available_at <= as_of`.
+- `analyze-features` now assembles this context from existing profile bins and value-migration results and embeds it in Market State. Summary counts are included in CLI output.
+- No directional voting, acceptance/rejection inference or trade signal; proxy limitations retained explicitly.
+- Added `tests/test_auction_context.py` (2 tests). Tests/runtime NOT executed; integration not empirically verified.
+- Commits: module `55943a0ebf4310465974f560585e3828e7ad7b68`; Market State `6fc4ed06562f127e847557858abae25d3f554d19`; CLI `15f4f7d6e3ed2c3ea31b431d53c9cf3163c5ddc6`; normalization `c460d6c2ae80a40e98c8edb80f4d8c53a023dd9e`; tests `4c17ec6e7f80c56ffbb0e58e1eb25cfb30f3b5ab`, import fix `0ed0e50d047b2aa3f1e717114a9e1d45329ea448`.
+- Next: move toward integrated context interpretation/scenario workflow rather than proliferating disconnected indicators; identify and connect remaining core orchestration gaps against Master Architecture and handoff.
