@@ -59,11 +59,14 @@ def review_portfolio_exposure(
             reasons.append("POSITION_SIDE_UNKNOWN")
         if p.stop_loss_status != "SET" or p.stop_loss is None:
             reasons.append("OPEN_POSITION_WITHOUT_VERIFIED_STOP")
-        elif p.price_open is not None:
-            if p.side == "LONG" and p.stop_loss >= p.price_open:
-                reasons.append("LONG_STOP_NOT_BELOW_OPEN_PRICE")
-            elif p.side == "SHORT" and p.stop_loss <= p.price_open:
-                reasons.append("SHORT_STOP_NOT_ABOVE_OPEN_PRICE")
+        elif p.price_current is not None:
+            # Compare with current price; breakeven/profit-lock stops may cross entry.
+            if p.side == "LONG" and p.stop_loss >= p.price_current:
+                reasons.append("LONG_STOP_NOT_BELOW_CURRENT_PRICE")
+            elif p.side == "SHORT" and p.stop_loss <= p.price_current:
+                reasons.append("SHORT_STOP_NOT_ABOVE_CURRENT_PRICE")
+        else:
+            reasons.append("POSITION_CURRENT_PRICE_UNAVAILABLE")
         if p.volume is None or p.volume <= 0:
             reasons.append("POSITION_VOLUME_INVALID")
     margin_level = account.margin_level_percent
