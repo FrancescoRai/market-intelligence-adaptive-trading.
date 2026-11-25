@@ -2716,3 +2716,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiunti in `tests/test_replay_evaluation.py`, NON ESEGUITI.
 - Doc `docs/107_A156_SPLIT_FRACTION_VALIDATION.md`.
 - Commit code `4fdb56eedb3803b184b57b85df04988c457d806e`; test `8deadac8b52b537393923fb2b275fe813509de92`; doc `9625b5ff15583d872cbb87943bbd5e98f4e3c1ca`.
+
+
+## 2026-11-26 — A-157/A-158 Replay analytics e cronologia
+- Report replay train/validation/test esteso con gross profit/loss R, average/largest win/loss R e max win/loss streak.
+- Timestamp paper results normalizzati UTC prima del controllo chronological order.
+- Test regressione schema analytics e offset timezone added, NOT EXECUTED.
+- Doc `docs/108_A157_EXPANDED_REPLAY_PARTITION_METRICS.md` e `docs/109_A158_UTC_CHRONOLOGY_AND_METRICS.md`.
+- Commit: `63d2c8ac861bb4ed8602f673fb77ee47ee533cd9`, `d39a0a5f73accd9f891601e8263c63552397bd25`, tests `ba4d046fa086642dc278996cd4eed0f4a77e6926`, `f4f20fcad8979c4db8003edb4c95404d6c72ab12`.
