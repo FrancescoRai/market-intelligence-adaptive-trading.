@@ -3102,3 +3102,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test regression added, not executed. Doc 107 A-156.
 - Commit code `4fdb56eedb3803b184b57b85df04988c457d806e`, test `8deadac8b52b537393923fb2b275fe813509de92`, doc `9625b5ff15583d872cbb87943bbd5e98f4e3c1ca`.
 - Continuare review replay causale, metriche, risk analytics e integrazione scenario; niente live.
+
+
+## Continuazione A-157/A-158
+- Replay partition reports esprimono metriche descriptive più ampie per tutti i 3 split: GP/GL, average/largest trade R, streaks, expectancy, PF, winrate, drawdown.
+- Paper result timestamps normalizzati UTC e ordine validato in UTC, test offset timezone aggiunto.
+- Tests authored, NOT EXECUTED.
+- Doc 108/109.
+- Priorità successive: scrutinare DD conventions, split boundaries/sample sizes, evaluation leakage, Risk aggregation and scenario outcome linkage.
