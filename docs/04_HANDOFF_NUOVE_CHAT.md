@@ -3087,3 +3087,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-154 — Paper metric test discovery correction
 - Review statico successivo ad A-153 ha rilevato che due test erano collocati dopo il main guard e non venivano scoperti come metodi della classe. File test riscritto con metodi dentro PaperMetricTests, prima del guard.
 - Correzione implementata; test NOT EXECUTED. Commit test 7004fde491a44300745ddc51e40b74225ee69a82; doc 5ce7a587d0a2be2107ecef79eb92986b93125641.
+
+
+## Ripresa — A-155
+- Review statica Forecast Quality report: aggregazioni isolate per mercato e timeframe oltre a tipologia, scenario ID e regola di valutazione.
+- Test di regressione aggiunto, NON ESEGUITO.
+- Doc A-155: `docs/106_A155_FORECAST_ANALYTICS_GROUP_ISOLATION.md`.
+- Commit codice `adaaf98b0880facd0ceebafaee5da79ecc5204e`; test `b1aa247f8c344b058e070665c4a7cf9afa55c8a3`; doc `c1927d0bf7493714837fde2aad832ee3b3e058ca`.
+- Next: approfondire Forecast outcome integrity, cost/coverage/data lineage, scenario review and Risk analytics. Non dichiarare test eseguiti.
