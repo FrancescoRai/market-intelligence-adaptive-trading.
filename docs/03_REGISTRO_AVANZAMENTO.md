@@ -2393,3 +2393,10 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test `tests/test_portfolio_exposure_gate.py` aggiunti, NON ESEGUITI. Runtime non verificato.
 - Commit codice `afb00b03fda868744cfc0e527a929a9654a973d2`; test `581e0fdd8737710f0e6ba5e4b049d04d061d5f4d`; documento `b7cfb0aed360d70033dd85270f70b1241b2d0fd2`.
 - Prossimo: validare staticamente la costruzione degli snapshot e collegare gate solo al percorso di review, senza passaggio automatico verso ordini.
+
+
+## 2026-11-25 — A-092: fail-closed scenario state validation
+- Review statico ha rilevato che uno status non riconosciuto poteva essere trattato come assenza di scenario ACTIVE e dunque NO_ACTION.
+- L'assessment ora usa allowlist degli stati (ACTIVE, WATCH, WAITING, INVALIDATED, INSUFFICIENT_DATA, NOT_CONFIGURED); stato sconosciuto/malformato richiede operator review.
+- Regression test aggiunto, NON ESEGUITO. Documento `docs/61_A092_UNKNOWN_SCENARIO_STATUS_HARDENING.md`.
+- Commit modulo `a57c51b33df1f7d51ebe35877da43d0fba58c33f`; test `305fe9ae8522200c5b4487ae12bdabd59874e877`.
