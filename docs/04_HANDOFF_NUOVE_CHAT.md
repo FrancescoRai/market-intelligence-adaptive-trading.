@@ -3119,3 +3119,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Code `f4ba37b8ae235c8283be41fbadf5b627b2f0b246`; tests `797750a45fb22db73699b506fce14f5a147a3e5d`; docs 110 `7d7279dc565b07924f4891e0fd1c1f7a54220fcf`, 111 `c41b53dd7b5dea2d48dea5f64424f89d752e9752`.
 - Progress record updated commit `3e92a71aea7ccd7bac1982f57796eda17dfd54fc`.
 - Next: broaden repo audit against these package/gates; select high-value gaps and deliver multiple implementations and research/ops artifacts. Test/runtime honesty; live remains disabled.
+
+
+## Checkpoint A-161 — Build-program dependency graph
+- `build_program_report()` è ora in versione schema 0.2.0 con DAG validation, topological order e dependency depth/critical path calcolati.
+- I package restano PLANNED_NOT_VERIFIED; nessun gate è dichiarato superato e execution/live è disabilitato.
+- Test aggiunti, non eseguiti. Riprendere verificando il DAG e poi sviluppare readiness/evidence gate aggregati solo collegati a evidenze reali, evitando duplicazioni e auto-approvazioni.
