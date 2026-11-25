@@ -1746,6 +1746,27 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         context["forecast_ledger"] = {"status": "NOT_REQUESTED", "records": []}
     from .market_briefing import build_market_briefing
     context["market_briefing"] = build_market_briefing(context)
+    from .decision_assessment import assess_decision_context
+    graph_nodes = context.get("evidence_graph", {}).get("nodes", [])
+    decision_envelope = {
+        "instrument": context["instrument"],
+        "as_of": context["as_of"],
+        "briefing": context["market_briefing"],
+        "scenarios": context.get("scenarios", []),
+        "evidence_refs": [
+            {"ref_id": node.get("node_id"), "available_at": node.get("available_at")}
+            for node in graph_nodes if isinstance(node, dict)
+        ],
+    }
+    context["decision_assessment"] = assess_decision_context(decision_envelope)
+    assessment_target = settings.market_data_dir / "features" / safe_symbol / "decision_assessment.json"
+    assessment_temp = assessment_target.with_suffix(assessment_target.suffix + ".tmp")
+    assessment_temp.parent.mkdir(parents=True, exist_ok=True)
+    assessment_temp.write_text(
+        json.dumps(context["decision_assessment"], indent=2, ensure_ascii=False, allow_nan=False),
+        encoding="utf-8",
+    )
+    assessment_temp.replace(assessment_target)
     briefing_target = settings.market_data_dir / "features" / safe_symbol / "market_briefing.json"
     briefing_temp = briefing_target.with_suffix(briefing_target.suffix + ".tmp")
     briefing_temp.write_text(json.dumps(context["market_briefing"], indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
@@ -1782,7 +1803,7 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         ],
         "scenario_statuses": [item["status"] for item in context["scenarios"]],
         "forecast_ledger_status": context["forecast_ledger"]["status"],
-        "forecast_ledger_records": len(context["forecast_ledger"]["records"]),
+        "forecast_ledger_records": len(context["forecast_ledger"]["records"]),\n        "decision_assessment": context["decision_assessment"]["classification"],\n        "decision_assessment_file": str(assessment_target),
         "missing_evidence_graph_timeframes": missing_evidence_graphs,
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
