@@ -2450,3 +2450,8 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 ## A-098 — Daily loss and drawdown veto (2026-11-25)
 - Added pure deterministic `account_loss_limits.py`: session loss and peak-equity drawdown caps, session-baseline identity and fail-closed input validation.
 - Added regression tests and docs/67. Tests NOT EXECUTED; session baselines/reset clock are caller responsibilities; no execution authorization.
+
+
+## A-099 — Guarded decision assembly (2026-11-25)
+- Added a fail-closed assembly function requiring assessment readiness, SIZED_CANDIDATE, portfolio risk WITHIN_LIMIT and account loss limits WITHIN_LIMIT. Any gate failure blocks.
+- Result is explicitly NO_ORDER; readiness is for operator/paper review only. Tests authored NOT EXECUTED. See docs/68.
