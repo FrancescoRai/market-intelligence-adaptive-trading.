@@ -2801,3 +2801,12 @@ Test aggiunti ma NON ESEGUITI: 5 per VWAP, 1 graph, 2 Market State, 1 CLI. Nessu
 - Gate pre-adapter Pine ancora NON CHIUSO; sono ammesse primitive source-agnostic e infrastruttura comune come chiarito docs/17 §32.4.
 - Prima di codificare il bridge: verificare shapes scenario, Decision Memory, Forecast Ledger e Risk contract; definire fixture/test deterministici (non eseguirli sotto vincolo attuale).
 - Non assumere test/runtime passati; nessun live, backtest operativo o order permission.
+
+
+## Ripresa aggiornata — A-089
+A-089 implementa `src/market_intelligence/decision_assessment.py`, bridge deterministico per envelope normalizzato (briefing/scenari/evidenze). Controlla cutoff causale, identity, gate di briefing, singolo scenario ACTIVE, trigger/invalidation, copertura e horizon; hash input e assessment ID.
+
+- Test `tests/test_decision_assessment.py` authored, NON ESEGUITI.
+- Readiness non equivale a Risk approval. No sizing/ordine/execution. Nessun Pine adapter; gate §32.4 aperto.
+- Limite: non è ancora collegato alla CLI; occorre integrare e validare l'envelope e collegarlo ai risk snapshots dopo le review contrattuali.
+- Commit: modulo `921fdf3f`, test `ac6be644`, doc `325cfc3e`, fix `facddfd8`.
