@@ -3110,3 +3110,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Tests authored, NOT EXECUTED.
 - Doc 108/109.
 - Priorità successive: scrutinare DD conventions, split boundaries/sample sizes, evaluation leakage, Risk aggregation and scenario outcome linkage.
+
+
+## Continuazione — A-159/A-160: sviluppo sistema complessivo
+- Non limitarsi a patch dei componenti già esistenti: proseguire su data, source research, methodologies, macro/intermarket, scenario, forecast, quantitative validation, risk, paper, monitoring, operations.
+- Added build-program registry module (13 dependency-linked work packages) and tests authored, not executed. Planning status remains PLANNED_NOT_VERIFIED.
+- Added docs 110 completion program, 111 multidisciplinary sprint and end-to-end acceptance gates.
+- Code `f4ba37b8ae235c8283be41fbadf5b627b2f0b246`; tests `797750a45fb22db73699b506fce14f5a147a3e5d`; docs 110 `7d7279dc565b07924f4891e0fd1c1f7a54220fcf`, 111 `c41b53dd7b5dea2d48dea5f64424f89d752e9752`.
+- Progress record updated commit `3e92a71aea7ccd7bac1982f57796eda17dfd54fc`.
+- Next: broaden repo audit against these package/gates; select high-value gaps and deliver multiple implementations and research/ops artifacts. Test/runtime honesty; live remains disabled.
