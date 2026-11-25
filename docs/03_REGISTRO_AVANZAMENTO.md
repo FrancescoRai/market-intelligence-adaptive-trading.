@@ -2659,3 +2659,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-146 — Atomic sync audit/cursor transaction
 
 `SQLiteStore.record_sync_and_advance_cursor()` writes the sync-run record and optionally advances the cursor in one SQLite transaction. `cmd_sync` uses this operation for SUCCESS and PARTIAL_CURSOR_HELD states. Failure during cursor update rolls back the audit insertion. Tests added in `tests/test_sync_atomicity.py` (not executed). Filesystem Parquet/manifest persistence remains outside the DB transaction; recovery/idempotency is the next task. Documentation: `docs/101_A146_ATOMIC_SYNC_AUDIT_CURSOR.md`.
+
+
+## A-147 — Parquet persistence postconditions
+
+`cmd_sync` now requires a nonempty output-path list and verifies each reported file exists before manifest creation or cursor progression. Documented in `docs/102_A147_SYNC_PERSISTENCE_POSTCONDITION.md`. Readability, durability, idempotency and crash recovery remain unverified.
