@@ -1404,3 +1404,8 @@ Il runtime dispone ora di `build_session_bar_range_tpo()` in `src/market_intelli
 ### A-074 — Initial Balance con copertura verificata (24 novembre 2026)
 
 È disponibile `build_session_initial_balance()` in `src/market_intelligence/initial_balance.py`. Produce livelli IB High/Low/Mid/Range e stati `DEVELOPING`, `COMPLETE`, `INSUFFICIENT_DATA`. La completezza richiede tutte le barre attese e la prova della chiusura tramite il timestamp della successiva apertura attesa; nessun gap viene interpolato. L'Initial Balance è un riferimento descrittivo, non un segnale e non prova acceptance/rejection. Namespace `INITIAL_BALANCE_OHLC`.
+
+
+### 32.8 Decision Assembly — contract preparatorio (A-088)
+
+`docs/57_A088_DECISION_ASSEMBLY_CONTRACT.md` formalizza un bridge source-agnostic tra briefing/scenari ed assessment, senza codice runtime. Definisce input causali, output classificati, blocchi, lineage e criteri per una futura implementazione. Non introduce predicate proprietari, score, probabilità, sizing, ordini o autorizzazioni. Prima di codificare è richiesta review dei contratti scenario, Decision Memory, Forecast e Risk. Gate Pine §32.4 resta NON CHIUSO; test non eseguiti.
