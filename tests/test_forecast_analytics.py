@@ -93,3 +93,19 @@ def test_report_is_deterministic_for_unchanged_ledger(tmp_path):
     first = build_forecast_quality_report(tmp_path)
     second = build_forecast_quality_report(tmp_path)
     assert first == second
+
+
+def test_report_does_not_mix_instruments_or_forecast_timeframes(tmp_path):
+    base = record("FORECAST", "forecast-a")
+    record_forecast(tmp_path, base)
+    other_market = record("FORECAST", "forecast-b")
+    other_market["instrument"] = "XAUUSD"
+    record_forecast(tmp_path, other_market)
+    other_tf = record("FORECAST", "forecast-c")
+    other_tf["timeframe"] = "H1"
+    record_forecast(tmp_path, other_tf)
+    report = build_forecast_quality_report(tmp_path)
+    assert len(report["groups"]) == 3
+    assert {(g["instrument"], g["timeframe"]) for g in report["groups"]} == {
+        ("NAS100", "MULTI"), ("XAUUSD", "MULTI"), ("NAS100", "H1")
+    }
