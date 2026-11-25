@@ -16,9 +16,9 @@ class LabTests(unittest.TestCase):
         self.assertEqual(r["closed_count"],1)
         self.assertEqual(r["open_count"],1)
         self.assertEqual(r["metrics"]["expectancy_r"],"0.9")
-        self.assertEqual(r["schema"],"replay-lab/0.3")
+        self.assertEqual(r["schema"],"replay-lab/0.4")
 
-    def test_missing_data_fails(self):
+    def test_dataset_fingerprint_reproducible_and_metadata_retained(self):\n        setup={"setup_id":"f","side":"LONG","entry":100,"stop":95,"target":110,"entry_at":"2026-11-25T10:00:00Z"}\n        candles={"f":[{"time":"2026-11-25T10:01:00Z","open":100,"high":101,"low":99,"close":100}]}\n        meta={"source":"fixture","coverage":"declared"}\n        first=evaluate_replay_batch(setups=[setup],candle_map=candles,dataset_metadata=meta)\n        second=evaluate_replay_batch(setups=[setup],candle_map=candles,dataset_metadata=meta)\n        self.assertEqual(first["dataset_fingerprint"],second["dataset_fingerprint"])\n        self.assertEqual(first["dataset_metadata"],meta)\n        self.assertEqual(len(first["dataset_fingerprint"]),64)\n\n    def test_missing_data_fails(self):
         with self.assertRaises(ReplayLabError):
             evaluate_replay_batch(setups=[{"setup_id":"x"}],candle_map={})
 
