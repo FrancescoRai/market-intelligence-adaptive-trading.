@@ -2569,3 +2569,11 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Test deterministico fingerprint/metadata authored, NOT EXECUTED; fingerprint non attesta autenticità o qualità dataset.
 - Documento docs/79_A121_REPLAY_DATASET_FINGERPRINT.md.
 - Commit runtime 7949a58a7ce131cf24d15bfec469276667e22832; test 8d0b09129c8eedafb9472c8a7f3bec7bfb992e74; doc b8944e0207a5cf76aa58aeebe3ec13ff1f4cb50d.
+
+
+## A-122/A-123/A-124 — Review e riparazione provenance replay
+- La review statica del blocco A-121 ha rilevato source text malformato e test con newline escaped, potenzialmente invalidi Python. Non era stato eseguito runtime: rilevazione tramite fetch/review statico.
+- A-123: ripristinata implementazione schema Replay Lab 0.4, fingerprint SHA-256, metadata type guard e serialization error handling.
+- A-124: riscritto test file con newline reali e test fingerprint reproducibility, metadata, invalid metadata/nonfinite, duplicati e metrics.
+- Test AUTHORED, NOT EXECUTED. Runtime NOT VERIFIED. Doc docs/80_A122_A124_REPLAY_PROVENANCE_REPAIR.md.
+- Commit A-123 a8f4d76bbc75b8cce28dc2b9b81ee0382ce9c1bb; A-124 496f0535fd5c98e6ea8ea4ec828ecfc10fa10d39; doc 4e7855d2e2be9d58382ff96b44c6253f803d9190.
