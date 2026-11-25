@@ -69,3 +69,26 @@ def test_stop_risk_uses_current_price_to_stop_distance():
         candidate_risk=Decimal("0"),max_combined_risk_fraction=Decimal("0.02"),
         pending_orders_verified_absent=True)
     assert r.open_stop_risk==Decimal("50")
+
+
+def test_duplicate_position_ticket_invalidates_aggregation():
+    p1=position()
+    p2=position()
+    p2.symbol='XAUUSD'
+    r=evaluate_portfolio_stop_risk(account(),exposure((p1,p2)),{"XAUUSD":instrument()},
+        candidate_risk=Decimal("0"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    assert r.status=="INSUFFICIENT_DATA"
+    assert r.open_stop_risk is None
+    assert "POSITION_TICKET_DUPLICATE" in r.reason_codes
+
+
+def test_instrument_key_and_symbol_must_match_position():
+    wrong=instrument()
+    wrong.symbol="OTHER"
+    r=evaluate_portfolio_stop_risk(account(),exposure(),{"XAUUSD":wrong},
+        candidate_risk=Decimal("0"),max_combined_risk_fraction=Decimal("0.02"),
+        pending_orders_verified_absent=True)
+    assert r.status=="INSUFFICIENT_DATA"
+    assert r.open_stop_risk is None
+    assert "INSTRUMENT_SYMBOL_MISMATCH" in r.reason_codes
