@@ -2323,3 +2323,9 @@ A-057 ora comprende: Decision Memory, No-Trade Sessions, retrieval relazionale e
 - Output `market_briefing.json` ora usa file temporaneo, JSON strict (`allow_nan=False`) e sostituzione atomica.
 - Review statica ha corretto il wiring multilinea del blocco A-080 che inizialmente conteneva escape letterali; runtime/test non sono stati eseguiti.
 - Documento `docs/51_A082_BRIEFING_PERSISTENCE_HARDENING.md`. Commit CLI `50adaef830cb5234c11c08d8d72dd9c0808487c6`.
+
+## 2026-11-25 — A-083: scenario portfolio review
+- Aggiunto `scenario_review.py`: aggregazione non classificatoria degli scenari (stati, matched trigger/invalidation, copertura, timeframe/horizon). Rileva conflitti di più scenari ACTIVE e segnala review per conflitto/carenze/stati incerti.
+- Integrato nel market briefing; test nuovi `tests/test_scenario_review.py` e test integrazione `tests/test_market_briefing.py`, NON ESEGUITI.
+- Documento `docs/52_A083_SCENARIO_PORTFOLIO_REVIEW.md`; no runtime/backtest/MT5/live trading verificati.
+- Commit modulo `f7cc5b433dbcaba85e4793d67b4317075ed6d18b`; test `ca65e507f8af3ac3f709fb5a4df4c4ae10747890`; integrazione briefing `4e91a25213c4955a767b91dfeb8dd273082daef6`; wiring fix `8a7195cd507d515dfcc4a732f4fa6617fbbfed77`; test integration `58d9843f4c7b7657cfb5d7053920c0d3d9ad6552`.
