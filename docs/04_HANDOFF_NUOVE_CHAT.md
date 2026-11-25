@@ -3061,3 +3061,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Replay archive loader added (Parquet + checked sidecar, recomputed fingerprint, manifest consistency and replay preflight). No trading authorization; tests NOT EXECUTED.
 - Cost-model edge-case tests authored: zero, invalid inputs, nonfinite and cost >1R. Inputs remain assumptions, not broker-calibrated.
 - Next: A-150 integrated test/syntax audit; local test execution on Windows with project dependencies, resolve failures; archive recovery/idempotency tests; further wire replay gate into operational CLI. Live MT5 execution remains prohibited/unvalidated.
+
+
+## A-150–A-151 continuity
+- Preflight freshness policy hardening: fail-closed when max-age supplied without reference time; reject negative/nonfinite limits. Test authored, NOT EXECUTED.
+- Replay cost-spec regression coverage authored: assumptions recorded, geometry consistency and malformed/duplicate inputs rejected. NOT EXECUTED.
+- Next work prioritizes persistent recovery, idempotency and operational wiring. No live trading.
