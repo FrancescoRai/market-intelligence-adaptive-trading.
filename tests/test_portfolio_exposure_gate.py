@@ -16,7 +16,8 @@ def _account():
 
 def _position(stop="SET", missing=()):
     return SimpleNamespace(ticket="ticket-1", symbol="XAUUSD", side="LONG",
-                          price_open=Decimal("20"), stop_loss_status=stop,
+                          price_open=Decimal("20"), price_current=Decimal("20"),
+                          stop_loss_status=stop,
                           stop_loss=Decimal("10") if stop == "SET" else None,
                           missing_fields=tuple(missing), volume=Decimal("1"))
 
@@ -66,10 +67,10 @@ def test_position_count_mismatch_blocks():
 def test_long_stop_wrong_side_blocks():
     position = _position()
     position.side = "LONG"
-    position.price_open = Decimal("9")
+    position.price_current = Decimal("9")
     position.stop_loss = Decimal("10")
     result = review_portfolio_exposure(_account(), _exposure([position]))
-    assert "LONG_STOP_NOT_BELOW_OPEN_PRICE" in result.reason_codes
+    assert "LONG_STOP_NOT_BELOW_CURRENT_PRICE" in result.reason_codes
 
 
 def test_duplicate_position_tickets_block():
@@ -78,3 +79,18 @@ def test_duplicate_position_tickets_block():
     first.ticket = second.ticket = "same-ticket"
     result = review_portfolio_exposure(_account(), _exposure([first, second]))
     assert "DUPLICATE_POSITION_TICKET" in result.reason_codes
+
+
+def test_breakeven_or_profit_lock_long_stop_allowed_if_below_current():
+    position = _position()
+    position.stop_loss = Decimal("21")
+    position.price_current = Decimal("22")
+    result = review_portfolio_exposure(_account(), _exposure([position]))
+    assert result.status == "REVIEWABLE"
+
+
+def test_missing_current_price_blocks_directional_stop_validation():
+    position = _position()
+    position.price_current = None
+    result = review_portfolio_exposure(_account(), _exposure([position]))
+    assert "POSITION_CURRENT_PRICE_UNAVAILABLE" in result.reason_codes
