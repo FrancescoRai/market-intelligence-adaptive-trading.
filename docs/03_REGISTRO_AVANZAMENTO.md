@@ -3628,3 +3628,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test contract authored `tests/test_integrated_market_context_pipeline.py` (not executed).
 - Documentation `docs/41_INTEGRATED_CONTEXT_AND_CONDITIONAL_SCENARIOS.md`.
 - No tests executed anywhere; no GitHub Actions; no broker calls; live execution disabled.
+
+
+## 2026-11-26 — A-294/A-296 acquisition-to-review workflow
+- Added explicit local MT5 closed-bar acquisition workflow: `src/market_intelligence/local_readonly_review_workflow.py`; Parquet persistence and context/scenario snapshot generation, no order methods.
+- Added review bridge: `src/market_intelligence/context_review_bridge.py`, connected to existing unified review function, no decisions/forecasts submitted, incomplete integrity evidence remains fail-closed.
+- Connected local workflow to review status and blocker report.
+- Added tests `tests/test_context_review_bridge.py` (not run).
+- Documentation `docs/42_LOCAL_ACQUISITION_TO_REVIEW_WORKFLOW.md`.
+- Static inspection caught and corrected hash verification escaped newline in context persistence and bridge API mapping.
+- NO tests executed on GitHub or locally. Live execution disabled.
