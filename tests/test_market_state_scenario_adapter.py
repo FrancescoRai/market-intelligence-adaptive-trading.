@@ -31,3 +31,23 @@ def test_adapter_rejects_instrument_mismatch():
     snapshot=_snapshot(); snapshot["evidence_graph"]["instrument"]="EURUSD"
     with pytest.raises(ValueError,match="instrument mismatch"):
         evaluate_market_state_scenarios(snapshot,[_scenario()])
+
+def test_adapter_requires_timezone_aware_snapshot_cutoff():
+    snapshot=_snapshot()
+    snapshot["as_of"]="2026-11-24T10:00:00"
+    with pytest.raises(ValueError,match="requires timezone"):
+        evaluate_market_state_scenarios(snapshot,[_scenario()])
+
+
+def test_adapter_rejects_empty_or_nonstring_instrument():
+    snapshot=_snapshot()
+    snapshot["instrument"]=""
+    with pytest.raises(ValueError,match="instrument is required"):
+        evaluate_market_state_scenarios(snapshot,[_scenario()])
+
+
+def test_adapter_rejects_graph_cutoff_without_timezone():
+    snapshot=_snapshot()
+    snapshot["evidence_graph"]["as_of"]="2026-11-24T10:00:00"
+    with pytest.raises(ValueError,match="requires timezone"):
+        evaluate_market_state_scenarios(snapshot,[_scenario()])
