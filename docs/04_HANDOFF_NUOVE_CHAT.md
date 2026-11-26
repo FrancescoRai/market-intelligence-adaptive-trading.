@@ -3646,3 +3646,13 @@ CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat
 - Un audit operativo vuoto non è più un PASS vacuo: stato UNKNOWN e review bloccata quando non sono forniti path/database/hash controllabili.
 - Test modificati e aggiunti per questo comportamento. Commit c716df582ddcce7f935eba909d7022166c403c3f e 8d48d57eed8a4a526e60187ac661d58067b7819b.
 - Non eseguire o dichiarare pytest verificato finché non eseguito nel runtime locale.
+
+
+## 2026-11-26 — Continuazione lavoro in corso
+- GitHub Actions CI workflow rimosso per rispettare policy test solo locale. Non eseguire test via GitHub.
+- Fix statico sintassi del unified review pipeline pubblicato: f96e83a0571edddba5577197062d62446443bc08; non runtime verified.
+- Runner locale `python -m market_intelligence.local_validation` creato: compileall, import smoke, CLI help, pytest, Ruff e report JSON locale. Commit d90e5a0d01d40ed9259b4cc5828f4690aeb71faa.
+- Shadow validation gate e test creati (e50d1c3b8473afc02f4b2276a6931bb58ae5787e; test 25fb4cb23b614430d1441fda0308afca847b603c). Review gate non concede live.
+- Recovery audit su input vuoto ora UNKNOWN, test aggiunto (07c38215da1432c92325fe3329be4cc5dc48902c; 040c3c5419380107091fde58a7de1e60dd165e4c).
+- Non dichiarare tests passati: nessuna esecuzione.
+- Prossimo passo: clone/checkout locale su Windows, eseguire il runner locale; risolvere failures, quindi integrare data pipeline/replay e shadow monitoring con prove reali e frozen cutoffs.
