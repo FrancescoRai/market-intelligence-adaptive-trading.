@@ -3531,3 +3531,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-262 — Ledger integrity strengthened
 - Reader validates all append-only records, sequence, checksums, schema and timestamps. Any invalid historical entry fails safe OPEN. Tests NOT EXECUTED.
+
+
+## A-263 — Integration insertion verified at source level
+- Corrected patch placement after detecting the previous write did not alter actual function source. Persisted breaker read/state initialization now inserted in exact source block. Static verification only, tests NOT EXECUTED.
