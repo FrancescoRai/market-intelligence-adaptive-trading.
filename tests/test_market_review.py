@@ -47,14 +47,14 @@ def test_composition_integrates_scenario_briefing_and_assessment():
     assert report["review_id"].startswith("mr_")
 
 
-def test_future_evidence_rejected_at_composition_boundary():
+def test_future_evidence_blocks_review_at_composition_boundary():
     graph, definitions, context = _inputs()
     graph["nodes"][0]["available_at"] = "2026-11-26T12:01:00Z"
-    try:
-        build_market_review(graph, definitions, context)
-    except ValueError:
-        return
-    assert False, "Future evidence must be rejected"
+    report = build_market_review(graph, definitions, context)
+    coverage = report["coverage_integrity"]
+    assert coverage["status"] == "BLOCKED"
+    assert "POST_CUTOFF_EVIDENCE" in coverage["flags"]
+    assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
 
 
 def test_explicit_invalidation_allows_risk_review_assessment_when_gates_pass():
@@ -109,3 +109,13 @@ def test_review_blocks_malformed_missing_timeframe_metadata():
     coverage = report["coverage_integrity"]
     assert coverage["status"] == "BLOCKED"
     assert "INVALID_COVERAGE_METADATA" in coverage["flags"]
+
+
+def test_malformed_graph_missing_timeframe_metadata_blocks_review():
+    graph, definitions, context = _inputs()
+    context["missing_evidence_graph_timeframes"] = {"H4": "missing"}
+    report = build_market_review(graph, definitions, context)
+    coverage = report["coverage_integrity"]
+    assert coverage["status"] == "BLOCKED"
+    assert "INVALID_COVERAGE_METADATA" in coverage["flags"]
+    assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
