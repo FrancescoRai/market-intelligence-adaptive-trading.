@@ -121,3 +121,9 @@ def test_report_exposes_type_and_outcome_coverage_breakdown(tmp_path):
         "FORECAST": {"CONDITION_MET": 1}, "NO_TRADE": {}
     }
     assert report["outcome_coverage_fraction"] == 0.5
+
+
+def test_empty_ledger_has_null_coverage_fraction(tmp_path):
+    report = build_forecast_quality_report(tmp_path)
+    assert report["forecast_record_count"] == 0
+    assert report["outcome_coverage_fraction"] is None
