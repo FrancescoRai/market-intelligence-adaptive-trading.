@@ -3620,3 +3620,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Documento static audit: docs/40_STATIC_RUNTIME_AUDIT_AND_HARDENING.md.
 - Nessun test eseguito, né su GitHub né localmente; nessun Actions. Tutto da verificare sul PC.
 - Live trading/order execution rimane disabilitato.
+
+
+## 2026-11-26 — A-292/A-293 Integrated Context and Scenario Candidate Layer
+- A-292: `src/market_intelligence/integrated_market_context_pipeline.py`: connects caller-provided bars to validation, continuity, feature calculation, regime labels, point-in-time MTF aggregation and hashed context bundle; immutable snapshot persistence.
+- A-293: `src/market_intelligence/conditional_scenario_candidates.py`: conditional structural hypotheses derived from confirmed swing context; no probability/entry/target/order.
+- Test contract authored `tests/test_integrated_market_context_pipeline.py` (not executed).
+- Documentation `docs/41_INTEGRATED_CONTEXT_AND_CONDITIONAL_SCENARIOS.md`.
+- No tests executed anywhere; no GitHub Actions; no broker calls; live execution disabled.
