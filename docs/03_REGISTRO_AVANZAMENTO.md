@@ -3012,3 +3012,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Files: features.py, tests/test_features.py, scenario_engine.py, tests/test_scenario_engine.py; doc docs/134_FUNCTIONAL_CAUSAL_FEATURES_SCENARIO_ENGINE.md.
 - Feature code commit: b47b667e6360822c55f036d40cc7ce3b94343cdb; tests commit 910b62facf308b4eb65d223d65aab73a81396499; corrected test commit 8c3a62f0c5e58cdaaaebf24fbf07d70a756dbc7.
 - Scenario code commit: 85c5b994dba69ef09eb6440705bae9e10391ac3f; tests commit ae27a5ccb81011ea5e6a35b6239aa9f4125cb739; doc commit ae7c9cd3fce6a99f729e03820cdc85ed181729d6.
+
+
+## Functional tranche — deterministic risk and no-trade gate (26 Nov 2026)
+- Added deterministic position sizing calculator with stop distance, unit value, risk fraction, cost adjustment, lot-step rounding and caps; no execution integration.
+- Added fail-closed no-trade gate with explicit blocker list, unknown inputs blocked, eligible-for-review only (not approval/execution).
+- Test code authored; not executed.
+- Files: src/market_intelligence/deterministic_risk.py; tests/test_deterministic_risk.py; src/market_intelligence/no_trade_gate.py; tests/test_no_trade_gate.py; docs/135_DETERMINISTIC_RISK_NO_TRADE_FOUNDATION.md.
+- Code commits d2bca54ff49a5ba3b8e2a544adb205aebe50bd9f and d3de228818538eed2fdd2b3627bc1d3e14dc33ad; tests 52aa3c450afaad67e9aa2dfe156ad7134fcef94e and f0ae821f9b68a16e8a5aa4dfecf09242a320012c; doc 80c5cd1fd69fbef534b659c5736f55def5a947bb.
