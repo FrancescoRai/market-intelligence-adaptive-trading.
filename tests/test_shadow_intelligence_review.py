@@ -1,4 +1,3 @@
-from pathlib import Path
 import json
 import pytest
 from market_intelligence.shadow_intelligence_review import persist_shadow_intelligence_review
