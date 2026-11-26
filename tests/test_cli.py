@@ -674,3 +674,10 @@ def test_market_review_history_zero_limit_is_empty():
     import argparse
     args = argparse.Namespace(symbol="XAUUSD", limit=0)
     assert cmd_market_review_history(args) == 0
+
+
+def test_market_review_history_negative_limit_rejected():
+    from market_intelligence.cli import cmd_market_review_history
+    import argparse
+    args = argparse.Namespace(symbol="XAUUSD", limit=-1)
+    assert cmd_market_review_history(args) == 2
