@@ -94,3 +94,21 @@ def test_invalid_optional_total_volume_policy_blocks():
     configured=PortfolioExposurePolicy(5,3,Decimal("2.0"),max_total_open_volume=Decimal("NaN"))
     r=assess_portfolio_exposure(snapshot([]),sizing(),configured,symbol="EURUSD")
     assert "POLICY_TOTAL_VOLUME_LIMIT_INVALID" in r.reason_codes
+
+
+def test_invalid_negative_volume_never_aggregated_or_passed():
+    bad=pos("EURUSD","-0.1")
+    r=assess_portfolio_exposure(snapshot([bad]),sizing(),policy(),symbol="EURUSD")
+    assert r.status=="BLOCKED"
+    assert "EXISTING_POSITION_VOLUME_INVALID" in r.reason_codes
+    assert r.same_symbol_volume is None
+    assert r.total_existing_volume is None
+    assert r.total_candidate_volume is None
+
+
+def test_nonfinite_position_volume_never_aggregated():
+    bad=pos("EURUSD","NaN")
+    r=assess_portfolio_exposure(snapshot([bad]),sizing(),policy(),symbol="EURUSD")
+    assert r.status=="BLOCKED"
+    assert "EXISTING_POSITION_VOLUME_INVALID" in r.reason_codes
+    assert r.total_existing_volume is None
