@@ -2830,3 +2830,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiornati per comportamento fail-closed post-cutoff e metadata graph malformati. TEST AUTHORED, NOT EXECUTED (clone locale/runtime indisponibile).
 - Commit runtime: d88ebe0bece6b728d41435921a6aa433401a1b83; commit test: efae8778a70f68208df8931f8445bd5e9b6c828e.
 - Nessun Risk approval, execution o live autorizzato. Next: verificare CLI/collection/syntax nel runtime locale, quindi espandere il flusso snapshot/review con integrazione e causal testing.
+
+
+## A-177 — CLI source multiline repair scan (2026-11-26)
+- Second static scan found five additional malformed source lines where escaped newline text had merged adjacent dictionary entries across output/status blocks.
+- Repaired output fields for macro briefing, sync manifest/fetch metadata, auction profile output mapping, metrics, and forecast/decision assessment output.
+- Commit: 9ec8bad47a9aa84c78fca95f9a54be70a5814462. Static readback done; syntax/import/test execution NOT available in this environment.
+- Continue full CLI/repository syntax validation on local Windows Python environment; these repairs are not a substitute for compileall or pytest.
