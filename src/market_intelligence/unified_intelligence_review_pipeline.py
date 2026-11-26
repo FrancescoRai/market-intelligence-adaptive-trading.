@@ -74,3 +74,16 @@ def persist_review_report(report, root):
     if not p.exists():
         tmp=p.with_suffix(".tmp");tmp.write_text(encoded,encoding="utf-8");tmp.replace(p)
     return {"path":str(p),"report_hash":expected,"created":not p.exists(),"immutable":True}
+
+
+def run_review_bundle_file(bundle_path,report_root):
+    """Load a strictly JSON review bundle, execute review and persist immutable report."""
+    source=Path(bundle_path)
+    raw=json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(raw,dict):raise ValueError("bundle JSON root must be object")
+    allowed={"as_of","decisions","scenarios","forecasts","risk_reviews","operational_inputs"}
+    unknown=set(raw)-allowed
+    if unknown:raise ValueError("unknown bundle fields: "+",".join(sorted(unknown)))
+    report=run_unified_review(**raw)
+    persistence=persist_review_report(report,report_root)
+    return {"report":report,"persistence":persistence}
