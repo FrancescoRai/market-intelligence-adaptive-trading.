@@ -3400,3 +3400,7 @@ Risk audit reader now validates record sequence types, review IDs, timestamps, e
 
 ## A-237 — Handoff (26 novembre 2026)
 Static defect fixed: candidate risk pipeline audit append was unreachable due to an early return. Optional audit persistence now attaches audit_record before final return. Existing regression test targets it; tests not executed. Continue implementing connected review/risk workflows; local execution remains unverified and execution authority remains false.
+
+
+## A-238 — Handoff runtime status guide
+Added docs/50_STATO_OPERATIVO_RUNTIME.md and linked it from README. It explicitly separates implemented code, input/config-dependent capabilities, runtime-unverified status and non-operational autonomous/execution flows. Use this to orient the user; continue substantive integrated development and Windows validation preparation, not repetitive audits. Tests remain unexecuted here.
