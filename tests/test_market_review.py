@@ -55,3 +55,16 @@ def test_future_evidence_rejected_at_composition_boundary():
     except ValueError:
         return
     assert False, "Future evidence must be rejected"
+
+
+def test_explicit_invalidation_allows_risk_review_assessment_when_gates_pass():
+    graph, definitions, context = _inputs()
+    definitions[0]["invalidations"] = [{
+        "source_collection": "structure", "field": "payload.state",
+        "operator": "eq", "value": "invalidated",
+    }]
+    report = build_market_review(graph, definitions, context)
+    assert report["scenarios"][0]["status"] == "ACTIVE"
+    assert report["decision_assessment"]["classification"] == "ASSESSMENT_READY_FOR_RISK_REVIEW"
+    assert report["risk_review"] == "NOT_PERFORMED"
+    assert report["execution"] == "NOT_REQUESTED"
