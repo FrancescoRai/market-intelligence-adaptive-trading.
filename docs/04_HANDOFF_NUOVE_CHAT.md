@@ -3726,3 +3726,7 @@ A-301 implementa `hypothesis_reasoning.py`: compara ipotesi definite esplicitame
 - Review ora può integrare reasoning ipotesi (optional param) in output/fingerprint.
 - Forecast record builder collega scenario congelato al forecast ledger e richiede horizon/evaluation rule espliciti; test non eseguiti.
 - Proseguire subito con un orchestratore locale che acquisisca offline snapshot, produca review/reasoning, forecast draft controllati e valutazione ledger; integrare lineage, evitare doc-only milestone; execution live OFF.
+
+
+## A-302 — Market Outlook Engine
+Creato outlook per orizzonti con evidenze per timeframe, condizioni di monitoraggio e invalidazione. Non inventa probabilità, target, entry o sizing; evidenza mancante = UNKNOWN. Test scritto non eseguito. Prossimo: rendere l'outlook parte del workflow operativo locale e collegare forecast/outcome.
