@@ -3358,3 +3358,10 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Checkpoint payload `details` is validated before state mutation; only `None` maps to an empty object. Falsy malformed payloads are rejected instead of silently normalized.
 - Added regression ensuring rejection leaves snapshot hash/checkpoints unchanged. Test not executed.
 - Runtime commit `261500f62526b99617d0ebb78602a737b5e96751`; test commit `02f38342eb5e6eb4c0ba09b45e937bc4dc3603d7`; register `d38b361d8712ce536de9dc1969dc6249121cdbaa`.
+
+
+## A-227 — Pipeline checkpoint state validation (26 novembre 2026)
+- Checkpoint read validation strengthened: reject blank phase, missing/invalid timestamp, timezone-naive timestamp, and malformed details payload, even if snapshot integrity hash is recomputed.
+- Added two regression tests. Not executed in this environment.
+- Runtime `a2a912d294633098ab223752d43a2dbf228117e6`; tests `1c4d8973caa96015eb40dc05be04f03c9b416c37`.
+- Continue prioritizing feature completion and runtime integration over documentation/audit loops; docs update records this batch only.
