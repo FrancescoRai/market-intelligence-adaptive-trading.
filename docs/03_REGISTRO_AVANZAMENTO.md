@@ -2920,3 +2920,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Outcome job premature rispetto a `horizon_end_at` viene skipped `SKIPPED_NOT_MATURE`; valutazione rimane delegata al validator ledger.
 - Tests authored, NOT EXECUTED. Readback statico da completare. No risk approval/live execution.
 - Commits registry `34d5c67c53f9e7e37f83de93800ec2d9a357c71a`; tests `09730e201601bb2cd5ebca5886fbd31d3b5c19d2`; doc `17de3d97c1f0a48fc007ce727f8d9eb6459ec91a`; orchestration integration `3a6eb094526c8ac09dae1f685e8b63f99b053f55`.
+
+
+## A-189 — Persistent forecast pipeline run-state journal (26 novembre 2026)
+- Aggiunto `pipeline_run_store.py`: stato run persistente, fingerprint configurazione SHA-256, checkpoints, hash integrity seal, scrittura atomica e resume esplicito con identity/config matching; run terminali non resumable.
+- Test `tests/test_pipeline_run_store.py` authored per create/resume, mismatch, tampering e terminal state. NON EXECUTED.
+- Doc `docs/124_A189_PIPELINE_RUN_STATE.md`.
+- Limite esplicito: questa tranche introduce la primitive; checkpoint wiring nell'orchestrator e CLI resume non sono ancora integrati, lock/concurrent writer non supportati, seal non autenticato.
+- Commit module `6840f2022920a54bfb1c3b42e9c1f549e03e5e97`; tests `70f6e35f15a77d11e52d9544e98e95adb38ce189`; doc `aeee951d767d38e6cea34a14914cc198672d71a4`.
