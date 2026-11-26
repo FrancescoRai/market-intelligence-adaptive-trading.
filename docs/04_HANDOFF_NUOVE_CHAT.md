@@ -3132,3 +3132,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `knowledge.py`: bundle validator cross-record per documenti ed evidenze, verifiche ID/pagine/status.
 - Test aggiunti: `tests/test_readiness.py`, `tests/test_knowledge_bundle.py`; non eseguiti.
 - Prossimo batch: integrazione readiness con registry di componenti e dati di stato reali, source acquisition manifest e workflow d'ingestione/review; niente status VERIFIED generato automaticamente.
+
+
+## A-164 — Market Review composition (2026-11-26)
+- `src/market_intelligence/market_review.py` compone evidence graph, scenario engine, directional evidence bundles, briefing e decision assessment in report fingerprinted.
+- Test `tests/test_market_review.py` authored, NON ESEGUITI. Doc 115.
+- Priorità: wiring CLI/runtime, output persistito, input MT5 reali, replay causale e collegamento scenario-outcome. Non aggiungere nuove primitive non necessarie prima di dimostrare questo flusso. Nessun risk approval/live.
