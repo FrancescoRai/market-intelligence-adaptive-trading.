@@ -9,6 +9,7 @@ class PortfolioExposurePolicy:
     max_open_positions: int
     max_same_symbol_positions: int
     max_same_symbol_volume: Decimal
+    require_stop_for_existing_positions: bool = True
 
 @dataclass(frozen=True)
 class PortfolioExposureResult:
@@ -44,7 +45,13 @@ def assess_portfolio_exposure(snapshot: Any, sizing_result: Any, policy: Portfol
     count=len(positions) if not reasons else None
     same_count=sum(1 for p in positions if getattr(p,"symbol",None)==symbol) if count is not None else None
     same_volume=sum((p.volume for p in positions if getattr(p,"symbol",None)==symbol and isinstance(p.volume,Decimal)),Decimal("0")) if count is not None else None
-    if count is not None and candidate is not None and not any(code.endswith("INVALID") for code in reasons):
+    if count is not None and candidate is not None:
+        if policy.require_stop_for_existing_positions and any(getattr(p, "stop_loss_status", "UNKNOWN") != "SET" for p in positions):
+            reasons.append("EXISTING_POSITION_STOP_MISSING_OR_UNKNOWN")
+        if any(getattr(p, "missing_fields", ()) for p in positions):
+            reasons.append("EXISTING_POSITION_RECORD_INCOMPLETE")
+        if any(not isinstance(getattr(p, "volume", None), Decimal) or getattr(p, "volume", Decimal("0")) <= 0 for p in positions):
+            reasons.append("EXISTING_POSITION_VOLUME_INVALID")
         if count>=policy.max_open_positions: reasons.append("MAX_OPEN_POSITIONS_REACHED")
         if same_count>=policy.max_same_symbol_positions: reasons.append("MAX_SAME_SYMBOL_POSITIONS_REACHED")
         if same_volume+candidate>policy.max_same_symbol_volume: reasons.append("MAX_SAME_SYMBOL_VOLUME_EXCEEDED")
