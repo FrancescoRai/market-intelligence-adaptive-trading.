@@ -4,8 +4,8 @@ import hashlib,json,os
 from pathlib import Path
 def _canon(v):return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
 def persist_bridge(root,packet):
- if not isinstance(packet,dict) or not isinstance(packet.get("bridge_hash"),str):raise ValueError("bridge packet hash required")
- body=dict(packet);h=body.pop("bridge_hash")
+ if not isinstance(packet,dict):raise ValueError("bridge packet must be object")\n field="bridge_hash" if isinstance(packet.get("bridge_hash"),str) else "packet_hash" if isinstance(packet.get("packet_hash"),str) else None\n if field is None:raise ValueError("bridge packet hash required")
+ body=dict(packet);h=body.pop(field)
  if hashlib.sha256(_canon(body).encode()).hexdigest()!=h:raise ValueError("bridge hash integrity mismatch")
  p=Path(root)/f"{h}.json";p.parent.mkdir(parents=True,exist_ok=True);data=_canon(packet)+"\n"
  if p.exists():
@@ -19,7 +19,7 @@ def persist_bridge(root,packet):
   else:raise
  return {"path":str(p),"created":True,"hash":h}
 def load_bridge(path):
- p=Path(path);v=json.loads(p.read_text(encoding="utf-8"));h=v.get("bridge_hash")
+ p=Path(path);v=json.loads(p.read_text(encoding="utf-8"));h=v.get("bridge_hash") or v.get("packet_hash")
  body=dict(v);body.pop("bridge_hash",None)
  if not isinstance(h,str) or hashlib.sha256(_canon(body).encode()).hexdigest()!=h:raise ValueError("bridge integrity failure")
  return v
