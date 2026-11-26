@@ -3314,3 +3314,7 @@ Lifecycle report ora esclude outcome con `evaluated_at` successivo al cutoff `as
 
 ## Handoff A-199
 Quality analytics ora cutoff-aware: filtrano outcome successivi ad `as_of` e orchestrator propaga cutoff. Test non eseguito; doc 132. Prossimo: crash consistency/report persistence, run state finalization/resume, pipeline reconciliation e ampliamento intelligence.
+
+
+## Handoff — A-200
+A-200 replaces run-lock marker files with a persistent cross-platform OS lock held around full orchestration. POSIX flock and Windows msvcrt are used; stale PID reclaim is removed from ownership semantics, lock file is never unlinked. Test cases authored but not executed. Local Windows runtime remains unverified. Next prioritize ledger replay/idempotency and reconciliation, with implementation/test work rather than handoff-document expansion.
