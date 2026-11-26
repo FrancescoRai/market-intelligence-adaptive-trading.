@@ -2769,3 +2769,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test A-165: fixture senza invalidazioni resta `ASSESSMENT_BLOCKED`, con reason esplicita.
 - Test A-166: percorso positivo con invalidazione configurata e non matchata si attende `ASSESSMENT_READY_FOR_RISK_REVIEW`; `risk_review=NOT_PERFORMED`, execution `NOT_REQUESTED`.
 - Tests authored, NOT EXECUTED. Doc `docs/117_A165_A166_MARKET_REVIEW_ASSESSMENT_REGRESSION.md`. Commit test A-165 `fd7f3457b59b7ad1d224ecf2cc0635968f5dfda6`, A-166 `872bee2339a960a5b231c454b02c856adc0802af`, doc `8b66ad124655f16978bba76ff08bb11de3a1bdf8.
+
+
+## A-167 — Scenario timeframe normalization
+- Hardened condition matching against evidence-node timeframe case/whitespace variance; configured selectors and node labels are normalized for comparison.
+- Added regression test in `tests/test_scenario_engine.py`.
+- Test authored, NOT EXECUTED locally. Doc `docs/118_A167_SCENARIO_NODE_TIMEFRAME_NORMALIZATION.md`.
+- Code commit `1eed257cc0c331c4aa169e919454eed164df2dce`; test commit `b23fe0e3957d7c957eabd5f09dc6178f0e92b680`; doc commit `cb80150d0229f5fa1bfdcad542b41db0203e9f31`.
