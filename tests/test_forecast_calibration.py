@@ -57,3 +57,18 @@ def test_calibration_status_mapping_must_not_overlap(tmp_path):
     import pytest
     with pytest.raises(ValueError,match="overlap"):
         summarize_forecast_calibration(str(tmp_path),success_statuses=("CONFIRMED",),failure_statuses=("CONFIRMED",))
+
+def test_scorecard_groups_by_methodology_versions(tmp_path):
+ record=forecast("f1")
+ record["methodology_versions"]={"wyckoff":"v1","structure":"v2"}
+ record_forecast(tmp_path,record)
+ result=summarize_forecast_calibration(str(tmp_path))
+ assert result["groups"][0]["methodology_versions"]=="structure=v2,wyckoff=v1"
+
+
+def test_status_mapping_rejects_empty_or_invalid_values(tmp_path):
+ import pytest
+ with pytest.raises(ValueError,match="cannot be empty"):
+  summarize_forecast_calibration(str(tmp_path),success_statuses=(),failure_statuses=("INVALIDATED",))
+ with pytest.raises(ValueError,match="non-empty strings"):
+  summarize_forecast_calibration(str(tmp_path),success_statuses=("CONFIRMED",None),failure_statuses=("INVALIDATED",))
