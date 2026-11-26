@@ -3597,3 +3597,7 @@ Reconciliation aggiunge inventory forecast lifecycle con as_of opzionale timezon
 
 ## A-281 — Lifecycle aggregation
 Reconciliation report ora include lifecycle_counts per i quattro stati e riutilizza outcome cache per forecast durante il report. Test aggregate authored; NOT EXECUTED.
+
+
+## A-282 — Reconciliation cutoff semantics
+Reconciliation as_of now filters decisions/forecast inventory, classifies future-issued forecasts NOT_YET_ISSUED, and only counts outcomes evaluated by cutoff. Test added; NOT EXECUTED. Keep further work on lifecycle/causal consistency and integrated evaluation.
