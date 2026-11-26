@@ -2,7 +2,8 @@
 from __future__ import annotations
 import hashlib, json, os, time
 from pathlib import Path
-from datetime import datetime, timezone\nfrom contextlib import contextmanager
+from datetime import datetime, timezone
+from contextlib import contextmanager
 
 SCHEMA = "forecast-pipeline-run-state/0.1.0"
 TERMINAL = {"COMPLETED", "FAILED"}
@@ -21,98 +22,120 @@ def _seal(body):
 
 def _atomic(path: Path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Unique temporary file avoids accidental clobbering; concurrent writers to the
-    # same state remain unsupported and should be prevented by external locking.
     temp = path.with_name(path.name + "." + hashlib.sha256(_canonical(payload).encode()).hexdigest()[:12] + ".tmp")
-    content=json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False)+"\n"
-    with temp.open("w",encoding="utf-8") as stream:
+    content = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    with temp.open("w", encoding="utf-8") as stream:
         stream.write(content)
         stream.flush()
         os.fsync(stream.fileno())
     temp.replace(path)
     try:
-        fd=os.open(str(path.parent),os.O_RDONLY)
-        try: os.fsync(fd)
-        finally: os.close(fd)
+        fd = os.open(str(path.parent), os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     except OSError:
-        # Directory fsync is platform-dependent (notably Windows).
         pass
-
 
 @contextmanager
 def state_lock(path, timeout_seconds=30.0):
-    """Serialize state snapshot read/modify/write operations across processes."""
-    lock_path=Path(path).with_suffix(Path(path).suffix + ".lock")
+    """Serialize snapshot read/modify/write across processes."""
+    lock_path = Path(path).with_suffix(Path(path).suffix + ".lock")
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    stream=lock_path.open("a+b")
-    deadline=time.monotonic()+timeout_seconds
-    acquired=False
+    stream = lock_path.open("a+b")
+    deadline = time.monotonic() + timeout_seconds
+    acquired = False
     try:
         while not acquired:
             try:
                 if os.name == "nt":
                     import msvcrt
-                    stream.seek(0)
-                    if stream.tell()==0 and lock_path.stat().st_size==0:
-                        stream.write(b"0"); stream.flush()
+                    if lock_path.stat().st_size == 0:
+                        stream.seek(0)
+                        stream.write(b"0")
+                        stream.flush()
                     stream.seek(0)
                     msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
                 else:
                     import fcntl
                     fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-                acquired=True
+                acquired = True
             except (OSError, BlockingIOError):
-                if time.monotonic()>=deadline: raise TimeoutError(f"timed out acquiring pipeline state lock: {lock_path}")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f"timed out acquiring pipeline state lock: {lock_path}")
                 time.sleep(0.05)
         yield
     finally:
         if acquired:
             if os.name == "nt":
                 import msvcrt
-                stream.seek(0); msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
         stream.close()
 
-\ndef read_run_state(path):
-    p=Path(path)
-    body=json.loads(p.read_text(encoding="utf-8"))
-    if not isinstance(body,dict) or body.get("schema_version")!=SCHEMA:
+def read_run_state(path):
+    p = Path(path)
+    body = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(body, dict) or body.get("schema_version") != SCHEMA:
         raise ValueError("unsupported pipeline state schema")
-    expected=body.get("state_hash")
-    if not isinstance(expected,str) or _seal(body)["state_hash"]!=expected:
+    expected = body.get("state_hash")
+    if not isinstance(expected, str) or _seal(body)["state_hash"] != expected:
         raise ValueError("pipeline state integrity hash mismatch")
     return body
 
-def create_or_resume(path, run_id, config_fingerprint, *, resume=False):\n    with state_lock(path):\n        return _create_or_resume_unlocked(path,run_id,config_fingerprint,resume=resume)\n\ndef _create_or_resume_unlocked(path, run_id, config_fingerprint, *, resume=False):
-    if not isinstance(run_id,str) or not run_id.strip(): raise ValueError("run_id required")
-    if not isinstance(config_fingerprint,str) or len(config_fingerprint)!=64: raise ValueError("config fingerprint must be SHA-256 hex")
-    try: int(config_fingerprint,16)
-    except ValueError: raise ValueError("config fingerprint must be hexadecimal") from None
-    p=Path(path)
+def create_or_resume(path, run_id, config_fingerprint, *, resume=False):
+    with state_lock(path):
+        return _create_or_resume_unlocked(path, run_id, config_fingerprint, resume=resume)
+
+def _create_or_resume_unlocked(path, run_id, config_fingerprint, *, resume=False):
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise ValueError("run_id required")
+    if not isinstance(config_fingerprint, str) or len(config_fingerprint) != 64:
+        raise ValueError("config fingerprint must be SHA-256 hex")
+    try:
+        int(config_fingerprint, 16)
+    except ValueError:
+        raise ValueError("config fingerprint must be hexadecimal") from None
+    p = Path(path)
     if p.exists():
-        state=read_run_state(p)
-        if not resume: raise FileExistsError("run state exists; explicit resume required")
-        if state.get("run_id")!=run_id or state.get("config_fingerprint")!=config_fingerprint:
+        state = read_run_state(p)
+        if not resume:
+            raise FileExistsError("run state exists; explicit resume required")
+        if state.get("run_id") != run_id or state.get("config_fingerprint") != config_fingerprint:
             raise ValueError("resume identity/config mismatch")
-        if state.get("status") in TERMINAL: raise ValueError("terminal run cannot be resumed")
+        if state.get("status") in TERMINAL:
+            raise ValueError("terminal run cannot be resumed")
         return state
-    state=_seal({"schema_version":SCHEMA,"run_id":run_id,"config_fingerprint":config_fingerprint,
-        "status":"RUNNING","created_at":_utc(),"updated_at":_utc(),"checkpoints":[]})
-    _atomic(p,state)
+    state = _seal({
+        "schema_version": SCHEMA, "run_id": run_id,
+        "config_fingerprint": config_fingerprint, "status": "RUNNING",
+        "created_at": _utc(), "updated_at": _utc(), "checkpoints": []
+    })
+    _atomic(p, state)
     return state
 
-def checkpoint(path, phase, status, details=None):\n    with state_lock(path):\n        return _checkpoint_unlocked(path,phase,status,details)\n\ndef _checkpoint_unlocked(path, phase, status, details=None):
-    if not isinstance(phase,str) or not phase.strip(): raise ValueError("phase required")
-    if status not in {"RUNNING","COMPLETED","FAILED","SKIPPED"}: raise ValueError("invalid checkpoint status")
-    state=read_run_state(path)
-    if state["status"] in TERMINAL: raise ValueError("run is terminal")
-    entry={"phase":phase,"status":status,"at":_utc(),"details":details or {}}
-    if not isinstance(entry["details"],dict): raise ValueError("checkpoint details must be object")
+def checkpoint(path, phase, status, details=None):
+    with state_lock(path):
+        return _checkpoint_unlocked(path, phase, status, details)
+
+def _checkpoint_unlocked(path, phase, status, details=None):
+    if not isinstance(phase, str) or not phase.strip():
+        raise ValueError("phase required")
+    if status not in {"RUNNING", "COMPLETED", "FAILED", "SKIPPED"}:
+        raise ValueError("invalid checkpoint status")
+    state = read_run_state(path)
+    if state["status"] in TERMINAL:
+        raise ValueError("run is terminal")
+    entry = {"phase": phase, "status": status, "at": _utc(), "details": details or {}}
+    if not isinstance(entry["details"], dict):
+        raise ValueError("checkpoint details must be object")
     state["checkpoints"].append(entry)
-    state["status"]="FAILED" if status=="FAILED" else ("COMPLETED" if status=="COMPLETED" else "RUNNING")
-    state["updated_at"]=entry["at"]
-    state=_seal(state)
-    _atomic(Path(path),state)
+    state["status"] = "FAILED" if status == "FAILED" else ("COMPLETED" if status == "COMPLETED" else "RUNNING")
+    state["updated_at"] = entry["at"]
+    state = _seal(state)
+    _atomic(Path(path), state)
     return state
