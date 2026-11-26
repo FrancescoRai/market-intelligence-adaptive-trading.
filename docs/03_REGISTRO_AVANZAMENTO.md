@@ -3562,3 +3562,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test creati per fail-closed risk missing, report hash, persistence idempotency/tampering e checkpoint missing. Non eseguiti in ambiente runtime.
 - File aggiuntivi: 2 moduli + 2 test, con successive modifiche test/pipeline.
 - Limite: la pipeline opera su bundle JSON fornito; ancora nessun data refresh/adapter/broker integration.
+
+
+### Unified Review Pipeline — hardening update
+- Pipeline rivista per processare ogni forecast reference di una decisione (non solo il primo) e legare lo scenario dal forecast quando corrisponde ai riferimenti dichiarati.
+- Persistenza hash-addressed corretta: flag `created` ora è calcolato prima della write e l'idempotenza è distinguibile.
+- Test persistence aggiornato per verificare primo create e secondo run idempotente.
+- Read-back GitHub dei file runtime/test effettuato; nessun pytest locale disponibile/effettuato.
