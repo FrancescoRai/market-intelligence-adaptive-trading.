@@ -2479,6 +2479,10 @@ def build_parser() -> argparse.ArgumentParser:
     market_review.add_argument("--context", required=True, help="Context snapshot JSON")
     market_review.add_argument("--scenarios-config", required=True)
     market_review.set_defaults(func=cmd_market_review_snapshot)\n    local_review = sub.add_parser(\"market-review-local\", help=\"Market Review dall'archivio MTF locale\")\n    local_review.add_argument(\"--symbol\", required=True)\n    local_review.add_argument(\"--scenarios-config\", required=True)\n    local_review.set_defaults(func=cmd_market_review_local)
+    review_history = sub.add_parser("market-review-history", help="Elenco cronologico Market Review persistite")
+    review_history.add_argument("--symbol", required=True)
+    review_history.add_argument("--limit", type=int, default=20)
+    review_history.set_defaults(func=cmd_market_review_history)
     daily_guard = sub.add_parser("evaluate-daily-loss-guard", help="Valuta il limite giornaliero su input snapshot JSON")
     daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
     daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
@@ -2573,6 +2577,33 @@ def cmd_market_review_local(args: argparse.Namespace) -> int:
         "decision_classification": report["decision_assessment"]["classification"],
         "risk_review": report["risk_review"], "execution": report["execution"],
         "fingerprint": report["input_fingerprint"], "context_path": str(context_path), "output_path": str(target)}, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_market_review_history(args: argparse.Namespace) -> int:
+    """List persisted Market Reviews in chronological order, read-only."""
+    safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
+    root = settings.data_dir / "market_reviews" / safe_symbol
+    if not root.exists():
+        print(json.dumps({"status":"EMPTY","instrument":args.symbol,"reviews":[]},indent=2,ensure_ascii=False))
+        return 0
+    records=[]
+    for path in root.glob("mr_*.json"):
+        try:
+            item=json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(item,dict) or item.get("instrument") != args.symbol or not isinstance(item.get("as_of"),str):
+                continue
+            records.append({"review_id":item.get("review_id"),"as_of":item.get("as_of"),
+                "decision_classification":item.get("decision_assessment",{}).get("classification"),
+                "coverage_status":item.get("coverage_integrity",{}).get("status","NOT_REPORTED"),
+                "scenario_statuses":[s.get("status") for s in item.get("scenarios",[]) if isinstance(s,dict)],
+                "fingerprint":item.get("input_fingerprint"),"file":path.name})
+        except (OSError,json.JSONDecodeError):
+            continue
+    records.sort(key=lambda x:(x["as_of"],x.get("review_id") or ""),reverse=True)
+    if args.limit:
+        records=records[:args.limit]
+    print(json.dumps({"status":"AVAILABLE" if records else "EMPTY","instrument":args.symbol,"count":len(records),"reviews":records},indent=2,ensure_ascii=False,allow_nan=False))
     return 0
 
 def main() -> int:
