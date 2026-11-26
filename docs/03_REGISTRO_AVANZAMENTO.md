@@ -2749,3 +2749,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `knowledge.py` esteso con `validate_evidence_bundle`: integrità referenziale document/evidence, ID duplicati, page range, e vincolo di verifica per evidenza da documento VERIFIED.
 - Test `tests/test_knowledge_bundle.py` aggiunti.
 - Test non eseguiti sul PC/runtime locale. Readback GitHub confermato.
+
+
+## 2026-11-26 — A-164: composizione end-to-end Market Review
+- Implementato `market_review.py`: composizione deterministica delle primitive scenario evaluation, dossier bullish/bearish, market briefing e decision assessment in un unico payload riproducibile/fingerprinted.
+- Input snapshot strumento/cutoff coerenti, rejection future evidence via upstream, report limita esplicitamente risk/execution non performed.
+- Test `tests/test_market_review.py` authored: composizione, status ACTIVE, output dossier/briefing e rejection future evidence. NON ESEGUITI localmente.
+- Doc `docs/115_A164_END_TO_END_MARKET_REVIEW_COMPOSITION.md`.
+- Non si duplica il calcolo dei moduli esistenti: il nuovo livello orchestra/compone. Il prossimo obiettivo è wiring runtime/CLI e prova locale MT5/replay.
