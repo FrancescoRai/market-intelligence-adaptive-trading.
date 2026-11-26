@@ -301,6 +301,13 @@ def _validate_forecast_links(forecast_root: str | Path, decision: dict) -> None:
             raise DecisionMemoryError("Decision cannot reference a forecast issued in its future")
         if forecast["information_cutoff"] > decision["information_cutoff"]:
             raise DecisionMemoryError("Referenced forecast contains information after decision cutoff")
+        forecast_scenario_id = forecast.get("scenario", {}).get("scenario_id") if isinstance(forecast.get("scenario"), dict) else None
+        if forecast_scenario_id:
+            decision_scenario_ids = {item["scenario_id"] for item in decision["scenario_refs"]}
+            if forecast_scenario_id not in decision_scenario_ids:
+                raise DecisionMemoryError(
+                    "Referenced forecast scenario is not linked in scenario_refs"
+                )
 
 
 def _validate_session_links(root: str | Path, session: dict, *, forecast_root: str | Path | None = None) -> None:
