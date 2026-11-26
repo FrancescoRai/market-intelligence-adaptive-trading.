@@ -3310,3 +3310,7 @@ Forecast pipeline resume fix: `SKIPPED_NOT_MATURE` outcomes non sono più cachea
 
 ## Handoff A-198
 Lifecycle report ora esclude outcome con `evaluated_at` successivo al cutoff `as_of`, proteggendo la vista storica da future outcome leakage. Test aggiunto (non eseguito); docs 131. Continuare audit causalità nei report analytics e persistenza report/recovery pipeline.
+
+
+## Handoff A-199
+Quality analytics ora cutoff-aware: filtrano outcome successivi ad `as_of` e orchestrator propaga cutoff. Test non eseguito; doc 132. Prossimo: crash consistency/report persistence, run state finalization/resume, pipeline reconciliation e ampliamento intelligence.
