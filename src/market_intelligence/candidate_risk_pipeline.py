@@ -11,7 +11,7 @@ def assess_candidate_risk(account: Any, instrument: Any, policy: RiskPolicy, pro
     sizing=calculate_candidate_position_size(account,instrument,policy,proposal)
     portfolio=assess_portfolio_exposure(exposure_snapshot,sizing,exposure_policy,symbol=proposal.symbol)
     combined="BLOCKED" if sizing.status!="SIZED_CANDIDATE" or portfolio.status!="PASS_FOR_RISK_REVIEW" else "PASS_FOR_RISK_REVIEW"
-    return {
+    result = {
       "schema_version":"candidate-risk-review/0.1.0",
       "classification":combined,
       "sizing":asdict(sizing),
