@@ -44,7 +44,7 @@ def review_context_scenario_bundle(context: dict, scenarios: dict, *, as_of: str
         root = Path(output_dir)
         root.mkdir(parents=True, exist_ok=True)
         path = root / (result["report_hash"] + ".json")
-        encoded = json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+        encoded = json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if path.exists():
             prior = json.loads(path.read_text(encoding="utf-8"))
             if prior.get("report_hash") != result["report_hash"] or path.read_text(encoding="utf-8") != encoded:
