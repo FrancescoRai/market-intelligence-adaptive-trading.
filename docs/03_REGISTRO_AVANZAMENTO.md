@@ -2790,3 +2790,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiunti (non eseguiti); runtime non verificato.
 
 - Correzione integrativa A-170: gate `EVIDENCE_INTEGRITY` è inserito nella briefing review-gates prima dell'assessment; coverage non `COVERAGE_REPORTED` blocca la readiness dell'assessment. Test aggiuntivo authored (non eseguito).
+
+
+## 2026-11-26 — A-171 Market Review History CLI
+- Aggiunto comando read-only `market-review-history` per elenco cronologico dei report persistiti per strumento.
+- Output sintetico: review ID, cutoff, decision classification, coverage status, scenario statuses, fingerprint e filename.
+- Ignora file JSON malformati e mismatch strumento; limite configurabile. Test CLI aggiunto (non eseguito).
