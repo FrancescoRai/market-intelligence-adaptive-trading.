@@ -3294,3 +3294,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Regression test aggiunti per volume negativo e NaN; test authored, NOT EXECUTED.
 - Runtime commit: 14632c3e063f95b9211cec5cac25b71ea95add9c; test: eec27244da6b89b5dc30f94129a5930823b1b022.
 - Non è risk monetario, correlation, margin, slippage, execution o autorizzazione.
+
+
+## A-242 — Account-state margin risk guard (26 novembre 2026)
+- Nuovo modulo `account_state_risk_guard.py`: guard deterministico current-state per quality/freshness account snapshot, margin usage/equity cap, free margin floor e margin-level floor opzionale; fail-closed per dati/policy invalidi o stale.
+- Pipeline candidato integra opzionalmente account-state gate via policy esplicita, produce report `account_state_review` e blocca la classification quando il gate configurato fallisce.
+- Guard non stima il margine del candidate trade, non è daily-loss/drawdown/correlation control e non abilita ordini.
+- Test authored: pass, cap usage, free-margin/margin-level breach, stale/malformed values. NOT EXECUTED.
+- Commits: modulo 1a28af2aa2c4bf61a88f3939633f1931cdc88561; pipeline 899226eadf9022616e1018db8e4ead18a04eb398; test 44d48e3d17fb9bea79c8ec552c43b2f0a4cd4a7f.
