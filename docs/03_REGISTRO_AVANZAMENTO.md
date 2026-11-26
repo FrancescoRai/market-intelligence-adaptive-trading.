@@ -2740,3 +2740,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiunti per topological order, cycle detection e report vuoto.
 - Test non eseguiti: richiede runtime locale.
 - Commit codice: 388f5d2e53aa4ad5347d40f4ddf115eff454869d; test: eb0406ddf4bfdd9f8c8c8ccc8f3475290d00ffd3.
+
+
+
+## 2026-11-26 — A-162/A-163: Readiness ed Evidence Integrity
+- Implementato `readiness.py`: readiness dichiarata a livello work-package, evidenze esplicite per ogni acceptance criterion, dipendenze bloccanti, rifiuto di package/criterion sconosciuti. Il report non autorizza esecuzione.
+- Aggiunti test `tests/test_readiness.py`: evidenza assente, non verificata, verificata, dependency blocker, input errati e iterable generator.
+- `knowledge.py` esteso con `validate_evidence_bundle`: integrità referenziale document/evidence, ID duplicati, page range, e vincolo di verifica per evidenza da documento VERIFIED.
+- Test `tests/test_knowledge_bundle.py` aggiunti.
+- Test non eseguiti sul PC/runtime locale. Readback GitHub confermato.
