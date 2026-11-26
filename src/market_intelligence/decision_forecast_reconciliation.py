@@ -5,17 +5,43 @@ mutating immutable source records or inferring execution.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from .decision_memory import list_decisions
 from .forecast_ledger import list_forecasts, load_outcomes
 
 
 def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
-                                          instrument=None):
+                                          instrument=None, as_of=None):
     forecast_root = forecast_root if forecast_root is not None else memory_root
     decisions = list_decisions(memory_root, instrument=instrument,
                                forecast_root=forecast_root)
     forecasts = list_forecasts(forecast_root)
     forecast_by_id = {item["forecast_id"]: item for item in forecasts}
+    cutoff = None
+    if as_of is not None:
+        if not isinstance(as_of, str) or not as_of.strip():
+            raise ValueError("as_of must be a timezone-aware ISO timestamp")
+        try:
+            parsed = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("as_of must be a valid ISO timestamp") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("as_of must include timezone")
+        cutoff = parsed.astimezone(timezone.utc)
+    forecast_lifecycle = []
+    for forecast in forecasts:
+        outcomes = load_outcomes(forecast_root, forecast["forecast_id"])
+        mature = cutoff is not None and cutoff.isoformat().replace("+00:00", "Z") >= forecast["horizon_end_at"]
+        forecast_lifecycle.append({
+            "forecast_id": forecast["forecast_id"],
+            "record_type": forecast["record_type"],
+            "horizon_end_at": forecast["horizon_end_at"],
+            "outcome_count": len(outcomes),
+            "lifecycle_status": "MATURED_UNEVALUATED" if mature and not outcomes else
+                                "MATURED_WITH_OUTCOME" if mature else
+                                "OUTCOME_RECORDED" if outcomes else "AWAITING_MATURITY",
+        })
     rows, issues = [], []
     referenced_ids = set()
     for decision in decisions:
@@ -75,7 +101,7 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
         "issues": issues,
         "decisions": rows,
         "unreferenced_forecast_ids": orphan_forecasts,
-        "limitations": [
+        "as_of": as_of,\n        "matured_unevaluated_count": sum(item["lifecycle_status"] == "MATURED_UNEVALUATED" for item in forecast_lifecycle),\n        "forecast_lifecycle": forecast_lifecycle,\n        "limitations": [
             "Read-only reconciliation; immutable source records are not modified.",
             "Unreferenced forecasts are reported, not assumed invalid.",
             "Forecast and decision linkage does not imply trade authorization or execution."
