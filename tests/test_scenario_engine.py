@@ -293,3 +293,48 @@ def test_scenario_condition_matches_normalized_node_timeframe():
     result = evaluate_scenarios(evidence, [configured])[0]
     assert result["status"] == "ACTIVE"
     assert result["trigger_evaluations"][0]["matched_node_ids"] == ["break"]
+
+import pytest
+from market_intelligence.scenario_engine import build_scenario_set, validate_scenario
+
+ASOF="2026-11-26T10:00:00Z"
+
+def candidate(sid="s1",direction="BULLISH",expiry="2026-11-26T12:00:00Z"):
+    return {"scenario_id":sid,"instrument":"XAUUSD","hypothesis":direction,"statement":"Conditional hypothesis; no forecast probability asserted","created_at":ASOF,"expires_at":expiry,"trigger":{"price_condition":"provided by analyst"},"invalidation":{"price_condition":"provided by analyst"},"evidence_refs":[{"evidence_id":"e1","available_at":"2026-11-26T09:30:00Z"}],"limitations":["Not a trade recommendation"]}
+
+def test_valid_scenario_set_preserves_competing_hypotheses_and_hashes():
+    result=build_scenario_set([candidate("bull","BULLISH"),candidate("bear","BEARISH")],instrument="XAUUSD",as_of=ASOF)
+    assert result["scenario_count"]==2
+    assert result["alternatives_present"]
+    assert result["execution_authorized"] is False
+    assert all(s["content_hash"] for s in result["scenarios"])
+
+def test_scenario_rejects_future_evidence():
+    item=candidate()
+    item["evidence_refs"]=[{"evidence_id":"future","available_at":"2026-11-26T10:01:00Z"}]
+    with pytest.raises(ValueError,match="unavailable"):
+        validate_scenario(item,as_of=ASOF)
+
+def test_scenario_requires_expiry_and_explicit_conditions():
+    item=candidate()
+    item["expires_at"]=ASOF
+    with pytest.raises(ValueError,match="expires_at"):
+        validate_scenario(item,as_of=ASOF)
+    item=candidate()
+    item["trigger"]={}
+    with pytest.raises(ValueError,match="trigger"):
+        validate_scenario(item,as_of=ASOF)
+
+def test_scenario_set_rejects_duplicate_ids_and_wrong_instrument():
+    with pytest.raises(ValueError,match="Duplicate"):
+        build_scenario_set([candidate(),candidate()],instrument="XAUUSD",as_of=ASOF)
+    item=candidate()
+    item["instrument"]="NAS100"
+    with pytest.raises(ValueError,match="instrument mismatch"):
+        build_scenario_set([item],instrument="XAUUSD",as_of=ASOF)
+
+def test_scenario_creation_after_cutoff_rejected():
+    item=candidate()
+    item["created_at"]="2026-11-26T10:01:00Z"
+    with pytest.raises(ValueError,match="after cutoff"):
+        validate_scenario(item,as_of=ASOF)
