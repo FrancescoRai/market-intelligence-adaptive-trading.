@@ -279,3 +279,17 @@ def test_multi_timeframe_scenario_rejects_inconsistent_coverage_keys():
 
     with pytest.raises(ValueError, match="coverage keys do not match"):
         evaluate_scenarios(evidence, [mtf_scenario()])
+
+
+def test_scenario_condition_matches_normalized_node_timeframe():
+    evidence = graph([
+        node("break", "structure_events", {"event_class": "BULLISH_BREAK"})
+    ])
+    evidence["nodes"][0]["timeframe"] = " m15 "
+    configured = scenario(triggers=[{
+        "source_collection": "structure_events", "timeframe": "M15",
+        "field": "payload.event_class", "operator": "eq", "value": "BULLISH_BREAK",
+    }])
+    result = evaluate_scenarios(evidence, [configured])[0]
+    assert result["status"] == "ACTIVE"
+    assert result["trigger_evaluations"][0]["matched_node_ids"] == ["break"]
