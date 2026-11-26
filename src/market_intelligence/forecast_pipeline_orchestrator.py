@@ -27,6 +27,40 @@ def _cached(state, phase):
         return None
     return result
 
+def _validate_config(cfg):
+    """Reject malformed top-level pipeline configuration before touching run state."""
+    if not isinstance(cfg, dict):
+        raise ValueError("pipeline config must be object")
+    for field in ("freeze_jobs", "outcome_jobs", "provenance_inputs"):
+        value = cfg.get(field, [])
+        if not isinstance(value, list):
+            raise ValueError(f"{field} must be a list")
+    for field in ("template_registry", "as_of"):
+        value = cfg.get(field)
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"{field} must be a non-empty string when provided")
+    for index, job in enumerate(cfg.get("freeze_jobs", [])):
+        if not isinstance(job, dict):
+            raise ValueError(f"freeze_jobs[{index}] must be an object")
+        if not isinstance(job.get("review"), str) or not job["review"].strip():
+            raise ValueError(f"freeze_jobs[{index}].review must be a non-empty path")
+        if not job.get("template_id") and (not isinstance(job.get("template"), str) or not job["template"].strip()):
+            raise ValueError(f"freeze_jobs[{index}].template must be a non-empty path unless template_id is used")
+    for index, job in enumerate(cfg.get("outcome_jobs", [])):
+        if not isinstance(job, dict):
+            raise ValueError(f"outcome_jobs[{index}] must be an object")
+        if not isinstance(job.get("forecast_id"), str) or not job["forecast_id"].strip():
+            raise ValueError(f"outcome_jobs[{index}].forecast_id must be non-empty")
+        if not isinstance(job.get("evaluated_at"), str) or not job["evaluated_at"].strip():
+            raise ValueError(f"outcome_jobs[{index}].evaluated_at must be non-empty")
+    for index, item in enumerate(cfg.get("provenance_inputs", [])):
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not item["path"].strip():
+            raise ValueError(f"provenance_inputs[{index}] must contain a non-empty path")
+        if item.get("role") is not None and (not isinstance(item["role"], str) or not item["role"].strip()):
+            raise ValueError(f"provenance_inputs[{index}].role must be a non-empty string")
+    return cfg
+
+
 def _awaiting_maturity(outcomes):
     return any(
         isinstance(item, dict) and item.get("status") == "SKIPPED_NOT_MATURE"
@@ -50,7 +84,7 @@ def _pipeline_status(freeze_results, outcomes):
 def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
-    if not isinstance(cfg,dict): raise ValueError("pipeline config must be object")
+    cfg=_validate_config(cfg)
     base=config_path.parent
     root=Path(ledger_root).expanduser()
     if not root.is_absolute(): root=(base/root).resolve()
@@ -165,7 +199,7 @@ def run_forecast_pipeline(config_path, ledger_root, *, as_of=None, resume=False,
     """Serialize run orchestration for a given state file with a fail-fast lock."""
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
-    if not isinstance(cfg,dict): raise ValueError("pipeline config must be object")
+    cfg=_validate_config(cfg)
     base=config_path.parent
     fingerprint=_hash({"config":cfg,"as_of":as_of})
     identity=run_id or "pipeline_"+fingerprint[:24]
