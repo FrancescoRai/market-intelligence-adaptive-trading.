@@ -149,7 +149,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
       "as_of":cutoff,"freeze_jobs":freeze_results,"outcome_jobs":outcomes,
       "lifecycle":lifecycle,"analytics":analytics,"execution_authorized":False,
       "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
-      "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; state file is local and concurrent writers are unsupported.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
+      "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; OS locks serialize run/state mutations on the local filesystem, but distributed/network-filesystem guarantees are not established.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
     pending_maturity = _awaiting_maturity(outcomes)
     has_failures = _has_failures(freeze_results, outcomes)
     body["pipeline_status"] = _pipeline_status(freeze_results, outcomes)
