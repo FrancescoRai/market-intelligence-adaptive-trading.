@@ -3245,3 +3245,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Fail-closed validation per candidate volume non Decimal/nonfinite, policy volume cap nonfinite, volume positions nonfinite e ticket non hashable.
 - Regressioni aggiunte; test authored, non eseguiti.
 - Runtime commit a5bcd8f36795b389af1e8abd36bd85822dd46ecc; test commit 5265bd18f2f2bd212025f8a2bdd7de8e8909d947.
+
+
+## A-234/A-235 — Risk review audit ledger e integrazione (26 novembre 2026)
+- Creato risk_review_audit.py: ledger JSON append-only hash-linked, chain verification, tamper detection, timestamp UTC, idempotenza review_id e fail-closed per envelope execution-authorized.
+- Candidate risk pipeline ora supporta audit_path opzionale e recorded_at per archiviare il review envelope prodotto.
+- Tests authored per chain, idempotenza, tampering, timestamp e integrazione pipeline. Non eseguiti.
+- A-234 ledger commit 52a645305f085b57cdf3799257f7b5603a9e1449; test 0cb3e06fc726bba0d09038dcfa8513f1499f929e.
+- A-235 pipeline integration commit 05bd922e18794bdacfb0b359b9ba2b055da3b502; test integration 9b1514e1868070977f5e09856206b1fb614845df.
