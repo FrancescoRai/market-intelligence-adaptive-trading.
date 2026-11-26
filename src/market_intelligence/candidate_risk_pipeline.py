@@ -8,7 +8,7 @@ from .risk_engine import calculate_candidate_position_size, RiskPolicy, TradePro
 from .risk_portfolio_guard import PortfolioExposurePolicy, assess_portfolio_exposure
 from .account_state_risk_guard import AccountStateRiskPolicy, assess_account_state
 from .daily_loss_risk_guard import DailyLossPolicy, assess_daily_loss, DailyLossResult
-from .drawdown_risk_guard import DrawdownPolicy, assess_drawdown, DrawdownResult
+from .drawdown_risk_guard import DrawdownPolicy, assess_drawdown, DrawdownResult\nfrom .transaction_cost_risk_guard import TransactionCostPolicy, assess_transaction_cost
 
 
 def assess_candidate_risk(
@@ -73,14 +73,14 @@ def assess_candidate_risk(
         "portfolio_exposure": asdict(portfolio),
         "account_state_review": asdict(account_state) if account_state is not None else None,
         "daily_loss_review": asdict(daily_loss) if daily_loss is not None else None,
-        "drawdown_review": asdict(drawdown) if drawdown is not None else None,
+        "drawdown_review": asdict(drawdown) if drawdown is not None else None,\n        "transaction_cost_review": asdict(transaction_cost) if transaction_cost is not None else None,
         "risk_reference_store_errors": reference_store_errors,
         "execution_authorized": False,
         "limitations": [
             "Review-only pipeline; never authorizes or places orders.",
             "Account-state review assesses current values only; candidate margin projection is not implemented.",
             "UTC baseline date is not verified broker-session rollover.",
-            "Correlation, aggregate monetary risk, spread, slippage and execution controls remain incomplete.",
+            "Correlation, aggregate monetary risk, execution controls and broker-calibrated slippage remain incomplete.",
         ],
     }
     if audit_path is not None:
