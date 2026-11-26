@@ -3353,3 +3353,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test authored per breach spread, stale/partial quote e policy disabilitata; NOT EXECUTED.
 - Commit guard `50b58494c056924eb2f6722695eec117d46ee735`; pipeline final repair/integration `f0299c8c0504ff8b3e979694f5a5308ae0974227`; test `fe4ca869896cfdf0667dacfbc323745a5e9faf10`.
 - Limite: slippage allowance non viene calcolata da dati storici né applicata a fill; manca quote adapter runtime e test execution.
+
+
+## 2026-11-26 — A-250 Correlation concentration review framework
+- Added deterministic Pearson correlation review for explicit symbol stop-risk amounts and equal-length return series; threshold is applied to absolute correlation and flagged pairs expose combined stop-risk amounts for contextual review.
+- Fail-closed classifications for invalid inputs, missing series, unequal lengths, inadequate sample and undefined correlation. Review-only; does not estimate causal exposure, portfolio VaR, hedge benefit, or authorize execution.
+- Test cases authored (positive/negative correlation, missing/length-mismatched/constant series and non-flagged pair); NOT EXECUTED in this session.
+- Integration limitation: framework is standalone pending a validated returns-data adapter and risk-pipeline contract; it must not be treated as a pipeline veto until wired with point-in-time data.
