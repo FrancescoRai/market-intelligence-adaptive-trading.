@@ -38,3 +38,11 @@ def test_snapshot_integrity_rejects_timezone_naive_cutoff():
     data["as_of"]="2026-11-26T10:00:00"
     with pytest.raises(ValueError,match="timezone-aware"):
         audit_market_state_snapshot(data)
+
+def test_snapshot_integrity_detects_cross_instrument_node():
+    data=snapshot()
+    data["evidence_graph"]["nodes"][0]["instrument"]="GBPUSD"
+    result=audit_market_state_snapshot(data)
+    assert result["valid"] is False
+    assert result["metrics"]["foreign_instrument_nodes"]==1
+    assert any("instrument mismatch" in e for e in result["errors"])
