@@ -2259,6 +2259,11 @@ def cmd_checkpoint_audit(args):
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr);return 1
 
+def cmd_local_validation(args: argparse.Namespace) -> int:
+    from .local_validation import run
+    return run()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2282,7 +2287,7 @@ def build_parser() -> argparse.ArgumentParser:
     baseline.add_argument("--observed-at", help="Timezone-aware ISO-8601 timestamp; required for initialize/observe")
     baseline.set_defaults(func=cmd_risk_baseline)
 
-    status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
+    local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")\n    local_validate.set_defaults(func=cmd_local_validation)\n\n    status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
