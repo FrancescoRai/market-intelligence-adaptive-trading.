@@ -3198,3 +3198,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test di regressione aggiunti per duplicati, status sconosciuto e index boolean.
 - Commit codice: `3832b8645709ddbb974b2f45a847c4d8a6eb095d`; commit test: `74c06a00017bad3bb6e0f18e931c83591ff15dc6`.
 - Test non eseguiti in questa sessione; implementazione e test scritti sul repository.
+
+
+## 2026-11-26 — A-226 Pipeline checkpoint payload validation
+- `checkpoint()` ora valida `details` prima di mutare/persistire lo stato; solo `None` viene normalizzato a `{}`. Payload falsy ma non-dict (es. lista vuota) non sono più silenziosamente convertiti.
+- Regression test verifica rejection e immutabilità dello snapshot in errore. Test non eseguito.
+- Commit runtime: `261500f62526b99617d0ebb78602a737b5e96751`; commit test: `02f38342eb5e6eb4c0ba09b45e937bc4dc3603d7`.
