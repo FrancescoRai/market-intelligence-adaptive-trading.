@@ -171,3 +171,19 @@ def test_quality_report_as_of_excludes_future_outcome(tmp_path):
  assert report["pending_records"]==1
  assert report["outcome_history_record_count"]==0
  assert report["as_of"]=="2026-11-24T14:00:00Z"
+
+
+def test_quality_report_as_of_excludes_forecasts_not_yet_issued(tmp_path):
+    visible = record("FORECAST", "visible-at-cutoff")
+    visible["issued_at"] = "2026-11-24T13:00:00Z"
+    record_forecast(tmp_path, visible)
+    future = record("NO_TRADE", "future-at-cutoff")
+    future["issued_at"] = "2026-11-24T15:00:00Z"
+    future["information_cutoff"] = "2026-11-24T14:59:00Z"
+    future["horizon_start_at"] = future["issued_at"]
+    future["horizon_end_at"] = "2026-11-24T16:00:00Z"
+    record_forecast(tmp_path, future)
+    report = build_forecast_quality_report(tmp_path, as_of="2026-11-24T14:00:00Z")
+    assert report["forecast_record_count"] == 1
+    assert report["record_type_counts"] == {"FORECAST": 1}
+    assert report["pending_records"] == 1
