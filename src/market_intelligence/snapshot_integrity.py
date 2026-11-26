@@ -66,8 +66,13 @@ def audit_market_state_snapshot(snapshot: dict) -> dict:
             errors.append(f"duplicate node_id: {nid}")
         else:
             node_ids.add(nid)
-        if node.get("instrument") and str(node["instrument"]).strip().upper() != instrument.strip().upper():
-            foreign += 1
+        node_instrument = node.get("instrument")
+        if node_instrument is not None:
+            if not isinstance(node_instrument, str) or not node_instrument.strip():
+                errors.append(f"node[{i}] instrument is malformed")
+            elif node_instrument.strip().upper() != instrument.strip().upper():
+                foreign += 1
+                errors.append(f"node[{i}] instrument mismatch")
         try:
             available = _utc(node.get("available_at"), f"node[{i}] available_at")
             if available > cutoff:
