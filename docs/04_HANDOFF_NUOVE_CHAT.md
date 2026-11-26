@@ -3298,3 +3298,7 @@ Run locking integrato nell'orchestrator: lock esclusivo locale per state file, f
 
 ## Handoff A-195
 Aggiunto lock advisory cross-platform attorno alle singole mutazioni state create/resume/checkpoint. Timeout e test authored non eseguito. NON blocca concurrent pipeline job per tutta la durata run: next critical tasks run-level lease/ownership, dedup/idempotency outcome append in crash window, fault injection. Test runtime Windows ancora pendenti.
+
+
+## Handoff A-196
+Fault injection test simulates fsync failure before atomic replace and asserts previous state snapshot intact. Not executed; no kill/power-loss/Windows runtime validation. Next investigate concurrency run-level ownership and expand causal data/instrument workflow.
