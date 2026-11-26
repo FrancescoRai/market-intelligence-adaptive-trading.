@@ -21,17 +21,32 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
             raise ValueError(f"{name} must be bool or None")
     if risk_inputs is not None and risk_approved is not None:
         raise ValueError("provide risk_inputs or risk_approved, not both")
-    if additional_blockers is not None:
-        if not isinstance(additional_blockers, list) or not all(
-            isinstance(item, str) and item.strip() for item in additional_blockers
-        ):
-            raise ValueError("additional_blockers must be a list of non-empty strings")
+    if additional_blockers is not None and (
+        not isinstance(additional_blockers, list)
+        or not all(isinstance(item, str) and item.strip() for item in additional_blockers)
+    ):
+        raise ValueError("additional_blockers must be a list of non-empty strings")
 
-    evaluated = evaluate_market_state_scenarios(snapshot, scenario_definitions)
-    active = [s for s in evaluated["scenarios"] if s["status"] == "ACTIVE"]
+    integrity = audit_market_state_snapshot(snapshot)
+    blockers = list(additional_blockers or [])
+    blockers.extend("snapshot integrity: " + item for item in integrity["errors"])
+    evaluated = None
+    active = []
+    if integrity["valid"]:
+        evaluated = evaluate_market_state_scenarios(snapshot, scenario_definitions)
+        active = [s for s in evaluated["scenarios"] if s["status"] == "ACTIVE"]
+    else:
+        evaluated = {
+            "adapter_schema_version": "skipped-invalid-snapshot",
+            "instrument": integrity["instrument"],
+            "snapshot_as_of": integrity["snapshot_as_of"],
+            "scenario_count": 0,
+            "scenarios": [],
+            "execution_authorized": False,
+        }
+
     risk_result = None
     sizing_ok = risk_approved
-    blockers = list(additional_blockers or [])\n    if not integrity["valid"]:\n        blockers.extend("snapshot integrity: " + item for item in integrity["errors"])
     if risk_inputs is not None:
         if not isinstance(risk_inputs, dict):
             raise ValueError("risk_inputs must be a mapping")
@@ -45,7 +60,8 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
             blockers.append("risk sizing input error: " + str(exc))
     elif risk_approved is None:
         sizing_ok = None
-    scenario_valid = bool(active)
+
+    scenario_valid = bool(active) and integrity["valid"]
     if not active:
         blockers.append("no ACTIVE scenario in evaluated set")
     gate = evaluate_no_trade_gate(
@@ -58,10 +74,11 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         additional_blockers=blockers,
     )
     return {
-        "schema_version": "decision-review/0.2.0",
-        "instrument": evaluated["instrument"],
-        "as_of": evaluated["snapshot_as_of"],
-        "snapshot_integrity": integrity,\n        "scenario_evaluation": evaluated,
+        "schema_version": "decision-review/0.3.0",
+        "instrument": integrity["instrument"],
+        "as_of": integrity["snapshot_as_of"],
+        "snapshot_integrity": integrity,
+        "scenario_evaluation": evaluated,
         "active_scenario_ids": [s["scenario_id"] for s in active],
         "risk_sizing": risk_result,
         "gate": gate,
