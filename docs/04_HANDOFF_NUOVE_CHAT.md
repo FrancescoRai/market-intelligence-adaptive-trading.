@@ -3302,3 +3302,7 @@ Aggiunto lock advisory cross-platform attorno alle singole mutazioni state creat
 
 ## Handoff A-196
 Fault injection test simulates fsync failure before atomic replace and asserts previous state snapshot intact. Not executed; no kill/power-loss/Windows runtime validation. Next investigate concurrency run-level ownership and expand causal data/instrument workflow.
+
+
+## Handoff A-197
+Forecast pipeline resume fix: `SKIPPED_NOT_MATURE` outcomes non sono più cacheati come completed e possono essere rivalutati dopo maturazione; failures retryable. Test authored NOT EXECUTED, doc 130. Continuare con audit recovery/idempotency e integrare capability intelligence end-to-end, mantenendo execution disabilitata.
