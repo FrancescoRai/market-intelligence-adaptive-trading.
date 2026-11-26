@@ -3290,3 +3290,7 @@ Checkpoint persistence strengthened with unique temporary snapshot, fsync and be
 
 ## Handoff A-194
 CLI per verificare provenance manifest: `miat verify-pipeline-provenance --manifest manifest.json`; controlla manifest hash e hashes attuali config/input, `--skip-files` solo self-integrity. Exit codes 0/2/1. Tests authored NOT EXECUTED. Prossimo: run-state lock cross-platform, idempotency ledger/checkpoint crash window, fault-injection e poi ri-convergere sul runtime market review da archivi MT5; non live.
+
+
+## Handoff A-195
+Run locking integrato nell'orchestrator: lock esclusivo locale per state file, fail-fast collisione, PID/timestamp diagnostico, stale lock manuale. Test authored non eseguiti. Prossimo audit: crash window outcome append vs checkpoint, fault injection e recovery; verificare lock cross-platform e spostare priorità su data/market intelligence capabilities.
