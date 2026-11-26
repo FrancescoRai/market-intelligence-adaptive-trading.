@@ -3408,3 +3408,7 @@ Added docs/50_STATO_OPERATIVO_RUNTIME.md and linked it from README. It explicitl
 
 ## A-239 — Market Review archive aggregation
 Added `market_review_aggregate.py`, CLI command `market-review-aggregate`, and tests. Aggregates archived review classification/coverage/scenario state counts, chronologically selects latest, reports malformed records and optional limit/output. Descriptive only; no predictive inference. Tests authored, NOT EXECUTED. Continue connected integration work.
+
+
+## A-240 — Portfolio guard aggregate volume cap
+Added optional `max_total_open_volume` to portfolio exposure policy; reports existing and post-candidate aggregate volume and blocks over-limit or malformed cap. Existing policies remain compatible when omitted. Tests authored, NOT EXECUTED. Lot volume cap is not a substitute for monetary/correlation/margin risk.
