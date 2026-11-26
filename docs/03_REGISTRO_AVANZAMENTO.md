@@ -3569,3 +3569,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Persistenza hash-addressed corretta: flag `created` ora è calcolato prima della write e l'idempotenza è distinguibile.
 - Test persistence aggiornato per verificare primo create e secondo run idempotente.
 - Read-back GitHub dei file runtime/test effettuato; nessun pytest locale disponibile/effettuato.
+
+
+### Runtime CLI, CI e hardening (follow-up)
+- CLI aggiunti `miat unified-review --bundle ... --report-root ...` e `miat audit-recovery-checkpoints --paths ... --output ...`.
+- CI GitHub Actions aggiunta: install editable/dev, pytest e Ruff. CI non ancora osservata in esecuzione; stato non dichiarato verde.
+- Hardening: audit consistency ora tollera timestamp forecast malformati nel conteggio; Unified Review fail-closed su timestamp decision invalidi e forecast scenario non dichiarato.
+- Test aggiunti: checkpoint valid state e edge case pipeline (timestamp invalido, link scenario mismatch). Test ancora NON eseguiti localmente.
+- Documentazione CLI/CI in docs/38.
