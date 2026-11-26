@@ -3174,3 +3174,7 @@ Report `coverage_integrity` introdotto: conteggi per source/timeframe, missing f
 
 ## 2026-11-26 — A-171 Review History
 Comando `market-review-history --symbol SYMBOL --limit N` elenca report persistiti in ordine cronologico inverso, con status scenari, assessment e coverage. Read-only; test non eseguito.
+
+
+## 2026-11-26 — A-172
+Fix edge-case del limite zero nello storico Market Review; test aggiunto non eseguito.
