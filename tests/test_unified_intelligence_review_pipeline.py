@@ -1,0 +1,19 @@
+from market_intelligence.unified_intelligence_review_pipeline import run_unified_review,persist_review_report
+def bundle():
+ t="2026-11-26T12:00:00Z"
+ d=[{"decision_id":"d","instrument":"EURUSD","decision_at":t,"information_cutoff":t,"scenario_refs":[{"scenario_id":"s"}],"forecast_refs":[{"forecast_id":"f"}]}]
+ s=[{"scenario_id":"s","instrument":"EURUSD","status":"ACTIVE","as_of":t}]
+ f=[{"forecast_id":"f","instrument":"EURUSD","issued_at":t,"information_cutoff":t,"scenario":{"scenario_id":"s"}}]
+ risk={"d":{"status":"PASS","evaluated_at":t}}
+ return dict(as_of=t,decisions=d,scenarios=s,forecasts=f,risk_reviews=risk)
+def test_pipeline_fail_closed_without_risk():
+ b=bundle();b["risk_reviews"]={};r=run_unified_review(**b);assert r["status"]=="BLOCKED" and not r["execution_authorized"]
+def test_pipeline_review_only_and_hash():
+ r=run_unified_review(**bundle());assert r["status"]=="REVIEW_ONLY" and not r["live_trading_ready"] and r["report_hash"]
+def test_persist_content_addressed(tmp_path):
+ r=run_unified_review(**bundle());a=persist_review_report(r,tmp_path);b=persist_review_report(r,tmp_path);assert a["report_hash"]==b["report_hash"] and (tmp_path/a["path"].split("/")[-1]).exists()
+def test_report_tampering_rejected(tmp_path):
+ r=run_unified_review(**bundle());r["status"]="tampered"
+ try:persist_review_report(r,tmp_path)
+ except ValueError:pass
+ else:assert False
