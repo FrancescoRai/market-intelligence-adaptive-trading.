@@ -3391,3 +3391,6 @@ Portfolio exposure guard additional consistency protections: declared count mism
 
 ## Handoff A-233
 Portfolio gate malformed-value hardening (nonfinite candidate/policy/position volumes and unhashable tickets) added. Tests authored, not run. Proceed toward wider integrated risk and decision review workflows; avoid execution claims.
+
+## Handoff A-234/A-235
+Review-only hash-linked JSON audit ledger introduced, with verified chain, idempotent append, timestamp validation and tamper detection; candidate risk pipeline supports optional audit persistence. Regression tests authored but not run. No live execution or authorization is enabled.
