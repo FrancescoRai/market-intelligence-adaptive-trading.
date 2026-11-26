@@ -38,10 +38,10 @@ def build_conditional_scenario_candidates(context: dict, *, as_of: str) -> dict:
             candidates.append(body)
         evidence=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"regime":regime,"close":close}]
         if highs:
-            h=max(highs,key=lambda x:x["price"])
+            h=max(highs,key=lambda x:x.get("available_at",""))
             add("BULLISH","BREAKOUT_CONFIRMATION",{"condition":"close_above","level":h["price"]},None,evidence+[{"swing_high":h}])
         if lows:
-            l=min(lows,key=lambda x:x["price"])
+            l=max(lows,key=lambda x:x.get("available_at",""))
             add("BEARISH","BREAKDOWN_CONFIRMATION",{"condition":"close_below","level":l["price"]},None,evidence+[{"swing_low":l}])
         if regime in {"RANGE","COMPRESSION","TRANSITION","UNKNOWN"}:
             add("NEUTRAL","NO_DIRECTIONAL_CONFIRMATION",{"condition":"await_new_confirmed_evidence"},None,evidence)
