@@ -2477,7 +2477,7 @@ def build_parser() -> argparse.ArgumentParser:
     market_review.add_argument("--graph", required=True, help="Evidence graph JSON")
     market_review.add_argument("--context", required=True, help="Context snapshot JSON")
     market_review.add_argument("--scenarios-config", required=True)
-    market_review.set_defaults(func=cmd_market_review_snapshot)
+    market_review.set_defaults(func=cmd_market_review_snapshot)\n    local_review = sub.add_parser(\"market-review-local\", help=\"Market Review dall'archivio MTF locale\")\n    local_review.add_argument(\"--symbol\", required=True)\n    local_review.add_argument(\"--scenarios-config\", required=True)\n    local_review.set_defaults(func=cmd_market_review_local)
     daily_guard = sub.add_parser("evaluate-daily-loss-guard", help="Valuta il limite giornaliero su input snapshot JSON")
     daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
     daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
