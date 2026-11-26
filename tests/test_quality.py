@@ -187,3 +187,34 @@ def test_non_dataframe_input_rejected():
     report = validate_ohlc(None)
     assert not report.accepted
     assert any("dataframe" in error for error in report.errors)
+
+def test_continuity_reports_missing_intervals_without_synthesizing_rows():
+    from market_intelligence.quality import inspect_bar_continuity
+    frame=pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:00:00Z","2026-01-01T00:45:00Z"],utc=True)})
+    report=inspect_bar_continuity(frame,timeframe="M15")
+    assert report.missing_intervals==2
+    assert report.largest_gap_seconds==2700
+    assert len(frame)==2
+    assert report.gap_pairs[0]["missing_intervals_estimate"]==2
+
+def test_continuity_gap_is_not_automatically_classified_as_corruption():
+    from market_intelligence.quality import inspect_bar_continuity
+    frame=pd.DataFrame({"time":pd.to_datetime(["2026-01-02T00:00:00Z","2026-01-05T00:00:00Z"],utc=True)})
+    report=inspect_bar_continuity(frame,timeframe="D1")
+    assert report.missing_intervals==2
+    assert "calendar-aware classification" in report.warnings[0]
+
+def test_continuity_rejects_duplicate_and_unsorted_times():
+    from market_intelligence.quality import inspect_bar_continuity
+    duplicate=pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:00:00Z","2026-01-01T00:00:00Z"],utc=True)})
+    with pytest.raises(ValueError,match="unique"):
+        inspect_bar_continuity(duplicate,timeframe="M1")
+    unsorted=pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:01:00Z","2026-01-01T00:00:00Z"],utc=True)})
+    with pytest.raises(ValueError,match="ascending"):
+        inspect_bar_continuity(unsorted,timeframe="M1")
+
+def test_continuity_rejects_unknown_timeframe():
+    from market_intelligence.quality import inspect_bar_continuity
+    frame=pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:00:00Z"],utc=True)})
+    with pytest.raises(ValueError,match="unsupported timeframe"):
+        inspect_bar_continuity(frame,timeframe="TICK")
