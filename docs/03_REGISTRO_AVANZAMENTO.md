@@ -2989,3 +2989,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Il lifecycle report filtrava outcome valutati dopo il cutoff `as_of`, introducendo leakage nella vista storica. Corretto: selezione outcome visibili solo con `evaluated_at <= as_of` UTC.
 - Test regression aggiunto, NOT EXECUTED. Doc 131.
 - Commit runtime `378fcdbe7938f198b7e5e686c3091866cf18a2f7`; test `d25674eca4d06e6f15afca10c2d12e84c5007f54`; doc `59e7c465522debcdf0007838ab4b931118a388d3`.
+
+
+## 2026-11-26 — A-199: analytics point-in-time cutoff
+- `forecast_analytics` accetta `as_of` timezone-aware, filtra outcome per `evaluated_at <= cutoff` prima delle coverage/group/rollup metrics. Pipeline passa cutoff dichiarato.
+- Regression test added, NOT EXECUTED; doc 132.
+- Commit runtime analytics `45d7f52061ccd77de851c031632786a77d67815a`; orchestrator `5b18a355d0ab808b5935dfc8fc50c5a3024341bb`; test `b30f222604f63b9214eb81b7fe65fd6f6303cab2`; doc `5b9ac29de14acbad7291a4622c8e59e5090da68a`.
