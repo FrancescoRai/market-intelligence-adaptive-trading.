@@ -15,7 +15,7 @@ def record(fid, method):
 
 def test_empty_report_has_safe_coverage(tmp_path):
  result=build_forecast_intelligence_report(tmp_path)
- assert result["forecast_count"]==0
+ assert result["schema_version"]=="forecast-intelligence-report/0.3.0"\n assert result["summary"]["resolution_coverage"] is None\n assert result["forecast_count"]==0
  assert result["decision_linkage_coverage"]["rate"] is None
  assert result["unresolved_count"]==0
 
@@ -24,9 +24,10 @@ def test_methodology_grouping_and_unresolved_inventory(tmp_path):
  record_forecast(tmp_path,record("f1",{"wyckoff":"v1","structure":"v2"}))
  record_forecast(tmp_path,record("f2",{"wyckoff":"v1"}))
  result=build_forecast_intelligence_report(tmp_path)
- assert result["forecast_count"]==2
+ assert result["forecast_count"]==2\n assert result["summary"]["resolved_count"]==0\n assert result["summary"]["resolution_coverage"]==0.0
  assert result["unresolved_count"]==2
  assert result["outcome_status_counts"]=={"NO_OUTCOME":2}
  groups=result["methodology_groups"]
  assert len(groups)==2
  assert all(g["decision_linked_count"]==0 for g in groups)
+\n\ndef test_list_methodology_metadata_is_preserved_without_crashing(tmp_path):\n record_forecast(tmp_path,record("f-list",["wyckoff-v1","pa-v2"]))\n result=build_forecast_intelligence_report(tmp_path)\n assert result["methodology_groups"][0]["methodology_versions"]==["wyckoff-v1","pa-v2"]\n
