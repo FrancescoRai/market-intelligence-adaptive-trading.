@@ -34,12 +34,12 @@ def summarize_forecast_calibration(
     """
     if not isinstance(success_statuses, (tuple, list, set)) or not isinstance(failure_statuses, (tuple, list, set)):
         raise ValueError("status mappings must be sequences or sets")
-    if not success_statuses or not failure_statuses:
-        raise ValueError("status mappings cannot be empty")
-    if any(not isinstance(x, str) or not x.strip() for x in success_statuses | failure_statuses if isinstance(success_statuses, set) and isinstance(failure_statuses, set)):
-        raise ValueError("status mapping values must be non-empty strings")
     success = set(success_statuses)
     failure = set(failure_statuses)
+    if not success or not failure:
+        raise ValueError("status mappings cannot be empty")
+    if any(not isinstance(x, str) or not x.strip() for x in success | failure):
+        raise ValueError("status mapping values must be non-empty strings")
     if success & failure:
         raise ValueError("success and failure status sets must not overlap")
     forecasts = list_forecasts(root)
