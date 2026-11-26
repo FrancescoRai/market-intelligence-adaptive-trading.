@@ -52,7 +52,7 @@ def test_reconciliation_flags_duplicate_forecast_reference_and_maturity(tmp_path
     assert report["forecast_lifecycle"][0]["lifecycle_status"]=="MATURED_UNEVALUATED"
     assert any(item["type"]=="DUPLICATE_FORECAST_REFERENCE" for item in report["issues"])
     assert report["status"]=="ISSUES_FOUND"
-
+    assert report["issue_counts"]["DUPLICATE_FORECAST_REFERENCE"] == 1\n    assert report["instrument_summary"]["EURUSD"]["decision_count"] == 1\n
 
 def test_reconciliation_rejects_naive_as_of(tmp_path):
     import pytest
