@@ -44,3 +44,11 @@ def test_decision_review_rejects_nonboolean_gate_inputs():
 def test_decision_review_rejects_invalid_additional_blocker_payload():
     with pytest.raises(ValueError,match="additional_blockers"):
         build_decision_review(**base(),risk_approved=True,additional_blockers="blocker")
+
+def test_decision_review_blocks_invalid_snapshot_integrity():
+    args=base()
+    args["snapshot"]["evidence_graph"]["nodes"][0]["available_at"]="2026-11-24T10:05:00Z"
+    result=build_decision_review(**args,risk_approved=True)
+    assert result["snapshot_integrity"]["valid"] is False
+    assert result["review_status"]=="NO_TRADE"
+    assert any("snapshot integrity" in b for b in result["gate"]["blockers"])
