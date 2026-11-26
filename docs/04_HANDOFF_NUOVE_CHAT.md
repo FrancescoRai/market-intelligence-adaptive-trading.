@@ -3589,3 +3589,7 @@ Decision Memory ora richiede exact-match tra forecast.scenario.scenario_id e dec
 
 ## A-279 — Reconciliation integrity
 Decision/Forecast reconciliation detects duplicate forecast references and scenario linkage mismatches; duplicate refs are reported rather than double-counted. Regression test added, not executed. Next: test deeper reconciliation invariants, strengthen aggregate report semantics and integration points.
+
+
+## A-280 — Forecast maturity inventory
+Reconciliation aggiunge inventory forecast lifecycle con as_of opzionale timezone-aware: awaiting maturity, matured without outcome, matured with outcome o outcome recorded. Count matured_unevaluated e test aggiunti; not executed. Non usa outcome successivi al cutoff né muta ledger.
