@@ -14,7 +14,7 @@ from .settings import settings
 from .integrated_market_context_pipeline import (
     build_integrated_market_context, persist_integrated_market_context,
 )
-from .conditional_scenario_candidates import build_conditional_scenario_candidates
+from .conditional_scenario_candidates import build_conditional_scenario_candidates\nfrom .context_review_bridge import review_context_scenario_bundle
 
 
 DEFAULT_TIMEFRAMES = ("M15", "H1", "H4", "D1")
@@ -83,7 +83,7 @@ def run_local_readonly_market_review(
         "context_snapshot": str(context_path),
         "context_hash": context["bundle_hash"],
         "scenario_snapshot": str(scenario_file),
-        "scenario_hash": scenarios["bundle_hash"],
+        "scenario_hash": scenarios["bundle_hash"],\n        "review_report_hash": review.get("report_hash"),\n        "review_status": review.get("status"),\n        "review_blockers": review.get("blockers"),\n        "review_report_path": review.get("report_path"),
         "execution_authorized": False,
         "order_submission_allowed": False,
         "live_trading_enabled": False,
