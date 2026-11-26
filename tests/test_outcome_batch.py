@@ -24,3 +24,19 @@ def test_batch_rejects_duplicate_ids(tmp_path):
     ]
     result = evaluate_outcome_batch(tmp_path, jobs)
     assert result["results"][1]["error"] == "duplicate forecast_id in batch"
+
+def test_batch_isolates_unexpected_job_exception(monkeypatch, tmp_path):
+    import market_intelligence.outcome_batch as module
+    def explode(*args, **kwargs):
+        raise RuntimeError("unexpected evaluator failure")
+    monkeypatch.setattr(module, "evaluate_and_record_outcome", explode)
+    csv = tmp_path / "bars.csv"
+    csv.write_text("time,close\\n2026-11-24T13:00:00Z,1\\n", encoding="utf-8")
+    result = evaluate_outcome_batch(tmp_path / "ledger", [
+        {"forecast_id":"one","bars_csv":str(csv),"evaluated_at":"2026-11-24T14:01:00Z"},
+        {"forecast_id":"two","bars_csv":str(csv),"evaluated_at":"2026-11-24T14:01:00Z"},
+    ])
+    assert result["failed_count"] == 2
+    assert all(item["status"] == "FAILED" for item in result["results"])
+    assert "RuntimeError" in result["results"][0]["error"]
+    assert result["job_count"] == 2
