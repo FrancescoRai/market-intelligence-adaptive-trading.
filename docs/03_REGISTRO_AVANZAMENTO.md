@@ -3372,3 +3372,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-252 — Circuit breaker review state machine
 - Added explicit deterministic OPEN/CLOSED review state model; critical reason codes trigger OPEN, OPEN persists absent an explicit manual reset, reset is refused while critical events persist, invalid prior state fails safe to OPEN. No execution authorization.
 - Tests authored for trigger, persistence, reset, persistent event and invalid state. NOT EXECUTED. Standalone framework not integrated with broker/execution or persistent state.
+
+
+## A-253 — Correlation window freshness correction
+- Tightened point-in-time contract to validate recency of the latest aligned return observation against decision timestamp, not solely snapshot envelope timestamp. Regression test authored in contract suite (NOT EXECUTED).
