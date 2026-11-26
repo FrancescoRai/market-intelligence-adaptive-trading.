@@ -6,7 +6,7 @@ implied by this module.
 """
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import defaultdict\nimport json
 from datetime import datetime, timezone
 from typing import Any
 
@@ -90,13 +90,13 @@ def summarize_forecast_calibration(
     result_groups=[]
     for key in sorted(groups):
         result_groups.append({"instrument":key[0],"timeframe":key[1],"model_version":key[2],
-                              "hypothesis":key[3],"methodology_versions":key[4],**finalize(groups[key])})
+                              "hypothesis":key[3],"methodology_versions":key[4],\n                              "context_labels":json.loads(key[5]),**finalize(groups[key])})
     total["success_rate"]=total["success"]/total["scored"] if total["scored"] else None
     total["failure_rate"]=total["failure"]/total["scored"] if total["scored"] else None
-    return {"schema_version":"forecast-calibration-summary/0.1.0",
+    return {"schema_version":"forecast-calibration-summary/0.2.0",
             "filters":{"instrument":instrument,"model_version":model_version,"timeframe":timeframe},
             "overall":total,"groups":result_groups,
             "limitations":["Descriptive outcome summary only; not a probability forecast or profitability measure.",
                           "Only explicit success/failure status mappings are scored; mixed, indeterminate, expired and missing outcomes are excluded.",
-                          "Latest evaluated outcome per forecast is used; original forecast and outcome ledger records are immutable.",
+                          "Latest evaluated outcome per forecast is used; original forecast and outcome ledger records are immutable.",\n                          "Context cohort labels are used only when explicitly captured; they are not reconstructed.",\n                          "Context-aware groups may have small sample sizes; no significance or causality is claimed.",
                           "No execution or position sizing is performed."]}
