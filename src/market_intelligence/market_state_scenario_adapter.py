@@ -1,35 +1,48 @@
 """Non-authorizing scenario evaluation adapter for Market State snapshots."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from .scenario_engine import evaluate_scenarios
 
 
-def evaluate_market_state_scenarios(snapshot: dict, definitions: list[dict]) -> dict:
-    """Evaluate scenario definitions against the snapshot's evidence graph.
+def _cutoff(value: str, label: str) -> datetime:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} requires an ISO timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{label} invalid timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{label} requires timezone")
+    return parsed.astimezone(timezone.utc)
 
-    This adapter intentionally does not mutate the snapshot or authorize execution.
-    """
+
+def evaluate_market_state_scenarios(snapshot: dict, definitions: list[dict]) -> dict:
+    """Evaluate scenarios against a bounded snapshot; never authorizes execution."""
     if not isinstance(snapshot, dict):
         raise ValueError("market state snapshot must be an object")
+    instrument = snapshot.get("instrument")
+    if not isinstance(instrument, str) or not instrument.strip():
+        raise ValueError("snapshot instrument is required")
+    snapshot_cutoff = _cutoff(snapshot.get("as_of"), "snapshot as_of")
     graph = snapshot.get("evidence_graph")
     if not isinstance(graph, dict) or not isinstance(graph.get("nodes"), list):
         raise ValueError("snapshot must include a valid evidence graph")
-    if graph.get("instrument") and str(graph["instrument"]).upper() != str(snapshot.get("instrument", "")).upper():
-        raise ValueError("snapshot/evidence graph instrument mismatch")
-    if graph.get("as_of") and snapshot.get("as_of"):
-        import pandas as pd
-        g = pd.Timestamp(graph["as_of"])
-        s = pd.Timestamp(snapshot["as_of"])
-        g = g.tz_localize("UTC") if g.tzinfo is None else g.tz_convert("UTC")
-        s = s.tz_localize("UTC") if s.tzinfo is None else s.tz_convert("UTC")
-        if g > s:
-            raise ValueError("evidence graph is newer than snapshot cutoff")
+    graph_instrument = graph.get("instrument")
+    if not isinstance(graph_instrument, str) or graph_instrument.strip():
+        if graph_instrument.strip().upper() != instrument.strip().upper():
+            raise ValueError("snapshot/evidence graph instrument mismatch")
+    graph_cutoff = _cutoff(graph.get("as_of"), "evidence graph as_of")
+    if graph_cutoff > snapshot_cutoff:
+        raise ValueError("evidence graph is newer than snapshot cutoff")
     evaluated = evaluate_scenarios(graph, definitions)
     return {
-        "adapter_schema_version": "market-state-scenario-adapter/0.1.0",
+        "adapter_schema_version": "market-state-scenario-adapter/0.2.0",
         "snapshot_as_of": snapshot.get("as_of"),
-        "instrument": snapshot.get("instrument"),
+        "instrument": instrument.strip().upper(),
         "scenario_count": len(evaluated),
         "scenarios": evaluated,
         "execution_authorized": False,
+        "automated_execution_authorized": False,
     }
