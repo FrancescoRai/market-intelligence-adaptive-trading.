@@ -3168,3 +3168,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## 2026-11-26 — A-170 Coverage/integrity Market Review
 Report `coverage_integrity` introdotto: conteggi per source/timeframe, missing feature/graph timeframe, nodi invalidi/duplicati e post-cutoff. Flag severi BLOCKED; missing coverage REQUIRES_REVIEW. Test aggiunti ma non eseguiti.
+
+- Correzione integrativa A-170: gate `EVIDENCE_INTEGRITY` è inserito nella briefing review-gates prima dell'assessment; coverage non `COVERAGE_REPORTED` blocca la readiness dell'assessment. Test aggiuntivo authored (non eseguito).
