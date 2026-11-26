@@ -71,6 +71,17 @@ class RunStoreTests(unittest.TestCase):
             self.assertEqual(before["checkpoints"], after["checkpoints"])
             self.assertEqual(before["state_hash"], after["state_hash"])
 
+    def test_checkpoint_rejects_non_object_details_without_mutation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "state.json"
+            create_or_resume(p, "r", FP)
+            before = read_run_state(p)
+            with self.assertRaises(ValueError):
+                checkpoint(p, "invalid-details", "RUNNING", [])
+            after = read_run_state(p)
+            self.assertEqual(before["checkpoints"], after["checkpoints"])
+            self.assertEqual(before["state_hash"], after["state_hash"])
+
     def test_terminal_not_resumable(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "s.json"
