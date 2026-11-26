@@ -33,11 +33,11 @@ def audit_forecast_decision_links(forecast_root, decision_root=None, *, instrume
     unreferenced=[fid for fid in sorted(ids) if refs[fid]==0]
     return {"schema_version":"forecast-decision-link-audit/0.1.0",
       "filters":{"instrument":instrument},"forecast_count":len(selected),"decision_count":len(decisions),
-      "referenced_forecast_count":sum(1 for fid in ids if refs[fid]),
+      "referenced_forecast_count":sum(1 for fid in ids if refs[fid]),\n      "link_coverage": (sum(1 for fid in ids if refs[fid]) / len(ids) if ids else None),\n      "unreferenced_count":len(unreferenced),
       "unreferenced_forecast_ids":unreferenced,"dangling_references":dangling,
       "duplicate_references":duplicates,"cross_instrument_links":cross_instrument,
       "type_mismatches":type_mismatch,
       "status":"CLEAN" if not (dangling or duplicates or cross_instrument or type_mismatch) else "ISSUES_FOUND",
-      "limitations":["Audit is exact-ID and read-only; no fuzzy matching or automatic repair.",
+      "limitations":["Audit is exact-ID and read-only; no fuzzy matching or automatic repair.",\n      "Coverage is measured only against the selected forecast set and decisions visible to this query.",
       "Duplicate references are reported, not presumed erroneous, as multiple decisions may reference one forecast.",
       "No execution or authorization semantics are inferred."]}
