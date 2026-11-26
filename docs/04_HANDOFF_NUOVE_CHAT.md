@@ -3281,3 +3281,6 @@ Checkpoint/resume wired into forecast orchestrator: phase checkpoints per freeze
 
 ## Handoff A-191
 Pipeline report now includes provenance manifest automatically hashing config, review files, template files, registry and outcome bars CSV (plus explicit provenance inputs). Helper records SHA256, size and missing status. A-190 escaped-newline defect in orchestrator cache function was repaired during static review. Tests not executed; next priority inspect full diffs, compile/test locally and add provenance/report persistence and recovery fault tests.
+
+## A-192 Handoff
+Provenance manifest verification now checks canonical hash and optionally current hashes for config/input files. Tests authored but unexecuted. Next: wire CLI manifest verifier, improve checkpoint atomic durability and run state locking, then verify resume semantics against interrupted ledger writes and local runtime.
