@@ -25,6 +25,9 @@ _DEFINITIONS = [
 ("FX_CONVERSION_UNAVAILABLE_OR_STALE","CRITICAL","currency","Currency exposure conversion lacks a valid, fresh FX snapshot."),
 ("BROKER_METADATA_STALE_OR_FUTURE","CRITICAL","broker_metadata","Broker metadata snapshot is stale or timestamped after decision time."),
 ("BROKER_METADATA_IDENTITY_INCOMPLETE","HIGH","broker_metadata","Broker metadata identity is incomplete."),
+("FX_EXPOSURE_AND_SNAPSHOT_PAIR_REQUIRED","CRITICAL","currency","Currency exposure and FX snapshots must be supplied together."),
+("FX_CONVERSION_REVIEW_EXCEPTION","CRITICAL","currency","FX conversion review raised an exception and failed closed."),
+("BROKER_METADATA_REVIEW_EXCEPTION","CRITICAL","broker_metadata","Broker metadata review raised an exception and failed closed."),
 ]
 REGISTRY={c:ReasonCodeDefinition(c,s,cat,d) for c,s,cat,d in _DEFINITIONS}
 
