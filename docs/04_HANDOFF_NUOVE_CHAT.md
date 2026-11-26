@@ -3206,3 +3206,10 @@ Static corrections published directly to main: Market Review coverage metadata v
 - Repaired output fields for macro briefing, sync manifest/fetch metadata, auction profile output mapping, metrics, and forecast/decision assessment output.
 - Commit: 9ec8bad47a9aa84c78fca95f9a54be70a5814462. Static readback done; syntax/import/test execution NOT available in this environment.
 - Continue full CLI/repository syntax validation on local Windows Python environment; these repairs are not a substitute for compileall or pytest.
+
+
+## A-178/A-179 — Forecast analytics outcome coverage (2026-11-26)
+- Implementazione concreta su forecast quality report: conteggi per record type (FORECAST/NO_TRADE), conteggi latest outcome per record type, outcome coverage fraction (records with outcome / all records; null su ledger vuoto). Le aggregazioni non mescolano i tipi e restano descriptive.
+- Test di regressione aggiunto per report coverage 50%, FORECAST CONDITION_MET e NO_TRADE pending; test authored, NOT EXECUTED.
+- Commit codice: ccc5dbd8d2320632381436b65f525853d10a71ca; test: 2e20cbad1970fec98e36717ca0f49dc588ccccc9.
+- Si continua in parallelo, senza rendere audit statico l'attività dominante: il prossimo batch mira a integrazione analytics/reporting e a capability nuove mantenendo i gates.
