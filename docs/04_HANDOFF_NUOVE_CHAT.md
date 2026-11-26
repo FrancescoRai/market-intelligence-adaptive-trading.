@@ -3275,3 +3275,6 @@ Template Registry versionato con validation/resolve per instrument/timeframe. Or
 
 ## Handoff A-189
 Run-state persistence primitive added (state hash, config fingerprint, checkpoints, atomic snapshot, explicit resume identity). Not wired into orchestrator/CLI yet. Tests authored, not executed. Next: integrate checkpoints/resume into A-187 orchestration, make freeze/outcome job handling idempotent, expose run ID/state path in CLI, then end-to-end Windows execution and failure-recovery validation. No live trading.
+
+## Handoff A-190
+Checkpoint/resume wired into forecast orchestrator: phase checkpoints per freeze/outcome, cached completed non-failed jobs and retry of FAILED entries, identity/config fingerprint enforcement, CLI resume/run ID/state path. Tests authored, NOT EXECUTED. Next focus: static review for idempotency and state edge cases, end-to-end runtime on Windows, recovery tests at interruption points and durable report persistence. Local state only, no concurrency support, no live execution.
