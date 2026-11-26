@@ -33,7 +33,9 @@ def _direction(row, prior_close=None):
     except (TypeError, ValueError):
         eff = None
     if regime == "TREND" and eff is not None:
-        if prior is None:\n            prior = prior_close\n        if prior is not None and close is not None:
+        if prior is None:
+            prior = prior_close
+        if prior is not None and close is not None:
             try:
                 return "BULLISH" if float(close) > float(prior) else "BEARISH" if float(close) < float(prior) else "NEUTRAL"
             except (ValueError, TypeError):
@@ -60,7 +62,8 @@ def synthesize_market_thesis(context: dict, scenarios: dict | None = None, *, as
             unknown.append({"timeframe": tf, "reason": "latest row beyond cutoff"})
             continue
         regime = str(row.get("regime", payload.get("latest_regime", "UNKNOWN"))).upper()
-        prior_close = features[-2].get("close") if len(features) >= 2 else None\n        direction = _direction(row, prior_close=prior_close)
+        prior_close = features[-2].get("close") if len(features) >= 2 else None
+        direction = _direction(row, prior_close=prior_close)
         values = {k: row.get(k) for k in ("close", "directional_efficiency", "volatility_ratio", "atr", "true_range", "rsi", "macd", "feature_version", "time", "available_at") if k in row}
         tf_rows.append({"timeframe": tf, "direction": direction, "regime": regime, "observation": values})
         evidence.append({"type": "TIMEFRAME_STATE", "timeframe": tf, "direction": direction, "regime": regime, "available_at": available, "observation": values})
