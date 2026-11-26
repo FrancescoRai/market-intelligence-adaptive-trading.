@@ -314,3 +314,38 @@ def test_bridge_defers_pass_claim_without_valid_envelope_validation():
     record=build_decision_from_risk_review(decision_id="bridge_test_003",instrument="EURUSD",decision_at="2026-11-24T13:00:00Z",recorded_at="2026-11-24T13:00:02Z",information_cutoff="2026-11-24T12:59:00Z",actor={"type":"SYSTEM","id":"risk-bridge"},rationale="Invalid envelope bridge test",risk_review=review)
     assert record["decision_type"] == "DEFER"
     assert record["risk_assessment"]["status"] == "BLOCKED"
+
+
+def test_decision_requires_forecast_scenario_linked_in_scenario_refs(tmp_path):
+    forecast_root = tmp_path / "forecast_ledger"
+    record_forecast(forecast_root, {
+        "forecast_id": "fc_scenario_link_test",
+        "record_type": "FORECAST",
+        "instrument": "NAS100",
+        "timeframe": "M15",
+        "issued_at": "2026-11-24T12:58:00Z",
+        "information_cutoff": "2026-11-24T12:57:00Z",
+        "horizon_start_at": "2026-11-24T12:58:00Z",
+        "horizon_end_at": "2026-11-24T14:00:00Z",
+        "model_version": "scenario-engine/0.2.0",
+        "scenario": {
+            "scenario_id": "forecast_scenario_not_linked",
+            "hypothesis": "BEARISH",
+            "statement": "Conditional scenario",
+            "trigger": {"field": "close", "operator": "lt", "value": 21000},
+            "invalidation": {"field": "close", "operator": "gt", "value": 21100},
+        },
+        "evaluation": {
+            "schema_version": "forecast-evaluation/0.1.0",
+            "metric": "closed_bar_threshold",
+            "timeframe": "M15",
+            "field": "close",
+            "operator": "lt",
+            "threshold": 21000,
+        },
+        "evidence_refs": [],
+    })
+    with pytest.raises(DecisionMemoryError, match="scenario is not linked"):
+        record_decision(tmp_path, decision_record(
+            forecast_refs=[{"forecast_id": "fc_scenario_link_test"}]
+        ), forecast_root=forecast_root)
