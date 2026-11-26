@@ -33,3 +33,8 @@ def test_partial_or_stale_snapshot_fail():
     r=review_point_in_time_correlation(s,CorrelationPolicy(),decision_at="2026-11-26T09:00:00Z")
     assert "SNAPSHOT_QUALITY_NOT_VALID" in r["reason_codes"]
     assert "SNAPSHOT_NOT_FRESH" in r["reason_codes"]
+
+def test_old_return_window_fails_even_if_envelope_recent():
+    s=_snap()
+    r=review_point_in_time_correlation(s,CorrelationPolicy(max_age_seconds=30),decision_at="2026-11-26T09:00:00Z")
+    assert "RETURN_WINDOW_STALE" in r["reason_codes"]
