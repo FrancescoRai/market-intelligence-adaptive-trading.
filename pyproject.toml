@@ -20,7 +20,7 @@ pdf = ["pypdf>=5.0"]
 
 [project.scripts]
 miat = "market_intelligence.cli:main"
-miat-shadow-review = "market_intelligence.shadow_review_cli:main"
+miat-shadow-review = "market_intelligence.shadow_review_cli:main"\nmiat-shadow-session = "market_intelligence.shadow_session_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
