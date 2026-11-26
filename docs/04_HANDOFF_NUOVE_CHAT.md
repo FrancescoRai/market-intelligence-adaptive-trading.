@@ -3416,3 +3416,7 @@ Added optional `max_total_open_volume` to portfolio exposure policy; reports exi
 
 ## Handoff A-241
 Portfolio guard aggiornata: validation-first aggregation; invalid Decimal volume (non-finite/<=0) blocca e invalida i rollup, evitando totali parziali. Regression test added, NOT EXECUTED. Next batch deve avanzare verso risk review inputs monetari/account snapshot contract oppure integrazione risk/no-trade; no repetitive audits and no execution enablement.
+
+
+## Handoff A-242
+Account-state margin guard added and optionally wired into candidate-risk review. Checks validated/fresh account snapshots, margin usage fraction/equity, free-margin floor, and optional margin-level floor. Fail-closed when configured. Test authored NOT EXECUTED. Next build next connected risk capability (daily-loss/session baseline or projected margin contract, with explicit provenance), not repetitive review; execution remains disabled.
