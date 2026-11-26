@@ -3138,3 +3138,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `src/market_intelligence/market_review.py` compone evidence graph, scenario engine, directional evidence bundles, briefing e decision assessment in report fingerprinted.
 - Test `tests/test_market_review.py` authored, NON ESEGUITI. Doc 115.
 - Priorità: wiring CLI/runtime, output persistito, input MT5 reali, replay causale e collegamento scenario-outcome. Non aggiungere nuove primitive non necessarie prima di dimostrare questo flusso. Nessun risk approval/live.
+
+
+## Visione e completamento capability — Doc 116
+- Blueprint globale capability-based per MIATS, modes on-demand/daily/event/long horizon/research/paper/guarded-live; requirements di intelligence, macro, news, positioning, intermarket, metodologie, forecast outcome, risk e gate G1-G10.
+- Next work prioritario: completare un flusso runtime verificabile e integrare domini, evitando nuove primitive ridondanti.
