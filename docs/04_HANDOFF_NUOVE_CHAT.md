@@ -3186,3 +3186,7 @@ Il comando history rifiuta `--limit` negativo; test aggiunto non eseguito.
 
 ## 2026-11-26 — A-174
 Metadata missing-timeframes non strutturati vengono fail-closed come `INVALID_COVERAGE_METADATA`. Test aggiunto, non eseguito.
+
+
+## 2026-11-26 — Baseline recovery batch
+Static corrections published directly to main: Market Review coverage metadata validation; test discovery repairs in causal replay and paper metrics; partial malformed CLI multiline repairs. Commits: 848d481b341b9a14d63db6c11255306db7ab6198; d016ae09be1702bfed238a1e9deb4301014910b0; 2529eaad78b89bf44d85b9ef15524f42f651798c; 4e310dc3c74c5d031141acfa37ac834fea42c05b. Tests/runtime not executed. Continue scanning CLI and repository syntax defects; restore full compile and test collection before extending features.
