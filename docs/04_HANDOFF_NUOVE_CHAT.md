@@ -3326,3 +3326,7 @@ A-200 OS locking, quantitative features expansion and Scenario Engine are publis
 
 ## Continuity — deterministic risk / no-trade primitives
 Risk calculator and fail-closed no-trade gate now published, with regression test code and documentation. No test execution. These are foundations only; portfolio-level risk, broker contract metadata, account-currency conversion, spread calculations, scenario integration, threshold calibration and actual data adapters remain unfinished. Do not enable execution.
+
+
+## Ledger reconciliation
+A read-only reconciliation tool for forecast/outcome ledger files is published; integrity, normalization, outcome directory orphaning and absent outcome detection are included. Scope is limited to this ledger only; state/checkpoint/cache/manifest reconciliation remains. Tests written but not run.
