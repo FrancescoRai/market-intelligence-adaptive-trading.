@@ -304,3 +304,5 @@ def test_record_risk_review_decision_persists_and_reads_back(tmp_path):
     assert result["authorization_status"]=="NOT_REQUESTED"
     assert result["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
     assert result["path"]
+    stored = load_decision(tmp_path, "bridge_persist_001")
+    assert stored["risk_assessment"]["source_risk_review_payload"] == review
