@@ -3286,3 +3286,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `PortfolioExposureResult` espone `total_existing_volume` e `total_candidate_volume`.
 - Regression tests aggiunti per cap, pass entro cap e valore policy non finito. Test authored, NOT EXECUTED.
 - Limite volume lots/contracts, non sostituisce exposure monetary, correlation, margin o risk percentuale.
+
+
+## A-241 — Portfolio exposure aggregation safety (26 novembre 2026)
+- Portfolio guard ora valida i volumi di tutte le posizioni (Decimal finito e > 0) prima di aggregare; evita aggregazioni parziali/malformate e blocca con reason code dedicato.
+- Se volumi invalidi, totali e subtotali exposure vengono restituiti come null, mai come valori parziali potenzialmente fuorvianti.
+- Regression test aggiunti per volume negativo e NaN; test authored, NOT EXECUTED.
+- Runtime commit: 14632c3e063f95b9211cec5cac25b71ea95add9c; test: eec27244da6b89b5dc30f94129a5930823b1b022.
+- Non è risk monetario, correlation, margin, slippage, execution o autorizzazione.
