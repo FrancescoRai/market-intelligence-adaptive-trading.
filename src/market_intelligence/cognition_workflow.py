@@ -16,7 +16,7 @@ def build_cognition_workflow(context_snapshot,evidence_graph,scenario_definition
  if not isinstance(context_snapshot,dict) or not isinstance(evidence_graph,dict):raise ValueError("context and graph objects required")
  if context_snapshot.get("instrument")!=evidence_graph.get("instrument") or context_snapshot.get("as_of")!=evidence_graph.get("as_of"):raise ValueError("context and evidence graph must share instrument and cutoff")
  review=build_market_review(evidence_graph,scenario_definitions or [],context_snapshot,hypothesis_definitions)
- thesis=synthesize_market_thesis(context_snapshot,review.get("scenarios"),as_of=evidence_graph["as_of"])
+ thesis=synthesize_market_thesis(context_snapshot,None,as_of=evidence_graph["as_of"])
  outlook=build_market_outlook(thesis,outlook_horizons,as_of=evidence_graph["as_of"]) if outlook_horizons else None
  payload={"schema_version":SCHEMA,"instrument":evidence_graph["instrument"],"as_of":evidence_graph["as_of"],"review":review,"thesis":thesis,"outlook":outlook,"component_status":{"review":"COMPOSED","thesis":"COMPOSED","outlook":"COMPOSED" if outlook else "NOT_CONFIGURED"},"risk":"NOT_ASSESSED","execution":"DISABLED","live_trading_enabled":False,"input_fingerprint":_hash({"context":context_snapshot,"graph":evidence_graph,"scenario_definitions":scenario_definitions or [],"hypothesis_definitions":hypothesis_definitions or [],"outlook_horizons":outlook_horizons})}
  payload["workflow_hash"]=_hash(payload)
