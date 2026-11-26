@@ -130,10 +130,16 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
       "lifecycle":lifecycle,"analytics":analytics,"execution_authorized":False,
       "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
       "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; state file is local and concurrent writers are unsupported.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
+    pending_maturity = any(
+        isinstance(item, dict) and item.get("status") == "SKIPPED_NOT_MATURE"
+        for item in outcomes
+    )
+    body["pipeline_status"] = "AWAITING_OUTCOME_MATURITY" if pending_maturity else "COMPLETED"
     fingerprint_report=_hash(body)
     body["report_id"]="pipeline_"+fingerprint_report[:32]
     body["input_fingerprint"]=fingerprint_report
-    checkpoint(state_file,"pipeline:final","COMPLETED",{"report_id":body["report_id"],"report_fingerprint":fingerprint_report})
+    final_status = "RUNNING" if pending_maturity else "COMPLETED"
+    checkpoint(state_file,"pipeline:final",final_status,{"report_id":body["report_id"],"report_fingerprint":fingerprint_report,"pipeline_status":body["pipeline_status"]})
     return body
 
 
