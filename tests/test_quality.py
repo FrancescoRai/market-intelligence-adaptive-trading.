@@ -1,4 +1,4 @@
-import pandas as pd
+import pandas as pd\nimport pytest
 
 from market_intelligence.quality import validate_ohlc
 
