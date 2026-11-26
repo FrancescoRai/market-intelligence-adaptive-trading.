@@ -3424,3 +3424,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-264 — Unified risk-review summary contract
 - Candidate pipeline output now includes a unified summary with component statuses, blocked-component names, configured optional controls and non-authorizing schema version. Summary is diagnostic; classification remains the pipeline decision. Static contract tests authored NOT EXECUTED.
+
+
+## A-265 — Unified risk reason-code registry (26 novembre 2026)
+- Added registry metadata for selected critical/high risk reason codes, with deterministic severity ordering, deduplication, and warning classification for unknown codes.
+- Candidate-risk summary now recursively collects emitted reason-code arrays and publishes normalized diagnostics as schema 0.2.0. Raw component reviews remain intact; execution authorization is always false.
+- Test file added: tests/test_risk_reason_code_registry.py. Tests authored, NOT EXECUTED. Coverage is initially partial: the registry is not yet exhaustive and does not replace component-local codes.
