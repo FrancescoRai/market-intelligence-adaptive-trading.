@@ -3003,3 +3003,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiornati per contention, release/reacquire, bounded wait e timeout negativo. TEST NOT EXECUTED; runtime Windows/POSIX NOT VERIFIED.
 - Codice: `src/market_intelligence/pipeline_run_lock.py`; test: `tests/test_pipeline_run_lock.py`; doc: `docs/133_A200_FULL_RUN_OS_LOCK.md`.
 - Commit: runtime `aad009582f5efee95cda0a1d11c407cdac227b17`; test `f355e3254f9ae8c8d4183624150f0e10e8dae1a4`; doc `9db7dd46f45db8e3dbe51c2cb42939cf4183c2b4`.
+
+
+## Functional tranche — Feature engine + scenario engine (26 Nov 2026)
+- Feature engine expanded with causal availability timestamps, versioning, finite/positive OHLC checks, wick/body/range/close-location descriptors, returns, gap descriptors, normalized range, directional efficiency and optional volume ratio.
+- New scenario validator/set builder with cutoff-aware evidence, explicit trigger/invalidation/expiry, hashes, duplicate/instrument checks, competing alternatives, execution_authorized=false.
+- Tests authored; execution NOT performed.
+- Files: features.py, tests/test_features.py, scenario_engine.py, tests/test_scenario_engine.py; doc docs/134_FUNCTIONAL_CAUSAL_FEATURES_SCENARIO_ENGINE.md.
+- Feature code commit: b47b667e6360822c55f036d40cc7ce3b94343cdb; tests commit 910b62facf308b4eb65d223d65aab73a81396499; corrected test commit 8c3a62f0c5e58cdaaaebf24fbf07d70a756dbc7.
+- Scenario code commit: 85c5b994dba69ef09eb6440705bae9e10391ac3f; tests commit ae27a5ccb81011ea5e6a35b6239aa9f4125cb739; doc commit ae7c9cd3fce6a99f729e03820cdc85ed181729d6.
