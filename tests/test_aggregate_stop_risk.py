@@ -8,14 +8,14 @@ def _env():
 def _instrument():
  return SimpleNamespace(envelope=_env(),symbol="EURUSD",tick_value_currency="USD",tick_value_unit="USD_PER_TICK_PER_LOT",trade_tick_size=Decimal(".0001"),trade_tick_value_loss=Decimal("10"))
 def _position():
- return SimpleNamespace(symbol="EURUSD",side="BUY",price_open=Decimal("1.1"),stop_loss=Decimal("1.09"),stop_loss_status="SET",volume=Decimal("1"))
+ return SimpleNamespace(symbol="EURUSD",side="BUY",price_open=Decimal("1.1"),price_current=Decimal("1.095"),stop_loss=Decimal("1.09"),stop_loss_status="SET",volume=Decimal("1"))
 def _exposure():
  return SimpleNamespace(envelope=_env(),query_status="SUCCESS",coverage="COMPLETE",positions=(_position(),))
 def _account():
  return SimpleNamespace(account_currency="USD")
 def test_calculates_stop_risk_with_verified_metadata():
  r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()})
- assert r.status=="PASS_FOR_RISK_REVIEW" and r.existing_stop_risk==Decimal("1000")
+ assert r.status=="PASS_FOR_RISK_REVIEW" and r.existing_stop_risk==Decimal("500")
 def test_missing_stop_fail_closed():
  p=_position();p.stop_loss_status="MISSING"
  e=_exposure();e.positions=(p,)
