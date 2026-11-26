@@ -3577,3 +3577,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Hardening: audit consistency ora tollera timestamp forecast malformati nel conteggio; Unified Review fail-closed su timestamp decision invalidi e forecast scenario non dichiarato.
 - Test aggiunti: checkpoint valid state e edge case pipeline (timestamp invalido, link scenario mismatch). Test ancora NON eseguiti localmente.
 - Documentazione CLI/CI in docs/38.
+
+
+## 2026-11-26 — Review pipeline hardening (continuazione)
+- Obiettivo: ridurre fallback permissivi nel collegamento decisione/scenario/forecast.
+- Attività: review del pipeline unificato; collegamento scenario ora obbligatoriamente esplicito nel forecast (campo diretto, nested scenario o assumptions), dichiarato nei riferimenti della decisione e presente nel bundle scenari. Eliminato il fallback automatico allo scenario_refs[0]. Decision ID duplicati bloccano; input operativi non-object bloccano.
+- File: `src/market_intelligence/unified_intelligence_review_pipeline.py`; test aggiunti per link scenario mancante, ID decisione duplicato e scenario non dichiarato.
+- Verifiche: fetch/read-back dei file GitHub; test non eseguiti in runtime.
+- Commit pipeline: b982b2749856c142f4d9dbfe789fb10a40efe351; test: 56cafbe2310e98446281c0fdcd5aa8ddbbea947b.
+- Stato: review pipeline ancora review-only; nessuna autorizzazione o submit ordini; validazione runtime pendente.
+- Prossima azione: run pytest locale completo, correggere incompatibilità d'interfaccia, poi verificare integrazione dati/ledger e provenance.
