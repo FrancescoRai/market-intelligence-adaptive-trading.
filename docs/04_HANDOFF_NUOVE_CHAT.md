@@ -3263,3 +3263,7 @@ Implementato il congelamento forecast da Market Review eleggibile e template esp
 
 ## Handoff — A-186
 Batch outcome evaluation collegato al Forecast Ledger: jobs JSON con forecast_id, CSV locale e cutoff valutazione. Comando `miat evaluate-outcome-batch --jobs jobs.json`. Job isolati, outcome append-only, nessuna acquisition o execution. Prossimo: pipeline orchestrator con template registry, review → freeze → outcome e rollup, causal archive checks e integrazione Windows/MT5 read-only. Test ancora da eseguire localmente.
+
+
+## Handoff — A-187
+Pipeline orchestrator locale per freeze-review/template, outcome batch da CSV, lifecycle inventory e analytics; report hash/id, CLI `run-forecast-pipeline --config`. Test non eseguiti; prima validazione end-to-end Windows e audit input path/idempotency. No live execution.
