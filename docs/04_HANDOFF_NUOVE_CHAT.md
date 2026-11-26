@@ -3157,3 +3157,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Regression test authored in `tests/test_scenario_engine.py`, NOT EXECUTED.
 - Doc 118 and progress register updated. Code/test/doc commits recorded in progress register.
 - Next convergence priority: wire frozen local MT5-derived evidence into a practical review output, audit freshness/coverage and provenance, and close forecast/risk integration gaps. Do not treat this fix as a runtime or trading-readiness gate.
+
+
+## A-168 — Persisted Market Review CLI delivered
+- CLI command `market-review-snapshot` accepts frozen evidence graph/context/scenario JSON and composes/persists a fingerprinted read-only report atomically under data/market_reviews/<instrument>/.
+- Prints scenarios, decision classification, risk/execution status and report path. Does not acquire MT5 data or authorize trades.
+- CLI test added (NOT EXECUTED). Doc 119; progress updated.
+- Next concrete convergence: implement a snapshot loader/builder from the existing local feature + market_state archives into a compatible merged graph and context, then CLI can operate without hand-authored JSON. Follow with source freshness and risk integration, not duplicate utilities.
