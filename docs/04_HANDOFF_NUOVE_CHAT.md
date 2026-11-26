@@ -3609,3 +3609,6 @@ Reconciliation now exposes issue_counts by anomaly and instrument_summary (decis
 
 ## A-284 — Decision Lifecycle Manager
 Nuovo modulo `decision_lifecycle_manager.py`: store SQLite append-only per eventi lifecycle, projection versionata, DEFER/REVISE/CANCEL/CLOSE e hash-chain verificabile, strict timestamp e optimistic concurrency. Eventi separati dal Decision Memory immutable. Test authored, NOT EXECUTED; runtime locale non verificato.
+
+## A-285/A-286 — Scenario Evolution & Forecast Evaluation
+Added `scenario_evolution_tracker.py` and `forecast_evaluation_engine.py` with associated tests. Scenario events are append-only and hash-chained. Evaluation report enforces forecast issuance and outcome evaluated-at cutoff, keeps unresolved/no-outcome cohorts explicit and is descriptive only. Tests written but NOT EXECUTED; live execution disabled.
