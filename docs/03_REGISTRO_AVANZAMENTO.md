@@ -3054,3 +3054,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Run-wide orchestration lock now uses a distinct `.run.lock` suffix; state store retains its own lock path for atomic checkpoint mutations.
 - This is a source-level correction; cross-platform runtime contention/crash tests still required on Windows and POSIX.
 - Commit: abe6e244bd731ee753d34e9d75615bac136a5164.
+
+
+## A-205 — Resume cache correctness (26 novembre 2026)
+- Orchestrator cache lookup now treats the latest checkpoint for each phase as authoritative: newer RUNNING, FAILED, SKIPPED or malformed entries invalidate older successes; only latest COMPLETED successful result is cached.
+- Added tests for stale success invalidation after RUNNING and latest-success selection.
+- Tests authored, not executed in this environment.
+- Commits: source f4344722a4d3b1b0914097fc197189a5353ff48e; tests 7c46a717484a5f55b199d45e4fe08e84e65b403f.
