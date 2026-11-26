@@ -2518,6 +2518,9 @@ def build_parser() -> argparse.ArgumentParser:
     pipeline.add_argument("--config", required=True)
     pipeline.add_argument("--as-of", default=None)
     pipeline.add_argument("--output", default=None)
+    pipeline.add_argument("--resume", action="store_true", help="Riprende un run persistente compatibile")
+    pipeline.add_argument("--run-id", default=None, help="Identità run opzionale")
+    pipeline.add_argument("--state-path", default=None, help="Path journal stato opzionale")
     pipeline.set_defaults(func=cmd_run_forecast_pipeline)
     return parser
 
