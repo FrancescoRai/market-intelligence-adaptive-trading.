@@ -99,3 +99,14 @@ if __name__ == "__main__":
             checkpoint(p, "worker", "FAILED")
             with self.assertRaises(ValueError):
                 create_or_resume(p, "r", "b" * 64, resume=True)
+
+    def test_structural_validation_rejects_bad_checkpoint_even_with_valid_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.json"
+            create_or_resume(p, "r", FP)
+            malformed = read_run_state(p)
+            malformed["checkpoints"] = [{"phase": 3, "status": "RUNNING", "details": {}}]
+            malformed = run_store._seal(malformed)
+            p.write_text(json.dumps(malformed), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_run_state(p)
