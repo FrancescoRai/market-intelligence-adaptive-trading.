@@ -3125,3 +3125,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `build_program_report()` è ora in versione schema 0.2.0 con DAG validation, topological order e dependency depth/critical path calcolati.
 - I package restano PLANNED_NOT_VERIFIED; nessun gate è dichiarato superato e execution/live è disabilitato.
 - Test aggiunti, non eseguiti. Riprendere verificando il DAG e poi sviluppare readiness/evidence gate aggregati solo collegati a evidenze reali, evitando duplicazioni e auto-approvazioni.
+
+
+## Handoff A-162/A-163
+- Nuovo `src/market_intelligence/readiness.py`: readiness basata su evidenza esplicita per acceptance criterion e stato delle dipendenze; conservativo, non autoritativo e senza autorizzazione di trading.
+- `knowledge.py`: bundle validator cross-record per documenti ed evidenze, verifiche ID/pagine/status.
+- Test aggiunti: `tests/test_readiness.py`, `tests/test_knowledge_bundle.py`; non eseguiti.
+- Prossimo batch: integrazione readiness con registry di componenti e dati di stato reali, source acquisition manifest e workflow d'ingestione/review; niente status VERIFIED generato automaticamente.
