@@ -103,7 +103,10 @@ def audit_market_state_snapshot(snapshot: dict) -> dict:
         errors.append("declared node_count does not match actual nodes")
     if declared_edges is not None and declared_edges != len(edges):
         errors.append("declared edge_count does not match actual edges")
-    if graph.get("relationship_policy", {}).get("cross_timeframe_directional_voting") == "PROHIBITED":
+    policy = graph.get("relationship_policy", {})
+    if policy is not None and not isinstance(policy, dict):
+        errors.append("relationship_policy must be a mapping")
+    elif isinstance(policy, dict) and policy.get("cross_timeframe_directional_voting") == "PROHIBITED":
         warnings.append("Graph relationship policy prohibits cross-timeframe directional voting.")
     return {
         "schema_version": "snapshot-integrity-audit/0.1.0",
