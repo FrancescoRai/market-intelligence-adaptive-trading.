@@ -145,6 +145,14 @@ def assess_candidate_risk(
     from .risk_reason_code_registry import normalize_reason_codes
     normalized_reason_codes=normalize_reason_codes(raw_reason_codes)
     result["risk_review_summary"]={"schema_version":"risk-review-summary/0.2.0","classification":result["classification"],"component_statuses":component_statuses,"blocked_components":blocked_components,"configured_optional_controls":[name for name,status in component_statuses.items() if status!="NOT_CONFIGURED"],"reason_codes":normalized_reason_codes,"execution_authorized":False}
+    from .risk_review_envelope_contract import validate_risk_review_envelope
+    envelope_validation=validate_risk_review_envelope(result)
+    result["envelope_validation"]=envelope_validation
+    if envelope_validation["status"]!="VALID_REVIEW_ENVELOPE":
+        result["classification"]="BLOCKED"
+        result["risk_review_summary"]["classification"]="BLOCKED"
+        result["risk_review_summary"]["reason_codes"]=normalize_reason_codes(raw_reason_codes+envelope_validation["reason_codes"])
+        result["risk_review_summary"]["blocked_components"].append("risk_review_envelope")
     if audit_path is not None:
         from .risk_review_audit import append_risk_review
         result["audit_record"]=append_risk_review(audit_path,result,recorded_at=recorded_at)
