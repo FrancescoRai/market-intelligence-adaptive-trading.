@@ -2873,3 +2873,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit runtime modulo: 551004f63cc3f950af0dd85346dbc119866a7a56; CLI: dd168256da1eaa403c299db623df395e22987903; test: 4547360a3482be345ea4ca78552c66f778ca4a9b.
 - Readback statico, test non eseguiti.
 - Questa implementazione inventaria lifecycle, non simula esecuzione, P&L o autorizzazione.
+
+
+## 2026-11-26 — A-183 Scenario Lifecycle Projection
+- Nuovo modulo `scenario_lifecycle.py`: proiezione lifecycle time-aware, conserva distinzione invalidated, data insufficient, horizon expired unresolved e not-yet-observed.
+- Non attribuisce successo/fallimento agli scenari unresolved e non ricalcola trigger.
+- CLI `scenario-lifecycle` input JSON evaluations, cutoff `--as-of` e output `--output`.
+- Test dedicati states e cutoff naive.
+- Runtime: c16ce5ab016f38e0a058d1c31dc606bb3d74faf0; test: 5ee20c727c1137fa08712dd1d0e25b05f4fb78da; CLI repair/integration: bbb7c0d98d8433ca94450cd479eb69cd3c313286.
+- Readback statico, test non eseguiti.
