@@ -360,3 +360,20 @@ def test_scenario_evaluator_contains_operator():
     configured=scenario(triggers=[{"source_collection":"structure_events","field":"payload.tags","operator":"contains","value":"break"}])
     evidence=graph([node("tagged","structure_events",{"tags":["break","trend"]})])
     assert evaluate_scenarios(evidence,[configured])[0]["status"]=="ACTIVE"
+
+
+def test_single_timeframe_rule_does_not_match_other_timeframe_nodes():
+    evidence=graph([node("wrong-tf","structure_events",{"event_class":"BULLISH_BREAK"})])
+    evidence["nodes"][0]["timeframe"]="H1"
+    configured=scenario(triggers=[{"source_collection":"structure_events","field":"payload.event_class","operator":"eq","value":"BULLISH_BREAK"}])
+    result=evaluate_scenarios(evidence,[configured])[0]
+    assert result["status"]=="WAITING"
+    assert result["trigger_evaluations"][0]["matched_node_ids"]==[]
+
+
+def test_scenario_condition_does_not_match_missing_field_as_null():
+    evidence=graph([node("empty","structure_events",{})])
+    configured=scenario(triggers=[{"source_collection":"structure_events","field":"payload.absent","operator":"eq","value":None}])
+    result=evaluate_scenarios(evidence,[configured])[0]
+    assert result["status"]=="WAITING"
+    assert result["trigger_evaluations"][0]["matched_node_ids"]==[]
