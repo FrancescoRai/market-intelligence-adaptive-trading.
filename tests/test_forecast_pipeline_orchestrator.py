@@ -14,3 +14,15 @@ def test_pipeline_empty_config_report(tmp_path):
     assert report["execution_authorized"] is False
     assert report["freeze_jobs"]==[]
     assert report["outcome_jobs"]==[]
+
+
+def test_skipped_not_mature_is_not_cached_for_resume():
+    from market_intelligence.forecast_pipeline_orchestrator import _cached
+    state={"checkpoints":[{"phase":"outcome:0","status":"COMPLETED","details":{"result":{"status":"SKIPPED_NOT_MATURE","forecast_id":"f1"}}}]}
+    assert _cached(state,"outcome:0") is None
+
+
+def test_failed_job_is_not_cached_for_resume():
+    from market_intelligence.forecast_pipeline_orchestrator import _cached
+    state={"checkpoints":[{"phase":"outcome:0","status":"COMPLETED","details":{"result":{"status":"FAILED","error":"temporary"}}}]}
+    assert _cached(state,"outcome:0") is None
