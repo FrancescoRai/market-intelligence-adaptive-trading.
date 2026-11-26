@@ -44,3 +44,10 @@ def test_latest_completed_checkpoint_returns_latest_result():
       {"phase":"freeze:0","status":"COMPLETED","details":{"result":{"status":"FROZEN","forecast_id":"new"}}}
     ]}
     assert _cached(state,"freeze:0")["forecast_id"] == "new"
+
+
+def test_pipeline_waiting_for_maturity_remains_nonterminal():
+    from market_intelligence.forecast_pipeline_orchestrator import _awaiting_maturity
+    assert _awaiting_maturity([{"status":"SKIPPED_NOT_MATURE"}]) is True
+    assert _awaiting_maturity([{"status":"RECORDED"}]) is False
+    assert _awaiting_maturity([]) is False
