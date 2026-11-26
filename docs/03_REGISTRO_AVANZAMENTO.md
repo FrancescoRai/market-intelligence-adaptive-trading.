@@ -3412,3 +3412,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-261 — Circuit breaker pipeline integration defect repair and regression coverage
 - Read-back inspection identified a missing local initialization/read of `circuit_breaker_store_state` in pipeline despite result serialization referring to it, causing a runtime NameError, and previous persisted-state integration was not actually present in the fetched source. Added explicit optional ledger read, previous-state override, fail-safe reasons injection and local initialization. Added targeted regression tests (NOT EXECUTED).
+
+
+## A-262 — Full ledger integrity verification
+- Circuit breaker ledger reader now validates every entry, checksum, schema version, sequence continuity, timestamp and reason-code shape, rather than trusting only the last record. Any earlier tampering or sequence break forces fail-safe OPEN. Regression tests authored NOT EXECUTED.
