@@ -3496,3 +3496,8 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-254 — Circuit breaker pipeline integration
 - Pipeline now consumes explicit circuit-breaker event codes/state/reset inputs and emits breaker assessment; OPEN forces BLOCKED. Events are caller supplied, no automatic inference or persistent state management. Tests NOT EXECUTED.
+
+
+## A-255 — Aggregate stop-defined monetary risk
+- New aggregate stop-risk calculator and optional candidate pipeline integration. Explicit metadata map required; existing positions use stop distance/tick-loss value/volume; candidate uses sizing estimate. Metadata must be valid/fresh and tick value unit/currency match account currency.
+- Fail-closed on incomplete position coverage, missing stops, invalid side, unverified conversion. FX conversion not implemented. Tests NOT EXECUTED; integration/runtime unverified.
