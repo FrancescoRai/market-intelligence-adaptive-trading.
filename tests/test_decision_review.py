@@ -1,0 +1,30 @@
+import pytest
+from market_intelligence.decision_review import build_decision_review
+
+
+def snapshot():
+ return {"instrument":"XAUUSD","as_of":"2026-11-24T10:00:00Z","evidence_graph":{"instrument":"XAUUSD","timeframe":"M15","as_of":"2026-11-24T10:00:00Z","source_coverage":{"structure_events":{"eligible_rows":1}},"nodes":[{"node_id":"b","instrument":"XAUUSD","timeframe":"M15","source_collection":"structure_events","available_at":"2026-11-24T09:45:00Z","payload":{"event_class":"BULLISH_BREAK"}}]}}
+
+def definition():
+ return {"scenario_id":"s","hypothesis":"BULLISH","timeframe":"M15","required_sources":["structure_events"],"triggers":[{"source_collection":"structure_events","field":"payload.event_class","operator":"eq","value":"BULLISH_BREAK"}],"invalidations":[]}
+
+def base():
+ return dict(snapshot=snapshot(),scenario_definitions=[definition()],quality_accepted=True,spread_within_limit=True,market_data_fresh=True,evidence_consistent=True)
+
+def test_decision_review_eligible_for_review_is_not_execution_authorization():
+ result=build_decision_review(**base(),risk_inputs=dict(equity=10000,risk_fraction=.01,entry_price=2000,stop_price=1990,point_value=1,lot_step=1))
+ assert result["active_scenario_ids"]==["s"]
+ assert result["review_status"]=="ELIGIBLE_FOR_REVIEW"
+ assert result["execution_authorized"] is False
+
+def test_decision_review_fails_closed_on_unknown_quality_and_risk():
+ args=base();args["quality_accepted"]=None
+ result=build_decision_review(**args,risk_approved=None)
+ assert result["review_status"]=="NO_TRADE"
+ assert result["gate"]["execution_authorized"] is False
+
+def test_decision_review_blocks_when_no_scenario_active():
+ args=base();args["scenario_definitions"][0]["triggers"][0]["value"]="OTHER"
+ result=build_decision_review(**args,risk_approved=True)
+ assert result["review_status"]=="NO_TRADE"
+ assert "no ACTIVE scenario in evaluated set" in result["gate"]["blockers"]
