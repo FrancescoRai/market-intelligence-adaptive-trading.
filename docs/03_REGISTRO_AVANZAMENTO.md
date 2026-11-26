@@ -2905,3 +2905,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - CLI `evaluate-outcome-batch --jobs jobs.json`; report registrati/falliti, niente acquisizione automatica né execution.
 - Test authored per isolamento errori/duplicati; NOT EXECUTED.
 - Commits runtime `a6cbf9134985cef126b917d45474dc5ab436d69f`; tests `c92b9594ceb91d0f867c1cc1dc9005c1a1414ca3`; CLI `7a530c9eb06c4eb10ca938526c4d0a38192de3b6`; docs `f6e8a397143e30c707f5b7efd863da3f14f50316`.
+
+
+## A-187 — Forecast pipeline orchestrator (26 novembre 2026)
+- `forecast_pipeline_orchestrator.py` coordina freeze review/template, outcome CSV, lifecycle e analytics con report fingerprinted e report ID deterministico per payload/cutoff.
+- CLI `run-forecast-pipeline --config --as-of --output`; path input relativi al config. Error isolation sui freeze job e batch outcome.
+- Tests authored, NOT EXECUTED; readback statico necessario. Nessuna acquisition, risk approval o execution.
+- Commit modulo `d816d7ae7d896892e9443e97fbb9184d4452de43`; test `8acb30e2d4b0fc708129160ece0f784b03eadbb9`; doc `b2dadd2454255cb7b892fc13046cbc3a26f392d6`; CLI integrato.
