@@ -3420,3 +3420,12 @@ Portfolio guard aggiornata: validation-first aggregation; invalid Decimal volume
 
 ## Handoff A-242
 Account-state margin guard added and optionally wired into candidate-risk review. Checks validated/fresh account snapshots, margin usage fraction/equity, free-margin floor, and optional margin-level floor. Fail-closed when configured. Test authored NOT EXECUTED. Next build next connected risk capability (daily-loss/session baseline or projected margin contract, with explicit provenance), not repetitive review; execution remains disabled.
+
+
+## A-243 — Daily equity loss guard (26 novembre 2026)
+- Implementato `daily_loss_risk_guard.py`: confronto equity corrente con snapshot baseline di sessione/giornata, percentuale e opzionale soglia monetaria; blocco fail-closed per snapshot invalidi/stale, scope broker/server/account mismatch, data UTC mismatch e policy invalide.
+- Integrato optional nel candidate-risk pipeline: configurato senza baseline produce blocco; report espone `daily_loss_review`. `execution_authorized` resta false.
+- Test regression aggiunti per soglia percentuale, breach, data baseline mismatch e limite monetario. NON ESEGUITI.
+- Limite: baseline deve essere acquisita e mantenuta dal runtime/account workflow; non è automatizzata né convalidata sul terminale broker. La guardia è review-only, non sostituisce circuit breaker né session timezone broker.
+- Commit runtime: `76d671e1da6ae603ad9f7798e988ac38c294b1a3`; pipeline `31977db6ebbed89e71ab8f709b6632804d9f68d8` e fix `92aab92b5ef0ea3c7fad28483565d3a4a53498fc`; test `b0ff5427b354b4af2a9ce96801af85edff216d76`.
+- Prossimo: integrare baseline capture/session rollover con persistence auditabile, poi drawdown e projected exposure (solo input verificati).
