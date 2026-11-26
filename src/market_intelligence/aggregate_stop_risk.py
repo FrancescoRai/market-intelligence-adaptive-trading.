@@ -44,7 +44,7 @@ def assess_aggregate_stop_risk(account:Any, exposure:Any, instruments:Mapping[st
         tvc=getattr(instrument,"tick_value_currency",None)
         tvu=getattr(instrument,"tick_value_unit",None)
         tick=_d(getattr(instrument,"trade_tick_size",None));tickval=_d(getattr(instrument,"trade_tick_value_loss",None))
-        entry=_d(getattr(p,"price_open",None));stop=_d(getattr(p,"stop_loss",None));vol=_d(getattr(p,"volume",None))
+        entry=_d(getattr(p,"price_current",None));stop=_d(getattr(p,"stop_loss",None));vol=_d(getattr(p,"volume",None))
         if tvc!=currency or tvu!=f"{currency}_PER_TICK_PER_LOT": reasons.append("TICK_VALUE_CURRENCY_OR_UNIT_UNVERIFIED");continue
         if getattr(p,"stop_loss_status",None)!="SET" or stop is None:reasons.append("POSITION_STOP_MISSING_OR_INVALID");continue
         if entry is None or vol is None or vol<=0 or tick is None or tick<=0 or tickval is None or tickval<=0:reasons.append("POSITION_RISK_INPUT_INVALID");continue
