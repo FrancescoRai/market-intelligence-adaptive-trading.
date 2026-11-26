@@ -37,13 +37,13 @@ def assess_portfolio_exposure(snapshot: Any, sizing_result: Any, policy: Portfol
     if not isinstance(symbol,str) or not symbol.strip():
         reasons.append("CANDIDATE_SYMBOL_INVALID")
     candidate=getattr(sizing_result,"candidate_volume",None)
-    if getattr(sizing_result,"status",None)!="SIZED_CANDIDATE" or candidate is None or candidate<=0:
+    if getattr(sizing_result,"status",None)!="SIZED_CANDIDATE" or not isinstance(candidate,Decimal) or not candidate.is_finite() or candidate<=0:
         reasons.append("CANDIDATE_SIZE_NOT_VALID")
     if not isinstance(policy.max_open_positions,int) or isinstance(policy.max_open_positions,bool) or policy.max_open_positions<1:
         reasons.append("POLICY_MAX_OPEN_POSITIONS_INVALID")
     if not isinstance(policy.max_same_symbol_positions,int) or isinstance(policy.max_same_symbol_positions,bool) or policy.max_same_symbol_positions<1:
         reasons.append("POLICY_MAX_SYMBOL_POSITIONS_INVALID")
-    if not isinstance(policy.max_same_symbol_volume,Decimal) or policy.max_same_symbol_volume<=0:
+    if not isinstance(policy.max_same_symbol_volume,Decimal) or not policy.max_same_symbol_volume.is_finite() or policy.max_same_symbol_volume<=0:
         reasons.append("POLICY_SYMBOL_VOLUME_LIMIT_INVALID")
     positions=getattr(snapshot,"positions",()) if snapshot is not None else ()
     if countable_snapshot(snapshot):
@@ -53,20 +53,24 @@ def assess_portfolio_exposure(snapshot: Any, sizing_result: Any, policy: Portfol
             reasons.append("POSITION_COUNT_MISMATCH")
         tickets = [getattr(p, "ticket", None) for p in positions]
         nonblank_tickets = [t for t in tickets if t is not None]
-        if len(nonblank_tickets) != len(set(nonblank_tickets)):
-            reasons.append("DUPLICATE_POSITION_TICKETS")
+        try:
+            duplicate_tickets = len(nonblank_tickets) != len(set(nonblank_tickets))
+        except TypeError:
+            duplicate_tickets = True
+        if duplicate_tickets:
+            reasons.append("DUPLICATE_POSITION_TICKETS_OR_UNHASHABLE_TICKET")
         if any(not isinstance(getattr(p, "symbol", None), str) or not getattr(p, "symbol", "").strip() for p in positions):
             reasons.append("EXISTING_POSITION_SYMBOL_INVALID")
     count=len(positions) if not reasons else None
     normalized_symbol = symbol.strip().upper() if isinstance(symbol, str) else ""
     same_count=sum(1 for p in positions if isinstance(getattr(p,"symbol",None),str) and p.symbol.strip().upper()==normalized_symbol) if count is not None else None
     same_volume=sum((p.volume for p in positions if isinstance(getattr(p,"symbol",None),str) and p.symbol.strip().upper()==normalized_symbol and isinstance(getattr(p,"volume",None),Decimal)),Decimal("0")) if count is not None else None
-    if count is not None and candidate is not None:
+    if count is not None and isinstance(candidate, Decimal) and candidate.is_finite() and candidate > 0:
         if policy.require_stop_for_existing_positions and any(getattr(p, "stop_loss_status", "UNKNOWN") != "SET" for p in positions):
             reasons.append("EXISTING_POSITION_STOP_MISSING_OR_UNKNOWN")
         if any(getattr(p, "missing_fields", ()) for p in positions):
             reasons.append("EXISTING_POSITION_RECORD_INCOMPLETE")
-        if any(not isinstance(getattr(p, "volume", None), Decimal) or getattr(p, "volume", Decimal("0")) <= 0 for p in positions):
+        if any(not isinstance(getattr(p, "volume", None), Decimal) or not getattr(p, "volume", Decimal("0")).is_finite() or getattr(p, "volume", Decimal("0")) <= 0 for p in positions):
             reasons.append("EXISTING_POSITION_VOLUME_INVALID")
         if count>=policy.max_open_positions: reasons.append("MAX_OPEN_POSITIONS_REACHED")
         if same_count>=policy.max_same_symbol_positions: reasons.append("MAX_SAME_SYMBOL_POSITIONS_REACHED")
