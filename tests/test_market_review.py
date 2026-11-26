@@ -1,0 +1,54 @@
+from market_intelligence.market_review import build_market_review
+
+
+def _inputs():
+    cutoff = "2026-11-26T12:00:00Z"
+    graph = {
+        "instrument": "XAUUSD", "timeframe": "M15", "as_of": cutoff,
+        "source_coverage": {"structure": {"included_nodes": 1}},
+        "nodes": [{
+            "node_id": "n1", "source_collection": "structure",
+            "available_at": cutoff, "timeframe": "M15",
+            "payload": {"state": "confirmed"},
+        }],
+    }
+    scenarios = [{
+        "scenario_id": "s1", "title": "Configured structure scenario",
+        "hypothesis": "BULLISH", "timeframe": "M15", "horizon_minutes": 60,
+        "required_sources": ["structure"],
+        "triggers": [{"source_collection": "structure", "field": "payload.state",
+                      "operator": "eq", "value": "confirmed"}],
+        "invalidations": [],
+    }]
+    context = {
+        "instrument": "XAUUSD", "as_of": cutoff,
+        "timeframes": {"M15": {"status": "AVAILABLE",
+            "structure_direction": "BULLISH", "direction_status": "AVAILABLE",
+            "regime": "TREND"}},
+        "alignment": "CONSISTENT_DIRECTIONAL_EVIDENCE",
+        "missing_timeframes": [], "missing_evidence_graph_timeframes": [],
+        "methodology_assessments": [],
+        "methodology_evaluation_status": "CONFIGURED",
+    }
+    return graph, scenarios, context
+
+
+def test_composition_integrates_scenario_briefing_and_assessment():
+    graph, definitions, context = _inputs()
+    report = build_market_review(graph, definitions, context)
+    assert report["scenarios"][0]["status"] == "ACTIVE"
+    assert len(report["evidence_bundles"]) == 2
+    assert report["briefing"]["instrument"] == "XAUUSD"
+    assert report["decision_assessment"]["risk_review"] == "NOT_PERFORMED"
+    assert report["execution"] == "NOT_REQUESTED"
+    assert report["review_id"].startswith("mr_")
+
+
+def test_future_evidence_rejected_at_composition_boundary():
+    graph, definitions, context = _inputs()
+    graph["nodes"][0]["available_at"] = "2026-11-26T12:01:00Z"
+    try:
+        build_market_review(graph, definitions, context)
+    except ValueError:
+        return
+    assert False, "Future evidence must be rejected"
