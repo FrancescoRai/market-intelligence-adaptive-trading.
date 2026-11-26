@@ -17,8 +17,6 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
     decisions = list_decisions(memory_root, instrument=instrument,
                                forecast_root=forecast_root)
     forecasts = list_forecasts(forecast_root)
-    if cutoff is not None:
-        decisions = [item for item in decisions if datetime.fromisoformat(item["decision_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]
     forecast_by_id = {item["forecast_id"]: item for item in forecasts}
     cutoff = None
     if as_of is not None:
@@ -31,6 +29,8 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise ValueError("as_of must include timezone")
         cutoff = parsed.astimezone(timezone.utc)
+    if cutoff is not None:
+        decisions = [item for item in decisions if datetime.fromisoformat(item["decision_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]
     forecast_lifecycle = []
     outcome_cache = {}
     for forecast in forecasts:
