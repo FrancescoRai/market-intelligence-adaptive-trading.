@@ -3378,3 +3378,8 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Fail closed on incomplete exposure or sizing; never authorizes execution. Test files authored, NOT RUN.
 - Runtime/test commit pairs A-229 `9b50cdafef95b366c624e10e5e5e1dd7507281e8` / `2521796d7795dc3f4fba638c11856e5f913ab37d`; A-230 `7f5e8434ec43d00ddd7d4c1081f7727222115fc7` / `6f562811ad0c244f6a2ff6c5371785a8f658bf74`.
 - Remaining portfolio limits and live broker validation explicitly not implemented.
+
+
+## A-231 — Portfolio position data integrity
+- Portfolio gate additionally requires existing positions to have declared stop-loss SET by default and validates position record completeness and positive Decimal volume.
+- Regression tests and fixture update authored, not run. Runtime `5a080e6e9cb2c8f4d241a29d04f11bbea4ef44a9`; tests `40d6e23a80e1cad1c526bb36ed20341ebb07f433`; fixture `bfd0832874b2fdd31679e286fffeb700c86b97ff`.
