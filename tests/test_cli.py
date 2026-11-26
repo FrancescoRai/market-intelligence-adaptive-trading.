@@ -651,3 +651,4 @@ def test_cli_registers_persisted_market_review_snapshot_command():
     assert 'market_review.add_argument("--context", required=True' in source
     assert 'report["input_fingerprint"]' in source
     assert 'report["execution"]' in source
+\n\ndef test_market_review_local_cli_contract():\n    from market_intelligence.cli import cmd_market_review_local, build_parser\n    parser = build_parser()\n    parsed = parser.parse_args([\"market-review-local\", \"--symbol\", \"XAUUSD\", \"--scenarios-config\", \"scenarios.json\"])\n    assert parsed.func is cmd_market_review_local\n    assert parsed.symbol == \"XAUUSD\"\n    assert parsed.scenarios_config == \"scenarios.json\"\n
