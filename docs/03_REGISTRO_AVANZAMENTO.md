@@ -2995,3 +2995,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `forecast_analytics` accetta `as_of` timezone-aware, filtra outcome per `evaluated_at <= cutoff` prima delle coverage/group/rollup metrics. Pipeline passa cutoff dichiarato.
 - Regression test added, NOT EXECUTED; doc 132.
 - Commit runtime analytics `45d7f52061ccd77de851c031632786a77d67815a`; orchestrator `5b18a355d0ab808b5935dfc8fc50c5a3024341bb`; test `b30f222604f63b9214eb81b7fe65fd6f6303cab2`; doc `5b9ac29de14acbad7291a4622c8e59e5090da68a`.
+
+
+## A-200 — Full-run ownership (26 novembre 2026)
+- Rimpiazzato il marker O_EXCL/PID della run lock con lock OS cross-platform su file persistente: flock POSIX e locking msvcrt Windows; lock mantenuto per la durata completa dell'orchestrator.
+- Il file lock non viene unlinkato, per prevenire ownership split; la release è affidata all'OS/process termination.
+- Test aggiornati per contention, release/reacquire, bounded wait e timeout negativo. TEST NOT EXECUTED; runtime Windows/POSIX NOT VERIFIED.
+- Codice: `src/market_intelligence/pipeline_run_lock.py`; test: `tests/test_pipeline_run_lock.py`; doc: `docs/133_A200_FULL_RUN_OS_LOCK.md`.
+- Commit: runtime `aad009582f5efee95cda0a1d11c407cdac227b17`; test `f355e3254f9ae8c8d4183624150f0e10e8dae1a4`; doc `9db7dd46f45db8e3dbe51c2cb42939cf4183c2b4`.
