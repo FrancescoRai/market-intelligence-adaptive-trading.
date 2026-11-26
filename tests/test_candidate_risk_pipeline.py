@@ -66,3 +66,31 @@ def test_pipeline_corrupt_reference_ledger_fail_closes(tmp_path):
     assert result["classification"]=="BLOCKED"
     assert result["risk_reference_store_errors"]
     assert result["execution_authorized"] is False
+
+from src.market_intelligence.risk_configuration_profile import RiskConfigurationProfile
+
+def test_pipeline_integrates_profile_and_blocks_missing_required_controls():
+    account=build_account_snapshot(SimpleNamespace(currency="USD",balance=10000,equity=10000,margin=0,margin_free=10000,margin_level=None,leverage=100),**COMMON)
+    info=SimpleNamespace(point="0.01",digits=2,trade_tick_size="0.1",trade_tick_value="1",trade_tick_value_profit="1",trade_tick_value_loss="1",trade_contract_size="100",volume_min="0.1",volume_max="100",volume_step="0.1",trade_mode=4,trade_calc_mode=1,currency_base="XAU",currency_profit="USD",currency_margin="USD")
+    instrument=build_instrument_risk_snapshot(info,symbol="XAUUSD",**COMMON,tick_value_currency="USD",tick_value_unit="USD_PER_TICK_PER_LOT")
+    policy=RiskPolicy("p","1",Decimal("0.01"),"acct","2026-11-24T06:00:00Z","2026-11-24T08:00:00Z","operator-ref")
+    proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
+    exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
+    profile=RiskConfigurationProfile("p","1",("daily_loss",),(),0,"APP","acct")
+    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),risk_profile=profile,risk_profile_approval_reference="APP",risk_profile_account_scope="acct")
+    assert result["risk_configuration_profile_review"]["status"]=="BLOCKED"
+    assert result["classification"]=="BLOCKED" and result["execution_authorized"] is False
+
+def test_pipeline_integrates_valid_fx_conversion_review():
+    from src.market_intelligence.currency_exposure_contract import FxConversionSnapshot
+    account=build_account_snapshot(SimpleNamespace(currency="USD",balance=10000,equity=10000,margin=0,margin_free=10000,margin_level=None,leverage=100),**COMMON)
+    info=SimpleNamespace(point="0.01",digits=2,trade_tick_size="0.1",trade_tick_value="1",trade_tick_value_profit="1",trade_tick_value_loss="1",trade_contract_size="100",volume_min="0.1",volume_max="100",volume_step="0.1",trade_mode=4,trade_calc_mode=1,currency_base="XAU",currency_profit="USD",currency_margin="USD")
+    instrument=build_instrument_risk_snapshot(info,symbol="XAUUSD",**COMMON,tick_value_currency="USD",tick_value_unit="USD_PER_TICK_PER_LOT")
+    policy=RiskPolicy("p","1",Decimal("0.01"),"acct","2026-11-24T06:00:00Z","2026-11-24T08:00:00Z","operator-ref")
+    proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
+    exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
+    fx=(FxConversionSnapshot("EUR","USD",Decimal("1.1"),"2026-11-24T07:00:00Z","test","fx1"),)
+    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),currency_exposure_native={"EUR":Decimal("10")},fx_conversion_snapshots=fx,currency_exposure_account_currency="USD",currency_exposure_decision_at="2026-11-24T07:00:02Z")
+    assert result["currency_exposure_review"]["status"]=="PASS_FOR_RISK_REVIEW"
+    assert result["currency_exposure_review"]["used_fx_snapshot_ids"]==("fx1",)
+    assert result["execution_authorized"] is False
