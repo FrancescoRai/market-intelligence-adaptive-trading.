@@ -3476,3 +3476,10 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Fail-closed for missing/invalid data, mismatched lengths, insufficient sample and undefined correlation. No execution authorization.
 - Tests authored, NOT EXECUTED. Runtime and point-in-time provenance of the return series remain unvalidated.
 - Next: integrate via a typed point-in-time return-data contract and pipeline policy only after timestamp alignment, freshness, source lineage and observation window checks are implemented; then projected margin or circuit-breaker capability.
+
+
+## A-251 — Correlation point-in-time contract and pipeline hookup
+- Typed contract and optional candidate pipeline integration implemented. Validates provenance, freshness/quality, snapshot age, timezone-aware timestamps, strictly ordered/aligned series, and decision-time cutoff.
+- Explicit correlation policy configured -> review blocks unless status is NO_HIGH_CORRELATION_PAIRS. This is a fail-closed review, not an execution control; input stop-risk values remain caller-supplied and externally validated.
+- Regression tests authored (valid/aligned, future observations, timestamp mismatch, stale/partial) but NOT EXECUTED.
+- Next: independent aggregate monetary-risk accounting, projected margin contract and circuit-breaker state machine; runtime verification still needed.
