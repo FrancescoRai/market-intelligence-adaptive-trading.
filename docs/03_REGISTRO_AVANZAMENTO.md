@@ -3278,3 +3278,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - CLI `market-review-aggregate --symbol SYMBOL [--limit N] [--output FILE]`.
 - Test `tests/test_market_review_aggregate.py` coprono ordinamento/count, record malformati/limit e input non validi. Test authored, NOT EXECUTED.
 - Aggregazione puramente descrittiva: non calcola edge, profitability, direzione o qualità trade.
+
+
+## A-240 — Portfolio guard aggregate volume cap (26 novembre 2026)
+- `PortfolioExposurePolicy` ora supporta opzionalmente `max_total_open_volume`, mantenendo compatibilità con policy precedenti se omesso.
+- Calcola volume aggregato esistente e volume complessivo candidato, blocca oltre il limite e fail-closed su policy cap malformata.
+- `PortfolioExposureResult` espone `total_existing_volume` e `total_candidate_volume`.
+- Regression tests aggiunti per cap, pass entro cap e valore policy non finito. Test authored, NOT EXECUTED.
+- Limite volume lots/contracts, non sostituisce exposure monetary, correlation, margin o risk percentuale.
