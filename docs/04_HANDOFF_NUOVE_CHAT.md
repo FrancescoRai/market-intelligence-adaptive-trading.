@@ -3278,3 +3278,6 @@ Run-state persistence primitive added (state hash, config fingerprint, checkpoin
 
 ## Handoff A-190
 Checkpoint/resume wired into forecast orchestrator: phase checkpoints per freeze/outcome, cached completed non-failed jobs and retry of FAILED entries, identity/config fingerprint enforcement, CLI resume/run ID/state path. Tests authored, NOT EXECUTED. Next focus: static review for idempotency and state edge cases, end-to-end runtime on Windows, recovery tests at interruption points and durable report persistence. Local state only, no concurrency support, no live execution.
+
+## Handoff A-191
+Pipeline report now includes provenance manifest automatically hashing config, review files, template files, registry and outcome bars CSV (plus explicit provenance inputs). Helper records SHA256, size and missing status. A-190 escaped-newline defect in orchestrator cache function was repaired during static review. Tests not executed; next priority inspect full diffs, compile/test locally and add provenance/report persistence and recovery fault tests.
