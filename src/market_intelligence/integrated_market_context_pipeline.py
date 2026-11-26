@@ -157,7 +157,8 @@ def persist_integrated_market_context(bundle: dict, path) -> str:
     from pathlib import Path
     destination = Path(target)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    sealed = dict(bundle)\n    claimed_hash = sealed.pop("bundle_hash", None)\n    if claimed_hash != _canonical_hash(sealed):\n        raise ValueError("context bundle hash mismatch")\n    content = json.dumps(bundle, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)
+    sealed = dict(bundle)
+    claimed_hash = sealed.pop("bundle_hash", None)\n    if claimed_hash != _canonical_hash(sealed):\n        raise ValueError("context bundle hash mismatch")\n    content = json.dumps(bundle, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)
     name = bundle.get("bundle_hash")
     if not isinstance(name, str) or len(name) != 64:
         raise ValueError("bundle hash missing")
