@@ -3568,3 +3568,6 @@ Edge-case regression tests now cover inverse FX conversion and snapshot provenan
 
 ## A-273 — 26 novembre 2026
 Pipeline risk review rafforzata: FX exposure e snapshot devono essere forniti in coppia; input incompleti o eccezioni dei validator FX/Broker producono BLOCKED (fail-closed), reason codes registrati e test di integrazione aggiunto. Test non eseguiti. Continuare verso un contratto esplicito tra candidate risk review e decision-record handoff; live execution resta disabilitata.
+
+## A-274 — Decision Memory Risk Review Bridge
+Nuovo builder validated per trasformare Risk Review in record Decision Memory: blocchi determinano DEFER/BLOCKED; review PASS determina TRADE_CANDIDATE/ASSESSED, sempre con authorization NOT_REQUESTED e execution non effettuata. Payload review referenziato con SHA-256. Test aggiunti ma non eseguiti. Non persiste automaticamente: append-only storage resta caller responsibility.
