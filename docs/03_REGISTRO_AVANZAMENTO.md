@@ -2811,3 +2811,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## 2026-11-26 — A-174 Coverage metadata validation
 - Hardening Market Review: missing-timeframe metadata non-list non viene più trattato come stringa/valore implicitamente valido; genera `INVALID_COVERAGE_METADATA` e coverage BLOCKED.
 - Test regressione aggiunto (non eseguito).
+
+
+## 2026-11-26 — Baseline recovery batch (static correction)
+- Market Review coverage metadata validation repaired: malformed missing-timeframe metadata now sets INVALID_COVERAGE_METADATA and is fail-closed.
+- Rewrote tests/test_causal_replay.py so all regression tests are collected within ReplayTests.
+- Rewrote tests/test_paper_metrics.py so timezone and aggregate metric tests are collected within PaperMetricTests.
+- Repaired four malformed literal-newline code blocks in cli.py and a parser block for market-review-local.
+- Changes published directly to main: market_review.py commit 848d481b341b9a14d63db6c11255306db7ab6198; causal replay tests d016ae09be1702bfed238a1e9deb4301014910b0; paper metric tests 2529eaad78b89bf44d85b9ef15524f42f651798c; CLI repairs (partial batch) 4e310dc3c74c5d031141acfa37ac834fea42c05b.
+- Status: code edits published; tests not executed; full compileall/pytest collection/lint/CLI import not verified. Further CLI anomalies may remain.
+- Immediate next: inspect all malformed source locations and restore compile/test baseline; avoid new feature work until baseline gates pass.
