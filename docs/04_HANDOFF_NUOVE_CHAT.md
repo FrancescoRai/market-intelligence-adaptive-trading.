@@ -3734,3 +3734,7 @@ Creato outlook per orizzonti con evidenze per timeframe, condizioni di monitorag
 
 ## A-303 — Unified Cognition Workflow
 Composizione review+thesis+outlook opzionale in singolo workflow read-only. Evitato deliberatamente passaggio di bundle scenario con schema non verificato alla thesis. Test non eseguiti; schema runtime ancora da validare. Prossimo: workflow locale end-to-end, output persistito e forecast ledger loop.
+
+
+## A-302 — Ciclo offline componibile
+Nuovo entry point `run_offline_intelligence_cycle`: contesto -> scenario candidate -> thesis -> outlook multi-horizon -> manifest lineage. Esempio di invocazione documentato in docs/48. Richiede partitions Parquet e validazione sulla macchina locale. Test scritto/non eseguito. Prossimo batch: integrazione forecast ledger con outcome evaluator e review packet; acquisizione multi-domain, reasoner configurabile, risk/shadow loop.
