@@ -1,0 +1,3 @@
+# A-304 — Offline workflow thesis integration
+
+The offline Parquet workflow now calls thesis synthesis with the same cutoff and scenario bundle and persists the thesis content-addressed under the offline thesis directory. Workflow output returns thesis hash, path, directional bias and evidence-quality classification. Static source readback only; no runtime/tests performed. A static syntax issue involving escaped linebreaks in the thesis module was also repaired during review; this remains unvalidated by execution.
