@@ -127,3 +127,26 @@ def test_empty_ledger_has_null_coverage_fraction(tmp_path):
     report = build_forecast_quality_report(tmp_path)
     assert report["forecast_record_count"] == 0
     assert report["outcome_coverage_fraction"] is None
+
+
+def test_rollups_aggregate_by_instrument_and_timeframe_without_pooling(tmp_path):
+    base = record("FORECAST", "rollup-a")
+    record_forecast(tmp_path, base)
+    second = record("FORECAST", "rollup-b")
+    second["instrument"] = "XAUUSD"
+    record_forecast(tmp_path, second)
+    third = record("FORECAST", "rollup-c")
+    third["timeframe"] = "H1"
+    record_forecast(tmp_path, third)
+    record_outcome(tmp_path, outcome("rollup-a", "CONDITION_MET", "rollup-out-a"))
+    record_outcome(tmp_path, outcome("rollup-c", "INDETERMINATE", "rollup-out-c"))
+
+    report = build_forecast_quality_report(tmp_path)
+    rollups = {(item["instrument"], item["timeframe"]): item
+               for item in report["instrument_timeframe_rollups"]}
+    assert len(rollups) == 3
+    assert rollups[("NAS100", "MULTI")]["outcome_coverage_fraction"] == 1.0
+    assert rollups[("NAS100", "MULTI")]["observed_condition_match_fraction"] == 1.0
+    assert rollups[("XAUUSD", "MULTI")]["outcome_coverage_fraction"] == 0.0
+    assert rollups[("NAS100", "H1")]["indeterminate_count"] == 1
+    assert rollups[("NAS100", "H1")]["observed_condition_match_fraction"] is None
