@@ -20,7 +20,7 @@ def assess_candidate_risk(
     transaction_cost_policy: TransactionCostPolicy|None=None,quote_snapshot: Any=None,
     correlation_policy: CorrelationPolicy|None=None,correlation_snapshot: CorrelationDataSnapshot|None=None,
     correlation_decision_at: str|None=None,
-    circuit_breaker_events: tuple[str,...]=(),circuit_breaker_previous_state: str="CLOSED",circuit_breaker_manual_reset: bool=False,
+    circuit_breaker_events: tuple[str,...]=(),circuit_breaker_previous_state: str="CLOSED",circuit_breaker_manual_reset: bool=False,circuit_breaker_store_path: str|None=None,
     aggregate_risk_instruments: dict|None=None,aggregate_risk_limit: Any=None,
     projected_margin_policy: Any=None,candidate_margin_requirement: Any=None,margin_calculation_basis: str="unknown",
     audit_path: str|None=None,recorded_at: str|None=None,
@@ -74,7 +74,7 @@ def assess_candidate_risk(
       "daily_loss_review":asdict(daily_loss) if daily_loss is not None else None,
       "drawdown_review":asdict(drawdown) if drawdown is not None else None,
       "transaction_cost_review":asdict(transaction_cost) if transaction_cost is not None else None,
-      "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,"circuit_breaker_review":asdict(circuit_breaker),"risk_reference_store_errors":reference_store_errors,
+      "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,"circuit_breaker_review":asdict(circuit_breaker),"circuit_breaker_store_state":circuit_breaker_store_state,"risk_reference_store_errors":reference_store_errors,
       "execution_authorized":False,"limitations":["Review-only; never authorizes or places orders.","Current account-state is not projected candidate margin.","UTC reference day is not broker-session rollover.","Spread is quote-based; slippage allowance is not a forecast.","Correlation review requires externally validated, aligned, point-in-time return snapshots; pairwise results are not portfolio VaR or hedge analysis."]}
     if audit_path is not None:
         from .risk_review_audit import append_risk_review
