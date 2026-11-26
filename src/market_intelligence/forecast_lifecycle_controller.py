@@ -53,7 +53,9 @@ def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None,
     if state_file.exists():
         state=json.loads(state_file.read_text(encoding="utf-8"))
         if not resume: raise FileExistsError("controller state exists; pass resume=True")
+        if state.get("schema_version")!="forecast-lifecycle-controller/0.1.0" or not isinstance(state.get("jobs"),list): raise ValueError("controller state schema invalid")
         if state.get("fingerprint")!=fingerprint: raise ValueError("resume fingerprint mismatch")
+        if any(not isinstance(x,dict) or not isinstance(x.get("forecast_id"),str) or not isinstance(x.get("status"),str) for x in state["jobs"]): raise ValueError("controller state job entries malformed")
     else:
         state={"schema_version":"forecast-lifecycle-controller/0.1.0","fingerprint":fingerprint,"jobs":[],"created_at":cutoff}
     completed={x["forecast_id"]:x for x in state["jobs"] if x.get("status")=="RECORDED"}
