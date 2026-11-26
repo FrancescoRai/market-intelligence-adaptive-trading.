@@ -3527,3 +3527,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-261 — Breaker integration correction
 - Verified actual pipeline source and found persisted-state integration absent plus `circuit_breaker_store_state` referenced without initialization. Corrected read flow and added regression tests; NOT EXECUTED.
+
+
+## A-262 — Ledger integrity strengthened
+- Reader validates all append-only records, sequence, checksums, schema and timestamps. Any invalid historical entry fails safe OPEN. Tests NOT EXECUTED.
