@@ -26,7 +26,7 @@ def _scenario_id(forecast: dict) -> str | None:
 
 def build_forecast_quality_report(ledger_root: str | Path) -> dict:
     """Summarize observed condition outcomes without treating them as profitability."""
-    forecasts = list_forecasts(ledger_root)
+    forecasts = list_forecasts(ledger_root)\n    cutoff = None\n    if as_of is not None:\n        from datetime import datetime, timezone\n        parsed = datetime.fromisoformat(as_of.replace("Z", "+00:00"))\n        if parsed.tzinfo is None or parsed.utcoffset() is None:\n            raise ValueError("as_of must be timezone-aware")\n        cutoff = parsed.astimezone(timezone.utc)
     groups: dict[tuple, dict] = {}
     latest_status_counts: dict[str, int] = {}
     total_outcome_records = 0
@@ -42,7 +42,7 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
         type_statuses = record_type_outcome_counts.setdefault(record_type, {})
         outcomes = load_outcomes(ledger_root, forecast["forecast_id"])
         total_outcome_records += len(outcomes)
-        ordered = sorted(outcomes, key=lambda item: (item["evaluated_at"], item["outcome_id"]))
+        if cutoff is not None:\n            outcomes = [item for item in outcomes if datetime.fromisoformat(item["evaluated_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]\n        ordered = sorted(outcomes, key=lambda item: (item["evaluated_at"], item["outcome_id"]))
         latest = ordered[-1] if ordered else None
         if latest is None:
             pending_records += 1
@@ -147,7 +147,7 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
         rendered_groups.append(group)
 
     report_body = {
-        "schema_version": "forecast-quality-report/0.1.0",
+        "schema_version": "forecast-quality-report/0.1.0",\n        "as_of": cutoff.isoformat().replace("+00:00", "Z") if cutoff is not None else None,
         "forecast_record_count": len(forecasts),
         "record_type_counts": dict(sorted(record_type_counts.items())),
         "record_type_latest_outcome_counts": {
