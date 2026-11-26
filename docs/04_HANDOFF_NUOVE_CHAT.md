@@ -3150,3 +3150,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test A-165: fixture senza invalidazioni resta `ASSESSMENT_BLOCKED`, con reason esplicita.
 - Test A-166: percorso positivo con invalidazione configurata e non matchata si attende `ASSESSMENT_READY_FOR_RISK_REVIEW`; `risk_review=NOT_PERFORMED`, execution `NOT_REQUESTED`.
 - Tests authored, NOT EXECUTED. Doc `docs/117_A165_A166_MARKET_REVIEW_ASSESSMENT_REGRESSION.md`. Commit test A-165 `fd7f3457b59b7ad1d224ecf2cc0635968f5dfda6`, A-166 `872bee2339a960a5b231c454b02c856adc0802af`, doc `8b66ad124655f16978bba76ff08bb11de3a1bdf8.
+
+
+## A-167 — Timeframe matching hardening
+- Scenario condition matching now normalizes evidence-node timeframe strings (trim/uppercase) before comparison, avoiding silent mismatch from inconsistent labels.
+- Regression test authored in `tests/test_scenario_engine.py`, NOT EXECUTED.
+- Doc 118 and progress register updated. Code/test/doc commits recorded in progress register.
+- Next convergence priority: wire frozen local MT5-derived evidence into a practical review output, audit freshness/coverage and provenance, and close forecast/risk integration gaps. Do not treat this fix as a runtime or trading-readiness gate.
