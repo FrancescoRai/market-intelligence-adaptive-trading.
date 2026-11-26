@@ -1,6 +1,6 @@
 """A-307: immutable shadow-session lifecycle ledger (review-only)."""
 from __future__ import annotations
-import hashlib, json, os
+import hashlib, json, os\nfrom datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -62,7 +62,7 @@ def load_events(root: str|Path, *, instrument: str, session_id: str) -> list[dic
         if validate_event({k:v for k,v in e.items() if k not in {"schema_version","execution_authorized","record_hash"}})!=e:
             raise ValueError(f"event normalization/hash mismatch: {p}")
         events.append(e)
-    events.sort(key=lambda e:(e["occurred_at"],e["recorded_at"],e["event_id"]))
+    events.sort(key=lambda e:(_timestamp(e["occurred_at"],"occurred_at"),_timestamp(e["recorded_at"],"recorded_at"),e["event_id"]))\n    recorded=[_timestamp(e["recorded_at"],"recorded_at") for e in events]\n    if any(recorded[i]>recorded[i+1] for i in range(len(recorded)-1)):\n        raise ValueError("recorded_at ordering contradicts chronological event order")
     return events
 
 def derive_session_state(events: list[dict]) -> dict:
