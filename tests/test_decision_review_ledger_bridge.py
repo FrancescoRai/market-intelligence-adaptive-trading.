@@ -49,3 +49,21 @@ def test_bridge_preserves_explicit_evidence_provenance_refs():
  refs=[{"evidence_id":"e1","available_at":"2026-11-26T09:59:00Z"}]
  record=build_ledger_record_from_review(review("NO_TRADE"),**args(),evidence_refs=refs)
  assert record["evidence_refs"]==refs
+
+
+def test_bridge_rejects_evidence_after_information_cutoff():
+ refs=[{"evidence_id":"e1","available_at":"2026-11-26T10:01:00Z"}]
+ with pytest.raises(ValueError,match="after review cutoff"):
+  build_ledger_record_from_review(review("NO_TRADE"),**args(),evidence_refs=refs)
+
+
+def test_bridge_rejects_duplicate_evidence_refs():
+ refs=[{"evidence_id":"e1","available_at":"2026-11-26T09:59:00Z"},{"evidence_id":"e1","available_at":"2026-09-01T00:00:00Z"}]
+ with pytest.raises(ValueError,match="duplicate evidence_id"):
+  build_ledger_record_from_review(review("NO_TRADE"),**args(),evidence_refs=refs)
+
+
+def test_bridge_rejects_missing_evidence_timestamp():
+ refs=[{"evidence_id":"e1"}]
+ with pytest.raises(ValueError,match="timezone-aware ISO timestamp"):
+  build_ledger_record_from_review(review("NO_TRADE"),**args(),evidence_refs=refs)
