@@ -12,6 +12,7 @@ from .outcome_batch import evaluate_outcome_batch
 from .forecast_lifecycle import build_forecast_lifecycle_report
 from .decision_forecast_reconciliation import build_decision_forecast_reconciliation
 from .forecast_analytics import build_forecast_quality_report
+from .pipeline_run_store import state_lock
 
 
 def _dt(value):
@@ -21,16 +22,22 @@ def _dt(value):
     return parsed.astimezone(timezone.utc)
 
 
+def _seal_state(payload):
+    body=dict(payload)
+    body.pop("state_hash",None)
+    body["state_hash"]=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    return body
+
 def _atomic_write(path, payload):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp")
     with tmp.open("w",encoding="utf-8") as stream:
-        json.dump(payload,stream,sort_keys=True,ensure_ascii=False,allow_nan=False)
+        json.dump(_seal_state(payload),stream,sort_keys=True,ensure_ascii=False,allow_nan=False)
         stream.flush(); os.fsync(stream.fileno())
     tmp.replace(path)
 
 
-def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None,
+def _run_forecast_lifecycle_controller_unlocked(ledger_root, jobs, *, as_of=None,
                                       state_path=None, resume=False):
     root=Path(ledger_root)
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
@@ -86,3 +93,18 @@ def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None,
     status="PARTIAL_FAILURE" if any(x.get("status")=="FAILED" for x in results) else ("AWAITING_MATURITY" if any(x.get("status")=="SKIPPED_NOT_MATURE" for x in results) else "COMPLETED")
     report={"schema_version":"forecast-lifecycle-controller-report/0.1.0","status":status,"as_of":cutoff,"job_count":len(results),"results":results,"lifecycle":lifecycle,"analytics":analytics,"reconciliation":reconciliation,"state_path":str(state_file),"execution_authorized":False,"limitations":["Explicit CSV outcome inputs only; no automatic market data acquisition.","Outcome persistence is immutable; controller state is resumable, not a cross-ledger transaction.","No order execution, P&L, profitability or risk authorization implied."]}
     return report
+
+def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None, state_path=None, resume=False):
+    """Run under a cross-process lock, preserving tamper-evident resumable state."""
+    root=Path(ledger_root)
+    cutoff=as_of or datetime.now(timezone.utc).isoformat()
+    _dt(cutoff)
+    if not isinstance(jobs,list): raise ValueError("jobs must be a list")
+    normalized=[]
+    for job in jobs:
+        evaluated=job.get("evaluated_at",cutoff) if isinstance(job,dict) else cutoff
+        normalized.append({**job,"evaluated_at":evaluated} if isinstance(job,dict) else job)
+    fingerprint=hashlib.sha256(json.dumps({"jobs":normalized,"cutoff":cutoff},sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+    state_file=Path(state_path) if state_path else root/"controller_runs"/(fingerprint+".json")
+    with state_lock(state_file):
+        return _run_forecast_lifecycle_controller_unlocked(root,jobs,as_of=cutoff,state_path=state_file,resume=resume)
