@@ -3,8 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import hashlib
 
-from .unified_intelligence_review_pipeline import run_unified_intelligence_review
+from .unified_intelligence_review_pipeline import run_unified_review
 
 
 def review_context_scenario_bundle(context: dict, scenarios: dict, *, as_of: str | None=None, output_dir: str | Path | None=None) -> dict:
@@ -23,7 +24,7 @@ def review_context_scenario_bundle(context: dict, scenarios: dict, *, as_of: str
       "decisions":[],
       "scenarios":scenarios.get("candidates",[]),
       "forecasts":[],
-      "risk_reviews":[],
+      "risk_reviews":{},
       "operational_inputs":{
         "data_context_hash":context.get("bundle_hash"),
         "scenario_bundle_hash":scenarios.get("bundle_hash"),
@@ -39,6 +40,8 @@ def review_context_scenario_bundle(context: dict, scenarios: dict, *, as_of: str
       "Bridge does not create forecasts, decisions, or risk approvals.",
       "Context/scenario-only review should be expected to be incomplete and blocked.",
     ]
+    report_body=dict(result);report_body.pop("report_hash",None)
+    result["report_hash"]=hashlib.sha256(json.dumps(report_body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")).hexdigest()
     if output_dir:
       root=Path(output_dir);root.mkdir(parents=True,exist_ok=True)
       path=root/(result.get("report_hash","review")+".json")
