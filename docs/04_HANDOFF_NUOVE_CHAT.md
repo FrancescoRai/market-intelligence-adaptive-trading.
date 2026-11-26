@@ -3519,3 +3519,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-259 — Existing position risk mark correction
 - Existing-position stop-defined risk now uses current mark to stop distance, not open-entry to stop. Fixture/test updated; NOT EXECUTED. This still excludes gap risk, commissions, conversion and stop-fill uncertainty.
+
+
+## A-260 — Pipeline reads persisted circuit-breaker state
+- Optional ledger path now reads validated persisted state into breaker evaluation; missing/corrupt ledger forces fail-safe OPEN. No auto-write/reset; operator workflow remains external. Tests NOT EXECUTED.
