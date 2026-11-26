@@ -3259,3 +3259,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Ledger reader verifica tipi e sequence non-bool, review_id, timestamp timezone-aware, envelope schema/classification/execution boundary e envelope_hash oltre alla record chain.
 - Test regressione authored per sequence bool e timestamp malformed rehashed; non eseguiti.
 - Runtime commit 720b922bc24a6c188558471b17f45f8232ae42a0; tests 928a1a280a846f566e96900d7c3d7999dbaaffc5.
+
+
+## A-237 — Candidate risk audit persistence defect fixed (26 novembre 2026)
+- Readback statico ha individuato il blocco di persistenza audit posizionato dopo un return non raggiungibile in `candidate_risk_pipeline.py`.
+- Il risultato ora viene assegnato a `result`, append dell'audit opzionale viene eseguito, quindi il return finale restituisce il payload arricchito.
+- Il test esistente `test_pipeline_can_persist_review_audit` esercita la persistenza; test authored, NOT EXECUTED.
+- Nessuna autorizzazione o esecuzione ordine introdotta.
