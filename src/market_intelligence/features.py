@@ -1,71 +1,63 @@
-"""Deterministic, point-in-time quantitative market features."""
+"""Deterministic, causal quantitative market features.
+Candle-derived features are available at the next observed bar timestamp.
+"""
 from __future__ import annotations
-
 import math
 import pandas as pd
 
+FEATURE_VERSION = "quant-features/0.2.0"
 
-def compute_quantitative_features(
-    frame: pd.DataFrame, *, swing_left: int = 2, swing_right: int = 2,
-    atr_period: int = 14, volatility_period: int = 20,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, swing_right: int = 2, atr_period: int = 14, volatility_period: int = 20) -> tuple[pd.DataFrame, pd.DataFrame]:
     required = {"time", "open", "high", "low", "close"}
     missing = sorted(required.difference(frame.columns))
-    if missing:
-        raise ValueError(f"Missing feature input columns: {', '.join(missing)}")
-    if min(swing_left, swing_right, atr_period, volatility_period) < 1:
-        raise ValueError("Feature periods and swing windows must be positive")
+    if missing: raise ValueError(f"Missing feature input columns: {', '.join(missing)}")
+    if min(swing_left, swing_right, atr_period, volatility_period) < 1: raise ValueError("Feature periods and swing windows must be positive")
     data = frame.copy()
     data["time"] = pd.to_datetime(data["time"], utc=True, errors="coerce")
-    if data["time"].isna().any():
-        raise ValueError("Invalid timestamps in feature input")
+    if data["time"].isna().any(): raise ValueError("Invalid timestamps in feature input")
     data = data.sort_values("time").reset_index(drop=True)
-    if data["time"].duplicated().any():
-        raise ValueError("Duplicate timestamps in feature input")
+    if data["time"].duplicated().any(): raise ValueError("Duplicate timestamps in feature input")
     for column in ("open", "high", "low", "close"):
         data[column] = pd.to_numeric(data[column], errors="coerce")
-        if data[column].isna().any():
-            raise ValueError(f"Non-numeric values in {column}")
-    if ((data["high"] < data["low"]) | (data["high"] < data["open"]) |
-        (data["high"] < data["close"]) | (data["low"] > data["open"]) |
-        (data["low"] > data["close"])).any():
-        raise ValueError("Inconsistent OHLC values")
-
+        if data[column].isna().any(): raise ValueError(f"Non-numeric values in {column}")
+        if not data[column].map(math.isfinite).all(): raise ValueError(f"Non-finite values in {column}")
+    if (data[["open", "high", "low", "close"]] <= 0).any().any(): raise ValueError("OHLC prices must be positive")
+    invalid = ((data["high"] < data["low"]) | (data["high"] < data["open"]) | (data["high"] < data["close"]) | (data["low"] > data["open"]) | (data["low"] > data["close"]))
+    if invalid.any(): raise ValueError("Inconsistent OHLC values (high below low or open/close outside range)")
     previous_close = data["close"].shift(1)
-    data["true_range"] = pd.concat([
-        data["high"] - data["low"],
-        (data["high"] - previous_close).abs(),
-        (data["low"] - previous_close).abs(),
-    ], axis=1).max(axis=1)
-    data[f"atr_{atr_period}"] = data["true_range"].rolling(
-        atr_period, min_periods=atr_period
-    ).mean()
-    returns = data["close"].where(data["close"] > 0).apply(
-        lambda value: math.log(value) if pd.notna(value) else float("nan")
-    ).diff()
-    data[f"realized_volatility_{volatility_period}"] = returns.rolling(
-        volatility_period, min_periods=volatility_period
-    ).std()
-    data["candle_range"] = data["high"] - data["low"]
-    data["body_size"] = (data["close"] - data["open"]).abs()
-
-    swings = []
-    for pivot in range(swing_left, len(data) - swing_right - 1):
-        left = data.iloc[pivot - swing_left:pivot]
-        right = data.iloc[pivot + 1:pivot + swing_right + 1]
-        current = data.iloc[pivot]
-        # The right-hand confirmation candle closes at the following bar open.
-        available = data.iloc[pivot + swing_right + 1]
-        common = {
-            "pivot_time": current["time"], "confirmed_at": available["time"],
-            "pivot_index": pivot, "confirmation_index": pivot + swing_right,
-            "left_bars": swing_left, "right_bars": swing_right,
-        }
-        if current["high"] > left["high"].max() and current["high"] > right["high"].max():
-            swings.append({**common, "event_type": "SWING_HIGH", "price": float(current["high"])})
-        if current["low"] < left["low"].min() and current["low"] < right["low"].min():
-            swings.append({**common, "event_type": "SWING_LOW", "price": float(current["low"])})
-
-    columns = ["pivot_time", "confirmed_at", "pivot_index", "confirmation_index",
-               "left_bars", "right_bars", "event_type", "price"]
-    return data, pd.DataFrame(swings, columns=columns)
+    data["true_range"] = pd.concat([data["high"]-data["low"], (data["high"]-previous_close).abs(), (data["low"]-previous_close).abs()], axis=1).max(axis=1)
+    data[f"atr_{atr_period}"] = data["true_range"].rolling(atr_period, min_periods=atr_period).mean()
+    log_returns = data["close"].map(math.log).diff()
+    data["log_return_1"] = log_returns
+    data["return_1"] = data["close"].pct_change()
+    data[f"realized_volatility_{volatility_period}"] = log_returns.rolling(volatility_period, min_periods=volatility_period).std()
+    data["candle_range"] = data["high"]-data["low"]
+    data["body_size"] = (data["close"]-data["open"]).abs()
+    data["body_to_range"] = data["body_size"].div(data["candle_range"].where(data["candle_range"]>0))
+    data["upper_wick"] = data["high"]-data[["open","close"]].max(axis=1)
+    data["lower_wick"] = data[["open","close"]].min(axis=1)-data["low"]
+    data["close_location_in_range"] = (data["close"]-data["low"]).div(data["candle_range"].where(data["candle_range"]>0))
+    data["gap_from_previous_close"] = data["open"]-previous_close
+    data["gap_pct_from_previous_close"] = data["open"].div(previous_close)-1
+    data["atr_normalized_range"] = data["candle_range"].div(data[f"atr_{atr_period}"].where(data[f"atr_{atr_period}"]>0))
+    net_move = (data["close"]-data["close"].shift(volatility_period)).abs()
+    path_length = data["close"].diff().abs().rolling(volatility_period, min_periods=volatility_period).sum()
+    data[f"directional_efficiency_{volatility_period}"] = net_move.div(path_length.where(path_length>0)).clip(0,1)
+    if "volume" in data.columns:
+        data["volume"] = pd.to_numeric(data["volume"], errors="coerce")
+        if data["volume"].notna().any():
+            vol=data["volume"].dropna()
+            if (vol<0).any() or not vol.map(math.isfinite).all(): raise ValueError("Volume must be finite and non-negative")
+            data[f"volume_sma_{volatility_period}"] = data["volume"].rolling(volatility_period, min_periods=volatility_period).mean()
+            data["volume_ratio"] = data["volume"].div(data[f"volume_sma_{volatility_period}"].where(data[f"volume_sma_{volatility_period}"]>0))
+    data["feature_version"] = FEATURE_VERSION
+    data["feature_available_at"] = data["time"].shift(-1)
+    swings=[]
+    for pivot in range(swing_left, len(data)-swing_right-1):
+        left=data.iloc[pivot-swing_left:pivot]; right=data.iloc[pivot+1:pivot+swing_right+1]; current=data.iloc[pivot]
+        available=data.iloc[pivot+swing_right+1]
+        common={"pivot_time":current["time"],"confirmed_at":available["time"],"available_at":available["time"],"pivot_index":pivot,"confirmation_index":pivot+swing_right,"left_bars":swing_left,"right_bars":swing_right,"feature_version":FEATURE_VERSION}
+        if current["high"]>left["high"].max() and current["high"]>right["high"].max(): swings.append({**common,"event_type":"SWING_HIGH","price":float(current["high"])})
+        if current["low"]<left["low"].min() and current["low"]<right["low"].min(): swings.append({**common,"event_type":"SWING_LOW","price":float(current["low"])})
+    columns=["pivot_time","confirmed_at","available_at","pivot_index","confirmation_index","left_bars","right_bars","event_type","price","feature_version"]
+    return data,pd.DataFrame(swings,columns=columns)
