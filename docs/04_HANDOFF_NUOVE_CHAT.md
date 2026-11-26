@@ -3330,3 +3330,11 @@ Risk calculator and fail-closed no-trade gate now published, with regression tes
 
 ## Ledger reconciliation
 A read-only reconciliation tool for forecast/outcome ledger files is published; integrity, normalization, outcome directory orphaning and absent outcome detection are included. Scope is limited to this ledger only; state/checkpoint/cache/manifest reconciliation remains. Tests written but not run.
+
+
+## Stato aggiornato — 26 novembre 2026 (A-221/A-222)
+- A-221 lifecycle controller: serializzazione inter-process sul controller state file e SHA-256 seal per checkpoint/resume; test di tampering scritto. Test non eseguiti.
+- A-222 forecast orchestrator: report integrato con reconciliation Decision Memory↔Forecast Ledger; test del report aggiornato. Test non eseguiti.
+- Commit runtime A-221: e50f73a9890128dee322141d04f6c1e69b62d9e0. A-222: 6cc69d7efa377c98c245c271d9fa18e098a1941b.
+- Continuare direttamente sviluppo e integrazione runtime; il precedente handoff che prescriveva blocco runtime/gate è storico e non va interpretato come impedimento a continuare sulle aree già autorizzate. Il gate pre-adapter metodologico resta comunque non chiuso.
+- Prossimo obiettivo: validare call-sites/contratti di pipeline, controlli maturità, stato/checkpoint, report e risk bridge; aumentare test deterministici e copertura, senza eseguirli finché l'utente non richiede verifica.
