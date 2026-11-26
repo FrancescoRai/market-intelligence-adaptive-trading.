@@ -3335,3 +3335,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Pipeline candidata: parametro opzionale `risk_reference_store_path`; recupera baseline per account/data e HWM persistente, aggiorna HWM con snapshot corrente. Capture baseline automatico disattivato di default; opt-in `capture_daily_baseline_if_missing`. Ledger error blocca la review. Non attiva execution.
 - Commit store: 290e66816f2258bc3ff0b0a44fe92559176d38b; test: 4880b37a1e6fe209984a0936222562bfbc4a6bac; pipeline: 353abd7deefc2ca0ea89b19d16e5f75cdebf3b05.
 - Limiti: day key UTC, non broker session; snapshot capture richiede feed account VALID/FRESH; concurrency/multi-process file locking e runtime Windows non verificati. Tests NOT EXECUTED.
+
+
+
+## A-248 — Risk pipeline source repair e fail-closed ledger errors (26 novembre 2026)
+- Riparato il source del candidate-risk pipeline: rimossi escape newline letterali che rendevano il file sorgente malformed e normalizzato la struttura.
+- Correzione di sicurezza: errori di lettura/integrità del Risk Reference Store ora forzano BLOCKED; prima il report registrava l'errore ma poteva lasciarlo non determinante nella classificazione.
+- Schema review aggiornato a 0.2.1, limitations esplicitano UTC date non broker-session.
+- Aggiunta regressione pipeline per ledger corrotto. Tests authored, NOT EXECUTED; static GitHub write/readback non equivale a runtime validation.
+- Commit source: 1cf6b681c3db8b6d8df3e4919c762f7eabf4ec44; test: 07e2db03368c760eb28d9a4758e635aa8531bf3f.
+- Execution authorization resta false. Prossimi: spread/slippage risk, aggregate monetary exposure e correlation/projection, più locking concurrency nel persistent store.
