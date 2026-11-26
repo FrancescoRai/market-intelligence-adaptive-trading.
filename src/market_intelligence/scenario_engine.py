@@ -66,7 +66,10 @@ def evaluate_scenarios(evidence_graph, definitions):
         if avail>cutoff: raise ValueError("future evidence unavailable at graph cutoff")
         if n.get("instrument") and str(n["instrument"]).upper()!=instrument: continue
         normalized=dict(n); normalized["_available"]=avail
-        if n.get("timeframe") is not None: normalized["_tf"]=_timeframe(n["timeframe"])
+        if n.get("timeframe") is not None:
+            normalized["_tf"]=_timeframe(n["timeframe"])
+        elif evidence_graph.get("timeframe") and str(evidence_graph.get("timeframe")).upper()!="MULTI":
+            normalized["_tf"]=_timeframe(evidence_graph["timeframe"])
         nodes.append(normalized)
     results=[]
     for definition in definitions:
