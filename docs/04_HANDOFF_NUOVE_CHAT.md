@@ -3248,3 +3248,10 @@ Static corrections published directly to main: Market Review coverage metadata v
 - Test dedicati states e cutoff naive.
 - Runtime: c16ce5ab016f38e0a058d1c31dc606bb3d74faf0; test: 5ee20c727c1137fa08712dd1d0e25b05f4fb78da; CLI repair/integration: bbb7c0d98d8433ca94450cd479eb69cd3c313286.
 - Readback statico, test non eseguiti.
+
+
+## A-184 — Scenario Lifecycle validation and rollups
+- Evoluzione scenario lifecycle schema 0.2: validazione stato/timestamp/id, rejection duplicate scenario ID, rollup per instrument/timeframe e counts per stato.
+- Regression test per aggregazione e duplicate IDs.
+- Commits runtime: 2e1ea8f50c7afbe2c08de5cd6cbde5f5aa2d9dd9, syntax fix 03ae5ec84580edcb5488cfe220077ff4fc329563; tests eb2bbe00979b9a71d6553d897619af0889ce2f99.
+- Readback limitato, test non eseguiti.
