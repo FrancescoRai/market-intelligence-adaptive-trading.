@@ -3475,3 +3475,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Due test aggiunti: mapping blocked e pass review; test NON eseguiti.
 - Limite: bridge costruisce payload, non scrive automaticamente Decision Memory append-only; caller conserva payload risk originale e lo registra separatamente.
 - Commit: 0d78c3b45a988adb10baed41d8cec50b8a0bba6d; bd0e889e8a78b69e41f19592fab9d635003ce1b6.
+
+### A-275 — Persisted Risk Review Decision Bridge (26-11-2026)
+- Implementata record_risk_review_decision(): build + validazione + record_decision + load_decision/read-back.
+- Ritorna status RECORDED_AND_READ_BACK, identificativo, classificazione, status risk/authorization/execution e record persistito.
+- Non persiste l'intero payload risk review, solo summary/reference fingerprint del builder: source review va mantenuta separatamente.
+- Test integrazione persistence/read-back aggiunto, non eseguito.
+- Commit: 4f0ed78ff95a094c99f82c54c6d9dc837d41ac36; edf827e0b2d0abb66d94c6dcf1bd0032c29c8ca7.
