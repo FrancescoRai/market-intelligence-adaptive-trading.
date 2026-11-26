@@ -3175,3 +3175,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit runtime: e50f73a9890128dee322141d04f6c1e69b62d9e0.
 - Test/runtime non eseguiti; il lock condiviso e l'integrità sono modifiche staticamente implementate, non ancora convalidate in ambiente.
 - Prossimo lavoro: verificare e integrare il percorso decision/risk → pipeline → ledger → review, eliminando bridge manuali dove i contratti lo consentono.
+
+- Test aggiunto per rilevare alterazione del payload sealed: commit `8b7354a73f93cb303c296e6e6cf2118deb78483e`. Specifica A-221: `docs/148_A221_LIFECYCLE_CONTROLLER_SERIALIZATION_INTEGRITY.md` (commit `9697a36ebbb3117be5eae0aea3594a74af81b1b5`).
