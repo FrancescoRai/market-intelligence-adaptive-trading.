@@ -3708,3 +3708,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Collegamento scenari alla thesis lasciato esplicitamente non attivo: contratto schema non ancora verificato e non viene passato un bundle incompatibile.
 - Test `tests/test_cognition_workflow.py` e doc `docs/49_A303_COGNITION_WORKFLOW.md` aggiunti, non eseguiti.
 - Commit: `f731a9ff395ed28d069a0d6b04919571fbb877fd`, `b8c1f06e941414ab416d41a0d77003ab2ff86871`, `8fcdc1c8c2691a795c16a60228930e20b01a7189`, fix `a8ba97453ba0cfcd575dc128bbbd85c89b2a140c`.
+
+
+## 2026-11-26 — A-302 Offline Intelligence Cycle
+- Creato `src/market_intelligence/offline_intelligence_cycle.py`: entry point unico che compone workflow Parquet offline già esistente, snapshots context/scenario/thesis, market outlook per M15/H1/H4/D1 e lineage verificato.
+- Persistenza content-addressed outlook e lineage, verifica file/hash e collegamenti parent artifacts. Nomi directory sanitizzati.
+- Test `tests/test_offline_intelligence_cycle.py` aggiunto, non eseguito.
+- Doc `docs/48_A302_OFFLINE_INTELLIGENCE_CYCLE.md`.
+- Source readback e riparazione statica newlines/path lineage. Nessun test/runtime locale o GitHub eseguito.
+- Ciclo ancora limitato ai dati Parquet disponibili: non si afferma forecast probabilistico, macro/news/intermarket/positioning completo, backtest o live.
