@@ -3367,3 +3367,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Pipeline correlation review is optional but policy-configured: absent/invalid snapshot, review-required correlated pair, or data-quality failure blocks the risk review; report retains diagnostic correlation results. Does not derive risk amounts from candidate sizing; supplied risk amounts must represent the intended portfolio/candidate context.
 - Tests authored for aligned valid data, future data, misaligned series and partial/stale envelope. NOT EXECUTED.
 - Risk limitation: no adapter producing trusted observations, risk aggregation semantics, correlation clustering or pipeline runtime test. Correlation gate remains a review-level fail-closed check when explicitly configured.
+
+
+## A-252 — Circuit breaker review state machine
+- Added explicit deterministic OPEN/CLOSED review state model; critical reason codes trigger OPEN, OPEN persists absent an explicit manual reset, reset is refused while critical events persist, invalid prior state fails safe to OPEN. No execution authorization.
+- Tests authored for trigger, persistence, reset, persistent event and invalid state. NOT EXECUTED. Standalone framework not integrated with broker/execution or persistent state.
