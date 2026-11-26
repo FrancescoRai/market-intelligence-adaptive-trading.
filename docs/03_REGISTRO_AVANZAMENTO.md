@@ -3645,3 +3645,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Produces context/scenario snapshots and unified review status.
 - Documentation `docs/43_OFFLINE_PARQUET_REVIEW.md`.
 - Not runtime-tested. No tests on GitHub or local execution. Live remains disabled.
+
+
+## 2026-11-26 — A-298 Integration Contract Audit and Repair
+- Static audit identified and repaired the review bridge callable/signature mismatch, malformed MT5 workflow source integration and missing review call, UTC cutoff comparison in offline workflow, and unsafe-symbol path convention mismatch.
+- Snapshot collision checks strengthened to compare serialized bytes.
+- Audit detail: `docs/44_INTEGRATION_CONTRACT_AUDIT_A298.md`.
+- Source readback only; no tests locally/GitHub, CI/Actions, MT5 runtime or backtest. Live order execution remains disabled.
