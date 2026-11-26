@@ -68,3 +68,25 @@ def test_explicit_invalidation_allows_risk_review_assessment_when_gates_pass():
     assert report["decision_assessment"]["classification"] == "ASSESSMENT_READY_FOR_RISK_REVIEW"
     assert report["risk_review"] == "NOT_PERFORMED"
     assert report["execution"] == "NOT_REQUESTED"
+
+
+def test_review_reports_coverage_counts_and_missing_timeframes():
+    graph, definitions, context = _inputs()
+    context["missing_timeframes"] = ["H4"]
+    context["missing_evidence_graph_timeframes"] = ["H4"]
+    coverage = build_market_review(graph, definitions, context)["coverage_integrity"]
+    assert coverage["node_count"] == 1
+    assert coverage["collection_counts"] == {"structure": 1}
+    assert coverage["timeframe_counts"] == {"M15": 1}
+    assert coverage["status"] == "REQUIRES_REVIEW"
+    assert "MISSING_FEATURE_TIMEFRAMES" in coverage["flags"]
+
+
+def test_review_coverage_flags_duplicate_and_future_evidence():
+    graph, definitions, context = _inputs()
+    graph["nodes"].append(dict(graph["nodes"][0]))
+    graph["nodes"][1]["available_at"] = "2026-11-26T12:01:00Z"
+    coverage = build_market_review(graph, definitions, context)["coverage_integrity"]
+    assert coverage["status"] == "BLOCKED"
+    assert "DUPLICATE_NODE_IDS" in coverage["flags"]
+    assert "POST_CUTOFF_EVIDENCE" in coverage["flags"]
