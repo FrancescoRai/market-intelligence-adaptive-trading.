@@ -3549,3 +3549,10 @@ Added three standalone risk foundations: configuration profile validation, curre
 
 ### Handoff A-270
 Edge-case regression tests now cover inverse FX conversion and snapshot provenance, future/nonpositive FX rates, non-integral broker volume grid and incomplete broker identity. These tests remain unexecuted. The new FX and broker contract modules are still standalone and not wired into candidate-risk assessment.
+
+## A-271 — Candidate Risk Pipeline integration: profile, FX, broker metadata (26 novembre 2026)
+- Wired optional Risk Configuration Profile validation into pipeline; explicitly supplied profile, approval reference, and account scope required to evaluate it; failing profile review blocks the review envelope.
+- Optional native currency exposure plus FX snapshot inputs are now reviewed through the conversion contract, including freshness/provenance and fail-closed incomplete conversion. Optional broker metadata input now validated and integrated into classification/component summary.
+- Output exposes all three review objects, component statuses, reason codes and blocked classification; execution_authorized remains false.
+- Added pipeline regressions for missing required profile control, valid FX conversion provenance, and broker metadata integration. Tests authored but NOT EXECUTED; no runtime verification.
+- Static read-back verified pipeline source after write. Continue expanding integrated controls and test/validation capability; live broker and execution remain disabled.
