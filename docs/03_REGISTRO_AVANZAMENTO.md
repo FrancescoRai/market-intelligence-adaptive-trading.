@@ -3327,3 +3327,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Aggiunti regressions pipeline per baseline mancante daily loss e high-water mancante drawdown. Test NOT EXECUTED.
 - Commit pipeline repair/integration `82f74ae74c73c2d110510c87d1a29fd3e9d1dc7b`; test `7858cc22ea4fc2f584c2f5b85da4c54b29d69641`.
 - Il Drawdown guard è ora integrato nel flusso review, ma la generazione/persistenza automatica dell'high-water snapshot resta esterna. Daily baseline capture/session rollover e runtime validation restano da fare.
+
+
+## A-246/A-247 — Persistenza risk references (26 novembre 2026)
+- Creato `risk_reference_store.py`: ledger JSONL append-only con SHA-256 chain, validazione integrità in lettura, snapshot account serializzati/ricostruiti, UTC day key, capture daily baseline una sola volta per account/day, high-water mark monotono con guard cronologico e fsync.
+- Test authored: roundtrip baseline, duplicate capture, HWM monotonicità, temporal rejection e tampering. NON ESEGUITI.
+- Pipeline candidata: parametro opzionale `risk_reference_store_path`; recupera baseline per account/data e HWM persistente, aggiorna HWM con snapshot corrente. Capture baseline automatico disattivato di default; opt-in `capture_daily_baseline_if_missing`. Ledger error blocca la review. Non attiva execution.
+- Commit store: 290e66816f2258bc3ff0b0a44fe92559176d38b; test: 4880b37a1e6fe209984a0936222562bfbc4a6bac; pipeline: 353abd7deefc2ca0ea89b19d16e5f75cdebf3b05.
+- Limiti: day key UTC, non broker session; snapshot capture richiede feed account VALID/FRESH; concurrency/multi-process file locking e runtime Windows non verificati. Tests NOT EXECUTED.
