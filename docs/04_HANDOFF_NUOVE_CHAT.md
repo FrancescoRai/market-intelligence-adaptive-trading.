@@ -3345,3 +3345,10 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - A-224: resume lifecycle-controller verifica seal SHA-256 persisted prima di accettare state; tampering/malformed seal viene rifiutato.
 - Commit: A-223 `5cf3fde175f8b6025fdcd3b7b6b15ff76e86fd41`; A-224 `b9c81c2ab8888009e58520047b8c8320d1afee77`; register `2fb395fbe4c4a1ced257587db39daf1f15f148a7`.
 - NON eseguire/claim pytest, compileall o Windows runtime in assenza di ambiente verificato. Restano gate metodologici pre-adapter, causality tests, end-to-end data, risk bridge e broker execution (non autorizzata).
+
+
+## A-225 — Lifecycle controller persisted job validation (26 November 2026)
+- Resume now fail-closed validates persisted job records: allowed status set, non-empty unique forecast IDs, valid non-negative integer index (bool rejected).
+- Regression tests cover duplicate IDs, unknown status, and boolean index. Tests have not been executed in this environment.
+- Runtime commit: `3832b8645709ddbb974b2f45a847c4d8a6eb095d`; test commit: `74c06a00017bad3bb6e0f18e931c83591ff15dc6`; register commit `981fbdae02d2b1589f834c6d57c933d9f87af96`.
+- Continue forward with substantive integration work, avoiding repetitive audits of this area unless new defects arise.
