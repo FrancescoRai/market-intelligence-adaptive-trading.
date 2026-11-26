@@ -161,3 +161,13 @@ def test_global_status_counts_are_sorted_for_stable_report_output(tmp_path):
     assert list(report["latest_outcome_status_counts"]) == sorted(
         report["latest_outcome_status_counts"]
     )
+
+
+def test_quality_report_as_of_excludes_future_outcome(tmp_path):
+ record_forecast(tmp_path,record("FORECAST","cutoff-forecast"))
+ record_outcome(tmp_path,outcome("cutoff-forecast","CONDITION_MET","cutoff-outcome"))
+ report=build_forecast_quality_report(tmp_path,as_of="2026-11-24T14:00:00Z")
+ assert report["records_with_outcome"]==0
+ assert report["pending_records"]==1
+ assert report["outcome_history_record_count"]==0
+ assert report["as_of"]=="2026-11-24T14:00:00Z"
