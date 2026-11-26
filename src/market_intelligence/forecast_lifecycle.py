@@ -16,7 +16,7 @@ def build_forecast_lifecycle_report(root: str | Path, *, as_of: str) -> dict:
     for forecast in list_forecasts(root):
         issued=_cutoff(forecast["issued_at"]); end=_cutoff(forecast["horizon_end_at"])
         outcomes=load_outcomes(root, forecast["forecast_id"])
-        latest=max(outcomes,key=lambda x:(x["evaluated_at"],x["outcome_id"])) if outcomes else None
+        visible_outcomes=[item for item in outcomes if _cutoff(item["evaluated_at"])<=cutoff]\n        latest=max(visible_outcomes,key=lambda x:(x["evaluated_at"],x["outcome_id"])) if visible_outcomes else None
         if latest:
             state="EVALUATED"
         elif issued>cutoff:
