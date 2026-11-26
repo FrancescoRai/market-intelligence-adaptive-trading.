@@ -3221,3 +3221,11 @@ Static corrections published directly to main: Market Review coverage metadata v
 - Commit: runtime 731abb810fa06c347f9092a34f383b36a3cb9299; test 0fffe11642fd9633af54e3bb18e87984d3c23044.
 - Test aggiunti ma non eseguiti; readback statico.
 - Continuare con implementazione concreta e integrazione, batch multi-stream; evitare audit laterali ripetitivi.
+
+
+## 2026-11-26 — A-181 Stabilità deterministica dell'output
+- Normalizzato l'ordinamento dei conteggi globali di outcome status, riducendo differenze di output dovute all'ordine dei record.
+- Test regression aggiunto.
+- Commit runtime: 443f41778e9f9505906992497eb01855762f4cac.
+- Commit test: 12ec4ad1a28d5704a1425538d3e2768c5418c60d.
+- Readback statico; test non eseguiti.
