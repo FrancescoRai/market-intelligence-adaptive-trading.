@@ -21,9 +21,22 @@ def _seal(body):
 
 def _atomic(path: Path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False)+"\n", encoding="utf-8")
+    # Unique temporary file avoids accidental clobbering; concurrent writers to the
+    # same state remain unsupported and should be prevented by external locking.
+    temp = path.with_name(path.name + "." + hashlib.sha256(_canonical(payload).encode()).hexdigest()[:12] + ".tmp")
+    content=json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False)+"\n"
+    with temp.open("w",encoding="utf-8") as stream:
+        stream.write(content)
+        stream.flush()
+        os.fsync(stream.fileno())
     temp.replace(path)
+    try:
+        fd=os.open(str(path.parent),os.O_RDONLY)
+        try: os.fsync(fd)
+        finally: os.close(fd)
+    except OSError:
+        # Directory fsync is platform-dependent (notably Windows).
+        pass
 
 def read_run_state(path):
     p=Path(path)
