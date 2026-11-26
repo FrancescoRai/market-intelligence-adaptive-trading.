@@ -28,3 +28,19 @@ def test_decision_review_blocks_when_no_scenario_active():
  result=build_decision_review(**args,risk_approved=True)
  assert result["review_status"]=="NO_TRADE"
  assert "no ACTIVE scenario in evaluated set" in result["gate"]["blockers"]
+
+def test_decision_review_rejects_conflicting_risk_inputs():
+    with pytest.raises(ValueError,match="not both"):
+        build_decision_review(**base(),risk_inputs=dict(equity=10000,risk_fraction=.01,entry_price=2000,stop_price=1990),risk_approved=True)
+
+
+def test_decision_review_rejects_nonboolean_gate_inputs():
+    args=base()
+    args["spread_within_limit"]=1
+    with pytest.raises(ValueError,match="must be bool or None"):
+        build_decision_review(**args,risk_approved=True)
+
+
+def test_decision_review_rejects_invalid_additional_blocker_payload():
+    with pytest.raises(ValueError,match="additional_blockers"):
+        build_decision_review(**base(),risk_approved=True,additional_blockers="blocker")
