@@ -3564,3 +3564,7 @@ Edge-case regression tests now cover inverse FX conversion and snapshot provenan
 - Risk reason-code registry extended for profile, FX and broker metadata failure codes.
 - Regression tests cover valid structure, invalid execution flag, and missing required components. NOT EXECUTED.
 - Static source read-back verified; Windows runtime, pytest and MT5 provider validation remain unverified.
+
+
+## A-273 — 26 novembre 2026
+Pipeline risk review rafforzata: FX exposure e snapshot devono essere forniti in coppia; input incompleti o eccezioni dei validator FX/Broker producono BLOCKED (fail-closed), reason codes registrati e test di integrazione aggiunto. Test non eseguiti. Continuare verso un contratto esplicito tra candidate risk review e decision-record handoff; live execution resta disabilitata.
