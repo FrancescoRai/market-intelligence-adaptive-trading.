@@ -38,7 +38,7 @@ def build_forecast_quality_report(ledger_root: str | Path, *, as_of: str | None 
     cutoff = _cutoff(as_of)
     groups: dict[tuple, dict] = {}
     latest_status_counts: dict[str, int] = {}
-    total_outcome_records = 0
+    total_outcome_records = 0\n    stored_outcome_records = 0
     records_with_outcome = 0
     pending_records = 0
     indeterminate_records = 0
@@ -142,7 +142,7 @@ def build_forecast_quality_report(ledger_root: str | Path, *, as_of: str | None 
             for kind, statuses in sorted(record_type_outcome_counts.items())},
         "outcome_coverage_fraction": records_with_outcome / len(forecasts) if forecasts else None,
         "records_with_outcome": records_with_outcome, "pending_records": pending_records,
-        "outcome_history_record_count": total_outcome_records,
+        "outcome_history_record_count": total_outcome_records,\n        "stored_outcome_history_record_count": stored_outcome_records,
         "latest_outcome_status_counts": dict(sorted(latest_status_counts.items())),
         "indeterminate_records": indeterminate_records,
         "instrument_timeframe_rollups": rendered_rollups, "groups": rendered_groups,
