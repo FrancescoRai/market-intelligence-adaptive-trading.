@@ -3294,3 +3294,7 @@ CLI per verificare provenance manifest: `miat verify-pipeline-provenance --manif
 
 ## Handoff A-195
 Run locking integrato nell'orchestrator: lock esclusivo locale per state file, fail-fast collisione, PID/timestamp diagnostico, stale lock manuale. Test authored non eseguiti. Prossimo audit: crash window outcome append vs checkpoint, fault injection e recovery; verificare lock cross-platform e spostare priorità su data/market intelligence capabilities.
+
+
+## Handoff A-195
+Aggiunto lock advisory cross-platform attorno alle singole mutazioni state create/resume/checkpoint. Timeout e test authored non eseguito. NON blocca concurrent pipeline job per tutta la durata run: next critical tasks run-level lease/ownership, dedup/idempotency outcome append in crash window, fault injection. Test runtime Windows ancora pendenti.
