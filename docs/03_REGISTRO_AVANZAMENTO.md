@@ -3096,3 +3096,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Evita mutazioni/creazione dello run state per config malformed, con errori espliciti e test di regressione.
 - Codice `accff5c2a617f1d2579b5f25e35336492450cee`; test `bdb74dd37e50cc0e7a4c3065575c47b80b360b5a`.
 - Test runtime non eseguiti.
+
+
+## A-210 — Point-in-time evidence enforcement on Decision Review bridge (26 novembre 2026)
+- Bridge verifica ora gli evidence refs inferiti e espliciti: evidence_id non vuoto, unicità, timestamp available_at timezone-aware e non successivo al cutoff review.
+- Previene riferimenti duplicati/mancanti e leakage temporale nel record persistito.
+- Codice `f8a39eab452aca8cde010f1421b17a3e8c711115`; test `d8be169c9561e523f9c7fdf41a6beff515ab6c1c`.
+- Runtime/pytest non eseguiti.
