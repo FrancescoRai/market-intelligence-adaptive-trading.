@@ -90,3 +90,13 @@ def test_review_coverage_flags_duplicate_and_future_evidence():
     assert coverage["status"] == "BLOCKED"
     assert "DUPLICATE_NODE_IDS" in coverage["flags"]
     assert "POST_CUTOFF_EVIDENCE" in coverage["flags"]
+
+
+def test_coverage_integrity_gate_blocks_assessment_readiness():
+    graph, definitions, context = _inputs()
+    context["missing_timeframes"] = ["H4"]
+    context["missing_evidence_graph_timeframes"] = ["H4"]
+    report = build_market_review(graph, definitions, context)
+    assert report["coverage_integrity"]["status"] == "REQUIRES_REVIEW"
+    assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
+    assert any("EVIDENCE_INTEGRITY" in reason for reason in report["decision_assessment"]["reasons"])
