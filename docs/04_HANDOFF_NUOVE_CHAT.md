@@ -3287,3 +3287,6 @@ Provenance manifest verification now checks canonical hash and optionally curren
 
 ## A-193 handoff
 Checkpoint persistence strengthened with unique temporary snapshot, fsync and best-effort directory fsync. Still no concurrent-writer locking. Test authored but unexecuted. Next: add run-state locking, CLI provenance verification, recovery/fault injection and runtime validation.
+
+## Handoff A-194
+CLI per verificare provenance manifest: `miat verify-pipeline-provenance --manifest manifest.json`; controlla manifest hash e hashes attuali config/input, `--skip-files` solo self-integrity. Exit codes 0/2/1. Tests authored NOT EXECUTED. Prossimo: run-state lock cross-platform, idempotency ledger/checkpoint crash window, fault-injection e poi ri-convergere sul runtime market review da archivi MT5; non live.
