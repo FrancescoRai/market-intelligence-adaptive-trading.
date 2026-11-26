@@ -3587,3 +3587,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit pipeline: b982b2749856c142f4d9dbfe789fb10a40efe351; test: 56cafbe2310e98446281c0fdcd5aa8ddbbea947b.
 - Stato: review pipeline ancora review-only; nessuna autorizzazione o submit ordini; validazione runtime pendente.
 - Prossima azione: run pytest locale completo, correggere incompatibilità d'interfaccia, poi verificare integrazione dati/ledger e provenance.
+
+
+### Ulteriore hardening — 26 novembre
+- Empty operational integrity audit non è più trattato come PASS: senza path/database/hash check il report segnala UNKNOWN e blocca il review.
+- Test aggiornati per verificare l'assenza di evidenze operazionali.
+- Commit pipeline: c716df582ddcce7f935eba909d7022166c403c3f; test: 8d48d57eed8a4a526e60187ac661d58067b7819b.
+- Runtime validation ancora da eseguire.
