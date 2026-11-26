@@ -19,3 +19,8 @@ Read-only integration between immutable Forecast Ledger and Decision Memory. For
 
 ## Decision Review bridge hardening
 Requires timezone-aware review cutoff and horizon, a horizon beginning no earlier than cutoff, instrument/model identity, matching evaluation timeframe, and fail-closed valid snapshot integrity for forecast eligibility. Evidence refs are validated by the downstream ledger against the information cutoff. Malformed blockers do not crash NO_TRADE construction.
+
+
+## v0.4.0 context cohort extension
+
+Explicit context labels now create descriptive cohort rows alongside methodology groups. Each context cohort includes instrument, timeframe, model version, methodology version and labels captured on the forecast record, with outcome inventory, resolution coverage and success share among resolved outcomes. No context is retroactively inferred. NO_TRADE records are counted and displayed separately and excluded from forecast outcome success/failure statistics. Link coverage denominator remains all selected record types, which is explicitly reflected in the report metadata.
