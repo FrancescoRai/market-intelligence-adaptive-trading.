@@ -3611,3 +3611,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - CLI `miat local-validate` registrato e runner local-validation reso invocabile senza parse conflict. Commit CLI 53bfba8611889193e045cdb634be43669b084f3c; runner cf3f1d8ecc898991a0beeb5df20aeacfea17ffa8; parse fix 5a12ba27157ba58ecd99bb63ae61d55069b023aa; test registration 4291f51a6105fed39d21c805e4524e5a58db5d69.
 - Shadow gate ora valida metric bounds, coverage [0,1], drawdown non negativo, thresholds espliciti e boolean numeric misuse. Commit bd82470e25adc09d105ae1d1bf9c32f0bf46499a; tests boundary 6ec6e93d82b62f5746b96a65d73394df683cf6f4.
 - Read-back GitHub dei file modificati. Nessuna esecuzione test o workflow.
+
+
+## 2026-11-26 — Static hardening / tranche successiva
+- Audit statico dei runner, gate shadow, review pipeline, recovery audit e readiness.
+- Integrity audit: stato UNKNOWN se non sono state eseguite verifiche (commit e819a9d7e920bb2c57728e36cc49378e5a6c87ca).
+- Shadow gate: conteggi evidenza devono essere integer reali, no bool/string coercion (commit 5d9b6d7889615badb11236ebb1721ecd6c96fd04).
+- Documento static audit: docs/40_STATIC_RUNTIME_AUDIT_AND_HARDENING.md.
+- Nessun test eseguito, né su GitHub né localmente; nessun Actions. Tutto da verificare sul PC.
+- Live trading/order execution rimane disabilitato.
