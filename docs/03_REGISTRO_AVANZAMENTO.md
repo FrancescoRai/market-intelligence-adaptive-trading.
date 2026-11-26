@@ -2963,3 +2963,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Payload diagnostico PID/timestamp; lock stale non reclamato automaticamente (rimozione manuale dopo verifica), per evitare lock stealing da processi attivi.
 - Limiti filesystem/network filesystem non validati; crash può lasciare lock.
 - Test authored, NOT EXECUTED. Modulo `b3bd26a429cba984befc6f0478413ea215cf0260`; orchestrator `43e70269d0e710fc18e38bd211482ff87b0fb8c3`; test `ce3cf421cd3ba87b2a3947d98f448683e0809171`; doc `0fc9245f6864ca579b6e9712d6b03a9630c0f789`.
+
+
+## A-195 — Advisory run-state locking (26 novembre 2026)
+- Lock file cross-platform attorno alle operazioni create/resume e checkpoint (Windows `msvcrt`, POSIX `fcntl`), retry bounded e timeout.
+- Serializza le mutazioni snapshot ma NON l'intero run: due processi possono comunque svolgere job contemporaneamente tra checkpoint. Necessari run lease/ownership e idempotenza job.
+- Test timeout lock authored, NOT EXECUTED; runtime Windows/Linux non verificato.
+- Commits runtime `c0e1a0d896e479340de7f11d34b2a3fa4a2ffea3`; test `46738a3917e430cd0a22d49bb679b739f20531a9`; doc `4a0b43d765c58f852c6df30346d7366f458b8580`.
