@@ -21,8 +21,15 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
     for decision in decisions:
         refs = decision.get("forecast_refs", [])
         row_links = []
+        decision_ref_ids = set()
+        decision_scenario_ids = {item.get("scenario_id") for item in decision.get("scenario_refs", []) if isinstance(item, dict)}
         for ref in refs:
             forecast_id = ref["forecast_id"]
+            if forecast_id in decision_ref_ids:
+                issues.append({"type": "DUPLICATE_FORECAST_REFERENCE", "decision_id": decision["decision_id"], "forecast_id": forecast_id})
+                row_links.append({"forecast_id": forecast_id, "status": "DUPLICATE_REFERENCE"})
+                continue
+            decision_ref_ids.add(forecast_id)
             referenced_ids.add(forecast_id)
             forecast = forecast_by_id.get(forecast_id)
             if forecast is None:
@@ -40,6 +47,10 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
             if forecast["information_cutoff"] > decision["information_cutoff"]:
                 issues.append({"type": "PIT_CUTOFF_MISMATCH", "decision_id": decision["decision_id"],
                                "forecast_id": forecast_id})
+            forecast_scenario_id = forecast.get("scenario", {}).get("scenario_id") if isinstance(forecast.get("scenario"), dict) else None
+            if forecast_scenario_id and forecast_scenario_id not in decision_scenario_ids:
+                issues.append({"type": "SCENARIO_LINK_MISMATCH", "decision_id": decision["decision_id"],
+                               "forecast_id": forecast_id, "scenario_id": forecast_scenario_id})
             outcomes = load_outcomes(forecast_root, forecast_id)
             row_links.append({"forecast_id": forecast_id, "status": "LINKED",
                               "record_type": forecast["record_type"],
