@@ -34,4 +34,10 @@ def audit_scenario_forecast_consistency(*,as_of,decisions,scenarios,forecasts):
   except Exception:issues.append("FORECAST_TIMESTAMP_INVALID");continue
   sid=f.get("scenario",{}).get("scenario_id") if isinstance(f.get("scenario"),dict) else None
   if sid and sid not in sm:issues.append({"type":"SCENARIO_NOT_IN_SUPPLIED_SET","forecast_id":f.get("forecast_id"),"scenario_id":sid})
- return {"schema_version":"scenario-forecast-consistency/0.1.0","status":"PASS" if not issues else "REVIEW_REQUIRED","as_of":as_of,"visible_decision_count":len(visible),"visible_forecast_count":sum(1 for f in forecasts if isinstance(f,dict) and f.get("issued_at") and _dt(f["issued_at"])<=cutoff),"issues":issues,"execution_authorized":False,"limitations":["Checks supplied records and links only; not a strategy validation or profitability estimate."]}
+ visible_forecasts=0
+ for f in forecasts:
+  if not isinstance(f,dict):continue
+  try:
+   if _dt(f.get("issued_at"))<=cutoff:visible_forecasts+=1
+  except Exception:pass
+ return {"schema_version":"scenario-forecast-consistency/0.1.0","status":"PASS" if not issues else "REVIEW_REQUIRED","as_of":as_of,"visible_decision_count":len(visible),"visible_forecast_count":visible_forecasts,"issues":issues,"execution_authorized":False,"limitations":["Checks supplied records and links only; not a strategy validation or profitability estimate."]}
