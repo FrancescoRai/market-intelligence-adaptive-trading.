@@ -3302,3 +3302,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Guard non stima il margine del candidate trade, non è daily-loss/drawdown/correlation control e non abilita ordini.
 - Test authored: pass, cap usage, free-margin/margin-level breach, stale/malformed values. NOT EXECUTED.
 - Commits: modulo 1a28af2aa2c4bf61a88f3939633f1931cdc88561; pipeline 899226eadf9022616e1018db8e4ead18a04eb398; test 44d48e3d17fb9bea79c8ec552c43b2f0a4cd4a7f.
+
+
+## A-243 — Daily equity loss guard (26 novembre 2026)
+- Implementato `daily_loss_risk_guard.py`: confronto equity corrente con snapshot baseline di sessione/giornata, percentuale e opzionale soglia monetaria; blocco fail-closed per snapshot invalidi/stale, scope broker/server/account mismatch, data UTC mismatch e policy invalide.
+- Integrato optional nel candidate-risk pipeline: configurato senza baseline produce blocco; report espone `daily_loss_review`. `execution_authorized` resta false.
+- Test regression aggiunti per soglia percentuale, breach, data baseline mismatch e limite monetario. NON ESEGUITI.
+- Limite: baseline deve essere acquisita e mantenuta dal runtime/account workflow; non è automatizzata né convalidata sul terminale broker. La guardia è review-only, non sostituisce circuit breaker né session timezone broker.
+- Commit runtime: `76d671e1da6ae603ad9f7798e988ac38c294b1a3`; pipeline `31977db6ebbed89e71ab8f709b6632804d9f68d8` e fix `92aab92b5ef0ea3c7fad28483565d3a4a53498fc`; test `b0ff5427b354b4af2a9ce96801af85edff216d76`.
+- Prossimo: integrare baseline capture/session rollover con persistence auditabile, poi drawdown e projected exposure (solo input verificati).
