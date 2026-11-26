@@ -70,7 +70,7 @@ def persist_review_report(report,root):
  if not isinstance(report,dict) or not isinstance(report.get("report_hash"),str): raise ValueError("report hash required")
  body=dict(report);expected=body.pop("report_hash")
  if hashlib.sha256(_canonical(body).encode()).hexdigest()!=expected: raise ValueError("report hash mismatch")
- p=Path(root)/("review-"+expected+".json");p.parent.mkdir(parents=True,exist_ok=True);encoded=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\\n"
+ p=Path(root)/("review-"+expected+".json");p.parent.mkdir(parents=True,exist_ok=True);encoded=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
  if p.exists():
   if p.read_text(encoding="utf-8")!=encoded: raise RuntimeError("content-address collision or tampering")
   return {"path":str(p),"report_hash":expected,"created":False,"immutable":True}
