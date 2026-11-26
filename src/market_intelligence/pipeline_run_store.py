@@ -159,9 +159,9 @@ def _checkpoint_unlocked(path, phase, status, details=None):
     state = read_run_state(path)
     if state["status"] in TERMINAL:
         raise ValueError("run is terminal")
-    entry = {"phase": phase, "status": status, "at": _utc(), "details": details or {}}
-    if not isinstance(entry["details"], dict):
+    if details is not None and not isinstance(details, dict):
         raise ValueError("checkpoint details must be object")
+    entry = {"phase": phase, "status": status, "at": _utc(), "details": {} if details is None else details}
     state["checkpoints"].append(entry)
     state["status"] = "FAILED" if status == "FAILED" else ("COMPLETED" if status == "COMPLETED" else "RUNNING")
     state["updated_at"] = entry["at"]
