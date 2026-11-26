@@ -3675,3 +3675,14 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit: `d4b40647c77cbef38e8c686bb9ccddadc2fc27ec`, `330c16e440564b42bc33a4a81561e1daee5a3674`, `963ca5987db9607949b9e2a0f83c4202993f4418`.
 - Nessun test/runtime/backtest eseguito; nessuna CI/Actions; live/execution resta disabilitato.
 - Prossimo batch: wiring concreto hypothesis comparison nella review output, poi forecast per orizzonti e misurazione outcome, non altra documentazione architetturale.
+
+
+## 2026-11-26 — A-302 Review reasoning integration
+- `build_market_review(..., hypothesis_definitions=None)` ora integra opzionalmente il confronto delle ipotesi nella review, preservando output e fingerprint; test di integrazione aggiunto ma NON eseguito.
+- Commit: 3b720c0231ade515739cbf9eccb9ac812445bc5f; test commit 1532b63150755a4b16aa74062abbc93972a46507.
+
+## 2026-11-26 — A-303 Forecast Record Builder
+- Creato `forecast_record_builder.py`: trasforma scenario esplicito in record forecast immutable-ledger, con cutoff, horizon, evaluation rule closed-bar congelata e refs causali; persistenza usando ledger esistente.
+- Nessuna probabilità, entry, stop, target o autorizzazione; test aggiunto ma NON eseguito.
+- Documento `docs/48_A303_FORECAST_RECORD_BUILDER.md`; commit `dc2a88f5da7ef236d4daa8603cfecaed914fffb3`, test `d06bff8faba696469b3d22f18c7f6d20e12f6cfc`, fix cutoff `4ebcd7a74ff840f6aeaa1e45de07272a67f03491`, doc `b2d217b1c1fdb53d81405e6729b06dfdd08dcb6a`.
+- Static review only; no tests, runtime, backtest, broker or CI.
