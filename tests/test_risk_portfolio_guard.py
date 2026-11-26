@@ -43,3 +43,21 @@ def test_guard_requires_known_stop_loss_and_valid_position_record():
     r=assess_portfolio_exposure(snapshot([malformed]),sizing(),policy(),symbol="EURUSD")
     assert "EXISTING_POSITION_RECORD_INCOMPLETE" in r.reason_codes
     assert "EXISTING_POSITION_VOLUME_INVALID" in r.reason_codes
+
+def test_guard_detects_snapshot_position_count_mismatch():
+    snap=snapshot([pos("EURUSD","0.1")])
+    snap.positions_count=2
+    r=assess_portfolio_exposure(snap,sizing(),policy(),symbol="EURUSD")
+    assert "POSITION_COUNT_MISMATCH" in r.reason_codes
+    assert r.status=="BLOCKED"
+
+def test_guard_normalizes_symbol_case_for_exposure_aggregation():
+    r=assess_portfolio_exposure(snapshot([pos("eurusd","0.2")]),sizing("0.5"),policy(),symbol="EURUSD")
+    assert r.same_symbol_position_count==1
+    assert r.same_symbol_volume==Decimal("0.2")
+
+def test_guard_rejects_duplicate_position_tickets():
+    a=pos("EURUSD","0.1"); b=pos("GBPUSD","0.1")
+    a.ticket="same"; b.ticket="same"
+    r=assess_portfolio_exposure(snapshot([a,b]),sizing(),policy(),symbol="EURUSD")
+    assert "DUPLICATE_POSITION_TICKETS" in r.reason_codes
