@@ -39,12 +39,13 @@ def test_decision_memory_rejects_unavailable_forecast_link(tmp_path):
         record_decision(tmp_path,decision,forecast_root=tmp_path)
 
 
-def test_reconciliation_flags_duplicate_forecast_reference_and_maturity(tmp_path):
+def test_reconciliation_flags_duplicate_forecast_reference_and_maturity(tmp_path,monkeypatch):
     from market_intelligence.forecast_ledger import record_forecast
-    from market_intelligence.decision_memory import record_decision
+    import market_intelligence.decision_forecast_reconciliation as reconciliation
     record_forecast(tmp_path,_forecast())
-    decision=_decision("decision-duplicate",["forecast-1","forecast-1"])
-    record_decision(tmp_path,decision,forecast_root=tmp_path)
+    decision=_decision("decision-duplicate",["forecast-1"])
+    decision["forecast_refs"]=[{"forecast_id":"forecast-1"},{"forecast_id":"forecast-1"}]
+    monkeypatch.setattr(reconciliation,"list_decisions",lambda *args,**kwargs:[decision])
     report=build_decision_forecast_reconciliation(tmp_path,as_of="2026-01-01T11:30:00Z")
     assert report["matured_unevaluated_count"]==1
     assert report["lifecycle_counts"]["MATURED_UNEVALUATED"]==1
