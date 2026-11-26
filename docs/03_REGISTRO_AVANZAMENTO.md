@@ -3692,3 +3692,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Offline Parquet workflow ora sintetizza il market thesis con cutoff/scenario snapshot e persiste artefatto content-addressed, restituendo bias e quality class.
 - Corretto staticamente un problema di escaped newline nel thesis synthesis; NON convalidato tramite runtime.
 - Documento docs/49_A304_OFFLINE_THESIS_INTEGRATION.md; test/runtime non eseguiti.
+
+
+## 2026-11-26 — A-302 Market Outlook Engine
+- Creato `src/market_intelligence/market_outlook_engine.py`: outlook separato per horizon, associa timeframe, regime, evidenze, qualità, condizioni da monitorare e invalidazione.
+- Horizon senza evidenza: UNKNOWN; nessuna probabilità, target, entry o sizing inventato.
+- Test `tests/test_market_outlook_engine.py` e doc `docs/48_A302_MARKET_OUTLOOK_ENGINE.md` aggiunti, non eseguiti.
+- Commit: `a1001ab7fb9ef326e27968b6cfece1500d54adb7`, `0173a898e6314e94aaeba70398ea2a265808eed8`, `6b0deee79a30c4ecd81f6ee8318661f25d83a847`.
+- Solo static write/readback, nessun test/runtime/backtest. Live trading disabled.
