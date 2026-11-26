@@ -292,7 +292,8 @@ def build_market_state(
         "vwap_references": records(available_vwap, "available_at"),
         "bar_volume_profile": records(available_profile, "available_at", limit=200),
         "bar_range_tpo": records(available_tpo, "available_at", limit=200),
-        "initial_balance": records(available_initial_balance, "available_at", limit=50),\n        "initial_balance_extensions": records(available_initial_balance_extensions, "available_at", limit=200),
+        "initial_balance": records(available_initial_balance, "available_at", limit=50),
+        "initial_balance_extensions: records(available_initial_balance_extensions, "available_at", limit=200),
         "auction_context": auction_context or {"schema_version": "auction-context/0.1.0", "status": "NOT_CONFIGURED", "profiles": [], "value_migration": []},
         "evidence_graph": evidence_graph or {
             "schema_version": "evidence-graph/0.6.0", "node_count": 0,
@@ -344,7 +345,11 @@ def build_market_state(
                 and available_initial_balance.get("status", pd.Series(dtype=object)).ne("COMPLETE").any()
                 else []
             ),
-            *(\n                ["Initial Balance extensions are descriptive OHLC range reach measurements, not acceptance/rejection or trade signals."]\n                if not available_initial_balance_extensions.empty\n                else []\n            ),\n            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
+            *(
+                ["Initial Balance extensions are descriptive OHLC range reach measurements, not acceptance/rejection or trade signals."]
+                if not available_initial_balance_extensions.empty
+                else []
+            ),\n            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
                 if not available_initial_balance.empty
                 else []
             ),
