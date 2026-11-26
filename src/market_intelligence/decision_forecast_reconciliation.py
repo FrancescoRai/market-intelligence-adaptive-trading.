@@ -30,8 +30,10 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
             raise ValueError("as_of must include timezone")
         cutoff = parsed.astimezone(timezone.utc)
     forecast_lifecycle = []
+    outcome_cache = {}
     for forecast in forecasts:
         outcomes = load_outcomes(forecast_root, forecast["forecast_id"])
+        outcome_cache[forecast["forecast_id"]] = outcomes
         mature = cutoff is not None and cutoff.isoformat().replace("+00:00", "Z") >= forecast["horizon_end_at"]
         forecast_lifecycle.append({
             "forecast_id": forecast["forecast_id"],
@@ -77,7 +79,7 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
             if forecast_scenario_id and forecast_scenario_id not in decision_scenario_ids:
                 issues.append({"type": "SCENARIO_LINK_MISMATCH", "decision_id": decision["decision_id"],
                                "forecast_id": forecast_id, "scenario_id": forecast_scenario_id})
-            outcomes = load_outcomes(forecast_root, forecast_id)
+            outcomes = outcome_cache.get(forecast_id, [])
             row_links.append({"forecast_id": forecast_id, "status": "LINKED",
                               "record_type": forecast["record_type"],
                               "horizon_end_at": forecast["horizon_end_at"],
