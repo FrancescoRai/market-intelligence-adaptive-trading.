@@ -3166,3 +3166,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Il controller lifecycle include anche `build_forecast_quality_report(root, as_of=cutoff)`, con visibilità cutoff-aware, separazione forecast/no-trade e report descrittivo.
 - Test cutoff aggiornato; non eseguiti. Documentazione A-220.
 - Commit runtime `2c9172d76505e5b33253d8ba90fda86c368a0951`; test `d7061fe2002ec9457816c565274c60c15c4cffe2`; doc `12897dccbed2fb631e8bd234997a2b57a189664b`.
+
+
+## 2026-11-26 — A-221 Forecast Lifecycle: lock inter-process e state seal
+- Controller lifecycle ora acquisisce il lock inter-process già presente nel run store per serializzare processi concorrenti sul medesimo state file.
+- Checkpoint controller scritti con SHA-256 sul payload canonico; il resume valida il seal prima di accettare stato/checkpoint.
+- Persistenza resta atomic replace e resume fingerprint-bound; l'esecuzione outcome/ledger non è una transazione distribuita.
+- Commit runtime: e50f73a9890128dee322141d04f6c1e69b62d9e0.
+- Test/runtime non eseguiti; il lock condiviso e l'integrità sono modifiche staticamente implementate, non ancora convalidate in ambiente.
+- Prossimo lavoro: verificare e integrare il percorso decision/risk → pipeline → ledger → review, eliminando bridge manuali dove i contratti lo consentono.
