@@ -3522,3 +3522,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Reconciliation now filters decision records and forecast inventory by timezone-aware as_of; future-issued forecasts receive NOT_YET_ISSUED and are excluded from visible forecast count/orphan list.
 - Outcome visibility is cutoff-filtered by evaluated_at, not raw stored outcome history; lifecycle status and linked outcome summaries use visible versions only.
 - Regression test added for forecast issued after cutoff. Tests NOT EXECUTED.
+
+
+### A-283 — Issue taxonomy e instrument rollups
+- Reconciliation report agrega issue_counts per tipo e instrument_summary (decisioni, link presenti, link mancanti) per strumento.
+- Output pensato per dashboard e triage; read-only, nessuna deduzione operativa.
+- Regression assertion aggiunte; test NON eseguiti.
