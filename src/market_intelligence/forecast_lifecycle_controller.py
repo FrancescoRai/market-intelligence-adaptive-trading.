@@ -28,6 +28,23 @@ def _seal_state(payload):
     body["state_hash"]=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
     return body
 
+def _validate_state_jobs(entries):
+    """Reject malformed or ambiguous persisted job records before resume."""
+    allowed = {"RECORDED", "FAILED", "SKIPPED_NOT_MATURE"}
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("controller state job entries malformed")
+        fid, status, index = entry.get("forecast_id"), entry.get("status"), entry.get("index")
+        if not isinstance(fid, str) or not fid.strip() or status not in allowed:
+            raise ValueError("controller state job entries malformed")
+        if fid in seen:
+            raise ValueError("controller state contains duplicate forecast_id")
+        seen.add(fid)
+        if index is not None and (not isinstance(index, int) or isinstance(index, bool) or index < 0):
+            raise ValueError("controller state job index malformed")
+
+
 def _atomic_write(path, payload):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp")
@@ -66,7 +83,7 @@ def _run_forecast_lifecycle_controller_unlocked(ledger_root, jobs, *, as_of=None
         if not isinstance(claimed_hash,str) or _seal_state(state).get("state_hash")!=claimed_hash:
             raise ValueError("controller state integrity seal invalid")
         if state.get("fingerprint")!=fingerprint: raise ValueError("resume fingerprint mismatch")
-        if any(not isinstance(x,dict) or not isinstance(x.get("forecast_id"),str) or not isinstance(x.get("status"),str) for x in state["jobs"]): raise ValueError("controller state job entries malformed")
+        _validate_state_jobs(state["jobs"])
     else:
         state={"schema_version":"forecast-lifecycle-controller/0.1.0","fingerprint":fingerprint,"jobs":[],"created_at":cutoff}
     completed={x["forecast_id"]:x for x in state["jobs"] if x.get("status")=="RECORDED"}
