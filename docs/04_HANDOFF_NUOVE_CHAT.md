@@ -3488,3 +3488,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 ## A-252 — Circuit breaker review framework
 - Standalone deterministic review state machine implemented: OPEN/CLOSED, explicit trigger reason codes, sticky OPEN state and explicit manual reset semantics. Fail-safe on invalid state. Tests authored NOT EXECUTED.
 - Not wired to live execution (execution remains disabled); persistence, operator workflow and event source still pending.
+
+
+## A-253 — Return-window freshness correction
+- Correlation contract now checks recency of latest aligned return observation relative to decision time, preventing an envelope marked fresh from masking a stale return window. Regression test authored NOT EXECUTED.
