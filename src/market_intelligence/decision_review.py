@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from .market_state_scenario_adapter import evaluate_market_state_scenarios
 from .no_trade_gate import evaluate_no_trade_gate
-from .deterministic_risk import calculate_position_size\nfrom .snapshot_integrity import audit_market_state_snapshot
+from .deterministic_risk import calculate_position_size
+from .snapshot_integrity import audit_market_state_snapshot
 
 
 def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], quality_accepted: bool | None,
