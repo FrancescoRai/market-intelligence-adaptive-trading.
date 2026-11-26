@@ -3047,3 +3047,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Lifecycle latest-outcome and inventory ordering now compare parsed UTC-aware timestamps rather than relying on ISO lexical ordering.
 - Commits: analytics source b7241255cae0a958c9037a211906386ac7dbf1b2; regression test 6af637daaddf78fbcd7e634907157830056002c0; lifecycle UTC ordering afac8a33992ccab03783f15fe59a14b90ab5eb65.
 - Execution, risk approval and trading authorization remain absent.
+
+
+## A-204 — Pipeline lock separation (26 novembre 2026)
+- Identified lock-path collision: orchestration held the run-wide lock at the same path used by state mutation's nested lock acquisition, risking self-contention/deadlock.
+- Run-wide orchestration lock now uses a distinct `.run.lock` suffix; state store retains its own lock path for atomic checkpoint mutations.
+- This is a source-level correction; cross-platform runtime contention/crash tests still required on Windows and POSIX.
+- Commit: abe6e244bd731ee753d34e9d75615bac136a5164.
