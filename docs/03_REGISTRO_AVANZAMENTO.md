@@ -3498,3 +3498,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Decision Memory valida ora che il scenario_id presente nel Forecast Ledger sia incluso nei scenario_refs della decisione, quando il forecast contiene uno scenario identificato.
 - Il collegamento è exact-match; un forecast non collegato esplicitamente viene respinto, evitando riferimenti causali incompleti.
 - Regression test aggiunto per forecast scenario non dichiarato nelle scenario_refs. Test NON eseguito.
+
+
+### A-279 — Decision/Forecast reconciliation integrity checks
+- Report read-only now flags repeated forecast IDs within a decision and scenario ID mismatches between linked forecast and scenario_refs.
+- Duplicate refs are surfaced as a dedicated issue and duplicate row link instead of silently counted twice; scenario mismatches remain explicit issue entries.
+- Regression test authored for duplicate reference handling with a persisted forecast fixture. NOT EXECUTED.
