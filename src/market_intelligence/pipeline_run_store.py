@@ -107,8 +107,17 @@ def _create_or_resume_unlocked(path, run_id, config_fingerprint, *, resume=False
             raise FileExistsError("run state exists; explicit resume required")
         if state.get("run_id") != run_id or state.get("config_fingerprint") != config_fingerprint:
             raise ValueError("resume identity/config mismatch")
-        if state.get("status") in TERMINAL:
-            raise ValueError("terminal run cannot be resumed")
+        if state.get("status") == "COMPLETED":
+            raise ValueError("completed run cannot be resumed")
+        if state.get("status") == "FAILED":
+            state["status"] = "RUNNING"
+            state["updated_at"] = _utc()
+            state.setdefault("recovery_events", []).append({
+                "event": "RESUMED_FROM_FAILED",
+                "at": state["updated_at"],
+            })
+            state = _seal(state)
+            _atomic(p, state)
         return state
     state = _seal({
         "schema_version": SCHEMA, "run_id": run_id,
