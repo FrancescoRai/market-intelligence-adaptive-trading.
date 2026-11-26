@@ -3352,3 +3352,9 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Regression tests cover duplicate IDs, unknown status, and boolean index. Tests have not been executed in this environment.
 - Runtime commit: `3832b8645709ddbb974b2f45a847c4d8a6eb095d`; test commit: `74c06a00017bad3bb6e0f18e931c83591ff15dc6`; register commit `981fbdae02d2b1589f834c6d57c933d9f87af96`.
 - Continue forward with substantive integration work, avoiding repetitive audits of this area unless new defects arise.
+
+
+## A-226 — Pipeline checkpoint details validation
+- Checkpoint payload `details` is validated before state mutation; only `None` maps to an empty object. Falsy malformed payloads are rejected instead of silently normalized.
+- Added regression ensuring rejection leaves snapshot hash/checkpoints unchanged. Test not executed.
+- Runtime commit `261500f62526b99617d0ebb78602a737b5e96751`; test commit `02f38342eb5e6eb4c0ba09b45e937bc4dc3603d7`; register `d38b361d8712ce536de9dc1969dc6249121cdbaa`.
