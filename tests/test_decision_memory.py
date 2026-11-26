@@ -273,3 +273,22 @@ def test_memory_payload_tampering_is_detected(tmp_path):
     path.write_text(json.dumps(envelope), encoding="utf-8")
     with pytest.raises(DecisionMemoryError, match="hash mismatch"):
         load_decision(tmp_path, "dec_nas100_20261124_1300")
+
+
+def test_build_decision_from_risk_review_defers_blocked_review():
+    from market_intelligence.decision_memory import build_decision_from_risk_review
+    review={"classification":"BLOCKED","execution_authorized":False,"risk_review_summary":{"classification":"BLOCKED","component_statuses":{"sizing":"BLOCKED"},"blocked_components":["sizing"],"reason_codes":[]},"envelope_validation":{"status":"BLOCKED"}}
+    record=build_decision_from_risk_review(decision_id="bridge_test_001",instrument="EURUSD",decision_at="2026-11-24T13:00:00Z",recorded_at="2026-11-24T13:00:02Z",information_cutoff="2026-11-24T12:59:00Z",actor={"type":"SYSTEM","id":"risk-bridge"},rationale="Risk review bridge test",risk_review=review)
+    assert record["decision_type"]=="DEFER"
+    assert record["risk_assessment"]["status"]=="BLOCKED"
+    assert record["authorization"]["status"]=="NOT_REQUESTED"
+    assert record["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
+
+def test_build_decision_from_risk_review_never_marks_execution_authorized():
+    from market_intelligence.decision_memory import build_decision_from_risk_review
+    review={"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","component_statuses":{"sizing":"SIZED_CANDIDATE"},"blocked_components":[],"reason_codes":[]},"envelope_validation":{"status":"VALID_REVIEW_ENVELOPE"}}
+    record=build_decision_from_risk_review(decision_id="bridge_test_002",instrument="EURUSD",decision_at="2026-11-24T13:00:00Z",recorded_at="2026-11-24T13:00:02Z",information_cutoff="2026-11-24T12:59:00Z",actor={"type":"SYSTEM","id":"risk-bridge"},rationale="Risk review bridge test",risk_review=review)
+    assert record["decision_type"]=="TRADE_CANDIDATE"
+    assert record["risk_assessment"]["status"]=="ASSESSED"
+    assert record["authorization"]["status"]=="NOT_REQUESTED"
+    assert record["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
