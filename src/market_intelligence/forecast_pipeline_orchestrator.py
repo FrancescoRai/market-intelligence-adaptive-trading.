@@ -18,7 +18,7 @@ def _hash(value):
 def _cached(state, phase):
     for item in reversed(state.get("checkpoints",[])):
         if item.get("phase")==phase and item.get("status")=="COMPLETED":
-            return item.get("details",{}).get("result")
+            result=item.get("details",{}).get("result")\n            if isinstance(result,dict) and result.get("status")!="FAILED": return result\n            if isinstance(result,dict) and result.get("status")=="FAILED": return None\n            return result
     return None
 
 def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
