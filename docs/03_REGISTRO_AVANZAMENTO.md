@@ -3725,3 +3725,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Documentazione: `docs/49_A303_OFFLINE_CYCLE_REPAIR_AND_REASONING_COMPOSITION.md`.
 - Static review soltanto: test e runtime non eseguiti. Restano da verificare naming collection e graph schema reale.
 - Commit: `2aa316466137e381341451a76cbb50f3e1f5e3eb`, `f7be1f6554d1c1bd3d2ca4fd9c1b7fb45d415ae4`.
+
+
+## 2026-11-26 — A-304 Forecast Outcome Evaluator
+- Creato evaluator read-only del Forecast Ledger: seleziona barre chiuse locali entro il cutoff e horizon, applica la regola frozen threshold e produce candidati outcome senza persisterli automaticamente.
+- File: `src/market_intelligence/forecast_outcome_evaluator.py`; test contrattuali aggiunti ma non eseguiti; documentazione `docs/50_A304_FORECAST_OUTCOME_EVALUATOR.md`.
+- Limiti: threshold evaluation, non PnL/calibrazione; conservatività availability via timestamp next bar; test/runtime non eseguiti.
+- Commit: `8f5d2bebb84fbce6b9c216b1a55577847ba83728`.
