@@ -108,10 +108,19 @@ def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, a
     analytics=build_forecast_quality_report(root)
     from .pipeline_provenance import build_manifest
     provenance_inputs=[]
+    def add_provenance(role, raw):
+        if isinstance(raw,str):
+            p=Path(raw); p=(base/p).resolve() if not p.is_absolute() else p.resolve()
+            provenance_inputs.append({"role":role,"path":str(p)})
+    add_provenance("template_registry",cfg.get("template_registry"))
+    for job in cfg.get("freeze_jobs",[]):
+        if isinstance(job,dict):
+            add_provenance("market_review",job.get("review"))
+            add_provenance("forecast_template",job.get("template"))
+    for job in cfg.get("outcome_jobs",[]):
+        if isinstance(job,dict): add_provenance("outcome_bars",job.get("bars_csv"))
     for entry in cfg.get("provenance_inputs",[]):
-        if isinstance(entry,dict) and isinstance(entry.get("path"),str):
-            p=Path(entry["path"]); p=(base/p).resolve() if not p.is_absolute() else p.resolve()
-            provenance_inputs.append({"role":entry.get("role","input"),"path":str(p)})
+        if isinstance(entry,dict): add_provenance(entry.get("role","input"),entry.get("path"))
     provenance=build_manifest(run_id=run_id,config_path=config_path,inputs=provenance_inputs)
     body={"schema_version":"forecast-pipeline-report/0.1.0","config_path":str(config_path),"provenance_manifest":provenance,
       "as_of":cutoff,"freeze_jobs":freeze_results,"outcome_jobs":outcomes,
