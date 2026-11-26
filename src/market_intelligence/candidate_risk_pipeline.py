@@ -19,8 +19,11 @@ def assess_candidate_risk(
     risk_reference_store_path: str|None=None,capture_daily_baseline_if_missing: bool=False,
     transaction_cost_policy: TransactionCostPolicy|None=None,quote_snapshot: Any=None,
     correlation_policy: CorrelationPolicy|None=None,correlation_snapshot: CorrelationDataSnapshot|None=None,
-    correlation_decision_at: str|None=None,\n    circuit_breaker_events: tuple[str,...]=(),circuit_breaker_previous_state: str="CLOSED",circuit_breaker_manual_reset: bool=False,
-    aggregate_risk_instruments: dict|None=None,aggregate_risk_limit: Any=None,\n    projected_margin_policy: Any=None,candidate_margin_requirement: Any=None,margin_calculation_basis: str="unknown",\n    audit_path: str|None=None,recorded_at: str|None=None,
+    correlation_decision_at: str|None=None,
+    circuit_breaker_events: tuple[str,...]=(),circuit_breaker_previous_state: str="CLOSED",circuit_breaker_manual_reset: bool=False,
+    aggregate_risk_instruments: dict|None=None,aggregate_risk_limit: Any=None,
+    projected_margin_policy: Any=None,candidate_margin_requirement: Any=None,margin_calculation_basis: str="unknown",
+    audit_path: str|None=None,recorded_at: str|None=None,
 )->dict:
     reference_store_errors=[];store_error_block=False
     if risk_reference_store_path is not None:
@@ -45,7 +48,9 @@ def assess_candidate_risk(
     if drawdown_policy is not None and high_water_snapshot is None:
         drawdown=DrawdownResult("BLOCKED",("HIGH_WATER_SNAPSHOT_REQUIRED",),None,getattr(account,"equity",None),None,None,None,getattr(getattr(account,"envelope",None),"snapshot_id",None))
     transaction_cost=assess_transaction_cost(quote_snapshot,transaction_cost_policy)
-    correlation=review_point_in_time_correlation(correlation_snapshot,correlation_policy,decision_at=correlation_decision_at or recorded_at) if correlation_policy is not None else None\n    from .circuit_breaker_review import assess_circuit_breaker,CircuitBreakerPolicy\n    circuit_breaker=assess_circuit_breaker(events=circuit_breaker_events,policy=CircuitBreakerPolicy(),previous_state=circuit_breaker_previous_state,manual_reset=circuit_breaker_manual_reset)
+    correlation=review_point_in_time_correlation(correlation_snapshot,correlation_policy,decision_at=correlation_decision_at or recorded_at) if correlation_policy is not None else None
+    from .circuit_breaker_review import assess_circuit_breaker,CircuitBreakerPolicy
+    circuit_breaker=assess_circuit_breaker(events=circuit_breaker_events,policy=CircuitBreakerPolicy(),previous_state=circuit_breaker_previous_state,manual_reset=circuit_breaker_manual_reset)
     aggregate_risk=None
     if aggregate_risk_instruments is not None:
         from .aggregate_stop_risk import assess_aggregate_stop_risk
@@ -59,7 +64,10 @@ def assess_candidate_risk(
       or (daily_loss is not None and daily_loss.status!="PASS_DAILY_LOSS_REVIEW")
       or (drawdown is not None and drawdown.status!="PASS_DRAWDOWN_REVIEW")
       or (transaction_cost is not None and transaction_cost.status!="PASS_TRANSACTION_COST_REVIEW")
-      or (correlation is not None and correlation.get("status") not in {"NO_HIGH_CORRELATION_PAIRS"})\n      or circuit_breaker.state=="OPEN"\n      or (aggregate_risk is not None and aggregate_risk.status!="PASS_FOR_RISK_REVIEW")\n      or (projected_margin is not None and projected_margin.status!="PASS_FOR_RISK_REVIEW"))
+      or (correlation is not None and correlation.get("status") not in {"NO_HIGH_CORRELATION_PAIRS"})
+      or circuit_breaker.state=="OPEN"
+      or (aggregate_risk is not None and aggregate_risk.status!="PASS_FOR_RISK_REVIEW")
+      or (projected_margin is not None and projected_margin.status!="PASS_FOR_RISK_REVIEW"))
     result={"schema_version":"candidate-risk-review/0.3.0","classification":"BLOCKED" if blocked else "PASS_FOR_RISK_REVIEW",
       "sizing":asdict(sizing),"portfolio_exposure":asdict(portfolio),
       "account_state_review":asdict(account_state) if account_state is not None else None,
