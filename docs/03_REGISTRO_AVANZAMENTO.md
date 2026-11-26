@@ -3404,3 +3404,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-259 — Open-position risk reference correction
 - Aggregate existing-position stop risk now measures from current mark (`price_current`) to stop, rather than original entry price, so output represents remaining stop distance more closely. Regression fixture updated accordingly. Tests NOT EXECUTED.
+
+
+## A-260 — Circuit breaker persisted-state read integration
+- Pipeline accepts an explicit circuit-breaker ledger path, reads last validated state and applies it to review. Missing/corrupt ledger reports fail-safe OPEN and reason codes; state is surfaced in result. Pipeline does not automatically write or reset ledger state, requiring external operator workflow. Tests NOT EXECUTED.
