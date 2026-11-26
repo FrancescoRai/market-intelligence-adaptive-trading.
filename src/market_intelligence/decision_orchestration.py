@@ -12,6 +12,6 @@ def run_decision_orchestration(*,as_of,decision,scenario,forecast,risk,integrity
   rec=build_decision_forecast_reconciliation(reconciliation_roots.get("memory_root"),forecast_root=reconciliation_roots.get("forecast_root"),as_of=as_of)
  blockers=list(gate["blockers"])
  if op["status"]!="PASS":blockers.append("OPERATIONAL_INTEGRITY_FAIL")
- if rec and rec.get("status") not in {"PASS","CLEAN"}: blockers.append("LEDGER_RECONCILIATION_REVIEW")
+ if rec and (rec.get("status") != "RECONCILED" or rec.get("issue_count", 0) > 0): blockers.append("LEDGER_RECONCILIATION_REVIEW")
  status="BLOCKED" if blockers else "REVIEW_REQUIRED"
  return {"schema_version":"decision-orchestration/0.1.0","status":status,"as_of":as_of,"gate":gate,"operational_integrity":op,"reconciliation":rec,"blockers":sorted(set(blockers)),"execution_authorized":False,"order_submission_allowed":False,"limitations":["Orchestrates provided artifacts only; no live data refresh, order, or autonomous trade decision."]}
