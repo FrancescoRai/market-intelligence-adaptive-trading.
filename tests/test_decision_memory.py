@@ -292,3 +292,15 @@ def test_build_decision_from_risk_review_never_marks_execution_authorized():
     assert record["risk_assessment"]["status"]=="ASSESSED"
     assert record["authorization"]["status"]=="NOT_REQUESTED"
     assert record["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
+
+
+def test_record_risk_review_decision_persists_and_reads_back(tmp_path):
+    from market_intelligence.decision_memory import record_risk_review_decision
+    review={"classification":"BLOCKED","execution_authorized":False,"risk_review_summary":{"classification":"BLOCKED","component_statuses":{"sizing":"BLOCKED"},"blocked_components":["sizing"],"reason_codes":[]},"envelope_validation":{"status":"BLOCKED"}}
+    result=record_risk_review_decision(tmp_path,decision_id="bridge_persist_001",instrument="EURUSD",decision_at="2026-11-24T13:00:00Z",recorded_at="2026-11-24T13:00:02Z",information_cutoff="2026-11-24T12:59:00Z",actor={"type":"SYSTEM","id":"risk-bridge"},rationale="Persist risk review bridge",risk_review=review)
+    assert result["status"]=="RECORDED_AND_READ_BACK"
+    assert result["decision_type"]=="DEFER"
+    assert result["risk_status"]=="BLOCKED"
+    assert result["authorization_status"]=="NOT_REQUESTED"
+    assert result["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
+    assert result["path"]
