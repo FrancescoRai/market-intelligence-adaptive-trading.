@@ -3442,3 +3442,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ### A-270 — Contract edge-case regression expansion
 - Added additional test coverage source for inverse FX conversion/provenance, future FX timestamps, nonpositive FX rates, malformed volume grid and incomplete broker identity.
 - Test code authored only. NOT EXECUTED; no runtime conclusions.
+
+
+## A-271 — Candidate Risk Pipeline integration: profile, FX, broker metadata (26 novembre 2026)
+- Wired optional Risk Configuration Profile validation into pipeline; explicitly supplied profile, approval reference, and account scope required to evaluate it; failing profile review blocks the review envelope.
+- Optional native currency exposure plus FX snapshot inputs are now reviewed through the conversion contract, including freshness/provenance and fail-closed incomplete conversion. Optional broker metadata input now validated and integrated into classification/component summary.
+- Output exposes all three review objects, component statuses, reason codes and blocked classification; execution_authorized remains false.
+- Added pipeline regressions for missing required profile control, valid FX conversion provenance, and broker metadata integration. Tests authored but NOT EXECUTED; no runtime verification.
+- Static read-back verified pipeline source after write. Continue expanding integrated controls and test/validation capability; live broker and execution remain disabled.
