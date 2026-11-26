@@ -26,11 +26,18 @@ class CircuitBreakerStore:
   try:
    lines=self.path.read_text(encoding="utf-8").splitlines()
    if not lines:raise ValueError("empty ledger")
-   last=json.loads(lines[-1]); checksum=last.pop("checksum",None)
-   if checksum!=_hash(last):raise ValueError("checksum")
-   if last.get("state") not in {"OPEN","CLOSED"}:raise ValueError("state")
-   last["checksum"]=checksum;return last
-  except Exception as e:return {"state":"OPEN","reason_codes":["LEDGER_CORRUPT"],"fail_safe":True,"sequence":0}
+   expected=1;last=None
+   for line in lines:
+    record=json.loads(line);checksum=record.pop("checksum",None)
+    if checksum!=_hash(record):raise ValueError("checksum")
+    if record.get("sequence")!=expected:raise ValueError("sequence")
+    if record.get("schema_version")!=1 or record.get("state") not in {"OPEN","CLOSED"}:raise ValueError("schema/state")
+    _utc(record.get("recorded_at"))
+    if not isinstance(record.get("reason_codes"),list):raise ValueError("reasons")
+    record["checksum"]=checksum;last=record;expected+=1
+   return last
+  except Exception:
+   return {"state":"OPEN","reason_codes":["LEDGER_CORRUPT"],"fail_safe":True,"sequence":0}
  def append(self,*,state,reason_codes,recorded_at,operator_reference=None):
   if state not in {"OPEN","CLOSED"}:raise CircuitBreakerStoreError("invalid state")
   stamp=_utc(recorded_at)
