@@ -2863,3 +2863,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit runtime: 443f41778e9f9505906992497eb01855762f4cac.
 - Commit test: 12ec4ad1a28d5704a1425538d3e2768c5418c60d.
 - Readback statico; test non eseguiti.
+
+
+## 2026-11-26 — A-182 Forecast Lifecycle runtime
+- Nuovo modulo `src/market_intelligence/forecast_lifecycle.py`: inventario cutoff-aware del ciclo forecast.
+- Classifica record: NOT_YET_ISSUED, HORIZON_OPEN, AWAITING_EVALUATION, EVALUATED; mantiene outcome latest/version count senza mutare il ledger.
+- CLI `forecast-lifecycle` con `--as-of` e `--output` opzionali, output JSON atomicamente scritto.
+- Nuovi test `tests/test_forecast_lifecycle.py` per cutoff e stati.
+- Commit runtime modulo: 551004f63cc3f950af0dd85346dbc119866a7a56; CLI: dd168256da1eaa403c299db623df395e22987903; test: 4547360a3482be345ea4ca78552c66f778ca4a9b.
+- Readback statico, test non eseguiti.
+- Questa implementazione inventaria lifecycle, non simula esecuzione, P&L o autorizzazione.
