@@ -53,3 +53,46 @@ def test_features_reject_invalid_ohlc_input():
     frame.loc[1, "high"] = -1
     with pytest.raises(ValueError, match="High is below low"):
         compute_quantitative_features(frame)
+
+
+def test_feature_availability_is_next_observed_bar_and_last_row_unavailable():
+    features, _ = compute_quantitative_features(
+        bars([10, 11, 12, 11, 13, 12]), swing_left=1, swing_right=1,
+        atr_period=2, volatility_period=2,
+    )
+    assert features.loc[0, "feature_available_at"] == features.loc[1, "time"]
+    assert pd.isna(features.loc[len(features)-1, "feature_available_at"])
+
+
+def test_added_candle_features_are_bounded_or_causal():
+    features, _ = compute_quantitative_features(
+        bars([10, 11, 12, 11, 13, 12, 14, 13]), swing_left=1, swing_right=1,
+        atr_period=2, volatility_period=2,
+    )
+    assert "upper_wick" in features
+    assert "lower_wick" in features
+    assert features["close_location_in_range"].dropna().between(0, 1).all()
+    assert features["body_to_range"].dropna().between(0, 1).all()
+    assert features["directional_efficiency_2"].dropna().between(0, 1).all()
+    assert features["feature_version"].eq("quant-features/0.2.0").all()
+
+
+def test_feature_engine_rejects_non_finite_and_non_positive_prices():
+    frame = bars([1, 2, 3, 4])
+    frame.loc[2, "close"] = float("inf")
+    with pytest.raises(ValueError, match="Non-finite"):
+        compute_quantitative_features(frame)
+    frame = bars([1, 2, 3, 4])
+    frame.loc[2, "close"] = 0
+    with pytest.raises(ValueError, match="positive"):
+        compute_quantitative_features(frame)
+
+
+def test_volume_features_are_optional_and_validated():
+    frame = bars([10, 11, 12, 11, 13, 12])
+    frame["volume"] = [10, 20, 15, 30, 25, 40]
+    features, _ = compute_quantitative_features(frame, atr_period=2, volatility_period=2)
+    assert "volume_ratio" in features
+    frame.loc[2, "volume"] = -1
+    with pytest.raises(ValueError, match="non-negative"):
+        compute_quantitative_features(frame, atr_period=2, volatility_period=2)
