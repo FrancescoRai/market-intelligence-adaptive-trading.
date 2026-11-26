@@ -40,3 +40,9 @@ def test_rejects_unknown_package_and_criterion():
             pass
         else:
             raise AssertionError("invalid evidence input should be rejected")
+
+
+def test_readiness_supports_generator_package_input():
+    packages = (p for p in (WorkPackage("g", "TEST", "G", (), ("criterion",)),))
+    report = evaluate_readiness({}, packages)
+    assert report["package_count"] == 1
