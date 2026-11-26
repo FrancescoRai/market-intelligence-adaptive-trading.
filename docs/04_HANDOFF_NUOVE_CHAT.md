@@ -3259,3 +3259,7 @@ Static corrections published directly to main: Market Review coverage metadata v
 
 ## Handoff — A-185 bridge
 Implementato il congelamento forecast da Market Review eleggibile e template esplicito, con writer immutabile già esistente. Comando: `miat freeze-review-forecast --review <review.json> --template <template.json>`. Il flusso richiede coverage pulita, assessment-ready e uno scenario ACTIVE. Prossimo sprint: collegare output del review snapshot a template validation/registry, outcome evaluator e pipeline causale; consolidare CLI e test execution su Windows. Non abilitare ordini live.
+
+
+## Handoff — A-186
+Batch outcome evaluation collegato al Forecast Ledger: jobs JSON con forecast_id, CSV locale e cutoff valutazione. Comando `miat evaluate-outcome-batch --jobs jobs.json`. Job isolati, outcome append-only, nessuna acquisition o execution. Prossimo: pipeline orchestrator con template registry, review → freeze → outcome e rollup, causal archive checks e integrazione Windows/MT5 read-only. Test ancora da eseguire localmente.
