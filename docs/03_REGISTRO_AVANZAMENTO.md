@@ -2821,3 +2821,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Changes published directly to main: market_review.py commit 848d481b341b9a14d63db6c11255306db7ab6198; causal replay tests d016ae09be1702bfed238a1e9deb4301014910b0; paper metric tests 2529eaad78b89bf44d85b9ef15524f42f651798c; CLI repairs (partial batch) 4e310dc3c74c5d031141acfa37ac834fea42c05b.
 - Status: code edits published; tests not executed; full compileall/pytest collection/lint/CLI import not verified. Further CLI anomalies may remain.
 - Immediate next: inspect all malformed source locations and restore compile/test baseline; avoid new feature work until baseline gates pass.
+
+
+## A-175/A-176 — Market Review coverage hardening (2026-11-26)
+- Riparata la funzione `_review_coverage`: rimosso il residuo sintattico della newline letterale e la variabile non definita `malformed_coverage_metadata`; normalizzazione e conteggio coverage conservati.
+- Metadata missing-timeframes e missing-graph-timeframes devono essere liste di stringhe; schema malformato genera `INVALID_COVERAGE_METADATA` e status `BLOCKED` (fail-closed).
+- Evidenze con `available_at` non valido o post-cutoff, node ID mancanti/duplicati e graph vuoto restano flagged/blocking secondo il report.
+- Test aggiornati per comportamento fail-closed post-cutoff e metadata graph malformati. TEST AUTHORED, NOT EXECUTED (clone locale/runtime indisponibile).
+- Commit runtime: d88ebe0bece6b728d41435921a6aa433401a1b83; commit test: efae8778a70f68208df8931f8445bd5e9b6c828e.
+- Nessun Risk approval, execution o live autorizzato. Next: verificare CLI/collection/syntax nel runtime locale, quindi espandere il flusso snapshot/review con integrazione e causal testing.
