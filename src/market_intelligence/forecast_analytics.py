@@ -46,6 +46,10 @@ def build_forecast_quality_report(ledger_root: str | Path, *, as_of: str | None 
     record_type_counts: dict[str, int] = {}
     record_type_outcome_counts: dict[str, dict[str, int]] = {}
 
+    if cutoff is not None:
+        forecasts = [forecast for forecast in forecasts
+            if _cutoff(forecast["issued_at"]) <= cutoff]
+
     for forecast in forecasts:
         record_type = forecast.get("record_type", "UNKNOWN")
         record_type_counts[record_type] = record_type_counts.get(record_type, 0) + 1
@@ -152,6 +156,7 @@ def build_forecast_quality_report(ledger_root: str | Path, *, as_of: str | None 
         "limitations": ["Observed condition match fractions are descriptive frequencies, not predictive probabilities.",
             "FORECAST and NO_TRADE groups are kept separate; NO_TRADE condition outcomes are not decision-quality labels.",
             "No trade entries, exits, P&L, costs, spread, slippage, drawdown or expectancy are calculated.",
+            "Forecast records issued after the cutoff are excluded from the report; latest visible outcome contributes.",
             "Only latest outcome visible at cutoff contributes; all immutable outcome versions remain stored.",
             "Calibration, causal performance attribution and out-of-sample validation are not implemented."],
     }
