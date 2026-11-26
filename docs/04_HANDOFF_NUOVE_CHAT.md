@@ -3412,3 +3412,7 @@ Added `market_review_aggregate.py`, CLI command `market-review-aggregate`, and t
 
 ## A-240 — Portfolio guard aggregate volume cap
 Added optional `max_total_open_volume` to portfolio exposure policy; reports existing and post-candidate aggregate volume and blocks over-limit or malformed cap. Existing policies remain compatible when omitted. Tests authored, NOT EXECUTED. Lot volume cap is not a substitute for monetary/correlation/margin risk.
+
+
+## Handoff A-241
+Portfolio guard aggiornata: validation-first aggregation; invalid Decimal volume (non-finite/<=0) blocca e invalida i rollup, evitando totali parziali. Regression test added, NOT EXECUTED. Next batch deve avanzare verso risk review inputs monetari/account snapshot contract oppure integrazione risk/no-trade; no repetitive audits and no execution enablement.
