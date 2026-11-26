@@ -2788,3 +2788,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Review ora espone conteggi per source collection/timeframe, missing timeframe, nodi non validi, duplicati e post-cutoff.
 - Flag integrità severi (graph vuoto, nodi invalidi/duplicati, post-cutoff) portano BLOCKED; missing coverage porta REQUIRES_REVIEW. Nessun score o inferenza.
 - Test aggiunti (non eseguiti); runtime non verificato.
+
+- Correzione integrativa A-170: gate `EVIDENCE_INTEGRITY` è inserito nella briefing review-gates prima dell'assessment; coverage non `COVERAGE_REPORTED` blocca la readiness dell'assessment. Test aggiuntivo authored (non eseguito).
