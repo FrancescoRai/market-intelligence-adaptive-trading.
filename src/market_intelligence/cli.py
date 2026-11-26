@@ -2514,6 +2514,11 @@ def build_parser() -> argparse.ArgumentParser:
     freeze_review.add_argument("--review", required=True, help="Market Review JSON")
     freeze_review.add_argument("--template", required=True, help="Template forecast JSON")
     freeze_review.set_defaults(func=cmd_freeze_review_forecast)
+    pipeline = sub.add_parser("run-forecast-pipeline", help="Orchestra freeze, outcome, lifecycle e analytics da input espliciti")
+    pipeline.add_argument("--config", required=True)
+    pipeline.add_argument("--as-of", default=None)
+    pipeline.add_argument("--output", default=None)
+    pipeline.set_defaults(func=cmd_run_forecast_pipeline)
     return parser
 
 
@@ -2653,6 +2658,20 @@ def cmd_scenario_lifecycle(args):
     if args.output:
         target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(output+'\n',encoding='utf-8')
     print(output); return 0
+
+def cmd_run_forecast_pipeline(args: argparse.Namespace) -> int:
+    from .forecast_pipeline_orchestrator import run_forecast_pipeline
+    try:
+        settings.ensure_directories()
+        report=run_forecast_pipeline(args.config, settings.data_dir / "forecast_ledger", as_of=args.as_of)
+        output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
+        if args.output:
+            target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_text(output+"\\n",encoding="utf-8")
+        print(output); return 0
+    except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2,ensure_ascii=False),file=sys.stderr)
+        return 1
 
 def main() -> int:
     args = build_parser().parse_args()
