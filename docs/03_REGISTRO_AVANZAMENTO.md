@@ -2757,3 +2757,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test `tests/test_market_review.py` authored: composizione, status ACTIVE, output dossier/briefing e rejection future evidence. NON ESEGUITI localmente.
 - Doc `docs/115_A164_END_TO_END_MARKET_REVIEW_COMPOSITION.md`.
 - Non si duplica il calcolo dei moduli esistenti: il nuovo livello orchestra/compone. Il prossimo obiettivo è wiring runtime/CLI e prova locale MT5/replay.
+
+
+## 2026-11-26 — System capability blueprint (convergenza)
+- Documento 116 definisce il prodotto target: on-demand, daily, event surveillance, long horizon, replay, paper e guarded live futuro; workflow end-to-end; requisiti macro/news/intermarket/positioning/methodology; forecast discipline e gates G1-G10.
+- La roadmap è capability-based, non una lista di moduli da duplicare. Gates non si auto-approvano: file/test authored non equivalgono a runtime evidence.
