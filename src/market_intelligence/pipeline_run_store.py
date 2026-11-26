@@ -85,6 +85,26 @@ def read_run_state(path):
     expected = body.get("state_hash")
     if not isinstance(expected, str) or _seal(body)["state_hash"] != expected:
         raise ValueError("pipeline state integrity hash mismatch")
+    if not isinstance(body.get("run_id"), str) or not body["run_id"].strip():
+        raise ValueError("pipeline state run_id is invalid")
+    if body.get("status") not in {"RUNNING", "FAILED", "COMPLETED"}:
+        raise ValueError("pipeline state status is invalid")
+    fingerprint = body.get("config_fingerprint")
+    if not isinstance(fingerprint, str) or len(fingerprint) != 64:
+        raise ValueError("pipeline state config fingerprint is invalid")
+    try:
+        int(fingerprint, 16)
+    except ValueError:
+        raise ValueError("pipeline state config fingerprint is invalid") from None
+    if not isinstance(body.get("checkpoints"), list):
+        raise ValueError("pipeline state checkpoints must be a list")
+    for index, item in enumerate(body["checkpoints"]):
+        if not isinstance(item, dict) or not isinstance(item.get("phase"), str):
+            raise ValueError(f"pipeline checkpoint {index} is malformed")
+        if item.get("status") not in {"RUNNING", "COMPLETED", "FAILED", "SKIPPED"}:
+            raise ValueError(f"pipeline checkpoint {index} has invalid status")
+        if not isinstance(item.get("details", {}), dict):
+            raise ValueError(f"pipeline checkpoint {index} details must be an object")
     return body
 
 def create_or_resume(path, run_id, config_fingerprint, *, resume=False):
