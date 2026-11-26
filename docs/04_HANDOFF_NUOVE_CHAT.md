@@ -3730,3 +3730,7 @@ A-301 implementa `hypothesis_reasoning.py`: compara ipotesi definite esplicitame
 
 ## A-302 — Market Outlook Engine
 Creato outlook per orizzonti con evidenze per timeframe, condizioni di monitoraggio e invalidazione. Non inventa probabilità, target, entry o sizing; evidenza mancante = UNKNOWN. Test scritto non eseguito. Prossimo: rendere l'outlook parte del workflow operativo locale e collegare forecast/outcome.
+
+
+## A-303 — Unified Cognition Workflow
+Composizione review+thesis+outlook opzionale in singolo workflow read-only. Evitato deliberatamente passaggio di bundle scenario con schema non verificato alla thesis. Test non eseguiti; schema runtime ancora da validare. Prossimo: workflow locale end-to-end, output persistito e forecast ledger loop.
