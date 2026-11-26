@@ -96,7 +96,7 @@ def assess_candidate_risk(
       "circuit_breaker":circuit_breaker.state,
       "risk_reference_store":"BLOCKED" if store_error_block else ("NOT_CONFIGURED" if risk_reference_store_path is None else "PASS_FOR_RISK_REVIEW"),
     }
-    blocked_components=[name for name,status in component_statuses.items() if status not in {"NOT_CONFIGURED","PASS_FOR_RISK_REVIEW","PASS_ACCOUNT_STATE_REVIEW","PASS_DAILY_LOSS_REVIEW","PASS_DRAWDOWN_REVIEW","PASS_TRANSACTION_COST_REVIEW","NO_HIGH_CORRELATION_PAIRS","CLOSED"}]
+    blocked_components=[name for name,status in component_statuses.items() if status not in {"NOT_CONFIGURED","SIZED_CANDIDATE","PASS_FOR_RISK_REVIEW","PASS_ACCOUNT_STATE_REVIEW","PASS_DAILY_LOSS_REVIEW","PASS_DRAWDOWN_REVIEW","PASS_TRANSACTION_COST_REVIEW","NO_HIGH_CORRELATION_PAIRS","CLOSED"}]
     result["risk_review_summary"]={"schema_version":"risk-review-summary/0.1.0","classification":result["classification"],"component_statuses":component_statuses,"blocked_components":blocked_components,"configured_optional_controls":[name for name,status in component_statuses.items() if status!="NOT_CONFIGURED"],"execution_authorized":False}
     if audit_path is not None:
         from .risk_review_audit import append_risk_review
