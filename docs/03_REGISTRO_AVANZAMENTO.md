@@ -2935,3 +2935,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Tests `test_forecast_pipeline_resume.py` authored (fingerprint mismatch e terminal run), NON EXECUTED. Doc 125.
 - Limiti: stato locale, writer concorrenti non supportati; checkpoint non è transazione distribuita; recompute lifecycle/analytics al resume. Runtime Windows/pytest non validati.
 - Commits orchestrator `2d6aa9d263b52842aa4a1b51aebbb88961565afd`, retry failed `8d947dbf782756a2588c8f6c0211097c7db430c3`, CLI `6c501c3c19e07fda44572b1564a76c93cdbf777a`, test `c69e2abff7376c95883516d31f6d77c5c865449f`, doc `51559797e90dd46f524f4c6a7e2ec516930c51f6`.
+
+## A-191 — Provenance manifest pipeline (26 novembre 2026)
+- Nuovo `pipeline_provenance.py`: SHA-256 input files, config, dimensioni, ruolo e manifest hash.
+- Integrato in report orchestrator; automatizza raccolta registry, review, template, bars CSV, più input addizionali espliciti config.
+- Test authored, NON EXECUTED. Manifest hashes files presenti; missing paths sono riportati come missing senza hash.
+- Commit helper `49821ca2f1f5c090ccc37f54b1e4dd1401cd0519`; test `c9b7949d618fb808b09bf46f75b2933d2a6f92b`; doc `cb2945fc993c077e80fcf88de16e3e2338900fc4`; orchestrator integration `595633d140a5c50443f834d162e877058bb8a32e`; auto inputs `0e386452d35f52dc1e44339ba875692afa8b6924`; A-190 syntax repair `fc9b676c854dc1bf77df9e35a0e9513ccaa2ab74`.
