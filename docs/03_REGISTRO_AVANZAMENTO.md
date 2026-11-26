@@ -2951,3 +2951,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Temp file unique basato sul contenuto; flush/fsync file prima del replace; directory fsync best-effort dopo sostituzione.
 - Non è lock: writer concorrenti sulla stessa state file ancora non supportati.
 - Test authored, NOT EXECUTED. Commit module `73b78e2731578ba9990bf1918996fad884ede757`; test `adeb4172ca7cc17593a9f08f935d8dbb9301f72c`; doc `c4d1ad1f50e9f6d2219f769afb96591edd1df85c`.
+
+## A-194 — CLI provenance verification (26 novembre 2026)
+- CLI `verify-pipeline-provenance --manifest` controlla canonical manifest hash e re-hash dei file config/input; `--skip-files` limita la verifica all'integrità interna.
+- Exit code 0 verificato, 2 mismatch file, 1 errori input/manifest. Non è autenticazione della provenienza.
+- Tests authored, NOT EXECUTED. Commit CLI `e1906774146c95ef2ed55eca9a3698407c2cb23f`; tests `a6d6a34a66ad532d425a56f403766b010435b0f2`; doc `58fe974b1ddf169ddf6d6e77342324bffecae204`.
