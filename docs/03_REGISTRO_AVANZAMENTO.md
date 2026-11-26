@@ -3360,3 +3360,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Fail-closed classifications for invalid inputs, missing series, unequal lengths, inadequate sample and undefined correlation. Review-only; does not estimate causal exposure, portfolio VaR, hedge benefit, or authorize execution.
 - Test cases authored (positive/negative correlation, missing/length-mismatched/constant series and non-flagged pair); NOT EXECUTED in this session.
 - Integration limitation: framework is standalone pending a validated returns-data adapter and risk-pipeline contract; it must not be treated as a pipeline veto until wired with point-in-time data.
+
+
+## A-251 — Point-in-time correlation contract & pipeline integration (26 novembre 2026)
+- Added typed return observations/snapshot/policy contract. Validates timezone-aware timestamps, observations no later than decision time, strictly ordered observation series, timestamp alignment, snapshot quality/freshness, age policy and source provenance.
+- Pipeline correlation review is optional but policy-configured: absent/invalid snapshot, review-required correlated pair, or data-quality failure blocks the risk review; report retains diagnostic correlation results. Does not derive risk amounts from candidate sizing; supplied risk amounts must represent the intended portfolio/candidate context.
+- Tests authored for aligned valid data, future data, misaligned series and partial/stale envelope. NOT EXECUTED.
+- Risk limitation: no adapter producing trusted observations, risk aggregation semantics, correlation clustering or pipeline runtime test. Correlation gate remains a review-level fail-closed check when explicitly configured.
