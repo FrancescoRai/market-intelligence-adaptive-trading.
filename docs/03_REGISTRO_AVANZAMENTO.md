@@ -3400,3 +3400,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-258 — Pipeline source syntax repair after sequential integration
 - Read-back review detected escaped newline literals remaining in Python pipeline source after A-251/A-254/A-255/A-256 integration. Replaced literal escaped newline tokens with real line breaks and re-read source. Static read-back only; syntax/runtime not locally executed.
+
+
+## A-259 — Open-position risk reference correction
+- Aggregate existing-position stop risk now measures from current mark (`price_current`) to stop, rather than original entry price, so output represents remaining stop distance more closely. Regression fixture updated accordingly. Tests NOT EXECUTED.
