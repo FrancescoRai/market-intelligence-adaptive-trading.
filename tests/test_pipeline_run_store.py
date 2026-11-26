@@ -121,3 +121,25 @@ if __name__ == "__main__":
             p.write_text(json.dumps(malformed), encoding="utf-8")
             with self.assertRaises(ValueError):
                 read_run_state(p)
+
+    def test_read_state_rejects_checkpoint_without_timezone_timestamp(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "state.json"
+            create_or_resume(p, "r", FP)
+            state = read_run_state(p)
+            state["checkpoints"] = [{"phase": "worker", "status": "RUNNING", "at": "2026-11-26T12:00:00", "details": {}}]
+            state = run_store._seal(state)
+            p.write_text(json.dumps(state), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_run_state(p)
+
+    def test_read_state_rejects_blank_checkpoint_phase(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "state.json"
+            create_or_resume(p, "r", FP)
+            state = read_run_state(p)
+            state["checkpoints"] = [{"phase": " ", "status": "RUNNING", "at": "2026-11-26T12:00:00Z", "details": {}}]
+            state = run_store._seal(state)
+            p.write_text(json.dumps(state), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                read_run_state(p)
