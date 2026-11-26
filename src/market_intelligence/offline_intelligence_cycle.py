@@ -77,7 +77,8 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
     lineage = build_lineage_manifest(instrument=symbol, as_of=base["as_of"], artifacts=artifacts)
     checks = verify_lineage_manifest(lineage, verify_files=True)
     lineage_path = _persist(data / "offline_lineage" / safe_symbol, lineage["manifest_hash"], lineage)
-    outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))\n    packet = {"schema_version": "offline-intelligence-cycle/0.1.2", "instrument": symbol, "as_of": base["as_of"],
+    outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))
+    packet = {"schema_version": "offline-intelligence-cycle/0.1.2", "instrument": symbol, "as_of": base["as_of"],
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
               "scenarios": scenarios, "thesis": thesis, "outlook": outlook,
               "hypothesis_reasoning": reasoning, "persisted_outcome_review": outcome_review, "outlook_path": str(outlook_path),
