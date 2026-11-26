@@ -659,3 +659,11 @@ def test_market_review_local_cli_contract():
     assert parsed.func is cmd_market_review_local
     assert parsed.symbol == "XAUUSD"
     assert parsed.scenarios_config == "scenarios.json"
+
+
+def test_cli_registers_market_review_history():
+    from market_intelligence.cli import cmd_market_review_history, build_parser
+    parsed = build_parser().parse_args(["market-review-history", "--symbol", "XAUUSD", "--limit", "5"])
+    assert parsed.func is cmd_market_review_history
+    assert parsed.symbol == "XAUUSD"
+    assert parsed.limit == 5
