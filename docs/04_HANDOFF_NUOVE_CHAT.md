@@ -3453,3 +3453,11 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Tests authored NOT EXECUTED. Runtime/local Windows non verificato.
 - Commits: store 290e66816f2258bc3ff0b0a44fe92559176d38b; tests 4880b37a1e6fe209984a0936222562bfbc4a6bac; pipeline 353abd7deefc2ca0ea89b19d16e5f75cdebf3b05.
 - Limiti: UTC rollover non broker session, no multiprocess lock, nessuna execution authorization.
+
+
+## A-248 — Pipeline fail-closed defect repair
+- Repaired malformed escaped-newline source in candidate risk pipeline.
+- Reference-store integrity/read errors now force BLOCKED rather than merely being reported.
+- Added corrupt-reference-ledger regression test (not executed).
+- Commits: runtime 1cf6b681c3db8b6d8df3e4919c762f7eabf4ec44; test 07e2db03368c760eb28d9a4758e635aa8531bf3f.
+- Runtime and Windows validation remain unverified; execution_authorized remains false.
