@@ -66,3 +66,52 @@ def validate_ohlc(frame) -> QualityReport:
             errors.append(f"Mixed {column} values in one batch")
 
     return QualityReport(not errors, len(frame), tuple(errors), tuple(warnings))
+
+TIMEFRAME_SECONDS = {
+    "M1":60,"M2":120,"M3":180,"M4":240,"M5":300,"M6":360,"M10":600,
+    "M12":720,"M15":900,"M20":1200,"M30":1800,"H1":3600,"H2":7200,
+    "H3":10800,"H4":14400,"H6":21600,"H8":28800,"H12":43200,
+    "D1":86400,"W1":604800,"MN1":2592000,
+}
+
+@dataclass(frozen=True)
+class ContinuityReport:
+    timeframe: str
+    expected_seconds: int | None
+    rows: int
+    missing_intervals: int
+    largest_gap_seconds: int
+    gap_pairs: tuple[dict, ...]
+    warnings: tuple[str, ...]
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+def inspect_bar_continuity(frame, *, timeframe, max_gap_pairs=100):
+    """Report time gaps without assuming exchange calendars or synthesizing bars.
+
+    Weekend/session gaps are intentionally reported as gaps, not labeled corruption.
+    """
+    import pandas as pd
+    tf = str(timeframe).strip().upper()
+    seconds = TIMEFRAME_SECONDS.get(tf)
+    if seconds is None:
+        raise ValueError(f"unsupported timeframe: {tf}")
+    if max_gap_pairs < 0:
+        raise ValueError("max_gap_pairs must be non-negative")
+    if not hasattr(frame, "columns") or "time" not in frame.columns:
+        raise ValueError("frame requires time column")
+    if frame.empty:
+        return ContinuityReport(tf,seconds,0,0,0,(),("No bars to inspect",))
+    times=pd.to_datetime(frame["time"],utc=True,errors="coerce")
+    if times.isna().any(): raise ValueError("continuity inspection requires valid timestamps")
+    if times.duplicated().any(): raise ValueError("continuity inspection requires unique timestamps")
+    if not times.is_monotonic_increasing: raise ValueError("continuity inspection requires ascending timestamps")
+    diffs=times.diff().dropna()
+    gaps=diffs[diffs>pd.Timedelta(seconds=seconds)]
+    pairs=[]
+    for idx, delta in gaps.head(max_gap_pairs).items():
+        pairs.append({"previous_time":times.iloc[idx-1].isoformat(),"next_time":times.iloc[idx].isoformat(),"gap_seconds":int(delta.total_seconds()),"missing_intervals_estimate":max(0,int(round(delta.total_seconds()/seconds))-1)})
+    missing=sum(max(0,int(round(float(delta.total_seconds())/seconds))-1) for delta in gaps)
+    warnings=("Gaps may represent sessions, weekends, holidays, feed outages or missing bars; calendar-aware classification is not performed.",) if len(gaps) else ()
+    return ContinuityReport(tf,seconds,len(frame),missing,int(gaps.max().total_seconds()) if len(gaps) else 0,tuple(pairs),warnings)
