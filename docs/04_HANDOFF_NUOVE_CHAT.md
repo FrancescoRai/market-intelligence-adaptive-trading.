@@ -3705,3 +3705,7 @@ Il bridge unificato e i workflow MT5/offline Parquet sono stati sottoposti a con
 
 ## A-299 — Lineage checkpoint (26 novembre 2026)
 Nuovo `artifact_lineage.py`: manifest canonicalizzato/hashato che lega ID artifact, ruoli, percorsi, hash dei file, schema, timestamp e parent IDs; verifica file e hash. Test scritti ma non eseguiti. Il manifest non è ancora emesso automaticamente dai workflow; prossima attività integrarlo nella review end-to-end. Documento `docs/45_ARTIFACT_LINEAGE_MANIFEST_A299.md`. Nessun test GitHub/local, CI, runtime o live trading.
+
+
+## A-300 — Market thesis synthesis (26 novembre 2026)
+Prima layer cognitiva deterministica aggiunta: `market_thesis_synthesis.py` sintetizza stati timeframe causali, bias, conflitti, evidenze, lacune e scenario refs. Test/documentazione aggiunti ma non eseguiti. Non è forecast probabilistico calibrato e non integra ancora macro/news/intermarket/positioning/metodologie. Documento `docs/46_MARKET_THESIS_SYNTHESIS_A300.md`. Prossimo: collegare input multi-domain/evidence graph e forecasting probabilistico senza vendere questa sintesi come previsione.
