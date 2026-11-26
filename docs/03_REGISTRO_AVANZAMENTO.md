@@ -3204,3 +3204,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `checkpoint()` ora valida `details` prima di mutare/persistire lo stato; solo `None` viene normalizzato a `{}`. Payload falsy ma non-dict (es. lista vuota) non sono più silenziosamente convertiti.
 - Regression test verifica rejection e immutabilità dello snapshot in errore. Test non eseguito.
 - Commit runtime: `261500f62526b99617d0ebb78602a737b5e96751`; commit test: `02f38342eb5e6eb4c0ba09b45e937bc4dc3603d7`.
+
+
+## A-227 — Pipeline checkpoint record integrity validation (26 novembre 2026)
+- `read_run_state` ora valida struttura dei checkpoint oltre al seal: fase non vuota, timestamp ISO timezone-aware, details obbligatori come object e status ammesso. Fail-closed su payload structuralmente incoerenti anche se il seal è valido.
+- Due regressioni aggiunte per fase vuota e timestamp senza timezone.
+- Runtime commit `a2a912d294633098ab223752d43a2dbf228117e6`; test commit `1c4d8973caa96015eb40dc05be04f03c9b416c37`.
+- Test non eseguiti. Avanzamento runtime concreto, senza affermare validazione di esecuzione.
