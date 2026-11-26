@@ -100,3 +100,12 @@ def test_coverage_integrity_gate_blocks_assessment_readiness():
     assert report["coverage_integrity"]["status"] == "REQUIRES_REVIEW"
     assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
     assert any("EVIDENCE_INTEGRITY" in reason for reason in report["decision_assessment"]["reasons"])
+
+
+def test_review_blocks_malformed_missing_timeframe_metadata():
+    graph, definitions, context = _inputs()
+    context["missing_timeframes"] = "H4"
+    report = build_market_review(graph, definitions, context)
+    coverage = report["coverage_integrity"]
+    assert coverage["status"] == "BLOCKED"
+    assert "INVALID_COVERAGE_METADATA" in coverage["flags"]
