@@ -77,3 +77,40 @@ def document_status_summary(records: list[DocumentRecord]) -> dict:
         "not_yet_verified_count": len(records) - counts.get("VERIFIED", 0),
         "documents": [asdict(record) for record in records],
     }
+
+
+def validate_evidence_bundle(documents: list[DocumentRecord], evidence: list[KnowledgeEvidence]) -> dict:
+    """Validate cross-record integrity without interpreting source claims as signals."""
+    document_map: dict[str, DocumentRecord] = {}
+    for document in documents:
+        document.validate()
+        if document.document_id in document_map:
+            raise ValueError(f"duplicate document_id: {document.document_id}")
+        document_map[document.document_id] = document
+    evidence_ids: set[str] = set()
+    verified_count = 0
+    for item in evidence:
+        item.validate()
+        if not item.evidence_id.strip() or not item.concept_id.strip() or not item.text.strip():
+            raise ValueError("evidence ID, concept ID and text must be non-empty")
+        if item.evidence_id in evidence_ids:
+            raise ValueError(f"duplicate evidence_id: {item.evidence_id}")
+        evidence_ids.add(item.evidence_id)
+        document = document_map.get(item.document_id)
+        if document is None:
+            raise ValueError(f"evidence references unknown document: {item.document_id}")
+        if item.page_end > (document.page_count or item.page_end):
+            raise ValueError(f"evidence page range exceeds document: {item.evidence_id}")
+        if item.verified and document.status != "VERIFIED":
+            raise ValueError(f"verified evidence requires VERIFIED document: {item.evidence_id}")
+        if item.verified:
+            verified_count += 1
+    return {
+        "schema_version": "evidence-bundle-validation/0.1.0",
+        "document_count": len(document_map),
+        "evidence_count": len(evidence),
+        "verified_evidence_count": verified_count,
+        "valid": True,
+        "interpretation": "VALIDATED_REFERENTIAL_INTEGRITY_ONLY",
+        "operational_signal_authorized": False,
+    }
