@@ -3213,3 +3213,11 @@ Static corrections published directly to main: Market Review coverage metadata v
 - Test di regressione aggiunto per report coverage 50%, FORECAST CONDITION_MET e NO_TRADE pending; test authored, NOT EXECUTED.
 - Commit codice: ccc5dbd8d2320632381436b65f525853d10a71ca; test: 2e20cbad1970fec98e36717ca0f49dc588ccccc9.
 - Si continua in parallelo, senza rendere audit statico l'attività dominante: il prossimo batch mira a integrazione analytics/reporting e a capability nuove mantenendo i gates.
+
+
+## Ripresa operativa — 26 novembre 2026 (A-180)
+- Forecast analytics ampliati con rollup per instrument/timeframe, includendo record count, coverage outcome, condizione campionata, status e indeterminate.
+- Il grouping mantiene separate le coppie mercato/timeframe. I valori fraction null sono espliciti quando non c'è sample.
+- Commit: runtime 731abb810fa06c347f9092a34f383b36a3cb9299; test 0fffe11642fd9633af54e3bb18e87984d3c23044.
+- Test aggiunti ma non eseguiti; readback statico.
+- Continuare con implementazione concreta e integrazione, batch multi-stream; evitare audit laterali ripetitivi.
