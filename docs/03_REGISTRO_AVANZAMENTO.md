@@ -3605,3 +3605,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Recovery checkpoint audit: input vuoto produce UNKNOWN (non PASS vacuo); test scritto. Commit 07c38215da1432c92325fe3329be4cc5dc48902c; test 040c3c5419380107091fde58a7de1e60dd165e4c.
 - Nessun test eseguito (né GitHub né runtime remoto). Read-back GitHub statico soltanto.
 - Non ancora verificato: end-to-end con MT5/local data, causality in replay, runtime package, crash recovery reale, shadow session live-data. Paper/live execution rimangono non autorizzate.
+
+
+## Continuazione 26-11-2026 — CLI locale e gate shadow rinforzato
+- CLI `miat local-validate` registrato e runner local-validation reso invocabile senza parse conflict. Commit CLI 53bfba8611889193e045cdb634be43669b084f3c; runner cf3f1d8ecc898991a0beeb5df20aeacfea17ffa8; parse fix 5a12ba27157ba58ecd99bb63ae61d55069b023aa; test registration 4291f51a6105fed39d21c805e4524e5a58db5d69.
+- Shadow gate ora valida metric bounds, coverage [0,1], drawdown non negativo, thresholds espliciti e boolean numeric misuse. Commit bd82470e25adc09d105ae1d1bf9c32f0bf46499a; tests boundary 6ec6e93d82b62f5746b96a65d73394df683cf6f4.
+- Read-back GitHub dei file modificati. Nessuna esecuzione test o workflow.
