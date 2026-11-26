@@ -44,7 +44,7 @@ def run_offline_parquet_review(*, symbol: str, timeframes: tuple[str, ...] = ("M
     root = settings.data_dir / "offline_scenarios" / _safe_symbol(symbol)
     root.mkdir(parents=True, exist_ok=True)
     scen_path = root / (scenarios["bundle_hash"] + ".json")
-    encoded = json.dumps(scenarios, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    encoded = json.dumps(scenarios, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if scen_path.exists():
         if scen_path.read_text(encoding="utf-8") != encoded:
             raise FileExistsError("scenario snapshot collision or tampering")
