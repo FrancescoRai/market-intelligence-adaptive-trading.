@@ -2582,6 +2582,9 @@ def cmd_market_review_local(args: argparse.Namespace) -> int:
 
 def cmd_market_review_history(args: argparse.Namespace) -> int:
     """List persisted Market Reviews in chronological order, read-only."""
+    if args.limit < 0:
+        print("--limit cannot be negative", file=sys.stderr)
+        return 2
     safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
     root = settings.data_dir / "market_reviews" / safe_symbol
     if not root.exists():
