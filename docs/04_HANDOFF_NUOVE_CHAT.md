@@ -3546,3 +3546,6 @@ Unified reason-code normalization has been added to the risk review summary, ret
 
 ## Handoff A-266/A-268/A-269
 Added three standalone risk foundations: configuration profile validation, currency exposure FX conversion with explicit provenance/freshness, and broker metadata contract validation. These are not yet integrated into the candidate-risk pipeline or fed by live broker/provider adapters. Tests authored, NOT EXECUTED. Continue wiring carefully and add integration tests; no live execution.
+
+### Handoff A-270
+Edge-case regression tests now cover inverse FX conversion and snapshot provenance, future/nonpositive FX rates, non-integral broker volume grid and incomplete broker identity. These tests remain unexecuted. The new FX and broker contract modules are still standalone and not wired into candidate-risk assessment.
