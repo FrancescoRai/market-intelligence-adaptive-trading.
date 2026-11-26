@@ -1,0 +1,3 @@
+# A-303 — Unified cognition composition
+
+Composes existing Market Review (scenario and optional hypothesis comparison), thesis synthesis and optional horizon outlook into a single artifact. Caller supplies immutable context and evidence graph; timestamps/instrument must match. No fetching, live execution, risk approval or trading action. Outlook is optional and remains explicit NOT_CONFIGURED otherwise. Test authored but unexecuted; integration source contract requires local runtime validation.
