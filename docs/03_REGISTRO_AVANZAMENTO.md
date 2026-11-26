@@ -3143,3 +3143,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiunto per la costruzione dei link. Test non eseguiti.
 - File: `src/market_intelligence/decision_review_memory_adapter.py`, `src/market_intelligence/decision_review_memory_bundle.py`, `tests/test_decision_review_memory_adapter.py`, `docs/142_A215_DECISION_MEMORY_FORECAST_LINKS.md`.
 - Commit: runtime `8f1763eecd3fdc120a8201b61f721e9cddd05fd8`, bundle `27957fd622f0106d9047f4809e8bdcb96ee6173b`; test, documento e registro aggiornamenti in corso.
+
+- Commit test: `9c22150672b714f98da31db7d4b61345f4c8cbb8`; documento: `6e0ed36f79623d5cd89224c94ffb29a22a366a7a`; registro A-215: `f90d87e27ffc416128563350976fafc77a54fb3b`.
