@@ -50,15 +50,15 @@ class DecisionLifecycleStore:
   state="OPEN"; version=0; previous="GENESIS"; events=[]
   for row in rows:
    eid,v,typ,at,actor,reason,payload,prev,h=row
-   body={"event_id":eid,"decision_id":rows[0][0] if False else None,"version":v,"event_type":typ,"event_at":at,"actor":actor,"reason":reason,"payload":json.loads(payload),"prev_hash":prev}
-   # Hash body includes decision_id; retrieve via payload envelope below
-   envelope=json.loads(payload)
-   decision_id=envelope.pop("_decision_id",None)
-   body["decision_id"]=decision_id
+   original_payload=json.loads(payload)
+   envelope=dict(original_payload)
+   decision_id=envelope.get("_decision_id")
+   body={"event_id":eid,"decision_id":decision_id,"version":v,"event_type":typ,"event_at":at,"actor":actor,"reason":reason,"payload":original_payload,"prev_hash":prev}
    if v!=version+1 or prev!=previous:raise DecisionLifecycleError("event chain sequence/link integrity failure")
    if _seal(body)!=h:raise DecisionLifecycleError("event chain hash mismatch")
    new_state=envelope.get("state")
-   if new_state not in _STATES or new_state not in _ALLOWED[state]:raise DecisionLifecycleError("event transition invalid in stored history")
+   if new_state not in _STATES or (typ=="INITIALIZE" and v==1 and new_state!="OPEN") or (not (typ=="INITIALIZE" and v==1) and new_state not in _ALLOWED[state]):raise DecisionLifecycleError("event transition invalid in stored history")
+   envelope.pop("_decision_id",None)
    state=new_state;version=v;previous=h
    events.append({"event_id":eid,"version":v,"event_type":typ,"event_at":at,"actor":actor,"reason":reason,"payload":envelope,"event_hash":h})
   return {"decision_id":decision_id,"state":state,"version":version,"events":events,"latest_payload":events[-1]["payload"],"lifecycle_hash":previous,"execution_authorized":False}
