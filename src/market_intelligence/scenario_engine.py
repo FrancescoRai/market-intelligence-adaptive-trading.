@@ -100,6 +100,8 @@ def evaluate_scenarios(evidence_graph, definitions):
         for req in reqs:
             collection=req["source_collection"]; reqtf=req.get("timeframe")
             if is_mtf and not reqtf: raise ValueError("multi-timeframe required sources require explicit timeframe")
+            if not is_mtf and reqtf and _timeframe(reqtf)!=tfs[0]:
+                raise ValueError("single-timeframe required source timeframe mismatch")
             if is_mtf:
                 cov=evidence_graph.get("source_coverage_by_timeframe",{}).get(_timeframe(reqtf),{})
                 rows=cov.get(collection,{}).get("eligible_rows",0) if isinstance(cov,dict) else 0
@@ -120,6 +122,8 @@ def evaluate_scenarios(evidence_graph, definitions):
                 if not isinstance(field,str) or not field.strip(): raise ValueError(f"{kind} field required")
                 tf=_timeframe(rule["timeframe"]) if rule.get("timeframe") else (None if is_mtf else tfs[0])
                 if is_mtf and tf is None: raise ValueError("multi-timeframe conditions require an explicit timeframe")
+                if not is_mtf and tf and tf!=tfs[0]:
+                    raise ValueError("single-timeframe condition timeframe mismatch")
                 eligible=[n for n in nodes if n.get("source_collection")==collection and (tf is None or n.get("_tf")==tf)]
                 matches=[]
                 for n in eligible:
