@@ -22,7 +22,14 @@ def test_decision_memory_rejects_unavailable_forecast_link(tmp_path):
       "authorization":{"status":"NOT_REQUESTED"},"context_refs":{}
     }
     with pytest.raises(DecisionMemoryError):
-        record_decision(tmp_path,decision,forecast_root=tmp_path)
+        from market_intelligence.forecast_ledger import record_forecast
+    record_forecast(tmp_path,{
+      "forecast_id":"missing-forecast","record_type":"FORECAST","instrument":"EURUSD","timeframe":"M15",
+      "issued_at":"2026-01-01T09:59:00Z","information_cutoff":"2026-01-01T09:58:00Z",
+      "horizon_start_at":"2026-01-01T09:59:00Z","horizon_end_at":"2026-01-01T11:00:00Z",
+      "model_version":"test/1","scenario":{"scenario_id":"sc_1","hypothesis":"BULLISH","statement":"Test scenario","trigger":{"field":"close","operator":"gt","value":1},"invalidation":{"field":"close","operator":"lt","value":0.9}},
+      "evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"M15","field":"close","operator":"gt","threshold":1},"evidence_refs":[]})
+    record_decision(tmp_path,decision,forecast_root=tmp_path)
 
 def test_reconciliation_flags_duplicate_forecast_reference(tmp_path):
     from market_intelligence.decision_memory import record_decision
