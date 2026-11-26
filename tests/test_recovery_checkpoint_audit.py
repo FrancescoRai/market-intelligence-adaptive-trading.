@@ -12,3 +12,8 @@ def test_valid_checkpoint_audit_pass(tmp_path):
  checkpoint(p,"phase-one","COMPLETED",{"evidence":"test"})
  r=audit_recovery_checkpoints(state_paths=[p],expected_run_ids={str(p):"run-1"})
  assert r["status"]=="PASS" and r["items"][0]["phase_count"]==1 and r["read_only"]
+
+
+def test_empty_paths_unknown():
+ r=audit_recovery_checkpoints(state_paths=[])
+ assert r["status"]=="UNKNOWN" and "NO_CHECKPOINT_PATHS_SUPPLIED" in r["failures"]
