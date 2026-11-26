@@ -486,3 +486,7 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 
 ## Stato operativo reale del runtime
 - [Stato operativo runtime](docs/50_STATO_OPERATIVO_RUNTIME.md): panoramica delle capacità implementate, input/config necessari, workflow non ancora autonomi e sequenza smoke test locale. Non è una dichiarazione di test/runtime verificati.
+
+
+## Market Review Archive aggregation
+- `miat market-review-aggregate --symbol XAUUSD`: aggregates persisted review records descriptively, reports classifications, coverage and scenario status distributions, latest record and malformed archive entries; no edge or performance inference.
