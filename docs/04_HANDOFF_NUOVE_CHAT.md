@@ -3709,3 +3709,14 @@ Nuovo `artifact_lineage.py`: manifest canonicalizzato/hashato che lega ID artifa
 
 ## A-300 — Market thesis synthesis (26 novembre 2026)
 Prima layer cognitiva deterministica aggiunta: `market_thesis_synthesis.py` sintetizza stati timeframe causali, bias, conflitti, evidenze, lacune e scenario refs. Test/documentazione aggiunti ma non eseguiti. Non è forecast probabilistico calibrato e non integra ancora macro/news/intermarket/positioning/metodologie. Documento `docs/46_MARKET_THESIS_SYNTHESIS_A300.md`. Prossimo: collegare input multi-domain/evidence graph e forecasting probabilistico senza vendere questa sintesi come previsione.
+
+
+## A-301 — Ripresa operativa: spostare l'attenzione sul bot
+A-301 implementa `hypothesis_reasoning.py`: compara ipotesi definite esplicitamente usando evidenze causalmente disponibili, separa supporto/contraddizione/lacune e mantiene i riferimenti ai nodi. Non produce probabilità né seleziona automaticamente una tesi. Test aggiunti, NON eseguiti.
+
+**Priorità immediate (codice/integration):**
+1. Collegare il reasoning alle review effettive, senza pipeline isolate.
+2. Collegare macro/intermarket/positioning/news e metodologia a evidenza versionata e freshness.
+3. Forecast quantitativi per horizon con target definiti e calibration/outcome scoring: niente probabilità arbitrarie.
+4. Market outlook aggregato e report operativo leggibile, con alternative e invalidazione.
+5. Shadow/paper loop, risk gate deterministico, metriche e recovery; execution live resta off.
