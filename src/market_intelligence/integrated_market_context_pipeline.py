@@ -94,6 +94,8 @@ def build_integrated_market_context(
             & (regime_frame["available_at"] <= clock)
         ].copy()
         features["available_at"] = features["time"].shift(-1)
+        regime_lookup = regime_frame[["time", "regime", "directional_efficiency", "volatility_ratio"]].copy()
+        features = features.merge(regime_lookup, on="time", how="left", suffixes=("", "_regime"))
         features = features.loc[
             features["available_at"].notna()
             & (features["available_at"] <= clock)
