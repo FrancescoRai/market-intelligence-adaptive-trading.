@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-11-26T20:00:00Z",
+  "review": {"review_id": "example-review", "decision_assessment": {"classification": "DEFER"}},
+  "risk_observation": {
+    "status": "NOT_ASSESSED",
+    "hard_veto": true,
+    "data_integrity": "UNVERIFIED",
+    "point_in_time_valid": false
+  },
+  "closed_observations": [],
+  "feedback_meta": {},
+  "feedback_thresholds": {"minimum_samples": 30, "minimum_groups": 2}
+}
