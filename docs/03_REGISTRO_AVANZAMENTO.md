@@ -2983,3 +2983,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test regression authored, NOT EXECUTED. Doc `130_A197_OUTCOME_MATURITY_RESUME.md`.
 - Commit: runtime `f546044ed1ac6fd8be4ec35058f16d8c0e439ed2`; tests `ed3d5a8303fddac70c697d998d58390d21c16f30`; doc `babe1d1a04cc2a1e7c67b2a696155bdd3f25f927`.
 - Limite: static readback; test/runtime execution non verificati.
+
+
+## 2026-11-26 — A-198: lifecycle cutoff causalità PIT
+- Il lifecycle report filtrava outcome valutati dopo il cutoff `as_of`, introducendo leakage nella vista storica. Corretto: selezione outcome visibili solo con `evaluated_at <= as_of` UTC.
+- Test regression aggiunto, NOT EXECUTED. Doc 131.
+- Commit runtime `378fcdbe7938f198b7e5e686c3091866cf18a2f7`; test `d25674eca4d06e6f15afca10c2d12e84c5007f54`; doc `59e7c465522debcdf0007838ab4b931118a388d3`.
