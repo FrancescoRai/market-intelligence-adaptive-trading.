@@ -1,0 +1,68 @@
+"""Durable, tamper-evident state snapshots for forecast pipeline runs."""
+from __future__ import annotations
+import hashlib, json, os
+from pathlib import Path
+from datetime import datetime, timezone
+
+SCHEMA = "forecast-pipeline-run-state/0.1.0"
+TERMINAL = {"COMPLETED", "FAILED"}
+
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+def _utc():
+    return datetime.now(timezone.utc).isoformat()
+
+def _seal(body):
+    body = dict(body)
+    body.pop("state_hash", None)
+    body["state_hash"] = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
+    return body
+
+def _atomic(path: Path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_text(json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False)+"\n", encoding="utf-8")
+    temp.replace(path)
+
+def read_run_state(path):
+    p=Path(path)
+    body=json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(body,dict) or body.get("schema_version")!=SCHEMA:
+        raise ValueError("unsupported pipeline state schema")
+    expected=body.get("state_hash")
+    if not isinstance(expected,str) or _seal(body)["state_hash"]!=expected:
+        raise ValueError("pipeline state integrity hash mismatch")
+    return body
+
+def create_or_resume(path, run_id, config_fingerprint, *, resume=False):
+    if not isinstance(run_id,str) or not run_id.strip(): raise ValueError("run_id required")
+    if not isinstance(config_fingerprint,str) or len(config_fingerprint)!=64: raise ValueError("config fingerprint must be SHA-256 hex")
+    try: int(config_fingerprint,16)
+    except ValueError: raise ValueError("config fingerprint must be hexadecimal") from None
+    p=Path(path)
+    if p.exists():
+        state=read_run_state(p)
+        if not resume: raise FileExistsError("run state exists; explicit resume required")
+        if state.get("run_id")!=run_id or state.get("config_fingerprint")!=config_fingerprint:
+            raise ValueError("resume identity/config mismatch")
+        if state.get("status") in TERMINAL: raise ValueError("terminal run cannot be resumed")
+        return state
+    state=_seal({"schema_version":SCHEMA,"run_id":run_id,"config_fingerprint":config_fingerprint,
+        "status":"RUNNING","created_at":_utc(),"updated_at":_utc(),"checkpoints":[]})
+    _atomic(p,state)
+    return state
+
+def checkpoint(path, phase, status, details=None):
+    if not isinstance(phase,str) or not phase.strip(): raise ValueError("phase required")
+    if status not in {"RUNNING","COMPLETED","FAILED","SKIPPED"}: raise ValueError("invalid checkpoint status")
+    state=read_run_state(path)
+    if state["status"] in TERMINAL: raise ValueError("run is terminal")
+    entry={"phase":phase,"status":status,"at":_utc(),"details":details or {}}
+    if not isinstance(entry["details"],dict): raise ValueError("checkpoint details must be object")
+    state["checkpoints"].append(entry)
+    state["status"]="FAILED" if status=="FAILED" else ("COMPLETED" if status=="COMPLETED" else "RUNNING")
+    state["updated_at"]=entry["at"]
+    state=_seal(state)
+    _atomic(Path(path),state)
+    return state
