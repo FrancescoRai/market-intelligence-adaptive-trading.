@@ -350,7 +350,8 @@ def build_market_state(
                 if not available_initial_balance_extensions.empty
                 else []
             ),
-            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
+            *(
+                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
                 if not available_initial_balance.empty
                 else []
             ),
