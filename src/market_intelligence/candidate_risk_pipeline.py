@@ -89,11 +89,20 @@ def assess_candidate_risk(
     fx_review=None
     if currency_exposure_native is not None or fx_conversion_snapshots is not None:
         from .currency_exposure_contract import convert_currency_exposure
-        fx_review=asdict(convert_currency_exposure(currency_exposure_native or {},currency_exposure_account_currency or getattr(account,"currency",""),fx_conversion_snapshots or (),currency_exposure_decision_at or recorded_at or proposal.created_at))
+        if currency_exposure_native is None or fx_conversion_snapshots is None:
+            fx_review={"status":"BLOCKED","reason_codes":["FX_EXPOSURE_AND_SNAPSHOT_PAIR_REQUIRED"],"execution_authorized":False}
+        else:
+            try:
+                fx_review=asdict(convert_currency_exposure(currency_exposure_native,currency_exposure_account_currency or getattr(account,"currency",""),fx_conversion_snapshots,currency_exposure_decision_at or recorded_at or proposal.created_at))
+            except Exception as exc:
+                fx_review={"status":"BLOCKED","reason_codes":["FX_CONVERSION_REVIEW_EXCEPTION"],"error_type":type(exc).__name__,"execution_authorized":False}
     broker_review=None
     if broker_metadata_input is not None:
         from .broker_metadata_contract import validate_broker_metadata
-        broker_review=asdict(validate_broker_metadata(**broker_metadata_input))
+        try:
+            broker_review=asdict(validate_broker_metadata(**broker_metadata_input))
+        except Exception as exc:
+            broker_review={"status":"BLOCKED","reason_codes":["BROKER_METADATA_REVIEW_EXCEPTION"],"error_type":type(exc).__name__,"execution_authorized":False}
     blocked=(store_error_block or sizing.status!="SIZED_CANDIDATE" or portfolio.status!="PASS_FOR_RISK_REVIEW"
       or (account_state is not None and account_state.status!="PASS_ACCOUNT_STATE_REVIEW")
       or (daily_loss is not None and daily_loss.status!="PASS_DAILY_LOSS_REVIEW")
