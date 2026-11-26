@@ -23,3 +23,7 @@ def test_invalid_decision_time_fail_closed():
 def test_forecast_scenario_link_mismatch_blocks():
  b=bundle();b["forecasts"][0]["scenario"]["scenario_id"]="other";r=run_unified_review(**b)
  assert r["status"]=="BLOCKED" and not r["execution_authorized"]
+
+def test_empty_decision_bundle_blocks():
+ b=bundle();b["decisions"]=[];r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and "NO_ELIGIBLE_DECISION_GATE" in r["blockers"]
