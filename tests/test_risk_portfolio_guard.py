@@ -71,3 +71,26 @@ def test_guard_blocks_unhashable_ticket():
     a=pos("EURUSD","0.1"); a.ticket=["malformed"]
     r=assess_portfolio_exposure(snapshot([a]),sizing(),policy(),symbol="EURUSD")
     assert "DUPLICATE_POSITION_TICKETS_OR_UNHASHABLE_TICKET" in r.reason_codes
+
+
+def test_optional_total_portfolio_volume_cap_blocks_candidate():
+    configured=PortfolioExposurePolicy(5,3,Decimal("2.0"),max_total_open_volume=Decimal("1.0"))
+    snap=snapshot([pos("EURUSD","0.3"),pos("GBPUSD","0.4")])
+    r=assess_portfolio_exposure(snap,sizing("0.5"),configured,symbol="EURUSD")
+    assert "MAX_TOTAL_OPEN_VOLUME_EXCEEDED" in r.reason_codes
+    assert r.total_existing_volume==Decimal("0.7")
+    assert r.total_candidate_volume==Decimal("1.2")
+
+
+def test_optional_total_volume_cap_allows_within_limit():
+    configured=PortfolioExposurePolicy(5,3,Decimal("2.0"),max_total_open_volume=Decimal("2.0"))
+    r=assess_portfolio_exposure(snapshot([pos("GBPUSD","0.4")]),sizing("0.5"),configured,symbol="EURUSD")
+    assert r.status=="PASS_FOR_RISK_REVIEW"
+    assert r.total_existing_volume==Decimal("0.4")
+    assert r.total_candidate_volume==Decimal("0.9")
+
+
+def test_invalid_optional_total_volume_policy_blocks():
+    configured=PortfolioExposurePolicy(5,3,Decimal("2.0"),max_total_open_volume=Decimal("NaN"))
+    r=assess_portfolio_exposure(snapshot([]),sizing(),configured,symbol="EURUSD")
+    assert "POLICY_TOTAL_VOLUME_LIMIT_INVALID" in r.reason_codes
