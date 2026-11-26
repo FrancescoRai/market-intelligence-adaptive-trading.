@@ -3571,3 +3571,6 @@ Pipeline risk review rafforzata: FX exposure e snapshot devono essere forniti in
 
 ## A-274 — Decision Memory Risk Review Bridge
 Nuovo builder validated per trasformare Risk Review in record Decision Memory: blocchi determinano DEFER/BLOCKED; review PASS determina TRADE_CANDIDATE/ASSESSED, sempre con authorization NOT_REQUESTED e execution non effettuata. Payload review referenziato con SHA-256. Test aggiunti ma non eseguiti. Non persiste automaticamente: append-only storage resta caller responsibility.
+
+## A-275 — Persisted Risk Review Decision Bridge
+Aggiunta chiamata guarded che genera decision record, lo valida, persiste tramite storage append-only/immutability helper e rilegge il record per confermare persistenza. Test read-back authored, not executed. Il risk-review payload completo non è archiviato da questo helper: mantiene fingerprint/summary, il payload source deve essere archiviato dal caller.
