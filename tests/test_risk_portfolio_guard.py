@@ -61,3 +61,13 @@ def test_guard_rejects_duplicate_position_tickets():
     a.ticket="same"; b.ticket="same"
     r=assess_portfolio_exposure(snapshot([a,b]),sizing(),policy(),symbol="EURUSD")
     assert "DUPLICATE_POSITION_TICKETS" in r.reason_codes
+
+def test_guard_blocks_non_decimal_or_nonfinite_candidate():
+    malformed=SimpleNamespace(candidate_volume=float("nan"),status="SIZED_CANDIDATE")
+    r=assess_portfolio_exposure(snapshot([]),malformed,policy(),symbol="EURUSD")
+    assert "CANDIDATE_SIZE_NOT_VALID" in r.reason_codes
+
+def test_guard_blocks_unhashable_ticket():
+    a=pos("EURUSD","0.1"); a.ticket=["malformed"]
+    r=assess_portfolio_exposure(snapshot([a]),sizing(),policy(),symbol="EURUSD")
+    assert "DUPLICATE_POSITION_TICKETS_OR_UNHASHABLE_TICKET" in r.reason_codes
