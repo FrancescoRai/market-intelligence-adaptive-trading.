@@ -102,7 +102,7 @@ def build_integrated_market_context(
             pd.to_datetime(swings["available_at"], utc=True) <= clock
         ].copy() if not swings.empty else swings
         processed[tf] = features
-        swings_by_tf[tf] = swings.astype(object).where(pd.notna(swings), None).to_dict("records")
+        swings_by_tf[tf] = json.loads(swings.astype(object).where(pd.notna(swings), None).to_json(orient="records", date_format="iso"))
         timeframe_contexts[tf] = regime_frame
 
     mtf = build_multi_timeframe_context(timeframe_contexts, as_of=clock.isoformat())
@@ -152,7 +152,7 @@ def persist_integrated_market_context(bundle: dict, path) -> str:
     """Persist a content-addressed immutable JSON snapshot."""
     if not isinstance(bundle, dict) or bundle.get("schema_version") != "integrated-market-context/0.1.0":
         raise ValueError("unsupported context bundle")
-    target = pd.io.common.stringify_path(path)
+    target = str(path)
     from pathlib import Path
     destination = Path(target)
     destination.parent.mkdir(parents=True, exist_ok=True)
