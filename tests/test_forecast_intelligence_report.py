@@ -15,7 +15,7 @@ def record(fid, method):
 
 def test_empty_report_has_safe_coverage(tmp_path):
  result=build_forecast_intelligence_report(tmp_path)
- assert result["schema_version"]=="forecast-intelligence-report/0.3.0"
+ assert result["schema_version"]=="forecast-intelligence-report/0.4.0"
  assert result["summary"]["resolution_coverage"] is None
  assert result["forecast_count"]==0
  assert result["decision_linkage_coverage"]["rate"] is None
@@ -26,7 +26,7 @@ def test_methodology_grouping_and_unresolved_inventory(tmp_path):
  record_forecast(tmp_path,record("f1",{"wyckoff":"v1","structure":"v2"}))
  record_forecast(tmp_path,record("f2",{"wyckoff":"v1"}))
  result=build_forecast_intelligence_report(tmp_path)
- assert result["forecast_count"]==2
+ assert result["forecast_count"]==2\n assert result["no_trade_count"]==0\n assert result["context_cohorts"]
  assert result["summary"]["resolved_count"]==0
  assert result["summary"]["resolution_coverage"]==0.0
  assert result["unresolved_count"]==2
