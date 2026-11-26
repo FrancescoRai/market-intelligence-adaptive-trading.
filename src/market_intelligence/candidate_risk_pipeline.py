@@ -50,6 +50,13 @@ def assess_candidate_risk(
     transaction_cost=assess_transaction_cost(quote_snapshot,transaction_cost_policy)
     correlation=review_point_in_time_correlation(correlation_snapshot,correlation_policy,decision_at=correlation_decision_at or recorded_at) if correlation_policy is not None else None
     from .circuit_breaker_review import assess_circuit_breaker,CircuitBreakerPolicy
+    circuit_breaker_store_state=None
+    if circuit_breaker_store_path is not None:
+        from .circuit_breaker_store import CircuitBreakerStore
+        circuit_breaker_store_state=CircuitBreakerStore(circuit_breaker_store_path).read_latest()
+        circuit_breaker_previous_state=circuit_breaker_store_state.get("state","OPEN")
+        if circuit_breaker_store_state.get("fail_safe"):
+            circuit_breaker_events=tuple(circuit_breaker_events)+tuple(circuit_breaker_store_state.get("reason_codes",("BREAKER_STORE_FAIL_SAFE",)))
     circuit_breaker=assess_circuit_breaker(events=circuit_breaker_events,policy=CircuitBreakerPolicy(),previous_state=circuit_breaker_previous_state,manual_reset=circuit_breaker_manual_reset)
     aggregate_risk=None
     if aggregate_risk_instruments is not None:
