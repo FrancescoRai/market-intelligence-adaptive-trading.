@@ -3318,3 +3318,7 @@ Quality analytics ora cutoff-aware: filtrano outcome successivi ad `as_of` e orc
 
 ## Handoff — A-200
 A-200 replaces run-lock marker files with a persistent cross-platform OS lock held around full orchestration. POSIX flock and Windows msvcrt are used; stale PID reclaim is removed from ownership semantics, lock file is never unlinked. Test cases authored but not executed. Local Windows runtime remains unverified. Next prioritize ledger replay/idempotency and reconciliation, with implementation/test work rather than handoff-document expansion.
+
+
+## Current continuity — practical feature/scenario tranche
+A-200 OS locking, quantitative features expansion and Scenario Engine are published. New features include next-observed-bar availability metadata and candle/range/volume descriptors; scenario builder validates evidence cutoff, trigger, invalidation, explicit expiry and competing hypotheses. Test code authored but not run. No Windows/runtime verification. Prioritize practical integrations next: market-state evidence assembly into scenario sets, reconciliation ledger, and risk/no-trade decision contract; avoid documentation-only work.
