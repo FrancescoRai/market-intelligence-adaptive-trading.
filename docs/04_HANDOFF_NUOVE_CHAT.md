@@ -3306,3 +3306,7 @@ Fault injection test simulates fsync failure before atomic replace and asserts p
 
 ## Handoff A-197
 Forecast pipeline resume fix: `SKIPPED_NOT_MATURE` outcomes non sono più cacheati come completed e possono essere rivalutati dopo maturazione; failures retryable. Test authored NOT EXECUTED, doc 130. Continuare con audit recovery/idempotency e integrare capability intelligence end-to-end, mantenendo execution disabilitata.
+
+
+## Handoff A-198
+Lifecycle report ora esclude outcome con `evaluated_at` successivo al cutoff `as_of`, proteggendo la vista storica da future outcome leakage. Test aggiunto (non eseguito); docs 131. Continuare audit causalità nei report analytics e persistenza report/recovery pipeline.
