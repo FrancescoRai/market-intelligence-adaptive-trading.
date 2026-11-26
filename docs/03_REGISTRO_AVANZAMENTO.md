@@ -3535,3 +3535,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Projection tracks state/version/history, strict timezone-aware timestamps, optimistic version checks, JSON payload strictness and chained SHA-256 event integrity validation.
 - Decision records remain unchanged; lifecycle updates are separate events. Execution authorization remains false.
 - Tests authored for transitions, optimistic conflicts, terminal state, timestamps and strict JSON; NOT EXECUTED. No local runtime validation.
+
+
+### A-285/A-286 — Scenario Evolution Tracker & Forecast Evaluation Engine
+- Added append-only scenario event tracker with explicit state transitions, event-versioning, timezone-aware event/cutoff checks, hash-chain verification, strict JSON and optimistic concurrency.
+- Added cutoff-aware descriptive Forecast Evaluation Engine using Forecast Ledger immutable records and outcomes, filtering both forecast issuance and outcome evaluation visibility at as_of.
+- Report includes status classifications, unresolved/no-outcome counts, resolution coverage, success/failure rates and cohort grouping by instrument/timeframe/model/hypothesis/methodology/context.
+- Tests authored; NOT EXECUTED. Runtime integration and local pytest remain pending.
