@@ -3118,3 +3118,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test di regressione aggiunto per conflitto con scenario selezionato esplicitamente; test non eseguito.
 - Runtime commit `a3bd75eaf57b3660eb5e0a4e8f65981d4d3e3f09`; test commit `5410057e59c3e0d453107ef9e674ae5cb656a496`.
 - Non costituisce ranking direzionale né autorizzazione execution.
+
+
+## 2026-11-26 — A-213 Decision Review -> Decision Memory adapter
+- Implementato `src/market_intelligence/decision_review_memory_adapter.py`: mapping Review in record immutabile Decision Memory, ID deterministico, riferimenti scenari, evidenze PIT, conflitto direzionale e risk metadata.
+- ELIGIBLE_FOR_REVIEW viene registrato come DEFER (mai come autorizzazione); NO_TRADE resta NO_TRADE; autorizzazione NOT_REQUESTED e nessuna execution assertion.
+- Test aggiunti in `tests/test_decision_review_memory_adapter.py` (scritti, non eseguiti).
+- Specifica `docs/140_A213_DECISION_REVIEW_MEMORY_ADAPTER.md`.
+- Commit: runtime `654ba58e`, tests `5dc42471`, documento `f9847bc9`.
+- Verifica: commit creation confermata; test/runtime non eseguiti.
