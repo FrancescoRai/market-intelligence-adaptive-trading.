@@ -3593,3 +3593,7 @@ Decision/Forecast reconciliation detects duplicate forecast references and scena
 
 ## A-280 — Forecast maturity inventory
 Reconciliation aggiunge inventory forecast lifecycle con as_of opzionale timezone-aware: awaiting maturity, matured without outcome, matured with outcome o outcome recorded. Count matured_unevaluated e test aggiunti; not executed. Non usa outcome successivi al cutoff né muta ledger.
+
+
+## A-281 — Lifecycle aggregation
+Reconciliation report ora include lifecycle_counts per i quattro stati e riutilizza outcome cache per forecast durante il report. Test aggregate authored; NOT EXECUTED.
