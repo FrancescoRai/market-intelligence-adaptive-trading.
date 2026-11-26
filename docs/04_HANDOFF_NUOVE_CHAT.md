@@ -3397,3 +3397,6 @@ Review-only hash-linked JSON audit ledger introduced, with verified chain, idemp
 
 ## Handoff A-236
 Risk audit reader now validates record sequence types, review IDs, timestamps, envelopes and envelope hashes in addition to the hash chain; tests authored, not run.
+
+## A-237 — Handoff (26 novembre 2026)
+Static defect fixed: candidate risk pipeline audit append was unreachable due to an early return. Optional audit persistence now attaches audit_record before final return. Existing regression test targets it; tests not executed. Continue implementing connected review/risk workflows; local execution remains unverified and execution authority remains false.
