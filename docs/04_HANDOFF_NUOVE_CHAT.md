@@ -3404,3 +3404,7 @@ Static defect fixed: candidate risk pipeline audit append was unreachable due to
 
 ## A-238 — Handoff runtime status guide
 Added docs/50_STATO_OPERATIVO_RUNTIME.md and linked it from README. It explicitly separates implemented code, input/config-dependent capabilities, runtime-unverified status and non-operational autonomous/execution flows. Use this to orient the user; continue substantive integrated development and Windows validation preparation, not repetitive audits. Tests remain unexecuted here.
+
+
+## A-239 — Market Review archive aggregation
+Added `market_review_aggregate.py`, CLI command `market-review-aggregate`, and tests. Aggregates archived review classification/coverage/scenario state counts, chronologically selects latest, reports malformed records and optional limit/output. Descriptive only; no predictive inference. Tests authored, NOT EXECUTED. Continue connected integration work.
