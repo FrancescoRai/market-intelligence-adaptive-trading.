@@ -3217,3 +3217,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Batch outcome ora isola anche eccezioni inattese provenienti dal parser/evaluator per singolo job, invece di interrompere l'intera elaborazione; i job successivi continuano e l'errore viene classificato FAILED.
 - Regression test con evaluator che genera RuntimeError, verificando isolamento e completamento della lista.
 - Runtime `475f7e7ebd996c8b511bbfa63df150987a0413a2`; test `b23309a0507bdb4852820563fbb809c1a176fd57`. Test non eseguiti.
+
+
+## A-229/A-230 — Portfolio exposure gate e pipeline risk review (26 novembre 2026)
+- A-229: nuovo guard deterministico e fail-closed che verifica completezza/freschezza snapshot posizioni, limiti di numero posizioni aperte, posizioni per simbolo e volume aggregato per simbolo rispetto alla size candidata. Nessuna autorizzazione esecuzione.
+- A-230: composizione sizing Risk Engine + portfolio gate in un review envelope unico; BLOCKED se sizing non candidato o portfolio gate non supera; execution_authorized sempre false.
+- Test authored per limiti, snapshot incomplete e pipeline composita. Non eseguiti.
+- Runtime A-229 `9b50cdafef95b366c624e10e5e5e1dd7507281e8`; test `2521796d7795dc3f4fba638c11856e5f913ab37d`. A-230 runtime `7f5e8434ec43d00ddd7d4c1081f7727222115fc7`; test `6f562811ad0c244f6a2ff6c5371785a8f658bf74`.
+- Limiti non coperti: correlazione, portfolio risk monetario cross-instrument, margine, daily loss, drawdown, costi live e execution.
