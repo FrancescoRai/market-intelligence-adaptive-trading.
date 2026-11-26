@@ -681,3 +681,10 @@ def test_market_review_history_negative_limit_rejected():
     import argparse
     args = argparse.Namespace(symbol="XAUUSD", limit=-1)
     assert cmd_market_review_history(args) == 2
+
+
+def test_local_validation_subcommand_is_registered():
+ from market_intelligence.cli import build_parser
+ parser=build_parser()
+ args=parser.parse_args(["local-validate"])
+ assert args.command=="local-validate" and callable(args.func)
