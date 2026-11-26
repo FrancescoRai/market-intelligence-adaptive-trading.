@@ -2601,8 +2601,7 @@ def cmd_market_review_history(args: argparse.Namespace) -> int:
         except (OSError,json.JSONDecodeError):
             continue
     records.sort(key=lambda x:(x["as_of"],x.get("review_id") or ""),reverse=True)
-    if args.limit:
-        records=records[:args.limit]
+    records=records[:args.limit]
     print(json.dumps({"status":"AVAILABLE" if records else "EMPTY","instrument":args.symbol,"count":len(records),"reviews":records},indent=2,ensure_ascii=False,allow_nan=False))
     return 0
 
