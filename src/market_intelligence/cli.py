@@ -2154,7 +2154,8 @@ def cmd_forecast_report(args: argparse.Namespace) -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             temporary = target.with_suffix(target.suffix + ".tmp")
             temporary.write_text(
-                json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n",
+                json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "
+",
                 encoding="utf-8",
             )
             temporary.replace(target)
@@ -2536,6 +2537,43 @@ def cmd_market_review_snapshot(args: argparse.Namespace) -> int:
     }, indent=2, ensure_ascii=False))
     return 0
 
+
+
+def cmd_market_review_local(args: argparse.Namespace) -> int:
+    """Build a review from the persisted MTF context (no manually supplied graph)."""
+    from .market_review import build_market_review
+    try:
+        safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol)
+        context_path = settings.market_data_dir / "features" / safe_symbol / "multi_timeframe_context.json"
+        if not context_path.exists():
+            raise ValueError(f"Persisted multi-timeframe context not found: {context_path}; run analyze-mtf first")
+        context = json.loads(context_path.read_text(encoding="utf-8"))
+        graph = context.get("evidence_graph")
+        if not isinstance(graph, dict):
+            raise ValueError("Persisted MTF context lacks a merged evidence_graph")
+        if graph.get("instrument") != args.symbol or context.get("instrument") != args.symbol:
+            raise ValueError("Persisted context instrument mismatch; refusing review")
+        if graph.get("as_of") != context.get("as_of"):
+            raise ValueError("Persisted graph/context cutoff mismatch; refusing review")
+        definitions = _load_scenario_definitions(args.scenarios_config)
+        report = build_market_review(graph, definitions, context)
+        settings.ensure_directories()
+        target_dir = settings.data_dir / "market_reviews" / safe_symbol
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / f'{report["review_id"]}.json'
+        temp = target.with_suffix(target.suffix + ".tmp")
+        temp.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+        temp.replace(target)
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as exc:
+        print(json.dumps({"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"}, indent=2), file=sys.stderr)
+        return 1
+    print(json.dumps({"status": "PERSISTED", "mode": "LOCAL_ARCHIVE", "review_id": report["review_id"],
+        "instrument": report["instrument"], "as_of": report["as_of"],
+        "scenario_statuses": [{"scenario_id": item.get("scenario_id"), "status": item.get("status")} for item in report["scenarios"]],
+        "decision_classification": report["decision_assessment"]["classification"],
+        "risk_review": report["risk_review"], "execution": report["execution"],
+        "fingerprint": report["input_fingerprint"], "context_path": str(context_path), "output_path": str(target)}, indent=2, ensure_ascii=False))
+    return 0
 
 def main() -> int:
     args = build_parser().parse_args()
