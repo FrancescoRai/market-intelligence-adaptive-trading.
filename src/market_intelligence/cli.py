@@ -2494,6 +2494,11 @@ def build_parser() -> argparse.ArgumentParser:
     review_history.add_argument("--symbol", required=True)
     review_history.add_argument("--limit", type=int, default=20)
     review_history.set_defaults(func=cmd_market_review_history)
+    review_aggregate = sub.add_parser("market-review-aggregate", help="Aggrega Market Review persistite senza inferenze")
+    review_aggregate.add_argument("--symbol", required=True)
+    review_aggregate.add_argument("--limit", type=int, default=100)
+    review_aggregate.add_argument("--output", default=None)
+    review_aggregate.set_defaults(func=cmd_market_review_aggregate)
     daily_guard = sub.add_parser("evaluate-daily-loss-guard", help="Valuta il limite giornaliero su input snapshot JSON")
     daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
     daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
@@ -2735,3 +2740,21 @@ def cmd_evaluate_outcome_batch(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
     return 0 if report["failed_count"] == 0 else 2
+
+
+def cmd_market_review_aggregate(args: argparse.Namespace) -> int:
+    """Summarize persisted Market Review archive descriptively."""
+    from .market_review_aggregate import aggregate_market_reviews
+    try:
+        settings.ensure_directories()
+        report=aggregate_market_reviews(settings.data_dir/"market_reviews",instrument=args.symbol,limit=args.limit)
+        output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
+        if args.output:
+            target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_text(output+"\n",encoding="utf-8")
+        print(output)
+        return 0 if report["status"]=="AVAILABLE" else 2
+    except (ValueError,OSError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr)
+        return 1
+
