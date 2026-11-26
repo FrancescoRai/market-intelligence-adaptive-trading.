@@ -349,7 +349,8 @@ def build_market_state(
                 ["Initial Balance extensions are descriptive OHLC range reach measurements, not acceptance/rejection or trade signals."]
                 if not available_initial_balance_extensions.empty
                 else []
-            ),\n            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
+            ),
+            *(\n                ["Initial Balance levels are descriptive session range references; they do not prove acceptance or rejection."]
                 if not available_initial_balance.empty
                 else []
             ),
