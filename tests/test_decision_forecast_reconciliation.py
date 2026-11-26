@@ -43,6 +43,13 @@ def test_reconciliation_flags_duplicate_forecast_reference(tmp_path):
       "risk_assessment":{"status":"NOT_ASSESSED"},"authorization":{"status":"NOT_REQUESTED"},"context_refs":{}
     }
     record_decision(tmp_path,decision,forecast_root=tmp_path)
-    report=build_decision_forecast_reconciliation(tmp_path)
+    report=build_decision_forecast_reconciliation(tmp_path, as_of="2026-01-01T11:30:00Z")
+    assert report["matured_unevaluated_count"] == 1
+    assert report["forecast_lifecycle"][0]["lifecycle_status"] == "MATURED_UNEVALUATED"
     assert any(item["type"]=="DUPLICATE_FORECAST_REFERENCE" for item in report["issues"])
     assert report["status"]=="ISSUES_FOUND"
+
+def test_reconciliation_rejects_naive_as_of(tmp_path):
+    import pytest
+    with pytest.raises(ValueError, match="timezone"):
+        build_decision_forecast_reconciliation(tmp_path, as_of="2026-01-01T11:00:00")
