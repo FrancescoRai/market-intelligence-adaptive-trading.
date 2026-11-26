@@ -18,7 +18,7 @@ def draft_forecast_record(*, instrument, timeframe, model_version, scenario,
                           methodology_versions=None, assumptions=None):
     """Freeze one scenario and its explicit outcome rule as a validated forecast."""
     cutoff=_utc(information_cutoff); issued=_utc(issued_at)
-    if _utc(evidence_graph.get("as_of"))>datetime.fromisoformat(cutoff.replace("Z","+00:00")):
+    if datetime.fromisoformat(_utc(evidence_graph.get("as_of")).replace("Z","+00:00"))>datetime.fromisoformat(cutoff.replace("Z","+00:00")):
         raise ValueError("graph contains a later cutoff than forecast information cutoff")
     if not isinstance(scenario,dict): raise ValueError("scenario object required")
     for k in ("scenario_id","hypothesis","statement","trigger","invalidation"):
