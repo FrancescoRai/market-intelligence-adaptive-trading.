@@ -283,7 +283,9 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "macro_actual_observation_nodes": context["evidence_graph"]["source_coverage"]["macro_actual_observations"]["included_nodes"],
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
-        "output_file": str(target),\n        "market_briefing_status": context["market_briefing"]["status"],\n        "market_briefing_file": str(briefing_target),
+        "output_file": str(target),
+        "market_briefing_status": context["market_briefing"]["status"],
+        "market_briefing_file": str(briefing_target),
     }, indent=2, ensure_ascii=False))
     return 0
 
@@ -1315,7 +1317,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
             "first_timestamp": frame["time"].iloc[0].isoformat(),
             "last_timestamp": last_closed, "source": "MT5_BROKER_CFD",
             "parquet_partitions": [str(path) for path in output_paths],
-            "quality": quality.to_dict(), "dataset_pipeline": dataset_report,\n            "manifest_path": str(manifest_path), "fetch": fetch_meta,
+            "quality": quality.to_dict(), "dataset_pipeline": dataset_report,
+            "manifest_path": str(manifest_path), "fetch": fetch_meta,
             "gap_candidates": gap_candidates(frame, args.timeframe),
             "sync_cursor": last_closed if cursor_advance_allowed else cursor,
         }, indent=2, ensure_ascii=False))
@@ -1599,7 +1602,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "fvg_file": (fvg_events, "fvg_events.parquet"),
         "vwap_file": (vwap_references, "vwap_references.parquet"),
         "bar_volume_profile_file": (bar_volume_profile, "bar_volume_profile.parquet"),
-        "bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet"),\n        "value_migration_file": (value_migration, "value_migration.parquet"),
+        "bar_range_tpo_file": (bar_range_tpo, "bar_range_tpo.parquet"),
+        "value_migration_file": (value_migration, "value_migration.parquet"),
         "initial_balance_file": (initial_balance, "initial_balance.parquet"),
         "initial_balance_extensions_file": (initial_balance_extensions, "initial_balance_extensions.parquet"),
         "fvg_interactions_file": (fvg_interactions, "fvg_interactions.parquet"),
@@ -1630,7 +1634,8 @@ def cmd_analyze_features(args: argparse.Namespace) -> int:
         "methodology_assessments": len(methodology_assessments),
         "vwap_references": len(vwap_references),
         "bar_volume_profile_bins": len(bar_volume_profile),
-        "bar_range_tpo_bins": len(bar_range_tpo),\n        "value_migration_records": len(value_migration),
+        "bar_range_tpo_bins": len(bar_range_tpo),
+        "value_migration_records": len(value_migration),
         "auction_context_status": auction_context["status"],
         "auction_context_profile_count": len(auction_context["profiles"]),
         "initial_balance_sessions": len(initial_balance),
@@ -1824,7 +1829,9 @@ def cmd_analyze_mtf(args: argparse.Namespace) -> int:
         ],
         "scenario_statuses": [item["status"] for item in context["scenarios"]],
         "forecast_ledger_status": context["forecast_ledger"]["status"],
-        "forecast_ledger_records": len(context["forecast_ledger"]["records"]),\n        "decision_assessment": context["decision_assessment"]["classification"],\n        "decision_assessment_file": str(assessment_target),
+        "forecast_ledger_records": len(context["forecast_ledger"]["records"]),
+        "decision_assessment": context["decision_assessment"]["classification"],
+        "decision_assessment_file": str(assessment_target),
         "missing_evidence_graph_timeframes": missing_evidence_graphs,
         "output_file": str(target),
     }, indent=2, ensure_ascii=False))
