@@ -3371,3 +3371,10 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Per-job isolation broadened to unexpected parser/evaluator exceptions so one failing job no longer aborts the batch; subsequent jobs remain processable.
 - Added RuntimeError regression. Test not executed.
 - Runtime commit `475f7e7ebd996c8b511bbfa63df150987a0413a2`; tests `b23309a0507bdb4852820563fbb809c1a176fd57`.
+
+
+## A-229/A-230 — Risk review integration
+- Implemented portfolio count/symbol-volume gate against complete/fresh exposure snapshots and integrated candidate sizing into one review-only envelope.
+- Fail closed on incomplete exposure or sizing; never authorizes execution. Test files authored, NOT RUN.
+- Runtime/test commit pairs A-229 `9b50cdafef95b366c624e10e5e5e1dd7507281e8` / `2521796d7795dc3f4fba638c11856e5f913ab37d`; A-230 `7f5e8434ec43d00ddd7d4c1081f7727222115fc7` / `6f562811ad0c244f6a2ff6c5371785a8f658bf74`.
+- Remaining portfolio limits and live broker validation explicitly not implemented.
