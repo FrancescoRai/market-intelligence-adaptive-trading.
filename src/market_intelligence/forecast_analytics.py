@@ -33,8 +33,13 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
     records_with_outcome = 0
     pending_records = 0
     indeterminate_records = 0
+    record_type_counts: dict[str, int] = {}
+    record_type_outcome_counts: dict[str, dict[str, int]] = {}
 
     for forecast in forecasts:
+        record_type = forecast.get("record_type", "UNKNOWN")
+        record_type_counts[record_type] = record_type_counts.get(record_type, 0) + 1
+        type_statuses = record_type_outcome_counts.setdefault(record_type, {})
         outcomes = load_outcomes(ledger_root, forecast["forecast_id"])
         total_outcome_records += len(outcomes)
         ordered = sorted(outcomes, key=lambda item: (item["evaluated_at"], item["outcome_id"]))
@@ -45,6 +50,7 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
             records_with_outcome += 1
             status = latest["outcome_status"]
             latest_status_counts[status] = latest_status_counts.get(status, 0) + 1
+            type_statuses[status] = type_statuses.get(status, 0) + 1
             if status == "INDETERMINATE":
                 indeterminate_records += 1
 
@@ -106,6 +112,14 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
     report_body = {
         "schema_version": "forecast-quality-report/0.1.0",
         "forecast_record_count": len(forecasts),
+        "record_type_counts": dict(sorted(record_type_counts.items())),
+        "record_type_latest_outcome_counts": {
+            kind: dict(sorted(statuses.items()))
+            for kind, statuses in sorted(record_type_outcome_counts.items())
+        },
+        "outcome_coverage_fraction": (
+            records_with_outcome / len(forecasts) if forecasts else None
+        ),
         "records_with_outcome": records_with_outcome,
         "pending_records": pending_records,
         "outcome_history_record_count": total_outcome_records,
