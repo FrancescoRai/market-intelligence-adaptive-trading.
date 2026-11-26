@@ -2855,3 +2855,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit test: 0fffe11642fd9633af54e3bb18e87984d3c23044.
 - Verifica: readback statico; test non eseguiti in questo ambiente.
 - Limiti: rollup descrittivi e campioni osservati; non costituiscono performance di trading, calibrazione o causal validation.
+
+
+## 2026-11-26 — A-181 Stabilità deterministica dell'output
+- Normalizzato l'ordinamento dei conteggi globali di outcome status, riducendo differenze di output dovute all'ordine dei record.
+- Test regression aggiunto.
+- Commit runtime: 443f41778e9f9505906992497eb01855762f4cac.
+- Commit test: 12ec4ad1a28d5704a1425538d3e2768c5418c60d.
+- Readback statico; test non eseguiti.
