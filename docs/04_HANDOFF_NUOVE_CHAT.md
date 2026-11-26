@@ -3535,3 +3535,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-263 — Integration insertion verified at source level
 - Corrected patch placement after detecting the previous write did not alter actual function source. Persisted breaker read/state initialization now inserted in exact source block. Static verification only, tests NOT EXECUTED.
+
+
+## A-264 — Unified risk review summary
+- Output now contains `risk_review_summary` with per-component status, blocked-component list and configured optional controls. Tests NOT EXECUTED; runtime verified no.
