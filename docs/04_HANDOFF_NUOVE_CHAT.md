@@ -3501,3 +3501,8 @@ Account-state margin guard added and optionally wired into candidate-risk review
 ## A-255 — Aggregate stop-defined monetary risk
 - New aggregate stop-risk calculator and optional candidate pipeline integration. Explicit metadata map required; existing positions use stop distance/tick-loss value/volume; candidate uses sizing estimate. Metadata must be valid/fresh and tick value unit/currency match account currency.
 - Fail-closed on incomplete position coverage, missing stops, invalid side, unverified conversion. FX conversion not implemented. Tests NOT EXECUTED; integration/runtime unverified.
+
+
+## A-256 — Projected margin review
+- Review-only module accepts broker-derived candidate margin requirement and explicit basis label, validates current account state, calculates projected used/free margin and margin-level estimate; configurable minimum free margin and margin-level thresholds.
+- No broker margin calculator or MT5 runtime adapter; candidate requirement caller-supplied. Tests NOT EXECUTED.
