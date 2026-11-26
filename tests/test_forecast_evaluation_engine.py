@@ -3,7 +3,7 @@ from market_intelligence.forecast_evaluation_engine import build_evaluation_repo
 from market_intelligence.forecast_ledger import record_forecast,record_outcome
 
 def _forecast(root,fid,issued):
- record_forecast(root,{"forecast_id":fid,"record_type":"FORECAST","instrument":"EURUSD","timeframe":"H1","issued_at":issued,"information_cutoff":"2026-11-26T09:00:00Z","horizon_start_at":issued,"horizon_end_at":"2026-11-26T10:00:00Z","model_version":"test/1","scenario":{"scenario_id":"sc1","hypothesis":"BULLISH","statement":"test","trigger":{"field":"close","operator":"gt","value":1.1},"invalidation":{"field":"close","operator":"lt","value":1.0}},"evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":1.1},"evidence_refs":[],"methodology_versions":{"PA":"1"},"context_labels":{"regime":"test"}})
+ record_forecast(root,{"forecast_id":fid,"record_type":"FORECAST","instrument":"EURUSD","timeframe":"H1","issued_at":issued,"information_cutoff":"2026-11-26T09:00:00Z","horizon_start_at":issued,"horizon_end_at":"2026-11-26T11:30:00Z" if issued.endswith("10:30:00Z") else "2026-11-26T10:00:00Z","model_version":"test/1","scenario":{"scenario_id":"sc1","hypothesis":"BULLISH","statement":"test","trigger":{"field":"close","operator":"gt","value":1.1},"invalidation":{"field":"close","operator":"lt","value":1.0}},"evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":1.1},"evidence_refs":[],"methodology_versions":{"PA":"1"},"context_labels":{"regime":"test"}})
 
 def test_as_of_visibility_and_outcome_cutoff(tmp_path):
  _forecast(tmp_path,"f1","2026-11-26T09:30:00Z")
