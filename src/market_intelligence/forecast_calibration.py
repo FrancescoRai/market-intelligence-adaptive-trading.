@@ -32,12 +32,18 @@ def summarize_forecast_calibration(
     has multiple outcomes, the latest evaluated outcome is used for the current
     descriptive scorecard, while the ledger itself remains unchanged.
     """
+    if not isinstance(success_statuses, (tuple, list, set)) or not isinstance(failure_statuses, (tuple, list, set)):
+        raise ValueError("status mappings must be sequences or sets")
+    if not success_statuses or not failure_statuses:
+        raise ValueError("status mappings cannot be empty")
+    if any(not isinstance(x, str) or not x.strip() for x in success_statuses | failure_statuses if isinstance(success_statuses, set) and isinstance(failure_statuses, set)):
+        raise ValueError("status mapping values must be non-empty strings")
     success = set(success_statuses)
     failure = set(failure_statuses)
     if success & failure:
         raise ValueError("success and failure status sets must not overlap")
     forecasts = list_forecasts(root)
-    groups: dict[tuple[str, str, str, str], dict[str, Any]] = defaultdict(
+    groups: dict[tuple[str, str, str, str, str], dict[str, Any]] = defaultdict(
         lambda: {"issued": 0, "scored": 0, "success": 0, "failure": 0, "unscored": 0, "outcome_ids": []}
     )
     total = {"issued": 0, "scored": 0, "success": 0, "failure": 0, "unscored": 0}
@@ -53,8 +59,10 @@ def summarize_forecast_calibration(
             continue
         selected.append(forecast)
     for forecast in selected:
+        methodology_versions = forecast.get("methodology_versions", {})
+        methodology_key = ",".join(f"{k}={v}" for k, v in sorted(methodology_versions.items())) if isinstance(methodology_versions, dict) else "UNSPECIFIED"
         key = (forecast["instrument"].upper(), forecast["timeframe"].upper(),
-               forecast["model_version"], forecast["scenario"]["hypothesis"].upper())
+               forecast["model_version"], forecast["scenario"]["hypothesis"].upper(), methodology_key)
         group = groups[key]
         group["issued"] += 1
         total["issued"] += 1
@@ -82,7 +90,7 @@ def summarize_forecast_calibration(
     result_groups=[]
     for key in sorted(groups):
         result_groups.append({"instrument":key[0],"timeframe":key[1],"model_version":key[2],
-                              "hypothesis":key[3],**finalize(groups[key])})
+                              "hypothesis":key[3],"methodology_versions":key[4],**finalize(groups[key])})
     total["success_rate"]=total["success"]/total["scored"] if total["scored"] else None
     total["failure_rate"]=total["failure"]/total["scored"] if total["scored"] else None
     return {"schema_version":"forecast-calibration-summary/0.1.0",
