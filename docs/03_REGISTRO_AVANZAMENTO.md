@@ -2941,3 +2941,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Integrato in report orchestrator; automatizza raccolta registry, review, template, bars CSV, più input addizionali espliciti config.
 - Test authored, NON EXECUTED. Manifest hashes files presenti; missing paths sono riportati come missing senza hash.
 - Commit helper `49821ca2f1f5c090ccc37f54b1e4dd1401cd0519`; test `c9b7949d618fb808b09bf46f75b2933d2a6f92b`; doc `cb2945fc993c077e80fcf88de16e3e2338900fc4`; orchestrator integration `595633d140a5c50443f834d162e877058bb8a32e`; auto inputs `0e386452d35f52dc1e44339ba875692afa8b6924`; A-190 syntax repair `fc9b676c854dc1bf77df9e35a0e9513ccaa2ab74`.
+
+## A-192 — Verifica manifest provenance
+- `verify_manifest` ora controlla integrità canonical hash e re-hash config/input opzionale, rilevando modifiche e file mancanti.
+- Test mutazione file e manifest creati; non eseguiti.
+- Commit module `6dfc3d5e1a4e94a49702fd7af9e7fa2787f1f473`; tests `89fe866164c836b2855fe695cc0c42ea02c973fc`; doc `d2d95fd31dd0a509ac5d7fcb079f883a8523fee4`.
