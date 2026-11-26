@@ -2663,7 +2663,7 @@ def cmd_run_forecast_pipeline(args: argparse.Namespace) -> int:
     from .forecast_pipeline_orchestrator import run_forecast_pipeline
     try:
         settings.ensure_directories()
-        report=run_forecast_pipeline(args.config, settings.data_dir / "forecast_ledger", as_of=args.as_of)
+        report=run_forecast_pipeline(args.config, settings.data_dir / "forecast_ledger", as_of=args.as_of, resume=args.resume, run_id=args.run_id, state_path=args.state_path)
         output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
         if args.output:
             target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True)
