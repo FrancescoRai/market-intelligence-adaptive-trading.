@@ -3266,3 +3266,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Il risultato ora viene assegnato a `result`, append dell'audit opzionale viene eseguito, quindi il return finale restituisce il payload arricchito.
 - Il test esistente `test_pipeline_can_persist_review_audit` esercita la persistenza; test authored, NOT EXECUTED.
 - Nessuna autorizzazione o esecuzione ordine introdotta.
+
+
+## A-238 — Runtime status guide (26 novembre 2026)
+- Creato `docs/50_STATO_OPERATIVO_RUNTIME.md`: distinzione operativa fra componenti presenti, capacità input/config-dependent, flussi autonomi non ancora integrati e runtime non verificato; contiene smoke-test sequence prudente.
+- README collegato al documento. Nessuna dichiarazione di test eseguiti, backtest o trading autorizzato.
