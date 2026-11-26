@@ -2912,3 +2912,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - CLI `run-forecast-pipeline --config --as-of --output`; path input relativi al config. Error isolation sui freeze job e batch outcome.
 - Tests authored, NOT EXECUTED; readback statico necessario. Nessuna acquisition, risk approval o execution.
 - Commit modulo `d816d7ae7d896892e9443e97fbb9184d4452de43`; test `8acb30e2d4b0fc708129160ece0f784b03eadbb9`; doc `b2dadd2454255cb7b892fc13046cbc3a26f392d6`; CLI integrato.
+
+
+## A-188 — Registry template e maturità outcome (26 novembre 2026)
+- Creato `forecast_template_registry.py`: schema/version validation, IDs unici e resolve con applicabilità instrument/timeframe.
+- Orchestrator A-187 ora può risolvere template tramite `template_registry` e `template_id`, con scenario_id esplicito; rimane compatibile con template JSON file.
+- Outcome job premature rispetto a `horizon_end_at` viene skipped `SKIPPED_NOT_MATURE`; valutazione rimane delegata al validator ledger.
+- Tests authored, NOT EXECUTED. Readback statico da completare. No risk approval/live execution.
+- Commits registry `34d5c67c53f9e7e37f83de93800ec2d9a357c71a`; tests `09730e201601bb2cd5ebca5886fbd31d3b5c19d2`; doc `17de3d97c1f0a48fc007ce727f8d9eb6459ec91a`; orchestration integration `3a6eb094526c8ac09dae1f685e8b63f99b053f55`.
