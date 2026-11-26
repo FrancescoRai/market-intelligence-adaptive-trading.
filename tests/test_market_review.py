@@ -41,6 +41,9 @@ def test_composition_integrates_scenario_briefing_and_assessment():
     assert report["briefing"]["instrument"] == "XAUUSD"
     assert report["decision_assessment"]["risk_review"] == "NOT_PERFORMED"
     assert report["execution"] == "NOT_REQUESTED"
+    # The test scenario intentionally lacks explicit invalidation criteria and must not pass risk-review readiness.
+    assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
+    assert any("invalidation" in reason.lower() for reason in report["decision_assessment"]["reasons"])
     assert report["review_id"].startswith("mr_")
 
 
