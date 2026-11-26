@@ -3652,3 +3652,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Snapshot collision checks strengthened to compare serialized bytes.
 - Audit detail: `docs/44_INTEGRATION_CONTRACT_AUDIT_A298.md`.
 - Source readback only; no tests locally/GitHub, CI/Actions, MT5 runtime or backtest. Live order execution remains disabled.
+
+
+## 2026-11-26 — A-299 Artifact Lineage Manifest
+- Added `src/market_intelligence/artifact_lineage.py` for canonical manifest creation and file/hash verification across linked artifact IDs.
+- Added `tests/test_artifact_lineage.py` (authored, not executed).
+- Added `docs/45_ARTIFACT_LINEAGE_MANIFEST_A299.md`.
+- Manifest module not yet wired automatically into the MT5/offline workflow outputs; next integration step. No local/GitHub test execution, CI/Actions or runtime. Live remains disabled.
