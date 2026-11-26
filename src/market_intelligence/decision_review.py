@@ -72,7 +72,11 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         selected = active[0]
     elif len(active) > 1:
         blockers.append("multiple ACTIVE scenarios require explicit selection")
-    scenario_valid = selected is not None and integrity["valid"]
+    directional_active = {s.get("hypothesis") for s in active if s.get("hypothesis") in {"BULLISH", "BEARISH"}}
+    directional_conflict = len(directional_active) > 1
+    if directional_conflict:
+        blockers.append("opposing BULLISH and BEARISH scenarios are simultaneously ACTIVE")
+    scenario_valid = selected is not None and integrity["valid"] and not directional_conflict
     if not active:
         blockers.append("no ACTIVE scenario in evaluated set")
     gate = evaluate_no_trade_gate(
@@ -92,6 +96,7 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         "scenario_evaluation": evaluated,
         "active_scenario_ids": [s["scenario_id"] for s in active],
         "selected_scenario": selected,
+        "directional_conflict": directional_conflict,
         "risk_sizing": risk_result,
         "gate": gate,
         "review_status": gate["decision"],
