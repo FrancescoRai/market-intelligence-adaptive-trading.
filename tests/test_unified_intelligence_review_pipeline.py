@@ -11,7 +11,7 @@ def test_pipeline_fail_closed_without_risk():
 def test_pipeline_review_only_and_hash():
  r=run_unified_review(**bundle());assert r["status"]=="REVIEW_ONLY" and not r["live_trading_ready"] and r["report_hash"]
 def test_persist_content_addressed(tmp_path):
- r=run_unified_review(**bundle());a=persist_review_report(r,tmp_path);b=persist_review_report(r,tmp_path);assert a["report_hash"]==b["report_hash"] and (tmp_path/a["path"].split("/")[-1]).exists()
+ r=run_unified_review(**bundle());a=persist_review_report(r,tmp_path);b=persist_review_report(r,tmp_path);assert a["report_hash"]==b["report_hash"] and a["created"] and not b["created"] and (tmp_path/a["path"].split("/")[-1]).exists()
 def test_report_tampering_rejected(tmp_path):
  r=run_unified_review(**bundle());r["status"]="tampered"
  try:persist_review_report(r,tmp_path)
