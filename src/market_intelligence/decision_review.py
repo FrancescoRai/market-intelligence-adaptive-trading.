@@ -61,7 +61,18 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
     elif risk_approved is None:
         sizing_ok = None
 
-    scenario_valid = bool(active) and integrity["valid"]
+    selected = None
+    if selected_scenario_id is not None:
+        if not isinstance(selected_scenario_id, str) or not selected_scenario_id.strip():
+            raise ValueError("selected_scenario_id must be a non-empty string when provided")
+        selected = next((s for s in active if s.get("scenario_id") == selected_scenario_id), None)
+        if selected is None:
+            blockers.append("selected scenario is not ACTIVE in evaluated set")
+    elif len(active) == 1:
+        selected = active[0]
+    elif len(active) > 1:
+        blockers.append("multiple ACTIVE scenarios require explicit selection")
+    scenario_valid = selected is not None and integrity["valid"]
     if not active:
         blockers.append("no ACTIVE scenario in evaluated set")
     gate = evaluate_no_trade_gate(
@@ -80,6 +91,7 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         "snapshot_integrity": integrity,
         "scenario_evaluation": evaluated,
         "active_scenario_ids": [s["scenario_id"] for s in active],
+        "selected_scenario": selected,
         "risk_sizing": risk_result,
         "gate": gate,
         "review_status": gate["decision"],
