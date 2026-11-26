@@ -3111,3 +3111,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test regressione aggiunti per ambiguity, selection e ID non valido. Test non eseguiti.
 - Runtime commit `14335742c224d52830c4b6f35a008d8dcd6b6981`; test commit `bbd8d457b43716917944a3c96dbfd8715e72de66`; documento `docs/138_A211_DECISION_REVIEW_SCENARIO_SELECTION.md`, commit `7d593b1830fe9db7064dc346241173d9ffd645ca`.
 - Gate resta fail-closed; nessuna execution authorization.
+
+
+## A-212 — Conflitto direzionale simultaneo nel Decision Review (26 novembre 2026)
+- Review ora identifica la coesistenza di scenari ACTIVE BULLISH e BEARISH, espone `directional_conflict` e blocca la review: selezionare arbitrariamente uno dei due non elimina il conflitto evidenziale.
+- Test di regressione aggiunto per conflitto con scenario selezionato esplicitamente; test non eseguito.
+- Runtime commit `a3bd75eaf57b3660eb5e0a4e8f65981d4d3e3f09`; test commit `5410057e59c3e0d453107ef9e674ae5cb656a496`.
+- Non costituisce ranking direzionale né autorizzazione execution.
