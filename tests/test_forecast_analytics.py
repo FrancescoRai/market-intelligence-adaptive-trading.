@@ -150,3 +150,14 @@ def test_rollups_aggregate_by_instrument_and_timeframe_without_pooling(tmp_path)
     assert rollups[("XAUUSD", "MULTI")]["outcome_coverage_fraction"] == 0.0
     assert rollups[("NAS100", "H1")]["indeterminate_count"] == 1
     assert rollups[("NAS100", "H1")]["observed_condition_match_fraction"] is None
+
+
+def test_global_status_counts_are_sorted_for_stable_report_output(tmp_path):
+    record_forecast(tmp_path, record("FORECAST", "status-a"))
+    record_forecast(tmp_path, record("FORECAST", "status-b"))
+    record_outcome(tmp_path, outcome("status-a", "INDETERMINATE", "status-out-a"))
+    record_outcome(tmp_path, outcome("status-b", "CONDITION_MET", "status-out-b"))
+    report = build_forecast_quality_report(tmp_path)
+    assert list(report["latest_outcome_status_counts"]) == sorted(
+        report["latest_outcome_status_counts"]
+    )
