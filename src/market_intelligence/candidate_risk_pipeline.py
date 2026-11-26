@@ -8,7 +8,8 @@ from .risk_engine import calculate_candidate_position_size, RiskPolicy, TradePro
 from .risk_portfolio_guard import PortfolioExposurePolicy, assess_portfolio_exposure
 from .account_state_risk_guard import AccountStateRiskPolicy, assess_account_state
 from .daily_loss_risk_guard import DailyLossPolicy, assess_daily_loss, DailyLossResult
-from .drawdown_risk_guard import DrawdownPolicy, assess_drawdown, DrawdownResult\nfrom .transaction_cost_risk_guard import TransactionCostPolicy, assess_transaction_cost
+from .drawdown_risk_guard import DrawdownPolicy, assess_drawdown, DrawdownResult
+from .transaction_cost_risk_guard import TransactionCostPolicy, assess_transaction_cost
 
 
 def assess_candidate_risk(
@@ -21,6 +22,8 @@ def assess_candidate_risk(
     high_water_snapshot: Any = None,
     risk_reference_store_path: str | None = None,
     capture_daily_baseline_if_missing: bool = False,
+    transaction_cost_policy: TransactionCostPolicy | None = None,
+    quote_snapshot: Any = None,
     audit_path: str | None = None,
     recorded_at: str | None = None,
 ) -> dict:
@@ -57,6 +60,7 @@ def assess_candidate_risk(
             "BLOCKED", ("HIGH_WATER_SNAPSHOT_REQUIRED",), None, getattr(account, "equity", None),
             None, None, None, getattr(getattr(account, "envelope", None), "snapshot_id", None),
         )
+    transaction_cost = assess_transaction_cost(quote_snapshot, transaction_cost_policy)
 
     blocked = (
         store_error_block
@@ -65,22 +69,25 @@ def assess_candidate_risk(
         or (account_state is not None and account_state.status != "PASS_ACCOUNT_STATE_REVIEW")
         or (daily_loss is not None and daily_loss.status != "PASS_DAILY_LOSS_REVIEW")
         or (drawdown is not None and drawdown.status != "PASS_DRAWDOWN_REVIEW")
+        or (transaction_cost is not None and transaction_cost.status != "PASS_TRANSACTION_COST_REVIEW")
     )
     result = {
-        "schema_version": "candidate-risk-review/0.2.1",
+        "schema_version": "candidate-risk-review/0.2.2",
         "classification": "BLOCKED" if blocked else "PASS_FOR_RISK_REVIEW",
         "sizing": asdict(sizing),
         "portfolio_exposure": asdict(portfolio),
         "account_state_review": asdict(account_state) if account_state is not None else None,
         "daily_loss_review": asdict(daily_loss) if daily_loss is not None else None,
-        "drawdown_review": asdict(drawdown) if drawdown is not None else None,\n        "transaction_cost_review": asdict(transaction_cost) if transaction_cost is not None else None,
+        "drawdown_review": asdict(drawdown) if drawdown is not None else None,
+        "transaction_cost_review": asdict(transaction_cost) if transaction_cost is not None else None,
         "risk_reference_store_errors": reference_store_errors,
         "execution_authorized": False,
         "limitations": [
             "Review-only pipeline; never authorizes or places orders.",
             "Account-state review assesses current values only; candidate margin projection is not implemented.",
             "UTC baseline date is not verified broker-session rollover.",
-            "Correlation, aggregate monetary risk, execution controls and broker-calibrated slippage remain incomplete.",
+            "Spread is quote-based; slippage is an explicit policy allowance, not a forecast.",
+            "Correlation, aggregate monetary risk and execution controls remain incomplete.",
         ],
     }
     if audit_path is not None:
