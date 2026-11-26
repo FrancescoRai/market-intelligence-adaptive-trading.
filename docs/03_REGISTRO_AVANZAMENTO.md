@@ -3070,3 +3070,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added tests for recovery event, identity mismatch and malformed checkpoint rejection (authored; not executed).
 - Commits: source 86b187ff2694b46905826cb4a5306f7c6f73a911 and a760a50bd3bbb67f8237e31b078969c70f49ca98; tests a22241270c69afcfbe1bc6a4527d10ba172af3e9 and 81ef92afc61618d5a550d5b8a5102b5eec09c9ba.
 - Remaining: recovery of interrupted phase-specific work, external idempotency and runtime concurrency verification.
+
+
+## A-206 — Pipeline non-terminal quando gli outcome non sono maturi (26 novembre 2026)
+- Corretto il final checkpoint: outcome job SKIPPED_NOT_MATURE mantengono run in RUNNING, report espone AWAITING_OUTCOME_MATURITY; run non terminale, quindi può essere ripreso esplicitamente e rivalutato alla maturità.
+- Pipeline fully completed continua a diventare terminale; test predicate aggiunto (scritto, non eseguito).
+- Commits: 7fd478e80795dae2997a30c72383f72b29b05a9e; refactor predicate b49b74a035bb44b8e6e88d27fd81c7f58fd6070c; test 3831d4cd7227956508750be3a5349136a346cd6c.
