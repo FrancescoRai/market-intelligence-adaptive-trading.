@@ -3581,3 +3581,7 @@ Decision Memory Risk Review bridge conserva ora il payload risk originale integr
 
 ## A-277 — Fail-closed bridge classification
 Bridge classification rafforzata: il PASS non è inferito dall'assenza di BLOCKED, richiede classificazione esplicita coerente, flags review-only e envelope VALID_REVIEW_ENVELOPE. Envelope invalido/assente -> DEFER/BLOCKED. Test authored, not executed; source read-back in verifica.
+
+
+## A-278 — Forecast/scenario referential integrity
+Decision Memory ora richiede exact-match tra forecast.scenario.scenario_id e decision.scenario_refs quando il forecast espone uno scenario ID. Regression test authored, not executed. Continuare a verificare coerenza tra scenari, forecasts e decision records e poi orchestration/replay integration.
