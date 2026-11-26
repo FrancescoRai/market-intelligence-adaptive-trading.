@@ -3627,3 +3627,7 @@ Aggiunti Unified Intelligence Review Pipeline e Recovery Checkpoint Audit. Revie
 
 ### Hardening follow-up
 Unified review pipeline ora considera tutti i forecast references per decisione, tenta di risolvere lo scenario dal forecast rispetto agli scenario_refs dichiarati, e persistence report hash con created/idempotency corretti. Tests aggiornati; ancora da eseguire localmente.
+
+
+### CLI & CI handoff
+CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat audit-recovery-checkpoints`. GitHub Actions workflow added for pytest/Ruff, awaiting actual run. Static hardening and tests for malformed decision timestamp, forecast/scenario link mismatch and valid checkpoint added. Local runtime tests still unverified.
