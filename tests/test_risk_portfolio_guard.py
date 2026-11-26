@@ -7,7 +7,7 @@ def snapshot(positions, *, coverage="COMPLETE", quality="VALID", freshness="FRES
     return SimpleNamespace(envelope=env,query_status=query,coverage=coverage,positions=positions)
 
 def pos(symbol,vol):
-    return SimpleNamespace(symbol=symbol,volume=Decimal(vol))
+    return SimpleNamespace(symbol=symbol,volume=Decimal(vol),stop_loss_status="SET",missing_fields=())
 
 def sizing(volume="0.5",status="SIZED_CANDIDATE"):
     return SimpleNamespace(candidate_volume=Decimal(volume),status=status)
