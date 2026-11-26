@@ -3461,3 +3461,11 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Added corrupt-reference-ledger regression test (not executed).
 - Commits: runtime 1cf6b681c3db8b6d8df3e4919c762f7eabf4ec44; test 07e2db03368c760eb28d9a4758e635aa8531bf3f.
 - Runtime and Windows validation remain unverified; execution_authorized remains false.
+
+
+## A-249 — Transaction cost review guard (26 novembre 2026)
+- Nuovo `transaction_cost_risk_guard.py`: policy per spread massimo esplicito, quote quality/freshness fail-closed, spread non negativo e slippage allowance esplicita (non presentata come forecast).
+- Integrato opzionalmente in `candidate_risk_pipeline.py`; quote snapshot/policy mancanti o invalidi bloccano quando guard configurato. Nessuna execution authorization.
+- Test authored per breach spread, stale/partial quote e policy disabilitata; NOT EXECUTED.
+- Commit guard `50b58494c056924eb2f6722695eec117d46ee735`; pipeline final repair/integration `f0299c8c0504ff8b3e979694f5a5308ae0974227`; test `fe4ca869896cfdf0667dacfbc323745a5e9faf10`.
+- Limite: slippage allowance non viene calcolata da dati storici né applicata a fill; manca quote adapter runtime e test execution.
