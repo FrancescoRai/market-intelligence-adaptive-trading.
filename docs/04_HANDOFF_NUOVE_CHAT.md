@@ -3619,3 +3619,7 @@ Sono stati pubblicati 5 nuovi moduli review-only e test associati: Decision/Risk
 **Verifica obbligatoria successiva:** eseguire localmente pytest e audit statico, risolvere errori; controllare interfacce e integrazione orchestration con pipeline/CLI solo dopo test. Nessun test è dichiarato eseguito. Non attivare adapter gated, ordini, paper/live senza procedure previste.
 
 Commit: decision_risk_control acea979; test 7e458d5; operational_integrity_audit 44e2bf6; test e21d1f5; orchestration 2e05b02; test 6c29e8a; consistency 425546c; test 647c9c6; readiness 8f4a29f; test 952c695.
+
+
+## Follow-up integration work — Unified Review & Recovery Audit
+Aggiunti Unified Intelligence Review Pipeline e Recovery Checkpoint Audit. Review pipeline compone consistency, gates e integrity e produce report hash immutabile, con JSON bundle entrypoint. Checkpoint audit legge e verifica state files senza riparare o riprendere. Test authored but not run. Successivo: execution locale, schema/test hardening e integrazione CLI/runtime esistente.
