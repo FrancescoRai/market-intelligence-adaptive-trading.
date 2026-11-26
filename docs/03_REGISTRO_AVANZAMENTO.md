@@ -3700,3 +3700,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test `tests/test_market_outlook_engine.py` e doc `docs/48_A302_MARKET_OUTLOOK_ENGINE.md` aggiunti, non eseguiti.
 - Commit: `a1001ab7fb9ef326e27968b6cfece1500d54adb7`, `0173a898e6314e94aaeba70398ea2a265808eed8`, `6b0deee79a30c4ecd81f6ee8318661f25d83a847`.
 - Solo static write/readback, nessun test/runtime/backtest. Live trading disabled.
+
+
+## 2026-11-26 — A-303 Unified Cognition Workflow
+- Creato `src/market_intelligence/cognition_workflow.py`: compone review (con ipotesi se configurate), thesis e outlook opzionale in un unico artifact workflow.
+- Richiede input congelati e instrument/cutoff allineati; non acquisisce dati e non esegue trade. Execution/live disabilitati.
+- Collegamento scenari alla thesis lasciato esplicitamente non attivo: contratto schema non ancora verificato e non viene passato un bundle incompatibile.
+- Test `tests/test_cognition_workflow.py` e doc `docs/49_A303_COGNITION_WORKFLOW.md` aggiunti, non eseguiti.
+- Commit: `f731a9ff395ed28d069a0d6b04919571fbb877fd`, `b8c1f06e941414ab416d41a0d77003ab2ff86871`, `8fcdc1c8c2691a795c16a60228930e20b01a7189`, fix `a8ba97453ba0cfcd575dc128bbbd85c89b2a140c`.
