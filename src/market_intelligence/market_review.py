@@ -52,13 +52,13 @@ def _review_coverage(evidence_graph: dict, context_snapshot: dict) -> dict:
         except (ValueError, TypeError): invalid.append(index)
     missing, missing_graph = context_snapshot.get("missing_timeframes", []), context_snapshot.get("missing_evidence_graph_timeframes", [])
     flags=[]
-    if not nodes: flags.append("EMPTY_EVIDENCE_GRAPH")
+    if malformed_coverage_metadata: flags.append("INVALID_COVERAGE_METADATA")\n    if not nodes: flags.append("EMPTY_EVIDENCE_GRAPH")
     if invalid: flags.append("INVALID_EVIDENCE_NODES")
     if duplicate: flags.append("DUPLICATE_NODE_IDS")
     if future: flags.append("POST_CUTOFF_EVIDENCE")
     if missing: flags.append("MISSING_FEATURE_TIMEFRAMES")
     if missing_graph: flags.append("MISSING_GRAPH_TIMEFRAMES")
-    blocking={"EMPTY_EVIDENCE_GRAPH","INVALID_EVIDENCE_NODES","DUPLICATE_NODE_IDS","POST_CUTOFF_EVIDENCE"}
+    blocking={"EMPTY_EVIDENCE_GRAPH","INVALID_EVIDENCE_NODES","DUPLICATE_NODE_IDS","POST_CUTOFF_EVIDENCE","INVALID_COVERAGE_METADATA"}
     return {"schema_version":"market-review-coverage/0.1.0","node_count":len(nodes),
         "collection_counts":dict(sorted(collections.items())),"timeframe_counts":dict(sorted(timeframes.items())),
         "missing_feature_timeframes":list(missing) if isinstance(missing,list) else [],
