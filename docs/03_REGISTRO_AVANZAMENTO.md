@@ -3153,3 +3153,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test timestamp timezone guard aggiunto. Test non eseguiti.
 - Files: runtime `src/market_intelligence/forecast_lifecycle_controller.py`, test `tests/test_forecast_lifecycle_controller.py`, docs `144_A217_FORECAST_LIFECYCLE_CONTROLLER.md`, `145_A218_CONTROLLER_RESUME_STATE_VALIDATION.md`.
 - Commit controller `aa6f04b9306bc942b35650cfefeeab6e356fc95f`; cutoff guard `2f3aecaa872d38aa05d1950b7d9318d1a1e76285`; test `dad22a8d301aba06da66924382ed3228beae6fce`; doc A-217 `0c8eb3f8769df07d7a4b65571b0ba587559c25b4`; state hardening `0d8de1148db8f3058eb5c94f2a63fb1500add4b8`; doc A-218 `4a92c44ff79e3f5fd4bc234059ebe5d2641bec5a`.
+
+
+## 2026-11-26 — A-219 CLI lifecycle controller
+- Integrato il controller nel CLI con comando `run-forecast-lifecycle-controller`, input jobs JSON, cutoff, state path e resume esplicito.
+- Test parser dedicato e doc CLI aggiunti; test non eseguiti.
+- Files `src/market_intelligence/cli.py`, `tests/test_forecast_lifecycle_controller_cli.py`, `docs/146_A219_LIFECYCLE_CONTROLLER_CLI.md`.
+- Commit CLI `e1e864fa96ee54f5ce1172a8588c7b07860cb8e4`; test e doc in corso.
