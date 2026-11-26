@@ -13,6 +13,7 @@ from .scenario_engine import evaluate_scenarios
 from .evidence_bundle import build_directional_evidence_bundles
 from .market_briefing import build_market_briefing
 from .decision_assessment import assess_decision_context
+from .hypothesis_reasoning import compare_hypotheses
 
 SCHEMA_VERSION = "market-review/0.1.0"
 
@@ -123,7 +124,7 @@ def _review_coverage(evidence_graph: dict, context_snapshot: dict) -> dict:
     }
 
 def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
-                       context_snapshot: dict) -> dict:
+                       context_snapshot: dict, hypothesis_definitions: list[dict] | None = None) -> dict:
     """Compose scenarios, competing evidence dossiers, briefing and assessment.
 
     Inputs are frozen caller-supplied snapshots. This function does not fetch data.
@@ -139,6 +140,8 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
         raise ValueError("context snapshot instrument/as_of must match evidence graph")
 
     scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)
+    hypothesis_report = (compare_hypotheses(evidence_graph, hypothesis_definitions, as_of=as_of)
+                        if hypothesis_definitions else None)
     bundles = build_directional_evidence_bundles(evidence_graph)
     briefing_context = dict(context_snapshot)
     briefing_context["evidence_graph"] = evidence_graph
@@ -165,19 +168,22 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
         "instrument": instrument.upper(),
         "as_of": cutoff.isoformat().replace("+00:00", "Z"),
         "scenarios": scenarios,
+        "hypothesis_reasoning": hypothesis_report,
         "evidence_bundles": bundles,
         "briefing": briefing,
         "decision_assessment": assessment,
         "coverage_integrity": coverage_report,
         "input_fingerprint": _hash({"graph": evidence_graph,
                                    "scenario_definitions": scenario_definitions,
-                                   "context_snapshot": context_snapshot}),
+                                   "context_snapshot": context_snapshot,
+                                   "hypothesis_definitions": hypothesis_definitions}),
         "risk_review": "NOT_PERFORMED",
         "execution": "NOT_REQUESTED",
         "limitations": [
             "This composition layer only joins existing deterministic components.",
             "Input snapshots are not fetched, independently authenticated, or persisted here.",
             "Scenario ACTIVE is a configuration match, not a trading signal.",
+            "Hypothesis comparison is predicate-based evidence bookkeeping, not calibrated inference.",
             "Decision assessment is not risk approval or execution authorization.",
         ],
     }
