@@ -3177,3 +3177,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Prossimo lavoro: verificare e integrare il percorso decision/risk → pipeline → ledger → review, eliminando bridge manuali dove i contratti lo consentono.
 
 - Test aggiunto per rilevare alterazione del payload sealed: commit `8b7354a73f93cb303c296e6e6cf2118deb78483e`. Specifica A-221: `docs/148_A221_LIFECYCLE_CONTROLLER_SERIALIZATION_INTEGRITY.md` (commit `9697a36ebbb3117be5eae0aea3594a74af81b1b5`).
+
+
+## 2026-11-26 — A-222 Pipeline report cross-ledger reconciliation
+- Integrato `build_decision_forecast_reconciliation` nel report dell'orchestratore forecast: il report ora espone pipeline jobs, lifecycle, analytics e cross-ledger reconciliation.
+- Test report pipeline vuoto esteso per verificare presenza e zero decisioni della reconciliation.
+- Runtime commit: `6cc69d7efa377c98c245c271d9fa18e098a1941b`; test: `a5464412909e734fbe913afae5b71fb204fb9c43`; documento: `b265ad99c6c95706837e113435608326cbcc0f7b`.
+- Test non eseguiti. Nessuna convalida runtime dichiarata.
+- A-221 e A-222 sono implementazioni parziali di hardening/integration, non chiusura quantitativa o readiness live.
