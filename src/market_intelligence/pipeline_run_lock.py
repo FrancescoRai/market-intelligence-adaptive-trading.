@@ -1,30 +1,71 @@
-"""Exclusive process lock for local pipeline run-state operations.
+"""Cross-platform OS-backed exclusive lock for an entire pipeline run.
 
-Locks use O_EXCL and are deliberately never auto-reclaimed: stale-lock recovery
-must be explicit to avoid stealing a live process lock.
+The lock file is persistent; ownership is the open OS lock, not its contents or
+PID. A process crash releases the OS lock automatically. Never unlink the lock
+file: doing so can split ownership across different file objects.
 """
 from __future__ import annotations
-import os, json, time
+
+import os
+import time
 from pathlib import Path
 from contextlib import contextmanager
 
+
+def _try_lock(stream) -> bool:
+    if os.name == "nt":
+        import msvcrt
+        stream.seek(0)
+        if stream.read(1) == b"":
+            stream.seek(0)
+            stream.write(b"\0")
+            stream.flush()
+        stream.seek(0)
+        try:
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+    import fcntl
+    try:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock(stream) -> None:
+    if os.name == "nt":
+        import msvcrt
+        stream.seek(0)
+        msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
 @contextmanager
 def run_lock(path, *, timeout_seconds=0):
-    lock=Path(path); lock.parent.mkdir(parents=True,exist_ok=True)
-    deadline=time.monotonic()+max(0,float(timeout_seconds))
-    payload=json.dumps({"pid":os.getpid(),"created_at":time.time()},sort_keys=True)+"\\n"
-    while True:
-        try:
-            fd=os.open(str(lock),os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
-            with os.fdopen(fd,"w",encoding="utf-8") as stream:
-                stream.write(payload); stream.flush(); os.fsync(stream.fileno())
-            break
-        except FileExistsError:
-            if time.monotonic()>=deadline:
-                raise TimeoutError(f"pipeline run lock already held: {lock}")
-            time.sleep(min(0.1,max(0,deadline-time.monotonic())))
+    """Hold an OS lock for the full job; timeout is bounded and stale-safe."""
+    lock = Path(path)
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    timeout = float(timeout_seconds)
+    if timeout < 0:
+        raise ValueError("timeout_seconds must be non-negative")
+    stream = lock.open("a+b")
+    deadline = time.monotonic() + timeout
+    acquired = False
     try:
+        while not acquired:
+            acquired = _try_lock(stream)
+            if acquired:
+                break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"pipeline run lock already held: {lock}")
+            time.sleep(min(0.05, remaining))
         yield lock
     finally:
-        try: lock.unlink()
-        except FileNotFoundError: pass
+        if acquired:
+            _unlock(stream)
+        stream.close()
