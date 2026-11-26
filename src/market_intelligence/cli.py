@@ -2296,6 +2296,23 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed multi-timeframe")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
+def cmd_forecast_lifecycle(args: argparse.Namespace) -> int:
+    from .forecast_lifecycle import build_forecast_lifecycle_report
+    settings.ensure_directories()
+    try:
+        report=build_forecast_lifecycle_report(settings.data_dir / "forecast_ledger", as_of=args.as_of or datetime.now(timezone.utc).isoformat())
+        target=Path(args.output).expanduser() if args.output else None
+        if target:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            tmp=target.with_suffix(target.suffix+".tmp")
+            tmp.write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\\n",encoding="utf-8")
+            tmp.replace(target)
+    except (ValueError,OSError,KeyError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr); return 1
+    result={**report,"status":"SUCCESS","output_file":str(target) if target else None}
+    print(json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)); return 0
+
+
     forecast_report = sub.add_parser(
         "forecast-report", help="Report descrittivo degli outcome forecast/no-trade, senza metriche P&L"
     )
