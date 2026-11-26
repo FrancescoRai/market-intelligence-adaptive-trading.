@@ -3253,3 +3253,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Tests authored per chain, idempotenza, tampering, timestamp e integrazione pipeline. Non eseguiti.
 - A-234 ledger commit 52a645305f085b57cdf3799257f7b5603a9e1449; test 0cb3e06fc726bba0d09038dcfa8513f1499f929e.
 - A-235 pipeline integration commit 05bd922e18794bdacfb0b359b9ba2b055da3b502; test integration 9b1514e1868070977f5e09856206b1fb614845df.
+
+
+## A-236 — Ledger record validation hardening
+- Ledger reader verifica tipi e sequence non-bool, review_id, timestamp timezone-aware, envelope schema/classification/execution boundary e envelope_hash oltre alla record chain.
+- Test regressione authored per sequence bool e timestamp malformed rehashed; non eseguiti.
+- Runtime commit 720b922bc24a6c188558471b17f45f8232ae42a0; tests 928a1a280a846f566e96900d7c3d7999dbaaffc5.
