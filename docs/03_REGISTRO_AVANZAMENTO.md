@@ -3659,3 +3659,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added `tests/test_artifact_lineage.py` (authored, not executed).
 - Added `docs/45_ARTIFACT_LINEAGE_MANIFEST_A299.md`.
 - Manifest module not yet wired automatically into the MT5/offline workflow outputs; next integration step. No local/GitHub test execution, CI/Actions or runtime. Live remains disabled.
+
+
+## 2026-11-26 — A-300 First Market Thesis Synthesis Layer
+- Added `src/market_intelligence/market_thesis_synthesis.py`, aggregating causal timeframe states into directional bias, evidence, conflicts, gaps, coverage class and scenario references.
+- Added `tests/test_market_thesis_synthesis.py` and `docs/46_MARKET_THESIS_SYNTHESIS_A300.md`.
+- Explicitly not a calibrated forecast or full market cognition: macro/news/intermarket/positioning/methodology inputs remain absent; tests not run.
