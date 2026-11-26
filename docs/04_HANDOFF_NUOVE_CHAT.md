@@ -3338,3 +3338,10 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Commit runtime A-221: e50f73a9890128dee322141d04f6c1e69b62d9e0. A-222: 6cc69d7efa377c98c245c271d9fa18e098a1941b.
 - Continuare direttamente sviluppo e integrazione runtime; il precedente handoff che prescriveva blocco runtime/gate è storico e non va interpretato come impedimento a continuare sulle aree già autorizzate. Il gate pre-adapter metodologico resta comunque non chiuso.
 - Prossimo obiettivo: validare call-sites/contratti di pipeline, controlli maturità, stato/checkpoint, report e risk bridge; aumentare test deterministici e copertura, senza eseguirli finché l'utente non richiede verifica.
+
+
+## Checkpoint operativo — A-223/A-224 (26 novembre 2026)
+- A-223 risolto: pipeline forecast import e reconciliation wiring riparati; il report ora materializza la reconciliation prima di comporre l'output.
+- A-224: resume lifecycle-controller verifica seal SHA-256 persisted prima di accettare state; tampering/malformed seal viene rifiutato.
+- Commit: A-223 `5cf3fde175f8b6025fdcd3b7b6b15ff76e86fd41`; A-224 `b9c81c2ab8888009e58520047b8c8320d1afee77`; register `2fb395fbe4c4a1ced257587db39daf1f15f148a7`.
+- NON eseguire/claim pytest, compileall o Windows runtime in assenza di ambiente verificato. Restano gate metodologici pre-adapter, causality tests, end-to-end data, risk bridge e broker execution (non autorizzata).
