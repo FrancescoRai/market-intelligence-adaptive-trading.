@@ -3311,3 +3311,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Limite: baseline deve essere acquisita e mantenuta dal runtime/account workflow; non è automatizzata né convalidata sul terminale broker. La guardia è review-only, non sostituisce circuit breaker né session timezone broker.
 - Commit runtime: `76d671e1da6ae603ad9f7798e988ac38c294b1a3`; pipeline `31977db6ebbed89e71ab8f709b6632804d9f68d8` e fix `92aab92b5ef0ea3c7fad28483565d3a4a53498fc`; test `b0ff5427b354b4af2a9ce96801af85edff216d76`.
 - Prossimo: integrare baseline capture/session rollover con persistence auditabile, poi drawdown e projected exposure (solo input verificati).
+
+
+## A-244 — Equity drawdown guard (26 novembre 2026)
+- Nuovo modulo `drawdown_risk_guard.py`: calcolo deterministico drawdown monetario/percentuale da snapshot high-water mark esplicito; validazione snapshot, freshness, account/broker/server scope, temporal ordering e policy fail-closed.
+- Test aggiunti per pass, breach e high-water timestamp successivo. NON ESEGUITI.
+- Standalone review capability: non ancora integrata nel candidate-risk pipeline né automatizzato il high-water mark persistence/rollover. Nessuna autorizzazione di esecuzione.
+- Commit runtime `388509182edf0f9cd7ad45bb67c3f2667ad8f23c`; test `34b60dbe9ad3a55872ab206ac63530cca0d8b4e5`.
+- Prossimo: integrazione pipeline e persistenza high-water mark auditabile, poi controls di spread/slippage e aggregazione rischio monetario verificato.
