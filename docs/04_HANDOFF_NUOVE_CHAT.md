@@ -3271,3 +3271,7 @@ Pipeline orchestrator locale per freeze-review/template, outcome batch da CSV, l
 
 ## Handoff — A-188
 Template Registry versionato con validation/resolve per instrument/timeframe. Orchestrator ora risolve template_id da registry, richiede scenario_id esplicito, e skip outcome job non maturi. Static readback/test runtime da completare; non eseguire live.
+
+
+## Handoff A-189
+Run-state persistence primitive added (state hash, config fingerprint, checkpoints, atomic snapshot, explicit resume identity). Not wired into orchestrator/CLI yet. Tests authored, not executed. Next: integrate checkpoints/resume into A-187 orchestration, make freeze/outcome job handling idempotent, expose run ID/state path in CLI, then end-to-end Windows execution and failure-recovery validation. No live trading.
