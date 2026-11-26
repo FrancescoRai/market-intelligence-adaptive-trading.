@@ -10,7 +10,9 @@ from .decision_memory import record_decision
 
 
 def _utc(value):
-    parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("timestamp must be non-empty ISO-8601")
+    parsed=datetime.fromisoformat(value.strip().replace("Z","+00:00"))
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError("review timestamp must include timezone")
     return parsed.astimezone(timezone.utc).isoformat().replace("+00:00","Z")
@@ -43,23 +45,28 @@ def build_memory_record(review: dict, *, recorded_at: str, actor_id: str="decisi
     decision_type="NO_TRADE" if gate["decision"]=="NO_TRADE" else "DEFER"
     seed=json.dumps({"instrument":instrument.upper(),"cutoff":cutoff,"gate":gate["decision"],
                      "selected":selected.get("scenario_id") if isinstance(selected,dict) else None,
-                     "blockers":blockers},sort_keys=True,separators=(",",":"))
+                     "blockers":blockers,"scenario_refs":scenario_refs,
+                     "directional_conflict":bool(review.get("directional_conflict"))},sort_keys=True,separators=(",",":"))
     decision_id="review-"+hashlib.sha256(seed.encode()).hexdigest()[:32]
     evidence=[]
     graph=scenario_eval.get("evidence_graph",{}) if isinstance(scenario_eval,dict) else {}
     nodes=graph.get("nodes",[]) if isinstance(graph,dict) else []
     matched=set()
-    for s in scenarios:
+    # Memory attribution is scoped to the chosen scenario when one exists.
+    scoped=[selected] if isinstance(selected,dict) else scenarios
+    for s in scoped:
         if not isinstance(s,dict): continue
         for group in ("trigger_evaluations","invalidation_evaluations"):
             for rule in s.get(group,[]) or []:
-                if isinstance(rule,dict): matched.update(x for x in rule.get("matched_node_ids",[]) if isinstance(x,str))
+                if isinstance(rule,dict):
+                    matched.update(x for x in rule.get("matched_node_ids",[]) if isinstance(x,str))
     node_map={n.get("node_id"):n for n in nodes if isinstance(n,dict)}
     for nid in sorted(matched):
         n=node_map.get(nid)
         if n and n.get("available_at"):
             evidence.append({"ref_id":nid,"available_at":n["available_at"],"source":n.get("source_collection","scenario-evidence")})
     # Deduplicate refs and preserve PIT timestamps; invalid refs will be rejected by validator.
+    evidence=list({item["ref_id"]:item for item in evidence}.values())
     record={"schema_version":"decision-record/0.1.0","decision_id":decision_id,
       "instrument":instrument.strip().upper(),"decision_at":cutoff,"recorded_at":recorded,
       "information_cutoff":cutoff,"decision_type":decision_type,
