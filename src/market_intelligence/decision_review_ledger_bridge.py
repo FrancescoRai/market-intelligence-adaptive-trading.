@@ -76,6 +76,21 @@ def build_ledger_record_from_review(review: dict, *, forecast_id: str, model_ver
         if not isinstance(evidence_refs,list) or not all(isinstance(x,dict) for x in evidence_refs):
             raise ValueError("evidence_refs must be a list of objects")
         refs=list(evidence_refs)
+    # Enforce point-in-time provenance for evaluator-derived and caller-supplied refs.
+    seen_evidence=set()
+    for ref in refs:
+        if not isinstance(ref,dict):
+            raise ValueError("evidence ref must be an object")
+        evidence_id=ref.get("evidence_id")
+        available_at=ref.get("available_at")
+        if not isinstance(evidence_id,str) or not evidence_id.strip():
+            raise ValueError("evidence ref requires non-empty evidence_id")
+        if evidence_id in seen_evidence:
+            raise ValueError("duplicate evidence_id in refs")
+        seen_evidence.add(evidence_id)
+        evidence_time=_utc(available_at,"evidence_ref.available_at")
+        if evidence_time > cutoff:
+            raise ValueError("evidence ref available_at is after review cutoff")
     blockers=gate.get("blockers",[])
     if decision=="NO_TRADE":
         if isinstance(blockers,str): reason=blockers.strip()
