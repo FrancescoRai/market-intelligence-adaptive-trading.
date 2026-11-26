@@ -70,7 +70,13 @@ def _evaluate_condition(condition: dict, nodes: list[dict]) -> dict:
     candidates = [
         node for node in nodes
         if node.get("source_collection") == condition["source_collection"]
-        and (timeframe is None or node.get("timeframe") == timeframe)
+        and (
+            timeframe is None
+            or (
+                isinstance(node.get("timeframe"), str)
+                and node.get("timeframe").strip().upper() == timeframe
+            )
+        )
     ]
     matched = [
         node["node_id"] for node in candidates
