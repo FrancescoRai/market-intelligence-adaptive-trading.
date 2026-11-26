@@ -23,7 +23,7 @@ def test_error_analysis_keeps_ambiguous_and_missing_outcomes_unresolved(tmp_path
  record_forecast(tmp_path,forecast("f1"));record_forecast(tmp_path,forecast("f2"));record_forecast(tmp_path,forecast("f3"))
  record_outcome(tmp_path,outcome("f1","INVALIDATED"));record_outcome(tmp_path,outcome("f2","MIXED"))
  result=analyze_forecast_errors(str(tmp_path))
- assert result["forecast_count"]==3
+ assert result["forecast_count"]==3\n assert result["summary"]["resolved_count"]==1\n assert result["summary"]["unresolved_count"]==2\n assert result["summary"]["resolution_coverage"]==1/3\n assert result["summary"]["success_share_of_resolved"]==0.0
  assert result["status_counts"]["INVALIDATED"]==1
  assert result["unresolved_count"]==2
  assert {x["status"] for x in result["unresolved"]}=={"MIXED","NO_OUTCOME"}
@@ -41,6 +41,6 @@ def test_error_analysis_builds_explicit_context_and_methodology_cohorts(tmp_path
  record_forecast(tmp_path,f1); record_forecast(tmp_path,f2)
  record_outcome(tmp_path,outcome("f1","CONFIRMED")); record_outcome(tmp_path,outcome("f2","INVALIDATED"))
  result=analyze_forecast_errors(str(tmp_path))
- assert result["schema_version"]=="forecast-error-analysis/0.2.0"
- assert len(result["descriptive_cohorts"])==2
+ assert result["schema_version"]=="forecast-error-analysis/0.3.0"
+ assert len(result["descriptive_cohorts"])==2\n assert result["summary"]["success_count"]==1\n assert result["summary"]["failure_count"]==1\n assert result["summary"]["success_share_of_resolved"]==0.5
  assert all(row["dimensions"]["context_labels"]=={"regime":"trend"} for row in result["descriptive_cohorts"])
