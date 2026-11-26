@@ -91,6 +91,12 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
     briefing_context["scenarios"] = scenarios
     briefing_context["scenario_evaluation_status"] = "CONFIGURED" if scenario_definitions else "NOT_CONFIGURED"
     briefing = build_market_briefing(briefing_context)
+    coverage_report = _review_coverage(evidence_graph, context_snapshot)
+    briefing["review_gates"].append({
+        "id": "EVIDENCE_INTEGRITY",
+        "status": "NO_REVIEW_FLAGS" if coverage_report["status"] == "COVERAGE_REPORTED" else "REVIEW_REQUIRED",
+        "coverage_status": coverage_report["status"],
+    })
 
     evidence_refs = []
     for node in evidence_graph.get("nodes", []):
@@ -100,7 +106,6 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
         "instrument": instrument, "as_of": as_of, "briefing": briefing,
         "scenarios": scenarios, "evidence_refs": evidence_refs,
     })
-    coverage_report = _review_coverage(evidence_graph, context_snapshot)
     payload = {
         "schema_version": SCHEMA_VERSION,
         "instrument": instrument.upper(),
