@@ -22,3 +22,17 @@ def test_review_adapter_rejects_recording_before_cutoff():
     import pytest
     with pytest.raises(ValueError):
         build_memory_record(review(),recorded_at="2025-12-31T23:59:00Z")
+
+
+def test_evidence_attribution_is_scoped_to_selected_scenario():
+    rv=review()
+    rv["selected_scenario"]={"scenario_id":"chosen","hypothesis":"BULLISH"}
+    rv["scenario_evaluation"]={"scenarios":[
+      {"scenario_id":"chosen","status":"ACTIVE","trigger_evaluations":[{"matched_node_ids":["n1"]}],"invalidation_evaluations":[]},
+      {"scenario_id":"other","status":"WATCH","trigger_evaluations":[{"matched_node_ids":["n2"]}],"invalidation_evaluations":[]}
+    ],"evidence_graph":{"nodes":[
+      {"node_id":"n1","available_at":"2026-01-01T09:00:00Z","source_collection":"price"},
+      {"node_id":"n2","available_at":"2026-01-01T09:00:00Z","source_collection":"macro"}
+    ]}}
+    record=build_memory_record(rv,recorded_at="2026-01-01T10:01:00Z")
+    assert [x["ref_id"] for x in record["evidence_refs"]]==["n1"]
