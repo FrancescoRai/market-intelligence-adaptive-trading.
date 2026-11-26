@@ -3020,3 +3020,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test code authored; not executed.
 - Files: src/market_intelligence/deterministic_risk.py; tests/test_deterministic_risk.py; src/market_intelligence/no_trade_gate.py; tests/test_no_trade_gate.py; docs/135_DETERMINISTIC_RISK_NO_TRADE_FOUNDATION.md.
 - Code commits d2bca54ff49a5ba3b8e2a544adb205aebe50bd9f and d3de228818538eed2fdd2b3627bc1d3e14dc33ad; tests 52aa3c450afaad67e9aa2dfe156ad7134fcef94e and f0ae821f9b68a16e8a5aa4dfecf09242a320012c; doc 80c5cd1fd69fbef534b659c5736f55def5a947bb.
+
+
+## A-202 subset — Forecast/outcome ledger reconciliation (26 Nov 2026)
+- Implemented read-only reconciler for immutable forecast/outcome files: integrity/schema checks through ledger readers, orphan outcome directories, forecasts without outcomes, structured issue report and manual-review hints.
+- No auto-repair or mutation; pipeline-state/checkpoint/cache/manifest reconciliation remains open.
+- Tests authored, not executed.
+- Files src/market_intelligence/ledger_reconciliation.py, tests/test_ledger_reconciliation.py, docs/136_LEDGER_RECONCILIATION_READ_ONLY.md.
+- Commits: code 274ffd58e5333eff951bfab15a042f8eec4ba6fd; tests 1900d191167fc1d3754d29e126d92fd332cc58ed; doc 4879185d5adc389aa894e59437c8814eba451395.
