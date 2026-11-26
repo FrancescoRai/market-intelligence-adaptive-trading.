@@ -36,3 +36,17 @@ Audit is read-only; it does not resume runs or repair state.
 - Review-only readiness is not paper/live readiness.
 - Runtime pytest and broader integration validation remain required.
 - Live execution and order submission remain disabled.
+
+
+## CLI integration
+The repository CLI exposes the review and checkpoint audit:
+
+```bash
+miat unified-review --bundle review_bundle.json --report-root data/review_reports
+miat audit-recovery-checkpoints --paths checkpoint_paths.json --output checkpoint_audit.json
+```
+
+The checkpoint path argument file must be a JSON array of paths. Exit codes: 0 when the report is review-only-ready or audit passed; 2 when blockers/failed audit are reported; 1 for invocation or parsing errors. This does not enable trading.
+
+## CI
+A GitHub Actions workflow was added to install editable package + dev extras, run pytest, and run Ruff on `src` and `tests`. CI outcome remains pending until GitHub executes a workflow run.
