@@ -3690,3 +3690,10 @@ CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat
 - Documentation `docs/42_LOCAL_ACQUISITION_TO_REVIEW_WORKFLOW.md`.
 - Static inspection caught and corrected hash verification escaped newline in context persistence and bridge API mapping.
 - NO tests executed on GitHub or locally. Live execution disabled.
+
+
+## 2026-11-26 — A-297 Offline Parquet Review
+- Added `src/market_intelligence/offline_parquet_review_workflow.py`, offline-only review from existing local OHLC Parquet partitions, no MT5/network.
+- Produces context/scenario snapshots and unified review status.
+- Documentation `docs/43_OFFLINE_PARQUET_REVIEW.md`.
+- Not runtime-tested. No tests on GitHub or local execution. Live remains disabled.
