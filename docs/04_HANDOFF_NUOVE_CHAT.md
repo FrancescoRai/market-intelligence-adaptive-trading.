@@ -3506,3 +3506,8 @@ Account-state margin guard added and optionally wired into candidate-risk review
 ## A-256 — Projected margin review
 - Review-only module accepts broker-derived candidate margin requirement and explicit basis label, validates current account state, calculates projected used/free margin and margin-level estimate; configurable minimum free margin and margin-level thresholds.
 - No broker margin calculator or MT5 runtime adapter; candidate requirement caller-supplied. Tests NOT EXECUTED.
+
+
+## A-257 — Circuit-breaker state persistence
+- Append-only JSONL persistence implemented with checksum, sequence, UTC stamp, reasons and manual reset reference; missing/corrupt state fail-safe OPEN. CLOSED entries require operator reference. Tests NOT EXECUTED.
+- No locking across processes, fsync guarantee, event source or operator auth; recovery procedure and pipeline integration remain pending.
