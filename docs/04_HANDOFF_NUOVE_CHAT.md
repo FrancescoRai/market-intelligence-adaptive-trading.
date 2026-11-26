@@ -3656,3 +3656,10 @@ CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat
 - Recovery audit su input vuoto ora UNKNOWN, test aggiunto (07c38215da1432c92325fe3329be4cc5dc48902c; 040c3c5419380107091fde58a7de1e60dd165e4c).
 - Non dichiarare tests passati: nessuna esecuzione.
 - Prossimo passo: clone/checkout locale su Windows, eseguire il runner locale; risolvere failures, quindi integrare data pipeline/replay e shadow monitoring con prove reali e frozen cutoffs.
+
+
+## Continuazione 26-11-2026 — CLI local-validation
+- Registrato `miat local-validate`; runner parsing risolto per invocation standalone e subcommand.
+- Commit CLI: 53bfba8611889193e045cdb634be43669b084f3c; runner cf3f1d8ecc898991a0beeb5df20aeacfea17ffa8; fix parse 5a12ba27157ba58ecd99bb63ae61d55069b023aa; test 4291f51a6105fed39d21c805e4524e5a58db5d69.
+- Gate shadow validazione bounds: bd82470e25adc09d105ae1d1bf9c32f0bf46499a; boundary test 6ec6e93d82b62f5746b96a65d73394df683cf6f4.
+- Nessuna verifica runtime effettuata.
