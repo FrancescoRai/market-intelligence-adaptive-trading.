@@ -2796,3 +2796,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Aggiunto comando read-only `market-review-history` per elenco cronologico dei report persistiti per strumento.
 - Output sintetico: review ID, cutoff, decision classification, coverage status, scenario statuses, fingerprint e filename.
 - Ignora file JSON malformati e mismatch strumento; limite configurabile. Test CLI aggiunto (non eseguito).
+
+
+## 2026-11-26 — A-172 History limit edge-case hardening
+- Corretto il comportamento di `market-review-history --limit 0`: restituisce zero record invece di disattivare il limite e mostrare l'intero archivio.
+- Test regressione aggiunto (non eseguito).
