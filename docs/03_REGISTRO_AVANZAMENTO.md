@@ -3191,3 +3191,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - A-223: corrected forecast pipeline's reconciliation import (escaped newline defect) and explicitly builds the reconciliation report before report assembly. Commit `5cf3fde175f8b6025fdcd3b7b6b15ff76e86fd41`.
 - A-224: lifecycle controller now verifies the persisted state hash before accepting resume; malformed or tampered state is fail-closed. Commit `b9c81c2ab8888009e58520047b8c8320d1afee77`.
 - Static readback only. Test suites/runtime remain unexecuted; these commits are not a test-pass or live-trading-readiness claim.
+
+
+## 2026-11-26 — A-225 Forecast lifecycle resume-state validation
+- Il resume ora rifiuta job persistiti malformati, status non ammessi, forecast ID duplicati e indici non validi (boolean inclusi), in modalità fail-closed.
+- Test di regressione aggiunti per duplicati, status sconosciuto e index boolean.
+- Commit codice: `3832b8645709ddbb974b2f45a847c4d8a6eb095d`; commit test: `74c06a00017bad3bb6e0f18e931c83591ff15dc6`.
+- Test non eseguiti in questa sessione; implementazione e test scritti sul repository.
