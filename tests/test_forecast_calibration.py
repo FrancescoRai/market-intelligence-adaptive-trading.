@@ -72,3 +72,12 @@ def test_status_mapping_rejects_empty_or_invalid_values(tmp_path):
   summarize_forecast_calibration(str(tmp_path),success_statuses=(),failure_statuses=("INVALIDATED",))
  with pytest.raises(ValueError,match="non-empty strings"):
   summarize_forecast_calibration(str(tmp_path),success_statuses=("CONFIRMED",None),failure_statuses=("INVALIDATED",))
+
+
+def test_calibration_groups_by_explicit_context_labels(tmp_path):
+ record=forecast("f-context")
+ record["context_labels"]={"regime":"trend","session":"london"}
+ record_forecast(tmp_path,record)
+ result=summarize_forecast_calibration(str(tmp_path))
+ assert result["schema_version"]=="forecast-calibration-summary/0.2.0"
+ assert result["groups"][0]["context_labels"]=={"regime":"trend","session":"london"}
