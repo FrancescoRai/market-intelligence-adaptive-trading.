@@ -112,13 +112,26 @@ def evaluate_scenarios(evidence_graph, definitions):
             output=[]
             for rule in rules:
                 collection=rule.get("source_collection")
+                field=rule.get("field")
                 if not isinstance(collection,str) or not collection: raise ValueError(f"{kind} source_collection required")
-                tf=_timeframe(rule["timeframe"]) if rule.get("timeframe") else None
-                eligible=[n for n in nodes if n.get("source_collection")==collection and (not tf or n.get("_tf")==tf) and (not is_mtf or n.get("_tf")==tf)]
+                if not isinstance(field,str) or not field.strip(): raise ValueError(f"{kind} field required")
+                tf=_timeframe(rule["timeframe"]) if rule.get("timeframe") else (None if is_mtf else tfs[0])
+                if is_mtf and tf is None: raise ValueError("multi-timeframe conditions require an explicit timeframe")
+                eligible=[n for n in nodes if n.get("source_collection")==collection and (tf is None or n.get("_tf")==tf)]
                 matches=[]
                 for n in eligible:
-                    actual=_field(n.get("payload",{}),rule.get("field",""))
-                    if _match(actual,rule["operator"],rule.get("value")): matches.append(n["node_id"])
+                    payload=n.get("payload",{})
+                    actual=_field(payload,field)
+                    # Missing fields never satisfy a condition, including equality to null.
+                    parts=field.split(".")
+                    cursor=payload
+                    if parts and parts[0]=="payload": parts=parts[1:]
+                    field_present=True
+                    for part in parts:
+                        if not isinstance(cursor,dict) or part not in cursor:
+                            field_present=False; break
+                        cursor=cursor[part]
+                    if field_present and _match(actual,rule["operator"],rule.get("value")): matches.append(n["node_id"])
                 output.append({"source_collection":collection,"timeframe":tf,"matched":bool(matches),"matched_node_ids":matches,"eligible_node_count":len(eligible)})
             return output
         te=evaluate_rules(triggers,"trigger")
