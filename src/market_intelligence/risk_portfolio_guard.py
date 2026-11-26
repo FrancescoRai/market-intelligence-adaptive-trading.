@@ -22,6 +22,10 @@ class PortfolioExposureResult:
     symbol: str
     execution_authorized: bool = False
 
+def countable_snapshot(snapshot: Any) -> bool:
+    return snapshot is not None and getattr(snapshot, "query_status", None) == "SUCCESS" and getattr(snapshot, "coverage", None) == "COMPLETE"
+
+
 def assess_portfolio_exposure(snapshot: Any, sizing_result: Any, policy: PortfolioExposurePolicy, *, symbol: str) -> PortfolioExposureResult:
     """Check candidate against declared count/volume limits; unknown exposure blocks."""
     reasons=[]
@@ -42,9 +46,21 @@ def assess_portfolio_exposure(snapshot: Any, sizing_result: Any, policy: Portfol
     if not isinstance(policy.max_same_symbol_volume,Decimal) or policy.max_same_symbol_volume<=0:
         reasons.append("POLICY_SYMBOL_VOLUME_LIMIT_INVALID")
     positions=getattr(snapshot,"positions",()) if snapshot is not None else ()
+    if countable_snapshot(snapshot):
+        positions = tuple(positions)
+        declared_count = getattr(snapshot, "positions_count", None)
+        if declared_count is not None and declared_count != len(positions):
+            reasons.append("POSITION_COUNT_MISMATCH")
+        tickets = [getattr(p, "ticket", None) for p in positions]
+        nonblank_tickets = [t for t in tickets if t is not None]
+        if len(nonblank_tickets) != len(set(nonblank_tickets)):
+            reasons.append("DUPLICATE_POSITION_TICKETS")
+        if any(not isinstance(getattr(p, "symbol", None), str) or not getattr(p, "symbol", "").strip() for p in positions):
+            reasons.append("EXISTING_POSITION_SYMBOL_INVALID")
     count=len(positions) if not reasons else None
-    same_count=sum(1 for p in positions if getattr(p,"symbol",None)==symbol) if count is not None else None
-    same_volume=sum((p.volume for p in positions if getattr(p,"symbol",None)==symbol and isinstance(p.volume,Decimal)),Decimal("0")) if count is not None else None
+    normalized_symbol = symbol.strip().upper() if isinstance(symbol, str) else ""
+    same_count=sum(1 for p in positions if isinstance(getattr(p,"symbol",None),str) and p.symbol.strip().upper()==normalized_symbol) if count is not None else None
+    same_volume=sum((p.volume for p in positions if isinstance(getattr(p,"symbol",None),str) and p.symbol.strip().upper()==normalized_symbol and isinstance(getattr(p,"volume",None),Decimal)),Decimal("0")) if count is not None else None
     if count is not None and candidate is not None:
         if policy.require_stop_for_existing_positions and any(getattr(p, "stop_loss_status", "UNKNOWN") != "SET" for p in positions):
             reasons.append("EXISTING_POSITION_STOP_MISSING_OR_UNKNOWN")
