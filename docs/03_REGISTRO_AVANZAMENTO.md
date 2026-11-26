@@ -2806,3 +2806,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## 2026-11-26 — A-173 History CLI argument hardening
 - `market-review-history` ora rifiuta esplicitamente limiti negativi (exit 2), preservando zero come lista vuota e valori positivi come cap.
 - Test per limite negativo aggiunto (non eseguito).
+
+
+## 2026-11-26 — A-174 Coverage metadata validation
+- Hardening Market Review: missing-timeframe metadata non-list non viene più trattato come stringa/valore implicitamente valido; genera `INVALID_COVERAGE_METADATA` e coverage BLOCKED.
+- Test regressione aggiunto (non eseguito).
