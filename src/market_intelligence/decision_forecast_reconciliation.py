@@ -32,17 +32,23 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
     forecast_lifecycle = []
     outcome_cache = {}
     for forecast in forecasts:
-        outcomes = load_outcomes(forecast_root, forecast["forecast_id"])
-        outcome_cache[forecast["forecast_id"]] = outcomes
-        mature = cutoff is not None and cutoff.isoformat().replace("+00:00", "Z") >= forecast["horizon_end_at"]
+        issued_dt = datetime.fromisoformat(forecast["issued_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
+        horizon_dt = datetime.fromisoformat(forecast["horizon_end_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
+        all_outcomes = load_outcomes(forecast_root, forecast["forecast_id"])
+        visible = [item for item in all_outcomes if cutoff is None or datetime.fromisoformat(item["evaluated_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]
+        outcome_cache[forecast["forecast_id"]] = visible
+        mature = cutoff is not None and cutoff >= horizon_dt
+        issued_visible = cutoff is None or issued_dt <= cutoff
         forecast_lifecycle.append({
             "forecast_id": forecast["forecast_id"],
             "record_type": forecast["record_type"],
+            "issued_at": forecast["issued_at"],
             "horizon_end_at": forecast["horizon_end_at"],
-            "outcome_count": len(outcomes),
-            "lifecycle_status": "MATURED_UNEVALUATED" if mature and not outcomes else
+            "outcome_count": len(visible),
+            "lifecycle_status": "NOT_YET_ISSUED" if not issued_visible else
+                                "MATURED_UNEVALUATED" if mature and not visible else
                                 "MATURED_WITH_OUTCOME" if mature else
-                                "OUTCOME_RECORDED" if outcomes else "AWAITING_MATURITY",
+                                "OUTCOME_RECORDED" if visible else "AWAITING_MATURITY",
         })
     rows, issues = [], []
     referenced_ids = set()
@@ -90,13 +96,14 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
                      "decision_at": decision["decision_at"],
                      "decision_type": decision["decision_type"],
                      "forecast_links": row_links})
-    orphan_forecasts = [item["forecast_id"] for item in forecasts
+    visible_forecasts = [item for item in forecasts if cutoff is None or datetime.fromisoformat(item["issued_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]
+    orphan_forecasts = [item["forecast_id"] for item in visible_forecasts
                         if item["forecast_id"] not in referenced_ids]
     return {
         "schema_version": "decision-forecast-reconciliation/0.1.0",
         "status": "ISSUES_FOUND" if issues else "RECONCILED",
         "decision_count": len(decisions),
-        "forecast_count": len(forecasts),
+        "forecast_count": len(visible_forecasts),
         "linked_forecast_count": len(referenced_ids.intersection(forecast_by_id)),
         "missing_forecast_count": sum(issue["type"] == "MISSING_FORECAST" for issue in issues),
         "issue_count": len(issues),
@@ -106,7 +113,7 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
         "as_of": as_of,
         "matured_unevaluated_count": sum(item["lifecycle_status"] == "MATURED_UNEVALUATED" for item in forecast_lifecycle),
         "forecast_lifecycle": forecast_lifecycle,
-        "lifecycle_counts": {status: sum(item["lifecycle_status"] == status for item in forecast_lifecycle) for status in ("AWAITING_MATURITY", "MATURED_UNEVALUATED", "MATURED_WITH_OUTCOME", "OUTCOME_RECORDED")},
+        "lifecycle_counts": {status: sum(item["lifecycle_status"] == status for item in forecast_lifecycle) for status in ("NOT_YET_ISSUED", "AWAITING_MATURITY", "MATURED_UNEVALUATED", "MATURED_WITH_OUTCOME", "OUTCOME_RECORDED")},
         "limitations": [
             "Read-only reconciliation; immutable source records are not modified.",
             "Unreferenced forecasts are reported, not assumed invalid.",
