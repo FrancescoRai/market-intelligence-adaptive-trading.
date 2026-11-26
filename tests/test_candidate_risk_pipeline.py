@@ -53,3 +53,16 @@ def test_pipeline_configured_drawdown_without_high_water_blocks():
     result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),drawdown_policy=DrawdownPolicy(Decimal(".10")))
     assert result["drawdown_review"]["reason_codes"]==("HIGH_WATER_SNAPSHOT_REQUIRED",)
     assert result["classification"]=="BLOCKED" and result["execution_authorized"] is False
+
+def test_pipeline_corrupt_reference_ledger_fail_closes(tmp_path):
+    account=build_account_snapshot(SimpleNamespace(currency="USD",balance=10000,equity=10000,margin=0,margin_free=10000,margin_level=None,leverage=100),**COMMON)
+    info=SimpleNamespace(point="0.01",digits=2,trade_tick_size="0.1",trade_tick_value="1",trade_tick_value_profit="1",trade_tick_value_loss="1",trade_contract_size="100",volume_min="0.1",volume_max="100",volume_step="0.1",trade_mode=4,trade_calc_mode=1,currency_base="XAU",currency_profit="USD",currency_margin="USD")
+    instrument=build_instrument_risk_snapshot(info,symbol="XAUUSD",**COMMON,tick_value_currency="USD",tick_value_unit="USD_PER_TICK_PER_LOT")
+    policy=RiskPolicy("p","1",Decimal("0.01"),"acct","2026-11-24T06:00:00Z","2026-11-24T08:00:00Z","operator-ref")
+    proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
+    exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
+    corrupt=tmp_path/"risk.jsonl"; corrupt.write_text("{\\"broken\\":true}\\n",encoding="utf-8")
+    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),daily_loss_policy=DailyLossPolicy(Decimal(".05")),risk_reference_store_path=str(corrupt))
+    assert result["classification"]=="BLOCKED"
+    assert result["risk_reference_store_errors"]
+    assert result["execution_authorized"] is False
