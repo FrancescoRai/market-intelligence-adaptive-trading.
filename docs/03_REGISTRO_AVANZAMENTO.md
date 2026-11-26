@@ -3437,3 +3437,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added currency exposure conversion contract: native signed exposures, direct/inverse FX conversion, timestamp/freshness/quality gating, provenance IDs and fail-closed behavior when any conversion is unavailable. No FX source/provider adapter and no portfolio exposure derivation yet.
 - Added broker metadata contract validation for broker/server/symbol identity, tick size, contract size, volume grid, margin model, trading mode, metadata ID and time freshness. No broker adapter or MT5 runtime validation yet.
 - Tests authored for all three contracts; NOT EXECUTED. Runtime validation not claimed. Execution remains disabled.
+
+
+### A-270 — Contract edge-case regression expansion
+- Added additional test coverage source for inverse FX conversion/provenance, future FX timestamps, nonpositive FX rates, malformed volume grid and incomplete broker identity.
+- Test code authored only. NOT EXECUTED; no runtime conclusions.
