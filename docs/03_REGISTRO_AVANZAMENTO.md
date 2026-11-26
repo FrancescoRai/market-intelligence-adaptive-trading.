@@ -3145,3 +3145,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit: runtime `8f1763eecd3fdc120a8201b61f721e9cddd05fd8`, bundle `27957fd622f0106d9047f4809e8bdcb96ee6173b`; test, documento e registro aggiornamenti in corso.
 
 - Commit test: `9c22150672b714f98da31db7d4b61345f4c8cbb8`; documento: `6e0ed36f79623d5cd89224c94ffb29a22a366a7a`; registro A-215: `f90d87e27ffc416128563350976fafc77a54fb3b`.
+
+
+## 2026-11-26 — A-217/A-218 Forecast Lifecycle Controller
+- Creato `forecast_lifecycle_controller.py`: input job espliciti, duplicate guard, maturità forecast, evaluation cutoff, batch outcome immutabile, checkpoint locale resumable, lifecycle report e reconciliation.
+- Resume solo esplicito con fingerprint identico; hardening aggiuntivo della validazione state schema/job shape.
+- Test timestamp timezone guard aggiunto. Test non eseguiti.
+- Files: runtime `src/market_intelligence/forecast_lifecycle_controller.py`, test `tests/test_forecast_lifecycle_controller.py`, docs `144_A217_FORECAST_LIFECYCLE_CONTROLLER.md`, `145_A218_CONTROLLER_RESUME_STATE_VALIDATION.md`.
+- Commit controller `aa6f04b9306bc942b35650cfefeeab6e356fc95f`; cutoff guard `2f3aecaa872d38aa05d1950b7d9318d1a1e76285`; test `dad22a8d301aba06da66924382ed3228beae6fce`; doc A-217 `0c8eb3f8769df07d7a4b65571b0ba587559c25b4`; state hardening `0d8de1148db8f3058eb5c94f2a63fb1500add4b8`; doc A-218 `4a92c44ff79e3f5fd4bc234059ebe5d2641bec5a`.
