@@ -3039,3 +3039,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Scope: nessuna autorizzazione di trading o execution.
 
 - A-201 follow-up: analytics outcome history separates cutoff-visible count from stored total count; the forecast-quality test expects future outcome excluded at cutoff. Counter adjustment commits: 1650d79b928f332ed15376e891ded8a1e0acb1df and de3faab0622432e9949dfa7b7eddfa920e90725e. Static literal-newline scan subsequently returned zero findings for the five targeted source/test files.
+
+
+## A-203 — Point-in-time forecast analytics and UTC lifecycle ordering (26 novembre 2026)
+- Forecast quality analytics now excludes forecast/NO_TRADE records whose issued_at is later than the report cutoff, preventing future-issued records from contaminating historical as-of summaries.
+- Added regression test for future-issued records; source and test are authored but not executed in this environment.
+- Lifecycle latest-outcome and inventory ordering now compare parsed UTC-aware timestamps rather than relying on ISO lexical ordering.
+- Commits: analytics source b7241255cae0a958c9037a211906386ac7dbf1b2; regression test 6af637daaddf78fbcd7e634907157830056002c0; lifecycle UTC ordering afac8a33992ccab03783f15fe59a14b90ab5eb65.
+- Execution, risk approval and trading authorization remain absent.
