@@ -3697,3 +3697,7 @@ CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat
 - Produces context/scenario snapshots and unified review status.
 - Documentation `docs/43_OFFLINE_PARQUET_REVIEW.md`.
 - Not runtime-tested. No tests on GitHub or local execution. Live remains disabled.
+
+
+## Stato operativo — 26 novembre 2026 (A-298)
+Il bridge unificato e i workflow MT5/offline Parquet sono stati sottoposti a controllo statico dei contratti. Corrette incongruenze di API, wiring del review, cutoff UTC, path symbol-safe e controlli collisione snapshot. Documento: `docs/44_INTEGRATION_CONTRACT_AUDIT_A298.md`. Non dichiarare runtime funzionante: test non eseguiti, nessuna GitHub Actions/CI, nessuna verifica MT5 o backtest. Prossimo focus: consolidare un manifesto di lineage per collegare hash di input raw, context, scenario e report, poi un comando locale unico di review. Execution disabilitata.
