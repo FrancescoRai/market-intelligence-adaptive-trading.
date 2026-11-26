@@ -3084,3 +3084,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Aggiunti test per partial failure, priorità maturità e stato completamente riuscito. Test scritti ma non eseguiti.
 - Commit codice `71b31f69054cc7e69e8cbc6ccd81b264d8b3994b`; test `f44bdd4063edf0fbbc052ce5806b15abc88b825b`.
 - Verifica runtime e pytest non eseguiti in questa sessione.
+
+
+## A-208 — Pipeline concurrency limitation correction
+- Corretto il testo delle limitazioni nel report orchestrator: lock OS sono presenti per run/state su filesystem locale; non si afferma più erroneamente che writer concorrenti siano unsupported in generale. Le garanzie su filesystem distribuiti/network rimangono non verificate.
+- Commit: `7d8700da5895a2b35450b5396db04fa3e14ba6b9`.
