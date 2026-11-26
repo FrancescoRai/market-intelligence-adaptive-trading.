@@ -103,7 +103,11 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
         "issues": issues,
         "decisions": rows,
         "unreferenced_forecast_ids": orphan_forecasts,
-        "as_of": as_of,\n        "matured_unevaluated_count": sum(item["lifecycle_status"] == "MATURED_UNEVALUATED" for item in forecast_lifecycle),\n        "forecast_lifecycle": forecast_lifecycle,\n        "limitations": [
+        "as_of": as_of,
+        "matured_unevaluated_count": sum(item["lifecycle_status"] == "MATURED_UNEVALUATED" for item in forecast_lifecycle),
+        "forecast_lifecycle": forecast_lifecycle,
+        "lifecycle_counts": {status: sum(item["lifecycle_status"] == status for item in forecast_lifecycle) for status in ("AWAITING_MATURITY", "MATURED_UNEVALUATED", "MATURED_WITH_OUTCOME", "OUTCOME_RECORDED")},
+        "limitations": [
             "Read-only reconciliation; immutable source records are not modified.",
             "Unreferenced forecasts are reported, not assumed invalid.",
             "Forecast and decision linkage does not imply trade authorization or execution."
