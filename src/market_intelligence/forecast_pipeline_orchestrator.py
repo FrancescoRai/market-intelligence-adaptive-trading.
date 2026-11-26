@@ -16,13 +16,16 @@ def _hash(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 
 def _cached(state, phase):
-    for item in reversed(state.get("checkpoints",[])):
-        if item.get("phase")==phase and item.get("status")=="COMPLETED":
-            result=item.get("details",{}).get("result")
-            if isinstance(result,dict) and result.get("status") not in {"FAILED","SKIPPED_NOT_MATURE"}: return result
-            if isinstance(result,dict) and result.get("status")=="FAILED": return None
-            return result
-    return None
+    # Latest checkpoint governs resume; stale successes cannot mask later attempts.
+    latest = next((item for item in reversed(state.get("checkpoints", []))
+                   if item.get("phase") == phase), None)
+    if not isinstance(latest, dict) or latest.get("status") != "COMPLETED":
+        return None
+    details = latest.get("details")
+    result = details.get("result") if isinstance(details, dict) else None
+    if not isinstance(result, dict) or result.get("status") in {"FAILED", "SKIPPED_NOT_MATURE"}:
+        return None
+    return result
 
 def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
