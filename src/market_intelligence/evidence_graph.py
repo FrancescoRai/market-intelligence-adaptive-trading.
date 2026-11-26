@@ -24,7 +24,8 @@ _SOURCE_SPECS = {
     "vwap_references": ("VWAP_REFERENCE", "reference_id", "available_at", "OBSERVATION"),
     "bar_volume_profile": ("BAR_PROFILE_BIN", ("profile_id", "bin_index"), "available_at", "OBSERVATION"),
     "bar_range_tpo": ("TPO_PROFILE_BIN", ("profile_id", "bin_index"), "available_at", "OBSERVATION"),
-    "initial_balance": ("INITIAL_BALANCE", "initial_balance_id", "available_at", "DERIVED_EVENT"),\n    "initial_balance_extensions": ("INITIAL_BALANCE_EXTENSION", "extension_id", "available_at", "OBSERVATION"),
+    "initial_balance": ("INITIAL_BALANCE", "initial_balance_id", "available_at", "DERIVED_EVENT"),
+    "initial_balance_extensions": ("INITIAL_BALANCE_EXTENSION", "extension_id", "available_at", "OBSERVATION"),
     "value_migration": ("VALUE_MIGRATION", "migration_id", "available_at", "OBSERVATION"),
 }
 
