@@ -2976,3 +2976,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Regression test injects fsync failure before atomic replacement and verifies prior snapshot hash/checkpoints remain intact.
 - Scope limited to pre-replace failure; no process-kill/power-loss or OS runtime validation. Test NOT EXECUTED.
 - Commits test `b742ab71ba81234e578c9d8e885fdc48735da6e0`; doc `2c6fbb91cd4258393085e2e43d0ccc4bcc4ccf74`.
+
+
+## 2026-11-26 — A-197: Outcome maturity recovery
+- Corretto il caching nel forecast pipeline: job `SKIPPED_NOT_MATURE` non viene congelato come completed; al resume può essere rivalutato quando il forecast diventa maturo. Failed resta retryable.
+- Test regression authored, NOT EXECUTED. Doc `130_A197_OUTCOME_MATURITY_RESUME.md`.
+- Commit: runtime `f546044ed1ac6fd8be4ec35058f16d8c0e439ed2`; tests `ed3d5a8303fddac70c697d998d58390d21c16f30`; doc `babe1d1a04cc2a1e7c67b2a696155bdd3f25f927`.
+- Limite: static readback; test/runtime execution non verificati.
