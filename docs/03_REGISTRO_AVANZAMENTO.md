@@ -3686,3 +3686,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Nessuna probabilità, entry, stop, target o autorizzazione; test aggiunto ma NON eseguito.
 - Documento `docs/48_A303_FORECAST_RECORD_BUILDER.md`; commit `dc2a88f5da7ef236d4daa8603cfecaed914fffb3`, test `d06bff8faba696469b3d22f18c7f6d20e12f6cfc`, fix cutoff `4ebcd7a74ff840f6aeaa1e45de07272a67f03491`, doc `b2d217b1c1fdb53d81405e6729b06dfdd08dcb6a`.
 - Static review only; no tests, runtime, backtest, broker or CI.
+
+
+## 2026-11-26 — A-304 Offline review thesis integration
+- Offline Parquet workflow ora sintetizza il market thesis con cutoff/scenario snapshot e persiste artefatto content-addressed, restituendo bias e quality class.
+- Corretto staticamente un problema di escaped newline nel thesis synthesis; NON convalidato tramite runtime.
+- Documento docs/49_A304_OFFLINE_THESIS_INTEGRATION.md; test/runtime non eseguiti.
