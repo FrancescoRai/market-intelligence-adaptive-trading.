@@ -13,7 +13,7 @@ def test_pipeline_empty_config_report(tmp_path):
     assert report["schema_version"]=="forecast-pipeline-report/0.1.0"
     assert report["execution_authorized"] is False
     assert report["freeze_jobs"]==[]
-    assert report["outcome_jobs"]==[]
+    assert report["outcome_jobs"]==[]\n    assert "decision_forecast_reconciliation" in report\n    assert report["decision_forecast_reconciliation"]["decision_count"]==0
 
 
 def test_skipped_not_mature_is_not_cached_for_resume():
