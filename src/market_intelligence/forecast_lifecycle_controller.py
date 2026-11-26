@@ -11,6 +11,7 @@ from .forecast_ledger import load_forecast
 from .outcome_batch import evaluate_outcome_batch
 from .forecast_lifecycle import build_forecast_lifecycle_report
 from .decision_forecast_reconciliation import build_decision_forecast_reconciliation
+from .forecast_analytics import build_forecast_quality_report
 
 
 def _dt(value):
@@ -80,7 +81,8 @@ def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None,
             _atomic_write(state_file,state)
     results.sort(key=lambda x:x.get("index",-1))
     lifecycle=build_forecast_lifecycle_report(root,as_of=cutoff)
+    analytics=build_forecast_quality_report(root,as_of=cutoff)
     reconciliation=build_decision_forecast_reconciliation(root,forecast_root=root)
     status="PARTIAL_FAILURE" if any(x.get("status")=="FAILED" for x in results) else ("AWAITING_MATURITY" if any(x.get("status")=="SKIPPED_NOT_MATURE" for x in results) else "COMPLETED")
-    report={"schema_version":"forecast-lifecycle-controller-report/0.1.0","status":status,"as_of":cutoff,"job_count":len(results),"results":results,"lifecycle":lifecycle,"reconciliation":reconciliation,"state_path":str(state_file),"execution_authorized":False,"limitations":["Explicit CSV outcome inputs only; no automatic market data acquisition.","Outcome persistence is immutable; controller state is resumable, not a cross-ledger transaction.","No order execution, P&L, profitability or risk authorization implied."]}
+    report={"schema_version":"forecast-lifecycle-controller-report/0.1.0","status":status,"as_of":cutoff,"job_count":len(results),"results":results,"lifecycle":lifecycle,"analytics":analytics,"reconciliation":reconciliation,"state_path":str(state_file),"execution_authorized":False,"limitations":["Explicit CSV outcome inputs only; no automatic market data acquisition.","Outcome persistence is immutable; controller state is resumable, not a cross-ledger transaction.","No order execution, P&L, profitability or risk authorization implied."]}
     return report
