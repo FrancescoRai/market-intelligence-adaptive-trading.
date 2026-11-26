@@ -3225,3 +3225,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test authored per limiti, snapshot incomplete e pipeline composita. Non eseguiti.
 - Runtime A-229 `9b50cdafef95b366c624e10e5e5e1dd7507281e8`; test `2521796d7795dc3f4fba638c11856e5f913ab37d`. A-230 runtime `7f5e8434ec43d00ddd7d4c1081f7727222115fc7`; test `6f562811ad0c244f6a2ff6c5371785a8f658bf74`.
 - Limiti non coperti: correlazione, portfolio risk monetario cross-instrument, margine, daily loss, drawdown, costi live e execution.
+
+
+## A-231 — Existing position integrity checks nel portfolio gate
+- Portfolio guard ora verifica anche stop-loss SET sulle posizioni esistenti (policy default obbligatoria), record incompleti e volume Decimal positivo. Fail-closed con reason codes.
+- Test regressione per stop assente e dati/volume invalidi; fixture pass aggiornata. Test NON eseguiti.
+- Runtime `5a080e6e9cb2c8f4d241a29d04f11bbea4ef44a9`; test `40d6e23a80e1cad1c526bb36ed20341ebb07f433`; fixture `bfd0832874b2fdd31679e286fffeb700c86b97ff`.
