@@ -3396,3 +3396,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-257 — Circuit-breaker persistence ledger (26 novembre 2026)
 - Added append-only JSONL ledger with sequence, checksum, UTC recorded timestamp, reason codes and operator reset reference. Missing/corrupt ledger reads fail-safe OPEN. CLOSED append requires operator reference; checksum validation on latest record.
 - Tests authored NOT EXECUTED. Single-process append only; cross-process lock, fsync durability, rotation, authenticated operator, recovery from corruption and pipeline integration remain unverified.
+
+
+## A-258 — Pipeline source syntax repair after sequential integration
+- Read-back review detected escaped newline literals remaining in Python pipeline source after A-251/A-254/A-255/A-256 integration. Replaced literal escaped newline tokens with real line breaks and re-read source. Static read-back only; syntax/runtime not locally executed.
