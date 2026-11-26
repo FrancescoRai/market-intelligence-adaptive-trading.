@@ -35,7 +35,8 @@ def evaluate_outcome_batch(root: str | Path, jobs: list[dict]) -> dict:
             bars = pd.read_csv(Path(bars_path).expanduser())
             result = evaluate_and_record_outcome(root, forecast_id, bars, evaluated_at=evaluated_at)
             results.append({"index": index, "forecast_id": forecast_id, "status": "RECORDED", "path": result["path"], "outcome_status": result["outcome"]["outcome_status"]})
-        except (ValueError, OSError, KeyError, pd.errors.ParserError) as exc:
+        except Exception as exc:
+            # A malformed file or an unexpected evaluator exception must not abort later jobs.
             results.append({"index": index, "forecast_id": forecast_id, "status": "FAILED", "error": f"{type(exc).__name__}: {exc}"})
     recorded = sum(item.get("status") == "RECORDED" for item in results)
     failed = len(results) - recorded
