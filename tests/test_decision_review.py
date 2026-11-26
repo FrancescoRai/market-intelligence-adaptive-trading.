@@ -52,3 +52,19 @@ def test_decision_review_blocks_invalid_snapshot_integrity():
     assert result["snapshot_integrity"]["valid"] is False
     assert result["review_status"]=="NO_TRADE"
     assert any("snapshot integrity" in b for b in result["gate"]["blockers"])
+
+def test_decision_review_invalid_snapshot_skips_scenario_engine():
+    args=base()
+    args["snapshot"]["evidence_graph"]["nodes"][0]["available_at"]="2026-11-24T10:05:00Z"
+    result=build_decision_review(**args,risk_approved=True)
+    assert result["snapshot_integrity"]["valid"] is False
+    assert result["scenario_evaluation"]["scenario_count"]==0
+    assert result["review_status"]=="NO_TRADE"
+    assert any("snapshot integrity" in b for b in result["gate"]["blockers"])
+
+
+def test_decision_review_rejects_missing_cutoff_timestamp():
+    args=base()
+    args["snapshot"]["as_of"]="invalid"
+    with pytest.raises(ValueError,match="snapshot as_of"):
+        build_decision_review(**args,risk_approved=True)
