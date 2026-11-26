@@ -3717,3 +3717,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc `docs/48_A302_OFFLINE_INTELLIGENCE_CYCLE.md`.
 - Source readback e riparazione statica newlines/path lineage. Nessun test/runtime locale o GitHub eseguito.
 - Ciclo ancora limitato ai dati Parquet disponibili: non si afferma forecast probabilistico, macro/news/intermarket/positioning completo, backtest o live.
+
+
+## 2026-11-26 — A-303 Riparazione offline cycle e reasoning composition
+- Corretto il sorgente del ciclo offline che conteneva newline malformate; reso il compositore consistente e leggibile.
+- Inserito Hypothesis Reasoning condizionale nel packet e inclusi context/scenari/outlook/lineage.
+- Documentazione: `docs/49_A303_OFFLINE_CYCLE_REPAIR_AND_REASONING_COMPOSITION.md`.
+- Static review soltanto: test e runtime non eseguiti. Restano da verificare naming collection e graph schema reale.
+- Commit: `2aa316466137e381341451a76cbb50f3e1f5e3eb`, `f7be1f6554d1c1bd3d2ca4fd9c1b7fb45d415ae4`.
