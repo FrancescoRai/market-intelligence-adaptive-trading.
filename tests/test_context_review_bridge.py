@@ -12,13 +12,13 @@ def _frame():
     return pd.DataFrame({"time":pd.date_range("2026-01-01",periods=100,freq="h",tz="UTC"),"open":[100+i*.01 for i in range(100)],"high":[101+i*.01 for i in range(100)],"low":[99+i*.01 for i in range(100)],"close":[100.5+i*.01 for i in range(100)],"tick_volume":[10]*100})
 
 
-def test_context_bundle_snapshot_hash_validation():
+def test_context_bundle_snapshot_hash_validation(tmp_path):
     context=build_integrated_market_context({"H1":_frame()},instrument="TEST",source="fixture",as_of="2026-01-05T00:00:00Z")
     assert context["bundle_hash"]
     tampered=dict(context);tampered["instrument"]="ALTERED"
     from market_intelligence.integrated_market_context_pipeline import persist_integrated_market_context
     with pytest.raises(ValueError):
-        persist_integrated_market_context(tampered,"/tmp/miats-test-snapshot.json")
+        persist_integrated_market_context(tampered,tmp_path / "snapshot")
 
 
 def test_review_bridge_fails_closed_without_decisions_and_forecasts():
