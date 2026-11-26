@@ -3516,3 +3516,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Reconciliation calcola lifecycle_counts per i quattro stati, utile per dashboard/monitoraggio, oltre al singolo elenco.
 - Outcome records caricati una volta per forecast e riutilizzati nella reportistica dei decision links (riduzione letture ripetute); read-only.
 - Regression assertion aggiunta sull'aggregato. Test NON eseguito.
+
+
+### A-282 — Reconciliation as-of visibility correctness
+- Reconciliation now filters decision records and forecast inventory by timezone-aware as_of; future-issued forecasts receive NOT_YET_ISSUED and are excluded from visible forecast count/orphan list.
+- Outcome visibility is cutoff-filtered by evaluated_at, not raw stored outcome history; lifecycle status and linked outcome summaries use visible versions only.
+- Regression test added for forecast issued after cutoff. Tests NOT EXECUTED.
