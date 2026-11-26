@@ -3391,3 +3391,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-256 — Projected margin review framework (26 novembre 2026)
 - Added review-only projected margin calculation from explicit candidate margin requirement, account current margin/free margin/equity, and explicit broker calculation-basis label. Calculates projected margin used, free margin and projected margin-level estimate; optional policy thresholds can BLOCK.
 - Fail-closed on invalid/stale account state or missing/invalid candidate requirement. Does not calculate candidate margin from MT5/broker rules; requirement must be explicitly supplied and grounded. Test cases authored NOT EXECUTED; optional pipeline hookup.
+
+
+## A-257 — Circuit-breaker persistence ledger (26 novembre 2026)
+- Added append-only JSONL ledger with sequence, checksum, UTC recorded timestamp, reason codes and operator reset reference. Missing/corrupt ledger reads fail-safe OPEN. CLOSED append requires operator reference; checksum validation on latest record.
+- Tests authored NOT EXECUTED. Single-process append only; cross-process lock, fsync durability, rotation, authenticated operator, recovery from corruption and pipeline integration remain unverified.
