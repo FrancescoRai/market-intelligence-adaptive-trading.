@@ -3458,3 +3458,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Risk reason-code registry extended for profile, FX and broker metadata failure codes.
 - Regression tests cover valid structure, invalid execution flag, and missing required components. NOT EXECUTED.
 - Static source read-back verified; Windows runtime, pytest and MT5 provider validation remain unverified.
+
+
+### 2026-11-26 — A-273 Fail-closed pairing e exception guard su FX/Broker
+- Pipeline: se FX native exposure o snapshots sono forniti isolatamente, la review viene BLOCKED; i validator FX/Broker sono protetti da exception guard fail-closed.
+- Reason code registry esteso: FX_EXPOSURE_AND_SNAPSHOT_PAIR_REQUIRED, FX_CONVERSION_REVIEW_EXCEPTION, BROKER_METADATA_REVIEW_EXCEPTION.
+- Test di integrazione aggiunto per input FX incompleto. Test NON eseguiti; runtime non verificato.
+- File: candidate_risk_pipeline.py, risk_reason_code_registry.py, tests/test_candidate_risk_pipeline.py.
+- Commit: f6bb0a6944007098a917b078b4f4028d8d244aa1; 552a5c34511b846651e4653b2bb843d03e55644a; 3cca66c426c6eae94953a4186dca340d7de25393.
+- Prossimo: integrare e verificare il decision handoff in modo che risk review BLOCKED non possa essere interpretata come candidate decision approvata.
