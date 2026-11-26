@@ -1,4 +1,4 @@
-"""Explicit staged forecast pipeline orchestration (no execution authorization)."""
+"""Explicit staged forecast pipeline orchestration with durable checkpoints."""
 from __future__ import annotations
 import json, hashlib
 from pathlib import Path
@@ -7,24 +7,42 @@ from .scenario_forecast_pipeline import freeze_review_forecast
 from .outcome_batch import evaluate_outcome_batch
 from .forecast_lifecycle import build_forecast_lifecycle_report
 from .forecast_analytics import build_forecast_quality_report
+from .pipeline_run_store import create_or_resume, checkpoint, read_run_state
 
 def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
-def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None) -> dict:
+def _hash(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+def _cached(state, phase):
+    for item in reversed(state.get("checkpoints",[])):
+        if item.get("phase")==phase and item.get("status")=="COMPLETED":
+            return item.get("details",{}).get("result")
+    return None
+
+def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
     if not isinstance(cfg,dict): raise ValueError("pipeline config must be object")
     base=config_path.parent
     root=Path(ledger_root).expanduser()
     if not root.is_absolute(): root=(base/root).resolve()
+    fingerprint=_hash({"config":cfg,"as_of":as_of})
+    run_id=run_id or "pipeline_"+fingerprint[:24]
+    state_file=Path(state_path).expanduser().resolve() if state_path else (base/".pipeline_runs"/(run_id+".json")).resolve()
+    state=create_or_resume(state_file,run_id,fingerprint,resume=resume)
     registry=None
     registry_path=cfg.get("template_registry")
     if registry_path:
-        from .forecast_template_registry import load_registry, resolve_template
+        from .forecast_template_registry import load_registry
         registry=load_registry((base/registry_path).resolve())
     freeze_results=[]
     for i,job in enumerate(cfg.get("freeze_jobs",[])):
+        phase=f"freeze:{i}"
+        cached=_cached(state,phase)
+        if cached is not None:
+            freeze_results.append(cached); continue
         try:
             if not isinstance(job,dict): raise ValueError("freeze job must be object")
             review_path=(base/str(job["review"])).resolve()
@@ -39,48 +57,59 @@ def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, a
             else:
                 template_path=(base/str(job["template"])).resolve()
                 template=_read(template_path)
-            result=freeze_review_forecast(review,template,root)
-            freeze_results.append({"index":i,"status":"FROZEN",**result})
+            result={"index":i,"status":"FROZEN",**freeze_review_forecast(review,template,root)}
         except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
-            freeze_results.append({"index":i,"status":"FAILED","error":f"{type(exc).__name__}: {exc}"})
+            result={"index":i,"status":"FAILED","error":f"{type(exc).__name__}: {exc}"}
+        freeze_results.append(result)
+        checkpoint(state_file,phase,"COMPLETED",{"result":result})
+        state=read_run_state(state_file)
     outcomes=[]
     jobs=cfg.get("outcome_jobs",[])
     normalized=[]; skipped=[]
     from .forecast_ledger import load_forecast
     for index,job in enumerate(jobs):
-        if not isinstance(job,dict): normalized.append(job); continue
-        item=dict(job)
-        try:
-            forecast=load_forecast(root,item.get("forecast_id",""))
-            horizon=forecast["horizon_end_at"]
-            evaluated_at=item.get("evaluated_at")
-            if not isinstance(evaluated_at,str): raise ValueError("evaluated_at missing")
-            def parse_dt(value):
-                from datetime import datetime
-                dt=datetime.fromisoformat(value.replace("Z","+00:00"))
-                if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError("timestamp timezone required")
-                return dt
-            if parse_dt(evaluated_at)<parse_dt(horizon):
-                skipped.append({"index":index,"forecast_id":item.get("forecast_id"),"status":"SKIPPED_NOT_MATURE","horizon_end_at":horizon})
-                continue
-        except (ValueError,OSError,KeyError) as exc:
-            normalized.append(item); continue
-        if isinstance(item.get("bars_csv"),str):
-            p=Path(item["bars_csv"]).expanduser()
-            item["bars_csv"]=str((base/p).resolve()) if not p.is_absolute() else str(p)
-        normalized.append(item)
-    if normalized:
-        try: outcomes=evaluate_outcome_batch(root,normalized)["results"]
-        except (ValueError,OSError,KeyError) as exc: outcomes=[{"status":"FAILED","error":f"{type(exc).__name__}: {exc}"}]
-    outcomes.extend(skipped)
+        phase=f"outcome:{index}"
+        cached=_cached(state,phase)
+        if cached is not None:
+            outcomes.append(cached); continue
+        result_item=None
+        if not isinstance(job,dict):
+            result_item={"index":index,"status":"FAILED","error":"outcome job must be object"}
+        else:
+            item=dict(job)
+            try:
+                forecast=load_forecast(root,item.get("forecast_id",""))
+                horizon=forecast["horizon_end_at"]
+                evaluated_at=item.get("evaluated_at")
+                if not isinstance(evaluated_at,str): raise ValueError("evaluated_at missing")
+                def parse_dt(value):
+                    dt=datetime.fromisoformat(value.replace("Z","+00:00"))
+                    if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError("timestamp timezone required")
+                    return dt
+                if parse_dt(evaluated_at)<parse_dt(horizon):
+                    result_item={"index":index,"forecast_id":item.get("forecast_id"),"status":"SKIPPED_NOT_MATURE","horizon_end_at":horizon}
+                else:
+                    if isinstance(item.get("bars_csv"),str):
+                        p=Path(item["bars_csv"]).expanduser()
+                        item["bars_csv"]=str((base/p).resolve()) if not p.is_absolute() else str(p)
+                    batch=evaluate_outcome_batch(root,[item])["results"]
+                    result_item=batch[0] if batch else {"index":index,"status":"FAILED","error":"empty evaluator result"}
+                    result_item.setdefault("index",index)
+            except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+                result_item={"index":index,"status":"FAILED","error":f"{type(exc).__name__}: {exc}"}
+        outcomes.append(result_item)
+        checkpoint(state_file,phase,"COMPLETED",{"result":result_item})
+        state=read_run_state(state_file)
     cutoff=as_of or cfg.get("as_of") or datetime.now(timezone.utc).isoformat()
     lifecycle=build_forecast_lifecycle_report(root,as_of=cutoff)
     analytics=build_forecast_quality_report(root)
     body={"schema_version":"forecast-pipeline-report/0.1.0","config_path":str(config_path),
       "as_of":cutoff,"freeze_jobs":freeze_results,"outcome_jobs":outcomes,
       "lifecycle":lifecycle,"analytics":analytics,"execution_authorized":False,
-      "risk_review":"NOT_PERFORMED","limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
-    fingerprint=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
-    body["report_id"]="pipeline_"+fingerprint[:32]
-    body["input_fingerprint"]=fingerprint
+      "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
+      "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; state file is local and concurrent writers are unsupported.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
+    fingerprint_report=_hash(body)
+    body["report_id"]="pipeline_"+fingerprint_report[:32]
+    body["input_fingerprint"]=fingerprint_report
+    checkpoint(state_file,"pipeline:final","COMPLETED",{"report_id":body["report_id"],"report_fingerprint":fingerprint_report})
     return body
