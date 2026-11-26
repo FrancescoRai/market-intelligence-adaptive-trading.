@@ -34,3 +34,12 @@ def test_guard_blocks_max_positions_and_bad_size():
     assert "MAX_OPEN_POSITIONS_REACHED" in r.reason_codes
     bad=assess_portfolio_exposure(snapshot([]),sizing(status="REJECTED"),policy(),symbol="EURUSD")
     assert "CANDIDATE_SIZE_NOT_VALID" in bad.reason_codes
+
+def test_guard_requires_known_stop_loss_and_valid_position_record():
+    missing_stop=SimpleNamespace(symbol="EURUSD",volume=Decimal("0.2"),stop_loss_status="NOT_SET",missing_fields=())
+    r=assess_portfolio_exposure(snapshot([missing_stop]),sizing(),policy(),symbol="EURUSD")
+    assert "EXISTING_POSITION_STOP_MISSING_OR_UNKNOWN" in r.reason_codes
+    malformed=SimpleNamespace(symbol="EURUSD",volume=None,stop_loss_status="SET",missing_fields=("volume",))
+    r=assess_portfolio_exposure(snapshot([malformed]),sizing(),policy(),symbol="EURUSD")
+    assert "EXISTING_POSITION_RECORD_INCOMPLETE" in r.reason_codes
+    assert "EXISTING_POSITION_VOLUME_INVALID" in r.reason_codes
