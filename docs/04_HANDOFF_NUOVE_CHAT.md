@@ -3492,3 +3492,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-253 — Return-window freshness correction
 - Correlation contract now checks recency of latest aligned return observation relative to decision time, preventing an envelope marked fresh from masking a stale return window. Regression test authored NOT EXECUTED.
+
+
+## A-254 — Circuit breaker pipeline integration
+- Pipeline now consumes explicit circuit-breaker event codes/state/reset inputs and emits breaker assessment; OPEN forces BLOCKED. Events are caller supplied, no automatic inference or persistent state management. Tests NOT EXECUTED.
