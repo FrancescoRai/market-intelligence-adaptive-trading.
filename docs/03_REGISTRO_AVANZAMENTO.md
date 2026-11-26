@@ -3376,3 +3376,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-253 — Correlation window freshness correction
 - Tightened point-in-time contract to validate recency of the latest aligned return observation against decision timestamp, not solely snapshot envelope timestamp. Regression test authored in contract suite (NOT EXECUTED).
+
+
+## A-254 — Circuit breaker integration in risk review pipeline
+- Optional explicit event inputs, previous state and manual-reset flag now feed the deterministic circuit-breaker review. OPEN state contributes to pipeline BLOCKED classification and is surfaced in output. No event detection is inferred; event source/state persistence/operator controls remain external. Tests not executed; integration tests pending.
