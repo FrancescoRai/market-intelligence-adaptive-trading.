@@ -2889,3 +2889,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Regression test per aggregazione e duplicate IDs.
 - Commits runtime: 2e1ea8f50c7afbe2c08de5cd6cbde5f5aa2d9dd9, syntax fix 03ae5ec84580edcb5488cfe220077ff4fc329563; tests eb2bbe00979b9a71d6553d897619af0889ce2f99.
 - Readback limitato, test non eseguiti.
+
+
+## A-185 — Market Review → Forecast bridge (26 novembre 2026)
+- Nuovo `scenario_forecast_pipeline.py`: congela forecast immutabile dal Market Review soltanto se assessment READY, coverage `COVERAGE_REPORTED`, esattamente uno scenario ACTIVE e template esplicito scenario-matched.
+- Template richiesto: statement, trigger, invalidation, model version, timeframe, horizon e evaluation predefinita; ID deterministico, ledger append-only.
+- CLI `freeze-review-forecast --review --template`.
+- Test authored per successo e gate fail-closed (assessment, coverage, multiple ACTIVE). NOT EXECUTED.
+- Commits: runtime `19d09c180c661d9903393d1b4c827a0c897a8c79`; tests `36717ff0fa2c16834d1884bf4cd149ca3c18fdf4`; CLI `4e0a9e046b52c0dbe37acf8c502255ccbd46ef7c`; doc `a0843938749a51d852c681aee20983cce494946f`.
+- Risk review NOT PERFORMED, execution NOT REQUESTED. Static-only; tests not executed.
