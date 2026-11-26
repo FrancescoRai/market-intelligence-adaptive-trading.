@@ -36,6 +36,6 @@ def project_scenario_lifecycle(evaluations:list[dict],*,as_of:str)->dict:
           "evaluation_status":status,"projected_lifecycle_state":state,"evaluation_as_of":ev.get("as_of"),
           "horizon_minutes":horizon,"projected_horizon_end":expiry.isoformat().replace("+00:00","Z"),"projection_cutoff":cutoff.isoformat().replace("+00:00","Z")})
     records.sort(key=lambda r:(r["instrument"],r["timeframe"],r["scenario_id"]))
-    rollups=[{"instrument":k[0],"timeframe":k[1],"scenario_count":v["scenario_count"],"state_counts":dict(sorted(v["state_counts"].items())} for k,v in sorted(groups.items())]
+    rollups=[{"instrument":k[0],"timeframe":k[1],"scenario_count":v["scenario_count"],"state_counts":dict(sorted(v["state_counts"].items()))} for k,v in sorted(groups.items())]
     return {"schema_version":"scenario-lifecycle/0.2.0","as_of":cutoff.isoformat().replace("+00:00","Z"),"count":len(records),"state_counts":dict(sorted(counts.items())),"group_rollups":rollups,"records":records,
       "limitations":["Projection uses evaluation as_of plus declared horizon only; no new evidence is ingested.","Expired unresolved scenarios are not classified as failed or successful.","No trade authorization, probability or execution state is produced."]}
