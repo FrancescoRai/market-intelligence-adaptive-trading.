@@ -3720,3 +3720,9 @@ A-301 implementa `hypothesis_reasoning.py`: compara ipotesi definite esplicitame
 3. Forecast quantitativi per horizon con target definiti e calibration/outcome scoring: niente probabilità arbitrarie.
 4. Market outlook aggregato e report operativo leggibile, con alternative e invalidazione.
 5. Shadow/paper loop, risk gate deterministico, metriche e recovery; execution live resta off.
+
+
+## A-302/A-303 — Priorità sviluppo diretta
+- Review ora può integrare reasoning ipotesi (optional param) in output/fingerprint.
+- Forecast record builder collega scenario congelato al forecast ledger e richiede horizon/evaluation rule espliciti; test non eseguiti.
+- Proseguire subito con un orchestratore locale che acquisisca offline snapshot, produca review/reasoning, forecast draft controllati e valutazione ledger; integrare lineage, evitare doc-only milestone; execution live OFF.
