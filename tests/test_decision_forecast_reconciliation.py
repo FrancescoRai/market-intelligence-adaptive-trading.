@@ -54,3 +54,16 @@ def test_reconciliation_rejects_naive_as_of(tmp_path):
     import pytest
     with pytest.raises(ValueError, match="timezone"):
         build_decision_forecast_reconciliation(tmp_path, as_of="2026-01-01T11:00:00")
+
+def test_reconciliation_cutoff_excludes_not_yet_issued_forecast(tmp_path):
+    from market_intelligence.forecast_ledger import record_forecast
+    record_forecast(tmp_path,{
+      "forecast_id":"future_visibility_test","record_type":"FORECAST","instrument":"EURUSD","timeframe":"M15",
+      "issued_at":"2026-01-01T12:00:00Z","information_cutoff":"2026-01-01T11:59:00Z",
+      "horizon_start_at":"2026-01-01T12:00:00Z","horizon_end_at":"2026-01-01T13:00:00Z",
+      "model_version":"test/1","scenario":{"scenario_id":"future_scenario","hypothesis":"BULLISH","statement":"Future visibility test","trigger":{"field":"close","operator":"gt","value":1},"invalidation":{"field":"close","operator":"lt","value":0.9}},
+      "evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"M15","field":"close","operator":"gt","threshold":1},"evidence_refs":[]})
+    report=build_decision_forecast_reconciliation(tmp_path,as_of="2026-01-01T10:00:00Z")
+    assert report["forecast_count"] == 0
+    assert report["forecast_lifecycle"][0]["lifecycle_status"] == "NOT_YET_ISSUED"
+    assert report["lifecycle_counts"]["NOT_YET_ISSUED"] == 1
