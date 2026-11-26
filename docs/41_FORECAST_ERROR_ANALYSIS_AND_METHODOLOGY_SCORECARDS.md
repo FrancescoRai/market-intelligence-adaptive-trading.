@@ -17,3 +17,8 @@ The calibration summary now partitions scorecards by methodology version metadat
 
 ## Next requirements
 Causal analysis must be built separately with source provenance, point-in-time-safe replay, methodology version lineage, market regime labels and controlled comparison designs. Simple hit rates cannot establish expectancy, causal value, robustness or profitability.
+
+
+## Context-aware descriptive cohorts (0.2.0)
+
+Error analysis exposes deterministic cohorts partitioned by instrument, timeframe, model version, explicit methodology version metadata, explicitly captured context labels, and latest outcome status. Context labels (such as regime or session) are not inferred from post-forecast price data: callers must capture them at issuance. This is a descriptive partition only; it does not establish that a methodology or regime caused an outcome.
