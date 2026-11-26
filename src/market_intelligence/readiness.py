@@ -19,8 +19,9 @@ def evaluate_readiness(package_evidence: dict[str, dict[str, Any]], packages=PAC
     Evidence is supplied by caller, not inferred from files or commits. Every
     criterion must have an evidence item marked verified to close a package.
     """
-    program = build_program_report(packages)
-    package_defs = {p.package_id: p for p in packages}
+    package_list = list(packages)
+    program = build_program_report(package_list)
+    package_defs = {p.package_id: p for p in package_list}
     unknown = set(package_evidence) - set(package_defs)
     if unknown:
         raise ReadinessError(f"unknown package evidence IDs: {sorted(unknown)}")
