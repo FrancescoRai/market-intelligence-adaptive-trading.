@@ -3553,3 +3553,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - File creati: 5 moduli runtime + 5 test.
 - Verifica: commit GitHub confermati; test scritti ma NON eseguiti in runtime locale. Audit statico da approfondire.
 - Limite: input forniti, nessun refresh automatico dati, broker reconciliation, backtest, paper o live; gate non è certificazione risk/execution.
+
+
+## 2026-11-26 — Unified Review Pipeline & Recovery Audit (follow-up)
+- Implementato `unified_intelligence_review_pipeline.py`: compone scenario/forecast consistency, decision-risk gates per decision linkate, read-only operational audit e readiness review-only; genera report content-hash.
+- Added immutable content-addressed report persistence and JSON bundle entrypoint (`run_review_bundle_file`). Repeated writes to same hash path are idempotent; tampering with report hash rejected.
+- Implementato `recovery_checkpoint_audit.py`: read-only audit delle checkpoint state files usando il reader integrity già esistente; non esegue resume/recovery né mutazioni.
+- Test creati per fail-closed risk missing, report hash, persistence idempotency/tampering e checkpoint missing. Non eseguiti in ambiente runtime.
+- File aggiuntivi: 2 moduli + 2 test, con successive modifiche test/pipeline.
+- Limite: la pipeline opera su bundle JSON fornito; ancora nessun data refresh/adapter/broker integration.
