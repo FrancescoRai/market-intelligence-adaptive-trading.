@@ -3574,3 +3574,6 @@ Nuovo builder validated per trasformare Risk Review in record Decision Memory: b
 
 ## A-275 — Persisted Risk Review Decision Bridge
 Aggiunta chiamata guarded che genera decision record, lo valida, persiste tramite storage append-only/immutability helper e rilegge il record per confermare persistenza. Test read-back authored, not executed. Il risk-review payload completo non è archiviato da questo helper: mantiene fingerprint/summary, il payload source deve essere archiviato dal caller.
+
+## A-276 — Risk-review source payload retention
+Decision Memory Risk Review bridge conserva ora il payload risk originale integralmente nel record immutabile, insieme a fingerprint/ref e summary, e il test controlla read-back. Test non eseguiti. In prossimi batch: verifica test/runtime, linkage causale Scenario/Forecast e integrazione orchestrator senza execution.
