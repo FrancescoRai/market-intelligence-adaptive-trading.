@@ -3211,3 +3211,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Due regressioni aggiunte per fase vuota e timestamp senza timezone.
 - Runtime commit `a2a912d294633098ab223752d43a2dbf228117e6`; test commit `1c4d8973caa96015eb40dc05be04f03c9b416c37`.
 - Test non eseguiti. Avanzamento runtime concreto, senza affermare validazione di esecuzione.
+
+
+## A-228 — Outcome batch resilience (26 novembre 2026)
+- Batch outcome ora isola anche eccezioni inattese provenienti dal parser/evaluator per singolo job, invece di interrompere l'intera elaborazione; i job successivi continuano e l'errore viene classificato FAILED.
+- Regression test con evaluator che genera RuntimeError, verificando isolamento e completamento della lista.
+- Runtime `475f7e7ebd996c8b511bbfa63df150987a0413a2`; test `b23309a0507bdb4852820563fbb809c1a176fd57`. Test non eseguiti.
