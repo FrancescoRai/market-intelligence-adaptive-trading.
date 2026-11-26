@@ -3748,3 +3748,7 @@ Il ciclo offline è stato riparato e ora compone context, scenari, thesis, outlo
 
 ## A-304 — Outcome review
 Aggiunto evaluator read-only del forecast ledger basato su barre Parquet chiuse e regola threshold congelata: `src/market_intelligence/forecast_outcome_evaluator.py`. Produce outcome candidate con evidence ref, ma non persiste automaticamente. Test aggiunti non eseguiti. Documento `docs/50_A304_FORECAST_OUTCOME_EVALUATOR.md`. Static/runtime validation non eseguita.
+
+
+## Ripresa A-305 — outcome review aggregata
+Implementato `src/market_intelligence/forecast_outcome_review.py`: legge esclusivamente outcome esplicitamente persistiti, aggrega metrica threshold con denominatore, gruppi e unresolved. Non calcola PnL né score/calibrazione. Doc 51 e test contrattuali presenti (non eseguiti). Commit source `99d38dbbbab1fe10c258174c1963383208aa61ee`. Prossimo: audit integrativo dei contratti data layout e collegamento read-only al packet/CLI, poi loop shadow e risk gate. Evitare test/runtime/backtest come richiesto.
