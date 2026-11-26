@@ -27,3 +27,16 @@ def test_forecast_scenario_link_mismatch_blocks():
 def test_empty_decision_bundle_blocks():
  b=bundle();b["decisions"]=[];r=run_unified_review(**b)
  assert r["status"]=="BLOCKED" and "NO_ELIGIBLE_DECISION_GATE" in r["blockers"]
+
+
+def test_forecast_requires_explicit_scenario_link():
+ b=bundle();b["forecasts"][0]["scenario"]={};r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and "FORECAST_SCENARIO_LINK_MISSING" in r["decision_gates"][0]["blockers"]
+
+def test_duplicate_decision_id_blocks():
+ b=bundle();b["decisions"].append(dict(b["decisions"][0]));r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and any("DUPLICATE_DECISION_ID" in g.get("blockers",[]) for g in r["decision_gates"])
+
+def test_forecast_scenario_not_in_decision_refs_blocks():
+ b=bundle();b["forecasts"][0]["scenario"]["scenario_id"]="other";r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and any("FORECAST_SCENARIO_NOT_DECLARED_BY_DECISION" in g.get("blockers",[]) for g in r["decision_gates"])
