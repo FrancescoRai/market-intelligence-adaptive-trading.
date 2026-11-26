@@ -99,6 +99,19 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
                      "decision_type": decision["decision_type"],
                      "forecast_links": row_links})
     visible_forecasts = [item for item in forecasts if cutoff is None or datetime.fromisoformat(item["issued_at"].replace("Z", "+00:00")).astimezone(timezone.utc) <= cutoff]
+    issue_counts = {}
+    for issue in issues:
+        issue_type = issue.get("type", "UNKNOWN")
+        issue_counts[issue_type] = issue_counts.get(issue_type, 0) + 1
+    instrument_summary = {}
+    for row in rows:
+        summary = instrument_summary.setdefault(row["instrument"], {"decision_count": 0, "linked_count": 0, "missing_count": 0})
+        summary["decision_count"] += 1
+        for link in row["forecast_links"]:
+            if link["status"] == "LINKED":
+                summary["linked_count"] += 1
+            elif link["status"] == "MISSING":
+                summary["missing_count"] += 1
     orphan_forecasts = [item["forecast_id"] for item in visible_forecasts
                         if item["forecast_id"] not in referenced_ids]
     return {
@@ -109,7 +122,7 @@ def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
         "linked_forecast_count": len(referenced_ids.intersection(forecast_by_id)),
         "missing_forecast_count": sum(issue["type"] == "MISSING_FORECAST" for issue in issues),
         "issue_count": len(issues),
-        "issues": issues,
+        "issue_counts": dict(sorted(issue_counts.items())),\n        "instrument_summary": dict(sorted(instrument_summary.items())),\n        "issues": issues,
         "decisions": rows,
         "unreferenced_forecast_ids": orphan_forecasts,
         "as_of": as_of,
