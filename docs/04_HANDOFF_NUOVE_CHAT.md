@@ -3267,3 +3267,7 @@ Batch outcome evaluation collegato al Forecast Ledger: jobs JSON con forecast_id
 
 ## Handoff — A-187
 Pipeline orchestrator locale per freeze-review/template, outcome batch da CSV, lifecycle inventory e analytics; report hash/id, CLI `run-forecast-pipeline --config`. Test non eseguiti; prima validazione end-to-end Windows e audit input path/idempotency. No live execution.
+
+
+## Handoff — A-188
+Template Registry versionato con validation/resolve per instrument/timeframe. Orchestrator ora risolve template_id da registry, richiede scenario_id esplicito, e skip outcome job non maturi. Static readback/test runtime da completare; non eseguire live.
