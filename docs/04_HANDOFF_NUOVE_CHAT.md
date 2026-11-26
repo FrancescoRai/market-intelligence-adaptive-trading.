@@ -3539,3 +3539,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-264 — Unified risk review summary
 - Output now contains `risk_review_summary` with per-component status, blocked-component list and configured optional controls. Tests NOT EXECUTED; runtime verified no.
+
+
+## Handoff A-265
+Unified reason-code normalization has been added to the risk review summary, retaining unknown codes as warning diagnostics and stable ordering. Continue expanding registry coverage and integration testing. Tests NOT EXECUTED; runtime validation unavailable; no live execution.
