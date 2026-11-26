@@ -73,8 +73,9 @@ def assess_candidate_risk(
     if risk_profile is not None:
         from .risk_configuration_profile import validate_risk_profile
         profile_controls=dict()
-        for key,status in {"sizing":sizing.status,"portfolio_exposure":portfolio.status,"account_state":component_statuses if False else (account_state.status if account_state is not None else "NOT_CONFIGURED")}.items():
-            profile_controls[key]=status not in {"NOT_CONFIGURED","BLOCKED"}
+        profile_controls["sizing"]=sizing.status=="SIZED_CANDIDATE"
+        profile_controls["portfolio_exposure"]=portfolio.status=="PASS_FOR_RISK_REVIEW"
+        profile_controls["account_state"]=account_state is not None and account_state.status=="PASS_ACCOUNT_STATE_REVIEW"
         profile_controls.update({
           "daily_loss":daily_loss is not None and daily_loss.status=="PASS_DAILY_LOSS_REVIEW",
           "drawdown":drawdown is not None and drawdown.status=="PASS_DRAWDOWN_REVIEW",
@@ -101,7 +102,10 @@ def assess_candidate_risk(
       or (correlation is not None and correlation.get("status") not in {"NO_HIGH_CORRELATION_PAIRS"})
       or circuit_breaker.state=="OPEN"
       or (aggregate_risk is not None and aggregate_risk.status!="PASS_FOR_RISK_REVIEW")
-      or (projected_margin is not None and projected_margin.status!="PASS_FOR_RISK_REVIEW")\n      or (risk_profile_review is not None and risk_profile_review["status"]!="PASS_PROFILE_REVIEW")\n      or (fx_review is not None and fx_review["status"]!="PASS_FOR_RISK_REVIEW")\n      or (broker_review is not None and broker_review["status"]!="PASS_FOR_RISK_REVIEW"))
+      or (projected_margin is not None and projected_margin.status!="PASS_FOR_RISK_REVIEW")
+      or (risk_profile_review is not None and risk_profile_review["status"]!="PASS_PROFILE_REVIEW")
+      or (fx_review is not None and fx_review["status"]!="PASS_FOR_RISK_REVIEW")
+      or (broker_review is not None and broker_review["status"]!="PASS_FOR_RISK_REVIEW"))
     result={"schema_version":"candidate-risk-review/0.3.0","classification":"BLOCKED" if blocked else "PASS_FOR_RISK_REVIEW",
       "sizing":asdict(sizing),"portfolio_exposure":asdict(portfolio),
       "account_state_review":asdict(account_state) if account_state is not None else None,
@@ -119,7 +123,10 @@ def assess_candidate_risk(
       "transaction_cost":transaction_cost.status if transaction_cost is not None else "NOT_CONFIGURED",
       "correlation":correlation.get("status") if correlation is not None else "NOT_CONFIGURED",
       "aggregate_stop_risk":aggregate_risk.status if aggregate_risk is not None else "NOT_CONFIGURED",
-      "projected_margin":projected_margin.status if projected_margin is not None else "NOT_CONFIGURED",\n      "risk_configuration_profile":risk_profile_review["status"] if risk_profile_review is not None else "NOT_CONFIGURED",\n      "currency_exposure":fx_review["status"] if fx_review is not None else "NOT_CONFIGURED",\n      "broker_metadata":broker_review["status"] if broker_review is not None else "NOT_CONFIGURED",
+      "projected_margin":projected_margin.status if projected_margin is not None else "NOT_CONFIGURED",
+      "risk_configuration_profile":risk_profile_review["status"] if risk_profile_review is not None else "NOT_CONFIGURED",
+      "currency_exposure":fx_review["status"] if fx_review is not None else "NOT_CONFIGURED",
+      "broker_metadata":broker_review["status"] if broker_review is not None else "NOT_CONFIGURED",
       "circuit_breaker":circuit_breaker.state,
       "risk_reference_store":"BLOCKED" if store_error_block else ("NOT_CONFIGURED" if risk_reference_store_path is None else "PASS_FOR_RISK_REVIEW"),
     }
