@@ -65,6 +65,7 @@ def run_unified_review(*,as_of,decisions,scenarios,forecasts,risk_reviews=None,o
             dcopy=dict(d);dcopy.setdefault("scenario_id",sid)
             gates.append(evaluate_decision_risk_control(as_of=as_of,decision=dcopy,scenario=scopy,forecast=fcopy,risk=risk))
     blockers=[]
+    if not gates: blockers.append("NO_ELIGIBLE_DECISION_GATE")
     if consistency["status"]!="PASS":blockers.append("CONSISTENCY_REVIEW_REQUIRED")
     if op["status"]!="PASS":blockers.append("OPERATIONAL_INTEGRITY_FAIL")
     if any(g.get("status")!="REVIEW_REQUIRED" for g in gates):blockers.append("DECISION_GATE_BLOCKED")
