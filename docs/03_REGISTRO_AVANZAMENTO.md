@@ -3127,3 +3127,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Specifica `docs/140_A213_DECISION_REVIEW_MEMORY_ADAPTER.md`.
 - Commit: runtime `654ba58e`, tests `5dc42471`, documento `f9847bc9`.
 - Verifica: commit creation confermata; test/runtime non eseguiti.
+
+
+## 2026-11-26 — A-214 Evidence attribution hardening
+- Decision Review Memory adapter migliorato: le evidenze vengono attribuite allo scenario selezionato quando presente, evitando di contaminare il record con evidenze di scenari concorrenti non selezionati.
+- ID deterministico ora considera anche scenario refs e conflitto direzionale; evidenze deduplicate; validazione timestamp più robusta.
+- Test scenario-scope aggiunto. Non eseguito.
+- Commit: runtime `8812fff4`, test `1d822d11`, doc `83f3c6fb`.
