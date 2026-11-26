@@ -67,6 +67,10 @@ def review_point_in_time_correlation(snapshot: CorrelationDataSnapshot|None, pol
         elif stamps!=aligned: reasons.append("OBSERVATION_TIMESTAMP_ALIGNMENT_MISMATCH")
         normalized[symbol]=vals
     if policy.max_age_seconds<1 or policy.min_observations<2: reasons.append("POLICY_INVALID")
+    if aligned:
+        try:
+            if (decision-aligned[-1]).total_seconds()>policy.max_age_seconds: reasons.append("RETURN_WINDOW_STALE")
+        except Exception: reasons.append("RETURN_WINDOW_AGE_INVALID")
     if reasons: return {"status":"INSUFFICIENT_DATA","reason_codes":sorted(set(reasons)),"snapshot_id":snapshot.snapshot_id,"execution_authorized":False}
     result=assess_correlation_concentration(snapshot.stop_risk_by_symbol,normalized,threshold=policy.threshold,min_observations=policy.min_observations)
     payload=correlation_risk_to_dict(result)
