@@ -19,7 +19,7 @@ def _cached(state, phase):
     for item in reversed(state.get("checkpoints",[])):
         if item.get("phase")==phase and item.get("status")=="COMPLETED":
             result=item.get("details",{}).get("result")
-            if isinstance(result,dict) and result.get("status")!="FAILED": return result
+            if isinstance(result,dict) and result.get("status") not in {"FAILED","SKIPPED_NOT_MATURE"}: return result
             if isinstance(result,dict) and result.get("status")=="FAILED": return None
             return result
     return None
@@ -101,7 +101,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
             except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
                 result_item={"index":index,"status":"FAILED","error":f"{type(exc).__name__}: {exc}"}
         outcomes.append(result_item)
-        checkpoint(state_file,phase,"COMPLETED",{"result":result_item})
+        checkpoint(state_file,phase,"RUNNING" if result_item.get("status")=="SKIPPED_NOT_MATURE" else "COMPLETED",{"result":result_item})
         state=read_run_state(state_file)
     cutoff=as_of or cfg.get("as_of") or datetime.now(timezone.utc).isoformat()
     lifecycle=build_forecast_lifecycle_report(root,as_of=cutoff)
