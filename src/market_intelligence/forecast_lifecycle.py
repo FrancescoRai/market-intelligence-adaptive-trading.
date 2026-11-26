@@ -20,7 +20,7 @@ def build_forecast_lifecycle_report(root: str | Path, *, as_of: str) -> dict:
         end = _cutoff(forecast["horizon_end_at"])
         outcomes = load_outcomes(root, forecast["forecast_id"])
         visible = [item for item in outcomes if _cutoff(item["evaluated_at"]) <= cutoff]
-        latest = max(visible, key=lambda x: (x["evaluated_at"], x["outcome_id"])) if visible else None
+        latest = max(visible, key=lambda x: (_cutoff(x["evaluated_at"]), x["outcome_id"])) if visible else None
         if latest:
             state = "EVALUATED"
         elif issued > cutoff:
@@ -42,7 +42,7 @@ def build_forecast_lifecycle_report(root: str | Path, *, as_of: str) -> dict:
             "latest_evaluated_at": latest.get("evaluated_at") if latest else None,
             "visible_outcome_version_count": len(visible),
             "stored_outcome_version_count": len(outcomes)})
-    entries.sort(key=lambda x: (x["issued_at"], x["forecast_id"]))
+    entries.sort(key=lambda x: (_cutoff(x["issued_at"]), x["forecast_id"]))
     return {"schema_version": "forecast-lifecycle-report/0.2.0",
         "as_of": cutoff.isoformat().replace("+00:00", "Z"), "forecast_count": len(entries),
         "lifecycle_counts": dict(sorted(counts.items())), "records": entries,
