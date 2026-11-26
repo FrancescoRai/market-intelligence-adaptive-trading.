@@ -3543,3 +3543,6 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## Handoff A-265
 Unified reason-code normalization has been added to the risk review summary, retaining unknown codes as warning diagnostics and stable ordering. Continue expanding registry coverage and integration testing. Tests NOT EXECUTED; runtime validation unavailable; no live execution.
+
+## Handoff A-266/A-268/A-269
+Added three standalone risk foundations: configuration profile validation, currency exposure FX conversion with explicit provenance/freshness, and broker metadata contract validation. These are not yet integrated into the candidate-risk pipeline or fed by live broker/provider adapters. Tests authored, NOT EXECUTED. Continue wiring carefully and add integration tests; no live execution.
