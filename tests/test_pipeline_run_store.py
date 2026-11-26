@@ -81,3 +81,21 @@ class RunStoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_failed_run_can_be_explicitly_resumed_with_audit_event(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.json"
+            create_or_resume(p, "r", FP)
+            checkpoint(p, "worker", "FAILED", {"reason": "injected"})
+            resumed = create_or_resume(p, "r", FP, resume=True)
+            self.assertEqual(resumed["status"], "RUNNING")
+            self.assertEqual(resumed["recovery_events"][-1]["event"], "RESUMED_FROM_FAILED")
+            self.assertTrue(read_run_state(p)["state_hash"])
+
+    def test_failed_run_resume_requires_identity_match(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.json"
+            create_or_resume(p, "r", FP)
+            checkpoint(p, "worker", "FAILED")
+            with self.assertRaises(ValueError):
+                create_or_resume(p, "r", "b" * 64, resume=True)
