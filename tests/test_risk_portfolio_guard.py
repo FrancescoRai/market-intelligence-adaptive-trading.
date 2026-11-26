@@ -1,0 +1,36 @@
+from decimal import Decimal
+from types import SimpleNamespace
+from market_intelligence.risk_portfolio_guard import PortfolioExposurePolicy, assess_portfolio_exposure
+
+def snapshot(positions, *, coverage="COMPLETE", quality="VALID", freshness="FRESH", query="SUCCESS"):
+    env=SimpleNamespace(quality_status=quality,freshness_status=freshness)
+    return SimpleNamespace(envelope=env,query_status=query,coverage=coverage,positions=positions)
+
+def pos(symbol,vol):
+    return SimpleNamespace(symbol=symbol,volume=Decimal(vol))
+
+def sizing(volume="0.5",status="SIZED_CANDIDATE"):
+    return SimpleNamespace(candidate_volume=Decimal(volume),status=status)
+
+def policy():
+    return PortfolioExposurePolicy(3,2,Decimal("1.0"))
+
+def test_guard_passes_within_limits():
+    r=assess_portfolio_exposure(snapshot([pos("EURUSD","0.2")]),sizing(),policy(),symbol="EURUSD")
+    assert r.status=="PASS_FOR_RISK_REVIEW"
+    assert not r.execution_authorized
+
+def test_guard_blocks_symbol_volume_limit():
+    r=assess_portfolio_exposure(snapshot([pos("EURUSD","0.7")]),sizing("0.5"),policy(),symbol="EURUSD")
+    assert "MAX_SAME_SYMBOL_VOLUME_EXCEEDED" in r.reason_codes
+
+def test_guard_fail_closed_incomplete_snapshot():
+    r=assess_portfolio_exposure(snapshot([],coverage="PARTIAL"),sizing(),policy(),symbol="EURUSD")
+    assert r.status=="BLOCKED"
+    assert "OPEN_POSITION_EXPOSURE_INCOMPLETE" in r.reason_codes
+
+def test_guard_blocks_max_positions_and_bad_size():
+    r=assess_portfolio_exposure(snapshot([pos("A","0.1"),pos("B","0.1"),pos("C","0.1")]),sizing(),policy(),symbol="EURUSD")
+    assert "MAX_OPEN_POSITIONS_REACHED" in r.reason_codes
+    bad=assess_portfolio_exposure(snapshot([]),sizing(status="REJECTED"),policy(),symbol="EURUSD")
+    assert "CANDIDATE_SIZE_NOT_VALID" in bad.reason_codes
