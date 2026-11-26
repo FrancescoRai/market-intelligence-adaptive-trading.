@@ -93,3 +93,13 @@ def test_decision_review_rejects_selection_not_active():
     result=build_decision_review(**base(),risk_approved=True,selected_scenario_id="missing")
     assert result["review_status"]=="NO_TRADE"
     assert "selected scenario is not ACTIVE in evaluated set" in result["gate"]["blockers"]
+
+
+def test_decision_review_blocks_opposing_active_directional_scenarios():
+    args=base()
+    second=definition(); second["scenario_id"]="bear"; second["hypothesis"]="BEARISH"
+    args["scenario_definitions"].append(second)
+    result=build_decision_review(**args,risk_approved=True,selected_scenario_id="s")
+    assert result["directional_conflict"] is True
+    assert result["review_status"]=="NO_TRADE"
+    assert "opposing BULLISH and BEARISH scenarios are simultaneously ACTIVE" in result["gate"]["blockers"]
