@@ -3585,3 +3585,7 @@ Bridge classification rafforzata: il PASS non è inferito dall'assenza di BLOCKE
 
 ## A-278 — Forecast/scenario referential integrity
 Decision Memory ora richiede exact-match tra forecast.scenario.scenario_id e decision.scenario_refs quando il forecast espone uno scenario ID. Regression test authored, not executed. Continuare a verificare coerenza tra scenari, forecasts e decision records e poi orchestration/replay integration.
+
+
+## A-279 — Reconciliation integrity
+Decision/Forecast reconciliation detects duplicate forecast references and scenario linkage mismatches; duplicate refs are reported rather than double-counted. Regression test added, not executed. Next: test deeper reconciliation invariants, strengthen aggregate report semantics and integration points.
