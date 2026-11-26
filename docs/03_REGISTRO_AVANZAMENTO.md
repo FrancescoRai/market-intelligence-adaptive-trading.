@@ -2844,3 +2844,14 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test di regressione aggiunto per report coverage 50%, FORECAST CONDITION_MET e NO_TRADE pending; test authored, NOT EXECUTED.
 - Commit codice: ccc5dbd8d2320632381436b65f525853d10a71ca; test: 2e20cbad1970fec98e36717ca0f49dc588ccccc9.
 - Si continua in parallelo, senza rendere audit statico l'attività dominante: il prossimo batch mira a integrazione analytics/reporting e a capability nuove mantenendo i gates.
+
+
+## 2026-11-26 — A-180 Forecast analytics: rollup per strumento/timeframe
+- Implementato rollup descrittivo aggregato per coppia instrument/timeframe, preservando l'isolamento tra mercati e timeframe.
+- Nuovi campi: group_count, record_count, outcome coverage, condition sample/met/not-met, indeterminate e conteggi latest status.
+- Fractions restano null quando il denominatore è zero; no interpretazione probabilistica o P&L.
+- Test aggiunto per separazione NAS100/XAUUSD/timeframe e gestione coverage/indeterminate.
+- Commit runtime: 731abb810fa06c347f9092a34f383b36a3cb9299.
+- Commit test: 0fffe11642fd9633af54e3bb18e87984d3c23044.
+- Verifica: readback statico; test non eseguiti in questo ambiente.
+- Limiti: rollup descrittivi e campioni osservati; non costituiscono performance di trading, calibrazione o causal validation.
