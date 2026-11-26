@@ -3322,3 +3322,7 @@ A-200 replaces run-lock marker files with a persistent cross-platform OS lock he
 
 ## Current continuity — practical feature/scenario tranche
 A-200 OS locking, quantitative features expansion and Scenario Engine are published. New features include next-observed-bar availability metadata and candle/range/volume descriptors; scenario builder validates evidence cutoff, trigger, invalidation, explicit expiry and competing hypotheses. Test code authored but not run. No Windows/runtime verification. Prioritize practical integrations next: market-state evidence assembly into scenario sets, reconciliation ledger, and risk/no-trade decision contract; avoid documentation-only work.
+
+
+## Continuity — deterministic risk / no-trade primitives
+Risk calculator and fail-closed no-trade gate now published, with regression test code and documentation. No test execution. These are foundations only; portfolio-level risk, broker contract metadata, account-currency conversion, spread calculations, scenario integration, threshold calibration and actual data adapters remain unfinished. Do not enable execution.
