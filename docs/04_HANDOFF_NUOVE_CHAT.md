@@ -3387,3 +3387,7 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 
 ## Handoff A-232
 Portfolio exposure guard additional consistency protections: declared count mismatch, duplicate position tickets, malformed symbols and normalized symbol aggregation. Tests authored, not executed. Continue with meaningful Risk Engine integration (account-level limits, aggregate monetary risk only where validated position risk inputs exist, fail closed), then join the review/decision flow; execution remains disabled.
+
+
+## Handoff A-233
+Portfolio gate malformed-value hardening (nonfinite candidate/policy/position volumes and unhashable tickets) added. Tests authored, not run. Proceed toward wider integrated risk and decision review workflows; avoid execution claims.
