@@ -4,7 +4,7 @@ from pathlib import Path
 import sqlite3, hashlib
 
 def audit_operational_integrity(*,sqlite_paths=(),required_paths=(),hash_paths=()):
- checks=[];fail=[]
+ checks=[];fail=[];unknown=[]
  for raw in required_paths:
   p=Path(raw);ok=p.exists()
   checks.append({"type":"path_exists","path":str(p),"status":"PASS" if ok else "FAIL"})
@@ -27,4 +27,6 @@ def audit_operational_integrity(*,sqlite_paths=(),required_paths=(),hash_paths=(
   with p.open("rb") as f:
    for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
   checks.append({"type":"sha256","path":str(p),"status":"PASS","sha256":h.hexdigest()})
- return {"schema_version":"operational-integrity-audit/0.1.0","status":"FAIL" if fail else "PASS","checks":checks,"failures":fail,"read_only":True,"execution_authorized":False,"limitations":["This audit checks only the explicitly supplied paths/databases.","It does not validate ledger semantics, backups, broker state, or repair corruption."]}
+ if not checks: unknown.append("NO_CHECKS_PERFORMED")
+ status="FAIL" if fail else ("UNKNOWN" if unknown else "PASS")
+ return {"schema_version":"operational-integrity-audit/0.1.0","status":status,"checks":checks,"failures":fail,"unknowns":unknown,"read_only":True,"execution_authorized":False,"limitations":["This audit checks only the explicitly supplied paths/databases.","It does not validate ledger semantics, backups, broker state, or repair corruption."]}
