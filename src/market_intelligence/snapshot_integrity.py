@@ -81,14 +81,22 @@ def audit_market_state_snapshot(snapshot: dict) -> dict:
         except ValueError as exc:
             errors.append(str(exc))
     dangling = 0
+    malformed_edges = 0
     for i, edge in enumerate(edges):
         if not isinstance(edge, dict):
+            malformed_edges += 1
             errors.append(f"edge[{i}] is not a mapping")
             continue
         source, target = edge.get("source_node_id"), edge.get("target_node_id")
+        if not isinstance(source, str) or not isinstance(target, str) or not source.strip() or not target.strip():
+            malformed_edges += 1
+            errors.append(f"edge[{i}] has malformed endpoint IDs")
+            continue
         if source not in node_ids or target not in node_ids:
             dangling += 1
             errors.append(f"edge[{i}] references unknown node")
+        if source == target:
+            errors.append(f"edge[{i}] is a self-loop")
     declared_nodes = graph.get("node_count")
     declared_edges = graph.get("edge_count")
     if declared_nodes is not None and declared_nodes != len(nodes):
@@ -107,7 +115,7 @@ def audit_market_state_snapshot(snapshot: dict) -> dict:
             "node_count": len(nodes), "unique_node_ids": len(node_ids),
             "edge_count": len(edges), "foreign_instrument_nodes": foreign,
             "future_nodes": future, "malformed_nodes": malformed,
-            "dangling_edges": dangling,
+            "dangling_edges": dangling, "malformed_edges": malformed_edges,
         },
         "errors": errors,
         "warnings": warnings,
