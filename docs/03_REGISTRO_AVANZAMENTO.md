@@ -3420,3 +3420,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-263 — Read-back verified breaker integration repair
 - A second read-back found the A-261 patch had not applied to the actual pipeline source despite the write result. A block-level replacement has now inserted the persisted ledger read and state initialization. Read-back verification pending and runtime tests NOT EXECUTED.
+
+
+## A-264 — Unified risk-review summary contract
+- Candidate pipeline output now includes a unified summary with component statuses, blocked-component names, configured optional controls and non-authorizing schema version. Summary is diagnostic; classification remains the pipeline decision. Static contract tests authored NOT EXECUTED.
