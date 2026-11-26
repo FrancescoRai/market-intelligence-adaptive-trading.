@@ -3239,3 +3239,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test di regressione authored per count mismatch, ticket duplicati e symbol normalization; NON ESEGUITI.
 - Runtime commit: 6bbd63d1dbbdd607924b826b0038793faf8c9ae1; tests commit: 3c4ec5ee67fbb842c2f9808a80f797949ba50490.
 - Nessuna autorizzazione di execution; guard resta review-only.
+
+
+## A-233 — Portfolio gate malformed-input resilience
+- Fail-closed validation per candidate volume non Decimal/nonfinite, policy volume cap nonfinite, volume positions nonfinite e ticket non hashable.
+- Regressioni aggiunte; test authored, non eseguiti.
+- Runtime commit a5bcd8f36795b389af1e8abd36bd85822dd46ecc; test commit 5265bd18f2f2bd212025f8a2bdd7de8e8909d947.
