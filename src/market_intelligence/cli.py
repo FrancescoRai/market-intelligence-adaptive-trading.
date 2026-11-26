@@ -2522,6 +2522,10 @@ def build_parser() -> argparse.ArgumentParser:
     pipeline.add_argument("--run-id", default=None, help="Identità run opzionale")
     pipeline.add_argument("--state-path", default=None, help="Path journal stato opzionale")
     pipeline.set_defaults(func=cmd_run_forecast_pipeline)
+    provenance = sub.add_parser("verify-pipeline-provenance", help="Verifica manifest e hashes degli input pipeline")
+    provenance.add_argument("--manifest", required=True, help="Manifest provenance JSON")
+    provenance.add_argument("--skip-files", action="store_true", help="Verifica solo hash interno del manifest")
+    provenance.set_defaults(func=cmd_verify_pipeline_provenance)
     return parser
 
 
