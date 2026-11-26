@@ -3467,3 +3467,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - File: candidate_risk_pipeline.py, risk_reason_code_registry.py, tests/test_candidate_risk_pipeline.py.
 - Commit: f6bb0a6944007098a917b078b4f4028d8d244aa1; 552a5c34511b846651e4653b2bb843d03e55644a; 3cca66c426c6eae94953a4186dca340d7de25393.
 - Prossimo: integrare e verificare il decision handoff in modo che risk review BLOCKED non possa essere interpretata come candidate decision approvata.
+
+### A-274 — Decision Memory Risk Review Bridge (26 novembre 2026)
+- Aggiunta funzione build_decision_from_risk_review() in decision_memory.py: costruisce payload Decision Memory validato a partire da review e summary, calcola hash SHA-256 del payload per riferimento, include stato/envelope summary nel risk assessment.
+- Mapping fail-safe: review BLOCKED, blocked components non vuoti o flag execution diverso da false -> DEFER e risk BLOCKED. Review strutturalmente PASS -> TRADE_CANDIDATE e ASSESSED, senza autorizzazione.
+- Authorization sempre NOT_REQUESTED; execution status è quello imposto dal validator Decision Memory.
+- Due test aggiunti: mapping blocked e pass review; test NON eseguiti.
+- Limite: bridge costruisce payload, non scrive automaticamente Decision Memory append-only; caller conserva payload risk originale e lo registra separatamente.
+- Commit: 0d78c3b45a988adb10baed41d8cec50b8a0bba6d; bd0e889e8a78b69e41f19592fab9d635003ce1b6.
