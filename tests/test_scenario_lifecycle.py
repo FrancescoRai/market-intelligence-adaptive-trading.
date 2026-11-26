@@ -14,3 +14,14 @@ def test_scenario_lifecycle_rejects_naive_cutoff():
  try: project_scenario_lifecycle([],as_of="2026-11-26T11:30:00")
  except ValueError: pass
  else: raise AssertionError("naive timestamp should be rejected")
+
+
+def test_scenario_lifecycle_rollup_by_symbol_timeframe_and_duplicate_rejection():
+ items=[_ev("a","ACTIVE","2026-11-26T10:00:00Z"),_ev("b","WATCH","2026-11-26T10:00:00Z")]
+ items[0]["timeframe"]="M15"; items[1]["timeframe"]="M15"
+ r=project_scenario_lifecycle(items,as_of="2026-11-26T10:30:00Z")
+ assert r["group_rollups"][0]["scenario_count"]==2
+ assert r["group_rollups"][0]["state_counts"]=={"ACTIVE":1,"WATCH":1}
+ try: project_scenario_lifecycle([items[0],items[0]],as_of="2026-11-26T10:30:00Z")
+ except ValueError: pass
+ else: raise AssertionError("duplicate scenario ids must be rejected")
