@@ -58,3 +58,10 @@ def test_snapshot_integrity_detects_malformed_endpoint_and_self_loop():
     assert result["valid"] is False
     assert any("self-loop" in e for e in result["errors"])
     assert result["metrics"]["malformed_edges"]==1
+
+def test_snapshot_integrity_detects_malformed_relationship_policy():
+    data=snapshot()
+    data["evidence_graph"]["relationship_policy"]="invalid"
+    result=audit_market_state_snapshot(data)
+    assert result["valid"] is False
+    assert "relationship_policy must be a mapping" in result["errors"]
