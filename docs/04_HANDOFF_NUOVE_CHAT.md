@@ -3255,3 +3255,7 @@ Static corrections published directly to main: Market Review coverage metadata v
 - Regression test per aggregazione e duplicate IDs.
 - Commits runtime: 2e1ea8f50c7afbe2c08de5cd6cbde5f5aa2d9dd9, syntax fix 03ae5ec84580edcb5488cfe220077ff4fc329563; tests eb2bbe00979b9a71d6553d897619af0889ce2f99.
 - Readback limitato, test non eseguiti.
+
+
+## Handoff — A-185 bridge
+Implementato il congelamento forecast da Market Review eleggibile e template esplicito, con writer immutabile già esistente. Comando: `miat freeze-review-forecast --review <review.json> --template <template.json>`. Il flusso richiede coverage pulita, assessment-ready e uno scenario ACTIVE. Prossimo sprint: collegare output del review snapshot a template validation/registry, outcome evaluator e pipeline causale; consolidare CLI e test execution su Windows. Non abilitare ordini live.
