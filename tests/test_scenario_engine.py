@@ -385,3 +385,15 @@ def test_single_timeframe_graph_defaults_nodes_without_timeframe_to_graph_tf():
     result=evaluate_scenarios(evidence,[configured])[0]
     assert result["status"]=="ACTIVE"
     assert result["trigger_evaluations"][0]["matched_node_ids"]==["implicit"]
+
+
+def test_single_timeframe_rejects_explicit_rule_timeframe_mismatch():
+    configured=scenario(triggers=[{"source_collection":"structure_events","timeframe":"H1","field":"payload.event_class","operator":"eq","value":"BULLISH_BREAK"}])
+    with pytest.raises(ValueError,match="condition timeframe mismatch"):
+        evaluate_scenarios(graph([]),[configured])
+
+
+def test_single_timeframe_rejects_required_source_timeframe_mismatch():
+    configured=scenario(required_sources=[{"source_collection":"structure_events","timeframe":"H1"}])
+    with pytest.raises(ValueError,match="required source timeframe mismatch"):
+        evaluate_scenarios(graph([]),[configured])
