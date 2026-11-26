@@ -1,0 +1,72 @@
+"""Cross-ledger reconciliation view for Decision Memory and Forecast Ledger.
+
+The report is read-only: it detects missing, mismatched and matured links without
+mutating immutable source records or inferring execution.
+"""
+from __future__ import annotations
+
+from .decision_memory import list_decisions
+from .forecast_ledger import list_forecasts, load_outcomes
+
+
+def build_decision_forecast_reconciliation(memory_root, forecast_root=None, *,
+                                          instrument=None):
+    forecast_root = forecast_root if forecast_root is not None else memory_root
+    decisions = list_decisions(memory_root, instrument=instrument,
+                               forecast_root=forecast_root)
+    forecasts = list_forecasts(forecast_root)
+    forecast_by_id = {item["forecast_id"]: item for item in forecasts}
+    rows, issues = [], []
+    referenced_ids = set()
+    for decision in decisions:
+        refs = decision.get("forecast_refs", [])
+        row_links = []
+        for ref in refs:
+            forecast_id = ref["forecast_id"]
+            referenced_ids.add(forecast_id)
+            forecast = forecast_by_id.get(forecast_id)
+            if forecast is None:
+                issue = {"type": "MISSING_FORECAST", "decision_id": decision["decision_id"],
+                         "forecast_id": forecast_id}
+                issues.append(issue)
+                row_links.append({"forecast_id": forecast_id, "status": "MISSING"})
+                continue
+            if forecast["instrument"] != decision["instrument"]:
+                issues.append({"type": "INSTRUMENT_MISMATCH", "decision_id": decision["decision_id"],
+                               "forecast_id": forecast_id})
+            if forecast["issued_at"] > decision["decision_at"]:
+                issues.append({"type": "FORECAST_AFTER_DECISION", "decision_id": decision["decision_id"],
+                               "forecast_id": forecast_id})
+            if forecast["information_cutoff"] > decision["information_cutoff"]:
+                issues.append({"type": "PIT_CUTOFF_MISMATCH", "decision_id": decision["decision_id"],
+                               "forecast_id": forecast_id})
+            outcomes = load_outcomes(forecast_root, forecast_id)
+            row_links.append({"forecast_id": forecast_id, "status": "LINKED",
+                              "record_type": forecast["record_type"],
+                              "horizon_end_at": forecast["horizon_end_at"],
+                              "outcome_count": len(outcomes),
+                              "outcome_statuses": sorted(item["outcome_status"] for item in outcomes)})
+        rows.append({"decision_id": decision["decision_id"],
+                     "instrument": decision["instrument"],
+                     "decision_at": decision["decision_at"],
+                     "decision_type": decision["decision_type"],
+                     "forecast_links": row_links})
+    orphan_forecasts = [item["forecast_id"] for item in forecasts
+                        if item["forecast_id"] not in referenced_ids]
+    return {
+        "schema_version": "decision-forecast-reconciliation/0.1.0",
+        "status": "ISSUES_FOUND" if issues else "RECONCILED",
+        "decision_count": len(decisions),
+        "forecast_count": len(forecasts),
+        "linked_forecast_count": len(referenced_ids.intersection(forecast_by_id)),
+        "missing_forecast_count": sum(issue["type"] == "MISSING_FORECAST" for issue in issues),
+        "issue_count": len(issues),
+        "issues": issues,
+        "decisions": rows,
+        "unreferenced_forecast_ids": orphan_forecasts,
+        "limitations": [
+            "Read-only reconciliation; immutable source records are not modified.",
+            "Unreferenced forecasts are reported, not assumed invalid.",
+            "Forecast and decision linkage does not imply trade authorization or execution."
+        ],
+    }
