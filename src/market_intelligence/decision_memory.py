@@ -635,7 +635,7 @@ def build_decision_from_risk_review(*, decision_id: str, instrument: str, decisi
     summary = risk_review.get("risk_review_summary")
     if not isinstance(summary, dict):
         raise DecisionMemoryError("risk review summary is required")
-    blocked = risk_review.get("classification") == "BLOCKED" or summary.get("classification") == "BLOCKED" or bool(summary.get("blocked_components")) or risk_review.get("execution_authorized") is not False
+    envelope_validation = risk_review.get("envelope_validation")\n    blocked = (risk_review.get("classification") != "PASS_FOR_RISK_REVIEW" or summary.get("classification") != "PASS_FOR_RISK_REVIEW" or bool(summary.get("blocked_components")) or risk_review.get("execution_authorized") is not False or summary.get("execution_authorized") is not False or not isinstance(envelope_validation, dict) or envelope_validation.get("status") != "VALID_REVIEW_ENVELOPE" or envelope_validation.get("execution_authorized") is not False)
     payload = dict(risk_review)
     try:
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=str).encode("utf-8")
