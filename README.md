@@ -482,3 +482,7 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Output: `initial_balance.parquet`; Evidence Graph `INITIAL_BALANCE`; Market State pubblica IB High/Low/Mid/Range e stato di copertura.
 - La finestra IB e il timeframe barra sono espliciti. COMPLETE richiede tutte le barre attese e prova di chiusura tramite la successiva apertura; gap e barre mancanti non vengono interpolati.
 - È una misura descrittiva, non un segnale e non prova acceptance/rejection. Test scritti ma NON ESEGUITI.
+
+
+## Stato operativo reale del runtime
+- [Stato operativo runtime](docs/50_STATO_OPERATIVO_RUNTIME.md): panoramica delle capacità implementate, input/config necessari, workflow non ancora autonomi e sequenza smoke test locale. Non è una dichiarazione di test/runtime verificati.
