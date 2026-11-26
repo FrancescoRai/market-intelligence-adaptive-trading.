@@ -19,6 +19,12 @@ _DEFINITIONS = [
 ("AGGREGATE_STOP_RISK_LIMIT_EXCEEDED","CRITICAL","aggregate_risk","Combined stop-defined risk exceeds configured limit."),
 ("PROJECTED_FREE_MARGIN_BELOW_POLICY","CRITICAL","margin","Projected free margin breaches configured policy."),
 ("PROJECTED_MARGIN_LEVEL_BELOW_POLICY","CRITICAL","margin","Projected margin level breaches configured policy."),
+("RISK_PROFILE_REQUIRED_CONTROL_MISSING","CRITICAL","configuration","A required risk control is missing from the validated configuration profile."),
+("RISK_PROFILE_ACCOUNT_SCOPE_MISMATCH","CRITICAL","configuration","Risk profile scope does not match the reviewed account scope."),
+("RISK_PROFILE_APPROVAL_REFERENCE_MISMATCH","CRITICAL","configuration","Profile approval reference does not match the supplied approval."),
+("FX_CONVERSION_UNAVAILABLE_OR_STALE","CRITICAL","currency","Currency exposure conversion lacks a valid, fresh FX snapshot."),
+("BROKER_METADATA_STALE_OR_FUTURE","CRITICAL","broker_metadata","Broker metadata snapshot is stale or timestamped after decision time."),
+("BROKER_METADATA_IDENTITY_INCOMPLETE","HIGH","broker_metadata","Broker metadata identity is incomplete."),
 ]
 REGISTRY={c:ReasonCodeDefinition(c,s,cat,d) for c,s,cat,d in _DEFINITIONS}
 
