@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from .scenario_forecast_pipeline import freeze_review_forecast
 from .outcome_batch import evaluate_outcome_batch
 from .forecast_lifecycle import build_forecast_lifecycle_report
-from .forecast_analytics import build_forecast_quality_report\nfrom .decision_forecast_reconciliation import build_decision_forecast_reconciliation
+from .forecast_analytics import build_forecast_quality_report
+from .decision_forecast_reconciliation import build_decision_forecast_reconciliation
 from .pipeline_run_store import create_or_resume, checkpoint, read_run_state
 
 def _read(path: Path):
@@ -163,6 +164,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
     cutoff=as_of or cfg.get("as_of") or datetime.now(timezone.utc).isoformat()
     lifecycle=build_forecast_lifecycle_report(root,as_of=cutoff)
     analytics=build_forecast_quality_report(root,as_of=cutoff)
+    reconciliation=build_decision_forecast_reconciliation(root,forecast_root=root)
     from .pipeline_provenance import build_manifest
     provenance_inputs=[]
     def add_provenance(role, raw):
