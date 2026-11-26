@@ -145,7 +145,7 @@ def build_forecast_quality_report(ledger_root: str | Path, *, as_of: str | None 
         "outcome_coverage_fraction": records_with_outcome / len(forecasts) if forecasts else None,
         "records_with_outcome": records_with_outcome, "pending_records": pending_records,
         "outcome_history_record_count": total_outcome_records,
-        "stored_outcome_history_record_count": stored_outcome_records,\n        "stored_outcome_history_record_count": stored_outcome_records,
+        "stored_outcome_history_record_count": stored_outcome_records,
         "latest_outcome_status_counts": dict(sorted(latest_status_counts.items())),
         "indeterminate_records": indeterminate_records,
         "instrument_timeframe_rollups": rendered_rollups, "groups": rendered_groups,
