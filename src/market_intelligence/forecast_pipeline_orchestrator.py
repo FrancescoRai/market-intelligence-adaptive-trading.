@@ -34,6 +34,19 @@ def _awaiting_maturity(outcomes):
     )
 
 
+def _has_failures(freeze_results, outcomes):
+    return any(isinstance(item, dict) and item.get("status") == "FAILED"
+               for item in freeze_results + outcomes)
+
+
+def _pipeline_status(freeze_results, outcomes):
+    if _awaiting_maturity(outcomes):
+        return "AWAITING_OUTCOME_MATURITY"
+    if _has_failures(freeze_results, outcomes):
+        return "PARTIAL_FAILURE"
+    return "COMPLETED"
+
+
 def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
@@ -138,11 +151,12 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
       "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
       "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; state file is local and concurrent writers are unsupported.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
     pending_maturity = _awaiting_maturity(outcomes)
-    body["pipeline_status"] = "AWAITING_OUTCOME_MATURITY" if pending_maturity else "COMPLETED"
+    has_failures = _has_failures(freeze_results, outcomes)
+    body["pipeline_status"] = _pipeline_status(freeze_results, outcomes)
     fingerprint_report=_hash(body)
     body["report_id"]="pipeline_"+fingerprint_report[:32]
     body["input_fingerprint"]=fingerprint_report
-    final_status = "RUNNING" if pending_maturity else "COMPLETED"
+    final_status = "RUNNING" if (pending_maturity or has_failures) else "COMPLETED"
     checkpoint(state_file,"pipeline:final",final_status,{"report_id":body["report_id"],"report_fingerprint":fingerprint_report,"pipeline_status":body["pipeline_status"]})
     return body
 
