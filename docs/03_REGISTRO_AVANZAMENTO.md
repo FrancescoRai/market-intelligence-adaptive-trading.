@@ -3665,3 +3665,13 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added `src/market_intelligence/market_thesis_synthesis.py`, aggregating causal timeframe states into directional bias, evidence, conflicts, gaps, coverage class and scenario references.
 - Added `tests/test_market_thesis_synthesis.py` and `docs/46_MARKET_THESIS_SYNTHESIS_A300.md`.
 - Explicitly not a calibrated forecast or full market cognition: macro/news/intermarket/positioning/methodology inputs remain absent; tests not run.
+
+
+## 2026-11-26 — A-301 Hypothesis Reasoning (sviluppo, non teoria)
+- Implementato `src/market_intelligence/hypothesis_reasoning.py`: confronto esplicito tra ipotesi concorrenti sul graph, predicate support/contradict, riferimenti agli evidence node, evidenza sconosciuta, cutoff causale e hash output.
+- Non applica majority vote, scoring arbitrario o probabilità; l'assenza di dato non viene trasformata in contro-evidenza.
+- Test scritto `tests/test_hypothesis_reasoning.py` (non eseguito).
+- Documento `docs/47_A301_HYPOTHESIS_REASONING.md`.
+- Commit: `d4b40647c77cbef38e8c686bb9ccddadc2fc27ec`, `330c16e440564b42bc33a4a81561e1daee5a3674`, `963ca5987db9607949b9e2a0f83c4202993f4418`.
+- Nessun test/runtime/backtest eseguito; nessuna CI/Actions; live/execution resta disabilitato.
+- Prossimo batch: wiring concreto hypothesis comparison nella review output, poi forecast per orizzonti e misurazione outcome, non altra documentazione architetturale.
