@@ -14,6 +14,7 @@ def build_ledger_record_from_review(
     horizon_end_at: str,
     evaluation: dict,
     scenario_id: str | None = None,
+    evidence_refs: list[dict] | None = None,
 ) -> dict:
     """Build an explicit ledger record; horizon/evaluation must be caller-defined.
 
@@ -62,6 +63,10 @@ def build_ledger_record_from_review(
             node = nodes_by_id.get(nid)
             if node and node.get("available_at"):
                 refs.append({"evidence_id":nid,"available_at":node["available_at"]})
+    if evidence_refs is not None:
+        if not isinstance(evidence_refs, list) or not all(isinstance(x, dict) for x in evidence_refs):
+            raise ValueError("evidence_refs must be a list of objects")
+        refs = list(evidence_refs)
     base = {
         "forecast_id":forecast_id,"record_type":"NO_TRADE" if decision=="NO_TRADE" else "FORECAST",
         "instrument":review.get("instrument"),"timeframe":timeframe,"issued_at":snapshot_cutoff,
