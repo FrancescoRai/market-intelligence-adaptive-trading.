@@ -17,3 +17,9 @@ def test_report_tampering_rejected(tmp_path):
  try:persist_review_report(r,tmp_path)
  except ValueError:pass
  else:assert False
+def test_invalid_decision_time_fail_closed():
+ b=bundle();b["decisions"][0]["decision_at"]="not-a-time";r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and any("DECISION_TIMESTAMP_INVALID" in g["blockers"] for g in r["decision_gates"])
+def test_forecast_scenario_link_mismatch_blocks():
+ b=bundle();b["forecasts"][0]["scenario"]["scenario_id"]="other";r=run_unified_review(**b)
+ assert r["status"]=="BLOCKED" and not r["execution_authorized"]
