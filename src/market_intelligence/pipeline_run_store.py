@@ -23,7 +23,7 @@ def _seal(body):
 def _atomic(path: Path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + "." + hashlib.sha256(_canonical(payload).encode()).hexdigest()[:12] + ".tmp")
-    content = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    content = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     with temp.open("w", encoding="utf-8") as stream:
         stream.write(content)
         stream.flush()
