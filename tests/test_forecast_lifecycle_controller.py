@@ -16,3 +16,19 @@ def test_controller_state_seal_detects_tampering():
     tampered=dict(sealed)
     tampered["jobs"]=[{"forecast_id":"x","status":"RECORDED"}]
     assert _seal_state(tampered)["state_hash"]!=sealed["state_hash"]
+
+
+def test_controller_resume_rejects_tampered_state(tmp_path):
+    import json
+    import pytest
+    from market_intelligence.forecast_lifecycle_controller import run_forecast_lifecycle_controller
+    state=tmp_path/"state.json"
+    state.write_text(json.dumps({
+        "schema_version":"forecast-lifecycle-controller/0.1.0",
+        "fingerprint":"wrong",
+        "jobs":[],
+        "created_at":"2026-11-26T12:00:00Z",
+        "state_hash":"tampered"
+    }),encoding="utf-8")
+    with pytest.raises(ValueError, match="integrity seal invalid"):
+        run_forecast_lifecycle_controller(tmp_path,[],as_of="2026-11-26T12:00:00Z",state_path=state,resume=True)
