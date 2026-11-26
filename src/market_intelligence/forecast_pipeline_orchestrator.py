@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from .scenario_forecast_pipeline import freeze_review_forecast
 from .outcome_batch import evaluate_outcome_batch
 from .forecast_lifecycle import build_forecast_lifecycle_report
-from .forecast_analytics import build_forecast_quality_report
+from .forecast_analytics import build_forecast_quality_report\nfrom .decision_forecast_reconciliation import build_decision_forecast_reconciliation
 from .pipeline_run_store import create_or_resume, checkpoint, read_run_state
 
 def _read(path: Path):
@@ -181,7 +181,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
     provenance=build_manifest(run_id=run_id,config_path=config_path,inputs=provenance_inputs)
     body={"schema_version":"forecast-pipeline-report/0.1.0","config_path":str(config_path),"provenance_manifest":provenance,
       "as_of":cutoff,"freeze_jobs":freeze_results,"outcome_jobs":outcomes,
-      "lifecycle":lifecycle,"analytics":analytics,"execution_authorized":False,
+      "lifecycle":lifecycle,"analytics":analytics,"decision_forecast_reconciliation":reconciliation,"execution_authorized":False,
       "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
       "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; OS locks serialize run/state mutations on the local filesystem, but distributed/network-filesystem guarantees are not established.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
     pending_maturity = _awaiting_maturity(outcomes)
