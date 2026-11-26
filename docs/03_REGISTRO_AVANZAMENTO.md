@@ -3037,3 +3037,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit analytics: 0ccdf8875fff337e114d1ac14a6e7c2207102496; lifecycle: b94cf755b92dbfd6092da5fb620762a3a7712a9a.
 - Test e runtime execution NON eseguiti; compilazione completa, pytest, CLI runtime e pipeline Windows rimangono gate da eseguire localmente.
 - Scope: nessuna autorizzazione di trading o execution.
+
+- A-201 follow-up: analytics outcome history separates cutoff-visible count from stored total count; the forecast-quality test expects future outcome excluded at cutoff. Counter adjustment commits: 1650d79b928f332ed15376e891ded8a1e0acb1df and de3faab0622432e9949dfa7b7eddfa920e90725e. Static literal-newline scan subsequently returned zero findings for the five targeted source/test files.
