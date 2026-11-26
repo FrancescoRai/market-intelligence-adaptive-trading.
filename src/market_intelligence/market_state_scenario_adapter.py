@@ -30,7 +30,9 @@ def evaluate_market_state_scenarios(snapshot: dict, definitions: list[dict]) -> 
     if not isinstance(graph, dict) or not isinstance(graph.get("nodes"), list):
         raise ValueError("snapshot must include a valid evidence graph")
     graph_instrument = graph.get("instrument")
-    if not isinstance(graph_instrument, str) or graph_instrument.strip():
+    if graph_instrument is not None:
+        if not isinstance(graph_instrument, str) or not graph_instrument.strip():
+            raise ValueError("evidence graph instrument must be a non-empty string")
         if graph_instrument.strip().upper() != instrument.strip().upper():
             raise ValueError("snapshot/evidence graph instrument mismatch")
     graph_cutoff = _cutoff(graph.get("as_of"), "evidence graph as_of")
