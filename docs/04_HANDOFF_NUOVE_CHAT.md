@@ -3605,3 +3605,7 @@ Reconciliation as_of now filters decisions/forecast inventory, classifies future
 
 ## A-283 — Report aggregation
 Reconciliation now exposes issue_counts by anomaly and instrument_summary (decision, linked and missing links) for operational triage. Tests added/read-back, NOT EXECUTED.
+
+
+## A-284 — Decision Lifecycle Manager
+Nuovo modulo `decision_lifecycle_manager.py`: store SQLite append-only per eventi lifecycle, projection versionata, DEFER/REVISE/CANCEL/CLOSE e hash-chain verificabile, strict timestamp e optimistic concurrency. Eventi separati dal Decision Memory immutable. Test authored, NOT EXECUTED; runtime locale non verificato.
