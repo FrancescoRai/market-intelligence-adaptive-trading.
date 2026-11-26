@@ -3510,3 +3510,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Read-only reconciliation ora accetta cutoff opzionale as_of timezone-aware e calcola per ogni forecast il lifecycle: AWAITING_MATURITY, MATURED_UNEVALUATED, MATURED_WITH_OUTCOME o OUTCOME_RECORDED.
 - Report include inventory lifecycle e matured_unevaluated_count; cutoff non timezone-aware respinto.
 - Regression tests per maturity e cutoff non timezone-aware. NOT EXECUTED.
+
+
+### A-281 — Lifecycle aggregates e caching outcome reads
+- Reconciliation calcola lifecycle_counts per i quattro stati, utile per dashboard/monitoraggio, oltre al singolo elenco.
+- Outcome records caricati una volta per forecast e riutilizzati nella reportistica dei decision links (riduzione letture ripetute); read-only.
+- Regression assertion aggiunta sull'aggregato. Test NON eseguito.
