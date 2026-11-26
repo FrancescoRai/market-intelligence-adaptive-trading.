@@ -113,7 +113,7 @@ def build_integrated_market_context(
         "broker": broker,
         "source": source,
         "as_of": clock.isoformat(),
-        "status": "AVAILABLE" if processed else "INSUFFICIENT_DATA",
+        "status": "AVAILABLE" if processed and all(not df.empty for df in processed.values()) else "INSUFFICIENT_DATA",
         "quality": quality_reports,
         "continuity": continuity_reports,
         "timeframes": {
