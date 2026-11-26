@@ -1,0 +1,16 @@
+import json
+from pathlib import Path
+import pytest
+from market_intelligence.forecast_pipeline_orchestrator import run_forecast_pipeline
+
+def test_config_validation(tmp_path):
+    p=tmp_path/"config.json"; p.write_text("[]",encoding="utf-8")
+    with pytest.raises(ValueError): run_forecast_pipeline(p,tmp_path/"ledger")
+
+def test_pipeline_empty_config_report(tmp_path):
+    p=tmp_path/"config.json"; p.write_text(json.dumps({"freeze_jobs":[],"outcome_jobs":[],"as_of":"2026-11-26T12:00:00Z"}),encoding="utf-8")
+    report=run_forecast_pipeline(p,tmp_path/"ledger")
+    assert report["schema_version"]=="forecast-pipeline-report/0.1.0"
+    assert report["execution_authorized"] is False
+    assert report["freeze_jobs"]==[]
+    assert report["outcome_jobs"]==[]
