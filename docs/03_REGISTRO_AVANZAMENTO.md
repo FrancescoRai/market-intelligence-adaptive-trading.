@@ -3528,3 +3528,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Reconciliation report agrega issue_counts per tipo e instrument_summary (decisioni, link presenti, link mancanti) per strumento.
 - Output pensato per dashboard e triage; read-only, nessuna deduzione operativa.
 - Regression assertion aggiunte; test NON eseguiti.
+
+
+### A-284 — Decision Lifecycle Manager (26 novembre 2026)
+- Added SQLite-backed append-only decision lifecycle event store: INITIALIZE, DEFER, REVISE, CANCEL, CLOSE and REOPEN event types (REOPEN currently constrained by terminal-state policy).
+- Projection tracks state/version/history, strict timezone-aware timestamps, optimistic version checks, JSON payload strictness and chained SHA-256 event integrity validation.
+- Decision records remain unchanged; lifecycle updates are separate events. Execution authorization remains false.
+- Tests authored for transitions, optimistic conflicts, terminal state, timestamps and strict JSON; NOT EXECUTED. No local runtime validation.
