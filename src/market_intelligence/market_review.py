@@ -32,6 +32,42 @@ def _hash(payload: dict) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+
+def _review_coverage(evidence_graph: dict, context_snapshot: dict) -> dict:
+    """Expose objective coverage and integrity flags without inferring edge."""
+    nodes = evidence_graph.get("nodes", [])
+    if not isinstance(nodes, list): raise ValueError("evidence_graph.nodes must be a list")
+    collections, timeframes, invalid, future, duplicate = {}, {}, [], [], []
+    seen = set(); cutoff = _utc(evidence_graph.get("as_of"))
+    for index, node in enumerate(nodes):
+        if not isinstance(node, dict): invalid.append(index); continue
+        nid, collection, tf = node.get("node_id"), node.get("source_collection"), node.get("timeframe")
+        if not isinstance(nid, str) or not nid.strip(): invalid.append(index)
+        elif nid in seen: duplicate.append(nid)
+        else: seen.add(nid)
+        if isinstance(collection, str) and collection: collections[collection] = collections.get(collection, 0)+1
+        if isinstance(tf, str) and tf: timeframes[tf.upper()] = timeframes.get(tf.upper(), 0)+1
+        try:
+            if _utc(node.get("available_at")) > cutoff: future.append(str(nid if nid else index))
+        except (ValueError, TypeError): invalid.append(index)
+    missing, missing_graph = context_snapshot.get("missing_timeframes", []), context_snapshot.get("missing_evidence_graph_timeframes", [])
+    flags=[]
+    if not nodes: flags.append("EMPTY_EVIDENCE_GRAPH")
+    if invalid: flags.append("INVALID_EVIDENCE_NODES")
+    if duplicate: flags.append("DUPLICATE_NODE_IDS")
+    if future: flags.append("POST_CUTOFF_EVIDENCE")
+    if missing: flags.append("MISSING_FEATURE_TIMEFRAMES")
+    if missing_graph: flags.append("MISSING_GRAPH_TIMEFRAMES")
+    blocking={"EMPTY_EVIDENCE_GRAPH","INVALID_EVIDENCE_NODES","DUPLICATE_NODE_IDS","POST_CUTOFF_EVIDENCE"}
+    return {"schema_version":"market-review-coverage/0.1.0","node_count":len(nodes),
+        "collection_counts":dict(sorted(collections.items())),"timeframe_counts":dict(sorted(timeframes.items())),
+        "missing_feature_timeframes":list(missing) if isinstance(missing,list) else [],
+        "missing_graph_timeframes":list(missing_graph) if isinstance(missing_graph,list) else [],
+        "invalid_node_indices":sorted(set(invalid)),"duplicate_node_ids":sorted(set(duplicate)),
+        "post_cutoff_node_refs":sorted(set(future)),"flags":flags,
+        "status":"BLOCKED" if blocking.intersection(flags) else ("REQUIRES_REVIEW" if flags else "COVERAGE_REPORTED"),
+        "interpretation":"Inventory/integrity only; no score, directional inference or trading authorization."}
+
 def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
                        context_snapshot: dict) -> dict:
     """Compose scenarios, competing evidence dossiers, briefing and assessment.
@@ -64,6 +100,7 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
         "instrument": instrument, "as_of": as_of, "briefing": briefing,
         "scenarios": scenarios, "evidence_refs": evidence_refs,
     })
+    coverage_report = _review_coverage(evidence_graph, context_snapshot)
     payload = {
         "schema_version": SCHEMA_VERSION,
         "instrument": instrument.upper(),
@@ -72,6 +109,7 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
         "evidence_bundles": bundles,
         "briefing": briefing,
         "decision_assessment": assessment,
+        "coverage_integrity": coverage_report,
         "input_fingerprint": _hash({"graph": evidence_graph,
                                    "scenario_definitions": scenario_definitions,
                                    "context_snapshot": context_snapshot}),
