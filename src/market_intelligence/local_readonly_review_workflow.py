@@ -45,7 +45,7 @@ def run_local_readonly_market_review(*, symbol: str, timeframes: tuple[str, ...]
     scenario_root = settings.data_dir / "scenario_candidates" / symbol
     scenario_root.mkdir(parents=True, exist_ok=True)
     scenario_file = scenario_root / (scenarios["bundle_hash"] + ".json")
-    encoded = json.dumps(scenarios, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    encoded = json.dumps(scenarios, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if scenario_file.exists():
         if scenario_file.read_text(encoding="utf-8") != encoded:
             raise FileExistsError("scenario snapshot collision or tampering")
