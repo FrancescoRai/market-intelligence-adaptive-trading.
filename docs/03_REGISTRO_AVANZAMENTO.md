@@ -2928,3 +2928,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc `docs/124_A189_PIPELINE_RUN_STATE.md`.
 - Limite esplicito: questa tranche introduce la primitive; checkpoint wiring nell'orchestrator e CLI resume non sono ancora integrati, lock/concurrent writer non supportati, seal non autenticato.
 - Commit module `6840f2022920a54bfb1c3b42e9c1f549e03e5e97`; tests `70f6e35f15a77d11e52d9544e98e95adb38ce189`; doc `aeee951d767d38e6cea34a14914cc198672d71a4`.
+
+## A-190 — Forecast pipeline checkpoint/resume wiring (26 novembre 2026)
+- Orchestrator integra A-189 run-state: checkpoint per freeze/outcome, riutilizzo risultati completati, retry degli esiti FAILED, resume identità/config verificati.
+- CLI `run-forecast-pipeline` aggiunge `--resume`, `--run-id`, `--state-path`.
+- Tests `test_forecast_pipeline_resume.py` authored (fingerprint mismatch e terminal run), NON EXECUTED. Doc 125.
+- Limiti: stato locale, writer concorrenti non supportati; checkpoint non è transazione distribuita; recompute lifecycle/analytics al resume. Runtime Windows/pytest non validati.
+- Commits orchestrator `2d6aa9d263b52842aa4a1b51aebbb88961565afd`, retry failed `8d947dbf782756a2588c8f6c0211097c7db430c3`, CLI `6c501c3c19e07fda44572b1564a76c93cdbf777a`, test `c69e2abff7376c95883516d31f6d77c5c865449f`, doc `51559797e90dd46f524f4c6a7e2ec516930c51f6`.
