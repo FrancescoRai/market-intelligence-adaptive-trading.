@@ -3185,3 +3185,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Runtime commit: `6cc69d7efa377c98c245c271d9fa18e098a1941b`; test: `a5464412909e734fbe913afae5b71fb204fb9c43`; documento: `b265ad99c6c95706837e113435608326cbcc0f7b`.
 - Test non eseguiti. Nessuna convalida runtime dichiarata.
 - A-221 e A-222 sono implementazioni parziali di hardening/integration, non chiusura quantitativa o readiness live.
+
+
+## A-223/A-224 — Pipeline integration correction and resume-seal enforcement (2026-11-26)
+- A-223: corrected forecast pipeline's reconciliation import (escaped newline defect) and explicitly builds the reconciliation report before report assembly. Commit `5cf3fde175f8b6025fdcd3b7b6b15ff76e86fd41`.
+- A-224: lifecycle controller now verifies the persisted state hash before accepting resume; malformed or tampered state is fail-closed. Commit `b9c81c2ab8888009e58520047b8c8320d1afee77`.
+- Static readback only. Test suites/runtime remain unexecuted; these commits are not a test-pass or live-trading-readiness claim.
