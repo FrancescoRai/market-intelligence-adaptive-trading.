@@ -8,6 +8,7 @@ from .hypothesis_reasoning import compare_hypotheses
 from .artifact_lineage import build_lineage_manifest, verify_lineage_manifest
 from .settings import settings
 from .mt5_adapter import _safe_symbol
+from .forecast_outcome_review import review_persisted_forecast_outcomes
 
 DEFAULT_HORIZONS = [
     {"horizon": "intraday", "timeframe": "M15", "monitor_conditions": [], "invalidation_conditions": []},
@@ -76,10 +77,10 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
     lineage = build_lineage_manifest(instrument=symbol, as_of=base["as_of"], artifacts=artifacts)
     checks = verify_lineage_manifest(lineage, verify_files=True)
     lineage_path = _persist(data / "offline_lineage" / safe_symbol, lineage["manifest_hash"], lineage)
-    packet = {"schema_version": "offline-intelligence-cycle/0.1.1", "instrument": symbol, "as_of": base["as_of"],
+    outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))\n    packet = {"schema_version": "offline-intelligence-cycle/0.1.2", "instrument": symbol, "as_of": base["as_of"],
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
               "scenarios": scenarios, "thesis": thesis, "outlook": outlook,
-              "hypothesis_reasoning": reasoning, "outlook_path": str(outlook_path),
+              "hypothesis_reasoning": reasoning, "persisted_outcome_review": outcome_review, "outlook_path": str(outlook_path),
               "lineage_manifest": lineage, "lineage_path": str(lineage_path),
               "lineage_verification": checks, "status": "COMPOSED_REQUIRES_RUNTIME_VALIDATION",
               "live_trading_enabled": False, "execution_authorized": False,
