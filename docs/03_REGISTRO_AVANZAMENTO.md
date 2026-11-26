@@ -3542,3 +3542,14 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added cutoff-aware descriptive Forecast Evaluation Engine using Forecast Ledger immutable records and outcomes, filtering both forecast issuance and outcome evaluation visibility at as_of.
 - Report includes status classifications, unresolved/no-outcome counts, resolution coverage, success/failure rates and cohort grouping by instrument/timeframe/model/hypothesis/methodology/context.
 - Tests authored; NOT EXECUTED. Runtime integration and local pytest remain pending.
+
+
+## 2026-11-26 — A-287/A-291 Decision/Risk gates, orchestration, integrity e readiness
+- A-287: creato `decision_risk_control.py`, gate deterministico fail-closed per coerenza decision/scenario/forecast/risk, cutoff temporali, link e integrity; mai autorizza execution. Test dedicati.
+- A-288: `operational_integrity_audit.py`, controlli read-only di presenza file, SQLite integrity/FK e hash SHA256 espliciti; nessuna riparazione automatica. Test dedicati.
+- A-289: `decision_orchestration.py`, orchestrazione degli artefatti forniti e audit operazionale/reconciliation, con blocking semantics. Test dedicato.
+- A-290: `scenario_forecast_consistency.py`, controlli causali/link scenario-forecast-decision con cutoff as-of. Test dedicati.
+- A-291: `operational_readiness.py`, checklist required/optional, UNKNOWN fail-closed e readiness limitata a review; live readiness resta false. Test dedicati.
+- File creati: 5 moduli runtime + 5 test.
+- Verifica: commit GitHub confermati; test scritti ma NON eseguiti in runtime locale. Audit statico da approfondire.
+- Limite: input forniti, nessun refresh automatico dati, broker reconciliation, backtest, paper o live; gate non è certificazione risk/execution.
