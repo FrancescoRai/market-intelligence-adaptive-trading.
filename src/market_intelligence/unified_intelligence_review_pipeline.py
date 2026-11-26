@@ -35,19 +35,28 @@ def run_unified_review(*,as_of,decisions,scenarios,forecasts,risk_reviews=None,o
         if not isinstance(d.get("decision_at"),str):continue
         if _utc(d["decision_at"])>_utc(as_of):continue
         refs=d.get("forecast_refs",[])
-        fid=next((r.get("forecast_id") for r in refs if isinstance(r,dict)),None)
-        f=forecast_by_id.get(fid)
-        sid=next((r.get("scenario_id") for r in d.get("scenario_refs",[]) if isinstance(r,dict)),None)
-        s=scenario_by_id.get(sid)
+        scenario_refs=[r.get("scenario_id") for r in d.get("scenario_refs",[]) if isinstance(r,dict) and r.get("scenario_id")]
         risk=risk_reviews.get(d.get("decision_id"))
-        if not f or not s or not isinstance(risk,dict):
-            gates.append({"decision_id":d.get("decision_id"),"status":"BLOCKED","blockers":["LINKED_FORECAST_SCENARIO_OR_RISK_MISSING"],"execution_authorized":False})
+        if not isinstance(risk,dict):
+            gates.append({"decision_id":d.get("decision_id"),"status":"BLOCKED","blockers":["RISK_REVIEW_MISSING"],"execution_authorized":False})
             continue
-        fcopy=dict(f);fcopy["scenario_id"]=f.get("scenario",{}).get("scenario_id") if isinstance(f.get("scenario"),dict) else None
-        if not fcopy.get("scenario_id"): fcopy["scenario_id"]=f.get("assumptions",{}).get("scenario_id") if isinstance(f.get("assumptions"),dict) else None
-        scopy=dict(s);scopy.setdefault("instrument",d.get("instrument"))
-        dcopy=dict(d);dcopy.setdefault("scenario_id",sid)
-        gates.append(evaluate_decision_risk_control(as_of=as_of,decision=dcopy,scenario=scopy,forecast=fcopy,risk=risk))
+        if not refs or not scenario_refs:
+            gates.append({"decision_id":d.get("decision_id"),"status":"BLOCKED","blockers":["SCENARIO_OR_FORECAST_REFERENCE_MISSING"],"execution_authorized":False})
+            continue
+        for ref in refs:
+            fid=ref.get("forecast_id") if isinstance(ref,dict) else None
+            f=forecast_by_id.get(fid)
+            fscenario=f.get("scenario",{}).get("scenario_id") if isinstance(f,dict) and isinstance(f.get("scenario"),dict) else None
+            if not fscenario and isinstance(f,dict) and isinstance(f.get("assumptions"),dict): fscenario=f["assumptions"].get("scenario_id")
+            sid=fscenario if fscenario in scenario_refs else scenario_refs[0]
+            s=scenario_by_id.get(sid)
+            if not f or not s:
+                gates.append({"decision_id":d.get("decision_id"),"forecast_id":fid,"status":"BLOCKED","blockers":["LINKED_FORECAST_OR_SCENARIO_MISSING"],"execution_authorized":False})
+                continue
+            fcopy=dict(f);fcopy["scenario_id"]=fscenario
+            scopy=dict(s);scopy.setdefault("instrument",d.get("instrument"))
+            dcopy=dict(d);dcopy.setdefault("scenario_id",sid)
+            gates.append(evaluate_decision_risk_control(as_of=as_of,decision=dcopy,scenario=scopy,forecast=fcopy,risk=risk))
     blockers=[]
     if consistency["status"]!="PASS":blockers.append("CONSISTENCY_REVIEW_REQUIRED")
     if op["status"]!="PASS":blockers.append("OPERATIONAL_INTEGRITY_FAIL")
@@ -71,9 +80,10 @@ def persist_review_report(report, root):
     p=Path(root)/("review-"+expected+".json");p.parent.mkdir(parents=True,exist_ok=True)
     encoded=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
     if p.exists() and p.read_text(encoding="utf-8")!=encoded:raise RuntimeError("content-address collision or tampering")
-    if not p.exists():
+    created=not p.exists()
+    if created:
         tmp=p.with_suffix(".tmp");tmp.write_text(encoded,encoding="utf-8");tmp.replace(p)
-    return {"path":str(p),"report_hash":expected,"created":not p.exists(),"immutable":True}
+    return {"path":str(p),"report_hash":expected,"created":created,"immutable":True}
 
 
 def run_review_bundle_file(bundle_path,report_root):
