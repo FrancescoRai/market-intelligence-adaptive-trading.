@@ -2970,3 +2970,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Serializza le mutazioni snapshot ma NON l'intero run: due processi possono comunque svolgere job contemporaneamente tra checkpoint. Necessari run lease/ownership e idempotenza job.
 - Test timeout lock authored, NOT EXECUTED; runtime Windows/Linux non verificato.
 - Commits runtime `c0e1a0d896e479340de7f11d34b2a3fa4a2ffea3`; test `46738a3917e430cd0a22d49bb679b739f20531a9`; doc `4a0b43d765c58f852c6df30346d7366f458b8580`.
+
+
+## A-196 — Fault injection snapshot (26 novembre 2026)
+- Regression test injects fsync failure before atomic replacement and verifies prior snapshot hash/checkpoints remain intact.
+- Scope limited to pre-replace failure; no process-kill/power-loss or OS runtime validation. Test NOT EXECUTED.
+- Commits test `b742ab71ba81234e578c9d8e885fdc48735da6e0`; doc `2c6fbb91cd4258393085e2e43d0ccc4bcc4ccf74`.
