@@ -33,7 +33,11 @@ def run_unified_review(*,as_of,decisions,scenarios,forecasts,risk_reviews=None,o
     for d in decisions:
         if not isinstance(d,dict):continue
         if not isinstance(d.get("decision_at"),str):continue
-        if _utc(d["decision_at"])>_utc(as_of):continue
+        try:
+            if _utc(d["decision_at"])>_utc(as_of):continue
+        except Exception:
+            gates.append({"decision_id":d.get("decision_id"),"status":"BLOCKED","blockers":["DECISION_TIMESTAMP_INVALID"],"execution_authorized":False})
+            continue
         refs=d.get("forecast_refs",[])
         scenario_refs=[r.get("scenario_id") for r in d.get("scenario_refs",[]) if isinstance(r,dict) and r.get("scenario_id")]
         risk=risk_reviews.get(d.get("decision_id"))
@@ -48,6 +52,9 @@ def run_unified_review(*,as_of,decisions,scenarios,forecasts,risk_reviews=None,o
             f=forecast_by_id.get(fid)
             fscenario=f.get("scenario",{}).get("scenario_id") if isinstance(f,dict) and isinstance(f.get("scenario"),dict) else None
             if not fscenario and isinstance(f,dict) and isinstance(f.get("assumptions"),dict): fscenario=f["assumptions"].get("scenario_id")
+            if fscenario and fscenario not in scenario_refs:
+                gates.append({"decision_id":d.get("decision_id"),"forecast_id":fid,"status":"BLOCKED","blockers":["FORECAST_SCENARIO_NOT_DECLARED_BY_DECISION"],"execution_authorized":False})
+                continue
             sid=fscenario if fscenario in scenario_refs else scenario_refs[0]
             s=scenario_by_id.get(sid)
             if not f or not s:
