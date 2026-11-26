@@ -1,0 +1,59 @@
+"""Deterministic decision review composition; explicitly non-authorizing."""
+from __future__ import annotations
+
+from .market_state_scenario_adapter import evaluate_market_state_scenarios
+from .no_trade_gate import evaluate_no_trade_gate
+from .deterministic_risk import calculate_position_size
+
+
+def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], quality_accepted: bool | None,
+                          spread_within_limit: bool | None, market_data_fresh: bool | None,
+                          evidence_consistent: bool | None, risk_inputs: dict | None = None,
+                          risk_approved: bool | None = None, additional_blockers: list[str] | None = None) -> dict:
+    """Compose scenarios, optional deterministic sizing and a fail-closed review gate.
+
+    This is a decision-support review only. It is not execution authorization.
+    """
+    evaluated = evaluate_market_state_scenarios(snapshot, scenario_definitions)
+    active = [s for s in evaluated["scenarios"] if s["status"] == "ACTIVE"]
+    risk_result = None
+    sizing_ok = risk_approved
+    blockers = list(additional_blockers or [])
+    if risk_inputs is not None:
+        if not isinstance(risk_inputs, dict):
+            raise ValueError("risk_inputs must be a mapping")
+        try:
+            risk_result = calculate_position_size(**risk_inputs).to_dict()
+            sizing_ok = bool(risk_result["approved"])
+            if not sizing_ok:
+                blockers.extend(risk_result.get("reasons", ()))
+        except (TypeError, ValueError) as exc:
+            sizing_ok = False
+            blockers.append("risk sizing input error: " + str(exc))
+    elif risk_approved is None:
+        sizing_ok = None
+    scenario_valid = bool(active)
+    if not active:
+        blockers.append("no ACTIVE scenario in evaluated set")
+    gate = evaluate_no_trade_gate(
+        data_quality_accepted=quality_accepted,
+        risk_approved=sizing_ok,
+        scenario_valid=scenario_valid,
+        spread_within_limit=spread_within_limit,
+        market_data_fresh=market_data_fresh,
+        evidence_consistent=evidence_consistent,
+        additional_blockers=blockers,
+    )
+    return {
+        "schema_version": "decision-review/0.1.0",
+        "instrument": snapshot.get("instrument"),
+        "as_of": snapshot.get("as_of"),
+        "scenario_evaluation": evaluated,
+        "active_scenario_ids": [s["scenario_id"] for s in active],
+        "risk_sizing": risk_result,
+        "gate": gate,
+        "review_status": gate["decision"],
+        "execution_authorized": False,
+        "automated_execution_authorized": False,
+        "limitations": ["Review composition is deterministic and does not infer probabilities or execute orders.", "Inputs such as freshness, spread and evidence consistency must be independently supplied and trustworthy."],
+    }
