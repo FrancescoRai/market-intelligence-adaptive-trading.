@@ -25,13 +25,7 @@ def review_context_scenario_bundle(context: dict, scenarios: dict, *, as_of: str
       "scenarios":scenarios.get("candidates",[]),
       "forecasts":[],
       "risk_reviews":{},
-      "operational_inputs":{
-        "data_context_hash":context.get("bundle_hash"),
-        "scenario_bundle_hash":scenarios.get("bundle_hash"),
-        "forecast_data_available":False,
-        "decision_records_available":False,
-        "live_execution_disabled":True,
-      },
+      "operational_inputs":{},
     }
     result=run_unified_intelligence_review(bundle)
     result["context_hash"]=context.get("bundle_hash")
