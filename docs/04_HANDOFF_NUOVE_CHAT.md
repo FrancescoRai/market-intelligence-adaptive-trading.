@@ -3515,3 +3515,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-258 — Pipeline source syntax repair
 - Source review detected escaped newline tokens in pipeline function source after sequential updates; repaired line formatting. Read-back confirms actual line breaks in returned source, but compile/test execution unavailable and not claimed.
+
+
+## A-259 — Existing position risk mark correction
+- Existing-position stop-defined risk now uses current mark to stop distance, not open-entry to stop. Fixture/test updated; NOT EXECUTED. This still excludes gap risk, commissions, conversion and stop-fill uncertainty.
