@@ -68,3 +68,28 @@ def test_decision_review_rejects_missing_cutoff_timestamp():
     args["snapshot"]["as_of"]="invalid"
     with pytest.raises(ValueError,match="snapshot as_of"):
         build_decision_review(**args,risk_approved=True)
+
+
+def test_decision_review_blocks_multiple_active_without_selection():
+    args=base()
+    second=definition(); second["scenario_id"]="s2"
+    args["scenario_definitions"].append(second)
+    result=build_decision_review(**args,risk_approved=True)
+    assert result["review_status"]=="NO_TRADE"
+    assert "multiple ACTIVE scenarios require explicit selection" in result["gate"]["blockers"]
+    assert result["selected_scenario"] is None
+
+
+def test_decision_review_allows_explicit_selection_between_active_scenarios():
+    args=base()
+    second=definition(); second["scenario_id"]="s2"
+    args["scenario_definitions"].append(second)
+    result=build_decision_review(**args,risk_approved=True,selected_scenario_id="s2")
+    assert result["review_status"]=="ELIGIBLE_FOR_REVIEW"
+    assert result["selected_scenario"]["scenario_id"]=="s2"
+
+
+def test_decision_review_rejects_selection_not_active():
+    result=build_decision_review(**base(),risk_approved=True,selected_scenario_id="missing")
+    assert result["review_status"]=="NO_TRADE"
+    assert "selected scenario is not ACTIVE in evaluated set" in result["gate"]["blockers"]
