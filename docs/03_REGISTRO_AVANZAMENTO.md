@@ -3430,3 +3430,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added registry metadata for selected critical/high risk reason codes, with deterministic severity ordering, deduplication, and warning classification for unknown codes.
 - Candidate-risk summary now recursively collects emitted reason-code arrays and publishes normalized diagnostics as schema 0.2.0. Raw component reviews remain intact; execution authorization is always false.
 - Test file added: tests/test_risk_reason_code_registry.py. Tests authored, NOT EXECUTED. Coverage is initially partial: the registry is not yet exhaustive and does not replace component-local codes.
+
+
+## A-266/A-268/A-269 — Risk policy, FX conversion contract, broker metadata (26 novembre 2026)
+- Added explicit Risk Configuration Profile validation for profile ID/version, account scope, approval-reference match, required/optional control declarations, control overlap, unknown controls and missing-control tolerance. It is standalone, not pipeline-wired yet.
+- Added currency exposure conversion contract: native signed exposures, direct/inverse FX conversion, timestamp/freshness/quality gating, provenance IDs and fail-closed behavior when any conversion is unavailable. No FX source/provider adapter and no portfolio exposure derivation yet.
+- Added broker metadata contract validation for broker/server/symbol identity, tick size, contract size, volume grid, margin model, trading mode, metadata ID and time freshness. No broker adapter or MT5 runtime validation yet.
+- Tests authored for all three contracts; NOT EXECUTED. Runtime validation not claimed. Execution remains disabled.
