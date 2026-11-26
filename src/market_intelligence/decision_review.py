@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from .market_state_scenario_adapter import evaluate_market_state_scenarios
 from .no_trade_gate import evaluate_no_trade_gate
-from .deterministic_risk import calculate_position_size
+from .deterministic_risk import calculate_position_size\nfrom .snapshot_integrity import audit_market_state_snapshot
 
 
 def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], quality_accepted: bool | None,
@@ -30,7 +30,7 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
     active = [s for s in evaluated["scenarios"] if s["status"] == "ACTIVE"]
     risk_result = None
     sizing_ok = risk_approved
-    blockers = list(additional_blockers or [])
+    blockers = list(additional_blockers or [])\n    if not integrity["valid"]:\n        blockers.extend("snapshot integrity: " + item for item in integrity["errors"])
     if risk_inputs is not None:
         if not isinstance(risk_inputs, dict):
             raise ValueError("risk_inputs must be a mapping")
@@ -60,7 +60,7 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         "schema_version": "decision-review/0.2.0",
         "instrument": evaluated["instrument"],
         "as_of": evaluated["snapshot_as_of"],
-        "scenario_evaluation": evaluated,
+        "snapshot_integrity": integrity,\n        "scenario_evaluation": evaluated,
         "active_scenario_ids": [s["scenario_id"] for s in active],
         "risk_sizing": risk_result,
         "gate": gate,
