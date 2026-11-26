@@ -1,0 +1,3 @@
+# A-303 — Forecast record builder
+
+Adds a concrete builder/persistence bridge from an explicitly reviewed scenario to the append-only forecast ledger. It requires the caller to freeze the cutoff, forecast horizon, scenario trigger/invalidation, and measurable closed-bar outcome threshold. The record carries point-in-time evidence refs and deterministic identity; it assigns no probability and no entry, stop or target. Test authored, not executed. Paper/live trading is not enabled.
