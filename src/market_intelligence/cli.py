@@ -2296,23 +2296,6 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_mtf.add_argument("--methodologies-config", default=None, help="JSON con regole metodologiche source-backed multi-timeframe")
     analyze_mtf.add_argument("--record-forecast-ledger", action="store_true", help="Congela forecast/no-trade usando evaluation esplicite; solo analisi con cutoff corrente")
     analyze_mtf.set_defaults(func=cmd_analyze_mtf)
-def cmd_forecast_lifecycle(args: argparse.Namespace) -> int:
-    from .forecast_lifecycle import build_forecast_lifecycle_report
-    settings.ensure_directories()
-    try:
-        report=build_forecast_lifecycle_report(settings.data_dir / "forecast_ledger", as_of=args.as_of or datetime.now(timezone.utc).isoformat())
-        target=Path(args.output).expanduser() if args.output else None
-        if target:
-            target.parent.mkdir(parents=True,exist_ok=True)
-            tmp=target.with_suffix(target.suffix+".tmp")
-            tmp.write_text(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)+"\\n",encoding="utf-8")
-            tmp.replace(target)
-    except (ValueError,OSError,KeyError) as exc:
-        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr); return 1
-    result={**report,"status":"SUCCESS","output_file":str(target) if target else None}
-    print(json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)); return 0
-
-
     forecast_report = sub.add_parser(
         "forecast-report", help="Report descrittivo degli outcome forecast/no-trade, senza metriche P&L"
     )
@@ -2515,6 +2498,15 @@ def cmd_forecast_lifecycle(args: argparse.Namespace) -> int:
     daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
     daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
     daily_guard.set_defaults(func=cmd_evaluate_daily_loss_guard)
+    forecast_lifecycle = sub.add_parser("forecast-lifecycle")
+    forecast_lifecycle.add_argument("--as-of", default=None)
+    forecast_lifecycle.add_argument("--output", default=None)
+    forecast_lifecycle.set_defaults(func=cmd_forecast_lifecycle)
+    scenario_lifecycle = sub.add_parser("scenario-lifecycle")
+    scenario_lifecycle.add_argument("--input", required=True)
+    scenario_lifecycle.add_argument("--as-of", default=None)
+    scenario_lifecycle.add_argument("--output", default=None)
+    scenario_lifecycle.set_defaults(func=cmd_scenario_lifecycle)
     return parser
 
 
@@ -2635,6 +2627,25 @@ def cmd_market_review_history(args: argparse.Namespace) -> int:
     records=records[:args.limit]
     print(json.dumps({"status":"AVAILABLE" if records else "EMPTY","instrument":args.symbol,"count":len(records),"reviews":records},indent=2,ensure_ascii=False,allow_nan=False))
     return 0
+
+
+def cmd_forecast_lifecycle(args):
+    from .forecast_lifecycle import build_forecast_lifecycle_report
+    settings.ensure_directories()
+    report=build_forecast_lifecycle_report(settings.data_dir / 'forecast_ledger',as_of=args.as_of or datetime.now(timezone.utc).isoformat())
+    output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
+    if args.output:
+        target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(output+'\n',encoding='utf-8')
+    print(output); return 0
+
+def cmd_scenario_lifecycle(args):
+    from .scenario_lifecycle import project_scenario_lifecycle
+    payload=json.loads(Path(args.input).read_text(encoding='utf-8')); evaluations=payload.get('evaluations') if isinstance(payload,dict) else payload
+    report=project_scenario_lifecycle(evaluations,as_of=args.as_of or datetime.now(timezone.utc).isoformat())
+    output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
+    if args.output:
+        target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(output+'\n',encoding='utf-8')
+    print(output); return 0
 
 def main() -> int:
     args = build_parser().parse_args()
