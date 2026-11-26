@@ -24,7 +24,7 @@ def _cached(state, phase):
             return result
     return None
 
-def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
+def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
     if not isinstance(cfg,dict): raise ValueError("pipeline config must be object")
@@ -132,3 +132,17 @@ def run_forecast_pipeline(config_path: str | Path, ledger_root: str | Path, *, a
     body["input_fingerprint"]=fingerprint_report
     checkpoint(state_file,"pipeline:final","COMPLETED",{"report_id":body["report_id"],"report_fingerprint":fingerprint_report})
     return body
+
+
+def run_forecast_pipeline(config_path, ledger_root, *, as_of=None, resume=False, run_id=None, state_path=None):
+    """Serialize run orchestration for a given state file with a fail-fast lock."""
+    config_path=Path(config_path).expanduser().resolve()
+    cfg=_read(config_path)
+    if not isinstance(cfg,dict): raise ValueError("pipeline config must be object")
+    base=config_path.parent
+    fingerprint=_hash({"config":cfg,"as_of":as_of})
+    identity=run_id or "pipeline_"+fingerprint[:24]
+    state_file=Path(state_path).expanduser().resolve() if state_path else (base/".pipeline_runs"/(identity+".json")).resolve()
+    from .pipeline_run_lock import run_lock
+    with run_lock(str(state_file)+".lock"):
+        return _run_forecast_pipeline_unlocked(config_path,ledger_root,as_of=as_of,resume=resume,run_id=run_id,state_path=state_path)
