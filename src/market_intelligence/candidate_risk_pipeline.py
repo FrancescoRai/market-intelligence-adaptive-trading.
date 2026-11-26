@@ -83,6 +83,21 @@ def assess_candidate_risk(
       "transaction_cost_review":asdict(transaction_cost) if transaction_cost is not None else None,
       "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,"circuit_breaker_review":asdict(circuit_breaker),"circuit_breaker_store_state":circuit_breaker_store_state,"risk_reference_store_errors":reference_store_errors,
       "execution_authorized":False,"limitations":["Review-only; never authorizes or places orders.","Current account-state is not projected candidate margin.","UTC reference day is not broker-session rollover.","Spread is quote-based; slippage allowance is not a forecast.","Correlation review requires externally validated, aligned, point-in-time return snapshots; pairwise results are not portfolio VaR or hedge analysis."]}
+    component_statuses={
+      "sizing":sizing.status,
+      "portfolio_exposure":portfolio.status,
+      "account_state":account_state.status if account_state is not None else "NOT_CONFIGURED",
+      "daily_loss":daily_loss.status if daily_loss is not None else "NOT_CONFIGURED",
+      "drawdown":drawdown.status if drawdown is not None else "NOT_CONFIGURED",
+      "transaction_cost":transaction_cost.status if transaction_cost is not None else "NOT_CONFIGURED",
+      "correlation":correlation.get("status") if correlation is not None else "NOT_CONFIGURED",
+      "aggregate_stop_risk":aggregate_risk.status if aggregate_risk is not None else "NOT_CONFIGURED",
+      "projected_margin":projected_margin.status if projected_margin is not None else "NOT_CONFIGURED",
+      "circuit_breaker":circuit_breaker.state,
+      "risk_reference_store":"BLOCKED" if store_error_block else ("NOT_CONFIGURED" if risk_reference_store_path is None else "PASS_FOR_RISK_REVIEW"),
+    }
+    blocked_components=[name for name,status in component_statuses.items() if status not in {"NOT_CONFIGURED","PASS_FOR_RISK_REVIEW","PASS_ACCOUNT_STATE_REVIEW","PASS_DAILY_LOSS_REVIEW","PASS_DRAWDOWN_REVIEW","PASS_TRANSACTION_COST_REVIEW","NO_HIGH_CORRELATION_PAIRS","CLOSED"}]
+    result["risk_review_summary"]={"schema_version":"risk-review-summary/0.1.0","classification":result["classification"],"component_statuses":component_statuses,"blocked_components":blocked_components,"configured_optional_controls":[name for name,status in component_statuses.items() if status!="NOT_CONFIGURED"],"execution_authorized":False}
     if audit_path is not None:
         from .risk_review_audit import append_risk_review
         result["audit_record"]=append_risk_review(audit_path,result,recorded_at=recorded_at)
