@@ -3380,3 +3380,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-254 — Circuit breaker integration in risk review pipeline
 - Optional explicit event inputs, previous state and manual-reset flag now feed the deterministic circuit-breaker review. OPEN state contributes to pipeline BLOCKED classification and is surfaced in output. No event detection is inferred; event source/state persistence/operator controls remain external. Tests not executed; integration tests pending.
+
+
+## A-255 — Aggregate stop-defined monetary risk (26 novembre 2026)
+- Added standalone aggregation of existing-position stop risk using explicit entry, stop, volume, tick size and loss tick value, requiring fresh/valid instrument metadata and tick-value units/currency equal to account currency. Candidate risk uses sizing result estimate. Optional aggregate limit blocks on breach.
+- Missing stop, incomplete exposure, invalid side, missing metadata or unverified conversion fail closed. No FX conversion, broker margin estimation, or execution.
+- Test cases authored; NOT EXECUTED. Optional pipeline hookup takes explicit instrument metadata map and risk limit. Source contract currently static validation only.
