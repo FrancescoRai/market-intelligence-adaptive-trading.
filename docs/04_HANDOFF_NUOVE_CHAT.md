@@ -3511,3 +3511,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 ## A-257 — Circuit-breaker state persistence
 - Append-only JSONL persistence implemented with checksum, sequence, UTC stamp, reasons and manual reset reference; missing/corrupt state fail-safe OPEN. CLOSED entries require operator reference. Tests NOT EXECUTED.
 - No locking across processes, fsync guarantee, event source or operator auth; recovery procedure and pipeline integration remain pending.
+
+
+## A-258 — Pipeline source syntax repair
+- Source review detected escaped newline tokens in pipeline function source after sequential updates; repaired line formatting. Read-back confirms actual line breaks in returned source, but compile/test execution unavailable and not claimed.
