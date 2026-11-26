@@ -2801,3 +2801,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## 2026-11-26 — A-172 History limit edge-case hardening
 - Corretto il comportamento di `market-review-history --limit 0`: restituisce zero record invece di disattivare il limite e mostrare l'intero archivio.
 - Test regressione aggiunto (non eseguito).
+
+
+## 2026-11-26 — A-173 History CLI argument hardening
+- `market-review-history` ora rifiuta esplicitamente limiti negativi (exit 2), preservando zero come lista vuota e valori positivi come cap.
+- Test per limite negativo aggiunto (non eseguito).
