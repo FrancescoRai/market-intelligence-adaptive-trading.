@@ -3231,3 +3231,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Portfolio guard ora verifica anche stop-loss SET sulle posizioni esistenti (policy default obbligatoria), record incompleti e volume Decimal positivo. Fail-closed con reason codes.
 - Test regressione per stop assente e dati/volume invalidi; fixture pass aggiornata. Test NON eseguiti.
 - Runtime `5a080e6e9cb2c8f4d241a29d04f11bbea4ef44a9`; test `40d6e23a80e1cad1c526bb36ed20341ebb07f433`; fixture `bfd0832874b2fdd31679e286fffeb700c86b97ff`.
+
+
+## A-232 — Portfolio snapshot consistency hardening (26 novembre 2026)
+- Portfolio guard ora verifica consistenza declared position count con record ricevuti, duplicate tickets e simboli position non validi.
+- Aggregazione same-symbol normalizza symbol casing e whitespace.
+- Test di regressione authored per count mismatch, ticket duplicati e symbol normalization; NON ESEGUITI.
+- Runtime commit: 6bbd63d1dbbdd607924b826b0038793faf8c9ae1; tests commit: 3c4ec5ee67fbb842c2f9808a80f797949ba50490.
+- Nessuna autorizzazione di execution; guard resta review-only.
