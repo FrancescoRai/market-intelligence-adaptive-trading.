@@ -3134,3 +3134,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - ID deterministico ora considera anche scenario refs e conflitto direzionale; evidenze deduplicate; validazione timestamp più robusta.
 - Test scenario-scope aggiunto. Non eseguito.
 - Commit: runtime `8812fff4`, test `1d822d11`, doc `83f3c6fb`.
+
+
+## 2026-11-26 — A-215 Decision Memory ↔ Forecast link integration
+- Esteso `decision_review_memory_adapter.py` con supporto opzionale per collegamenti espliciti a forecast persistiti.
+- Aggiunto `decision_review_memory_bundle.py`: valida link univoci e registra la review nella Decision Memory usando i controlli esistenti su strumento, cut-off informativo e temporalità forecast.
+- Il bundle non è una transazione cross-ledger: forecast già persistito resta immutabile se la scrittura memoria fallisce; retry possibile, senza rollback implicito.
+- Test aggiunto per la costruzione dei link. Test non eseguiti.
+- File: `src/market_intelligence/decision_review_memory_adapter.py`, `src/market_intelligence/decision_review_memory_bundle.py`, `tests/test_decision_review_memory_adapter.py`, `docs/142_A215_DECISION_MEMORY_FORECAST_LINKS.md`.
+- Commit: runtime `8f1763eecd3fdc120a8201b61f721e9cddd05fd8`, bundle `27957fd622f0106d9047f4809e8bdcb96ee6173b`; test, documento e registro aggiornamenti in corso.
