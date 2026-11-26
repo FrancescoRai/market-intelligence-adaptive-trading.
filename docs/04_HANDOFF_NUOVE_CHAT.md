@@ -3640,3 +3640,9 @@ CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat
 - Commit: pipeline b982b2749856c142f4d9dbfe789fb10a40efe351; test 56cafbe2310e98446281c0fdcd5aa8ddbbea947b.
 - Test runtime non eseguiti. Live trading e submission ordini restano disabilitati.
 - Prossimo passo obbligatorio: eseguire pytest e Ruff in ambiente locale, non dichiarare readiness senza evidenza runtime.
+
+
+### Nuovo hardening — 26 novembre
+- Un audit operativo vuoto non è più un PASS vacuo: stato UNKNOWN e review bloccata quando non sono forniti path/database/hash controllabili.
+- Test modificati e aggiunti per questo comportamento. Commit c716df582ddcce7f935eba909d7022166c403c3f e 8d48d57eed8a4a526e60187ac661d58067b7819b.
+- Non eseguire o dichiarare pytest verificato finché non eseguito nel runtime locale.
