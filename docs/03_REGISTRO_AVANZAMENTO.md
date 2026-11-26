@@ -3594,3 +3594,14 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiornati per verificare l'assenza di evidenze operazionali.
 - Commit pipeline: c716df582ddcce7f935eba909d7022166c403c3f; test: 8d48d57eed8a4a526e60187ac661d58067b7819b.
 - Runtime validation ancora da eseguire.
+
+
+## 2026-11-26 — Continuazione: runtime, integrazione, recovery, shadow e readiness
+- Vincolo operativo: non eseguire test via GitHub Actions; workflow CI eliminato. Test locali restano da eseguire sul PC Windows dell'utente.
+- Problema statico individuato nel review pipeline: sequenza newline letterale nel blocco audit operativo rendeva il file sintatticamente invalido. Riparato con commit f96e83a0571edddba5577197062d62446443bc08. Questo è un fix statico, non runtime-verified.
+- Creato runner locale-only: `src/market_intelligence/local_validation.py`, esegue compileall, import smoke, CLI help, pytest e Ruff localmente e genera report; non effettua network, broker, ordini o upload. Commit d90e5a0d01d40ed9259b4cc5828f4690aeb71faa.
+- Rimosso workflow GitHub Actions CI: commit c69b41e84afe7e8feed3eda8ebddb0a257f9f9ca.
+- Creato shadow validation gate evidence-driven: `shadow_validation_gate.py`; requisiti espliciti, metrics, out-of-sample, point-in-time, integrity, cost model e operator review; PASS consente solo shadow/paper review e non live. Commit e50d1c3b8473afc02f4b2276a6931bb58ae5787e; test scritto 25fb4cb23b614430d1441fda0308afca847b603c.
+- Recovery checkpoint audit: input vuoto produce UNKNOWN (non PASS vacuo); test scritto. Commit 07c38215da1432c92325fe3329be4cc5dc48902c; test 040c3c5419380107091fde58a7de1e60dd165e4c.
+- Nessun test eseguito (né GitHub né runtime remoto). Read-back GitHub statico soltanto.
+- Non ancora verificato: end-to-end con MT5/local data, causality in replay, runtime package, crash recovery reale, shadow session live-data. Paper/live execution rimangono non autorizzate.
