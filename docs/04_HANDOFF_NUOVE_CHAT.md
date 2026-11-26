@@ -3577,3 +3577,7 @@ Aggiunta chiamata guarded che genera decision record, lo valida, persiste tramit
 
 ## A-276 — Risk-review source payload retention
 Decision Memory Risk Review bridge conserva ora il payload risk originale integralmente nel record immutabile, insieme a fingerprint/ref e summary, e il test controlla read-back. Test non eseguiti. In prossimi batch: verifica test/runtime, linkage causale Scenario/Forecast e integrazione orchestrator senza execution.
+
+
+## A-277 — Fail-closed bridge classification
+Bridge classification rafforzata: il PASS non è inferito dall'assenza di BLOCKED, richiede classificazione esplicita coerente, flags review-only e envelope VALID_REVIEW_ENVELOPE. Envelope invalido/assente -> DEFER/BLOCKED. Test authored, not executed; source read-back in verifica.
