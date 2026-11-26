@@ -3061,3 +3061,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added tests for stale success invalidation after RUNNING and latest-success selection.
 - Tests authored, not executed in this environment.
 - Commits: source f4344722a4d3b1b0914097fc197189a5353ff48e; tests 7c46a717484a5f55b199d45e4fe08e84e65b403f.
+
+
+## A-205 — Run-state recovery and structural validation (26 novembre 2026)
+- Explicit resume of FAILED pipeline states is now permitted only with matching run identity/config fingerprint and resume=true; state transitions back to RUNNING and appends a sealed recovery event.
+- COMPLETED runs remain non-resumable.
+- read_run_state now validates required identity, status, SHA-256 fingerprint, checkpoint list and checkpoint structure after verifying the state hash.
+- Added tests for recovery event, identity mismatch and malformed checkpoint rejection (authored; not executed).
+- Commits: source 86b187ff2694b46905826cb4a5306f7c6f73a911 and a760a50bd3bbb67f8237e31b078969c70f49ca98; tests a22241270c69afcfbe1bc6a4527d10ba172af3e9 and 81ef92afc61618d5a550d5b8a5102b5eec09c9ba.
+- Remaining: recovery of interrupted phase-specific work, external idempotency and runtime concurrency verification.
