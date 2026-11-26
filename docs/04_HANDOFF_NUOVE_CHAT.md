@@ -3601,3 +3601,7 @@ Reconciliation report ora include lifecycle_counts per i quattro stati e riutili
 
 ## A-282 — Reconciliation cutoff semantics
 Reconciliation as_of now filters decisions/forecast inventory, classifies future-issued forecasts NOT_YET_ISSUED, and only counts outcomes evaluated by cutoff. Test added; NOT EXECUTED. Keep further work on lifecycle/causal consistency and integrated evaluation.
+
+
+## A-283 — Report aggregation
+Reconciliation now exposes issue_counts by anomaly and instrument_summary (decision, linked and missing links) for operational triage. Tests added/read-back, NOT EXECUTED.
