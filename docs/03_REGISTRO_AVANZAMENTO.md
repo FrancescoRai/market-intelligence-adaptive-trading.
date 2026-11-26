@@ -3504,3 +3504,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Report read-only now flags repeated forecast IDs within a decision and scenario ID mismatches between linked forecast and scenario_refs.
 - Duplicate refs are surfaced as a dedicated issue and duplicate row link instead of silently counted twice; scenario mismatches remain explicit issue entries.
 - Regression test authored for duplicate reference handling with a persisted forecast fixture. NOT EXECUTED.
+
+
+### A-280 — Maturity-aware Forecast lifecycle reconciliation
+- Read-only reconciliation ora accetta cutoff opzionale as_of timezone-aware e calcola per ogni forecast il lifecycle: AWAITING_MATURITY, MATURED_UNEVALUATED, MATURED_WITH_OUTCOME o OUTCOME_RECORDED.
+- Report include inventory lifecycle e matured_unevaluated_count; cutoff non timezone-aware respinto.
+- Regression tests per maturity e cutoff non timezone-aware. NOT EXECUTED.
