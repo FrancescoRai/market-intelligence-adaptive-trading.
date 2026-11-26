@@ -2776,3 +2776,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Added regression test in `tests/test_scenario_engine.py`.
 - Test authored, NOT EXECUTED locally. Doc `docs/118_A167_SCENARIO_NODE_TIMEFRAME_NORMALIZATION.md`.
 - Code commit `1eed257cc0c331c4aa169e919454eed164df2dce`; test commit `b23fe0e3957d7c957eabd5f09dc6178f0e92b680`; doc commit `cb80150d0229f5fa1bfdcad542b41db0203e9f31`.
+
+
+## A-168 — Market Review CLI persistente
+- Aggiunto comando `market-review-snapshot` per comporre e salvare review read-only da evidence graph/context/scenario JSON congelati; output atomico e fingerprint, scenario status, assessment, rischio/esecuzione non eseguiti.
+- Test statici/regressione CLI aggiunti, NOT EXECUTED localmente. Doc `docs/119_A168_PERSISTED_MARKET_REVIEW_CLI.md`.
+- Code commit `35dd08f217afb0b15e7be3199bec2bd2c23d1d96`; test commit `b624417da9f2673a10ffda5856ab6c5dad4ae499`; doc commit `cc8d8cc1116bc5396134602edc1aa45775b7677d`.
