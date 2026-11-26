@@ -22,7 +22,10 @@ def run_unified_review(*,as_of,decisions,scenarios,forecasts,risk_reviews=None,o
  if not isinstance(risk_reviews,dict): raise ValueError("risk_reviews must be mapping keyed by decision_id")
  if not isinstance(operational_inputs,dict): raise ValueError("operational_inputs must be object")
  consistency=audit_scenario_forecast_consistency(as_of=as_of,decisions=decisions,scenarios=scenarios,forecasts=forecasts)
- op=audit_operational_integrity(**operational_inputs);\n if not any(operational_inputs.get(k) for k in ("sqlite_paths","required_paths","hash_paths")):\n  op=dict(op);op["status"]="UNKNOWN";op["failures"]=["NO_OPERATIONAL_EVIDENCE_SUPPLIED"];op["limitations"]=list(op.get("limitations",[]))+["No paths or database checks were supplied; empty audit cannot establish integrity."]\n gates=[]
+ op=audit_operational_integrity(**operational_inputs)
+ if not any(operational_inputs.get(k) for k in ("sqlite_paths","required_paths","hash_paths")):
+  op=dict(op);op["status"]="UNKNOWN";op["failures"]=["NO_OPERATIONAL_EVIDENCE_SUPPLIED"];op["limitations"]=list(op.get("limitations",[]))+["No paths or database checks were supplied; empty audit cannot establish integrity."]
+ gates=[]
  sm={x.get("scenario_id"):x for x in scenarios if isinstance(x,dict) and isinstance(x.get("scenario_id"),str)}
  fm={x.get("forecast_id"):x for x in forecasts if isinstance(x,dict) and isinstance(x.get("forecast_id"),str)}
  seen=set()
