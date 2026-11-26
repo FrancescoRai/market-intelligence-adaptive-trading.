@@ -2507,6 +2507,10 @@ def build_parser() -> argparse.ArgumentParser:
     scenario_lifecycle.add_argument("--as-of", default=None)
     scenario_lifecycle.add_argument("--output", default=None)
     scenario_lifecycle.set_defaults(func=cmd_scenario_lifecycle)
+    freeze_review = sub.add_parser("freeze-review-forecast", help="Congela forecast da review idonea e template esplicito")
+    freeze_review.add_argument("--review", required=True, help="Market Review JSON")
+    freeze_review.add_argument("--template", required=True, help="Template forecast JSON")
+    freeze_review.set_defaults(func=cmd_freeze_review_forecast)
     return parser
 
 
@@ -2654,3 +2658,18 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def cmd_freeze_review_forecast(args: argparse.Namespace) -> int:
+    """Freeze a forecast only from an eligible review and explicit template."""
+    from .scenario_forecast_pipeline import freeze_review_forecast
+    try:
+        review = json.loads(Path(args.review).read_text(encoding="utf-8"))
+        template = json.loads(Path(args.template).read_text(encoding="utf-8"))
+        settings.ensure_directories()
+        result = freeze_review_forecast(review, template, settings.data_dir / "forecast_ledger")
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"}, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
