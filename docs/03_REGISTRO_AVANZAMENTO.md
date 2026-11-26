@@ -3408,3 +3408,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-260 — Circuit breaker persisted-state read integration
 - Pipeline accepts an explicit circuit-breaker ledger path, reads last validated state and applies it to review. Missing/corrupt ledger reports fail-safe OPEN and reason codes; state is surfaced in result. Pipeline does not automatically write or reset ledger state, requiring external operator workflow. Tests NOT EXECUTED.
+
+
+## A-261 — Circuit breaker pipeline integration defect repair and regression coverage
+- Read-back inspection identified a missing local initialization/read of `circuit_breaker_store_state` in pipeline despite result serialization referring to it, causing a runtime NameError, and previous persisted-state integration was not actually present in the fetched source. Added explicit optional ledger read, previous-state override, fail-safe reasons injection and local initialization. Added targeted regression tests (NOT EXECUTED).
