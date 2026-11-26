@@ -3089,3 +3089,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-208 — Pipeline concurrency limitation correction
 - Corretto il testo delle limitazioni nel report orchestrator: lock OS sono presenti per run/state su filesystem locale; non si afferma più erroneamente che writer concorrenti siano unsupported in generale. Le garanzie su filesystem distribuiti/network rimangono non verificate.
 - Commit: `7d8700da5895a2b35450b5396db04fa3e14ba6b9`.
+
+
+## A-209 — Pipeline preflight config validation (26 novembre 2026)
+- Validation anticipata e strutturale della config: freeze_jobs/outcome_jobs/provenance_inputs devono essere liste; job freeze richiede review path e template path oppure template_id; outcome richiede forecast_id/evaluated_at; provenance entries richiedono path/role valido.
+- Evita mutazioni/creazione dello run state per config malformed, con errori espliciti e test di regressione.
+- Codice `accff5c2a617f1d2579b5f25e35336492450cee`; test `bdb74dd37e50cc0e7a4c3065575c47b80b360b5a`.
+- Test runtime non eseguiti.
