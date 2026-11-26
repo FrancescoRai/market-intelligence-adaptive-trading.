@@ -286,7 +286,7 @@ def test_build_decision_from_risk_review_defers_blocked_review():
 
 def test_build_decision_from_risk_review_never_marks_execution_authorized():
     from market_intelligence.decision_memory import build_decision_from_risk_review
-    review={"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","component_statuses":{"sizing":"SIZED_CANDIDATE"},"blocked_components":[],"reason_codes":[]},"envelope_validation":{"status":"VALID_REVIEW_ENVELOPE"}}
+    review={"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","component_statuses":{"sizing":"SIZED_CANDIDATE"},"blocked_components":[],"reason_codes":[],"execution_authorized":False},"envelope_validation":{"status":"VALID_REVIEW_ENVELOPE","execution_authorized":False}}
     record=build_decision_from_risk_review(decision_id="bridge_test_002",instrument="EURUSD",decision_at="2026-11-24T13:00:00Z",recorded_at="2026-11-24T13:00:02Z",information_cutoff="2026-11-24T12:59:00Z",actor={"type":"SYSTEM","id":"risk-bridge"},rationale="Risk review bridge test",risk_review=review)
     assert record["decision_type"]=="TRADE_CANDIDATE"
     assert record["risk_assessment"]["status"]=="ASSESSED"
