@@ -32,3 +32,24 @@ def test_controller_resume_rejects_tampered_state(tmp_path):
     }),encoding="utf-8")
     with pytest.raises(ValueError, match="integrity seal invalid"):
         run_forecast_lifecycle_controller(tmp_path,[],as_of="2026-11-26T12:00:00Z",state_path=state,resume=True)
+
+
+
+def test_controller_resume_rejects_duplicate_state_job_ids():
+    import pytest
+    from market_intelligence.forecast_lifecycle_controller import _validate_state_jobs
+    entries=[
+        {"forecast_id":"f-1","status":"RECORDED","index":0},
+        {"forecast_id":"f-1","status":"FAILED","index":1},
+    ]
+    with pytest.raises(ValueError,match="duplicate forecast_id"):
+        _validate_state_jobs(entries)
+
+
+def test_controller_resume_rejects_unknown_status_and_boolean_index():
+    import pytest
+    from market_intelligence.forecast_lifecycle_controller import _validate_state_jobs
+    with pytest.raises(ValueError,match="malformed"):
+        _validate_state_jobs([{"forecast_id":"f-1","status":"MAGIC","index":0}])
+    with pytest.raises(ValueError,match="index malformed"):
+        _validate_state_jobs([{"forecast_id":"f-1","status":"RECORDED","index":True}])
