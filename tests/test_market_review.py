@@ -119,3 +119,17 @@ def test_malformed_graph_missing_timeframe_metadata_blocks_review():
     assert coverage["status"] == "BLOCKED"
     assert "INVALID_COVERAGE_METADATA" in coverage["flags"]
     assert report["decision_assessment"]["classification"] == "ASSESSMENT_BLOCKED"
+
+
+def test_review_optional_hypothesis_comparison_is_integrated_and_fingerprinted():
+    graph, definitions, context = _inputs()
+    hypotheses = [{"hypothesis_id": "bullish_structure", "statement": "Structure supports continuation", "predicates": [
+        {"source_collection": "structure", "field": "state", "operator": "eq", "value": "confirmed", "role": "SUPPORTS", "timeframe": "M15"},
+        {"source_collection": "missing_source", "field": "state", "operator": "eq", "value": "confirmed", "role": "CONTRADICTS", "timeframe": "M15"}] }]
+    report = build_market_review(graph, definitions, context, hypothesis_definitions=hypotheses)
+    assert report["hypothesis_reasoning"] is not None
+    assert report["hypothesis_reasoning"]["hypotheses"][0]["status"] == "PARTIAL_SUPPORT"
+    assert report["execution"] == "NOT_REQUESTED"
+    plain = build_market_review(graph, definitions, context)
+    assert plain["hypothesis_reasoning"] is None
+    assert plain["input_fingerprint"] != report["input_fingerprint"]
