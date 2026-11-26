@@ -3271,3 +3271,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## A-238 — Runtime status guide (26 novembre 2026)
 - Creato `docs/50_STATO_OPERATIVO_RUNTIME.md`: distinzione operativa fra componenti presenti, capacità input/config-dependent, flussi autonomi non ancora integrati e runtime non verificato; contiene smoke-test sequence prudente.
 - README collegato al documento. Nessuna dichiarazione di test eseguiti, backtest o trading autorizzato.
+
+
+## A-239 — Market Review archive aggregation (26 novembre 2026)
+- Nuovo modulo `market_review_aggregate.py` aggrega review archiviate per classificazione, copertura e stati scenari, segnala record invalidi, ordina cronologicamente e applica limit.
+- CLI `market-review-aggregate --symbol SYMBOL [--limit N] [--output FILE]`.
+- Test `tests/test_market_review_aggregate.py` coprono ordinamento/count, record malformati/limit e input non validi. Test authored, NOT EXECUTED.
+- Aggregazione puramente descrittiva: non calcola edge, profitability, direzione o qualità trade.
