@@ -3744,3 +3744,7 @@ Nuovo entry point `run_offline_intelligence_cycle`: contesto -> scenario candida
 Il ciclo offline è stato riparato e ora compone context, scenari, thesis, outlook, lineage e, se presente un evidence graph compatibile, Hypothesis Reasoning. Il sorgente precedente aveva newline malformate; la riparazione è pubblicata. Consultare `docs/49_A303_OFFLINE_CYCLE_REPAIR_AND_REASONING_COMPOSITION.md`.
 
 **Limiti:** naming collection per le ipotesi default non verificato sul graph reale; il ciclo resta offline/local Parquet. Nessun test/runtime eseguito. Non fermarsi alla documentazione: proseguire collegando outcome forecast, report operativi e domini di intelligence già esistenti al ciclo, correggendo incompatibilità prima di nuovi moduli isolati.
+
+
+## A-304 — Outcome review
+Aggiunto evaluator read-only del forecast ledger basato su barre Parquet chiuse e regola threshold congelata: `src/market_intelligence/forecast_outcome_evaluator.py`. Produce outcome candidate con evidence ref, ma non persiste automaticamente. Test aggiunti non eseguiti. Documento `docs/50_A304_FORECAST_OUTCOME_EVALUATOR.md`. Static/runtime validation non eseguita.
