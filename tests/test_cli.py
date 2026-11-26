@@ -638,3 +638,16 @@ def test_daily_loss_guard_cli_registered():
     args=build_parser().parse_args(["evaluate-daily-loss-guard","--input","guard.json"])
     assert args.command=="evaluate-daily-loss-guard"
     assert args.func.__name__=="cmd_evaluate_daily_loss_guard"
+
+
+def test_cli_registers_persisted_market_review_snapshot_command():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(source_path))
+    function_names = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+    assert "cmd_market_review_snapshot" in function_names
+    assert '"market-review-snapshot"' in source
+    assert 'market_review.add_argument("--graph", required=True' in source
+    assert 'market_review.add_argument("--context", required=True' in source
+    assert 'report["input_fingerprint"]' in source
+    assert 'report["execution"]' in source
