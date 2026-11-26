@@ -2946,3 +2946,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - `verify_manifest` ora controlla integrità canonical hash e re-hash config/input opzionale, rilevando modifiche e file mancanti.
 - Test mutazione file e manifest creati; non eseguiti.
 - Commit module `6dfc3d5e1a4e94a49702fd7af9e7fa2787f1f473`; tests `89fe866164c836b2855fe695cc0c42ea02c973fc`; doc `d2d95fd31dd0a509ac5d7fcb079f883a8523fee4`.
+
+## A-193 — Run-state persistence hardening
+- Temp file unique basato sul contenuto; flush/fsync file prima del replace; directory fsync best-effort dopo sostituzione.
+- Non è lock: writer concorrenti sulla stessa state file ancora non supportati.
+- Test authored, NOT EXECUTED. Commit module `73b78e2731578ba9990bf1918996fad884ede757`; test `adeb4172ca7cc17593a9f08f935d8dbb9301f72c`; doc `c4d1ad1f50e9f6d2219f769afb96591edd1df85c`.
