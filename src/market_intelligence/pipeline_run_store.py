@@ -99,11 +99,23 @@ def read_run_state(path):
     if not isinstance(body.get("checkpoints"), list):
         raise ValueError("pipeline state checkpoints must be a list")
     for index, item in enumerate(body["checkpoints"]):
-        if not isinstance(item, dict) or not isinstance(item.get("phase"), str):
+        if not isinstance(item, dict):
             raise ValueError(f"pipeline checkpoint {index} is malformed")
+        phase = item.get("phase")
+        if not isinstance(phase, str) or not phase.strip():
+            raise ValueError(f"pipeline checkpoint {index} phase is invalid")
         if item.get("status") not in {"RUNNING", "COMPLETED", "FAILED", "SKIPPED"}:
             raise ValueError(f"pipeline checkpoint {index} has invalid status")
-        if not isinstance(item.get("details", {}), dict):
+        timestamp = item.get("at")
+        if not isinstance(timestamp, str) or not timestamp.strip():
+            raise ValueError(f"pipeline checkpoint {index} timestamp is invalid")
+        try:
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        except ValueError:
+            raise ValueError(f"pipeline checkpoint {index} timestamp is invalid") from None
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError(f"pipeline checkpoint {index} timestamp must be timezone-aware")
+        if not isinstance(item.get("details"), dict):
             raise ValueError(f"pipeline checkpoint {index} details must be an object")
     return body
 
