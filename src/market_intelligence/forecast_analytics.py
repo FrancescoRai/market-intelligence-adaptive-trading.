@@ -99,6 +99,43 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
         elif latest["outcome_status"] == "INDETERMINATE":
             group["indeterminate_count"] += 1
 
+    # Cross-group instrument/timeframe rollups: descriptive only, never pooled across keys.
+    rollups: dict[tuple[str, str], dict] = {}
+    for group in groups.values():
+        key = (group["instrument"], group["timeframe"])
+        rollup = rollups.setdefault(key, {
+            "instrument": key[0], "timeframe": key[1], "group_count": 0,
+            "record_count": 0, "records_with_outcome": 0, "pending_records": 0,
+            "condition_sample_count": 0, "condition_met_count": 0,
+            "condition_not_met_count": 0, "indeterminate_count": 0,
+            "latest_outcome_status_counts": {},
+        })
+        rollup["group_count"] += 1
+        rollup["record_count"] += group["forecast_count"]
+        rollup["records_with_outcome"] += group["records_with_outcome"]
+        rollup["pending_records"] += group["pending_records"]
+        rollup["condition_sample_count"] += group["condition_sample_count"]
+        rollup["condition_met_count"] += group["condition_met_count"]
+        rollup["condition_not_met_count"] += group["condition_not_met_count"]
+        rollup["indeterminate_count"] += group["indeterminate_count"]
+        for status, count in group["latest_outcome_status_counts"].items():
+            statuses = rollup["latest_outcome_status_counts"]
+            statuses[status] = statuses.get(status, 0) + count
+
+    rendered_rollups = []
+    for key in sorted(rollups):
+        item = rollups[key]
+        item["outcome_coverage_fraction"] = (
+            item["records_with_outcome"] / item["record_count"]
+            if item["record_count"] else None
+        )
+        item["observed_condition_match_fraction"] = (
+            item["condition_met_count"] / item["condition_sample_count"]
+            if item["condition_sample_count"] else None
+        )
+        item["latest_outcome_status_counts"] = dict(sorted(item["latest_outcome_status_counts"].items()))
+        rendered_rollups.append(item)
+
     rendered_groups = []
     for key in sorted(groups, key=lambda item: (item[0], item[1], item[2], item[3] or "", item[4])):
         group = groups[key]
@@ -125,7 +162,7 @@ def build_forecast_quality_report(ledger_root: str | Path) -> dict:
         "outcome_history_record_count": total_outcome_records,
         "latest_outcome_status_counts": latest_status_counts,
         "indeterminate_records": indeterminate_records,
-        "groups": rendered_groups,
+        "instrument_timeframe_rollups": rendered_rollups,\n        "groups": rendered_groups,
         "limitations": [
             "Observed condition match fractions are descriptive historical frequencies, not predictive probabilities.",
             "FORECAST and NO_TRADE groups are kept separate; a condition met on a NO_TRADE record does not by itself mean the no-trade decision was wrong.",
