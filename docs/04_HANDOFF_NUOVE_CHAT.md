@@ -3284,3 +3284,6 @@ Pipeline report now includes provenance manifest automatically hashing config, r
 
 ## A-192 Handoff
 Provenance manifest verification now checks canonical hash and optionally current hashes for config/input files. Tests authored but unexecuted. Next: wire CLI manifest verifier, improve checkpoint atomic durability and run state locking, then verify resume semantics against interrupted ledger writes and local runtime.
+
+## A-193 handoff
+Checkpoint persistence strengthened with unique temporary snapshot, fsync and best-effort directory fsync. Still no concurrent-writer locking. Test authored but unexecuted. Next: add run-state locking, CLI provenance verification, recovery/fault injection and runtime validation.
