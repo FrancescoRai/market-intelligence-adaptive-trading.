@@ -2507,6 +2507,9 @@ def build_parser() -> argparse.ArgumentParser:
     scenario_lifecycle.add_argument("--as-of", default=None)
     scenario_lifecycle.add_argument("--output", default=None)
     scenario_lifecycle.set_defaults(func=cmd_scenario_lifecycle)
+    batch_outcomes = sub.add_parser("evaluate-outcome-batch", help="Valuta forecast congelati da jobs JSON e CSV locali")
+    batch_outcomes.add_argument("--jobs", required=True, help="JSON array jobs forecast_id, bars_csv, evaluated_at")
+    batch_outcomes.set_defaults(func=cmd_evaluate_outcome_batch)
     freeze_review = sub.add_parser("freeze-review-forecast", help="Congela forecast da review idonea e template esplicito")
     freeze_review.add_argument("--review", required=True, help="Market Review JSON")
     freeze_review.add_argument("--template", required=True, help="Template forecast JSON")
@@ -2673,3 +2676,16 @@ def cmd_freeze_review_forecast(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     return 0
+
+
+def cmd_evaluate_outcome_batch(args: argparse.Namespace) -> int:
+    from .outcome_batch import evaluate_outcome_batch
+    try:
+        jobs = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
+        settings.ensure_directories()
+        report = evaluate_outcome_batch(settings.data_dir / "forecast_ledger", jobs)
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2,ensure_ascii=False),file=sys.stderr)
+        return 1
+    print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
+    return 0 if report["failed_count"] == 0 else 2
