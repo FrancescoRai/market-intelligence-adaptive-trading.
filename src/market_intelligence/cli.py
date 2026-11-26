@@ -2234,6 +2234,31 @@ def cmd_evaluate_persisted_baseline(args: argparse.Namespace) -> int:
     return 0 if result.status=="WITHIN_LIMIT" else 2
 
 
+
+
+def cmd_unified_review(args):
+    from .unified_intelligence_review_pipeline import run_review_bundle_file
+    try:
+        result=run_review_bundle_file(args.bundle,args.report_root)
+        print(json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False))
+        return 0 if result["report"]["status"]=="REVIEW_ONLY" else 2
+    except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr)
+        return 1
+
+def cmd_checkpoint_audit(args):
+    from .recovery_checkpoint_audit import audit_recovery_checkpoints
+    try:
+        paths=json.loads(Path(args.paths).read_text(encoding="utf-8"))
+        if not isinstance(paths,list):raise ValueError("paths file must contain JSON array")
+        report=audit_recovery_checkpoints(state_paths=paths)
+        output=json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False)
+        if args.output:
+            target=Path(args.output);target.parent.mkdir(parents=True,exist_ok=True);target.write_text(output+"\\n",encoding="utf-8")
+        print(output);return 0 if report["status"]=="PASS" else 2
+    except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr);return 1
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2533,6 +2558,14 @@ def build_parser() -> argparse.ArgumentParser:
     pipeline.add_argument("--run-id", default=None, help="Identità run opzionale")
     pipeline.add_argument("--state-path", default=None, help="Path journal stato opzionale")
     pipeline.set_defaults(func=cmd_run_forecast_pipeline)
+    unified_review=sub.add_parser("unified-review",help="Run review-only decision/scenario/forecast/risk pipeline from JSON bundle")
+    unified_review.add_argument("--bundle",required=True,help="JSON bundle")
+    unified_review.add_argument("--report-root",required=True,help="Content-addressed report directory")
+    unified_review.set_defaults(func=cmd_unified_review)
+    checkpoint_audit=sub.add_parser("audit-recovery-checkpoints",help="Read-only audit pipeline checkpoint JSON files")
+    checkpoint_audit.add_argument("--paths",required=True,help="JSON array of checkpoint state file paths")
+    checkpoint_audit.add_argument("--output",default=None)
+    checkpoint_audit.set_defaults(func=cmd_checkpoint_audit)
     provenance = sub.add_parser("verify-pipeline-provenance", help="Verifica manifest e hashes degli input pipeline")
     provenance.add_argument("--manifest", required=True, help="Manifest provenance JSON")
     provenance.add_argument("--skip-files", action="store_true", help="Verifica solo hash interno del manifest")
