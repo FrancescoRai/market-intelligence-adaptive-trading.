@@ -69,3 +69,36 @@ def test_maturity_waiting_takes_precedence_over_partial_failure():
 def test_success_pipeline_status():
     from market_intelligence.forecast_pipeline_orchestrator import _pipeline_status
     assert _pipeline_status([{ "status":"FROZEN" }], [{"status":"RECORDED"}]) == "COMPLETED"
+
+
+def test_pipeline_config_rejects_non_list_jobs_before_state_creation(tmp_path):
+    from market_intelligence.forecast_pipeline_orchestrator import run_forecast_pipeline
+    config=tmp_path/"config.json"
+    config.write_text(json.dumps({"freeze_jobs":"oops","outcome_jobs":[]}),encoding="utf-8")
+    with pytest.raises(ValueError, match="freeze_jobs must be a list"):
+        run_forecast_pipeline(config,tmp_path/"ledger")
+    assert not (tmp_path/".pipeline_runs").exists()
+
+
+def test_pipeline_config_requires_review_path(tmp_path):
+    from market_intelligence.forecast_pipeline_orchestrator import run_forecast_pipeline
+    config=tmp_path/"config.json"
+    config.write_text(json.dumps({"freeze_jobs":[{"template":"template.json"}],"outcome_jobs":[]}),encoding="utf-8")
+    with pytest.raises(ValueError, match="review must be a non-empty path"):
+        run_forecast_pipeline(config,tmp_path/"ledger")
+
+
+def test_pipeline_config_requires_outcome_forecast_id(tmp_path):
+    from market_intelligence.forecast_pipeline_orchestrator import run_forecast_pipeline
+    config=tmp_path/"config.json"
+    config.write_text(json.dumps({"freeze_jobs":[],"outcome_jobs":[{"evaluated_at":"2026-11-26T12:00:00Z"}]}),encoding="utf-8")
+    with pytest.raises(ValueError, match="forecast_id must be non-empty"):
+        run_forecast_pipeline(config,tmp_path/"ledger")
+
+
+def test_pipeline_config_validates_provenance_entries(tmp_path):
+    from market_intelligence.forecast_pipeline_orchestrator import run_forecast_pipeline
+    config=tmp_path/"config.json"
+    config.write_text(json.dumps({"freeze_jobs":[],"outcome_jobs":[],"provenance_inputs":[{"role":"feed"}]}),encoding="utf-8")
+    with pytest.raises(ValueError, match="must contain a non-empty path"):
+        run_forecast_pipeline(config,tmp_path/"ledger")
