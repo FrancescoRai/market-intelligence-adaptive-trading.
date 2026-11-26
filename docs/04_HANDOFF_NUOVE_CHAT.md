@@ -3631,3 +3631,12 @@ Unified review pipeline ora considera tutti i forecast references per decisione,
 
 ### CLI & CI handoff
 CLI review pipeline e checkpoint audit esposte via `miat unified-review` e `miat audit-recovery-checkpoints`. GitHub Actions workflow added for pytest/Ruff, awaiting actual run. Static hardening and tests for malformed decision timestamp, forecast/scenario link mismatch and valid checkpoint added. Local runtime tests still unverified.
+
+
+## 2026-11-26 — Pipeline review hardening checkpoint
+- Pipeline unificato reso fail-closed sul link scenario forecast: richiede link esplicito, scenario presente e scenario dichiarato dalla decisione. Non usa più scenario_refs[0] come fallback.
+- Duplicate decision IDs bloccano; input operativi malformati vengono rifiutati.
+- Test nuovi: forecast senza link scenario, decision IDs duplicati, scenario non dichiarato dalla decisione.
+- Commit: pipeline b982b2749856c142f4d9dbfe789fb10a40efe351; test 56cafbe2310e98446281c0fdcd5aa8ddbbea947b.
+- Test runtime non eseguiti. Live trading e submission ordini restano disabilitati.
+- Prossimo passo obbligatorio: eseguire pytest e Ruff in ambiente locale, non dichiarare readiness senza evidenza runtime.
