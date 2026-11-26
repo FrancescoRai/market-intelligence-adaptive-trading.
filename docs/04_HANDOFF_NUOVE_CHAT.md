@@ -3523,3 +3523,7 @@ Account-state margin guard added and optionally wired into candidate-risk review
 
 ## A-260 — Pipeline reads persisted circuit-breaker state
 - Optional ledger path now reads validated persisted state into breaker evaluation; missing/corrupt ledger forces fail-safe OPEN. No auto-write/reset; operator workflow remains external. Tests NOT EXECUTED.
+
+
+## A-261 — Breaker integration correction
+- Verified actual pipeline source and found persisted-state integration absent plus `circuit_breaker_store_state` referenced without initialization. Corrected read flow and added regression tests; NOT EXECUTED.
