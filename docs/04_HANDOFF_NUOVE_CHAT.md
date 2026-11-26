@@ -3623,3 +3623,7 @@ Commit: decision_risk_control acea979; test 7e458d5; operational_integrity_audit
 
 ## Follow-up integration work — Unified Review & Recovery Audit
 Aggiunti Unified Intelligence Review Pipeline e Recovery Checkpoint Audit. Review pipeline compone consistency, gates e integrity e produce report hash immutabile, con JSON bundle entrypoint. Checkpoint audit legge e verifica state files senza riparare o riprendere. Test authored but not run. Successivo: execution locale, schema/test hardening e integrazione CLI/runtime esistente.
+
+
+### Hardening follow-up
+Unified review pipeline ora considera tutti i forecast references per decisione, tenta di risolvere lo scenario dal forecast rispetto agli scenario_refs dichiarati, e persistence report hash con created/idempotency corretti. Tests aggiornati; ancora da eseguire localmente.
