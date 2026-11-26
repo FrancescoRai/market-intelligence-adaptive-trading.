@@ -338,3 +338,25 @@ def test_scenario_creation_after_cutoff_rejected():
     item["created_at"]="2026-11-26T10:01:00Z"
     with pytest.raises(ValueError,match="after cutoff"):
         validate_scenario(item,as_of=ASOF)
+
+def test_scenario_evaluator_rejects_duplicate_node_ids():
+    nodes=[node("same","structure_events",{"event_class":"BULLISH_BREAK"}),node("same","structure_events",{"event_class":"RANGE"})]
+    with pytest.raises(ValueError,match="duplicate"):
+        evaluate_scenarios(graph(nodes),[scenario()])
+
+def test_scenario_evaluator_never_matches_future_evidence():
+    future=node("later","structure_events",{"event_class":"BULLISH_BREAK"},available_at="2026-11-24T10:15:00+00:00")
+    with pytest.raises(ValueError,match="future evidence"):
+        evaluate_scenarios(graph([future]),[scenario()])
+
+def test_scenario_evaluator_reports_instrument_filtered_evidence_as_waiting():
+    evidence=graph([node("foreign","structure_events",{"event_class":"BULLISH_BREAK"})])
+    evidence["nodes"][0]["instrument"]="EURUSD"
+    result=evaluate_scenarios(evidence,[scenario()])[0]
+    assert result["status"]=="WAITING"
+    assert result["trigger_evaluations"][0]["matched_node_ids"]==[]
+
+def test_scenario_evaluator_contains_operator():
+    configured=scenario(triggers=[{"source_collection":"structure_events","field":"payload.tags","operator":"contains","value":"break"}])
+    evidence=graph([node("tagged","structure_events",{"tags":["break","trend"]})])
+    assert evaluate_scenarios(evidence,[configured])[0]["status"]=="ACTIVE"
