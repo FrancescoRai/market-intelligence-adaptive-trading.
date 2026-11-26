@@ -1,0 +1,2 @@
+# A-188 — Forecast Template Registry
+Registry schema `forecast-template-registry/0.1.0` holds uniquely identified template entries, optional instrument applicability, and validated template objects. Validation requires model/timeframe/horizon/statement/trigger/invalidation and a frozen evaluation definition. Resolve enforces instrument/timeframe applicability. This module does not modify frozen forecasts or risk/execution gates.
