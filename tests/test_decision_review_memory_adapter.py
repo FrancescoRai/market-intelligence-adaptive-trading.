@@ -36,3 +36,8 @@ def test_evidence_attribution_is_scoped_to_selected_scenario():
     ]}}
     record=build_memory_record(rv,recorded_at="2026-01-01T10:01:00Z")
     assert [x["ref_id"] for x in record["evidence_refs"]]==["n1"]
+
+def test_adapter_accepts_explicit_forecast_links():
+    record=build_memory_record(review(),recorded_at="2026-01-01T10:01:00Z",
+                              forecast_refs=[{"forecast_id":"forecast-1"}])
+    assert record["forecast_refs"] == [{"forecast_id":"forecast-1"}]
