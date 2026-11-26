@@ -128,9 +128,9 @@ def build_integrated_market_context(
                     timeframe_contexts[tf].iloc[-1].get("regime")
                     if not timeframe_contexts[tf].empty else "UNKNOWN"
                 ),
-                "features": processed[tf].astype(object).where(
+                "features": json.loads(processed[tf].astype(object).where(
                     pd.notna(processed[tf]), None
-                ).to_dict("records"),
+                ).to_json(orient="records", date_format="iso")),
             } for tf in sorted(processed)
         },
         "multi_timeframe_context": mtf,
