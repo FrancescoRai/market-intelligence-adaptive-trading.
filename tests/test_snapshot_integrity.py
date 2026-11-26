@@ -46,3 +46,15 @@ def test_snapshot_integrity_detects_cross_instrument_node():
     assert result["valid"] is False
     assert result["metrics"]["foreign_instrument_nodes"]==1
     assert any("instrument mismatch" in e for e in result["errors"])
+
+def test_snapshot_integrity_detects_malformed_endpoint_and_self_loop():
+    data=snapshot()
+    data["evidence_graph"]["edges"]=[
+        {"source_node_id":"n1","target_node_id":"n1"},
+        {"source_node_id":None,"target_node_id":"n1"},
+    ]
+    data["evidence_graph"]["edge_count"]=2
+    result=audit_market_state_snapshot(data)
+    assert result["valid"] is False
+    assert any("self-loop" in e for e in result["errors"])
+    assert result["metrics"]["malformed_edges"]==1
