@@ -3732,3 +3732,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - File: `src/market_intelligence/forecast_outcome_evaluator.py`; test contrattuali aggiunti ma non eseguiti; documentazione `docs/50_A304_FORECAST_OUTCOME_EVALUATOR.md`.
 - Limiti: threshold evaluation, non PnL/calibrazione; conservatività availability via timestamp next bar; test/runtime non eseguiti.
 - Commit: `8f5d2bebb84fbce6b9c216b1a55577847ba83728`.
+
+
+## 2026-11-26 — A-305 Persisted Forecast Outcome Review
+- Creato `src/market_intelligence/forecast_outcome_review.py`: aggregazione descrittiva degli outcome già persistiti (non candidate), conteggi condizione, rate con denominatore esplicito, unresolved e grouping configurabile.
+- Test contrattuali aggiunti (`tests/test_forecast_outcome_review.py`), non eseguiti.
+- Documento `docs/51_A305_PERSISTED_FORECAST_OUTCOME_REVIEW.md`.
+- Commit source `99d38dbbbab1fe10c258174c1963383208aa61ee`; test `576b9e3a15afb8d2cd31dc30a366878d72d54102`; doc `7f6668e7ec72a4f4fa034c20bf98d9abc462bda6`.
+- Aggregazione non equivale a PnL, calibration, significatività o performance. Nessun test/runtime/backtest eseguito.
