@@ -38,7 +38,7 @@ def test_reconciliation_flags_duplicate_forecast_reference(tmp_path):
       "decision_at":"2026-01-01T10:00:00Z","recorded_at":"2026-01-01T10:01:00Z",
       "information_cutoff":"2026-01-01T10:00:00Z","decision_type":"DEFER",
       "actor":{"type":"SYSTEM","id":"test"},"rationale":"Duplicate refs test",
-      "scenario_refs":[],"forecast_refs":[{"forecast_id":"missing-forecast"},{"forecast_id":"missing-forecast"}],
+      "scenario_refs":[{"scenario_id":"sc_1","status":"ACTIVE"}],"forecast_refs":[{"forecast_id":"missing-forecast"},{"forecast_id":"missing-forecast"}],
       "analysis_refs":[],"evidence_refs":[],"disagreements":{},
       "risk_assessment":{"status":"NOT_ASSESSED"},"authorization":{"status":"NOT_REQUESTED"},"context_refs":{}
     }
