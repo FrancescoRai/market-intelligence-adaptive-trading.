@@ -1,6 +1,6 @@
 import json, tempfile, unittest
 from pathlib import Path
-from market_intelligence.pipeline_run_store import create_or_resume, checkpoint, read_run_state, state_lock
+from market_intelligence.pipeline_run_store import create_or_resume, checkpoint, read_run_state, state_lock\nimport market_intelligence.pipeline_run_store as run_store
 
 FP="a"*64
 class RunStoreTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class RunStoreTests(unittest.TestCase):
    self.assertEqual(read_run_state(p)["checkpoints"][0]["phase"],"freeze")
    data=json.loads(p.read_text()); data["run_id"]="tampered"; p.write_text(json.dumps(data))
    with self.assertRaises(ValueError): read_run_state(p)
- def test_lock_timeout_when_held(self):\n  import threading\n  with tempfile.TemporaryDirectory() as d:\n   p=Path(d)/"state.json"; ready=threading.Event(); release=threading.Event()\n   def holder():\n    with state_lock(p): ready.set(); release.wait(2)\n   t=threading.Thread(target=holder); t.start(); ready.wait(1)\n   try:\n    with self.assertRaises(TimeoutError):\n     with state_lock(p,timeout_seconds=0.1): pass\n   finally:\n    release.set(); t.join()\n def test_terminal_not_resumable(self):
+ def test_lock_timeout_when_held(self):\n  import threading\n  with tempfile.TemporaryDirectory() as d:\n   p=Path(d)/"state.json"; ready=threading.Event(); release=threading.Event()\n   def holder():\n    with state_lock(p): ready.set(); release.wait(2)\n   t=threading.Thread(target=holder); t.start(); ready.wait(1)\n   try:\n    with self.assertRaises(TimeoutError):\n     with state_lock(p,timeout_seconds=0.1): pass\n   finally:\n    release.set(); t.join()\n def test_atomic_write_failure_preserves_previous_snapshot(self):\n  with tempfile.TemporaryDirectory() as d:\n   p=Path(d)/"state.json"; create_or_resume(p,"r",FP)\n   before=read_run_state(p)\n   original=run_store.os.fsync\n   def fail_fsync(fd): raise OSError("injected fsync failure")\n   run_store.os.fsync=fail_fsync\n   try:\n    with self.assertRaises(OSError): checkpoint(p,"fault","RUNNING",{"x":1})\n   finally:\n    run_store.os.fsync=original\n   after=read_run_state(p)\n   self.assertEqual(before["checkpoints"],after["checkpoints"])\n   self.assertEqual(before["state_hash"],after["state_hash"])\n def test_terminal_not_resumable(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"s.json"; create_or_resume(p,"r",FP)
    checkpoint(p,"final","COMPLETED")
