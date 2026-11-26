@@ -3160,3 +3160,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test parser dedicato e doc CLI aggiunti; test non eseguiti.
 - Files `src/market_intelligence/cli.py`, `tests/test_forecast_lifecycle_controller_cli.py`, `docs/146_A219_LIFECYCLE_CONTROLLER_CLI.md`.
 - Commit CLI `e1e864fa96ee54f5ce1172a8588c7b07860cb8e4`; test e doc in corso.
+
+
+## 2026-11-26 — A-220 Controller Analytics Integration
+- Il controller lifecycle include anche `build_forecast_quality_report(root, as_of=cutoff)`, con visibilità cutoff-aware, separazione forecast/no-trade e report descrittivo.
+- Test cutoff aggiornato; non eseguiti. Documentazione A-220.
+- Commit runtime `2c9172d76505e5b33253d8ba90fda86c368a0951`; test `d7061fe2002ec9457816c565274c60c15c4cffe2`; doc `12897dccbed2fb631e8bd234997a2b57a189664b`.
