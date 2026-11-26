@@ -3416,3 +3416,7 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 
 ## A-262 — Full ledger integrity verification
 - Circuit breaker ledger reader now validates every entry, checksum, schema version, sequence continuity, timestamp and reason-code shape, rather than trusting only the last record. Any earlier tampering or sequence break forces fail-safe OPEN. Regression tests authored NOT EXECUTED.
+
+
+## A-263 — Read-back verified breaker integration repair
+- A second read-back found the A-261 patch had not applied to the actual pipeline source despite the write result. A block-level replacement has now inserted the persisted ledger read and state initialization. Read-back verification pending and runtime tests NOT EXECUTED.
