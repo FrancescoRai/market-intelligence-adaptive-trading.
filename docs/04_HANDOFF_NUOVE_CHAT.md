@@ -3469,3 +3469,10 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Test authored per breach spread, stale/partial quote e policy disabilitata; NOT EXECUTED.
 - Commit guard `50b58494c056924eb2f6722695eec117d46ee735`; pipeline final repair/integration `f0299c8c0504ff8b3e979694f5a5308ae0974227`; test `fe4ca869896cfdf0667dacfbc323745a5e9faf10`.
 - Limite: slippage allowance non viene calcolata da dati storici né applicata a fill; manca quote adapter runtime e test execution.
+
+
+## A-250 — Correlation concentration review framework (26 novembre 2026)
+- Added standalone deterministic Pearson correlation review for explicit per-symbol stop-risk amount and equal-length return observations. Absolute-correlation threshold flags both positive and negative correlated pairs and exposes pair combined stop risk.
+- Fail-closed for missing/invalid data, mismatched lengths, insufficient sample and undefined correlation. No execution authorization.
+- Tests authored, NOT EXECUTED. Runtime and point-in-time provenance of the return series remain unvalidated.
+- Next: integrate via a typed point-in-time return-data contract and pipeline policy only after timestamp alignment, freshness, source lineage and observation window checks are implemented; then projected margin or circuit-breaker capability.
