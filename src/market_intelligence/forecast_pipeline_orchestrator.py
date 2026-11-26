@@ -144,5 +144,5 @@ def run_forecast_pipeline(config_path, ledger_root, *, as_of=None, resume=False,
     identity=run_id or "pipeline_"+fingerprint[:24]
     state_file=Path(state_path).expanduser().resolve() if state_path else (base/".pipeline_runs"/(identity+".json")).resolve()
     from .pipeline_run_lock import run_lock
-    with run_lock(str(state_file)+".lock"):
+    with run_lock(str(state_file)+".run.lock"):
         return _run_forecast_pipeline_unlocked(config_path,ledger_root,as_of=as_of,resume=resume,run_id=run_id,state_path=state_path)
