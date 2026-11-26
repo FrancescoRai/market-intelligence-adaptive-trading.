@@ -27,6 +27,13 @@ def _cached(state, phase):
         return None
     return result
 
+def _awaiting_maturity(outcomes):
+    return any(
+        isinstance(item, dict) and item.get("status") == "SKIPPED_NOT_MATURE"
+        for item in outcomes
+    )
+
+
 def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | Path, *, as_of: str | None = None, resume: bool=False, run_id: str | None=None, state_path: str | Path | None=None) -> dict:
     config_path=Path(config_path).expanduser().resolve()
     cfg=_read(config_path)
@@ -130,10 +137,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
       "lifecycle":lifecycle,"analytics":analytics,"execution_authorized":False,
       "risk_review":"NOT_PERFORMED","run_id":run_id,"state_path":str(state_file),
       "limitations":["Orchestrates explicit local review/template/CSV inputs only; no data acquisition.","Checkpoint resume caches job results; state file is local and concurrent writers are unsupported.","Lifecycle and analytics are descriptive; no risk approval, profitability claim or execution authorization."]}
-    pending_maturity = any(
-        isinstance(item, dict) and item.get("status") == "SKIPPED_NOT_MATURE"
-        for item in outcomes
-    )
+    pending_maturity = _awaiting_maturity(outcomes)
     body["pipeline_status"] = "AWAITING_OUTCOME_MATURITY" if pending_maturity else "COMPLETED"
     fingerprint_report=_hash(body)
     body["report_id"]="pipeline_"+fingerprint_report[:32]
