@@ -2473,6 +2473,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di provider, semantica misura, diritti e provenienza",
     )
     consensus.set_defaults(func=cmd_record_consensus_observation)
+    market_review = sub.add_parser("market-review-snapshot", help="Componi e salva Market Review read-only da snapshot JSON")
+    market_review.add_argument("--graph", required=True, help="Evidence graph JSON")
+    market_review.add_argument("--context", required=True, help="Context snapshot JSON")
+    market_review.add_argument("--scenarios-config", required=True)
+    market_review.set_defaults(func=cmd_market_review_snapshot)
     daily_guard = sub.add_parser("evaluate-daily-loss-guard", help="Valuta il limite giornaliero su input snapshot JSON")
     daily_guard.add_argument("--input", required=True, help="JSON con account scope, equity e cutoff")
     daily_guard.add_argument("--output", default=None, help="Percorso JSON report opzionale")
@@ -2501,6 +2506,36 @@ def cmd_evaluate_daily_loss_guard(args: argparse.Namespace) -> int:
         target.write_text(output+"\n",encoding="utf-8")
     print(output)
     return 0 if result.status=="WITHIN_LIMIT" else 2
+
+def cmd_market_review_snapshot(args: argparse.Namespace) -> int:
+    """Compose and persist a read-only review from frozen JSON snapshots."""
+    from .market_review import build_market_review
+    try:
+        graph = json.loads(Path(args.graph).read_text(encoding="utf-8"))
+        context = json.loads(Path(args.context).read_text(encoding="utf-8"))
+        definitions = _load_scenario_definitions(args.scenarios_config)
+        report = build_market_review(graph, definitions, context)
+        settings.ensure_directories()
+        safe_symbol = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in report["instrument"])
+        target_dir = settings.data_dir / "market_reviews" / safe_symbol
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / f'{report["review_id"]}.json'
+        temp = target.with_suffix(target.suffix + ".tmp")
+        temp.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+        temp.replace(target)
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as exc:
+        print(json.dumps({"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"}, indent=2), file=sys.stderr)
+        return 1
+    print(json.dumps({
+        "status": "PERSISTED", "review_id": report["review_id"],
+        "instrument": report["instrument"], "as_of": report["as_of"],
+        "scenario_statuses": [{"scenario_id": item.get("scenario_id"), "status": item.get("status")} for item in report["scenarios"]],
+        "decision_classification": report["decision_assessment"]["classification"],
+        "risk_review": report["risk_review"], "execution": report["execution"],
+        "fingerprint": report["input_fingerprint"], "output_path": str(target),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
 
 def main() -> int:
     args = build_parser().parse_args()
