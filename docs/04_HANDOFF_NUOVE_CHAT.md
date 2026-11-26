@@ -3483,3 +3483,8 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Explicit correlation policy configured -> review blocks unless status is NO_HIGH_CORRELATION_PAIRS. This is a fail-closed review, not an execution control; input stop-risk values remain caller-supplied and externally validated.
 - Regression tests authored (valid/aligned, future observations, timestamp mismatch, stale/partial) but NOT EXECUTED.
 - Next: independent aggregate monetary-risk accounting, projected margin contract and circuit-breaker state machine; runtime verification still needed.
+
+
+## A-252 — Circuit breaker review framework
+- Standalone deterministic review state machine implemented: OPEN/CLOSED, explicit trigger reason codes, sticky OPEN state and explicit manual reset semantics. Fail-safe on invalid state. Tests authored NOT EXECUTED.
+- Not wired to live execution (execution remains disabled); persistence, operator workflow and event source still pending.
