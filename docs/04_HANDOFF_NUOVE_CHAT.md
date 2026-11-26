@@ -3365,3 +3365,9 @@ A read-only reconciliation tool for forecast/outcome ledger files is published; 
 - Added two regression tests. Not executed in this environment.
 - Runtime `a2a912d294633098ab223752d43a2dbf228117e6`; tests `1c4d8973caa96015eb40dc05be04f03c9b416c37`.
 - Continue prioritizing feature completion and runtime integration over documentation/audit loops; docs update records this batch only.
+
+
+## A-228 — Outcome batch job isolation
+- Per-job isolation broadened to unexpected parser/evaluator exceptions so one failing job no longer aborts the batch; subsequent jobs remain processable.
+- Added RuntimeError regression. Test not executed.
+- Runtime commit `475f7e7ebd996c8b511bbfa63df150987a0413a2`; tests `b23309a0507bdb4852820563fbb809c1a176fd57`.
