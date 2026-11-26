@@ -3450,3 +3450,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Output exposes all three review objects, component statuses, reason codes and blocked classification; execution_authorized remains false.
 - Added pipeline regressions for missing required profile control, valid FX conversion provenance, and broker metadata integration. Tests authored but NOT EXECUTED; no runtime verification.
 - Static read-back verified pipeline source after write. Continue expanding integrated controls and test/validation capability; live broker and execution remain disabled.
+
+
+## A-272 — Risk envelope contract e registry consolidato (26 novembre 2026)
+- Added canonical review-envelope validator: enforces review-only authorization flag, supported classification, summary consistency and minimum component-status presence; invalid envelope is fail-closed and flagged before audit persistence.
+- Pipeline now invokes validator and reflects structural validation failures as BLOCKED in summary. Audit remains review-only.
+- Risk reason-code registry extended for profile, FX and broker metadata failure codes.
+- Regression tests cover valid structure, invalid execution flag, and missing required components. NOT EXECUTED.
+- Static source read-back verified; Windows runtime, pytest and MT5 provider validation remain unverified.
