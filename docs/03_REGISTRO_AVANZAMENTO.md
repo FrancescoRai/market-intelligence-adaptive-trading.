@@ -2762,3 +2762,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 ## 2026-11-26 — System capability blueprint (convergenza)
 - Documento 116 definisce il prodotto target: on-demand, daily, event surveillance, long horizon, replay, paper e guarded live futuro; workflow end-to-end; requisiti macro/news/intermarket/positioning/methodology; forecast discipline e gates G1-G10.
 - La roadmap è capability-based, non una lista di moduli da duplicare. Gates non si auto-approvano: file/test authored non equivalgono a runtime evidence.
+
+
+## A-165/A-166 — Market-review readiness regression audit
+- Audit statico A-164: il decision assessment richiede criteri di invalidazione espliciti per un ACTIVE scenario per la readiness verso risk-review.
+- Test A-165: fixture senza invalidazioni resta `ASSESSMENT_BLOCKED`, con reason esplicita.
+- Test A-166: percorso positivo con invalidazione configurata e non matchata si attende `ASSESSMENT_READY_FOR_RISK_REVIEW`; `risk_review=NOT_PERFORMED`, execution `NOT_REQUESTED`.
+- Tests authored, NOT EXECUTED. Doc `docs/117_A165_A166_MARKET_REVIEW_ASSESSMENT_REGRESSION.md`. Commit test A-165 `fd7f3457b59b7ad1d224ecf2cc0635968f5dfda6`, A-166 `872bee2339a960a5b231c454b02c856adc0802af`, doc `8b66ad124655f16978bba76ff08bb11de3a1bdf8.
