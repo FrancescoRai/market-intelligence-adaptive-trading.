@@ -5,7 +5,8 @@ import json,hashlib
 from .pipeline_run_store import read_run_state
 
 def audit_recovery_checkpoints(*,state_paths,expected_run_ids=None):
- if not isinstance(state_paths,list):raise ValueError("state_paths must be list")\n if not state_paths:return {"schema_version":"recovery-checkpoint-audit/0.1.0","status":"UNKNOWN","items":[],"failures":["NO_CHECKPOINT_PATHS_SUPPLIED"],"read_only":True,"recovery_performed":False}
+ if not isinstance(state_paths,list):raise ValueError("state_paths must be list")
+ if not state_paths:return {"schema_version":"recovery-checkpoint-audit/0.1.0","status":"UNKNOWN","items":[],"failures":["NO_CHECKPOINT_PATHS_SUPPLIED"],"read_only":True,"recovery_performed":False}
  expected_run_ids=expected_run_ids or {};rows=[];failures=[]
  for path in state_paths:
   p=Path(path);entry={"path":str(p)}
