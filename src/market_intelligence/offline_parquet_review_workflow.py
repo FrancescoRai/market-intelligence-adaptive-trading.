@@ -57,7 +57,7 @@ def run_offline_parquet_review(*, symbol: str, timeframes: tuple[str, ...] = ("M
     thesis_root = settings.data_dir / "offline_thesis" / _safe_symbol(symbol)
     thesis_root.mkdir(parents=True, exist_ok=True)
     thesis_path = thesis_root / (thesis["thesis_hash"] + ".json")
-    thesis_encoded = json.dumps(thesis, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    thesis_encoded = json.dumps(thesis, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if thesis_path.exists():
         if thesis_path.read_text(encoding="utf-8") != thesis_encoded:
             raise FileExistsError("thesis snapshot collision or tampering")
