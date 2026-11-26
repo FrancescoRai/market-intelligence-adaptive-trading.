@@ -3482,3 +3482,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Non persiste l'intero payload risk review, solo summary/reference fingerprint del builder: source review va mantenuta separatamente.
 - Test integrazione persistence/read-back aggiunto, non eseguito.
 - Commit: 4f0ed78ff95a094c99f82c54c6d9dc837d41ac36; edf827e0b2d0abb66d94c6dcf1bd0032c29c8ca7.
+
+### A-276 — Persistenza payload Risk Review originale (26 novembre 2026)
+- Decision Memory bridge ora conserva il payload Risk Review completo nel record immutabile, non soltanto summary/fingerprint; reference hash e contenuto source permettono audit del contesto originale.
+- Test read-back aggiunto per verificare l'uguaglianza del payload source dopo la persistenza. Test non eseguiti; verifica runtime non effettuata.
+- Execution resta disabilitata e authorization NOT_REQUESTED.
