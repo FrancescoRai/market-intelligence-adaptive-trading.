@@ -6,12 +6,12 @@ import argparse, json, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-def run():
+def run(argv=None):
  parser=argparse.ArgumentParser(description="MIATS local validation; no network, no GitHub Actions.")
  parser.add_argument("--skip-tests",action="store_true")
  parser.add_argument("--skip-ruff",action="store_true")
  parser.add_argument("--output",default="data/validation/local-validation-report.json")
- args=parser.parse_args()
+ args=parser.parse_args(argv)
  root=Path(__file__).resolve().parents[2]
  results=[]
  def cmd(label,argv):
