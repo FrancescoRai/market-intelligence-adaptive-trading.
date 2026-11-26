@@ -44,6 +44,7 @@ def run_forecast_lifecycle_controller(ledger_root, jobs, *, as_of=None,
         seen.add(fid)
         evaluated=job.get("evaluated_at",cutoff)
         _dt(evaluated)
+        if _dt(evaluated)>_dt(cutoff): raise ValueError(f"jobs[{i}].evaluated_at cannot follow controller cutoff")
         if not isinstance(job.get("bars_csv"),str) or not job["bars_csv"].strip():
             raise ValueError(f"jobs[{i}].bars_csv required")
         normalized.append({**job,"evaluated_at":evaluated})
