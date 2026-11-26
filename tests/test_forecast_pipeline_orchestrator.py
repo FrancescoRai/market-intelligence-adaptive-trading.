@@ -26,3 +26,21 @@ def test_failed_job_is_not_cached_for_resume():
     from market_intelligence.forecast_pipeline_orchestrator import _cached
     state={"checkpoints":[{"phase":"outcome:0","status":"COMPLETED","details":{"result":{"status":"FAILED","error":"temporary"}}}]}
     assert _cached(state,"outcome:0") is None
+
+
+def test_latest_running_checkpoint_invalidates_older_success():
+    from market_intelligence.forecast_pipeline_orchestrator import _cached
+    state={"checkpoints":[
+      {"phase":"freeze:0","status":"COMPLETED","details":{"result":{"status":"FROZEN","forecast_id":"old"}}},
+      {"phase":"freeze:0","status":"RUNNING","details":{}}
+    ]}
+    assert _cached(state,"freeze:0") is None
+
+
+def test_latest_completed_checkpoint_returns_latest_result():
+    from market_intelligence.forecast_pipeline_orchestrator import _cached
+    state={"checkpoints":[
+      {"phase":"freeze:0","status":"COMPLETED","details":{"result":{"status":"FROZEN","forecast_id":"old"}}},
+      {"phase":"freeze:0","status":"COMPLETED","details":{"result":{"status":"FROZEN","forecast_id":"new"}}}
+    ]}
+    assert _cached(state,"freeze:0")["forecast_id"] == "new"
