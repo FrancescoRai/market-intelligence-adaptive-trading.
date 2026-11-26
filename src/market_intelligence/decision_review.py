@@ -10,10 +10,22 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
                           spread_within_limit: bool | None, market_data_fresh: bool | None,
                           evidence_consistent: bool | None, risk_inputs: dict | None = None,
                           risk_approved: bool | None = None, additional_blockers: list[str] | None = None) -> dict:
-    """Compose scenarios, optional deterministic sizing and a fail-closed review gate.
+    """Compose bounded scenario evaluation, optional sizing and fail-closed gates."""
+    for name, value in (("quality_accepted", quality_accepted),
+                        ("spread_within_limit", spread_within_limit),
+                        ("market_data_fresh", market_data_fresh),
+                        ("evidence_consistent", evidence_consistent),
+                        ("risk_approved", risk_approved)):
+        if value is not None and type(value) is not bool:
+            raise ValueError(f"{name} must be bool or None")
+    if risk_inputs is not None and risk_approved is not None:
+        raise ValueError("provide risk_inputs or risk_approved, not both")
+    if additional_blockers is not None:
+        if not isinstance(additional_blockers, list) or not all(
+            isinstance(item, str) and item.strip() for item in additional_blockers
+        ):
+            raise ValueError("additional_blockers must be a list of non-empty strings")
 
-    This is a decision-support review only. It is not execution authorization.
-    """
     evaluated = evaluate_market_state_scenarios(snapshot, scenario_definitions)
     active = [s for s in evaluated["scenarios"] if s["status"] == "ACTIVE"]
     risk_result = None
@@ -24,7 +36,7 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
             raise ValueError("risk_inputs must be a mapping")
         try:
             risk_result = calculate_position_size(**risk_inputs).to_dict()
-            sizing_ok = bool(risk_result["approved"])
+            sizing_ok = risk_result["approved"] is True
             if not sizing_ok:
                 blockers.extend(risk_result.get("reasons", ()))
         except (TypeError, ValueError) as exc:
@@ -45,9 +57,9 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         additional_blockers=blockers,
     )
     return {
-        "schema_version": "decision-review/0.1.0",
-        "instrument": snapshot.get("instrument"),
-        "as_of": snapshot.get("as_of"),
+        "schema_version": "decision-review/0.2.0",
+        "instrument": evaluated["instrument"],
+        "as_of": evaluated["snapshot_as_of"],
         "scenario_evaluation": evaluated,
         "active_scenario_ids": [s["scenario_id"] for s in active],
         "risk_sizing": risk_result,
@@ -55,5 +67,9 @@ def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], q
         "review_status": gate["decision"],
         "execution_authorized": False,
         "automated_execution_authorized": False,
-        "limitations": ["Review composition is deterministic and does not infer probabilities or execute orders.", "Inputs such as freshness, spread and evidence consistency must be independently supplied and trustworthy."],
+        "limitations": [
+            "Review composition is deterministic and does not infer probabilities or execute orders.",
+            "Freshness, spread, quality and evidence-consistency assertions are external inputs and must be independently measured.",
+            "ELIGIBLE_FOR_REVIEW is not approval to trade or authorization to execute.",
+        ],
     }
