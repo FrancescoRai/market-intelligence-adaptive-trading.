@@ -25,8 +25,10 @@ def assess_shadow_validation(*,evidence,thresholds=None):
   checks.append({"name":key,"status":"PASS" if ok else "FAIL","evidence":val})
   if not ok:blockers.append("EVIDENCE_MISSING_OR_FALSE:"+key)
  try:
-  closed=int(evidence.get("closed_paper_observations",0));resolved=int(evidence.get("resolved_forecasts",0))
-  if closed<0 or resolved<0 or isinstance(evidence.get("closed_paper_observations"),bool) or isinstance(evidence.get("resolved_forecasts"),bool):raise ValueError("counts invalid")
+  raw_closed=evidence.get("closed_paper_observations");raw_resolved=evidence.get("resolved_forecasts")
+  if isinstance(raw_closed,bool) or isinstance(raw_resolved,bool) or not isinstance(raw_closed,int) or not isinstance(raw_resolved,int):raise ValueError("counts must be integers")
+  closed=raw_closed;resolved=raw_resolved
+  if closed<0 or resolved<0:raise ValueError("counts invalid")
   coverage=_number(evidence.get("forecast_resolution_coverage",0),"coverage");expectancy=_number(evidence.get("expectancy_r",0),"expectancy");drawdown=_number(evidence.get("max_drawdown_r",0),"drawdown")
   minimum_coverage=_number(t["minimum_coverage"],"minimum_coverage");maximum_dd=_number(t["maximum_drawdown_r"],"maximum_drawdown_r");minimum_exp=_number(t["minimum_expectancy_r"],"minimum_expectancy_r")
   minimum_closed=int(t["minimum_closed_observations"]);minimum_resolved=int(t["minimum_resolved_forecasts"])
