@@ -2898,3 +2898,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test authored per successo e gate fail-closed (assessment, coverage, multiple ACTIVE). NOT EXECUTED.
 - Commits: runtime `19d09c180c661d9903393d1b4c827a0c897a8c79`; tests `36717ff0fa2c16834d1884bf4cd149ca3c18fdf4`; CLI `4e0a9e046b52c0dbe37acf8c502255ccbd46ef7c`; doc `a0843938749a51d852c681aee20983cce494946f`.
 - Risk review NOT PERFORMED, execution NOT REQUESTED. Static-only; tests not executed.
+
+
+## A-186 — Outcome batch workflow (26 novembre 2026)
+- `outcome_batch.py`: batch di job espliciti (forecast_id, bars_csv, evaluated_at), isolamento errori per job e persist outcome immutabile.
+- CLI `evaluate-outcome-batch --jobs jobs.json`; report registrati/falliti, niente acquisizione automatica né execution.
+- Test authored per isolamento errori/duplicati; NOT EXECUTED.
+- Commits runtime `a6cbf9134985cef126b917d45474dc5ab436d69f`; tests `c92b9594ceb91d0f867c1cc1dc9005c1a1414ca3`; CLI `7a530c9eb06c4eb10ca938526c4d0a38192de3b6`; docs `f6e8a397143e30c707f5b7efd863da3f14f50316`.
