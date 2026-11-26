@@ -10,7 +10,7 @@ from .snapshot_integrity import audit_market_state_snapshot
 def build_decision_review(*, snapshot: dict, scenario_definitions: list[dict], quality_accepted: bool | None,
                           spread_within_limit: bool | None, market_data_fresh: bool | None,
                           evidence_consistent: bool | None, risk_inputs: dict | None = None,
-                          risk_approved: bool | None = None, additional_blockers: list[str] | None = None) -> dict:
+                          risk_approved: bool | None = None, additional_blockers: list[str] | None = None, selected_scenario_id: str | None = None) -> dict:
     """Compose bounded scenario evaluation, optional sizing and fail-closed gates."""
     for name, value in (("quality_accepted", quality_accepted),
                         ("spread_within_limit", spread_within_limit),
