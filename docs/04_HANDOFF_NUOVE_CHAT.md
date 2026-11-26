@@ -3445,3 +3445,11 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Aggiunti regressions pipeline per baseline mancante daily loss e high-water mancante drawdown. Test NOT EXECUTED.
 - Commit pipeline repair/integration `82f74ae74c73c2d110510c87d1a29fd3e9d1dc7b`; test `7858cc22ea4fc2f584c2f5b85da4c54b29d69641`.
 - Il Drawdown guard è ora integrato nel flusso review, ma la generazione/persistenza automatica dell'high-water snapshot resta esterna. Daily baseline capture/session rollover e runtime validation restano da fare.
+
+
+## A-246/A-247 — Risk reference ledger e pipeline hookup (26 novembre 2026)
+- Nuovo `risk_reference_store.py`: persistenza append-only integrity-linked baseline/HWM; daily baseline una volta per UTC account-date; HWM aumenta soltanto, verifica chronological consistency e tampering fail-closed.
+- Pipeline opzionale `risk_reference_store_path` carica i reference quando configurati; `capture_daily_baseline_if_missing` è opt-in, per non fissare automaticamente una baseline su un primo snapshot potenzialmente inappropriato. Drawdown usa HWM persistente aggiornato con snapshot account corrente.
+- Tests authored NOT EXECUTED. Runtime/local Windows non verificato.
+- Commits: store 290e66816f2258bc3ff0b0a44fe92559176d38b; tests 4880b37a1e6fe209984a0936222562bfbc4a6bac; pipeline 353abd7deefc2ca0ea89b19d16e5f75cdebf3b05.
+- Limiti: UTC rollover non broker session, no multiprocess lock, nessuna execution authorization.
