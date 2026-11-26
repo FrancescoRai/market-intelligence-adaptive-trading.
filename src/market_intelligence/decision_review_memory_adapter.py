@@ -19,7 +19,7 @@ def _utc(value):
 
 
 def build_memory_record(review: dict, *, recorded_at: str, actor_id: str="decision-review-adapter",
-                       analysis_refs: list | None=None, context_refs: dict | None=None) -> dict:
+                       analysis_refs: list | None=None, context_refs: dict | None=None, forecast_refs: list | None=None) -> dict:
     if not isinstance(review,dict): raise ValueError("review must be an object")
     gate=review.get("gate")
     if not isinstance(gate,dict) or gate.get("decision") not in {"NO_TRADE","ELIGIBLE_FOR_REVIEW"}:
@@ -72,7 +72,7 @@ def build_memory_record(review: dict, *, recorded_at: str, actor_id: str="decisi
       "information_cutoff":cutoff,"decision_type":decision_type,
       "actor":{"type":"SYSTEM","id":actor_id},
       "rationale":rationale+" Blockers: "+("; ".join(str(x) for x in blockers) if blockers else "none"),
-      "scenario_refs":scenario_refs,"forecast_refs":[],"analysis_refs":analysis_refs or [],
+      "scenario_refs":scenario_refs,"forecast_refs":forecast_refs or [],"analysis_refs":analysis_refs or [],
       "evidence_refs":evidence,"disagreements":{"directional_conflict":bool(review.get("directional_conflict")),
       "active_scenario_ids":review.get("active_scenario_ids",[])},
       "risk_assessment":{"status":risk_status,"review_risk_sizing":risk},
