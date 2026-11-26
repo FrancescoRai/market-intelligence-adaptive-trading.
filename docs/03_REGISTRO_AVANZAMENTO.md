@@ -3028,3 +3028,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Tests authored, not executed.
 - Files src/market_intelligence/ledger_reconciliation.py, tests/test_ledger_reconciliation.py, docs/136_LEDGER_RECONCILIATION_READ_ONLY.md.
 - Commits: code 274ffd58e5333eff951bfab15a042f8eec4ba6fd; tests 1900d191167fc1d3754d29e126d92fd332cc58ed; doc 4879185d5adc389aa894e59437c8814eba451395.
+
+
+## A-201 — Forecast analytics e lifecycle runtime repairs (26 novembre 2026)
+- Riparato forecast quality report: API cutoff `as_of` implementata, timezone validation, cutoff UTC, selezione outcome visibili al cutoff e aggregation per instrument/timeframe; output schema 0.2.0.
+- Riparato forecast lifecycle: eliminata sequenza newline corrotta, cutoff visibility esplicita e distinzione tra outcome versioni visibili e archiviate; schema 0.2.0.
+- Readback statico effettuato sulle due sorgenti e calibration/test; scansione mirata non rileva sequenze newline letterali nelle quattro sorgenti esaminate.
+- Commit analytics: 0ccdf8875fff337e114d1ac14a6e7c2207102496; lifecycle: b94cf755b92dbfd6092da5fb620762a3a7712a9a.
+- Test e runtime execution NON eseguiti; compilazione completa, pytest, CLI runtime e pipeline Windows rimangono gate da eseguire localmente.
+- Scope: nessuna autorizzazione di trading o execution.
