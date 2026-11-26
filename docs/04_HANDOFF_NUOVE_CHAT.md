@@ -3182,3 +3182,7 @@ Fix edge-case del limite zero nello storico Market Review; test aggiunto non ese
 
 ## 2026-11-26 — A-173
 Il comando history rifiuta `--limit` negativo; test aggiunto non eseguito.
+
+
+## 2026-11-26 — A-174
+Metadata missing-timeframes non strutturati vengono fail-closed come `INVALID_COVERAGE_METADATA`. Test aggiunto, non eseguito.
