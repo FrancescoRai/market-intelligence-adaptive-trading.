@@ -1,8 +1,8 @@
 """Durable, tamper-evident state snapshots for forecast pipeline runs."""
 from __future__ import annotations
-import hashlib, json, os
+import hashlib, json, os, time
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone\nfrom contextlib import contextmanager
 
 SCHEMA = "forecast-pipeline-run-state/0.1.0"
 TERMINAL = {"COMPLETED", "FAILED"}
@@ -38,7 +38,44 @@ def _atomic(path: Path, payload):
         # Directory fsync is platform-dependent (notably Windows).
         pass
 
-def read_run_state(path):
+
+@contextmanager
+def state_lock(path, timeout_seconds=30.0):
+    """Serialize state snapshot read/modify/write operations across processes."""
+    lock_path=Path(path).with_suffix(Path(path).suffix + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    stream=lock_path.open("a+b")
+    deadline=time.monotonic()+timeout_seconds
+    acquired=False
+    try:
+        while not acquired:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    stream.seek(0)
+                    if stream.tell()==0 and lock_path.stat().st_size==0:
+                        stream.write(b"0"); stream.flush()
+                    stream.seek(0)
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired=True
+            except (OSError, BlockingIOError):
+                if time.monotonic()>=deadline: raise TimeoutError(f"timed out acquiring pipeline state lock: {lock_path}")
+                time.sleep(0.05)
+        yield
+    finally:
+        if acquired:
+            if os.name == "nt":
+                import msvcrt
+                stream.seek(0); msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+        stream.close()
+
+\ndef read_run_state(path):
     p=Path(path)
     body=json.loads(p.read_text(encoding="utf-8"))
     if not isinstance(body,dict) or body.get("schema_version")!=SCHEMA:
@@ -48,7 +85,7 @@ def read_run_state(path):
         raise ValueError("pipeline state integrity hash mismatch")
     return body
 
-def create_or_resume(path, run_id, config_fingerprint, *, resume=False):
+def create_or_resume(path, run_id, config_fingerprint, *, resume=False):\n    with state_lock(path):\n        return _create_or_resume_unlocked(path,run_id,config_fingerprint,resume=resume)\n\ndef _create_or_resume_unlocked(path, run_id, config_fingerprint, *, resume=False):
     if not isinstance(run_id,str) or not run_id.strip(): raise ValueError("run_id required")
     if not isinstance(config_fingerprint,str) or len(config_fingerprint)!=64: raise ValueError("config fingerprint must be SHA-256 hex")
     try: int(config_fingerprint,16)
@@ -66,7 +103,7 @@ def create_or_resume(path, run_id, config_fingerprint, *, resume=False):
     _atomic(p,state)
     return state
 
-def checkpoint(path, phase, status, details=None):
+def checkpoint(path, phase, status, details=None):\n    with state_lock(path):\n        return _checkpoint_unlocked(path,phase,status,details)\n\ndef _checkpoint_unlocked(path, phase, status, details=None):
     if not isinstance(phase,str) or not phase.strip(): raise ValueError("phase required")
     if status not in {"RUNNING","COMPLETED","FAILED","SKIPPED"}: raise ValueError("invalid checkpoint status")
     state=read_run_state(path)
