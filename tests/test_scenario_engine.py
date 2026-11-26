@@ -377,3 +377,11 @@ def test_scenario_condition_does_not_match_missing_field_as_null():
     result=evaluate_scenarios(evidence,[configured])[0]
     assert result["status"]=="WAITING"
     assert result["trigger_evaluations"][0]["matched_node_ids"]==[]
+
+
+def test_single_timeframe_graph_defaults_nodes_without_timeframe_to_graph_tf():
+    evidence=graph([node("implicit","structure_events",{"event_class":"BULLISH_BREAK"})])
+    configured=scenario(triggers=[{"source_collection":"structure_events","field":"payload.event_class","operator":"eq","value":"BULLISH_BREAK"}])
+    result=evaluate_scenarios(evidence,[configured])[0]
+    assert result["status"]=="ACTIVE"
+    assert result["trigger_evaluations"][0]["matched_node_ids"]==["implicit"]
