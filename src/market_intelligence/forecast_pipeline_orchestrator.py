@@ -105,7 +105,7 @@ def _run_forecast_pipeline_unlocked(config_path: str | Path, ledger_root: str | 
         state=read_run_state(state_file)
     cutoff=as_of or cfg.get("as_of") or datetime.now(timezone.utc).isoformat()
     lifecycle=build_forecast_lifecycle_report(root,as_of=cutoff)
-    analytics=build_forecast_quality_report(root)
+    analytics=build_forecast_quality_report(root,as_of=cutoff)
     from .pipeline_provenance import build_manifest
     provenance_inputs=[]
     def add_provenance(role, raw):
