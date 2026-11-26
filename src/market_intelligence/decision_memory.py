@@ -626,3 +626,19 @@ def link_decisions_to_episode(
             "This is a query-time view; the immutable replay report is not modified.",
         ],
     }
+
+
+def build_decision_from_risk_review(*, decision_id: str, instrument: str, decision_at: str, recorded_at: str, information_cutoff: str, actor: dict, rationale: str, risk_review: dict, scenario_refs: list | None = None, forecast_refs: list | None = None, analysis_refs: list | None = None, evidence_refs: list | None = None, context_refs: dict | None = None, disagreements: dict | None = None) -> dict:
+    """Build a validated Decision Memory payload from a risk review; never authorizes execution."""
+    if not isinstance(risk_review, dict):
+        raise DecisionMemoryError("risk_review must be an object")
+    summary = risk_review.get("risk_review_summary")
+    if not isinstance(summary, dict):
+        raise DecisionMemoryError("risk review summary is required")
+    blocked = risk_review.get("classification") == "BLOCKED" or summary.get("classification") == "BLOCKED" or bool(summary.get("blocked_components")) or risk_review.get("execution_authorized") is not False
+    payload = dict(risk_review)
+    canonical = _canonical(payload)
+    risk_ref = "risk-review-" + hashlib.sha256(canonical).hexdigest()[:32]
+    risk_assessment = {"status": "BLOCKED" if blocked else "ASSESSED", "risk_review_ref": risk_ref, "classification": risk_review.get("classification"), "summary": summary, "review_envelope_validation": risk_review.get("envelope_validation"), "execution_authorized": False}
+    record = {"schema_version": DECISION_SCHEMA_VERSION, "decision_id": decision_id, "instrument": instrument, "decision_at": decision_at, "recorded_at": recorded_at, "information_cutoff": information_cutoff, "decision_type": "DEFER" if blocked else "TRADE_CANDIDATE", "actor": actor, "rationale": rationale if not blocked else rationale + " Risk review is BLOCKED; candidate deferred.", "scenario_refs": scenario_refs or [], "forecast_refs": forecast_refs or [], "analysis_refs": analysis_refs or [], "evidence_refs": evidence_refs or [], "disagreements": disagreements or {}, "risk_assessment": risk_assessment, "authorization": {"status": "NOT_REQUESTED"}, "context_refs": {**(context_refs or {}), "risk_review_ref": risk_ref}, "limitations": ["Risk review payload is embedded in the risk_assessment summary reference only; source payload must be retained separately."]}
+    return validate_decision(record)
