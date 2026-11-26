@@ -3394,3 +3394,6 @@ Portfolio gate malformed-value hardening (nonfinite candidate/policy/position vo
 
 ## Handoff A-234/A-235
 Review-only hash-linked JSON audit ledger introduced, with verified chain, idempotent append, timestamp validation and tamper detection; candidate risk pipeline supports optional audit persistence. Regression tests authored but not run. No live execution or authorization is enabled.
+
+## Handoff A-236
+Risk audit reader now validates record sequence types, review IDs, timestamps, envelopes and envelope hashes in addition to the hash chain; tests authored, not run.
