@@ -3437,3 +3437,11 @@ Account-state margin guard added and optionally wired into candidate-risk review
 - Standalone review capability: non ancora integrata nel candidate-risk pipeline né automatizzato il high-water mark persistence/rollover. Nessuna autorizzazione di esecuzione.
 - Commit runtime `388509182edf0f9cd7ad45bb67c3f2667ad8f23c`; test `34b60dbe9ad3a55872ab206ac63530cca0d8b4e5`.
 - Prossimo: integrazione pipeline e persistenza high-water mark auditabile, poi controls di spread/slippage e aggregazione rischio monetario verificato.
+
+
+## A-245 — Risk pipeline consolidation (26 novembre 2026)
+- Riparato `candidate_risk_pipeline.py`, ricostruito in formato sorgente pulito dopo l'individuazione di escape newline letterali introdotti in precedenti edit. La pipeline include ora opzionalmente account-state, daily-loss e drawdown guard.
+- Configurazione daily-loss/high-water senza snapshot richiesto produce blocco fail-closed. Output review serializzato, classification aggregata e `execution_authorized=false`.
+- Aggiunti regressions pipeline per baseline mancante daily loss e high-water mancante drawdown. Test NOT EXECUTED.
+- Commit pipeline repair/integration `82f74ae74c73c2d110510c87d1a29fd3e9d1dc7b`; test `7858cc22ea4fc2f584c2f5b85da4c54b29d69641`.
+- Il Drawdown guard è ora integrato nel flusso review, ma la generazione/persistenza automatica dell'high-water snapshot resta esterna. Daily baseline capture/session rollover e runtime validation restano da fare.
