@@ -44,3 +44,8 @@ def test_bridge_record_is_immutable_ledger_compatible(tmp_path):
  record=build_ledger_record_from_review(review("NO_TRADE"),**args())
  record_forecast(tmp_path,record)
  assert load_forecast(tmp_path,"f1")["record_type"]=="NO_TRADE"
+
+def test_bridge_preserves_explicit_evidence_provenance_refs():
+ refs=[{"evidence_id":"e1","available_at":"2026-11-26T09:59:00Z"}]
+ record=build_ledger_record_from_review(review("NO_TRADE"),**args(),evidence_refs=refs)
+ assert record["evidence_refs"]==refs
