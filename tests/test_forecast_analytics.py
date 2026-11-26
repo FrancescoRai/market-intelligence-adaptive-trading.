@@ -109,3 +109,15 @@ def test_report_does_not_mix_instruments_or_forecast_timeframes(tmp_path):
     assert {(g["instrument"], g["timeframe"]) for g in report["groups"]} == {
         ("NAS100", "MULTI"), ("XAUUSD", "MULTI"), ("NAS100", "H1")
     }
+
+
+def test_report_exposes_type_and_outcome_coverage_breakdown(tmp_path):
+    record_forecast(tmp_path, record("FORECAST", "forecast-covered"))
+    record_forecast(tmp_path, record("NO_TRADE", "no-trade-pending"))
+    record_outcome(tmp_path, outcome("forecast-covered", "CONDITION_MET", "out-covered"))
+    report = build_forecast_quality_report(tmp_path)
+    assert report["record_type_counts"] == {"FORECAST": 1, "NO_TRADE": 1}
+    assert report["record_type_latest_outcome_counts"] == {
+        "FORECAST": {"CONDITION_MET": 1}, "NO_TRADE": {}
+    }
+    assert report["outcome_coverage_fraction"] == 0.5
