@@ -3612,3 +3612,10 @@ Nuovo modulo `decision_lifecycle_manager.py`: store SQLite append-only per event
 
 ## A-285/A-286 — Scenario Evolution & Forecast Evaluation
 Added `scenario_evolution_tracker.py` and `forecast_evaluation_engine.py` with associated tests. Scenario events are append-only and hash-chained. Evaluation report enforces forecast issuance and outcome evaluated-at cutoff, keeps unresolved/no-outcome cohorts explicit and is descriptive only. Tests written but NOT EXECUTED; live execution disabled.
+
+## Ripresa — A-287/A-291 (26 novembre 2026)
+Sono stati pubblicati 5 nuovi moduli review-only e test associati: Decision/Risk Control; Operational Integrity Audit read-only; Decision Orchestration; Scenario/Forecast Consistency; Operational Readiness. Tutti dichiarano execution_authorized=false e live_trading_ready=false.
+
+**Verifica obbligatoria successiva:** eseguire localmente pytest e audit statico, risolvere errori; controllare interfacce e integrazione orchestration con pipeline/CLI solo dopo test. Nessun test è dichiarato eseguito. Non attivare adapter gated, ordini, paper/live senza procedure previste.
+
+Commit: decision_risk_control acea979; test 7e458d5; operational_integrity_audit 44e2bf6; test e21d1f5; orchestration 2e05b02; test 6c29e8a; consistency 425546c; test 647c9c6; readiness 8f4a29f; test 952c695.
