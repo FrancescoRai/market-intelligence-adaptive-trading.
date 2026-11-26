@@ -33,3 +33,14 @@ def test_error_analysis_filters_instrument(tmp_path):
  record_forecast(tmp_path,forecast("f1"))
  result=analyze_forecast_errors(str(tmp_path),instrument="GBPUSD")
  assert result["forecast_count"]==0
+
+
+def test_error_analysis_builds_explicit_context_and_methodology_cohorts(tmp_path):
+ f1=forecast("f1"); f1["methodology_versions"]={"wyckoff":"1"}; f1["context_labels"]={"regime":"trend"}
+ f2=forecast("f2"); f2["methodology_versions"]={"wyckoff":"1"}; f2["context_labels"]={"regime":"trend"}
+ record_forecast(tmp_path,f1); record_forecast(tmp_path,f2)
+ record_outcome(tmp_path,outcome("f1","CONFIRMED")); record_outcome(tmp_path,outcome("f2","INVALIDATED"))
+ result=analyze_forecast_errors(str(tmp_path))
+ assert result["schema_version"]=="forecast-error-analysis/0.2.0"
+ assert len(result["descriptive_cohorts"])==2
+ assert all(row["dimensions"]["context_labels"]=={"regime":"trend"} for row in result["descriptive_cohorts"])
