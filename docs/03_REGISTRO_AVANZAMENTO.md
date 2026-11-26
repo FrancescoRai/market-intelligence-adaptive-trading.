@@ -3076,3 +3076,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Corretto il final checkpoint: outcome job SKIPPED_NOT_MATURE mantengono run in RUNNING, report espone AWAITING_OUTCOME_MATURITY; run non terminale, quindi può essere ripreso esplicitamente e rivalutato alla maturità.
 - Pipeline fully completed continua a diventare terminale; test predicate aggiunto (scritto, non eseguito).
 - Commits: 7fd478e80795dae2997a30c72383f72b29b05a9e; refactor predicate b49b74a035bb44b8e6e88d27fd81c7f58fd6070c; test 3831d4cd7227956508750be3a5349136a346cd6c.
+
+
+## A-207 — Pipeline failure semantics and retryable partial runs (26 novembre 2026)
+- Corretto un problema di lifecycle: job freeze/outcome falliti non possono più produrre un report `COMPLETED` né terminalizzare il run-state. Report `PARTIAL_FAILURE`; checkpoint finale RUNNING, consentendo resume/retry.
+- `AWAITING_OUTCOME_MATURITY` mantiene precedenza sullo stato partial failure, rendendo esplicito il gate di maturità.
+- Aggiunti test per partial failure, priorità maturità e stato completamente riuscito. Test scritti ma non eseguiti.
+- Commit codice `71b31f69054cc7e69e8cbc6ccd81b264d8b3994b`; test `f44bdd4063edf0fbbc052ce5806b15abc88b825b`.
+- Verifica runtime e pytest non eseguiti in questa sessione.
