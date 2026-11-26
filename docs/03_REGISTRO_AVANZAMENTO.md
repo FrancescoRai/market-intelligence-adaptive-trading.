@@ -3487,3 +3487,8 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Decision Memory bridge ora conserva il payload Risk Review completo nel record immutabile, non soltanto summary/fingerprint; reference hash e contenuto source permettono audit del contesto originale.
 - Test read-back aggiunto per verificare l'uguaglianza del payload source dopo la persistenza. Test non eseguiti; verifica runtime non effettuata.
 - Execution resta disabilitata e authorization NOT_REQUESTED.
+
+
+### A-277 — Risk Review bridge fail-closed enforcement
+- Builder Risk Review → Decision Memory ora accetta una review come TRADE_CANDIDATE/ASSESSED solo se classification top-level e summary sono PASS_FOR_RISK_REVIEW, blocked_components vuoto, entrambi execution flags false, e envelope_validation status VALID_REVIEW_ENVELOPE con execution flag false; altrimenti produce DEFER/BLOCKED.
+- Fixture PASS aggiornata e regression test per envelope invalid aggiunto. Test NON eseguiti.
