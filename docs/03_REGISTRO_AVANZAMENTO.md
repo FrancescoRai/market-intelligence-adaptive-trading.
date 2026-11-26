@@ -2956,3 +2956,10 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - CLI `verify-pipeline-provenance --manifest` controlla canonical manifest hash e re-hash dei file config/input; `--skip-files` limita la verifica all'integrità interna.
 - Exit code 0 verificato, 2 mismatch file, 1 errori input/manifest. Non è autenticazione della provenienza.
 - Tests authored, NOT EXECUTED. Commit CLI `e1906774146c95ef2ed55eca9a3698407c2cb23f`; tests `a6d6a34a66ad532d425a56f403766b010435b0f2`; doc `58fe974b1ddf169ddf6d6e77342324bffecae204`.
+
+
+## A-195 — Run-state locking (26 novembre 2026)
+- Lock file esclusivo locale con `O_CREAT|O_EXCL`, serializza l'intera pipeline per state file. Collisione fail-fast, senza attesa default.
+- Payload diagnostico PID/timestamp; lock stale non reclamato automaticamente (rimozione manuale dopo verifica), per evitare lock stealing da processi attivi.
+- Limiti filesystem/network filesystem non validati; crash può lasciare lock.
+- Test authored, NOT EXECUTED. Modulo `b3bd26a429cba984befc6f0478413ea215cf0260`; orchestrator `43e70269d0e710fc18e38bd211482ff87b0fb8c3`; test `ce3cf421cd3ba87b2a3947d98f448683e0809171`; doc `0fc9245f6864ca579b6e9712d6b03a9630c0f789`.
