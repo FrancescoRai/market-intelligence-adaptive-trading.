@@ -51,3 +51,21 @@ def test_pipeline_waiting_for_maturity_remains_nonterminal():
     assert _awaiting_maturity([{"status":"SKIPPED_NOT_MATURE"}]) is True
     assert _awaiting_maturity([{"status":"RECORDED"}]) is False
     assert _awaiting_maturity([]) is False
+
+
+def test_pipeline_status_reports_partial_failure_and_nonterminal():
+    from market_intelligence.forecast_pipeline_orchestrator import _pipeline_status, _has_failures
+    freeze = [{"status":"FAILED"}]
+    outcomes = [{"status":"RECORDED"}]
+    assert _pipeline_status(freeze, outcomes) == "PARTIAL_FAILURE"
+    assert _has_failures(freeze, outcomes) is True
+
+
+def test_maturity_waiting_takes_precedence_over_partial_failure():
+    from market_intelligence.forecast_pipeline_orchestrator import _pipeline_status
+    assert _pipeline_status([{ "status":"FAILED" }], [{"status":"SKIPPED_NOT_MATURE"}]) == "AWAITING_OUTCOME_MATURITY"
+
+
+def test_success_pipeline_status():
+    from market_intelligence.forecast_pipeline_orchestrator import _pipeline_status
+    assert _pipeline_status([{ "status":"FROZEN" }], [{"status":"RECORDED"}]) == "COMPLETED"
