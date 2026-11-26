@@ -12,7 +12,7 @@ def run_cycle(bundle:dict)->dict:
  if extra:raise ValueError("unknown bundle keys: "+",".join(sorted(extra)))
  bridge=build_bridge(as_of=bundle.get("as_of",""),review=bundle.get("review",{}),risk_observation=bundle.get("risk_observation",{}),decision_observation=bundle.get("decision_observation"))
  obs=bundle.get("closed_observations",[]);metrics=calculate_metrics(obs);groups=aggregate_by_dimension(obs,"methodology") if obs else {"status":"EMPTY","group_count":0,"groups":[]}
- guard=assess_feedback({**metrics,**bundle.get("feedback_meta",{}),"group_count":groups.get("group_count",0)},**bundle.get("feedback_thresholds",{}))
+ meta=bundle.get("feedback_meta",{});meta={k:meta[k] for k in ("causal_valid","point_in_time_clean","reconciled") if k in meta}\n guard=assess_feedback({**metrics,**meta,"group_count":groups.get("group_count",0)},**bundle.get("feedback_thresholds",{}))
  packet={"schema_version":"integrated-shadow-cycle/0.1.0","bridge":bridge,"outcome_metrics":metrics,"methodology_review":groups,"feedback_guard":guard,"execution_authorized":False,"live_trading_enabled":False,"limitations":["Review-only cycle; no broker action or adaptive parameter changes."]}
  packet["packet_hash"]=hashlib.sha256(_canon(packet).encode()).hexdigest();return packet
 def persist_cycle(packet:dict,root:str|Path)->Path:
