@@ -1,0 +1,20 @@
+"""Build an evidence-grounded market perception bundle for a local AI agent."""
+from __future__ import annotations
+import hashlib,json
+from datetime import datetime,timezone
+
+def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source_digest=None,as_of=None):
+ cutoff=as_of or runtime_packet.get("as_of") or datetime.now(timezone.utc).isoformat()
+ knowledge=knowledge_evidence if isinstance(knowledge_evidence,list) else []
+ # Keep supplied evidence intact but cap context and explicitly preserve provenance fields.
+ rows=[]
+ for item in knowledge[:250]:
+  if not isinstance(item,dict):continue
+  rows.append({k:item.get(k) for k in ("evidence_id","document_id","title","kind","concept_id","text","page_start","page_end","methodology","verified","available_at","source_quote_hash") if k in item})
+ bundle={"schema_version":"local-agent-perception/0.1.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),"market_state":runtime_packet.get("context"),"thesis":runtime_packet.get("thesis"),"market_evidence":runtime_packet.get("market_evidence"),"scenarios":runtime_packet.get("scenarios"),"scenario_priority":runtime_packet.get("scenario_prioritization"),"scenario_lifecycle":runtime_packet.get("scenario_lifecycle"),"forecasts":runtime_packet.get("conditional_forecasts"),"forecast_evaluation":runtime_packet.get("forecast_evaluation"),"decision":runtime_packet.get("decision_assessment"),"quality_veto":runtime_packet.get("quality_veto"),"review":runtime_packet.get("review"),"knowledge_evidence":rows,"source_digest":source_digest,"limitations":["This bundle is an evidence pack for a local model, not an autonomous trading instruction.","Knowledge excerpts are source-grounded only to the extent their provenance and extraction status are supplied.","Model-generated interpretation must distinguish facts, source claims, inference and uncertainty.","No execution, order submission or authorization is supported."]}
+ digest=hashlib.sha256(json.dumps(bundle,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str).encode()).hexdigest()
+ bundle["bundle_hash"]=digest;bundle["execution_authorized"]=False;bundle["order_submission_allowed"]=False
+ return bundle
+
+def render_local_agent_system_brief(perception):
+ return """You are the local Market Intelligence analyst. Analyze the market, not just indicator values.\nUse the supplied evidence pack and knowledge excerpts. Separate observed data, source-derived rules, inference, scenarios and uncertainty. Do not invent unavailable data or cite knowledge without document/page provenance. Assess competing hypotheses, multi-timeframe structure, macro/intermarket context, methodology conflicts, catalysts, invalidation, risk and no-trade conditions. Explain what evidence would change your view. Never claim calibrated probabilities unless the supplied calibration evidence supports them. This is review-only: never place orders, authorize execution or imply certainty.\n\nEVIDENCE PACK (JSON):\n"""+json.dumps(perception,ensure_ascii=False,sort_keys=True,default=str)
