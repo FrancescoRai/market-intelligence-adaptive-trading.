@@ -1,0 +1,2 @@
+# A329 — Decision Packet Validator
+Structural validation for candidate intelligence packets, explicit NO_TRADE reasons, data-quality/risk gates and restricted decision enums. Rejects execution-authorizing fields. It does not generate decisions. Tests authored, NOT RUN.
