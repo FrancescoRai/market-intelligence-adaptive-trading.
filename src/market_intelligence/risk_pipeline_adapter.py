@@ -21,26 +21,31 @@ REQUIRED_SHADOW_COMPONENTS = {
 def _risk_completeness_review(risk_review):
     summary = risk_review.get("risk_review_summary")
     statuses = summary.get("component_statuses") if isinstance(summary, dict) else None
-    if not isinstance(statuses, dict):
-        return {
-            "status": "BLOCKED",
-            "required_components": sorted(REQUIRED_SHADOW_COMPONENTS),
-            "missing_or_blocked": sorted(REQUIRED_SHADOW_COMPONENTS),
-            "reason_codes": ["RISK_COMPONENT_STATUS_MAP_MISSING"],
-        }
+    status_map_missing = not isinstance(statuses, dict)
+    statuses = statuses if isinstance(statuses, dict) else {}
     missing_or_blocked = []
     for name, allowed in REQUIRED_SHADOW_COMPONENTS.items():
         current = statuses.get(name)
         if current not in allowed:
-            reason = "RISK_REQUIRED_COMPONENT_NOT_CONFIGURED" if current in (None, "NOT_CONFIGURED") else "RISK_REQUIRED_COMPONENT_NOT_PASS"
+            if status_map_missing:
+                reason = "RISK_COMPONENT_STATUS_MAP_MISSING"
+            elif current in (None, "NOT_CONFIGURED"):
+                reason = "RISK_REQUIRED_COMPONENT_NOT_CONFIGURED"
+            else:
+                reason = "RISK_REQUIRED_COMPONENT_NOT_PASS"
             missing_or_blocked.append({
                 "component": name,
                 "status": current or "MISSING",
+                "expected_statuses": sorted(allowed),
                 "reason_code": reason,
             })
     return {
-        "status": "PASS" if not missing_or_blocked else "BLOCKED",
+        "status": "BLOCKED" if missing_or_blocked else "PASS",
         "required_components": sorted(REQUIRED_SHADOW_COMPONENTS),
+        "required_component_statuses": {
+            name: sorted(allowed)
+            for name, allowed in sorted(REQUIRED_SHADOW_COMPONENTS.items())
+        },
         "missing_or_blocked": missing_or_blocked,
         "reason_codes": sorted({
             item["reason_code"] + ":" + item["component"]
