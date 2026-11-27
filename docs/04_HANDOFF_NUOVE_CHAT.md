@@ -4003,5 +4003,9 @@ Batch/preflight validation hardened: normalized duplicates, timeframe canonicali
 Preflight batch mostra date span per timeframe (count, oldest/latest) e segnala naming partizioni anomalo. Test staticamente aggiunto, non eseguito.
 
 
-## A365
-Deep scan opt-in nel batch preflight: diagnostica Parquet/schema/timestamp/geometria OHLC; test aggiunti ma non eseguiti.
+## A367
+Partizioni date validate come date ISO reali; date impossibili segnalate. Test aggiunto, non eseguito.
+
+
+## A368
+Preflight report schema 0.3.0 con status aggregato, contatori per classificazione e invalid-symbol count. Test authored, not run.

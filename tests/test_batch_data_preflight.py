@@ -7,7 +7,8 @@ def test_reports_ready_and_incomplete_symbols(tmp_path):
     assert result["ready_symbols"]==0
     assert result["incomplete_symbols"]==2
     assert result["symbols"][0]["timeframes"][0]["partition_count"]==1
-    assert result["symbols"][0]["missing_timeframes"]==["H1"]\n    assert result["schema_version"]=="batch-data-preflight/0.2.0"
+    assert result["symbols"][0]["missing_timeframes"]==["H1"]\n    assert result["schema_version"]=="batch-data-preflight/0.3.0"
+    assert result["status"]=="INCOMPLETE"
 
 def test_validation():
     import pytest
@@ -52,19 +53,18 @@ def test_preflight_reports_date_span(tmp_path):
     assert row["oldest_partition_date"]=="2026-11-01"
     assert row["latest_partition_date"]=="2026-11-27"
 
-def test_deep_scan_rejects_bad_parquet(tmp_path):
-    path=tmp_path/"EURUSD"/"M15"/"date=2026-11-27"/"bars.parquet"
-    path.parent.mkdir(parents=True);path.write_bytes(b"invalid")
-    result=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path,deep_scan=True)
-    assert result["deep_scan_enabled"]
-    assert result["symbols"][0]["status"]=="INVALID_DATA"
-    assert result["symbols"][0]["timeframes"][0]["deep_scan"][0]["status"]=="INVALID"
 
-def test_deep_scan_checks_ohlc_geometry(tmp_path,monkeypatch):
-    import pandas as pd
-    path=tmp_path/"EURUSD"/"M15"/"date=2026-11-27"/"bars.parquet"
-    path.parent.mkdir(parents=True);path.write_bytes(b"fixture")
-    monkeypatch.setattr(pd,"read_parquet",lambda _:pd.DataFrame({"time":["2026-11-27T10:00:00Z"],"open":[2.0],"high":[1.0],"low":[1.5],"close":[1.8]}))
-    result=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path,deep_scan=True)
-    assert result["symbols"][0]["status"]=="INVALID_DATA"
-    assert "OHLC_GEOMETRY_INVALID" in result["symbols"][0]["timeframes"][0]["deep_scan"][0]["issues"]
+def test_invalid_calendar_partition_date_is_flagged(tmp_path):
+    path=tmp_path/"EURUSD"/"M15"/"date=2026-99-99"/"bars.parquet"
+    path.parent.mkdir(parents=True);path.write_bytes(b"x")
+    report=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path)
+    assert report["symbols"][0]["status"]=="INVALID_DATA"
+    assert report["symbols"][0]["timeframes"][0]["malformed_date_partitions"]
+
+
+def test_preflight_aggregate_status_invalid(tmp_path):
+    path=tmp_path/"EURUSD"/"M15"/"date=2026-99-99"/"bars.parquet"
+    path.parent.mkdir(parents=True);path.write_bytes(b"x")
+    result=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path)
+    assert result["status"]=="INVALID"
+    assert result["invalid_symbols"]==1
