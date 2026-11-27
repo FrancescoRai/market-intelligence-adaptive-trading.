@@ -80,10 +80,16 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
                 skipped.append({"decision_id": decision_id, "reason": "REFERENCE_NOT_AVAILABLE_AT_DECISION"})
                 continue
 
-        rows = bars_by_timeframe.get(timeframe, [])
+        if timeframe not in bars_by_timeframe:
+            skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_UNAVAILABLE"})
+            continue
+        rows = bars_by_timeframe[timeframe]
         normalized_bars = []
         if not isinstance(rows, list):
             skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_INVALID"})
+            continue
+        if not rows:
+            skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_EMPTY"})
             continue
         for row in rows:
             if not isinstance(row, dict):
