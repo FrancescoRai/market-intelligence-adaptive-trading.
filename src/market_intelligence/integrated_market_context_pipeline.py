@@ -127,6 +127,10 @@ def build_integrated_market_context(
                     processed[tf].iloc[-1]["time"].isoformat()
                     if not processed[tf].empty else None
                 ),
+                "latest_available_at": (
+                    processed[tf].iloc[-1]["available_at"].isoformat()
+                    if not processed[tf].empty else None
+                ),
                 "latest_regime": (
                     timeframe_contexts[tf].iloc[-1].get("regime")
                     if not timeframe_contexts[tf].empty else "UNKNOWN"
