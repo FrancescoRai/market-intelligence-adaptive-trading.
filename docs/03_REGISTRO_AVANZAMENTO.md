@@ -4476,3 +4476,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test aggiunti per bundle completo, snapshot ricevuti dopo il cutoff, identità conto incoerente, snapshot stale, proposta futura e mismatch strumento. Test NON ESEGUITI.
 - Commit: 1077b36b999900bfa750095168fbf8157e46a170, 5f3b2de399f13e1a19d8c71c25da8cafe759ae75, 2b2da7c0d8cee5ca11883e0b95cdfb4e645f2a48.
 - Nessuna autorizzazione di esecuzione, invio ordini o trading live.
+
+
+## Consolidamento runtime — decision memory traceability
+- Risolto un errore bloccante nel bridge di Decision Memory: validazione degli ID evidence usava `re` senza import.
+- Il bridge evita ora associazioni forecast quando lo scenario selezionato non è risolto nel bundle; riferimenti forecast associati esplicitamente allo scenario/timeframe e stato scenario mancante visibile.
+- Aggiunta regressione test per scenario non presente e associazione forecast falsamente implicita; test non eseguiti.
+- Validazione locale e runtime PC ancora differite; execution, order submission e live trading restano disabilitati.
