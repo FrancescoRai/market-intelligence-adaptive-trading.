@@ -3835,3 +3835,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Test contrattuali aggiunti; non eseguiti. Doc `docs/314_315_RETROSPECTIVE_SKILL_REVIEW.md`.
 - Commits: 9b86e86 (skill review), 17b54ac (counterfactual), c865b1c (tests), 7b304ae (doc).
 - Limite: primitives non ancora collegate all'episodic memory, forecast archive o CLI. Descrittive, non causal learning/optimization. Ordini/live restano disabilitati.
+
+
+## 2026-11-27 — A316 Local Ollama Reasoner Adapter
+- Implementato `ollama_reasoner_adapter.py`: invocation HTTP Ollama loopback-only, JSON response, temperature 0, parse e validation claims/scenario evidence IDs; provider unavailable/invalid JSON/rejected validation esplicitamente fail-closed.
+- Test adapter aggiunti (non eseguiti), doc `docs/316_LOCAL_REASONER_OLLAMA_ADAPTER.md`.
+- Commits: adapter 6fda218; test 6570f93; doc dc7d2db.
+- Non verificato su Ollama locale reale; il ciclo offline non invoca ancora questo adapter e evidence-ID extraction/wiring restano da completare. Nessuna autorizzazione di esecuzione/live.
