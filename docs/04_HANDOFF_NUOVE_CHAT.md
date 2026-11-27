@@ -3808,3 +3808,8 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - A327 descriptive macro-event windows: configurable intervals and return summaries, visibility cutoff, no causal inference.
 - Tests written but NOT RUN; no feed integration or local runtime validation yet.
 - Next: integrate observation contract into existing provider ingestion/Parquet review without disrupting CLI; build instrument/source registry mappings and macro-event outcome persistence; then comprehensive audit, reproducible local installation, smoke-test and paper/shadow gates.
+
+
+## 2026-11-27 — Static syntax audit corrections
+- Static inspection found and corrected a malformed dictionary expression in `scenario_trigger_monitor.py` and a broken newline literal in `_persist` within `offline_intelligence_cycle.py`.
+- Corrections published to main. They have NOT been runtime-tested; this is a targeted source-level correction, not a full validation.
