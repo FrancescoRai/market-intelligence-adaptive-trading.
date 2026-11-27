@@ -16,7 +16,8 @@ from .conditional_forecast_engine import build_conditional_forecasts
 from .scenario_forecast_linkage import link_scenarios_to_forecasts
 from .shadow_abstention_guard import apply_shadow_abstention_guard
 from .scenario_outcome_attribution import attribute_scenario_outcomes
-from .scenario_attribution_cohorts import summarize_scenario_attribution\nfrom .scenario_selection_audit import audit_scenario_selection\nfrom .scenario_regime_cohorts import summarize_regime_cohorts
+from .scenario_attribution_cohorts import summarize_scenario_attribution
+from .scenario_selection_audit import audit_scenario_selection\nfrom .scenario_regime_cohorts import summarize_regime_cohorts
 from .data_quality_veto import evaluate_data_quality_veto
 from .context_review_bridge import review_context_scenario_bundle
 from .settings import settings
@@ -151,7 +152,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,forecasts,lifecycle_by_scenario,as_of=cutoff)
     scenario_outcome_attribution=attribute_scenario_outcomes(scenarios,bars_by_tf,as_of=cutoff)
-    scenario_attribution_cohorts=summarize_scenario_attribution(scenario_outcome_attribution)\n    regime_label=vision.get("dominant_regime_label",vision.get("regime_label"))\n    scenario_regime_cohorts=summarize_regime_cohorts(scenario_outcome_attribution,regime_by_timeframe={tf:regime_label for tf in timeframes})
+    scenario_attribution_cohorts=summarize_scenario_attribution(scenario_outcome_attribution)
+    regime_label=vision.get("dominant_regime_label",vision.get("regime_label"))\n    scenario_regime_cohorts=summarize_regime_cohorts(scenario_outcome_attribution,regime_by_timeframe={tf:regime_label for tf in timeframes})
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
