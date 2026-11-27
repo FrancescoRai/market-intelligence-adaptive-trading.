@@ -39,6 +39,9 @@ from .methodology_evidence_coverage import assess_methodology_evidence
 from .portfolio_risk_guard import evaluate_portfolio_risk
 from .portfolio_stress_simulation import stress_portfolio
 from .runtime_input_preflight import inspect_runtime_bars
+from .decision_outcome_attribution import attribute_shadow_decisions
+from .decision_feedback_summary import summarize_decision_feedback
+from .decision_error_taxonomy import classify_batch
 
 
 def _persist(root, payload, key):
@@ -189,7 +192,30 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     historical_decisions.sort(key=lambda x:(x.get("decision_at",""),x.get("decision_id","")),reverse=True)
     memory_history_summary["latest_decisions"]=[{"decision_id":x.get("decision_id"),"decision_at":x.get("decision_at"),"decision_type":x.get("decision_type"),"rationale":x.get("rationale"),"scenario_refs":x.get("scenario_refs",[])} for x in historical_decisions[:10]]
     memory_history_summary["read_only"]=True; memory_history_summary["learning_enabled"]=False; memory_history_summary["execution_authorized"]=False
-    descriptive_feedback={"schema_version":"historical-outcome-feedback/0.1.0","status":"OUTCOMES_NOT_LINKED","as_of":cutoff,"decision_count":len(historical_decisions),"mature_outcome_count":0,"learning_enabled":False,"interpretation":"NO_PERFORMANCE_CONCLUSION","limitations":["Decision history is read-only and currently not linked to mature decision outcome records in this cycle."]}
+    decision_outcome_attribution=attribute_shadow_decisions(historical_decisions,bars_by_tf,as_of=cutoff,horizons=(1,3,5))
+    decision_outcome_rows=decision_outcome_attribution.get("records",[])
+    decision_feedback_summary=summarize_decision_feedback(decision_outcome_rows,as_of=cutoff)
+    mature_decision_rows=[row for row in decision_outcome_rows if isinstance(row,dict) and row.get("status")=="MATURE"]
+    decision_error_taxonomy=classify_batch(mature_decision_rows,as_of=cutoff)
+    mature_decision_ids=sorted({str(row.get("decision_id")) for row in mature_decision_rows if row.get("decision_id")})
+    immature_decision_rows=[row for row in decision_outcome_rows if isinstance(row,dict) and row.get("status")=="IMMATURE"]
+    descriptive_feedback={
+        "schema_version":"historical-outcome-feedback/0.2.0",
+        "status":"OUTCOMES_AVAILABLE" if mature_decision_rows else "OUTCOMES_PENDING" if immature_decision_rows else "NO_EVALUABLE_DECISION_RECORDS",
+        "as_of":cutoff,
+        "decision_count":len(historical_decisions),
+        "evaluated_decision_count":len({str(row.get("decision_id")) for row in decision_outcome_rows if row.get("decision_id")}),
+        "mature_decision_count":len(mature_decision_ids),
+        "mature_observation_count":len(mature_decision_rows),
+        "immature_observation_count":len(immature_decision_rows),
+        "skipped_decision_count":len(decision_outcome_attribution.get("skipped",[])),
+        "learning_enabled":False,
+        "interpretation":"DESCRIPTIVE_MARKET_DIRECTION_ONLY",
+        "limitations":decision_outcome_attribution.get("limitations",[]),
+        "execution_authorized":False,
+        "order_submission_allowed":False,
+        "live_trading_enabled":False,
+    }
     # Decision-to-scenario feedback: deterministic read-only linkage using selected scenario refs and cutoff-filtered outcomes.
     outcome_by_scenario={}
     for outcome_row in scenario_outcome_attribution.get("results",[]):
@@ -212,10 +238,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
     gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.3.0","instrument":symbol,"as_of":cutoff,
         "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
-        "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
+        "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
