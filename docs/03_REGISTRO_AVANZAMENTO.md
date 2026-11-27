@@ -4269,3 +4269,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test aggiunti (non eseguiti): `tests/test_scenario_outcome_attribution.py`; documento `docs/387_SCENARIO_OUTCOME_ATTRIBUTION.md`.
 - Commit: `8c12753bb7e4285b72278fe048679ced97e8e23f`, `09f3f940ba0b1647bfa07fadbe30ba3dd3214944`, `1ce163b5f5aedad0d635a6abe87bd8c7a02cfc52`; runtime `e6d019981265850035a7e81356ae9c97959b3c25`.
 - Limiti: non modella costi, fill o profitability; nessuna autorizzazione. PC/test non eseguiti.
+
+
+## 2026-11-27 — A388 Scenario Attribution Cohorts
+- Creato `scenario_attribution_cohorts.py`: aggregazione per timeframe/orizzonte/direzione, conteggio campioni, rate descrittivo e intervallo Wilson 95% mostrato solo quando campione >=20.
+- Integrato nel runtime shadow packet e nella percezione locale, accanto all'attribuzione A387.
+- Test (non eseguiti): `tests/test_scenario_attribution_cohorts.py`; docs `docs/388_SCENARIO_ATTRIBUTION_COHORTS.md`.
+- Commit: `4733fd43487c957ef383b65d3ce78d603a79cbc7`, `bd7085c2979032abbd556659be7cf524723d2969`, `e14c8b8c70a650e6bedc6ec872e982a9a0773996`; runtime `560f3ad9827a36b8fac60224697ecf9ee5e2e5d8`.
+- Wilson intervals e cohort restano descrittivi e non correggono dipendenza, selection bias, costi o non-stazionarietà. PC/test non eseguiti.
