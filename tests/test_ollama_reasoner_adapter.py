@@ -21,8 +21,8 @@ def test_provider_json_validates_claim_refs():
 def test_unknown_evidence_rejected():
  answer={"claims":[{"classification":"FORECAST","evidence_ids":["fake"]}],"scenarios":[]}
  payload={"response":json.dumps(answer)}
- with patch("market_intelligence.ollama_reasoner_adapter.urlopen") as u:
-  u.return_value.__enter__.return_value.read.return_value=json.dumps(payload).encode()
+ with patch("market_intelligence.ollama_reasoner_adapter.build_opener") as u:
+  u.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps(payload).encode()
   out=invoke_local_reasoner(packet(),model="test",evidence_ids=set())
  assert out["status"]=="REJECTED_VALIDATION"
 
@@ -52,4 +52,14 @@ def test_provider_response_rejects_duplicate_keys_and_nan():
  for raw in ('{"response":"{}","response":"{}"}','{"response":"NaN"}'):
   with patch("market_intelligence.ollama_reasoner_adapter.build_opener") as opener:
    opener.return_value.open.return_value.__enter__.return_value.read.return_value=raw.encode()
-   assert invoke_local_reasoner(packet(),model="qwen")["status"]=="INVALID_PROVIDER_ENVELOPE" or invoke_local_reasoner(packet(),model="qwen")["status"]=="INVALID_REASONER_JSON"
+   result=invoke_local_reasoner(packet(),model="qwen")
+   assert result["status"] in {"INVALID_PROVIDER_ENVELOPE","INVALID_REASONER_JSON"}
+
+
+def test_local_reasoner_disables_environment_proxy_handler():
+ from market_intelligence.ollama_reasoner_adapter import ProxyHandler
+ with patch("market_intelligence.ollama_reasoner_adapter.build_opener") as opener:
+  opener.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps({"response":json.dumps({"claims":[],"scenarios":[]})}).encode()
+  invoke_local_reasoner(packet(),model="qwen")
+  args=opener.call_args.args
+  assert any(isinstance(handler,ProxyHandler) for handler in args)
