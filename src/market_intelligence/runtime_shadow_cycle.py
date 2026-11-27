@@ -177,7 +177,12 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
     add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
 
-    if decision.get("classification")=="TRADE_CANDIDATE": add("CANDIDATE_RISK",risk_review.get("status"),detail=risk_review.get("reason_codes",[]))
+    if decision.get("classification")=="TRADE_CANDIDATE":
+        risk_status=risk_review.get("status")
+        # A trade candidate must not be reported as merely incomplete when
+        # risk inputs are absent, malformed, or fail to establish shadow admission.
+        normalized_risk_gate="PASS_FOR_SHADOW_REVIEW" if risk_status=="PASS_FOR_SHADOW_REVIEW" else "BLOCKED"
+        add("CANDIDATE_RISK",normalized_risk_gate,detail={"risk_status":risk_status,"reason_codes":risk_review.get("reason_codes",[]),"fail_closed":True})
     else: add("CANDIDATE_RISK","NOT_APPLICABLE",detail="decision is not a trade candidate")
     add("PORTFOLIO_RISK",portfolio_guard.get("status"),detail=portfolio_guard.get("blockers",[]))
     add("PORTFOLIO_STRESS",portfolio_stress.get("status"),detail=portfolio_stress.get("blockers",[]))
