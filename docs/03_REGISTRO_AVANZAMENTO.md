@@ -3910,3 +3910,12 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - A332 `evidence_conflict_resolver.py`: explicit contradictory claims; no majority voting.
 - Tests authored for these modules, **NOT RUN**. No claim of integration/runtime validation.
 - Docs 328–332 published.
+
+
+## 2026-11-27 — A333 Gate hardening
+- Audit statico dei gate A328/A330 ha rilevato che freshness threshold mancante defaultava a zero, rendendo il comportamento dipendente da configurazione implicita; il portfolio gate accettava numeri non finiti e validava parzialmente exposure/limiti.
+- Aggiornati `data_freshness_gate.py` e `portfolio_risk_gate.py` (schema 0.1.1): threshold required/finite/non-negative, NaN/Infinity/bool rejection, range risk fraction, mapping/exposure/limit validation, fail-closed; flags order/execution false.
+- Test aggiunti per threshold assente/invalido, future data, NaN/Infinity/boolean, exposures e range. Test authored — NOT RUN.
+- Documento `docs/333_GATE_HARDENING_FRESHNESS_PORTFOLIO_RISK.md`.
+- Commit source/test/doc: 9dcd9f0d, fead6f4f, 39c41d8f, 2fae2d0f, 41ac073e.
+- Limite: componenti ancora non collegati/verificati end-to-end; test non eseguiti, MT5/runtime non verificato, live trading non autorizzato.
