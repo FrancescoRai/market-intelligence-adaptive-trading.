@@ -73,3 +73,19 @@ def test_malformed_swing_timestamps_are_ignored():
  data=context();data["timeframes"]["H1"]["confirmed_swings"]=[{"event_type":"SWING_HIGH","price":1.2,"available_at":"bad timestamp"}]
  result=evaluate_market_evidence(data)
  assert result["timeframes"][0]["status"]=="AVAILABLE"
+
+
+def test_quantitative_evidence_factors_contribute_and_are_exposed():
+    data=context()
+    row=data["timeframes"]["H1"]["features"][0]
+    row.update({"close_vs_ema_20":0.01,"close_vs_ema_50":0.02,"rsi_14":65,
+                "macd_histogram":0.0002,"atr_14":0.001,"close_zscore_20":1.2,
+                "bollinger_width_20":0.02,"bollinger_percent_b_20":0.8,
+                "close_vs_rolling_vwap_20":0.01,"volume_zscore_20":2.0,
+                "volume_ratio":1.5,"obv":100})
+    result=evaluate_market_evidence(data)
+    factors={f["factor"] for tf in result["timeframes"] for f in tf["evidence"]}
+    assert {"EMA_RELATIVE_POSITION","RSI_MOMENTUM","MACD_ATR_NORMALIZED",
+            "PRICE_ZSCORE_CONTEXT","BOLLINGER_CONTEXT",
+            "ROLLING_VWAP_RELATIVE_POSITION","VOLUME_ACTIVITY"}.issubset(factors)
+    assert -1<=result["directional_evidence_score"]<=1
