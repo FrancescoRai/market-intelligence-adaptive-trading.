@@ -33,7 +33,7 @@ def build_embedding_index(records, *, model, endpoint="http://127.0.0.1:11434/ap
         item["embedding"]=vector;items.append(item)
     payload={"schema_version":"local-embedding-index/0.1.0","embedding_model":model,"record_count":len(items),"skipped_count":skipped,"records":items,"endpoint_mode":"LOOPBACK_ONLY","execution_authorized":False}
     payload["index_hash"]=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
-    target=Path(index_path);target.parent.mkdir(parents=True,exist_ok=True);encoded=json.dumps(payload,indent=2,ensure_ascii=False)+"\\n"
+    target=Path(index_path);target.parent.mkdir(parents=True,exist_ok=True);encoded=json.dumps(payload,indent=2,ensure_ascii=False)+"\n"
     if target.exists(): raise FileExistsError("embedding index destination already exists; choose a new path")
     target.write_text(encoded,encoding="utf-8")
     return {"status":"INDEXED","record_count":len(items),"skipped_count":skipped,"index_hash":payload["index_hash"],"index_path":str(target)}
