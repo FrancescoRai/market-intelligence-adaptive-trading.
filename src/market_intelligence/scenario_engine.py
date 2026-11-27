@@ -75,11 +75,14 @@ def evaluate_scenarios(evidence_graph, definitions):
             normalized["_tf"]=_timeframe(evidence_graph["timeframe"])
         nodes.append(normalized)
     results=[]
+    definition_ids=set()
     for definition in definitions:
         if not isinstance(definition,dict): raise ValueError("scenario definition must be object")
         d=dict(definition)
         sid=d.get("scenario_id")
         if not isinstance(sid,str) or not sid.strip(): raise ValueError("scenario_id required")
+        if sid in definition_ids: raise ValueError("duplicate scenario_id in evaluation definitions")
+        definition_ids.add(sid)
         if d.get("instrument") and str(d["instrument"]).upper()!=instrument: raise ValueError("scenario instrument mismatch")
         direction=d.get("hypothesis")
         if not isinstance(direction,str) or direction.upper() not in {"BULLISH","BEARISH","NEUTRAL","CONDITIONAL"}: raise ValueError("invalid hypothesis")
