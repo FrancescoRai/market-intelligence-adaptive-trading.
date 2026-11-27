@@ -56,3 +56,20 @@ def test_engine_chooses_latest_causal_feature_not_array_last():
     row=next(x for x in result["timeframes"] if x["timeframe"]=="H1")
     assert row["status"]=="AVAILABLE"
     assert row["evidence"][0]["factor"]=="TREND_DIRECTION"
+
+
+def test_short_momentum_uses_causal_features_only():
+ data=context(); rows=[]
+ for i,price in enumerate([1.0,1.01,1.02,1.03]):
+  rows.append({"time":f"2026-11-27T0{i}:00:00Z","available_at":f"2026-11-27T0{i+1}:00:00Z","close":price,"regime":"RANGE","close_location_in_range":.5,"atr_14":.02})
+ data["as_of"]="2026-11-27T05:00:00Z";data["timeframes"]={"H1":{"features":rows,"confirmed_swings":[]}}
+ base=evaluate_market_evidence(data,as_of="2026-11-27T05:00:00Z")
+ rows.append({"time":"2026-11-27T05:00:00Z","available_at":"2026-11-27T06:00:00Z","close":9.0,"regime":"TREND","directional_efficiency":1.0,"close_location_in_range":1.0,"atr_14":.02})
+ future=evaluate_market_evidence(data,as_of="2026-11-27T05:00:00Z")
+ assert base["timeframes"][0]["score"]==future["timeframes"][0]["score"]
+
+
+def test_malformed_swing_timestamps_are_ignored():
+ data=context();data["timeframes"]["H1"]["confirmed_swings"]=[{"event_type":"SWING_HIGH","price":1.2,"available_at":"bad timestamp"}]
+ result=evaluate_market_evidence(data)
+ assert result["timeframes"][0]["status"]=="AVAILABLE"
