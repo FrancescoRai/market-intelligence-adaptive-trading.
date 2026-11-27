@@ -4443,3 +4443,14 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Copertura di regressione aggiunta per bundle di evidenze non ordinati, esclusione delle osservazioni future e distinzione unavailable/empty/immature. Test NON ESEGUITI.
 - Commit: b77e0ad1030bdabe83978d2f6d7664282d6df1a2, 5aa932ca8bc7b7f5c41d205b4d6babc99483d32d, f81e09885673945a52205403c0d32e4550a0a12c, ca2089e0f3bbf94c5cdbbe34eeac76b19f011c11.
 - Tutti i flag di esecuzione restano false.
+
+
+## 2026-11-27 — Ricerca locale integrata nella Decision Memory
+- La ricerca locale dei documenti è stata anticipata nel runtime: viene eseguita dopo la costruzione degli scenari e prima della persistenza della decisione, così le fonti effettivamente recuperate possono essere registrate insieme alla valutazione che le ha consultate.
+- Il retriever accetta esclusivamente record con `available_at` esplicito, ISO timezone-aware e non successivo al cutoff, oltre a `document_id` e almeno un riferimento verificabile alla pagina, alla citazione o all'evidence ID. `processed_at`/timestamp di ingestione non viene più usato come sostituto dell'effettiva disponibilità informativa.
+- Ogni record recuperato riceve un ID deterministico compatibile con Decision Memory (riutilizza gli ID espliciti validi; altrimenti calcola un ID hash stabile dalla provenienza e dal contenuto). Payload JSON non finiti/non serializzabili vengono scartati e contabilizzati.
+- Il runtime combina le prove metodologiche fornite dal chiamante con i documenti locali recuperati; usa il set risultante per la copertura metodologica e lo passa al bridge Decision Memory. I riferimenti conservano metodologia/tipo, sorgente/famiglia, bias, forza, documento/pagine e timestamp, senza copiare o attribuire causalità non dimostrata al testo.
+- La percezione locale riceve gli estratti recuperati e il digest include anche i contatori delle esclusioni per timestamp/provenienza. I documenti senza data di disponibilità affidabile restano esclusi dalla ricostruzione storica.
+- Test aggiunti per recupero con timestamp valido, esclusione dei documenti futuri, timestamp ingest-only, provenienza mancante e ordine retrieval→coverage→Decision Memory. Test NON ESEGUITI.
+- Commit: bf00032feb597cd4b7e1187969818ea94f283966, 4b87fc4f7ce5dc81758f706f4ac2ce79525fad68, b5d11dfb3907d707a8efbe91e7e3ca8192ab073e, 3d65bbee74c1acb8a6ddc499701fd4c9f6633f3f, 12ca50cda2bc0f8e8d3213f5b2b32b5c5572693c, a57a1dbb4c93d1b6c6b94f78b768e23adf598ab8, 40596b3803075d3c51dacf585a254a38edb655e5.
+- Execution authorization, order submission e live trading restano disabilitati.
