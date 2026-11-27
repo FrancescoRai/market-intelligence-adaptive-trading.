@@ -4071,3 +4071,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Due regression test aggiunti per simulare verification INVALID e write exception. Test authored, NOT RUN.
 - Source commit d70d5d15370f4a71e510af1c26a7f74bb5909d1f; test commit 01c8e3d2dcb652afb801464e9668b3ebefe59056.
 - Review-only, execution flags disabled.
+
+
+## A359 — Outcome tracker timeframe fail-closed
+- Trovato crash path nell'outcome tracker: timeframe forecast non mappato poteva generare KeyError nella selezione delle barre future.
+- Ora restituisce esplicitamente UNSUPPORTED_TIMEFRAME e prosegue senza crash.
+- Test regression aggiunto; authored, NOT RUN. Source commit ae88b616a9bb8148dfef47a5003075ef36b22849; test commit 235e96f1099e620ba755254fd378e19f121e6dcf.
