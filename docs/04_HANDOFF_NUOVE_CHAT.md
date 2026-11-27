@@ -3791,3 +3791,7 @@ Sono presenti due primitive nuove: review descrittiva degli outcome raggruppabil
 
 
 A319 next: build PDF/OCR provenance extraction pipeline, source-page chunk indexing and review queues; ingest cards from available corpus with document hashes; integrate retrieval into offline packet and local reasoner. Keep extracted text unreviewed until explicit review status and citations are grounded.
+
+
+## Handoff A320
+Priorità immediate: eseguire localmente compile/import/test runner, verificare firma e contract wiring A320; installare pypdf e indicare cartella corpus, processare tutti i PDF effettivamente disponibili; OCR per queue e review manuale grounded pagina; integrare forecast frozen/episodic no-trade e feed reali. A320 extraction/retrieval è authored ma NOT runtime verified.
