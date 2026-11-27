@@ -3827,3 +3827,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Runtime non validato. Reasoner non invocato; feed/options/GEX/Fed/news acquisition restano gaps. Ordini e live disabilitati.
 
 A313 follow-up static repair: newline separator artifacts in offline-cycle integration were corrected in commit 9950345ae6fe0a71008b7d29cb5a417b5c2a7a36; runtime/tests remain unverified.
+
+
+## 2026-11-27 — A314/A315 Retrospective methodology learning journal
+- Aggiunti `forecast_skill_review.py`: aggregazione descrittiva di outcome forecast valutati per metodologia/timeframe e cutoff, con esclusione di records futuri/malformed e denominatore esplicito.
+- Aggiunto `counterfactual_methodology_review.py`: validatore temporalmente rigoroso per review retrospettive di sessioni NO-TRADE e metodologie alternative; evaluation end non può superare as-of, cutoff non dopo evaluation end.
+- Test contrattuali aggiunti; non eseguiti. Doc `docs/314_315_RETROSPECTIVE_SKILL_REVIEW.md`.
+- Commits: 9b86e86 (skill review), 17b54ac (counterfactual), c865b1c (tests), 7b304ae (doc).
+- Limite: primitives non ancora collegate all'episodic memory, forecast archive o CLI. Descrittive, non causal learning/optimization. Ordini/live restano disabilitati.
