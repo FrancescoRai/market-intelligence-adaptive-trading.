@@ -3819,3 +3819,9 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Source capability registry, fail-closed data readiness gate and hash-stamped decision audit packet added with tests/docs (tests NOT RUN).
 - Macro-event-study cutoff now filters both observed_at and available_at against cutoff; source readback confirms patch publication, but runtime validation remains pending.
 - Next: provider/Parquet integration, portfolio-risk and data coverage diagnostics, then broad static audit and local validation plan.
+
+
+## 2026-11-27 — A328–A332 checkpoint
+- Freshness gate, decision packet validator, portfolio budget primitive, source checklist and conflict exposer committed.
+- Tests authored only; NOT RUN. These are standalone primitives, not yet integrated end-to-end or operational risk controls.
+- Prioritize wiring and test execution before declaring completeness. Preserve live execution disabled.
