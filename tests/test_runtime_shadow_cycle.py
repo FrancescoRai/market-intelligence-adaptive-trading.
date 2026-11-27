@@ -298,10 +298,10 @@ def test_runtime_post_persistence_gate_conflict_suppresses_final_candidate():
 def test_runtime_portfolio_snapshot_timestamp_requires_timezone_and_cutoff():
     from market_intelligence.runtime_shadow_cycle import _validate_runtime_snapshot_timestamp
     cutoff="2026-11-28T12:00:00Z"
-    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00Z",as_of=cutoff,label="PORTFOLIO")["status"]=="PASS"
-    assert _validate_runtime_snapshot_timestamp("2026-11-28T13:00:00Z",as_of=cutoff,label="PORTFOLIO")["reason"]=="PORTFOLIO_SNAPSHOT_AFTER_CUTOFF"
-    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00",as_of=cutoff,label="PORTFOLIO")["reason"]=="PORTFOLIO_TIMESTAMP_INVALID"
-    assert _validate_runtime_snapshot_timestamp(None,as_of=cutoff,label="PORTFOLIO")["status"]=="NOT_RUN"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00Z",as_of=cutoff,label="PORTFOLIO",max_age_seconds=7200)["status"]=="PASS"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T13:00:00Z",as_of=cutoff,label="PORTFOLIO",max_age_seconds=7200)["reason"]=="PORTFOLIO_SNAPSHOT_AFTER_CUTOFF"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00",as_of=cutoff,label="PORTFOLIO",max_age_seconds=7200)["reason"]=="PORTFOLIO_TIMESTAMP_INVALID"
+    assert _validate_runtime_snapshot_timestamp(None,as_of=cutoff,label="PORTFOLIO",max_age_seconds=7200)["status"]=="NOT_RUN"
 
 
 def test_runtime_portfolio_and_stress_snapshots_are_required_before_gate_pass():
@@ -394,3 +394,15 @@ def test_forecast_template_bridge_does_not_persist_when_selected_scenario_is_abs
     result=_persist_configured_forecast_template(instrument="EURUSD",cutoff="2026-11-28T12:00:00Z",scenarios={"candidates":[]},decision={"classification":"DEFER"},lifecycle_by_scenario={},templates=[],quality_status="PASS",freshness_status="PASS",event_status="PASS")
     assert result["status"]=="NOT_APPLICABLE"
     assert result["records"]==[]
+
+
+def test_runtime_snapshot_requires_explicit_positive_source_freshness_policy():
+    from market_intelligence.runtime_shadow_cycle import _validate_runtime_snapshot_timestamp
+    cutoff="2026-11-28T12:00:00Z"
+    stamp="2026-11-28T11:00:00Z"
+    missing=_validate_runtime_snapshot_timestamp(stamp,as_of=cutoff,label="PORTFOLIO")
+    assert missing["status"]=="NOT_RUN"
+    assert missing["reason"]=="PORTFOLIO_MAX_AGE_POLICY_NOT_CONFIGURED"
+    stale=_validate_runtime_snapshot_timestamp(stamp,as_of=cutoff,label="PORTFOLIO",max_age_seconds=1800)
+    assert stale["status"]=="BLOCKED"
+    assert stale["reason"]=="PORTFOLIO_SNAPSHOT_STALE"
