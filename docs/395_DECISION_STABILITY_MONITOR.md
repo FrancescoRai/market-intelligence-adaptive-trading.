@@ -1,0 +1,2 @@
+# A395 — Decision Stability Monitor
+Tracks recent directional bias snapshots and detects consecutive directional flips, plus descriptive window conflict counts. Cutoff-filtered; does not suppress or change decisions. Tests authored, not run.
