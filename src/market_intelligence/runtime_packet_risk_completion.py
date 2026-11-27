@@ -26,12 +26,12 @@ def run_packet_risk_completion(*, packet_path, snapshot_path, controls_path, arc
         return {**base,"status":"BLOCKED","reason_codes":["PACKET_CANONICALIZATION_FAILURE"],"error_type":type(exc).__name__}
     if actual!=claimed:
         return {**base,"status":"BLOCKED","reason_codes":["PACKET_HASH_MISMATCH"]}
+    decision=packet.get("decision_assessment")
+    if not isinstance(decision,dict) or decision.get("classification")!="TRADE_CANDIDATE":
+        return {**base,"status":"BLOCKED","reason_codes":["PACKET_DECISION_NOT_CANDIDATE"]}
     completion=audit_runtime_packet(packet)
     if completion.get("status")!="REVIEW_COMPLETE":
         return {**base,"status":"BLOCKED","reason_codes":["PACKET_COMPLETION_AUDIT_INCOMPLETE"],"completion_audit":completion}
-    decision=packet.get("decision_assessment")
-    if not isinstance(decision,dict) or decision.get("classification")!="TRADE_CANDIDATE":
-        return {**base,"status":"BLOCKED","reason_codes":["PACKET_DECISION_NOT_CANDIDATE"],"completion_audit":completion}
     review=review_snapshot_with_explicit_config(snapshot_path=snapshot_path,controls_path=controls_path,decision=decision,expected_account_scope=account_scope)
     review["packet_hash"]=packet.get("packet_hash")
     review["packet_completion_status"]=completion.get("status")
