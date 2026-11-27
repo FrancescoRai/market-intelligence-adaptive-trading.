@@ -4516,3 +4516,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test scritti ma **non eseguiti**, per la direttiva PC-validation.
 - File: `src/market_intelligence/runtime_shadow_cycle.py`, `tests/test_runtime_shadow_cycle.py`, registro.
 - Verifica runtime/backtest/MT5: non eseguita.
+
+
+## 2026-11-27 — Candidate portfolio admission gates
+- Consolidato il gate shadow per i candidati: `TRADE_CANDIDATE` richiede sia `PORTFOLIO_RISK=PASS` sia `PORTFOLIO_STRESS=PASS`; `NOT_RUN`, `INCOMPLETE`, input assenti o status non-PASS producono blocco di gate.
+- Per classificazioni non candidate, portfolio guard e stress restano diagnostici/non bloccanti nel riepilogo, senza alterare la decisione di mercato.
+- Aggiunte regressioni per candidato senza snapshot/stress e per non-candidate che non devono essere bloccati da tali gate.
+- Test non eseguiti. Nessun runtime, backtest, MT5 o trading live.
