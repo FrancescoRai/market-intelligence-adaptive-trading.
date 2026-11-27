@@ -293,3 +293,21 @@ def test_runtime_post_persistence_gate_conflict_suppresses_final_candidate():
     assert "post_persist_admission_blocked=" in source
     assert '"persistence_consistency":"BLOCKED"' in source
     assert '"final_gate_blockers":gate_summary.get("blockers",[])' in source
+
+
+def test_runtime_portfolio_snapshot_timestamp_requires_timezone_and_cutoff():
+    from market_intelligence.runtime_shadow_cycle import _validate_runtime_snapshot_timestamp
+    cutoff="2026-11-28T12:00:00Z"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00Z",as_of=cutoff,label="PORTFOLIO")["status"]=="PASS"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T13:00:00Z",as_of=cutoff,label="PORTFOLIO")["reason"]=="PORTFOLIO_SNAPSHOT_AFTER_CUTOFF"
+    assert _validate_runtime_snapshot_timestamp("2026-11-28T11:00:00",as_of=cutoff,label="PORTFOLIO")["reason"]=="PORTFOLIO_TIMESTAMP_INVALID"
+    assert _validate_runtime_snapshot_timestamp(None,as_of=cutoff,label="PORTFOLIO")["status"]=="NOT_RUN"
+
+
+def test_runtime_portfolio_and_stress_snapshots_are_required_before_gate_pass():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    assert "portfolio_snapshot_validation=_validate_runtime_snapshot_timestamp(portfolio_observed_at" in source
+    assert "portfolio_stress_validation=_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at" in source
+    assert "portfolio_positions is not None and portfolio_snapshot_validation[\"status\"]==\"PASS\"" in source
+    assert "portfolio_stress_scenarios is not None and portfolio_stress_validation[\"status\"]==\"PASS\"" in source
