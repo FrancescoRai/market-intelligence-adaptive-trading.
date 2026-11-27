@@ -21,7 +21,7 @@ def _utc(value):
 
 def _stable_evidence_id(item, document_id):
     explicit = item.get("evidence_id") or item.get("ref_id")
-    if isinstance(explicit, str) and explicit.strip():
+    if isinstance(explicit, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", explicit.strip()):
         return explicit.strip()
     identity = {
         "document_id": document_id,
@@ -45,6 +45,7 @@ def retrieve_local_knowledge(query, *, root, limit=12, as_of=None):
         "invalid_timestamp": 0,
         "future_available_at": 0,
         "missing_document_provenance": 0,
+        "invalid_json_payload": 0,
     }
     cutoff = _utc(as_of) if as_of is not None else None
     if not root.exists():
@@ -93,6 +94,12 @@ def retrieve_local_knowledge(query, *, root, limit=12, as_of=None):
                 continue
             if page_start is None and page_end is None and not item.get("source_quote_hash") and not item.get("evidence_id") and not item.get("ref_id"):
                 excluded["missing_document_provenance"] += 1
+                continue
+
+            try:
+                json.dumps(item, ensure_ascii=False, allow_nan=False)
+            except (TypeError, ValueError, OverflowError):
+                excluded["invalid_json_payload"] += 1
                 continue
 
             excerpt = str(item.get("text", item.get("content", "")))
