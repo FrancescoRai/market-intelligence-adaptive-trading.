@@ -61,7 +61,7 @@ def test_agent_bundle_preserves_source_methodology_and_decision_gate_context():
     assert result["cycle_gate_summary"]==runtime_packet["cycle_gate_summary"]
     assert result["decision_memory"]==runtime_packet["decision_memory"]
     assert result["market_decision"]==runtime_packet["market_decision_assessment"]
-    assert result["schema_version"]=="local-agent-perception/0.5.0"
+    assert result["schema_version"]=="local-agent-perception/0.7.0"
     assert result["execution_authorized"] is False
 
 
