@@ -22,6 +22,8 @@ def evaluate_data_quality_veto(context:dict,*,required_timeframes:tuple[str,...]
         q=quality.get(tf)
         if not isinstance(q,dict) or q.get("accepted") is not True:
             blockers.append("QUALITY_NOT_ACCEPTED:"+tf)
+        elif q.get("warnings"):
+            warnings.append("OHLC_QUALITY_REQUIRES_REVIEW:"+tf)
         report=continuity.get(tf)
         if not isinstance(report,dict):
             blockers.append("CONTINUITY_REPORT_MISSING:"+tf)
