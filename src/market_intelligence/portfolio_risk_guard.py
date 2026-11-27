@@ -9,7 +9,7 @@ def evaluate_portfolio_risk(*,positions,account_equity,as_of,limits):
  try:eq=float(account_equity)
  except (TypeError,ValueError):eq=float("nan")
  blockers=[];warnings=[];parsed=[];gross=net=0.0;symbol_gross={}
- if not math.isfinite(eq) or eq<=0:blockers.append("INVALID_EQUITY")
+ if isinstance(account_equity,bool) or not math.isfinite(eq) or eq<=0:blockers.append("INVALID_EQUITY")\n if not isinstance(limits,dict):blockers.append("LIMITS_NOT_MAPPING");limits={}
  if not isinstance(positions,list):blockers.append("POSITIONS_NOT_LIST");positions=[]
  for i,p in enumerate(positions):
   try:
@@ -21,14 +21,14 @@ def evaluate_portfolio_risk(*,positions,account_equity,as_of,limits):
  max_gross=limits.get("max_gross_notional_equity_multiple");max_net=limits.get("max_net_notional_equity_multiple");max_risk=limits.get("max_open_risk_equity_fraction");max_symbol=limits.get("max_symbol_gross_equity_multiple")
  for key,value in [("max_gross_notional_equity_multiple",max_gross),("max_net_notional_equity_multiple",max_net),("max_open_risk_equity_fraction",max_risk),("max_symbol_gross_equity_multiple",max_symbol)]:
   if value is not None:
-   try:v=float(value)
+   try:\n    if isinstance(value,bool):raise ValueError()\n    v=float(value)
    except Exception:v=float("nan")
    if not math.isfinite(v) or v<0:blockers.append("INVALID_LIMIT:"+key)
  totalrisk=sum(x["risk_amount"] for x in parsed)
  if eq>0:
-  if max_gross is not None and gross/eq>float(max_gross):blockers.append("GROSS_EXPOSURE_LIMIT")
-  if max_net is not None and abs(net)/eq>float(max_net):blockers.append("NET_EXPOSURE_LIMIT")
-  if max_risk is not None and totalrisk/eq>float(max_risk):blockers.append("OPEN_RISK_LIMIT")
+  if max_gross is not None and isinstance(max_gross,(int,float)) and not isinstance(max_gross,bool) and math.isfinite(float(max_gross)) and gross/eq>float(max_gross):blockers.append("GROSS_EXPOSURE_LIMIT")
+  if max_net is not None and isinstance(max_net,(int,float)) and not isinstance(max_net,bool) and math.isfinite(float(max_net)) and abs(net)/eq>float(max_net):blockers.append("NET_EXPOSURE_LIMIT")
+  if max_risk is not None and isinstance(max_risk,(int,float)) and not isinstance(max_risk,bool) and math.isfinite(float(max_risk)) and totalrisk/eq>float(max_risk):blockers.append("OPEN_RISK_LIMIT")
   if max_symbol is not None:
    for sym,amt in symbol_gross.items():
     if amt/eq>float(max_symbol):blockers.append("SYMBOL_EXPOSURE_LIMIT:"+sym)
