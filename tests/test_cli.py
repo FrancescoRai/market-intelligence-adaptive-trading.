@@ -705,3 +705,11 @@ def test_intelligence_audit_cli_rejects_nonpositive_sample():
     args = argparse.Namespace(symbol="EURUSD", as_of=None, scenario_evaluations=None,
         min_forecast_sample=0, output=None)
     assert cmd_intelligence_audit_suite(args) == 1
+
+
+def test_runtime_shadow_cycle_cli_command_is_registered():
+    source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
+    source = source_path.read_text(encoding="utf-8")
+    assert 'sub.add_parser("runtime-shadow-cycle"' in source
+    assert "def cmd_runtime_shadow_cycle" in source
+    assert "run_runtime_shadow_cycle(symbol=args.symbol" in source
