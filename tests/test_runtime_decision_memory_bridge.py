@@ -26,16 +26,24 @@ def test_persist_no_trade_assessment_and_idempotency():
         assert second["status"]=="RECORDED_AND_READ_BACK"
 
 
-def test_selected_decision_persists_matching_timeframe_forecast_refs():
+def test_conditional_forecast_envelopes_are_analysis_refs_not_ledger_refs():
     cutoff="2026-01-01T12:00:00Z"
     assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-forecast-refs-123","instrument":"EURUSD","selected_scenario_id":"SC-test","rationale":"Selected scenario"}
     scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-test","timeframe":"H1"}]}
     context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
-    forecasts={"forecasts":[{"forecast_id":"FC-H1-a","timeframe":"H1"},{"forecast_id":"FC-M15-b","timeframe":"M15"}]}
+    forecasts={"forecasts":[
+        {"forecast_id":"FC-H1-a","timeframe":"H1","issued_at":cutoff,"available_at":"2026-01-01T11:00:00Z","calibration_status":"NOT_CALIBRATED"},
+        {"forecast_id":"FC-M15-b","timeframe":"M15","issued_at":cutoff,"available_at":"2026-01-01T11:00:00Z"},
+        {"forecast_id":"FC-H1-future","timeframe":"H1","issued_at":"2026-01-01T13:00:00Z","available_at":"2026-01-01T11:00:00Z"},
+        {"forecast_id":"FC-H1-no-source-time","timeframe":"H1","issued_at":cutoff},
+    ]}
     with TemporaryDirectory() as root:
         result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
-        refs=result["record"]["forecast_refs"]
-        assert refs==[{"forecast_id":"FC-H1-a","timeframe":"H1","scenario_id":"SC-test"}]
+        assert result["record"]["forecast_refs"]==[]
+        refs=result["record"]["analysis_refs"]
+        assert [x["ref_id"] for x in refs]==["FC-H1-a"]
+        assert refs[0]["reference_type"]=="DETERMINISTIC_CONDITIONAL_RANGE_ENVELOPE"
+        assert refs[0]["scenario_id"]=="SC-test"
 
 
 def test_blocked_candidate_risk_is_persisted_as_defer():
@@ -94,7 +102,8 @@ def test_replay_does_not_overwrite_prior_immutable_decision_when_risk_changes():
             root,assessment,**common,
             risk_review={"status":"BLOCKED","reason_codes":["RISK_INPUTS_NOT_SUPPLIED"],"execution_authorized":False,"order_submission_allowed":False},
         )
-        assert first["record"]["decision_type"]=="TRADE_CANDIDATE"
+        assert first["record"]["decision_type"]=="DEFER"
+        assert first["record"]["risk_assessment"]["status"]=="BLOCKED"
         assert changed["status"]=="IMMUTABLE_RECORD_CONFLICT"
         assert changed["current_risk_review_persisted"] is False
         assert changed["record"]["risk_assessment"]["status"]=="NOT_ASSESSED"
@@ -174,3 +183,31 @@ def test_missing_selected_scenario_does_not_create_false_forecast_association():
         result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
         assert result["record"]["forecast_refs"]==[]
         assert result["record"]["scenario_refs"]==[{"scenario_id":"SC-absent","status":"SELECTED_REFERENCE_MISSING"}]
+
+
+def test_missing_candidate_risk_review_cannot_persist_as_trade_candidate():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-missing-risk-123","instrument":"EURUSD","selected_scenario_id":"SC-missing-risk","direction":"BULLISH","rationale":"Market candidate"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-missing-risk","timeframe":"H1"}]}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context={"instrument":"EURUSD","bundle_hash":"ctx"},evidence={"evidence_hash":"ev","conflicts":[]})
+        assert result["record"]["decision_type"]=="DEFER"
+        assert result["record"]["decision_source_classification"]=="TRADE_CANDIDATE"
+        assert result["record"]["risk_assessment"]["status"]=="BLOCKED"
+        assert result["record"]["risk_assessment"]["reason_codes"]==["RISK_REVIEW_NOT_SUPPLIED"]
+
+
+def test_gate_blocked_market_candidate_is_persisted_as_defer_with_original_context():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"DEFER","market_classification":"TRADE_CANDIDATE","market_direction":"BULLISH","market_selected_scenario_id":"SC-original","market_decision_hash":"market-hash","as_of":cutoff,"decision_id":"DEC-admission-block-1","instrument":"EURUSD","admission_assessment":{"status":"BLOCKED","blockers":["PORTFOLIO_RISK"],"candidate_admission":"BLOCKED"},"rationale":"Candidate deferred"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-original","timeframe":"H1","regime":"TREND"}]}
+    risk={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False,"reason_codes":[],"risk_review":{"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","blocked_components":[]}},"bridge":{"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"adapter_blockers":[],"risk_completeness_review":{"status":"PASS"},"bridge":{"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False}}}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context={"instrument":"EURUSD","bundle_hash":"ctx"},evidence={"evidence_hash":"ev","conflicts":[]},risk_review=risk)
+        record=result["record"]
+        assert record["decision_type"]=="DEFER"
+        assert record["decision_source_classification"]=="TRADE_CANDIDATE"
+        assert record["direction"]=="BULLISH"
+        assert record["scenario_refs"]==[{"scenario_id":"SC-original","status":"NOT_ADMITTED_GATE_BLOCKED","timeframe":"H1"}]
+        assert record["admission_assessment"]["blockers"]==["PORTFOLIO_RISK"]
+        assert record["risk_assessment"]["status"]=="ASSESSED"
