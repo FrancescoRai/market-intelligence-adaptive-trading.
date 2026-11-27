@@ -9,6 +9,8 @@ from .conditional_scenario_candidates import build_conditional_scenario_candidat
 from .market_thesis_synthesis import synthesize_market_thesis
 from .market_evidence_engine import evaluate_market_evidence
 from .scenario_prioritization_engine import prioritize_scenarios
+from .shadow_decision_engine import assess_market_decision
+from .scenario_lifecycle_engine import evaluate_scenario_lifecycle
 from .conditional_forecast_engine import build_conditional_forecasts
 from .data_quality_veto import evaluate_data_quality_veto
 from .context_review_bridge import review_context_scenario_bundle
@@ -45,10 +47,12 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)
     evidence=evaluate_market_evidence(context,thesis,scenarios,as_of=cutoff)
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
+    decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
+    lifecycle=[evaluate_scenario_lifecycle(s,frames.get(s.get("timeframe"),pd.DataFrame()).to_dict("records"),as_of=cutoff) for s in scenarios.get("candidates",[]) if s.get("trigger")]
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
-        "context":context,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"thesis":thesis,"market_evidence":evidence,
+        "context":context,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"quality_veto":veto,"review":review,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
