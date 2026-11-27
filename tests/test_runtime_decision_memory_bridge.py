@@ -113,3 +113,26 @@ def test_selected_scenario_persists_point_in_time_market_reference():
         assert record["reference_price"]==1.105
         assert record["reference_available_at"]=="2026-01-01T11:00:00Z"
         assert record["regime"]=="TREND"
+
+
+def test_decision_persists_only_causal_methodology_evidence_refs():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"NO_TRADE","as_of":cutoff,"decision_id":"DEC-method-evidence-1","instrument":"EURUSD","rationale":"No candidate"}
+    methodology_evidence=[
+        {"evidence_id":"WY-1","methodology":"WYCKOFF","type":"structure","source":"local_pdf","source_group":"PDF-WYCKOFF","bias":"BULLISH","strength":"MODERATE","available_at":"2026-01-01T10:00:00Z","document_id":"doc-1","page_start":10},
+        {"evidence_id":"ICT-1","methodology":"SMC_ICT","type":"liquidity_context","source":"local_pdf","source_group":"PDF-ICT","bias":"BEARISH","strength":"WEAK","available_at":"2026-01-01T13:00:00Z","document_id":"doc-2","page_start":20},
+        {"evidence_id":"bad id","methodology":"WYCKOFF","type":"structure","source":"local_pdf","bias":"BULLISH","available_at":"2026-01-01T10:00:00Z"},
+        {"evidence_id":"NO-TZ","methodology":"WYCKOFF","type":"structure","source":"local_pdf","bias":"BULLISH","available_at":"2026-01-01T10:00:00"},
+    ]
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(
+            root,assessment,scenario_bundle={"bundle_hash":"sb","candidates":[]},
+            context={"instrument":"EURUSD","bundle_hash":"ctx"},
+            evidence={"evidence_hash":"ev","conflicts":[]},
+            methodology_evidence=methodology_evidence,
+        )
+        refs=result["record"]["evidence_refs"]
+        assert [ref["ref_id"] for ref in refs]==["WY-1"]
+        assert refs[0]["methodology"]=="WYCKOFF"
+        assert refs[0]["decision_id"]=="DEC-method-evidence-1"
+        assert refs[0]["available_at"]=="2026-01-01T10:00:00Z"
