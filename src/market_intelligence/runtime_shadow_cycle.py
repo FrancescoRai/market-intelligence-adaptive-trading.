@@ -291,7 +291,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
             "source_quote_hash":item.get("source_quote_hash"),
             "description":item.get("title") or item.get("description") or "",
         })
-    supplied_methodology_evidence=methodology_evidence if isinstance(methodology_evidence,list) else []
+    supplied_methodology_evidence=[item for item in methodology_evidence if isinstance(item,dict)] if isinstance(methodology_evidence,list) else []
     combined_methodology_evidence=supplied_methodology_evidence+local_methodology_evidence
     methodology_coverage=assess_methodology_evidence(combined_methodology_evidence,as_of=cutoff)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
