@@ -4238,3 +4238,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Runtime calcola lifecycle prima del ranking e passa outcomes per integrazione diretta; packet/perception contengono ranking risultante.
 - Test regressione lifecycle/cutoff authored, NOT RUN. Doc `docs/383_LIFECYCLE_AWARE_SCENARIO_RANKING.md`.
 - Nessuna autorizzazione execution/live.
+
+
+## A384 — Decision engine lifecycle exclusion
+- Decision engine riceve lifecycle map e scarta scenari INVALIDATED, EXPIRED o ERROR dalla selezione direzionale; runtime sposta la valutazione decisionale dopo lifecycle.
+- Esposizione lifecycle status dello scenario selezionato nel decision packet.
+- Regression test authored NOT RUN; doc `docs/384_DECISION_LIFECYCLE_EXCLUSION.md`. Review-only, nessun ordine/live.
