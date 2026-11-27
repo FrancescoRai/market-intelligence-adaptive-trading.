@@ -1,31 +1,44 @@
-"""Closed-bar conditional scenario lifecycle tracking, descriptive and fail-closed."""
+"""Cutoff-aware scenario lifecycle: trigger, invalidation, expiry and event trace."""
 from __future__ import annotations
 import hashlib,json
-from datetime import datetime
+from datetime import datetime,timezone
 
-def _hash(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
-
+def _utc(v):
+ if not isinstance(v,str):raise ValueError("timestamp text required")
+ d=datetime.fromisoformat(v.replace("Z","+00:00"))
+ if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone required")
+ return d.astimezone(timezone.utc)
+def _hash(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+def _condition(rule,bar):
+ if not isinstance(rule,dict):return False
+ cond=rule.get("condition");level=rule.get("level")
+ if cond not in {"close_above","close_below","close_at_or_above","close_at_or_below"} or not isinstance(level,(int,float)):return False
+ close=float(bar["close"])
+ return {"close_above":close>level,"close_below":close<level,"close_at_or_above":close>=level,"close_at_or_below":close<=level}[cond]
 def evaluate_scenario_lifecycle(scenario,closed_bars,*,as_of):
-    if not isinstance(scenario,dict) or scenario.get("status")!="CONDITIONAL_ONLY":raise ValueError("only conditional candidates supported")
-    cutoff=datetime.fromisoformat(as_of.replace("Z","+00:00"))
-    if cutoff.tzinfo is None:raise ValueError("timezone-aware cutoff required")
-    eligible=[]
-    for bar in closed_bars:
-        t=datetime.fromisoformat(bar["time"].replace("Z","+00:00"))
-        if t.tzinfo is None:raise ValueError("bar timestamps require timezone")
-        if t<=cutoff:eligible.append((t,bar))
-    eligible.sort(key=lambda x:x[0])
-    trigger=scenario.get("trigger",{}); condition=trigger.get("condition");level=trigger.get("level")
-    status="AWAITING_TRIGGER";trigger_time=None;trigger_price=None
-    if condition in {"close_above","close_below"} and isinstance(level,(int,float)):
-        for t,b in eligible:
-            try:close=float(b["close"])
-            except (KeyError,TypeError,ValueError):continue
-            if condition=="close_above" and close>level or condition=="close_below" and close<level:
-                status="CONDITION_MET";trigger_time=t.isoformat();trigger_price=close;break
-    elif condition=="await_new_confirmed_evidence":
-        status="AWAITING_CONFIRMATION"
-    else:
-        status="UNSUPPORTED_TRIGGER"; 
-    result={"schema_version":"scenario-lifecycle/0.1.0","scenario_id":scenario.get("scenario_id"),"instrument":scenario.get("instrument"),"as_of":cutoff.isoformat(),"status":status,"trigger_condition":condition,"trigger_level":level,"trigger_observed_at":trigger_time,"trigger_observed_close":trigger_price,"eligible_closed_bar_count":len(eligible),"lifecycle_events":[{"event":"TRIGGER_OBSERVED","occurred_at":trigger_time,"close":trigger_price}] if trigger_time else [],"limitations":["Lifecycle evaluates only supported closed-bar trigger semantics; no intrabar path or execution is simulated.","Scenario invalidation, expiry and full lifecycle transitions are not yet implemented.","Condition confirmation does not authorize execution."]}
-    result["lifecycle_hash"]=_hash(result);return result
+ if not isinstance(scenario,dict) or scenario.get("status")!="CONDITIONAL_ONLY":raise ValueError("only conditional scenarios supported")
+ cutoff=_utc(as_of);eligible=[]
+ for bar in closed_bars:
+  t=_utc(bar.get("time"))
+  if t<=cutoff:eligible.append((t,bar))
+ eligible.sort(key=lambda x:x[0])
+ trigger=scenario.get("trigger",{});invalidation=scenario.get("invalidation")
+ expiry=scenario.get("expiry",{});trigger_condition=trigger.get("condition")
+ trigger_index=None;trigger_event=None;invalid_event=None;expired=False;state="AWAITING_TRIGGER"
+ for i,(t,b) in enumerate(eligible):
+  if trigger_index is None:
+   if trigger_condition=="await_new_confirmed_evidence":
+    state="AWAITING_CONFIRMATION"
+   elif _condition(trigger,b):
+    trigger_index=i;trigger_event={"event":"TRIGGER_OBSERVED","occurred_at":t.isoformat(),"close":float(b["close"])};state="ACTIVE_CONDITION"
+  if trigger_index is not None:
+   if _condition(invalidation,b):
+    invalid_event={"event":"INVALIDATION_OBSERVED","occurred_at":t.isoformat(),"close":float(b["close"])};state="INVALIDATED";break
+   max_bars=expiry.get("bars") if isinstance(expiry,dict) else None
+   if isinstance(max_bars,int) and max_bars>0 and i-trigger_index>=max_bars:
+    state="EXPIRED";expired=True;break
+ if state=="ACTIVE_CONDITION":state="CONDITION_MET"
+ elif state=="AWAITING_CONFIRMATION" and not eligible:state="AWAITING_CONFIRMATION"
+ events=[e for e in (trigger_event,invalid_event) if e]
+ payload={"schema_version":"scenario-lifecycle/0.2.0","scenario_id":scenario.get("scenario_id"),"instrument":scenario.get("instrument"),"as_of":cutoff.isoformat(),"status":state,"trigger_condition":trigger_condition,"trigger_level":trigger.get("level"),"invalidation_rule":invalidation,"expiry_rule":expiry,"trigger_observed_at":trigger_event.get("occurred_at") if trigger_event else None,"trigger_observed_close":trigger_event.get("close") if trigger_event else None,"invalidation_observed_at":invalid_event.get("occurred_at") if invalid_event else None,"eligible_closed_bar_count":len(eligible),"lifecycle_events":events,"limitations":["Only supplied closed bars at or before cutoff are evaluated.","Invalidation and expiry are evaluated only where explicit supported rules are supplied.","Lifecycle state does not authorize execution or simulate intrabar fills."]}
+ payload["lifecycle_hash"]=_hash(payload);return payload
