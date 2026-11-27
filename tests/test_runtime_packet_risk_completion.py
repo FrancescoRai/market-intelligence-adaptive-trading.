@@ -24,3 +24,32 @@ def test_bad_hash_blocked(tmp_path):
  p=tmp_path/"p.json";p.write_text(json.dumps(d))
  r=run_packet_risk_completion(packet_path=p,snapshot_path="missing",controls_path="missing",archive_dir=tmp_path/"a")
  assert r["reason_codes"]==["PACKET_HASH_MISMATCH"]
+
+
+def test_archive_verification_failure_returns_blocked(monkeypatch, tmp_path):
+    import market_intelligence.runtime_packet_risk_completion as module
+    monkeypatch.setattr(module, "audit_packet_pre_risk_readiness", lambda packet: {"status":"PRE_RISK_READY"})
+    monkeypatch.setattr(module, "audit_runtime_packet", lambda packet: {"status":"REVIEW_COMPLETE"})
+    monkeypatch.setattr(module, "review_snapshot_with_explicit_config", lambda **kwargs: {"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]})
+    monkeypatch.setattr(module, "persist_review_artifact", lambda *args, **kwargs: {"status":"PERSISTED_IMMUTABLE","path":"fake"})
+    monkeypatch.setattr(module, "verify_review_artifact", lambda path: {"status":"INVALID","reason_codes":["HASH_MISMATCH"]})
+    packet=seal({"decision_assessment":{"classification":"TRADE_CANDIDATE"},"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False})
+    p=tmp_path/"packet.json";p.write_text(json.dumps(packet))
+    result=run_packet_risk_completion(packet_path=p,snapshot_path="x",controls_path="y",archive_dir=tmp_path/"archive")
+    assert result["status"]=="BLOCKED"
+    assert "REVIEW_ARTIFACT_VERIFICATION_FAILURE" in result["reason_codes"]
+    assert result["workflow_status"]=="ARCHIVE_VERIFICATION_FAILED"
+
+
+def test_archive_persistence_exception_returns_blocked(monkeypatch, tmp_path):
+    import market_intelligence.runtime_packet_risk_completion as module
+    monkeypatch.setattr(module, "audit_packet_pre_risk_readiness", lambda packet: {"status":"PRE_RISK_READY"})
+    monkeypatch.setattr(module, "audit_runtime_packet", lambda packet: {"status":"REVIEW_COMPLETE"})
+    monkeypatch.setattr(module, "review_snapshot_with_explicit_config", lambda **kwargs: {"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]})
+    monkeypatch.setattr(module, "persist_review_artifact", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("write failure")))
+    packet=seal({"decision_assessment":{"classification":"TRADE_CANDIDATE"},"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False})
+    p=tmp_path/"packet.json";p.write_text(json.dumps(packet))
+    result=run_packet_risk_completion(packet_path=p,snapshot_path="x",controls_path="y",archive_dir=tmp_path/"archive")
+    assert result["status"]=="BLOCKED"
+    assert "REVIEW_ARTIFACT_PERSISTENCE_FAILURE" in result["reason_codes"]
+    assert result["workflow_status"]=="ARCHIVE_FAILED"
