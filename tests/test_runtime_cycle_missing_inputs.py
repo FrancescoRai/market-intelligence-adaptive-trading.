@@ -11,4 +11,4 @@ def test_methodology_gate_blocked_blocks_packet():
  d=base();d["methodology_coverage"]={"summary":{"covered":0,"conflicted":1,"insufficient":0},"methodologies":[{}]}
  r=_aggregate_cycle_gates(**d)
  assert r["status"]=="BLOCKED"
- assert "METHODOLOGY_COVERAGE" in r["blockers"]
+ assert "METHODOLOGY_CONFLICTS" in r["blockers"]
