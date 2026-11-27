@@ -3825,3 +3825,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc: `docs/58_A313_MARKET_INTELLIGENCE_BRAIN_FOUNDATION.md`.
 - Commits: modules 973eea10/af0329a7/1acaa4cb; integration 1441ab17 poi newline repair 1e4b13a6; tests 81c70083; doc 89079983.
 - Runtime non validato. Reasoner non invocato; feed/options/GEX/Fed/news acquisition restano gaps. Ordini e live disabilitati.
+
+A313 follow-up static repair: newline separator artifacts in offline-cycle integration were corrected in commit 9950345ae6fe0a71008b7d29cb5a417b5c2a7a36; runtime/tests remain unverified.
