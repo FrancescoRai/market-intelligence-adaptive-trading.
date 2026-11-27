@@ -33,9 +33,11 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
     calendar_source=None
     calendar_source_as_of=None
     calendar_complete=None
+    calendar_max_source_age_seconds=None
     if isinstance(events,dict):
         calendar_source=events.get("source")
         calendar_complete=events.get("complete")
+        calendar_max_source_age_seconds=events.get("max_source_age_seconds")
         raw_source_time=events.get("source_as_of")
         if raw_source_time is not None:
             try:
@@ -67,6 +69,10 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
     if not event_rows:
         if not calendar_source or calendar_source_as_of is None or calendar_source_as_of>cutoff or calendar_complete is not True:
             excluded.append({"reason":"EMPTY_CALENDAR_WITHOUT_VALID_SNAPSHOT"})
+        if isinstance(calendar_max_source_age_seconds,bool) or not isinstance(calendar_max_source_age_seconds,int) or calendar_max_source_age_seconds<=0:
+            excluded.append({"reason":"MISSING_SOURCE_FRESHNESS_POLICY"})
+        elif calendar_source_as_of is not None and (cutoff-calendar_source_as_of).total_seconds()>calendar_max_source_age_seconds:
+            excluded.append({"reason":"STALE_CALENDAR_SOURCE_SNAPSHOT"})
     elif calendar_source_as_of is not None and calendar_source_as_of>cutoff:
         excluded.append({"reason":"FUTURE_CALENDAR_SOURCE_AS_OF"})
 
@@ -104,6 +110,14 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         if source_as_of>cutoff:
             excluded.append({"index":index,"event_id":event_id,"reason":"FUTURE_SOURCE_AS_OF"})
             continue
+        max_source_age=event.get("max_source_age_seconds",calendar_max_source_age_seconds)
+        if isinstance(max_source_age,bool) or not isinstance(max_source_age,int) or max_source_age<=0:
+            excluded.append({"index":index,"event_id":event_id,"reason":"MISSING_SOURCE_FRESHNESS_POLICY"})
+            continue
+        source_age_seconds=(cutoff-source_as_of).total_seconds()
+        if source_age_seconds>max_source_age:
+            excluded.append({"index":index,"event_id":event_id,"reason":"STALE_SOURCE_SNAPSHOT"})
+            continue
 
         minutes_until=(scheduled_at-cutoff).total_seconds()/60
         in_window=minutes_until<=pre_event_minutes and minutes_until>=-post_event_minutes
@@ -115,7 +129,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
             "event_id":event_id,"name":str(event.get("name","")),"scheduled_at":scheduled_at.isoformat(),
             "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":currencies,
             "source":source,"source_as_of":source_as_of.isoformat(),
-            "source_age_seconds":(cutoff-source_as_of).total_seconds(),"status":status,
+            "source_age_seconds":source_age_seconds,"max_source_age_seconds":max_source_age,"status":status,
             "window_applies":in_window and eligible,
         })
 
@@ -127,6 +141,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         "source":calendar_source,
         "source_as_of":calendar_source_as_of.isoformat() if calendar_source_as_of else None,
         "source_age_seconds":(cutoff-calendar_source_as_of).total_seconds() if calendar_source_as_of else None,
+        "max_source_age_seconds":calendar_max_source_age_seconds,
         "complete":calendar_complete,
         "event_count_received":len(event_rows),
         "explicit_snapshot_valid":explicit_snapshot_valid,
@@ -141,7 +156,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         "limitations":[
             "Calendar data must be supplied by caller and verified; no data is fetched.",
             "An empty list without provider, source_as_of and explicit completeness is unknown data, not a clean calendar.",
-            "The provider snapshot timestamp is checked against the information cutoff; maximum source age remains an external policy requirement.",
+            "Provider snapshot age must be below an explicit source-specific max_source_age_seconds policy; no universal stale threshold is invented.",
             "Instrument-to-event mapping is simplistic and requires explicit asset/currency coverage.",
             "A blocked event window is a review constraint, not a market forecast or order-control.",
             "No surprise, consensus, revision, or historical event-response model is included.",
