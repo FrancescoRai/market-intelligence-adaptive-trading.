@@ -1,0 +1,2 @@
+# A396 — Abstention Review
+Extracts shadow abstentions and records reason codes and availability of retrospective outcome fields. Does not estimate missed profit or counterfactual opportunity costs. Tests authored, not run.
