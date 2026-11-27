@@ -4435,3 +4435,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - `decision_analytics_engine` e `forecast_evaluation_engine` avevano già un proprio filtro `as_of`; il nuovo filtro rende coerente il resto del runtime.
 - Test aggiunti per timestamp con offset differente, record futuri e timestamp naive. Test NON ESEGUITI.
 - Commit: `d1d8517dcfbc0ca7d7bf1c475b6f26faaa82157e`, `fefc75619c0a8472b9c8b97257c212fdb6951dab`.
+
+
+### Addendum — Precisione del riferimento storico e classificazione dei dati outcome
+- La persistenza della decisione seleziona ora il riferimento prezzo con timestamp di disponibilità più recente tra tutte le evidenze valide entro il cutoff; l'ordine degli elementi nel bundle non altera più il riferimento salvato. Evidenze successive al cutoff o non timezone-aware restano escluse.
+- L'attribuzione outcome distingue ora l'assenza del timeframe (TIMEFRAME_BARS_UNAVAILABLE), il timeframe presente ma vuoto (TIMEFRAME_BARS_EMPTY) e un dataset presente con barre future confermate insufficienti (IMMATURE). Questa distinzione impedisce di confondere una mancanza di dati con un orizzonte non ancora maturato.
+- Copertura di regressione aggiunta per bundle di evidenze non ordinati, esclusione delle osservazioni future e distinzione unavailable/empty/immature. Test NON ESEGUITI.
+- Commit: b77e0ad1030bdabe83978d2f6d7664282d6df1a2, 5aa932ca8bc7b7f5c41d205b4d6babc99483d32d, f81e09885673945a52205403c0d32e4550a0a12c, ca2089e0f3bbf94c5cdbbe34eeac76b19f011c11.
+- Tutti i flag di esecuzione restano false.
