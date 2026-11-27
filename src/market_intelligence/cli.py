@@ -2771,7 +2771,7 @@ def cmd_intelligence_audit_suite(args: argparse.Namespace) -> int:
             as_of=args.as_of,
             min_forecast_sample=args.min_forecast_sample,
         )
-        encoded = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+        encoded = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         target = Path(args.output) if args.output else (
             settings.data_dir / "intelligence_audits" /
             "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol) /
