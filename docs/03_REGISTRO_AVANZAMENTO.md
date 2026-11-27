@@ -4493,3 +4493,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Commit: `c04cb3213f31d82d0c4e7c01c01953a13cd13a65`, `4cec094cdaa988dc66b98c552d5248d4e1a35b13`, correzione sintassi `6a05003a2b3be46dd02354c84cf0871b2d1f7183`.
 - Test NON ESEGUITI. Nessuna runtime validation. Nessuna esecuzione MT5.
 - Limite: il bridge continua a consumare snapshot caller-supplied; autenticazione indipendente, portfolio checks e wiring operativo completo restano fuori.
+
+
+## 2026-11-27 — Evidence Bundle temporal integrity hardening
+- Il dossier direzionale delle evidenze ora richiede timestamp timezone-aware per cutoff `as_of` e `available_at`; rifiuta timestamp naive invece di interpretarli implicitamente come UTC.
+- Regressioni statiche aggiunte per entrambi i casi.
+- Commit: `d67ca88a5f844c30694098509a2ea2952f0a6ca0`, `9d203ebbb4807752d908612dab74419ea7e320c8`.
+- Test NON ESEGUITI; nessuna validazione runtime. L'output rimane dossier evidence-only, senza scoring, probabilità o permessi.
