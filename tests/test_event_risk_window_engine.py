@@ -67,3 +67,9 @@ def test_event_source_without_explicit_freshness_policy_is_incomplete():
  result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
  assert result["excluded"][0]["reason"]=="MISSING_SOURCE_FRESHNESS_POLICY"
+
+
+def test_calendar_envelope_with_non_array_events_is_incomplete_not_crashing():
+ result=evaluate_event_risk({"source":"provider","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"complete":True,"events":{}},as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert "EVENT_ROWS_NOT_ARRAY" in [x["reason"] for x in result["excluded"]]
