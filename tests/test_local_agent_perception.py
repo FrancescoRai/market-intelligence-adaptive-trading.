@@ -63,3 +63,13 @@ def test_agent_bundle_preserves_source_methodology_and_decision_gate_context():
     assert result["market_decision"]==runtime_packet["market_decision_assessment"]
     assert result["schema_version"]=="local-agent-perception/0.5.0"
     assert result["execution_authorized"] is False
+
+
+def test_agent_bundle_includes_macro_and_global_context_domains():
+    runtime_packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","global_market_context":{"status":"AVAILABLE","coverage":{"available_domains":2}},"cross_domain_relationships":{"status":"AVAILABLE","observations":[{"relation_id":"r1"}]},"macro_context_status":{"status":"AVAILABLE","node_count":5},"macro_evidence_graph":{"scope":"US_MACRO_DAILY","nodes":[{"node_id":"n1"}]}}
+    result=build_local_agent_perception(runtime_packet=runtime_packet)
+    assert result["global_market_context"]==runtime_packet["global_market_context"]
+    assert result["cross_domain_relationships"]==runtime_packet["cross_domain_relationships"]
+    assert result["macro_context_status"]==runtime_packet["macro_context_status"]
+    assert result["macro_evidence_graph"]==runtime_packet["macro_evidence_graph"]
+    assert result["schema_version"]=="local-agent-perception/0.6.0"
