@@ -3855,3 +3855,10 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Quality pass now requires provenance/timestamp/schema/coverage.
 - Malformed scenario inputs fail closed; tests expanded (still not run).
 - Docs: docs/337_OFFLINE_GATE_COVERAGE_HARDENING.md. Continue with runtime baseline, real fixture execution, and downstream integration; do not create further isolated gates.
+
+
+## A338 — concrete runtime hardening
+- Shadow cycle now rejects naive cutoff, invalid symbol/timeframes, duplicate timeframe requests and normalizes aware cutoff to UTC before data reads.
+- Portfolio risk guard rejects malformed limits/equity and position structures fail-closed, prevents invalid values reaching numeric comparisons, and emits execution flags false.
+- Added focused regression tests; not run in this environment.
+- Continue with wider runtime pipeline contract verification, integration fixture execution and shadow-cycle wiring. No live execution.
