@@ -23,3 +23,23 @@ def test_future_rows_not_used():
     d["timeframes"]["H1"]["features"][0]["available_at"]="2026-11-27T13:00:00+00:00"
     r=build_conditional_forecasts(d,as_of="2026-11-27T12:00:00+00:00")
     assert r["forecast_count"]==0
+
+
+def test_unsorted_rows_select_latest_causal_feature():
+    d=sample()
+    older={"time":"2026-11-27T09:00:00+00:00","available_at":"2026-11-27T10:00:00+00:00","close":1.08,"atr_14":0.002,"regime":"OLD"}
+    newer={"time":"2026-11-27T11:00:00+00:00","available_at":"2026-11-27T11:30:00+00:00","close":1.12,"atr_14":0.003,"regime":"NEW"}
+    d["timeframes"]["H1"]["features"]=[newer,older]
+    r=build_conditional_forecasts(d,as_of="2026-11-27T12:00:00+00:00")
+    assert r["forecast_count"]==4
+    assert all(x["reference_price"]==1.12 and x["regime"]=="NEW" for x in r["forecasts"])
+
+
+def test_future_row_does_not_mask_latest_eligible_row():
+    d=sample()
+    eligible=d["timeframes"]["H1"]["features"][0]
+    future={"time":"2026-11-27T12:30:00+00:00","available_at":"2026-11-27T13:00:00+00:00","close":1.15,"atr_14":0.004}
+    d["timeframes"]["H1"]["features"]=[eligible,future]
+    r=build_conditional_forecasts(d,as_of="2026-11-27T12:00:00+00:00")
+    assert r["forecast_count"]==4
+    assert all(x["reference_price"]==1.10 for x in r["forecasts"])
