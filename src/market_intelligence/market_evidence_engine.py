@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+from .evidence_conflict_resolution import resolve_evidence_conflicts
 
 SCHEMA = "market-evidence/0.1.0"
 TIMEFRAME_WEIGHT = {"M5": 0.5, "M15": 0.75, "M30": 0.9, "H1": 1.0, "H4": 1.4, "D1": 1.8, "W1": 2.2, "MN1": 2.5}
@@ -227,5 +228,16 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
                         "Evidence factors are deliberately limited to currently available causal context fields.",
                         "No risk approval or execution authorization is produced."]
     }
+    # A source-balanced cross-timeframe view exposes disagreement without replacing
+    # the primary weighted evidence score.
+    conflict_records = [
+        {"source": item["timeframe"], "methodology": "TIMEFRAME_CONTEXT",
+         "timeframe": item["timeframe"], "score": item["score"],
+         "available_at": item["available_at"], "evidence_id": "TF:" + item["timeframe"]}
+        for item in per_tf if item.get("status") == "AVAILABLE" and item.get("available_at")
+    ]
+    result["source_balanced_conflict_resolution"] = resolve_evidence_conflicts(
+        conflict_records, as_of=cutoff.isoformat()
+    )
     result["evidence_hash"] = _hash(result)
     return result
