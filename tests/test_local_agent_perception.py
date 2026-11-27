@@ -72,4 +72,10 @@ def test_agent_bundle_includes_macro_and_global_context_domains():
     assert result["cross_domain_relationships"]==runtime_packet["cross_domain_relationships"]
     assert result["macro_context_status"]==runtime_packet["macro_context_status"]
     assert result["macro_evidence_graph"]==runtime_packet["macro_evidence_graph"]
-    assert result["schema_version"]=="local-agent-perception/0.6.0"
+    assert result["schema_version"]=="local-agent-perception/0.7.0"
+
+
+def test_local_agent_receives_forecast_ledger_status():
+ packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","forecast_ledger":{"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_123"}]}}
+ result=build_local_agent_perception(runtime_packet=packet)
+ assert result["forecast_ledger"]["status"]=="PERSISTED_AND_READ_BACK"
