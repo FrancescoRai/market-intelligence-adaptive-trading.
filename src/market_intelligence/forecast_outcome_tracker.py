@@ -1,6 +1,6 @@
 """Causal, closed-bar forecast outcome tracking for later forecast validation."""
 from __future__ import annotations
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib, json, math
 
 def _utc(v):
@@ -29,7 +29,7 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
   future=[];seen=set()
   for bar in bars:
    bt=_utc(bar.get("time"))
-   if bt>refdt and bt+__import__("datetime").timedelta(seconds=timeframe_seconds[tf])<=cutoff and bt not in seen:
+   if bt>refdt and bt+timedelta(seconds=timeframe_seconds[tf])<=cutoff and bt not in seen:
     seen.add(bt);future.append(bar)
   future.sort(key=lambda x:_utc(x["time"]))
   if len(future)<n:
