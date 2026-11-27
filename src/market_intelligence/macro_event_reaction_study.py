@@ -12,7 +12,7 @@ def study_event_windows(*,event,observations,windows,baseline=None,as_of):
  usable=[]
  for o in observations:
   t=_dt(o["available_at"])
-  if t<=cutoff and t<=cutoff:usable.append(o)
+  obs_time=_dt(o.get("observed_at",o["available_at"]))\n  if t<=cutoff and obs_time<=cutoff:usable.append(o)
  results=[]
  for window in windows:
   start=int(window["start_minutes"]);end=int(window["end_minutes"])
