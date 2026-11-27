@@ -176,7 +176,10 @@ class MT5Adapter:
         frame["timeframe"] = timeframe
         frame["source"] = SOURCE
         frame["broker_server"] = self.account_context().get("server")
-        frame = frame.sort_values("time").drop_duplicates(subset=["time"]).reset_index(drop=True)
+        if frame["time"].duplicated().any():
+            raise ValueError("MT5 feed returned duplicate bar timestamps; batch rejected before canonicalization")
+        if not frame["time"].is_monotonic_increasing:
+            raise ValueError("MT5 feed returned non-ascending bar timestamps; batch rejected before canonicalization")
         if incremental:
             # Re-fetch a small overlap so a just-updated last bar is reconciled safely.
             overlap_start = cursor - pd.Timedelta(seconds=2 * TIMEFRAME_SECONDS[timeframe])
