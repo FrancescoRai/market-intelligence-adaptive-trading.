@@ -3808,3 +3808,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc: `docs/56_A311_INTEGRATED_INTELLIGENCE_AUDIT_CLI.md`.
 - Commits: CLI d9db2a55c58ddb1b650a4b6a1c3bfbc284a4bab1; test a1551d1a1b434d007e6bdbcf69db7e7a0b63ce67; doc 30a11a1227d55eaca95607969b10d23bacbcb4d9.
 - Test/runtime non eseguiti. Live trading e ordini restano disabilitati.
+
+## 2026-11-27 — A312 Global Market Context Bridge
+- Creato aggregator point-in-time `global_market_context.py` per 11 domini (equities, rates, central banks, macro, options, positioning, intermarket, news/geopolitics, sentiment, commodities, crypto).
+- Envelope locale normalizzato, cutoff su `available_at`, provenance, issue reporting, missing-domain coverage, hash.
+- Collegato al ciclo `offline_intelligence_cycle`: contesto globale incluso e persistito nel packet.
+- Test aggiunti: cutoff post-as-of e archivio vuoto (non eseguiti).
+- Doc: docs/57_A312_GLOBAL_MARKET_CONTEXT_BRIDGE.md.
+- Commit: source b0ec3861; integration 42045366; tests c506bdec; docs 466a8963.
+- Non è feed acquisition né modello AI; restano provider, parsers specifici e reasoner. Ordini/live trading disabilitati.
