@@ -72,8 +72,16 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         # missing coverage remains visible as advisory metadata.
         mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS"
         add("METHODOLOGY_CONFLICTS",mc_status,detail=mc)
+    advisory={"scenario_candidates":len(scenarios.get("candidates",[])) if isinstance(scenarios,dict) else None,"scenario_lifecycle_evaluated":len(scenario_lifecycle) if isinstance(scenario_lifecycle,list) else None,"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
+    if isinstance(scenario_lifecycle,list):
+        for item in scenario_lifecycle:
+            state=str(item.get("status","UNKNOWN"))
+            advisory["scenario_lifecycle_states"][state]=advisory["scenario_lifecycle_states"].get(state,0)+1
+    if advisory["scenario_candidates"]==0: advisory["coverage_notes"].append("NO_SCENARIO_CANDIDATES")
+    if advisory["forecast_count"]==0: advisory["coverage_notes"].append("NO_CONDITIONAL_FORECASTS")
+    if not scenario_lifecycle: advisory["coverage_notes"].append("NO_LIFECYCLE_EVALUATIONS")
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
-    return {"schema_version":"runtime-cycle-gate-summary/0.1.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    return {"schema_version":"runtime-cycle-gate-summary/0.2.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
 def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()

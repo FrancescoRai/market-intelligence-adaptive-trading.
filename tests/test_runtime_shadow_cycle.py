@@ -30,3 +30,12 @@ def test_cycle_rejects_empty_symbol_before_data_access(tmp_path):
         assert "symbol" in str(exc)
     else:
         raise AssertionError("empty symbol must be rejected")
+
+
+def test_gate_advisory_coverage_counts():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    s=_aggregate_cycle_gates(veto={'status':'PASS','blockers':[]},freshness={'status':'PASS','blockers':[]},event_risk={'status':'NOT_APPLICABLE'},decision={'classification':'NO_TRADE'},risk_review={'status':'NOT_APPLICABLE'},portfolio_guard={'status':'NOT_RUN'},portfolio_stress={'status':'NOT_RUN'},evidence_ledger={'status':'SYNTHESIZED'},scenarios={'candidates':[{'scenario_id':'s'}]},scenario_lifecycle=[{'status':'AWAITING_TRIGGER'}],forecasts={'forecast_count':4},decision_memory={'status':'RECORDED'})
+    assert s['advisory_coverage']['scenario_candidates']==1
+    assert s['advisory_coverage']['forecast_count']==4
+    assert s['advisory_coverage']['scenario_lifecycle_states']['AWAITING_TRIGGER']==1
+    assert s['execution_authorized'] is False

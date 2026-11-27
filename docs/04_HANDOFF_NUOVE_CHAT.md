@@ -4009,3 +4009,7 @@ Partizioni date validate come date ISO reali; date impossibili segnalate. Test a
 
 ## A368
 Preflight report schema 0.3.0 con status aggregato, contatori per classificazione e invalid-symbol count. Test authored, not run.
+
+
+## A366
+Runtime gate summary con telemetria advisory separata: scenario candidates, lifecycle, forecasts, decision memory. Nessuna autorizzazione operativa; test non eseguiti.

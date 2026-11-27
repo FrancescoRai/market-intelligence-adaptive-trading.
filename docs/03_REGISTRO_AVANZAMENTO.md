@@ -4151,3 +4151,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A368 — Stato sintetico batch preflight
 - Preflight produce stato aggregate READY/INCOMPLETE/INVALID, contatori per stato e simboli con dati invalidi distinti. Schema report aggiornato 0.3.0; test aggiunti (non eseguiti).
+
+
+### A366 — Runtime cycle coverage telemetry
+- Gate summary ora espone coverage advisory per candidate scenarios, lifecycle states, conditional forecast count e decision-memory status; separata dai blocker e senza autorizzazioni. Test aggiunto (non eseguito).
