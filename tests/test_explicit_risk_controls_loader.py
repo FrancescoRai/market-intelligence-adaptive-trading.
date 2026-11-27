@@ -27,3 +27,10 @@ def test_approval_reference_mismatch(tmp_path):
  d=sample();d["approval_metadata"]["approval_reference"]="different"
  f=tmp_path/"risk.json";f.write_text(json.dumps(d))
  with pytest.raises(ValueError):load_explicit_risk_controls(f)
+
+
+def test_reject_invalid_side_and_limits(tmp_path):
+ d=sample();d['proposal']['side']='BUY';f=tmp_path/'risk.json';f.write_text(json.dumps(d))
+ with pytest.raises(ValueError):load_explicit_risk_controls(f)
+ d=sample();d['portfolio_exposure_policy']['max_open_positions']=0;f.write_text(json.dumps(d))
+ with pytest.raises(ValueError):load_explicit_risk_controls(f)
