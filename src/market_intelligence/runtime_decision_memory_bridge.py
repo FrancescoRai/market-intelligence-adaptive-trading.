@@ -208,7 +208,7 @@ def persist_shadow_assessment(
             continue
         forecast_id=persisted.get("forecast_id")
         if isinstance(forecast_id,str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",forecast_id):
-            forecast_refs.append({"forecast_id":forecast_id,"timeframe":timeframe,"scenario_id":selected})
+            forecast_refs.append({"forecast_id":forecast_id,"timeframe":selected_candidate.get("timeframe"),"scenario_id":selected})
     analysis_refs = []
     if selected and isinstance(selected_candidate, dict) and isinstance(forecasts, dict):
         timeframe = selected_candidate.get("timeframe")
