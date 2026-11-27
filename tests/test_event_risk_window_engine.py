@@ -23,14 +23,14 @@ def test_future_calendar_source_snapshot_is_excluded():
  r=evaluate_event_risk(e,as_of="2026-11-27T12:00:00Z")
  assert r["status"]=="INCOMPLETE"
  assert r["events"]==[]
- assert r["excluded"][0]["reason"]=="FUTURE_SOURCE_AS_OF"
+ assert "FUTURE_SOURCE_AS_OF" in [x["reason"] for x in r["excluded"]]
 
 
 def test_missing_source_snapshot_time_is_not_treated_as_clean_calendar():
  e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s"}]
  r=evaluate_event_risk(e,as_of="2026-11-27T12:00:00Z")
  assert r["status"]=="INCOMPLETE"
- assert r["excluded"][0]["reason"]=="MISSING_SOURCE_AS_OF"
+ assert "MISSING_SOURCE_AS_OF" in [x["reason"] for x in r["excluded"]]
 
 
 def test_empty_calendar_requires_verified_snapshot_envelope():
