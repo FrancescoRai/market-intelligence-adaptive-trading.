@@ -1,50 +1,173 @@
-"""Attribution of shadow decisions to forward market observations; descriptive only."""
+"""Attribution of immutable shadow decisions to later market observations; descriptive only."""
 from __future__ import annotations
-from datetime import datetime,timezone
-import hashlib,json,math
+from datetime import datetime, timezone
+import hashlib, json, math
 
-SCHEMA="decision-outcome-attribution/0.1.0"
-def _utc(v):
- d=datetime.fromisoformat(str(v).replace("Z","+00:00"))
- if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone-aware timestamp required")
- return d.astimezone(timezone.utc)
-def _hash(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
-def _finite(v):
- if isinstance(v,bool):return None
- try:n=float(v)
- except (TypeError,ValueError):return None
- return n if math.isfinite(n) else None
 
-def attribute_shadow_decisions(decisions,bars_by_timeframe,*,as_of,horizons=(1,3,5)):
- cutoff=_utc(as_of); records=[]; skipped=[]
- if not isinstance(decisions,list):raise ValueError("decisions must be list")
- for d in decisions:
-  if not isinstance(d,dict):continue
-  try:stamp=_utc(d.get("as_of"))
-  except Exception:skipped.append({"decision_id":d.get("decision_id"),"reason":"INVALID_DECISION_TIMESTAMP"});continue
-  if stamp>cutoff:skipped.append({"decision_id":d.get("decision_id"),"reason":"DECISION_AFTER_CUTOFF"});continue
-  cls=d.get("classification"); direction=d.get("direction")
-  tf=d.get("timeframe")
-  if not tf:skipped.append({"decision_id":d.get("decision_id"),"reason":"TIMEFRAME_UNAVAILABLE"});continue
-  rows=bars_by_timeframe.get(str(tf),[])
-  parsed=[]
-  for r in rows:
-   try:bt=_utc(r.get("time"))
-   except Exception:continue
-   if bt<=cutoff and bt>stamp:
-    close=_finite(r.get("close"))
-    if close is not None and close>0:parsed.append((bt,r,close))
-  parsed.sort(key=lambda x:x[0])
-  reference=_finite(d.get("reference_price"))
-  if reference is None or reference<=0:
-   skipped.append({"decision_id":d.get("decision_id"),"reason":"REFERENCE_PRICE_UNAVAILABLE"});continue
-  for h in horizons:
-   if not isinstance(h,int) or h<1:continue
-   if len(parsed)<h:
-    records.append({"decision_id":d.get("decision_id"),"decision_as_of":stamp.isoformat(),"classification":cls,"direction":direction,"timeframe":tf,"horizon_bars":h,"status":"IMMATURE","reference_price":reference,"observed_close":None,"directional_change_pct":None,"alignment":None})
-    continue
-   target=parsed[h-1][2]; change=(target-reference)/reference*100
-   align=(change>0 if direction=="BULLISH" else change<0 if direction=="BEARISH" else None)
-   records.append({"decision_id":d.get("decision_id"),"decision_as_of":stamp.isoformat(),"classification":cls,"direction":direction,"timeframe":tf,"horizon_bars":h,"status":"MATURE","reference_price":reference,"observed_close":target,"directional_change_pct":round(change,8),"alignment":align,"observed_at":parsed[h-1][0].isoformat(),"descriptive_only":True})
- payload={"schema_version":SCHEMA,"as_of":cutoff.isoformat(),"record_count":len(records),"records":records,"skipped":skipped,"limitations":["Decision classification is not a trade or fill.","Forward price observations do not model execution, fees, spread or slippage.","No causal performance or profitability claim; selection and dependence biases remain.","Only decisions with a valid explicit reference price are scored."],"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
- payload["attribution_hash"]=_hash(payload);return payload
+SCHEMA = "decision-outcome-attribution/0.2.0"
+
+
+def _utc(value):
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("timezone-aware timestamp required")
+    return parsed.astimezone(timezone.utc)
+
+
+def _hash(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _finite(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=(1, 3, 5)):
+    cutoff = _utc(as_of)
+    records = []
+    skipped = []
+    if not isinstance(decisions, list):
+        raise ValueError("decisions must be list")
+    if not isinstance(bars_by_timeframe, dict):
+        raise ValueError("bars_by_timeframe must be a mapping")
+
+    for decision in decisions:
+        if not isinstance(decision, dict):
+            continue
+        decision_id = decision.get("decision_id")
+        try:
+            stamp = _utc(decision.get("as_of") or decision.get("decision_at"))
+        except (TypeError, ValueError):
+            skipped.append({"decision_id": decision_id, "reason": "INVALID_DECISION_TIMESTAMP"})
+            continue
+        if stamp > cutoff:
+            skipped.append({"decision_id": decision_id, "reason": "DECISION_AFTER_CUTOFF"})
+            continue
+
+        classification = decision.get("decision_type") or decision.get("classification")
+        market_classification = (
+            decision.get("decision_source_classification")
+            or decision.get("market_classification")
+            or decision.get("classification")
+        )
+        direction = decision.get("direction")
+        timeframe = decision.get("timeframe")
+        if not isinstance(timeframe, str) or not timeframe.strip():
+            skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_UNAVAILABLE"})
+            continue
+
+        reference_price = _finite(decision.get("reference_price"))
+        if reference_price is None or reference_price <= 0:
+            skipped.append({"decision_id": decision_id, "reason": "REFERENCE_PRICE_UNAVAILABLE"})
+            continue
+
+        reference_available_at = decision.get("reference_available_at")
+        if reference_available_at is not None:
+            try:
+                reference_stamp = _utc(reference_available_at)
+            except (TypeError, ValueError):
+                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_TIMESTAMP_INVALID"})
+                continue
+            if reference_stamp > stamp:
+                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_NOT_AVAILABLE_AT_DECISION"})
+                continue
+
+        rows = bars_by_timeframe.get(timeframe, [])
+        parsed = []
+        if not isinstance(rows, list):
+            skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_INVALID"})
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            try:
+                bar_time = _utc(row.get("time"))
+            except (TypeError, ValueError):
+                continue
+            if bar_time <= stamp or bar_time > cutoff:
+                continue
+            close = _finite(row.get("close"))
+            if close is not None and close > 0:
+                parsed.append((bar_time, close))
+        parsed.sort(key=lambda item: item[0])
+
+        risk_assessment = decision.get("risk_assessment")
+        risk_status = risk_assessment.get("status") if isinstance(risk_assessment, dict) else "NOT_ASSESSED"
+        disagreements = decision.get("disagreements")
+        blockers = disagreements.get("blockers", []) if isinstance(disagreements, dict) else []
+        abstention_supported = (
+            classification in {"NO_TRADE", "DEFER", "BLOCKED", "WATCH", "REVIEW"}
+            and (risk_status == "BLOCKED" or bool(blockers))
+        )
+        common = {
+            "decision_id": decision_id,
+            "as_of": stamp.isoformat(),
+            "decision_as_of": stamp.isoformat(),
+            "classification": classification,
+            "market_classification": market_classification,
+            "direction": direction,
+            "timeframe": timeframe,
+            "regime": decision.get("regime") or "UNKNOWN",
+            "risk_assessment_status": risk_status,
+            "abstention_supported": abstention_supported,
+            "reference_price": reference_price,
+        }
+
+        for horizon in horizons:
+            if not isinstance(horizon, int) or isinstance(horizon, bool) or horizon < 1:
+                continue
+            if len(parsed) < horizon:
+                records.append({
+                    **common,
+                    "horizon_bars": horizon,
+                    "status": "IMMATURE",
+                    "observed_close": None,
+                    "directional_change_pct": None,
+                    "alignment": None,
+                })
+                continue
+            observed_at, observed_close = parsed[horizon - 1]
+            change = (observed_close - reference_price) / reference_price * 100
+            alignment = (
+                change > 0 if direction == "BULLISH"
+                else change < 0 if direction == "BEARISH"
+                else None
+            )
+            records.append({
+                **common,
+                "horizon_bars": horizon,
+                "status": "MATURE",
+                "observed_close": observed_close,
+                "directional_change_pct": round(change, 8),
+                "alignment": alignment,
+                "observed_at": observed_at.isoformat(),
+                "descriptive_only": True,
+            })
+
+    payload = {
+        "schema_version": SCHEMA,
+        "as_of": cutoff.isoformat(),
+        "record_count": len(records),
+        "records": records,
+        "skipped": skipped,
+        "limitations": [
+            "Decision classification is not a trade or fill.",
+            "Forward price observations do not model execution, fees, spread or slippage.",
+            "No causal performance or profitability claim; selection and dependence biases remain.",
+            "Only decision records with a valid explicit reference price and timeframe are scored.",
+            "Risk-deferred decisions remain DEFER and are not represented as executed trades.",
+        ],
+        "execution_authorized": False,
+        "order_submission_allowed": False,
+        "live_trading_enabled": False,
+    }
+    payload["attribution_hash"] = _hash(payload)
+    return payload
