@@ -69,7 +69,7 @@ def evaluate_offline_cycle_gates(*, context:dict, review:dict, scenarios:dict, l
           "schema_valid":bool(report.get("accepted") is True),
           "coverage_adequate":bool(context.get("timeframes",{}).get(tf,{}).get("visible_feature_rows",0)>0),
           "independent_source":False})
-    quality_pass=bool(quality_cards) and all(card.get("status")=="ASSESSED" and card.get("checks",{}).get("schema_valid") is True and card.get("checks",{}).get("timestamp_quality") is True for card in quality_cards.values())
+    quality_pass=bool(quality_cards) and all(card.get("status")=="ASSESSED" and all(card.get("checks",{}).get(k) is True for k in ("provenance_complete","timestamp_quality","schema_valid","coverage_adequate")) for card in quality_cards.values())
     lineage_ok=_lineage_integrity_passed(lineage_checks)
     scenario_pass=isinstance(scenarios,dict) and bool(scenarios.get("candidate_count",0)) and isinstance(scenarios.get("candidates"),list)
     risk={"status":"NOT_ASSESSED","passed":False,"reason":"Broker/account/portfolio risk snapshots and sizing inputs are not supplied by the offline review cycle."}
