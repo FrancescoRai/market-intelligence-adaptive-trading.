@@ -7,7 +7,7 @@ def _canonical(d):
  return json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)
 def validate_rule_card(card):
  if not isinstance(card,dict): raise ValueError("card must be object")
- out=dict(card);out["schema_version"]=SCHEMA
+ out=dict(card);out.pop("card_hash",None);out["schema_version"]=SCHEMA
  for k in ("card_id","methodology","title","source_document","source_sha256","source_location","definition","conditions","invalidation","limitations"):
   if not out.get(k): raise ValueError(f"{k} required")
  if not isinstance(out["conditions"],list) or not isinstance(out["invalidation"],list) or not isinstance(out["limitations"],list): raise ValueError("conditions/invalidation/limitations must be lists")
