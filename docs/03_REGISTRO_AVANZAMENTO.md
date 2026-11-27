@@ -4124,3 +4124,5 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Aggiunto `batch_data_preflight.py`, verifica filesystem-only delle partizioni Parquet per simbolo/timeframe, conteggi e report dei timeframe mancanti.
 - Collegato `runtime-shadow-batch --preflight-only`: controllo rapido senza eseguire cicli di intelligence.
 - Test fixture aggiunti; non eseguiti in questa sessione.
+
+- Test CLI aggiornato per il flag preflight-only.
