@@ -4313,3 +4313,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Labels are not forced where evidence is insufficient; no training or causal claims. Integration with persisted outcome records remains pending.
 - Tests authored NOT RUN; doc `docs/393_DECISION_ERROR_TAXONOMY.md`.
 - Execution/order/live remain disabled.
+
+
+## A394–A398 — Research Feedback & Monitoring Batch
+- A394: `decision_feedback_summary.py` groups mature/immature decision outcomes by classification, timeframe and regime; descriptive alignment summary. Tests NOT RUN; docs/394.
+- A395: `decision_stability_monitor.py` detects directional flips and recent-window conflicts. Monitoring only; does not modify decisions. Tests NOT RUN; docs/395.
+- A396: `abstention_review.py` extracts abstention classifications/reasons and outcome availability for retrospective review; no counterfactual estimates. Tests NOT RUN; docs/396.
+- A397: `market_context_transition_tracker.py` tracks chronological regime label transitions. Tests NOT RUN; docs/397.
+- A398: `evidence_source_reliability_ledger.py` preserves evidence-source provenance and quality flags cutoff-filtered; no adaptive weighting. Tests NOT RUN; docs/398.
+- Five test files authored, not executed. These components are modular utilities pending persistence-backed integration. Execution, order submission and live trading remain disabled.
