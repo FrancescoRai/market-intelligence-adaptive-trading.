@@ -24,7 +24,7 @@ def test_blocked_freshness_blocks_cycle():
     data=_base(); data["freshness"]={"status":"BLOCKED","blockers":["STALE:H1"]}
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "CONTEXT_FRESHNESS" in result["blockers"]]
+    assert "CONTEXT_FRESHNESS" in result["blockers"]
 
 
 def test_trade_candidate_requires_independent_candidate_risk_pass():
@@ -96,3 +96,53 @@ def test_forecast_and_memory_gate_present_outputs_pass():
     data=_base(); data["forecasts"]={"items":[{"forecast_id":"F1"}]}; data["decision_memory"]={"status":"RECORDED_AND_READ_BACK"}
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="REVIEW_ONLY_READY"
+
+
+def _candidate_gate_data():
+ data=_base()
+ data["decision"]={"classification":"TRADE_CANDIDATE","selected_scenario_id":"S1"}
+ data["risk_review"]={"status":"PASS_FOR_SHADOW_REVIEW"}
+ data["scenarios"]={"candidates":[{"scenario_id":"S1","timeframe":"H1"}]}
+ data["scenario_lifecycle"]=[{"scenario_id":"S1","status":"AWAITING_TRIGGER"}]
+ data["forecasts"]={"forecast_count":1,"forecasts":[{"forecast_id":"F1"}]}
+ data["scenario_forecast_linkage"]={"links":[{"scenario_id":"S1","association_count":1,"status":"LINKED"}]}
+ return data
+
+
+def test_candidate_admission_requires_selected_scenario_lifecycle_and_forecast_link():
+ data=_candidate_gate_data()
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="REVIEW_ONLY_READY"
+ assert result["candidate_admission"]=="REVIEW_ONLY"
+ data["scenario_forecast_linkage"]={"links":[]}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="BLOCKED"
+ assert "SCENARIO_FORECAST_LINKAGE" in result["blockers"]
+
+
+def test_candidate_admission_blocks_abstention_even_when_raw_risk_passes():
+ data=_candidate_gate_data()
+ data["decision"]["abstention_guard"]={"abstained":True,"reason_codes":["SCENARIO_LIFECYCLE_MISSING"],"original_classification":"TRADE_CANDIDATE","original_selected_scenario_id":"S1"}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="BLOCKED"
+ assert "SHADOW_ABSTENTION" in result["blockers"]
+
+
+def test_candidate_admission_blocks_quality_or_freshness_warnings():
+ data=_candidate_gate_data()
+ data["veto"]={"status":"PASS_WITH_WARNINGS","warnings":["CONTINUITY_REQUIRES_REVIEW"]}
+ assert "DATA_QUALITY" in _aggregate_cycle_gates(**data)["blockers"]
+ data=_candidate_gate_data()
+ data["freshness"]={"status":"PASS_WITH_WARNINGS","warnings":["AVAILABILITY_TIME_FALLBACK"]}
+ assert "CONTEXT_FRESHNESS" in _aggregate_cycle_gates(**data)["blockers"]
+
+
+def test_candidate_admission_blocks_incomplete_lifecycle_and_forecast_outputs():
+ data=_candidate_gate_data()
+ data["scenario_lifecycle"]=[]
+ data["forecasts"]={"forecast_count":0,"forecasts":[]}
+ data["scenario_forecast_linkage"]={"links":[]}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="BLOCKED"
+ assert "SCENARIO_LIFECYCLE" in result["blockers"]
+ assert "SCENARIO_FORECAST_LINKAGE" in result["blockers"]
