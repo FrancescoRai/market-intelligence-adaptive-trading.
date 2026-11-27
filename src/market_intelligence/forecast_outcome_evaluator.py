@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import hashlib, json
 from pathlib import Path
 import pandas as pd
-from .forecast_ledger import list_forecasts, load_outcomes
+from .forecast_ledger import list_forecasts, load_outcomes, record_outcome
 from .settings import settings
 from .mt5_adapter import _safe_symbol
 
@@ -70,3 +70,25 @@ def evaluate_forecast_thresholds(*, symbol:str, as_of:str|None=None, ledger_root
         outcome_id="oc_"+hashlib.sha256((f["forecast_id"]+"|"+observed+"|"+json.dumps(rule,sort_keys=True)).encode()).hexdigest()[:32]
         evaluated.append({"forecast_id":f["forecast_id"],"outcome_id":outcome_id,"outcome_status":outcome_status,"observed_at":observed,"evaluated_at":cutoff.isoformat(),"result":result,"evidence_refs":[{"evidence_id":"bar_"+hashlib.sha256((symbol+"|"+tf+"|"+observed).encode()).hexdigest()[:32],"available_at":observed}]})
     return {"schema_version":"forecast-threshold-review/0.1.0","instrument":symbol,"as_of":cutoff.isoformat(),"evaluated_candidates":evaluated,"pending":pending,"skipped":skipped,"status":"REVIEW_ONLY_NOT_PERSISTED","limitations":["Evaluation uses a frozen single threshold condition, not forecast profitability.","Last observed closed-bar availability is inferred using the next bar timestamp.","Candidate outcomes are not persisted automatically; inspect and explicitly record them."],"execution_authorized":False}
+
+
+def persist_evaluated_outcomes(*, candidates: list[dict], ledger_root=None):
+    """Persist explicit evaluator candidates as immutable outcomes; never auto-run."""
+    root=Path(ledger_root) if ledger_root is not None else settings.data_dir / "forecast_ledger"
+    if not isinstance(candidates,list):
+        raise ValueError("candidates must be a list")
+    persisted=[]
+    for candidate in candidates:
+        if not isinstance(candidate,dict):
+            raise ValueError("candidate must be an object")
+        required=("forecast_id","outcome_id","outcome_status","observed_at","evaluated_at","result","evidence_refs")
+        if any(field not in candidate for field in required):
+            raise ValueError("candidate missing required outcome fields")
+        outcome={"schema_version":"forecast-outcome/0.1.0",
+            "outcome_id":candidate["outcome_id"],"forecast_id":candidate["forecast_id"],
+            "outcome_status":candidate["outcome_status"],
+            "observed_at":candidate["observed_at"],"evaluated_at":candidate["evaluated_at"],
+            "result":candidate["result"],"evidence_refs":candidate["evidence_refs"]}
+        path=record_outcome(root,outcome)
+        persisted.append({"forecast_id":outcome["forecast_id"],"outcome_id":outcome["outcome_id"],"path":str(path),"status":"PERSISTED_IMMUTABLY"})
+    return {"status":"PERSISTED_IMMUTABLY","persisted":persisted,"execution_authorized":False}
