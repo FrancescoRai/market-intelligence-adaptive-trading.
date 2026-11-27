@@ -4261,3 +4261,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test aggiunti (non eseguiti): `tests/test_shadow_abstention_guard.py`; documentazione `docs/386_SHADOW_ABSTENTION_GUARD.md`.
 - Commit: `008a3845442bca5fe29fabe3fa3a3e04cca4e494`, `2648a2704ab5aa965c5b479ac471210ee9b8f629`, `22afb968bc5cbab36cf7738403f77ed31d139f33`; runtime `e8e9ef3ac08b6a8c11c16d4c5032f91bda31f239`.
 - Guard diagnostico/decisionale shadow; nessuna autorizzazione operativa. Test non eseguiti e PC non verificato.
+
+
+## 2026-11-27 — A387 Scenario Outcome Attribution
+- Creato `src/market_intelligence/scenario_outcome_attribution.py`: valutazione retrospettiva causale delle ipotesi direzionali su barre chiuse, per orizzonti configurabili, cutoff temporale e stratificazione timeframe/orizzonte/direzione.
+- Integrato nel runtime shadow cycle e nel payload di percezione.
+- Test aggiunti (non eseguiti): `tests/test_scenario_outcome_attribution.py`; documento `docs/387_SCENARIO_OUTCOME_ATTRIBUTION.md`.
+- Commit: `8c12753bb7e4285b72278fe048679ced97e8e23f`, `09f3f940ba0b1647bfa07fadbe30ba3dd3214944`, `1ce163b5f5aedad0d635a6abe87bd8c7a02cfc52`; runtime `e6d019981265850035a7e81356ae9c97959b3c25`.
+- Limiti: non modella costi, fill o profitability; nessuna autorizzazione. PC/test non eseguiti.
