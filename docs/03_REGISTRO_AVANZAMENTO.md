@@ -3773,3 +3773,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Direction-neutral range evidence, not profitability/MFE-MAE claim.
 - Regression test authored; execution pending.
 - Commit: source 5c1fbd066142c6d2f0b9b41abbd84e3c07c2ac08; test a634cc5f959fe1da58312acb8e121010f6fd21ca; doc 63f136ecc18aed586d844606adf3e9bcf37a52b9.
+
+## 2026-11-27 — Outcome review denominator and lifecycle rollups
+- Forecast outcome review reports unique forecast count (when contextual records are provided), top-level unique forecasts with outcomes, and outcome-status breakdown. Rates remain descriptive, not PnL or skill metrics.
+- Scenario lifecycle projection schema 0.3.0 adds explicit operational state counts: active/watch, unresolved expired, invalidated, data-insufficient, and not-yet-observed.
+- Regression tests authored for aggregation and lifecycle rollups; not run in this environment.
+- Commits: review d5505d2fbc2f505ca82e2d378a01473c2f34f225; test 581274b9e5e101ea2d281cb988ad014cb607165b; lifecycle 6e2d88643c79aed8a6cc85acff0ea7afef381727; lifecycle test 77595598494edcec01e15f226910af33d8316a5e.
