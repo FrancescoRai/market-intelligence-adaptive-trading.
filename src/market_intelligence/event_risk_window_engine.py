@@ -1,44 +1,138 @@
-"""Event-risk window evaluator for externally supplied economic/event calendars.
+"""Event-risk window evaluator for timestamped, provenance-bearing calendars.
 
-No calendar is fetched here. The caller must provide timestamped, provenance-bearing
-events. This module flags proximity and data quality; it does not predict impact.
+A genuinely empty calendar is accepted only when accompanied by an explicit,
+cutoff-valid provider snapshot. Missing calendar data is never interpreted as
+proof that no market events exist.
 """
 from __future__ import annotations
 from datetime import datetime,timezone
 import hashlib,json
-def _utc(v):
- d=datetime.fromisoformat(str(v).replace("Z","+00:00"))
- if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone required")
- return d.astimezone(timezone.utc)
-def _hash(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+
+def _utc(value):
+    if not isinstance(value,str) or not value.strip():
+        raise ValueError("timestamp text required")
+    parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("timezone required")
+    return parsed.astimezone(timezone.utc)
+
+
+def _hash(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+
 def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post_event_minutes=30,minimum_impact="HIGH"):
- cutoff=_utc(as_of);threshold={"LOW":1,"MEDIUM":2,"HIGH":3,"CRITICAL":4}.get(str(minimum_impact).upper())
- if threshold is None:raise ValueError("invalid minimum impact")
- if pre_event_minutes<0 or post_event_minutes<0:raise ValueError("windows must be nonnegative")
- rows=[];blockers=[];excluded=[]
- for i,e in enumerate(events or []):
-  if not isinstance(e,dict):excluded.append({"index":i,"reason":"NOT_OBJECT"});continue
-  eid=str(e.get("event_id") or "")
-  try:stamp=_utc(e.get("scheduled_at"))
-  except Exception:excluded.append({"index":i,"event_id":eid,"reason":"INVALID_EVENT_TIMESTAMP"});continue
-  impact=str(e.get("impact","UNKNOWN")).upper();rank={"LOW":1,"MEDIUM":2,"HIGH":3,"CRITICAL":4}.get(impact)
-  if rank is None:excluded.append({"index":i,"event_id":eid,"reason":"UNKNOWN_IMPACT"});continue
-  currencies=e.get("currencies") or e.get("affected_assets") or []
-  if instrument and currencies and str(instrument).upper() not in [str(x).upper() for x in currencies] and not any(str(instrument).upper().startswith(str(x).upper()) for x in currencies):continue
-  if not eid:excluded.append({"index":i,"reason":"MISSING_EVENT_ID"});continue
-  if not e.get("source"):excluded.append({"index":i,"event_id":eid,"reason":"MISSING_SOURCE_PROVENANCE"});continue
-  try:
-   source_as_of=_utc(e.get("source_as_of"))
-  except Exception:
-   excluded.append({"index":i,"event_id":eid,"reason":"MISSING_SOURCE_AS_OF"});continue
-  if source_as_of>cutoff:
-   excluded.append({"index":i,"event_id":eid,"reason":"FUTURE_SOURCE_AS_OF"});continue
-  delta=(stamp-cutoff).total_seconds()/60
-  window=delta<=pre_event_minutes and delta>=-post_event_minutes
-  eligible=rank>=threshold
-  status="IN_WINDOW" if window and eligible else "UPCOMING" if delta>pre_event_minutes and eligible else "PAST_WINDOW" if delta< -post_event_minutes and eligible else "LOWER_IMPACT"
-  if window and eligible:blockers.append("EVENT_WINDOW:"+eid)
-  rows.append({"event_id":eid,"name":str(e.get("name","")),"scheduled_at":stamp.isoformat(),"minutes_until_event":delta,"impact":impact,"currencies_or_assets":currencies,"source":e.get("source"),"source_as_of":source_as_of.isoformat(),"status":status,"window_applies":window and eligible})
- rows.sort(key=lambda x:x["scheduled_at"])
- payload={"schema_version":"event-risk-window/0.1.0","instrument":instrument,"as_of":cutoff.isoformat(),"status":"BLOCKED" if blockers else "INCOMPLETE" if excluded else "PASS","events":rows,"blockers":sorted(set(blockers)),"excluded":excluded,"policy":{"pre_event_minutes":pre_event_minutes,"post_event_minutes":post_event_minutes,"minimum_impact":minimum_impact},"limitations":["Calendar data must be supplied by caller and verified; no data is fetched.","Instrument-to-event mapping is simplistic and requires explicit asset/currency coverage.","A blocked event window is a review constraint, not a market forecast or order-control.","No surprise, consensus, revision, or historical event-response model is included."],"execution_authorized":False}
- payload["event_risk_hash"]=_hash(payload);return payload
+    cutoff=_utc(as_of)
+    threshold={"LOW":1,"MEDIUM":2,"HIGH":3,"CRITICAL":4}.get(str(minimum_impact).upper())
+    if threshold is None:
+        raise ValueError("invalid minimum impact")
+    if isinstance(pre_event_minutes,bool) or isinstance(post_event_minutes,bool) or pre_event_minutes<0 or post_event_minutes<0:
+        raise ValueError("windows must be nonnegative")
+
+    calendar_source=None
+    calendar_source_as_of=None
+    calendar_complete=None
+    if isinstance(events,dict):
+        calendar_source=events.get("source")
+        calendar_complete=events.get("complete")
+        raw_source_time=events.get("source_as_of")
+        if raw_source_time is not None:
+            try:
+                calendar_source_as_of=_utc(raw_source_time)
+            except (TypeError,ValueError):
+                calendar_source_as_of=None
+        event_rows=events.get("events")
+        if not isinstance(event_rows,list):
+            event_rows=[]
+            calendar_complete=False
+    elif isinstance(events,list):
+        event_rows=events
+    elif events is None:
+        event_rows=[]
+        calendar_complete=False
+    else:
+        event_rows=[]
+        calendar_complete=False
+
+    rows=[];blockers=[];excluded=[]
+    if not event_rows:
+        if not calendar_source or calendar_source_as_of is None or calendar_source_as_of>cutoff or calendar_complete is False:
+            excluded.append({"reason":"EMPTY_CALENDAR_WITHOUT_VALID_SNAPSHOT"})
+    elif calendar_source_as_of is not None and calendar_source_as_of>cutoff:
+        excluded.append({"reason":"FUTURE_CALENDAR_SOURCE_AS_OF"})
+
+    for index,event in enumerate(event_rows):
+        if not isinstance(event,dict):
+            excluded.append({"index":index,"reason":"NOT_OBJECT"})
+            continue
+        event_id=str(event.get("event_id") or "")
+        try:
+            scheduled_at=_utc(event.get("scheduled_at"))
+        except (TypeError,ValueError):
+            excluded.append({"index":index,"event_id":event_id,"reason":"INVALID_EVENT_TIMESTAMP"})
+            continue
+        impact=str(event.get("impact","UNKNOWN")).upper()
+        impact_rank={"LOW":1,"MEDIUM":2,"HIGH":3,"CRITICAL":4}.get(impact)
+        if impact_rank is None:
+            excluded.append({"index":index,"event_id":event_id,"reason":"UNKNOWN_IMPACT"})
+            continue
+        currencies=event.get("currencies") or event.get("affected_assets") or []
+        if instrument and currencies and str(instrument).upper() not in [str(item).upper() for item in currencies] and not any(str(instrument).upper().startswith(str(item).upper()) for item in currencies):
+            continue
+        if not event_id:
+            excluded.append({"index":index,"reason":"MISSING_EVENT_ID"})
+            continue
+        source=event.get("source") or calendar_source
+        if not source:
+            excluded.append({"index":index,"event_id":event_id,"reason":"MISSING_SOURCE_PROVENANCE"})
+            continue
+        raw_source_time=event.get("source_as_of") or (calendar_source_as_of.isoformat() if calendar_source_as_of else None)
+        try:
+            source_as_of=_utc(raw_source_time)
+        except (TypeError,ValueError):
+            excluded.append({"index":index,"event_id":event_id,"reason":"MISSING_SOURCE_AS_OF"})
+            continue
+        if source_as_of>cutoff:
+            excluded.append({"index":index,"event_id":event_id,"reason":"FUTURE_SOURCE_AS_OF"})
+            continue
+
+        minutes_until=(scheduled_at-cutoff).total_seconds()/60
+        in_window=minutes_until<=pre_event_minutes and minutes_until>=-post_event_minutes
+        eligible=impact_rank>=threshold
+        status="IN_WINDOW" if in_window and eligible else "UPCOMING" if minutes_until>pre_event_minutes and eligible else "PAST_WINDOW" if minutes_until< -post_event_minutes and eligible else "LOWER_IMPACT"
+        if in_window and eligible:
+            blockers.append("EVENT_WINDOW:"+event_id)
+        rows.append({
+            "event_id":event_id,"name":str(event.get("name","")),"scheduled_at":scheduled_at.isoformat(),
+            "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":currencies,
+            "source":source,"source_as_of":source_as_of.isoformat(),"status":status,
+            "window_applies":in_window and eligible,
+        })
+
+    rows.sort(key=lambda row:row["scheduled_at"])
+    incomplete=bool(excluded)
+    snapshot={
+        "source":calendar_source,
+        "source_as_of":calendar_source_as_of.isoformat() if calendar_source_as_of else None,
+        "complete":calendar_complete,
+        "event_count_received":len(event_rows),
+        "snapshot_valid":bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is not False),
+    }
+    payload={
+        "schema_version":"event-risk-window/0.2.0","instrument":instrument,"as_of":cutoff.isoformat(),
+        "status":"BLOCKED" if blockers else "INCOMPLETE" if incomplete else "PASS",
+        "events":rows,"blockers":sorted(set(blockers)),"excluded":excluded,"calendar_snapshot":snapshot,
+        "policy":{"pre_event_minutes":pre_event_minutes,"post_event_minutes":post_event_minutes,"minimum_impact":minimum_impact},
+        "limitations":[
+            "Calendar data must be supplied by caller and verified; no data is fetched.",
+            "An empty list without provider, source_as_of and explicit completeness is unknown data, not a clean calendar.",
+            "The provider snapshot timestamp is checked against the information cutoff; maximum source age remains an external policy requirement.",
+            "Instrument-to-event mapping is simplistic and requires explicit asset/currency coverage.",
+            "A blocked event window is a review constraint, not a market forecast or order-control.",
+            "No surprise, consensus, revision, or historical event-response model is included.",
+        ],
+        "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
+    }
+    payload["event_risk_hash"]=_hash(payload)
+    return payload
