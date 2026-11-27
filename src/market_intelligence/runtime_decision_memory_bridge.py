@@ -170,7 +170,9 @@ def persist_shadow_assessment(
         None,
     ) if selected else None
     if selected:
-        scenario_refs = [{"scenario_id": selected, "status": "SELECTED_CONDITIONAL"}]
+        scenario_refs = [{"scenario_id": selected, "status": "SELECTED_CONDITIONAL" if selected_candidate else "SELECTED_REFERENCE_MISSING"}]
+        if isinstance(selected_candidate, dict):
+            scenario_refs[0]["timeframe"] = selected_candidate.get("timeframe")
     elif classification == "NO_TRADE":
         scenario_refs = [
             {"scenario_id": s["scenario_id"], "status": "NOT_SELECTED"}
@@ -179,15 +181,16 @@ def persist_shadow_assessment(
         ]
 
     forecast_refs = []
-    if selected and isinstance(forecasts, dict):
-        timeframe = selected_candidate.get("timeframe") if isinstance(selected_candidate, dict) else None
-        forecast_refs = [
-            {"forecast_id": f["forecast_id"]}
-            for f in forecasts.get("forecasts", [])
-            if isinstance(f, dict)
-            and f.get("timeframe") == timeframe
-            and isinstance(f.get("forecast_id"), str)
-        ]
+    if selected and isinstance(selected_candidate, dict) and isinstance(forecasts, dict):
+        timeframe = selected_candidate.get("timeframe")
+        if isinstance(timeframe, str) and timeframe.strip():
+            forecast_refs = [
+                {"forecast_id": f["forecast_id"], "timeframe": timeframe, "scenario_id": selected}
+                for f in forecasts.get("forecasts", [])
+                if isinstance(f, dict)
+                and f.get("timeframe") == timeframe
+                and isinstance(f.get("forecast_id"), str)
+            ]
 
     # Capture only the reference observation demonstrably available by the decision cutoff.
     reference_price = assessment.get("reference_price")
