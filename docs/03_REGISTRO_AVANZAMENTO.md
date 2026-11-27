@@ -4454,3 +4454,14 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test aggiunti per recupero con timestamp valido, esclusione dei documenti futuri, timestamp ingest-only, provenienza mancante e ordine retrieval→coverage→Decision Memory. Test NON ESEGUITI.
 - Commit: bf00032feb597cd4b7e1187969818ea94f283966, 4b87fc4f7ce5dc81758f706f4ac2ce79525fad68, b5d11dfb3907d707a8efbe91e7e3ca8192ab073e, 3d65bbee74c1acb8a6ddc499701fd4c9f6633f3f, 12ca50cda2bc0f8e8d3213f5b2b32b5c5572693c, a57a1dbb4c93d1b6c6b94f78b768e23adf598ab8, 40596b3803075d3c51dacf585a254a38edb655e5.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+### Addendum — Coorti metodologiche collegate agli outcome decisionali
+- `decision_methodology_attribution.py` passa allo schema `decision-methodology-attribution/0.3.0` e accetta le osservazioni retrospettive già attribuite alla Decision Memory. L'associazione avviene esclusivamente tramite `decision_id` immutabile.
+- Per ciascuna coppia decisione/metodologia/famiglia di fonte vengono esposti conteggi maturi e immaturi, osservazioni direzionalmente classificabili, allineate/opposte e alignment rate limitato al campione maturo con direzione valida.
+- Gli outcome maturi con timestamp di osservazione successivo al cutoff o non valido vengono esclusi e contabilizzati; gli outcome IMMATURE restano separati e non sono conteggiati come errori.
+- Il runtime calcola prima l'attribuzione degli outcome e poi la usa nella reportistica metodologica; la percezione locale riceve quindi il report arricchito senza un nuovo modello predittivo o una regola di esecuzione.
+- Interpretazione strettamente descrittiva: lo stesso outcome di una decisione può comparire in più gruppi metodologici/fonte. Non è attribuita causalità a una metodologia, né inferito un edge, expectancy, PnL o probabilità calibrata.
+- Regression tests aggiunti per outcome maturi/immaturi, filtraggio degli outcome successivi al cutoff e wiring del runtime. Test NON ESEGUITI.
+- Commit: e67cb94044d7c5fd7b4f07e4189f465ed9441460, f90e186d3b20f316e725d2493a4bfe9c59f5e9ab, a6a4791a6d7cb5c81d22e9cddf4613a452f99ed5, 66b300438652a2976060e85be070692cdd147d68, d82d9222ffdb3503c0b6d79b792a516cab25b01e.
+- Execution authorization, order submission e live trading restano disabilitati.
