@@ -71,3 +71,12 @@ def test_gate_wiring_handles_malformed_scenario_payload_fail_closed():
     result=evaluate_offline_cycle_gates(context=context,review=review,scenarios=scenarios,lineage_checks=lineage,as_of=as_of)
     assert result["scenario_candidates_passed"] is False
     assert "SCENARIO_CANDIDATES_UNAVAILABLE" in result["blockers"]
+
+
+
+def test_gate_wiring_blocks_quality_when_coverage_missing():
+    context,review,scenarios,lineage,as_of=fixture()
+    context["timeframes"]["H4"]["visible_feature_rows"]=0
+    result=evaluate_offline_cycle_gates(context=context,review=review,scenarios=scenarios,lineage_checks=lineage,as_of=as_of)
+    assert result["source_quality_passed"] is False
+    assert "DATA_QUALITY_BLOCKED" in result["blockers"]
