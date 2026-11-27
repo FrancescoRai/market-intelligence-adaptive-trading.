@@ -403,3 +403,9 @@ def test_duplicate_graph_timeframe_declaration_rejected():
     evidence["timeframes"]=["M15","M15"]
     with pytest.raises(ValueError,match="duplicate evidence graph timeframes"):
         evaluate_scenarios(evidence,[])
+
+def test_duplicate_scenario_ids_rejected():
+    evidence=graph([node("break","structure_events",{"event_class":"BULLISH_BREAK"})])
+    import pytest
+    with pytest.raises(ValueError,match="duplicate scenario_id"):
+        evaluate_scenarios(evidence,[scenario(),scenario()])
