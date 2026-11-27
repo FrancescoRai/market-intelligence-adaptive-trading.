@@ -74,7 +74,8 @@ def evaluate_offline_cycle_gates(*, context:dict, review:dict, scenarios:dict, l
     scenario_pass=isinstance(scenarios,dict) and bool(scenarios.get("candidate_count",0)) and isinstance(scenarios.get("candidates"),list)
     risk={"status":"NOT_ASSESSED","passed":False,"reason":"Broker/account/portfolio risk snapshots and sizing inputs are not supplied by the offline review cycle."}
     blockers=[]
-    if not freshness.get("passed"): blockers.append("DATA_FRESHNESS_BLOCKED")\n    if any(tf not in inventory for tf in required): blockers.append("REQUIRED_TIMEFRAME_MISSING")
+    if not freshness.get("passed"): blockers.append("DATA_FRESHNESS_BLOCKED")
+    if any(tf not in inventory for tf in required): blockers.append("REQUIRED_TIMEFRAME_MISSING")
     if not quality_pass: blockers.append("DATA_QUALITY_BLOCKED")
     if not scenario_pass: blockers.append("SCENARIO_CANDIDATES_UNAVAILABLE")
     if not lineage_ok: blockers.append("LINEAGE_INTEGRITY_BLOCKED")

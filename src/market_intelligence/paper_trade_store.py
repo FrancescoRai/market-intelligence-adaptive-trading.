@@ -61,4 +61,4 @@ class PaperTradeStore:
   return result
  def closed_results(self):
   with self._db() as c:rows=c.execute("SELECT trade_id,closed_at,outcome_r FROM paper_trades WHERE status='CLOSED' ORDER BY closed_at,trade_id").fetchall()
-  return [{"trade_id":r[0],"status":"CLOSED","closed_at":r[1],"outcome_r":r[2]} for r in rows
+  return [{"trade_id":r[0],"status":"CLOSED","closed_at":r[1],"outcome_r":r[2]} for r in rows]

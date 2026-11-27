@@ -2302,7 +2302,10 @@ def build_parser() -> argparse.ArgumentParser:
     baseline.add_argument("--observed-at", help="Timezone-aware ISO-8601 timestamp; required for initialize/observe")
     baseline.set_defaults(func=cmd_risk_baseline)
 
-    local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")\n    local_validate.set_defaults(func=cmd_local_validation)\n\n    shadow = sub.add_parser("runtime-shadow-cycle", help="Esegue il ciclo multi-timeframe locale read-only/shadow")
+    local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")
+    local_validate.set_defaults(func=cmd_local_validation)
+
+    shadow = sub.add_parser("runtime-shadow-cycle", help="Esegue il ciclo multi-timeframe locale read-only/shadow")
     shadow.add_argument("--symbol", required=True)
     shadow.add_argument("--timeframes", default="M15,H1,H4,D1", help="Lista CSV di timeframe")
     shadow.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
