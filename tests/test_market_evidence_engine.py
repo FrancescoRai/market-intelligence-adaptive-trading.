@@ -89,3 +89,14 @@ def test_quantitative_evidence_factors_contribute_and_are_exposed():
             "PRICE_ZSCORE_CONTEXT","BOLLINGER_CONTEXT",
             "ROLLING_VWAP_RELATIVE_POSITION","VOLUME_ACTIVITY"}.issubset(factors)
     assert -1<=result["directional_evidence_score"]<=1
+
+
+def test_cross_timeframe_conflict_resolver_is_included():
+    data=context()
+    data["timeframes"]["H1"]["features"][0]["close_vs_ema_20"]=0.01
+    data["timeframes"]["H4"]["features"][0]["close_vs_ema_20"]=-0.01
+    result=evaluate_market_evidence(data)
+    conflict=result["source_balanced_conflict_resolution"]
+    assert conflict["source_count"]==2
+    assert conflict["state"] in {"CONFLICTING","WEAK_OR_MIXED","BULLISH_CONSENSUS","BEARISH_CONSENSUS"}
+    assert conflict["execution_authorized"] is False
