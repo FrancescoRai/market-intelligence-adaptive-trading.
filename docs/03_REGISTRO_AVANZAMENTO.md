@@ -3894,3 +3894,9 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 ## 2026-11-27 — Static syntax audit corrections
 - Static inspection found and corrected a malformed dictionary expression in `scenario_trigger_monitor.py` and a broken newline literal in `_persist` within `offline_intelligence_cycle.py`.
 - Corrections published to main. They have NOT been runtime-tested; this is a targeted source-level correction, not a full validation.
+
+
+## 2026-11-27 — A328–A330: Source registry, readiness and decision packet
+- A328 source capability registry (provider-neutral config/validation), A329 fail-closed domain readiness gate, A330 deterministic hash-stamped decision audit packet.
+- Modules, test files and docs published; tests NOT RUN.
+- Targeted temporal audit also corrected macro event study to require observation timestamps not later than cutoff, in addition to availability timestamps. Published; runtime remains unverified.
