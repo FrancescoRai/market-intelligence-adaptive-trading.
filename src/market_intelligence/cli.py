@@ -2575,6 +2575,13 @@ def build_parser() -> argparse.ArgumentParser:
     provenance.add_argument("--manifest", required=True, help="Manifest provenance JSON")
     provenance.add_argument("--skip-files", action="store_true", help="Verifica solo hash interno del manifest")
     provenance.set_defaults(func=cmd_verify_pipeline_provenance)
+    audit_suite = sub.add_parser("intelligence-audit-suite", help="Audit integrato read-only forecast, feedback, decision memory e scenario")
+    audit_suite.add_argument("--symbol", required=True)
+    audit_suite.add_argument("--as-of", default=None)
+    audit_suite.add_argument("--scenario-evaluations", default=None)
+    audit_suite.add_argument("--min-forecast-sample", type=int, default=20)
+    audit_suite.add_argument("--output", default=None)
+    audit_suite.set_defaults(func=cmd_intelligence_audit_suite)
     return parser
 
 
@@ -2742,6 +2749,54 @@ def cmd_run_forecast_pipeline(args: argparse.Namespace) -> int:
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2,ensure_ascii=False),file=sys.stderr)
         return 1
+
+def cmd_intelligence_audit_suite(args: argparse.Namespace) -> int:
+    """Run a composed read-only audit over local forecast and decision archives."""
+    from .intelligence_audit_suite import run_intelligence_audit_suite
+    try:
+        if args.min_forecast_sample < 1:
+            raise ValueError("--min-forecast-sample must be >= 1")
+        settings.ensure_directories()
+        scenario_evaluations = None
+        if args.scenario_evaluations:
+            payload = json.loads(Path(args.scenario_evaluations).read_text(encoding="utf-8"))
+            scenario_evaluations = payload.get("evaluations") if isinstance(payload, dict) else payload
+            if not isinstance(scenario_evaluations, list):
+                raise ValueError("scenario evaluations must be a list or an object containing evaluations")
+        report = run_intelligence_audit_suite(
+            instrument=args.symbol,
+            forecast_root=settings.data_dir / "forecast_ledger",
+            decision_root=settings.data_dir / "decision_memory",
+            scenario_evaluations=scenario_evaluations,
+            as_of=args.as_of,
+            min_forecast_sample=args.min_forecast_sample,
+        )
+        encoded = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+        target = Path(args.output) if args.output else (
+            settings.data_dir / "intelligence_audits" /
+            "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.symbol) /
+            (report["suite_hash"] + ".json")
+        )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            if target.read_text(encoding="utf-8") != encoded:
+                raise FileExistsError(f"Audit report collision: {target}")
+        else:
+            temp = target.with_suffix(target.suffix + ".tmp")
+            temp.write_text(encoded, encoding="utf-8")
+            temp.replace(target)
+        print(json.dumps({"status": report["status"], "instrument": report["instrument"],
+            "as_of": report["as_of"], "section_statuses": report["section_statuses"],
+            "suite_hash": report["suite_hash"], "output_path": str(target),
+            "execution_authorized": False, "order_submission_allowed": False,
+            "live_trading_enabled": False}, indent=2, ensure_ascii=False))
+        return 0
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status": "FAILED", "error": f"{type(exc).__name__}: {exc}",
+            "execution_authorized": False, "order_submission_allowed": False,
+            "live_trading_enabled": False}, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+
 
 def main() -> int:
     args = build_parser().parse_args()
