@@ -68,7 +68,7 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         close = _finite(row.get("close"))
         prior = _finite(features[-2].get("close")) if len(features) > 1 else None
         close_loc = _finite(row.get("close_location_in_range"))
-        score, evidence = 0.0, []
+        score, evidence = 0.0, []\n        factor_scores = []
 
         # Trend state is evidence, not a forecast.
         if regime == "TREND" and eff is not None:
@@ -108,10 +108,36 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
                 score -= 0.25
                 evidence.append({"factor": "SWING_STRUCTURE", "value": -0.25, "state": "LOWER_HIGH_LOWER_LOW"})
 
+        # Short-window close momentum, normalized by ATR to reduce instrument scale dependence.
+        if len(features) >= 4 and close is not None:
+            closes = [_finite(x.get("close")) for x in features[-4:]]
+            if all(x is not None for x in closes):
+                atr_candidates = [_finite(v) for k,v in row.items() if k.lower().startswith("atr_")]
+                atr_value = next((v for v in atr_candidates if v and v > 0), None)
+                if atr_value:
+                    move = (closes[-1]-closes[0])/atr_value
+                    momentum = max(-0.20, min(0.20, move*0.10))
+                    score += momentum
+                    factor_scores.append(momentum)
+                    evidence.append({"factor":"ATR_NORMALIZED_SHORT_MOMENTUM","value":momentum,"move_in_atr":move,"bars":3})
+
+        # Volatility state modifies interpretation, never adds directional sign.
+        vol_ratio = _finite(row.get("volatility_ratio"))
+        if vol_ratio is not None:
+            evidence.append({"factor":"VOLATILITY_STATE","value":vol_ratio,"directional":False,
+                            "state":"HIGH" if vol_ratio>=1.5 else "LOW" if vol_ratio<=0.7 else "NORMAL"})
+
+        # Detect opposing directional factors rather than hiding them in net score.
+        positive = sum(1 for x in factor_scores if x>0)
+        negative = sum(1 for x in factor_scores if x<0)
+        factor_conflict = bool(positive and negative)
+        if factor_conflict:
+            evidence.append({"factor":"INTRA_TIMEFRAME_CONFLICT","bullish_factor_count":positive,"bearish_factor_count":negative})
+
         score = max(-1.0, min(1.0, score))
         weight = TIMEFRAME_WEIGHT.get(tf, 1.0)
         per_tf.append({"timeframe": tf, "status": "AVAILABLE", "regime": regime,
-                       "directional_efficiency": eff, "score": score, "weight": weight,
+                       "directional_efficiency": eff, "score": score, "weight": weight, "factor_conflict": factor_conflict,
                        "available_at": available, "evidence": evidence})
         net += score * weight
         total_weight += weight
@@ -130,7 +156,7 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         "as_of": cutoff.isoformat(), "directional_evidence_score": aggregate,
         "directional_bias": direction, "timeframes_observed": observed,
         "timeframe_alignment_count": alignment, "timeframe_coverage": usable,
-        "timeframes": per_tf, "blockers": sorted(set(blockers)),
+        "timeframes": per_tf, "blockers": sorted(set(blockers)), "conflicting_timeframes": sum(1 for x in per_tf if x.get("factor_conflict")),
         "thesis_ref": thesis.get("thesis_hash") if isinstance(thesis, dict) else None,
         "scenario_ref": scenarios.get("bundle_hash") if isinstance(scenarios, dict) else None,
         "interpretation": "BOUNDED_DIRECTIONAL_EVIDENCE_NOT_PROBABILITY",
