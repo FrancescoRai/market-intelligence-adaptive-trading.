@@ -8,8 +8,11 @@ HORIZONS={"1_BAR":1.0,"3_BARS":math.sqrt(3),"5_BARS":math.sqrt(5),"10_BARS":math
 
 
 def _utc(v):
+    if not isinstance(v,str) or not v.strip():
+        raise ValueError("timestamp text required")
     d=datetime.fromisoformat(v.replace("Z","+00:00"))
-    if d.tzinfo is None or d.utcoffset() is None: raise ValueError("timestamp timezone required")
+    if d.tzinfo is None or d.utcoffset() is None:
+        raise ValueError("timestamp timezone required")
     return d.astimezone(timezone.utc)
 
 
