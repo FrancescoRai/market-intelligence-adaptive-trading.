@@ -4195,3 +4195,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A375 — Volume-derived quantitative context
 - Added volume z-score, OBV and rolling 20-bar volume-weighted price plus relative close distance where volume is present; handles zero-volume rolling windows without division artifacts. Tests authored, UNRUN.
+
+
+## A376 — Quantitative evidence fusion e tick-volume wiring
+- Integrato EMA relative position, RSI, MACD normalizzato ATR, VWAP rolling e OBV nella evidence synthesis, con contributi bounded e metadati volume/Z-score/Bollinger/Z-score price non direzionali.
+- Il contesto pipeline mappa tick_volume a volume quando il provider non fornisce volume, rendendo utilizzabili le feature A375 nel caso MT5.
+- Test di integrazione evidence authored; esecuzione rimandata al collaudo finale su PC come richiesto.
