@@ -6,3 +6,10 @@ def test_candidates_ignore_future_feature_and_future_swing():
  out=build_conditional_scenario_candidates(ctx,as_of=cutoff)
  assert all(c["evidence"][0]["close"]==1.0 for c in out["candidates"])
  assert all(c["trigger"].get("level")!=1.5 for c in out["candidates"])
+
+def test_candidate_has_expiry_and_structural_invalidation():
+ ctx={"schema_version":"integrated-market-context/0.1.0","as_of":"2025-01-02T00:00:00Z","instrument":"EURUSD","timeframes":{"H1":{"features":[{"available_at":"2025-01-01T23:00:00Z","time":"2025-01-01T22:00:00Z","regime":"TREND","close":1.0}],"confirmed_swings":[{"event_type":"SWING_HIGH","price":1.1,"available_at":"2025-01-01T20:00:00Z"},{"event_type":"SWING_LOW","price":.9,"available_at":"2025-01-01T20:30:00Z"}]}}}
+ out=build_conditional_scenario_candidates(ctx,as_of=ctx["as_of"])
+ assert all(x["expiry"]["bars"]==20 for x in out["candidates"])
+ bull=next(x for x in out["candidates"] if x["direction"]=="BULLISH")
+ assert bull["invalidation"]["condition"]=="close_below" and bull["invalidation"]["level"]==.9
