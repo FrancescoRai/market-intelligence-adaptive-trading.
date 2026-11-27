@@ -48,3 +48,13 @@ def test_runtime_cycle_wires_descriptive_scenario_ranking_into_packet():
     assert 'scenario_ranking=rank_conditional_scenarios' in source
     assert '"scenario_ranking":scenario_ranking' in source
     assert 'execution_authorized':False in source or 'execution_authorized":False' in source
+
+
+def test_risk_review_precedes_and_constrains_decision_memory_persistence():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    risk_index=source.index('    risk_review=run_candidate_risk_review(')
+    memory_index=source.index('    memory_result=persist_shadow_assessment(')
+    assert risk_index < memory_index
+    assert 'risk_review=risk_review' in source
+    assert '"risk_constrained_disposition":risk_constrained_disposition' in source
