@@ -38,7 +38,7 @@ from .event_reaction_study import study_event_windows
 from .methodology_evidence_coverage import assess_methodology_evidence
 from .portfolio_risk_guard import evaluate_portfolio_risk
 from .portfolio_stress_simulation import stress_portfolio
-from .runtime_input_preflight import inspect_runtime_bars
+from .runtime_input_preflight import inspect_runtime_bars, inspect_bar_timestamps
 from .decision_outcome_attribution import attribute_shadow_decisions
 from .decision_feedback_summary import summarize_decision_feedback
 from .decision_error_taxonomy import classify_batch
@@ -316,16 +316,23 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         raise ValueError("as_of must be a timezone-aware ISO timestamp") from None
     if not isinstance(symbol,str) or not symbol.strip():
         raise ValueError("symbol must be a nonempty string")
+    symbol=symbol.strip()
     if not isinstance(timeframes,(tuple,list)) or not timeframes or any(not isinstance(tf,str) or not tf.strip() for tf in timeframes):
         raise ValueError("timeframes must be a nonempty tuple/list of nonempty strings")
+    timeframes=tuple(tf.strip().upper() for tf in timeframes)
     if len(set(timeframes))!=len(timeframes):
-        raise ValueError("duplicate timeframes are not allowed")
+        raise ValueError("duplicate timeframes are not allowed after normalization")
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
     frames={}
     for tf in timeframes:
         paths=sorted((base/tf).glob("date=*/bars.parquet"))
         if not paths: raise FileNotFoundError(f"missing Parquet partitions for {symbol}/{tf}")
         frame=pd.concat([pd.read_parquet(p) for p in paths],ignore_index=True)
+        if "time" not in frame.columns:
+            raise ValueError(f"{symbol}/{tf} is missing the time column")
+        timestamp_issues=inspect_bar_timestamps(frame["time"].tolist())
+        if timestamp_issues:
+            raise ValueError(f"{symbol}/{tf} has invalid or timezone-naive timestamps: {timestamp_issues[:10]}")
         frame["time"]=pd.to_datetime(frame["time"],utc=True,errors="coerce")
         frame=frame.loc[frame["time"].notna() & (frame["time"]<=pd.Timestamp(cutoff))].reset_index(drop=True)
         if frame.empty: raise ValueError(f"no bars at cutoff for {tf}")
