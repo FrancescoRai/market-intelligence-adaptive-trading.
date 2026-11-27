@@ -1,0 +1,2 @@
+# A328 — Data Freshness Gate
+Required source freshness checks with timezone-aware available_at timestamps, missing/future/stale detection and fail-closed pass status. The module does not define provider-specific freshness thresholds; callers must configure them. Tests authored, NOT RUN.
