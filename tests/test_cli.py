@@ -749,10 +749,12 @@ def test_runtime_shadow_runner_cli_rejects_nonstandard_json_constants(tmp_path):
 def test_runtime_shadow_runner_cli_requires_complete_point_in_time_portfolio_schema():
     from pathlib import Path
     source=Path("src/market_intelligence/runtime_shadow_runner_cli.py").read_text(encoding="utf-8")
-    assert '{"observed_at","account_equity","positions","limits"}' in source
-    assert '{"observed_at","exposures","scenarios"}' in source
+    assert '{"observed_at","max_age_seconds","account_equity","positions","limits"}' in source
+    assert '{"observed_at","max_age_seconds","exposures","scenarios"}' in source
     assert 'portfolio_observed_at=portfolio_snapshot.get("observed_at")' in source
     assert 'portfolio_stress_observed_at=portfolio_stress.get("observed_at")' in source
+    assert 'portfolio_max_age_seconds=portfolio_snapshot.get("max_age_seconds")' in source
+    assert 'portfolio_stress_max_age_seconds=portfolio_stress.get("max_age_seconds")' in source
     assert 'forecast_templates=forecast_templates' in source
     assert '"execution_authorized":False' in source
 
