@@ -3937,3 +3937,7 @@ Prompt di ripresa: "Riprendi dal repo `FrancescoRai/market-intelligence-adaptive
 - Indicator contract A353 e research registry A354 sono scaffolds provider-neutral e fail-closed; leggere docs/353 e 354 prima di estendere. Il prossimo step è wiring di evidenze nel packet/graph, test fixtures reali osservabili e populazione/reference review senza bypass del gate pre-adapter.
 - PDF A355 aggiunge audit contro 86 files sul manifest della pipeline già esistente; preparare workflow/CLI usage, inventory del corpus locale, OCR queue, review card e retrieval grounded. L'audit non equivale a corpus ingested/reviewed.
 - Test remoti authored, NOT RUN. Continuare codice e integrazione, non altra pianificazione teorica. Live/order submission false.
+
+
+## Handoff A356 — research registry populated as unreviewed inventory
+`config/research_reference_registry.example.json` now inventories the research projects previously named. All entries are UNREVIEWED/licensing UNVERIFIED; unresolved URLs explicitly TO_BE_VERIFIED. No repository was adopted or code copied. Review these entries against concrete internal gaps only, preserving licensing and compatibility scrutiny.
