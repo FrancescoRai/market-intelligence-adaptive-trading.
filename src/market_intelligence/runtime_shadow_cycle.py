@@ -51,7 +51,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     def add(name,status,required=True,detail=None):
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
         if status=="BLOCKED": blockers.append(name)
-        elif status not in {"PASS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
+        elif status not in {"PASS","PASS_WITH_WARNINGS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
     add("DATA_QUALITY",veto.get("status"),detail=veto.get("blockers",[]))
     add("CONTEXT_FRESHNESS",freshness.get("status"),detail=freshness.get("blockers",[]))
     add("EVENT_RISK",event_risk.get("status"),detail=event_risk.get("blockers",event_risk.get("reason",[])))
