@@ -7,7 +7,10 @@ def run_candidate_risk_review(*,decision,inputs=None):
  if decision.get("classification")!="TRADE_CANDIDATE":
   return {"schema_version":"runtime-risk-review/0.1.0","status":"NOT_APPLICABLE","reason_codes":["DECISION_NOT_TRADE_CANDIDATE"],"execution_authorized":False}
  from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
- validation=validate_candidate_risk_input_bundle(inputs)\n if validation["status"]=="BLOCKED":\n  return {"schema_version":"runtime-risk-review/0.1.0","status":"BLOCKED","reason_codes":validation["reason_codes"],"execution_authorized":False,"order_submission_allowed":False,"decision_id":decision.get("decision_id")}\n if not isinstance(inputs,dict):
+ validation=validate_candidate_risk_input_bundle(inputs)
+ if validation["status"]=="BLOCKED":
+  return {"schema_version":"runtime-risk-review/0.1.0","status":"BLOCKED","reason_codes":validation["reason_codes"],"execution_authorized":False,"order_submission_allowed":False,"decision_id":decision.get("decision_id")}
+ if not isinstance(inputs,dict):
   return {"schema_version":"runtime-risk-review/0.1.0","status":"BLOCKED","reason_codes":["RISK_INPUTS_NOT_SUPPLIED"],"execution_authorized":False,"decision_id":decision.get("decision_id")}
  required=("account","instrument","policy","proposal","exposure_snapshot","exposure_policy")
  missing=[k for k in required if k not in inputs or inputs[k] is None]
