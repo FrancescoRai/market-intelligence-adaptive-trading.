@@ -46,3 +46,20 @@ def test_perception_exposes_historical_methodology_attribution():
     bundle=build_local_agent_perception(runtime_packet=packet)
     assert bundle["decision_methodology_attribution"]["group_count"]==1
     assert bundle["decision_methodology_attribution"]["records"][0]["methodology"]=="WYCKOFF"
+
+
+def test_agent_bundle_preserves_source_methodology_and_decision_gate_context():
+    runtime_packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","scenario_ranking":{"ranked_candidates":[]},"scenario_forecast_linkage":{"links":[]},"cycle_gate_summary":{"status":"BLOCKED"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},"market_decision_assessment":{"classification":"TRADE_CANDIDATE"},"portfolio_stress":{"status":"NOT_RUN"}}
+    knowledge=[{"evidence_id":"WY-1","document_id":"doc-1","methodology":"WYCKOFF","source":"research-pdf","source_group":"PDF-WYCKOFF","source_type":"LOCAL_DOCUMENT","bias":"BULLISH","strength":"MODERATE","description":"spring context","extraction_status":"VERIFIED","available_at":"2026-11-28T09:00:00Z"}]
+    result=build_local_agent_perception(runtime_packet=runtime_packet,knowledge_evidence=knowledge)
+    row=result["knowledge_evidence"][0]
+    assert row["source"]=="research-pdf"
+    assert row["source_group"]=="PDF-WYCKOFF"
+    assert row["bias"]=="BULLISH"
+    assert result["scenario_ranking"]==runtime_packet["scenario_ranking"]
+    assert result["scenario_forecast_linkage"]==runtime_packet["scenario_forecast_linkage"]
+    assert result["cycle_gate_summary"]==runtime_packet["cycle_gate_summary"]
+    assert result["decision_memory"]==runtime_packet["decision_memory"]
+    assert result["market_decision"]==runtime_packet["market_decision_assessment"]
+    assert result["schema_version"]=="local-agent-perception/0.5.0"
+    assert result["execution_authorized"] is False
