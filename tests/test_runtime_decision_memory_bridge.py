@@ -1,5 +1,4 @@
 from tempfile import TemporaryDirectory
-from datetime import datetime,timezone
 from market_intelligence.runtime_decision_memory_bridge import persist_shadow_assessment
 
 def test_persists_review_only_assessment():
@@ -13,3 +12,15 @@ def test_persists_review_only_assessment():
         assert result["status"]=="RECORDED_AND_READ_BACK"
         assert result["record"]["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
         assert result["record"]["authorization"]["status"]=="NOT_REQUESTED"
+
+def test_persist_no_trade_assessment_and_idempotency():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"NO_TRADE","as_of":cutoff,"decision_id":"DEC-no-trade-456","instrument":"EURUSD","rationale":"No valid candidate","decision_hash":"def"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-x"}]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}
+    evidence={"evidence_hash":"ev","conflicts":[]}
+    with TemporaryDirectory() as root:
+        first=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence)
+        second=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence)
+        assert first["record"]["decision_type"]=="NO_TRADE"
+        assert second["status"]=="RECORDED_AND_READ_BACK"
