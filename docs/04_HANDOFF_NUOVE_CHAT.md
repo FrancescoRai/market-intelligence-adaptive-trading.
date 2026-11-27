@@ -3795,3 +3795,7 @@ A319 next: build PDF/OCR provenance extraction pipeline, source-page chunk index
 
 ## Handoff A320
 Priorità immediate: eseguire localmente compile/import/test runner, verificare firma e contract wiring A320; installare pypdf e indicare cartella corpus, processare tutti i PDF effettivamente disponibili; OCR per queue e review manuale grounded pagina; integrare forecast frozen/episodic no-trade e feed reali. A320 extraction/retrieval è authored ma NOT runtime verified.
+
+
+## Handoff A321–A324
+Verificare syntax/import/test localmente: recent modules include knowledge retrieval, immutable forecast snapshot, NO-TRADE ledger, deterministic trigger monitor. Fix scenario-monitor malformed dictionary syntax committed (05837258) but test still not run. Priority: run py_compile + pytest; inspect package signatures/cycle; integrate snapshot/episode/monitor into CLI and cycle with explicit input/output contracts; next develop source-data provider adapters and causal event registry.
