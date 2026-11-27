@@ -31,3 +31,16 @@ def test_forecast_available_after_cutoff_is_excluded():
  out=link_scenarios_to_forecasts(s,f,as_of=cutoff)
  assert out["linked_count"]==0
  assert out["forecast_exclusion_counts"]["FUTURE_AVAILABLE"]==1
+
+
+def test_runtime_forecast_engine_output_is_linkable_at_issuance_cutoff():
+ from market_intelligence.conditional_forecast_engine import build_conditional_forecasts
+ cutoff="2026-11-27T12:00:00+00:00"
+ context={"schema_version":"integrated-market-context/0.1.0","instrument":"EURUSD","as_of":cutoff,"timeframes":{"H1":{"features":[{"time":"2026-11-27T11:00:00+00:00","available_at":"2026-11-27T11:59:00+00:00","close":1.1,"atr_14":0.001,"regime":"TREND"}]}}}
+ scenarios={"schema_version":"conditional-scenarios/0.1.0","as_of":cutoff,"candidates":[{"scenario_id":"s1","timeframe":"H1","direction":"BULLISH"}]}
+ forecasts=build_conditional_forecasts(context,scenarios=scenarios,as_of=cutoff)
+ linked=link_scenarios_to_forecasts(scenarios,forecasts,as_of=cutoff)
+ assert forecasts["forecast_count"]==4
+ assert linked["linked_count"]==1
+ assert linked["links"][0]["association_count"]==4
+ assert linked["forecast_exclusion_counts"]["INVALID_TIMESTAMP"]==0
