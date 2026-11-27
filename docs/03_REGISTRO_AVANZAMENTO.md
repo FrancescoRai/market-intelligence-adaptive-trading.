@@ -4009,3 +4009,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Stress simulation schema 0.2.0: strict input collection validation, nonfinite/boolean exposure rejection, validated shock mappings, duplicate scenario ID rejection, empty-input blocker.
 - Complete coverage yields PASS; partial factor coverage INCOMPLETE; invalid inputs BLOCKED. Explicit no-execution flags.
 - Regression tests authored, NOT RUN; doc docs/350_PORTFOLIO_STRESS_VALIDATION.md. No live/order capability.
+
+
+## A351 — Forecast outcome su sole candele completamente chiuse
+- Outcome tracker esclude ora le barre forward che non hanno completato il timeframe entro il cutoff; timeframe mapping M1/M5/M15/M30/H1/H4/D1/W1.
+- Test regressione authored, NOT RUN; doc docs/351_CLOSED_BAR_OUTCOME_ELIGIBILITY.md. Nessun execution/live.
