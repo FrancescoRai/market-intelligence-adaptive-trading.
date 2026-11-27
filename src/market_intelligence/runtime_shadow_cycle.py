@@ -28,7 +28,8 @@ from .market_vision_engine import build_market_vision
 def _persist(root, payload, key):
     root.mkdir(parents=True, exist_ok=True)
     path=root/(key+".json")
-    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
+    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"
+"
     if path.exists() and path.read_text(encoding="utf-8")!=encoded:
         raise FileExistsError("immutable artifact collision")
     if not path.exists():
@@ -69,7 +70,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     risk_review=run_candidate_risk_review(decision=decision,inputs=None)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
-    knowledge_terms=[symbol, str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]\n    knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])\n    knowledge_query=" ".join(knowledge_terms)
+    knowledge_terms=[symbol, str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
+    knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
+    knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
     perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"decision_assessment":decision,"quality_veto":veto,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
