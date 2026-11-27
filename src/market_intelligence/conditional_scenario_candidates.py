@@ -24,6 +24,7 @@ def build_conditional_scenario_candidates(context: dict, *, as_of: str) -> dict:
     for tf, data in sorted(context.get("timeframes",{}).items()):
         features=data.get("features",[])
         swings=data.get("confirmed_swings",[])
+        features=[row for row in features if row.get("available_at") and datetime.fromisoformat(row["available_at"].replace("Z","+00:00"))<=cutoff]
         if not features: continue
         last=features[-1]
         regime=last.get("regime","UNKNOWN")
