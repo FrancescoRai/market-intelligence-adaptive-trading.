@@ -10,8 +10,13 @@ def evaluate_context_freshness(context,*,as_of=None,max_age_seconds=None):
  if not isinstance(context,dict):return {"status":"BLOCKED","blockers":["CONTEXT_NOT_OBJECT"],"observations":[]}
  cutoff=_utc(as_of or context.get("as_of"));policy={**DEFAULT_MAX_AGE_SECONDS,**(max_age_seconds or {})};rows=[];blockers=[];warnings=[]
  for tf,payload in sorted(context.get("timeframes",{}).items()):
-  stamp=payload.get("latest_available_bar")
-  if not stamp:blockers.append("MISSING_AVAILABLE_BAR:"+tf);continue
+  if not isinstance(payload,dict):
+   blockers.append("INVALID_TIMEFRAME_CONTEXT:"+tf);continue
+  stamp=payload.get("latest_available_at")
+  if not stamp:
+   stamp=payload.get("latest_available_bar")
+   if stamp:warnings.append("AVAILABILITY_TIME_FALLBACK:"+tf)
+  if not stamp:blockers.append("MISSING_AVAILABLE_TIMESTAMP:"+tf);continue
   try:
    dt=_utc(stamp);age=(cutoff-dt).total_seconds()
    if age<0:blockers.append("FUTURE_AVAILABLE_BAR:"+tf);rows.append({"timeframe":tf,"available_at":dt.isoformat(),"age_seconds":age,"status":"FUTURE"});continue
