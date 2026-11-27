@@ -57,9 +57,13 @@ def compare_hypotheses(graph, hypotheses, *, as_of=None):
         nodes.append(node)
     if not isinstance(hypotheses,list) or not hypotheses: raise ValueError("hypotheses list required")
     outputs=[]
+    hypothesis_ids=set()
     for h in hypotheses:
         if not isinstance(h,dict) or not isinstance(h.get("hypothesis_id"),str) or not h["hypothesis_id"].strip():
             raise ValueError("each hypothesis requires hypothesis_id")
+        hid=h["hypothesis_id"].strip()
+        if hid in hypothesis_ids: raise ValueError("duplicate hypothesis_id")
+        hypothesis_ids.add(hid)
         predicates=h.get("predicates")
         if not isinstance(predicates,list) or not predicates: raise ValueError("each hypothesis requires predicates")
         support=[]; contradict=[]; unknown=[]
@@ -67,9 +71,11 @@ def compare_hypotheses(graph, hypotheses, *, as_of=None):
             if not isinstance(p,dict) or p.get("role") not in {"SUPPORTS","CONTRADICTS"}:
                 raise ValueError("predicate role must be SUPPORTS or CONTRADICTS")
             collection=p.get("source_collection"); field=p.get("field"); tf=p.get("timeframe")
-            if not isinstance(collection,str) or not collection or not isinstance(field,str) or not field:
+            if not isinstance(collection,str) or not collection.strip() or not isinstance(field,str) or not field.strip():
                 raise ValueError("predicate requires source_collection and field")
             if p.get("operator") not in _ALLOWED: raise ValueError("invalid predicate operator")
+            minimum=p.get("min_matches",1)
+            if not isinstance(minimum,int) or isinstance(minimum,bool) or minimum<1: raise ValueError("min_matches must be a positive integer")
             matching=[n for n in nodes if n.get("source_collection")==collection and (tf is None or n.get("timeframe")==tf)]
             observed=[n for n in matching if _get(n.get("payload",{}),field) is not None]
             satisfied=[n for n in observed if _match(_get(n.get("payload",{}),field),p)]
@@ -77,7 +83,7 @@ def compare_hypotheses(graph, hypotheses, *, as_of=None):
             item={"source_collection":collection,"field":field,"operator":p["operator"],"value":p.get("value"),"timeframe":tf,"matched_count":len(satisfied),"observed_count":len(observed),"eligible_count":len(matching),"evidence_refs":refs}
             if not matching or not observed:
                 unknown.append(item)
-            elif len(satisfied)>=int(p.get("min_matches",1)):
+            elif len(satisfied)>=minimum:
                 (support if p["role"]=="SUPPORTS" else contradict).append(item)
             else:
                 # A predicate not met is not automatically evidence of the opposite thesis.
