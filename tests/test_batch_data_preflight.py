@@ -7,8 +7,28 @@ def test_reports_ready_and_incomplete_symbols(tmp_path):
     assert result["ready_symbols"]==0
     assert result["incomplete_symbols"]==2
     assert result["symbols"][0]["timeframes"][0]["partition_count"]==1
-    assert result["symbols"][0]["missing_timeframes"]==["H1"]
+    assert result["symbols"][0]["missing_timeframes"]==["H1"]\n    assert result["schema_version"]=="batch-data-preflight/0.2.0"
 
 def test_validation():
     import pytest
     with pytest.raises(ValueError):inspect_batch_data(symbols=[],timeframes=["M15"],market_data_root=".")
+
+
+def test_empty_partition_is_invalid(tmp_path):
+    path=tmp_path/"EURUSD"/"M15"/"date=2026-11-27"/"bars.parquet"
+    path.parent.mkdir(parents=True);path.touch()
+    result=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path)
+    assert result["symbols"][0]["status"]=="INVALID_DATA"
+    assert result["symbols"][0]["invalid_timeframes"]==["M15"]
+
+
+def test_sanitized_symbol_collision_rejected(tmp_path):
+    import pytest
+    with pytest.raises(ValueError):
+        inspect_batch_data(symbols=["A/B","A?B"],timeframes=["M15"],market_data_root=tmp_path)
+
+
+def test_duplicate_timeframes_rejected(tmp_path):
+    import pytest
+    with pytest.raises(ValueError):
+        inspect_batch_data(symbols=["EURUSD"],timeframes=["M15","M15"],market_data_root=tmp_path)

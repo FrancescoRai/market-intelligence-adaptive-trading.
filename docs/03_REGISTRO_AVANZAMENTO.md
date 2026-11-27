@@ -4130,3 +4130,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A364 — Root custom multi-symbol corretto
 - `--market-data-root` ora è root OHLC che contiene directory per simbolo; preflight e ciclo derivano la directory simbolo coerentemente.
+
+
+### A365 — Preflight qualità filesystem batch
+- Preflight versione 0.2: rifiuta duplicati e collisioni di simboli sanitizzati; rileva partizioni Parquet vuote o file non validi; distingue timeframe mancanti da timeframe invalidi; espone conteggio partizioni valide e flags execution disabilitati. Test aggiunti, non eseguiti.

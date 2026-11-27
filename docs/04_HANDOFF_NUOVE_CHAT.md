@@ -3989,3 +3989,7 @@ Nuovo `runtime-shadow-batch --preflight-only`: verifica disponibilità partizion
 
 ## A364
 Wiring custom data root per batch: root OHLC contiene directory per simbolo, derivata nel preflight e ciclo; fix statico, test non eseguiti.
+
+
+## A365
+Preflight batch aggiornato per integrità filesystem: collisioni path, duplicati e partizioni vuote/non valide; status distinti missing/invalid; test staticamente aggiunti (non eseguiti).
