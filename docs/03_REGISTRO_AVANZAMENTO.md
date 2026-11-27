@@ -4207,3 +4207,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - I conditional structural scenario candidates ora conservano il quantitative snapshot (EMA distance, RSI, MACD, Bollinger, Z-score, VWAP rolling e volume context).
 - Scoring di confluence direzionale non probabilistico e label SUPPORTIVE/CONFLICTING/MIXED_OR_UNAVAILABLE; non modifica trigger, entry, target, probability o autorizzazione.
 - Test authored; runtime/pytest su PC rinviati alla final readiness.
+
+
+## A378–A379 — Evidence conflict resolver and synthesis wiring
+- A378 added source-balanced cross-source resolver: causal cutoff, equal weighting per source, methodology-level voting, conflict ratio, source/methodology diversity and invalid/future/duplicate telemetry.
+- A379 wired resolver into market evidence output as a parallel cross-timeframe disagreement view; the existing weighted score remains unchanged. Resolver snapshot is included in the evidence hash.
+- Regression test authored for resolver integration; tests NOT RUN, deferred to final local validation.
+- No probability calibration, risk approval, entry/target or execution permission.
