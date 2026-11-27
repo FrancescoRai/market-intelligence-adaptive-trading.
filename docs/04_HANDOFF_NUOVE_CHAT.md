@@ -3752,3 +3752,6 @@ Aggiunto evaluator read-only del forecast ledger basato su barre Parquet chiuse 
 
 ## Ripresa A-305 — outcome review aggregata
 Implementato `src/market_intelligence/forecast_outcome_review.py`: legge esclusivamente outcome esplicitamente persistiti, aggrega metrica threshold con denominatore, gruppi e unresolved. Non calcola PnL né score/calibrazione. Doc 51 e test contrattuali presenti (non eseguiti). Commit source `99d38dbbbab1fe10c258174c1963383208aa61ee`. Prossimo: audit integrativo dei contratti data layout e collegamento read-only al packet/CLI, poi loop shadow e risk gate. Evitare test/runtime/backtest come richiesto.
+
+## Ripresa 27 novembre 2026 — A313 Brain Foundation
+A313 amplia il ciclo offline oltre OHLC: report Global Market Context, cross-domain relationship observations con provenance/freshness, coverage dei timeframe gerarchici e un request envelope pronto per un reasoner locale, senza invocarlo. Consultare docs/58. Test authored, non eseguiti. Prossima fase prioritaria: acquisizione e monitoraggio reali, orchestrazione runtime del modello locale, domini macro/Fed, equity/intermarket, options/GEX, e costruzione dei livelli con evidenza e invalidazione; non continuare a produrre soltanto bridge.
