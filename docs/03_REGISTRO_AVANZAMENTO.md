@@ -3817,3 +3817,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Doc: docs/57_A312_GLOBAL_MARKET_CONTEXT_BRIDGE.md.
 - Commit: source b0ec3861; integration 42045366; tests c506bdec; docs 466a8963.
 - Non è feed acquisition né modello AI; restano provider, parsers specifici e reasoner. Ordini/live trading disabilitati.
+
+## 2026-11-27 — A313 Market Intelligence Brain Foundation
+- Creati `horizon_coverage.py` (monthly/weekly/daily, strategic, tactical, operational coverage), `cross_domain_relationships.py` (explicit source relationships, freshness, non-causal), `local_reasoner_contract.py` (request envelope e validator grounding/claim/scenario).
+- Integrati nel ciclo offline: report cross-domain persistito, coverage temporale, request per reasoner locale/provider-neutral.
+- Test aggiunti in `tests/test_market_intelligence_brain_foundation.py`, non eseguiti.
+- Doc: `docs/58_A313_MARKET_INTELLIGENCE_BRAIN_FOUNDATION.md`.
+- Commits: modules 973eea10/af0329a7/1acaa4cb; integration 1441ab17 poi newline repair 1e4b13a6; tests 81c70083; doc 89079983.
+- Runtime non validato. Reasoner non invocato; feed/options/GEX/Fed/news acquisition restano gaps. Ordini e live disabilitati.
