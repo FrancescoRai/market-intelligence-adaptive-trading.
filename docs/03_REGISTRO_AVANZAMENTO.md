@@ -4389,3 +4389,13 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per cutoff, next-bar-open availability, barre immature, reference fields e propagazione verso la percezione locale. Test NON ESEGUITI; nessuna verifica runtime/PC effettuata.
 - Commit principali: `63bc9fda66a304e94b1f276a9f02a91e96ae0066`, `22dd23adf7d87c2754f2627beb49c756f3541d2a`, `feb82b9f2d4243ab347d8f2c3921d7caa104c8d2`, `3815432539c5246e2604c9bb3ecae807047a6ea2`, `ceb0ff501146f1ab98d246050ecec453f9c0ba5d`, `9b9695905ee94142733680dd5acd79bb900c7beb`.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+### Addendum — Provenienza metodologica persistita nella Decision Memory
+- Il bridge runtime accetta le osservazioni metodologiche disponibili nel ciclo e conserva nella Decision Memory riferimenti con ID stabile, metodologia, tipo evidenza, fonte/famiglia, bias, forza, documenti/pagine e timestamp di disponibilità.
+- La persistenza ammette solo ID compatibili, timestamp timezone-aware e osservazioni disponibili entro il cutoff della decisione; record futuri, timestamp malformati e duplicati sono esclusi. Le reference sono append-only e soggette alla validazione temporale già prevista da Decision Memory.
+- Il runtime ricostruisce le evidenze dai record persistiti e integra `decision_methodology_attribution`; il report considera solo decisioni non successive al cutoff e prove disponibili entro l'`information_cutoff` originale della decisione. La classificazione originale di mercato e gli scenari selezionati vengono mantenuti come contesto.
+- La percezione locale passa allo schema `local-agent-perception/0.3.0` e include anche l'attribuzione metodologica storica, senza trasformarla in efficacia causale o pesatura adattiva.
+- Regression tests aggiunti per conservazione delle prove point-in-time, esclusione delle prove future e propagazione nella percezione. Test NON ESEGUITI; nessuna verifica locale o su PC in questa sessione.
+- Commit principali: `93554284900d60e81fbafd37f5b857275a79907d`, `559672c9c78989aedb325ec54b49a5c481d50069`, `2121e0244de2a6c4c98313cec0496b7b7e206eeb`, `a3159cb6dbe52f851081a79052d6c08fbd85e351`.
+- Nessun training o tuning automatico. Execution, order submission e live trading restano disabilitati.
