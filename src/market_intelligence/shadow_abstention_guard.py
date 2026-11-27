@@ -31,9 +31,11 @@ def apply_shadow_abstention_guard(decision,*,evidence,quality_veto,freshness,eve
  if lifecycle_status in {"INVALIDATED","EXPIRED","ERROR"}:reasons.append("SCENARIO_LIFECYCLE_UNAVAILABLE")
  result=dict(decision)
  if reasons and candidate:
+  result["original_selected_scenario_id"]=selected
+  result["original_direction"]=decision.get("direction")
   result["classification"]="DEFER";result["direction"]=None;result["selected_scenario_id"]=None;result["selected_scenario_priority"]=None
   result["rationale"]="Abstention guard suppresses candidate classification due to unresolved review conditions."
   result["risk_review_required"]=False;result["risk_review_status"]="NOT_REQUIRED_ABSTAINED"
- result["abstention_guard"]={"schema_version":"shadow-abstention/0.2.0","abstained":bool(reasons),"reason_codes":sorted(set(reasons)),"original_classification":original,"resulting_classification":result.get("classification"),"selected_scenario_score":chosen.get("ranking_score") if chosen else None,"lifecycle_status":lifecycle_status,"review_only":True}
+ result["abstention_guard"]={"schema_version":"shadow-abstention/0.3.0","abstained":bool(reasons),"reason_codes":sorted(set(reasons)),"original_classification":original,"resulting_classification":result.get("classification"),"original_selected_scenario_id":selected,"original_direction":decision.get("direction"),"selected_scenario_score":chosen.get("ranking_score") if chosen else None,"lifecycle_status":lifecycle_status,"review_only":True}
  result["execution_authorized"]=False;result["order_submission_allowed"]=False;result["live_trading_enabled"]=False
  result["decision_hash"]=_hash(result);return result
