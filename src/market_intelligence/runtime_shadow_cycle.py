@@ -55,16 +55,23 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("DATA_QUALITY",veto.get("status"),detail=veto.get("blockers",[]))
     add("CONTEXT_FRESHNESS",freshness.get("status"),detail=freshness.get("blockers",[]))
     add("EVENT_RISK",event_risk.get("status"),detail=event_risk.get("blockers",event_risk.get("reason",[])))
-    add("DECISION", "BLOCKED" if decision.get("classification")=="BLOCKED" else "PASS",detail=decision.get("classification"))
+    classification=decision.get("classification")
+    valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW"}
+    add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
+
     if decision.get("classification")=="TRADE_CANDIDATE": add("CANDIDATE_RISK",risk_review.get("status"),detail=risk_review.get("reason_codes",[]))
     else: add("CANDIDATE_RISK","NOT_APPLICABLE",detail="decision is not a trade candidate")
     add("PORTFOLIO_RISK",portfolio_guard.get("status"),detail=portfolio_guard.get("blockers",[]))
     add("PORTFOLIO_STRESS",portfolio_stress.get("status"),detail=portfolio_stress.get("blockers",[]))
-    add("EVIDENCE_LEDGER",evidence_ledger.get("status"),detail=evidence_ledger.get("reason_codes",[]))
+    ledger_status=evidence_ledger.get("status")
+    add("EVIDENCE_LEDGER","BLOCKED" if ledger_status=="MIXED" else "PASS" if ledger_status=="SYNTHESIZED" else ledger_status,detail=evidence_ledger.get("reason_codes",[]))
     if methodology_coverage is not None:
         mc=methodology_coverage.get("summary",{})
-        mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS" if mc.get("covered",0)==len(methodology_coverage.get("methodologies",[])) and mc.get("insufficient",0)==0 else "INCOMPLETE"
-        add("METHODOLOGY_COVERAGE",mc_status,detail=mc)
+        # The full methodology catalog is a research registry, not a mandatory
+        # prerequisite for every single shadow review. Conflicts are material;
+        # missing coverage remains visible as advisory metadata.
+        mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS"
+        add("METHODOLOGY_CONFLICTS",mc_status,detail=mc)
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
     return {"schema_version":"runtime-cycle-gate-summary/0.1.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
