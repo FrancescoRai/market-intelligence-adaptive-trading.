@@ -3779,3 +3779,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Scenario lifecycle projection schema 0.3.0 adds explicit operational state counts: active/watch, unresolved expired, invalidated, data-insufficient, and not-yet-observed.
 - Regression tests authored for aggregation and lifecycle rollups; not run in this environment.
 - Commits: review d5505d2fbc2f505ca82e2d378a01473c2f34f225; test 581274b9e5e101ea2d281cb988ad014cb607165b; lifecycle 6e2d88643c79aed8a6cc85acff0ea7afef381727; lifecycle test 77595598494edcec01e15f226910af33d8316a5e.
+
+- Difesa aggiuntiva forecast-review: status outcome assente normalizzato in `UNSPECIFIED` per evitare rollup fragili su record legacy; regressione aggiunta (test non eseguito). Commit source 1ec1f37a1b6b084b6e86a22afca02669090a7899; test b411ea5e029d69543cd1d1c1e627dad60a4526f3; doc c07c37a3ad82f938c3f56901723b43690e2ff1e.
