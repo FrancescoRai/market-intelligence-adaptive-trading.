@@ -15,7 +15,7 @@ def audit_forecast_ledger(*,root,instrument=None):
         outcomes_count+=len(outcomes)
         if len(outcomes)>1:duplicate_linked.append({"forecast_id":fid,"outcome_count":len(outcomes)})
         for o in outcomes:
-            oid=o.get("outcome_id")
+            oid=(fid,o.get("outcome_id"))
             if oid in outcome_ids:counts["DUPLICATE_OUTCOME_ID_ACROSS_LINKS"]+=1
             outcome_ids.add(oid)
     body={"schema_version":SCHEMA,"instrument_filter":instrument,"forecast_count":len(eligible),
