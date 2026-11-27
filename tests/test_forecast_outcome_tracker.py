@@ -33,3 +33,9 @@ def test_in_progress_future_bar_not_counted_until_bar_close():
  bars={"H1":[{"time":"2025-01-01T01:30:00Z","high":1.02,"low":.99,"close":1.01}]}
  out=evaluate_forecast_outcomes(f,bars_by_timeframe=bars,as_of="2025-01-01T02:00:00Z")
  assert out["not_mature"]==1
+
+
+def test_unsupported_timeframe_returns_explicit_status_without_crash():
+    bundle={"forecasts":[{"forecast_id":"F1","timeframe":"Q1","reference_bar_time":"2026-11-27T10:00:00Z","horizon":"1_BAR","reference_price":1.0,"conditional_range":{"lower":0.9,"upper":1.1}}]}
+    result=evaluate_forecast_outcomes(bundle,bars_by_timeframe={"Q1":[{"time":"2026-11-27T10:01:00Z","high":1.1,"low":0.9,"close":1.0}]},as_of="2026-11-27T12:00:00Z")
+    assert result["results"][0]["status"]=="UNSUPPORTED_TIMEFRAME"
