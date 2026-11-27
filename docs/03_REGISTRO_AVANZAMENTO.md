@@ -4377,3 +4377,15 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Le classificazioni di mercato `WATCH` e `REVIEW` sono normalizzate a `DEFER` nella Decision Memory, conservando il valore originale in `decision_source_classification`.
 - Versioni aggiornate: `runtime-cycle-gate-summary/0.3.0` e `runtime-shadow-cycle/0.3.0`. L'audit archivio continua a verificare hash, identità, timestamp e flags senza dipendere da un singolo numero di schema.
 - Copertura aggiunta per conflitto immutabile, gate bloccante e classificazioni WATCH/REVIEW. Tutti i test restano NON ESEGUITI.
+
+
+## 2026-11-27 — Decision Memory: outcome attribution causale e integrazione nel runtime
+- La Decision Memory persiste, per decisioni con scenario selezionato, direzione, timeframe, prezzo osservato, timestamp di disponibilità del riferimento e regime, derivati dalle evidenze dello scenario e filtrati rispetto al cutoff della decisione.
+- `decision_outcome_attribution.py` ora valuta i record immutabili storici della Decision Memory contro le barre OHLC successive, non soltanto gli scenari rigenerati nel ciclo corrente. Legge il timestamp OHLC come apertura candela e considera la chiusura disponibile solo all'apertura della candela successiva; esclude barre aperte prima della decisione e barre la cui chiusura non è ancora disponibile al cutoff.
+- L'attribuzione produce osservazioni MATURE/IMMATURE per orizzonti di 1, 3 e 5 barre, conserva i record non maturi e indica separatamente quelli non valutabili (timestamp, timeframe o riferimento assenti/non validi).
+- Il runtime integra il riepilogo per classificazione/timeframe/regime e la tassonomia descrittiva degli errori sulle sole osservazioni mature. Il risultato è esposto nel packet finale e nella percezione dell'agente locale insieme alla disposizione risk-constrained.
+- La percezione locale è stata aggiornata allo schema `local-agent-perception/0.2.0` per non perdere più i dati di Risk Engine, Decision Memory e feedback storico passati dal runtime.
+- Limiti: outcome directional-only sulle osservazioni di prezzo; non misura fill, PnL, spread, commissioni o slippage e non dimostra efficacia causale. Nessun aggiornamento automatico di pesi, parametri o modelli. I record storici privi dei nuovi campi di riferimento restano non valutabili; non vengono ricostruiti artificialmente.
+- Regression tests aggiunti per cutoff, next-bar-open availability, barre immature, reference fields e propagazione verso la percezione locale. Test NON ESEGUITI; nessuna verifica runtime/PC effettuata.
+- Commit principali: `63bc9fda66a304e94b1f276a9f02a91e96ae0066`, `22dd23adf7d87c2754f2627beb49c756f3541d2a`, `feb82b9f2d4243ab347d8f2c3921d7caa104c8d2`, `3815432539c5246e2604c9bb3ecae807047a6ea2`, `ceb0ff501146f1ab98d246050ecec453f9c0ba5d`, `9b9695905ee94142733680dd5acd79bb900c7beb`.
+- Execution authorization, order submission e live trading restano disabilitati.
