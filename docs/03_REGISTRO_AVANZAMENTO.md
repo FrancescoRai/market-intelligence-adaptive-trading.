@@ -4500,3 +4500,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regressioni statiche aggiunte per entrambi i casi.
 - Commit: `d67ca88a5f844c30694098509a2ea2952f0a6ca0`, `9d203ebbb4807752d908612dab74419ea7e320c8`.
 - Test NON ESEGUITI; nessuna validazione runtime. L'output rimane dossier evidence-only, senza scoring, probabilità o permessi.
+
+
+## 2026-11-27 — Unified decision cutoff normalization
+- `unified_decision_pipeline.py` normalizza cutoff intelligence e `as_of` in UTC, confrontando gli istanti e non le stringhe; cutoff intelligence malformati/naive generano blocker.
+- Regressioni statiche: offset equivalenti e cutoff intelligence naive.
+- Commit: `6c95a28b307b20822060a96273cd08ddae396a49`, `4cfb05fdef18e32bb4dd43bbb7584063a4fb6886`.
+- Test NON ESEGUITI; nessuna runtime validation.
