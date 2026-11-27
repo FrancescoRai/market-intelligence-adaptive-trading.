@@ -59,7 +59,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
         "context":context,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"quality_veto":veto,"review":review,
-        "status":"BLOCKED" if veto["status"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
+        "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
         "Full methodology runtime, validated forecast calibration and independent Risk Engine remain disconnected.",
