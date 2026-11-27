@@ -89,3 +89,13 @@ def test_historical_decision_outcomes_are_wired_to_packet_and_perception():
     assert '"decision_error_taxonomy":decision_error_taxonomy' in source
     assert '"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution")' in perception
     assert '"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition")' in perception
+
+
+def test_methodology_attribution_reads_only_persisted_decision_evidence():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    bridge=Path('src/market_intelligence/runtime_decision_memory_bridge.py').read_text(encoding='utf-8')
+    assert 'methodology_evidence=methodology_evidence' in source
+    assert 'attribute_decision_methodologies(historical_decisions,methodology_evidence_rows' in source
+    assert '"decision_methodology_attribution":decision_methodology_attribution' in source
+    assert '_persistable_methodology_evidence(methodology_evidence' in bridge
