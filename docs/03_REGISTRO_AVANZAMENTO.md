@@ -3799,3 +3799,12 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - A309 batch: audit read-only Forecast Ledger coverage, Decision Memory review (decision/no-trade counts, forecast refs), Scenario Engine duplicate-ID guard. Tests added; non eseguiti. Module commits forecast audit 931a9cbfba9a27e9e66d9740e37a112d83381d47 (fix uniqueness scope 02a488b332cc249645ee650f1aab6e26a8429d32); test c3b93f0a4adf9da51b54a9849201f42bc8675b81. Decision review 782952af07de0b837c5a49fccc25613eb5b390c4; test 1c82db237c891cd7bb83551bb00d4f2a71420226. Scenario guard 2e8c160726045f9348e19b4ebbc06ed2e24dcfe1; test 9bc76dc5a2df56c67d7949dad84f9322e040a2bf. Doc aeaf96485fe9ddb60aea880c84dbf2ccbbad4532.
 
 - A310: composizione `intelligence_audit_suite.py` integra forecast ledger audit, feedback diagnostico, Decision Memory review e scenario monitoring opzionale; scenario non fornito esplicitamente NOT_SUPPLIED. Test non eseguito. Commits 5c10d96c3f2b646af484893c64c7302d9d3c6728, test 3c5b2c3c89f02e370268dc0ef7bcc65d95979f39, doc 9a9cd244307d5c1c95a2dcca6b73f8eceb88e0f3.
+
+
+## 2026-11-27 — A311 Integrated Intelligence Audit CLI
+- Integrato nel CLI il composito A310: `miat intelligence-audit-suite --symbol <SYMBOL>`, legge archive forecast e Decision Memory, scenario evaluations opzionali, output content-addressed per hash.
+- Output persistente con collision fail-closed; report-only e flags execution/live/order false.
+- Test di registration CLI e validazione sample size aggiunti.
+- Doc: `docs/56_A311_INTEGRATED_INTELLIGENCE_AUDIT_CLI.md`.
+- Commits: CLI d9db2a55c58ddb1b650a4b6a1c3bfbc284a4bab1; test a1551d1a1b434d007e6bdbcf69db7e7a0b63ce67; doc 30a11a1227d55eaca95607969b10d23bacbcb4d9.
+- Test/runtime non eseguiti. Live trading e ordini restano disabilitati.
