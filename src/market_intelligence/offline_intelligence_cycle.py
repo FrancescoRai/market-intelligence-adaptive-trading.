@@ -9,7 +9,8 @@ from .artifact_lineage import build_lineage_manifest, verify_lineage_manifest
 from .settings import settings
 from .mt5_adapter import _safe_symbol
 from .forecast_outcome_review import review_persisted_forecast_outcomes
-from .global_market_context import build_global_market_context\nfrom .cross_domain_relationships import build_cross_domain_relations\nfrom .horizon_coverage import build_horizon_coverage\nfrom .local_reasoner_contract import build_reasoner_request
+from .global_market_context import build_global_market_context
+from .cross_domain_relationships import build_cross_domain_relations\nfrom .horizon_coverage import build_horizon_coverage\nfrom .local_reasoner_contract import build_reasoner_request
 
 DEFAULT_HORIZONS = [
     {"horizon": "intraday", "timeframe": "M15", "monitor_conditions": [], "invalidation_conditions": []},
@@ -91,7 +92,8 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
               "scenarios": scenarios, "thesis": thesis, "outlook": outlook,
               "hypothesis_reasoning": reasoning, "persisted_outcome_review": outcome_review, "global_market_context": global_context,
-              "global_market_context_path": str(global_context_path), "cross_domain_relationships": cross_domain,\n              "cross_domain_relationships_path": str(cross_domain_path), "horizon_coverage": horizon_coverage,\n              "local_reasoner_request": reasoner_request, "outlook_path": str(outlook_path),
+              "global_market_context_path": str(global_context_path), "cross_domain_relationships": cross_domain,
+              "cross_domain_relationships_path": str(cross_domain_path), "horizon_coverage": horizon_coverage,\n              "local_reasoner_request": reasoner_request, "outlook_path": str(outlook_path),
               "lineage_manifest": lineage, "lineage_path": str(lineage_path),
               "lineage_verification": checks, "lineage_integrity_passed": lineage_ok, "status": packet_status,
               "live_trading_enabled": False, "execution_authorized": False,
