@@ -13,3 +13,18 @@ def test_threshold_operators_are_explicit():
 def test_utc_requires_timezone():
     with pytest.raises(ValueError):
         _utc("2026-01-01T00:00:00")
+
+from market_intelligence import forecast_outcome_evaluator as evaluator
+
+
+def test_future_issued_forecast_is_excluded_at_cutoff(monkeypatch, tmp_path):
+    forecast = {"record_type":"FORECAST", "instrument":"XAUUSD",
+        "forecast_id":"future1", "issued_at":"2026-11-27T12:00:00Z",
+        "information_cutoff":"2026-11-27T11:59:00Z",
+        "horizon_end_at":"2026-11-27T12:30:00Z",
+        "evaluation":{"timeframe":"H1","operator":"gt","threshold":1}}
+    monkeypatch.setattr(evaluator, "list_forecasts", lambda root: [forecast])
+    monkeypatch.setattr(evaluator, "load_outcomes", lambda root, fid: [])
+    result=evaluator.evaluate_forecast_thresholds(symbol="XAUUSD",as_of="2026-11-27T11:00:00Z",ledger_root=tmp_path)
+    assert result["evaluated_candidates"] == []
+    assert result["skipped"][0]["status"] == "FORECAST_NOT_VISIBLE_AT_CUTOFF"
