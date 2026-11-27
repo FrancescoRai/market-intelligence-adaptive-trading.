@@ -86,3 +86,14 @@ def test_bundle_ids_are_deterministic():
     first = build_directional_evidence_bundles(evidence)
     second = build_directional_evidence_bundles(evidence)
     assert [item["bundle_id"] for item in first] == [item["bundle_id"] for item in second]
+
+def test_bundle_rejects_naive_cutoff():
+    evidence=graph([node("one","BULLISH")])
+    evidence["as_of"]="2026-11-24T10:00:00"
+    with pytest.raises(ValueError,match="as_of must be timezone-aware"):
+        build_directional_evidence_bundles(evidence)
+
+def test_bundle_rejects_naive_available_at():
+    evidence=node("one","BULLISH",available_at="2026-11-24T09:45:00")
+    with pytest.raises(ValueError,match="available_at must be timezone-aware"):
+        build_directional_evidence_bundles(graph([evidence]))
