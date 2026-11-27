@@ -44,7 +44,10 @@ def load_explicit_risk_controls(path, *, expected_account_scope=None):
     maxpos=e["max_open_positions"]; maxsym=e["max_same_symbol_positions"]
     if isinstance(maxpos,bool) or not isinstance(maxpos,int) or isinstance(maxsym,bool) or not isinstance(maxsym,int): raise ValueError("position limits must be integers")
     exposure=PortfolioExposurePolicy(maxpos,maxsym,_decimal(e["max_same_symbol_volume"],"max_same_symbol_volume"),e.get("require_stop_for_existing_positions",True),_decimal(e["max_total_open_volume"],"max_total_open_volume") if e.get("max_total_open_volume") is not None else None)
-    if not isinstance(e.get("require_stop_for_existing_positions",True),bool): raise ValueError("require_stop boolean invalid")\n    if e.get("max_total_open_volume") is not None and _decimal(e["max_total_open_volume"],"max_total_open_volume")<=0: raise ValueError("max_total_open_volume must be positive")\n    if _decimal(e["max_same_symbol_volume"],"max_same_symbol_volume")<=0: raise ValueError("max_same_symbol_volume must be positive")\n    if maxpos<1 or maxsym<1: raise ValueError("position counts must be positive")
+    if not isinstance(e.get("require_stop_for_existing_positions",True),bool): raise ValueError("require_stop boolean invalid")
+    if e.get("max_total_open_volume") is not None and _decimal(e["max_total_open_volume"],"max_total_open_volume")<=0: raise ValueError("max_total_open_volume must be positive")
+    if _decimal(e["max_same_symbol_volume"],"max_same_symbol_volume")<=0: raise ValueError("max_same_symbol_volume must be positive")
+    if maxpos<1 or maxsym<1: raise ValueError("position counts must be positive")
     opt=data.get("optional_controls",{})
     if not isinstance(opt,dict): raise ValueError("optional controls mapping expected")
     # Optional controls remain explicit raw config; only safely recognized metadata is accepted.
