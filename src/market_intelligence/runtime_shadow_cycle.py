@@ -621,10 +621,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
     }
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=combined_methodology_evidence,persisted_forecast_records=forecast_ledger_bridge.get("records",[]),forecast_root=settings.data_dir/"forecast_ledger")
-    decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
+    decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol,forecast_root=settings.data_dir/"forecast_ledger")
     # Read-only historical decision memory context; never feeds execution or modifies past records.
     from .decision_memory import list_decisions
-    historical_decisions=_filter_decision_memory_as_of(list_decisions(memory_root, instrument=symbol),as_of=cutoff)
+    historical_decisions=_filter_decision_memory_as_of(list_decisions(memory_root, instrument=symbol,forecast_root=settings.data_dir/"forecast_ledger"),as_of=cutoff)
     memory_history_summary={"schema_version":"shadow-memory-history/0.1.0","instrument":symbol,"as_of":cutoff,"decision_count":len(historical_decisions),"types":{},"latest_decisions":[]}
     for historical in historical_decisions:
         kind=str(historical.get("decision_type","UNKNOWN")); memory_history_summary["types"][kind]=memory_history_summary["types"].get(kind,0)+1
