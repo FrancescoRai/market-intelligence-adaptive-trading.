@@ -112,12 +112,16 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
 
     rows.sort(key=lambda row:row["scheduled_at"])
     incomplete=bool(excluded)
+    explicit_snapshot_valid=bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is not False)
+    record_provenance_valid=bool(event_rows) and not excluded
     snapshot={
         "source":calendar_source,
         "source_as_of":calendar_source_as_of.isoformat() if calendar_source_as_of else None,
         "complete":calendar_complete,
         "event_count_received":len(event_rows),
-        "snapshot_valid":bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is not False),
+        "explicit_snapshot_valid":explicit_snapshot_valid,
+        "record_level_provenance_valid":record_provenance_valid,
+        "snapshot_valid":explicit_snapshot_valid or record_provenance_valid,
     }
     payload={
         "schema_version":"event-risk-window/0.2.0","instrument":instrument,"as_of":cutoff.isoformat(),
