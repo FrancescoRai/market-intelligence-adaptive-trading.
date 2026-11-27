@@ -4345,3 +4345,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - A412 `outcome_data_quality_gate.py`: record completeness and value sanity gate before aggregation.
 - A413 `adaptive_research_candidates.py`: minimum-sample research candidates from supplied metrics; no model parameter changes.
 - Moduli, test files e documenti A404–A413 creati. Tests authored ma NON ESEGUITI; nessuna integrazione persistence/runtime affermata in questa tranche. PC/runtime validation deferred. Execution/order/live trading disabled.
+
+
+## 2026-11-27 — Consolidamento runtime: Decision Memory context nel ciclo shadow
+- Integrato nel `runtime_shadow_cycle` il recupero read-only dei decisioni storici persistiti per strumento, riepilogo per tipologia e ultimi 10 record con riferimenti agli scenari. Il dato viene esposto sia nel packet finale sia nella percezione dell'agente locale.
+- Esplicitato un blocco di stato feedback storico: `OUTCOMES_NOT_LINKED`; non viene dedotta performance, non viene attivato learning e non vengono alterati record precedenti.
+- Aggiunta regressione di wiring; test scritto, non eseguito. Nessuna verifica runtime sul PC.
+- Commit: `9044a6d`, `753466b`, `915000b`.
+- Limiti: collegamento automatico decisione→outcome maturo, attribution e feedback adattivo restano da integrare nel prossimo blocco. Execution, order submission e live trading restano disabilitati.
