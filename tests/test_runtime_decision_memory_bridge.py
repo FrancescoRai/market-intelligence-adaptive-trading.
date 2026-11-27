@@ -36,3 +36,35 @@ def test_selected_decision_persists_matching_timeframe_forecast_refs():
         result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
         refs=result["record"]["forecast_refs"]
         assert refs==[{"forecast_id":"FC-H1-a"}]
+
+
+def test_blocked_candidate_risk_is_persisted_as_defer():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-risk-blocked-123","instrument":"EURUSD","selected_scenario_id":"SC-risk","rationale":"Market candidate"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-risk","timeframe":"H1"}]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
+    risk={"status":"BLOCKED","reason_codes":["RISK_INPUTS_NOT_SUPPLIED"],"execution_authorized":False,"order_submission_allowed":False}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,risk_review=risk)
+        assert result["record"]["decision_type"]=="DEFER"
+        assert result["record"]["decision_source_classification"]=="TRADE_CANDIDATE"
+        assert result["record"]["risk_assessment"]["status"]=="BLOCKED"
+        assert result["record"]["risk_assessment"]["reason_codes"]==["RISK_INPUTS_NOT_SUPPLIED"]
+        assert result["record"]["authorization"]["status"]=="NOT_REQUESTED"
+        assert result["record"]["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
+
+
+def test_passed_candidate_risk_remains_shadow_candidate_only():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-risk-pass-123","instrument":"EURUSD","selected_scenario_id":"SC-risk","rationale":"Market candidate"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-risk","timeframe":"H1"}]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
+    raw={"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","blocked_components":[]}}
+    adapted={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"adapter_blockers":[],"bridge":{"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False}}
+    risk={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False,"reason_codes":[],"risk_review":raw,"bridge":adapted}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,risk_review=risk)
+        assert result["record"]["decision_type"]=="TRADE_CANDIDATE"
+        assert result["record"]["risk_assessment"]["status"]=="ASSESSED"
+        assert result["record"]["authorization"]["status"]=="NOT_REQUESTED"
+        assert result["record"]["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
