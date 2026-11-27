@@ -377,3 +377,20 @@ def test_forecast_template_mismatch_and_upstream_gate_failure_never_persist(monk
     args["quality_status"]="PASS_WITH_WARNINGS"
     assert _persist_configured_forecast_template(**args)["rejected"][0]["reason"]=="UPSTREAM_DATA_GATE_NOT_PASS"
     assert not list((tmp_path/"forecast_ledger").glob("forecasts/*.json")) if (tmp_path/"forecast_ledger").exists() else True
+
+
+def test_forecast_ledger_is_wired_into_preview_final_gates_and_persistence():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    assert 'forecast_ledger=forecast_ledger_bridge' in source
+    assert 'persisted_forecast_records=forecast_ledger_bridge.get("records",[])' in source
+    assert 'forecast_root=settings.data_dir/"forecast_ledger"' in source
+    assert '"forecast_ledger":forecast_ledger_bridge' in source
+    assert 'FORECAST_LEDGER_PERSISTENCE' in source
+
+
+def test_forecast_template_bridge_does_not_persist_when_selected_scenario_is_abstained():
+    from market_intelligence.runtime_shadow_cycle import _persist_configured_forecast_template
+    result=_persist_configured_forecast_template(instrument="EURUSD",cutoff="2026-11-28T12:00:00Z",scenarios={"candidates":[]},decision={"classification":"DEFER"},lifecycle_by_scenario={},templates=[],quality_status="PASS",freshness_status="PASS",event_status="PASS")
+    assert result["status"]=="NOT_APPLICABLE"
+    assert result["records"]==[]
