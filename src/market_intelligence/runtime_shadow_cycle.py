@@ -191,6 +191,14 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     portfolio_guard=portfolio_guard if isinstance(portfolio_guard,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_INPUT_NOT_OBJECT"]}
     portfolio_stress=portfolio_stress if isinstance(portfolio_stress,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_STRESS_INPUT_NOT_OBJECT"]}
     evidence_ledger=evidence_ledger if isinstance(evidence_ledger,dict) else {"status":"NOT_RUN","reason_codes":["EVIDENCE_LEDGER_INPUT_NOT_OBJECT"]}
+    if methodology_coverage is not None and not isinstance(methodology_coverage,dict):
+        methodology_coverage={"summary":{"conflicted":1},"input_error":"METHODOLOGY_COVERAGE_NOT_OBJECT"}
+    if forecasts is not None and not isinstance(forecasts,dict):
+        forecasts={"forecast_count":None,"input_error":"FORECAST_OUTPUT_NOT_OBJECT"}
+    if decision_memory is not None and not isinstance(decision_memory,dict):
+        decision_memory={"status":"NOT_RECORDED","input_error":"DECISION_MEMORY_NOT_OBJECT"}
+    if scenario_forecast_linkage is not None and not isinstance(scenario_forecast_linkage,dict):
+        scenario_forecast_linkage=None
     gates=[]; blockers=[]; incomplete=[]
     def add(name,status,required=True,detail=None):
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
