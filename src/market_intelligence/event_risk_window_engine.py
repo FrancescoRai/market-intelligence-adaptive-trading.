@@ -114,7 +114,8 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         rows.append({
             "event_id":event_id,"name":str(event.get("name","")),"scheduled_at":scheduled_at.isoformat(),
             "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":currencies,
-            "source":source,"source_as_of":source_as_of.isoformat(),"status":status,
+            "source":source,"source_as_of":source_as_of.isoformat(),
+            "source_age_seconds":(cutoff-source_as_of).total_seconds(),"status":status,
             "window_applies":in_window and eligible,
         })
 
@@ -125,6 +126,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
     snapshot={
         "source":calendar_source,
         "source_as_of":calendar_source_as_of.isoformat() if calendar_source_as_of else None,
+        "source_age_seconds":(cutoff-calendar_source_as_of).total_seconds() if calendar_source_as_of else None,
         "complete":calendar_complete,
         "event_count_received":len(event_rows),
         "explicit_snapshot_valid":explicit_snapshot_valid,
