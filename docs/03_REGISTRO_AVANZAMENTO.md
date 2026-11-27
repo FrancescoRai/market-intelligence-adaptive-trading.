@@ -4231,3 +4231,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Il ranking descrittivo è esposto separatamente nel packet e nella perception per confronto e audit; non sostituisce scenario prioritization, decision o risk.
 - Regression test di wiring aggiunto, test NOT RUN. PC verification rinviata alla readiness.
 - Execution/order/live flags invariati false. Doc: `docs/382_SCENARIO_RANKING_RUNTIME_WIRING.md`.
+
+
+## A383 — Lifecycle-aware scenario ranking
+- Ranking engine accetta stati lifecycle per ID scenario: trigger confermato aggiunge un adjustment descrittivo; INVALIDATED/EXPIRED/ERROR applicano soppressione score; status e adjustment tracciati.
+- Runtime calcola lifecycle prima del ranking e passa outcomes per integrazione diretta; packet/perception contengono ranking risultante.
+- Test regressione lifecycle/cutoff authored, NOT RUN. Doc `docs/383_LIFECYCLE_AWARE_SCENARIO_RANKING.md`.
+- Nessuna autorizzazione execution/live.
