@@ -34,7 +34,7 @@ miat-audit-packet = "market_intelligence.runtime_completion_cli:main"
 miat-audit-archive = "market_intelligence.runtime_packet_archive_cli:main"
 miat-shadow-run = "market_intelligence.runtime_shadow_runner_cli:main"
 miat-validate-risk-controls = "market_intelligence.explicit_risk_controls_cli:main"
-miat-risk-review-snapshot-config = "market_intelligence.runtime_explicit_config_snapshot_review_cli:main"
+miat-risk-review-snapshot-config = "market_intelligence.runtime_explicit_config_snapshot_review_cli:main"\nmiat-packet-risk-complete = "market_intelligence.runtime_packet_risk_completion_cli:main"
 miat-review-risk-package = "market_intelligence.runtime_risk_controls_file_cli:main"
 
 [tool.setuptools.packages.find]
