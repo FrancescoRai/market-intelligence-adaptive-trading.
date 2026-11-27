@@ -53,7 +53,10 @@ def evaluate_scenarios(evidence_graph, definitions):
     if not isinstance(definitions,list): raise ValueError("scenario definitions must be a list")
     instrument=str(evidence_graph.get("instrument","")).upper()
     cutoff=_dt(evidence_graph.get("as_of"),"evidence graph as_of")
-    graph_tfs=[_timeframe(x) for x in evidence_graph.get("timeframes",[])]
+    raw_graph_tfs=evidence_graph.get("timeframes",[])
+    if not isinstance(raw_graph_tfs,list): raise ValueError("evidence graph timeframes must be a list")
+    graph_tfs=[_timeframe(x) for x in raw_graph_tfs]
+    if len(set(graph_tfs))!=len(graph_tfs): raise ValueError("duplicate evidence graph timeframes")
     nodes=[]
     ids=set()
     for n in evidence_graph["nodes"]:
