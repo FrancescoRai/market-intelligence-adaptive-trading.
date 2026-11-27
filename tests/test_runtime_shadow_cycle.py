@@ -171,3 +171,9 @@ def test_local_knowledge_provenance_is_included_in_runtime_packet():
     assert '_persistable_methodology_evidence(methodology_evidence' in bridge
     assert 'missing_available_at' in retrieval
     assert 'Ingestion/processed timestamps are not substituted' in retrieval
+
+
+def test_methodology_attribution_consumes_outcomes_from_exact_decision_records():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    assert 'decision_methodology_attribution=attribute_decision_methodologies(historical_decisions,methodology_evidence_rows,as_of=cutoff,decision_outcomes=decision_outcome_rows)' in source
