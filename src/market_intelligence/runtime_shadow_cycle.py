@@ -58,6 +58,28 @@ def _persist(root, payload, key):
 
 
 
+
+def _filter_decision_memory_as_of(decisions, *, as_of):
+    """Expose only immutable decisions available by the requested historical cutoff."""
+    cutoff_dt=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
+    if cutoff_dt.tzinfo is None or cutoff_dt.utcoffset() is None:
+        raise ValueError("decision-memory cutoff must be timezone-aware")
+    cutoff_dt=cutoff_dt.astimezone(timezone.utc)
+    visible=[]
+    for decision in decisions if isinstance(decisions,list) else []:
+        if not isinstance(decision,dict):
+            raise ValueError("decision memory contains a non-object record")
+        try:
+            decision_at=datetime.fromisoformat(str(decision.get("decision_at","")).replace("Z","+00:00"))
+            if decision_at.tzinfo is None or decision_at.utcoffset() is None:
+                raise ValueError("timezone missing")
+            decision_at=decision_at.astimezone(timezone.utc)
+        except (TypeError,ValueError):
+            raise ValueError("decision memory contains an invalid decision timestamp") from None
+        if decision_at<=cutoff_dt:
+            visible.append(decision)
+    return visible
+
 def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of):
     """Join retrospective observations to immutable decisions by exact decision ID."""
     cutoff_dt=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
@@ -271,7 +293,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     # Read-only historical decision memory context; never feeds execution or modifies past records.
     from .decision_memory import list_decisions
-    historical_decisions=list_decisions(memory_root, instrument=symbol)
+    historical_decisions=_filter_decision_memory_as_of(list_decisions(memory_root, instrument=symbol),as_of=cutoff)
     memory_history_summary={"schema_version":"shadow-memory-history/0.1.0","instrument":symbol,"as_of":cutoff,"decision_count":len(historical_decisions),"types":{},"latest_decisions":[]}
     for historical in historical_decisions:
         kind=str(historical.get("decision_type","UNKNOWN")); memory_history_summary["types"][kind]=memory_history_summary["types"].get(kind,0)+1
