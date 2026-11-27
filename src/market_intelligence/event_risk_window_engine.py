@@ -55,7 +55,8 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         else:
             excluded_snapshot_reason=None
     elif isinstance(events,list):
-        excluded_snapshot_reason=None
+        excluded_snapshot_reason="CALENDAR_ENVELOPE_REQUIRED"
+        calendar_complete=False
         event_rows=events
     elif events is None:
         event_rows=[]
@@ -65,7 +66,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         calendar_complete=False
 
     rows=[];blockers=[];excluded=[]
-    if isinstance(events,dict) and excluded_snapshot_reason:
+    if excluded_snapshot_reason:
         excluded.append({"reason":excluded_snapshot_reason})
     if not event_rows:
         if not calendar_source or calendar_source_as_of is None or calendar_source_as_of>cutoff or calendar_complete is not True:
