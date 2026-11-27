@@ -24,3 +24,15 @@ def test_persist_no_trade_assessment_and_idempotency():
         second=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence)
         assert first["record"]["decision_type"]=="NO_TRADE"
         assert second["status"]=="RECORDED_AND_READ_BACK"
+
+
+def test_selected_decision_persists_matching_timeframe_forecast_refs():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-forecast-refs-123","instrument":"EURUSD","selected_scenario_id":"SC-test","rationale":"Selected scenario"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-test","timeframe":"H1"}]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
+    forecasts={"forecasts":[{"forecast_id":"FC-H1-a","timeframe":"H1"},{"forecast_id":"FC-M15-b","timeframe":"M15"}]}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
+        refs=result["record"]["forecast_refs"]
+        assert refs==[{"forecast_id":"FC-H1-a"}]
