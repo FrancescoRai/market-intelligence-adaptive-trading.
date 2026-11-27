@@ -4047,3 +4047,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Creato `config/research_reference_registry.example.json` con riferimenti per pattern/workstream (Astra, Kronos, TradingAgents, Vibe-Trading, TradingAgents-CN, Superalgos, Zipline, AI-Trader, day-trader-skill), tutti UNREVIEWED e license UNVERIFIED; URL incerti marcati TO_BE_VERIFIED, non inventati.
 - Documento `docs/356_SEEDED_RESEARCH_REFERENCE_REGISTRY.md`. Commit config 17aa753d, URL status correction 1fb59bb2, doc 5e8680be15ba4c350115d7228f82ef6dd5dcfad1.
 - Next: review mirata repository-specific prima di adoption; registry non attiva dipendenze/copia codice.
+
+
+## A357 — Wiring lifecycle, forecasts e memoria nel gate runtime shadow
+- Ripreso il filone P0/P1 del runtime shadow (non indicatori/repository): gate aggregate ora ricevono scenario candidate + lifecycle evaluation, forecast payload e decision memory read-back.
+- Lifecycle: candidate con trigger non coperti da scenario lifecycle evaluation producono INCOMPLETE; forecast vuoti/malformed e memoria non read-back non possono lasciare il ciclo REVIEW_ONLY_READY.
+- Test regressione aggiunti in test_runtime_cycle_gate_aggregation.py; authored, NOT RUN (runtime/test environment remoto non disponibile).
+- Source commit 8bea2ec9205bc5cc36d82f0b18bef658c0558613; test commit 87ac1096c2ac98135ef2abb0d0361760260be6cb.
+- Nessuna modifica indicator adapter, nessun bypass gate, no execution/live.
