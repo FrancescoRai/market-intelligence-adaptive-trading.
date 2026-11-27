@@ -3793,3 +3793,5 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Flags execution sempre disabilitati.
 
 - A307: Hypothesis Reasoning hardened: duplicate hypothesis IDs rejected, min_matches strict positive-integer validation, collection/field trimmed validation. Regression tests added; not run. Source 7eff760edf23d628b62f15f500cbfce586bf3867; tests 49121696967ba29dec66ad5a1cb01ca29106941e; doc c6f8d4e454625bfd4c5f46cc2566c09eadd4f0a8.
+
+- A308: creato `scenario_monitoring_summary.py`, composition layer su lifecycle frozen: stato aggregato, rollup per strumento, alert operativi e hash deterministico. Test scritto, non eseguito. Commits module 39bbd1a335acac99d0edc1c5da0ad66a1536da6b; hash e8ec5285b8e93f0a2355354739125b7b46763861; test 099929eb8eb55303450eb3e2e7c663110dba9c0a; doc 30bf25abb2cc2b736a06b9d90287b7d89b3670bf.
