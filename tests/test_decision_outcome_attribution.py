@@ -11,3 +11,28 @@ def test_future_decisions_skipped():
     d=[{"decision_id":"future","as_of":"2026-11-27T13:00:00Z","timeframe":"H1","reference_price":100}]
     r=attribute_shadow_decisions(d,{},as_of="2026-11-27T12:00:00Z")
     assert r["skipped"][0]["reason"]=="DECISION_AFTER_CUTOFF"
+
+
+def test_decision_time_from_memory_and_next_open_confirmation():
+    d=[{"decision_id":"persisted","decision_at":"2026-11-27T10:00:00Z","decision_type":"TRADE_CANDIDATE","decision_source_classification":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T10:00:00Z","regime":"TREND","risk_assessment":{"status":"ASSESSED"}}]
+    bars={"H1":[{"time":"2026-11-27T11:00:00Z","close":101},{"time":"2026-11-27T12:00:00Z","close":102}]}
+    result=attribute_shadow_decisions(d,bars,as_of="2026-11-27T12:00:00Z",horizons=(1,))
+    row=result["records"][0]
+    assert row["status"]=="MATURE"
+    assert row["observed_at"]=="2026-11-27T12:00:00+00:00"
+    assert row["classification"]=="TRADE_CANDIDATE"
+    assert row["market_classification"]=="TRADE_CANDIDATE"
+    assert row["regime"]=="TREND"
+
+
+def test_unclosed_post_decision_bar_is_not_counted():
+    d=[{"decision_id":"intrabar","decision_at":"2026-11-27T11:30:00Z","decision_type":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T11:00:00Z"}]
+    bars={"H1":[{"time":"2026-11-27T11:00:00Z","close":101},{"time":"2026-11-27T12:00:00Z","close":102},{"time":"2026-11-27T13:00:00Z","close":103}]}
+    result=attribute_shadow_decisions(d,bars,as_of="2026-11-27T12:30:00Z",horizons=(1,))
+    assert result["records"][0]["status"]=="IMMATURE"
+
+
+def test_reference_must_be_available_at_decision_cutoff():
+    d=[{"decision_id":"future-reference","decision_at":"2026-11-27T10:00:00Z","decision_type":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T11:00:00Z"}]
+    result=attribute_shadow_decisions(d,{},as_of="2026-11-27T12:00:00Z")
+    assert result["skipped"][0]["reason"]=="REFERENCE_NOT_AVAILABLE_AT_DECISION"
