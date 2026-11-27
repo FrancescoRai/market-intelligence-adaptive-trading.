@@ -164,7 +164,7 @@ def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of
         ],
     }
 
-def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None):
+def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None):
     gates=[]; blockers=[]; incomplete=[]
     def add(name,status,required=True,detail=None):
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
@@ -187,6 +187,33 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("CONTEXT_FRESHNESS",freshness_status,detail={"source_status":freshness.get("status"),"blockers":freshness.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
     add("EVENT_RISK",event_status,detail={"source_status":event_risk.get("status"),"blockers":event_risk.get("blockers",event_risk.get("reason",[])),"candidate_requires_explicit_pass":candidate_requested})
 
+    selected=decision.get("selected_scenario_id") or decision.get("market_selected_scenario_id") or decision.get("original_selected_scenario_id") or abstention.get("original_selected_scenario_id")
+    scenario_rows=scenarios.get("candidates",[]) if isinstance(scenarios,dict) else []
+    lifecycle_rows=scenario_lifecycle if isinstance(scenario_lifecycle,list) else []
+    lifecycle_by_id={str(item.get("scenario_id")):item for item in lifecycle_rows if isinstance(item,dict) and item.get("scenario_id")}
+    selected_lifecycle=lifecycle_by_id.get(str(selected),{}) if selected else {}
+    selected_lifecycle_status=selected_lifecycle.get("status")
+    if isinstance(selected_lifecycle.get("outcome"),dict):
+        selected_lifecycle_status=selected_lifecycle["outcome"].get("status")
+    if candidate_requested:
+        lifecycle_gate="PASS" if selected and selected_lifecycle and selected_lifecycle_status not in {None,"ERROR","INVALIDATED","EXPIRED"} else "BLOCKED"
+        add("SCENARIO_LIFECYCLE",lifecycle_gate,detail={"selected_scenario_id":selected,"lifecycle_status":selected_lifecycle_status,"fail_closed":True})
+    elif scenario_rows:
+        evaluated_ids=set(lifecycle_by_id)
+        missing_ids=sorted(str(x.get("scenario_id")) for x in scenario_rows if isinstance(x,dict) and x.get("scenario_id") and str(x.get("scenario_id")) not in evaluated_ids)
+        lifecycle_gate="PASS" if not missing_ids else "INCOMPLETE"
+        add("SCENARIO_LIFECYCLE",lifecycle_gate,detail={"candidate_count":len(scenario_rows),"evaluated_count":len(evaluated_ids),"missing_scenario_ids":missing_ids})
+    else:
+        add("SCENARIO_LIFECYCLE","NOT_APPLICABLE",detail="no scenario candidates")
+
+    linkage_rows=scenario_forecast_linkage.get("links",[]) if isinstance(scenario_forecast_linkage,dict) else []
+    selected_link=next((x for x in linkage_rows if isinstance(x,dict) and x.get("scenario_id")==selected),None)
+    if candidate_requested:
+        linkage_gate="PASS" if selected_link and selected_link.get("association_count",0)>0 and not selected_link.get("scenario_excluded_from_review") else "BLOCKED"
+        add("SCENARIO_FORECAST_LINKAGE",linkage_gate,detail={"selected_scenario_id":selected,"association_count":selected_link.get("association_count") if selected_link else 0,"status":selected_link.get("status") if selected_link else "MISSING","fail_closed":True})
+    elif scenarios is not None and forecasts is not None:
+        add("SCENARIO_FORECAST_LINKAGE","PASS" if scenario_forecast_linkage is not None else "INCOMPLETE",detail={"status":scenario_forecast_linkage.get("schema_version") if isinstance(scenario_forecast_linkage,dict) else "MISSING"})
+
     if candidate_requested:
         risk_status=risk_review.get("status")
         normalized_risk_gate="PASS_FOR_SHADOW_REVIEW" if risk_status=="PASS_FOR_SHADOW_REVIEW" else "BLOCKED"
@@ -206,31 +233,36 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         add("PORTFOLIO_STRESS",stress_status,detail=portfolio_stress.get("blockers",[]))
 
     ledger_status=evidence_ledger.get("status")
-    add("EVIDENCE_LEDGER","PASS" if ledger_status=="SYNTHESIZED" else "INCOMPLETE" if ledger_status=="MIXED" else ledger_status,detail=evidence_ledger.get("reason_codes",[]))
+    ledger_gate="PASS" if ledger_status=="SYNTHESIZED" else "BLOCKED" if ledger_status=="MIXED" else ledger_status
+    add("EVIDENCE_LEDGER",ledger_gate,detail=evidence_ledger.get("reason_codes",[]))
+    if forecasts is not None:
+        forecast_count=forecasts.get("forecast_count",len(forecasts.get("forecasts",[])) if isinstance(forecasts.get("forecasts"),list) else None)
+        add("FORECAST_OUTPUT","PASS" if isinstance(forecast_count,int) and forecast_count>0 else "INCOMPLETE",detail={"forecast_count":forecast_count})
     if decision_memory is not None:
         memory_status=decision_memory.get("status")
         memory_gate_status="PASS" if memory_status in {"RECORDED_AND_READ_BACK","RECORDED"} else "BLOCKED" if memory_status=="IMMUTABLE_RECORD_CONFLICT" else "INCOMPLETE"
-        add("DECISION_MEMORY_PERSISTENCE",memory_gate_status,detail={"status":memory_status,"risk_status":decision_memory.get("risk_status")})
+        add("DECISION_MEMORY",memory_gate_status,detail={"status":memory_status,"risk_status":decision_memory.get("risk_status")})
     if methodology_coverage is not None:
         mc=methodology_coverage.get("summary",{})
         mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS"
         add("METHODOLOGY_CONFLICTS",mc_status,detail=mc)
 
-    advisory={"scenario_candidates":len(scenarios.get("candidates",[])) if isinstance(scenarios,dict) else None,"scenario_lifecycle_evaluated":len(scenario_lifecycle) if isinstance(scenario_lifecycle,list) else None,"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
-    if isinstance(scenario_lifecycle,list):
-        for item in scenario_lifecycle:
-            state=str(item.get("status","UNKNOWN"))
-            advisory["scenario_lifecycle_states"][state]=advisory["scenario_lifecycle_states"].get(state,0)+1
+    advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
+    for item in lifecycle_rows:
+        state=str(item.get("status","UNKNOWN"))
+        if isinstance(item.get("outcome"),dict):
+            state=str(item["outcome"].get("status","UNKNOWN"))
+        advisory["scenario_lifecycle_states"][state]=advisory["scenario_lifecycle_states"].get(state,0)+1
     if advisory["scenario_candidates"]==0: advisory["coverage_notes"].append("NO_SCENARIO_CANDIDATES")
     if advisory["forecast_count"]==0: advisory["coverage_notes"].append("NO_CONDITIONAL_FORECASTS")
-    if not scenario_lifecycle: advisory["coverage_notes"].append("NO_LIFECYCLE_EVALUATIONS")
+    if not lifecycle_rows and scenario_rows: advisory["coverage_notes"].append("NO_LIFECYCLE_EVALUATIONS")
 
     if candidate_requested and incomplete:
         blockers.extend("CANDIDATE_GATE_INCOMPLETE:"+name for name in incomplete)
         incomplete=[]
     blockers=sorted(set(blockers))
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
-    return {"schema_version":"runtime-cycle-gate-summary/0.5.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    return {"schema_version":"runtime-cycle-gate-summary/0.6.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     try:
@@ -261,7 +293,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     context=build_integrated_market_context(frames,instrument=symbol,source="LOCAL_PARQUET",as_of=cutoff)
     vision=build_market_vision(context,as_of=cutoff)
     veto=evaluate_data_quality_veto(context,required_timeframes=tuple(timeframes))
-    freshness=evaluate_context_freshness(context,as_of=cutoff,max_age_seconds={"M15":14400,"H1":43200,"H4":129600,"D1":432000,"W1":1209600,"MN1":5184000})
+    freshness=evaluate_context_freshness(context,as_of=cutoff,max_age_seconds={"M1":720,"M5":1800,"M15":14400,"M30":28800,"H1":43200,"H4":129600,"D1":432000,"W1":1209600,"MN1":5184000})
     if freshness["status"]=="BLOCKED":
         veto["blockers"]=sorted(set(veto.get("blockers",[])+["FRESHNESS:"+x for x in freshness["blockers"]]))
         veto["status"]="BLOCKED"
@@ -337,7 +369,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     market_classification=market_decision.get("classification")
     gate_decision=dict(market_decision)
     gate_decision["abstention_guard"]=decision.get("abstention_guard",{})
-    admission_preview=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts)
+    admission_preview=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,scenario_forecast_linkage=scenario_forecast_linkage)
     selected_market_scenario=decision.get("selected_scenario_id") or decision.get("original_selected_scenario_id") or market_decision.get("selected_scenario_id")
     admission_blocked=market_classification=="TRADE_CANDIDATE" and admission_preview.get("status")!="REVIEW_ONLY_READY"
     final_decision=dict(decision)
@@ -401,7 +433,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     }
     decision_feedback=_build_historical_decision_feedback(historical_decisions,decision_outcome_attribution,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
-    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
+    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result,scenario_forecast_linkage=scenario_forecast_linkage)
     # A persistence conflict or incomplete memory write must also suppress the
     # final packet candidate, even though the immutable prior record is untouched.
     post_persist_admission_blocked=market_classification=="TRADE_CANDIDATE" and gate_summary.get("status")!="REVIEW_ONLY_READY"
