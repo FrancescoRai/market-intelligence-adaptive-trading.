@@ -3925,3 +3925,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Validator A329 incrementato a schema 0.1.1: timezone-aware as_of, probability finita e [0,1] (boolean/NaN/Infinity esclusi), scenario list di oggetti, fail-closed flags execution/live.
 - Test regressione ampliati; test NOT RUN. Doc A334.
 - Validator strutturale non ancora wired end-to-end nel decision lifecycle.
+
+
+## 2026-11-27 — A335: audit onesto dello stato e gap
+- Readback statico README, master architecture, specifica, register, audit 37, cycle, CLI, Parquet workflow, MT5 adapter, storage, scenario monitor, frozen forecast, Decision Memory e gates.
+- Conclusione: repo non è a zero; fondamenta e componenti esistono, ma il sistema non è end-to-end operational. Il collo di bottiglia è wiring, test eseguiti, risk semantics, lifecycle e runtime PC.
+- Creato `docs/335_REAL_COMPLETION_STATUS_AND_GAP_AUDIT.md`, con stime per area, blockers e workstreams orientati a software. Indicativo 25–35% verso paper/shadow-ready; live-ready 0% (non abilitato). Stima qualitativa, non metrica verificata.
+- Priorità: P0 runtime baseline/tests + end-to-end read-only wiring; stop alle micro-tranche standalone salvo blocchi concreti.
