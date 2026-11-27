@@ -3919,3 +3919,15 @@ Portfolio stress simulation was hardened (schema 0.2.0): empty/invalid inputs, m
 
 ## Handoff A351
 Outcome tracker ora considera eleggibili solo future candles completamente chiuse entro cutoff, usando timeframe duration; test authored ma non eseguiti. Continuare con audit causal/data integrity e wiring, poi validazione locale. Execution live remains disabled.
+
+
+## Handoff A352 — Continuity roadmap vincolante (27 novembre 2026)
+Prima di qualsiasi lavoro nella nuova chat leggere `docs/352_CONTINUITY_ROADMAP_INDICATORS_REPOSITORIES_PDF_LOCAL_AI.md`. Questo documento riunisce e preserva i pilastri spesso persi nella continuità:
+- il wiring e il completamento end-to-end del sistema/shadow;
+- i tre indicatori Trend Surfer Pro 8.6, AMD, Contrarian Level Strength PRO v20 FIX;
+- le repository di riferimento da usare selettivamente come ricerca applicativa e benchmark;
+- gli 86 PDF, ingestion/OCR page-aware e knowledge grounding, con AI locale (Qwen/DeepSeek/Ollama) supervisionata e senza autorità risk/execution.
+
+**Non cambiare focus in un nuovo ciclo teorico:** integra queste priorità nel lavoro tecnico corrente, per tranche che producano codice, test e wiring. La roadmap ordina P0 runtime/wiring, P1 dati/gates, P2 adapter indicatori e parity, P3 corpus PDF, P4 AI locale, P5 replay/shadow, P6 repository benchmark, P7 installazione riproducibile. Ogni tranche deve aggiornare Registro e Handoff. Test non eseguiti vanno dichiarati esplicitamente. Nessun live trading/order submission.
+
+Prompt di ripresa: "Riprendi dal repo `FrancescoRai/market-intelligence-adaptive-trading.`. Leggi roadmap docs/352, Registro, Handoff, status audit e file/test interessati. Mantieni tutti i pilastri strategici: end-to-end shadow system; integrazione evidence dei tre TradingView indicator (Trend Surfer Pro, AMD, Contrarian); benchmark delle repository di riferimento; ingestion/grounding degli 86 PDF e local AI. NON trasformare questo in una pausa teorica: continua la tranche concreta più prioritaria con codice, test e wiring, aggiorna Registro e Handoff, riporta commit e limiti verificati. Live execution disabilitata." 
