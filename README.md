@@ -490,3 +490,10 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 
 ## Market Review Archive aggregation
 - `miat market-review-aggregate --symbol XAUUSD`: aggregates persisted review records descriptively, reports classifications, coverage and scenario status distributions, latest record and malformed archive entries; no edge or performance inference.
+
+
+## Repository-wide completion audit — 28 November 2026
+- Current static architecture/status audit: [docs/410_REPOSITORY_WIDE_ARCHITECTURE_AND_COMPLETION_AUDIT.md](docs/410_REPOSITORY_WIDE_ARCHITECTURE_AND_COMPLETION_AUDIT.md).
+- Repository inventory at audit snapshot: 309 runtime modules, 320 test files, 322 Markdown files.
+- Current bottleneck: canonical end-to-end integration, source/data reality, risk semantics, replay/paper acceptance and PC validation—not adding standalone modules.
+- Audit is static and selective; no test execution or local runtime verification. Live trading remains disabled.
