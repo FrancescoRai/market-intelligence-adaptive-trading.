@@ -16,6 +16,9 @@ from .local_reasoner_contract import build_reasoner_request
 from .learning_context_compiler import build_learning_context
 from .ollama_reasoner_adapter import invoke_local_reasoner
 from .pdf_corpus_ingestion import retrieve_pdf_chunks
+from .data_freshness_gate import evaluate_freshness
+from .source_quality_scorecard import score_source
+from .decision_packet_validator import validate_decision_packet
 
 DEFAULT_HORIZONS = [
     {"horizon":"intraday","timeframe":"M15","monitor_conditions":[],"invalidation_conditions":[]},
@@ -42,6 +45,43 @@ def _persist(root:Path,name:str,payload:dict)->Path:
     else:
         tmp=path.with_suffix(".json.tmp"); tmp.write_text(encoded,encoding="utf-8"); tmp.replace(path)
     return path
+
+
+FRESHNESS_THRESHOLDS_SECONDS = {"M15": 1800, "H1": 7200, "H4": 21600, "D1": 172800}
+
+def evaluate_offline_cycle_gates(*, context:dict, review:dict, scenarios:dict, lineage_checks:dict, as_of:str)->dict:
+    """Aggregate implemented checks without manufacturing risk approval."""
+    inventory=review.get("parquet_inventory",{})
+    sources={}
+    thresholds={}
+    for tf,meta in inventory.items():
+        if tf in FRESHNESS_THRESHOLDS_SECONDS and meta.get("last"):
+            sources[tf]={"available_at":meta["last"],"source_mode":"LOCAL_PARQUET"}
+            thresholds[tf]=FRESHNESS_THRESHOLDS_SECONDS[tf]
+    required=[tf for tf in ("M15","H1","H4","D1") if tf in inventory]
+    freshness=evaluate_freshness(sources=sources,as_of=as_of,required_sources=required,max_age_seconds=thresholds)
+    q=context.get("quality",{})
+    quality_cards={}
+    for tf,report in q.items():
+        quality_cards[tf]=score_source("LOCAL_PARQUET:"+tf,{
+          "provenance_complete":bool(context.get("source") and context.get("instrument")),
+          "timestamp_quality":bool(report.get("accepted") is True),
+          "schema_valid":bool(report.get("accepted") is True),
+          "coverage_adequate":bool(context.get("timeframes",{}).get(tf,{}).get("visible_feature_rows",0)>0),
+          "independent_source":False})
+    quality_pass=bool(quality_cards) and all(card.get("status")=="ASSESSED" and card.get("checks",{}).get("schema_valid") is True and card.get("checks",{}).get("timestamp_quality") is True for card in quality_cards.values())
+    lineage_ok=_lineage_integrity_passed(lineage_checks)
+    scenario_pass=bool(scenarios.get("candidate_count",0)) and isinstance(scenarios.get("candidates"),list)
+    risk={"status":"NOT_ASSESSED","passed":False,"reason":"Broker/account/portfolio risk snapshots and sizing inputs are not supplied by the offline review cycle."}
+    blockers=[]
+    if not freshness.get("passed"): blockers.append("DATA_FRESHNESS_BLOCKED")
+    if not quality_pass: blockers.append("DATA_QUALITY_BLOCKED")
+    if not scenario_pass: blockers.append("SCENARIO_CANDIDATES_UNAVAILABLE")
+    if not lineage_ok: blockers.append("LINEAGE_INTEGRITY_BLOCKED")
+    blockers.append("RISK_NOT_ASSESSED")
+    candidate={"instrument":context.get("instrument"),"as_of":as_of,"data_quality":quality_pass and freshness.get("passed"),"risk":risk,"scenarios":scenarios.get("candidates",[]),"decision":"UNDECIDED","decision_reason":"Offline intelligence review does not provide broker-aware risk assessment or a trade decision.","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    packet_validation=validate_decision_packet(candidate)
+    return {"schema_version":"offline-cycle-gates/0.1.0","as_of":as_of,"freshness":freshness,"source_quality":quality_cards,"source_quality_passed":quality_pass,"scenario_candidates_passed":scenario_pass,"lineage_integrity_passed":lineage_ok,"risk_assessment":risk,"decision_packet_candidate":candidate,"decision_packet_validation":packet_validation,"blockers":sorted(set(blockers)),"status":"BLOCKED" if blockers else "REVIEW_ONLY","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["This diagnostic wiring is not a risk approval or trade signal.","Freshness thresholds are conservative defaults and need broker/session-specific calibration.","LOCAL_PARQUET is not treated as an independent source."]}
 
 def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15","H1","H4","D1"),
  as_of:str|None=None,horizons:list[dict]|None=None,hypotheses:list[dict]|None=None,
@@ -84,6 +124,7 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
     if invoke_local_model:
         local_reasoner_result=invoke_local_reasoner(reasoner_request,model=local_model,evidence_ids=evidence_ids) if local_model else {"status":"MODEL_NOT_CONFIGURED","execution_authorized":False}
     lineage_ok=_lineage_integrity_passed(checks)
+    cycle_gates=evaluate_offline_cycle_gates(context=context,review=base,scenarios=scenarios,lineage_checks=checks,as_of=base["as_of"])
     packet_status="COMPOSED_REQUIRES_RUNTIME_VALIDATION" if lineage_ok else "BLOCKED_LINEAGE_INTEGRITY"
     return {"schema_version":"offline-intelligence-cycle/0.1.4","instrument":symbol,"as_of":base["as_of"],"source_mode":"LOCAL_PARQUET_OFFLINE",
       "review":base,"context":context,"scenarios":scenarios,"thesis":thesis,"outlook":outlook,"hypothesis_reasoning":reasoning,
@@ -91,7 +132,7 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
       "global_market_context":global_context,"global_market_context_path":str(global_context_path),"cross_domain_relationships":cross_domain,
       "cross_domain_relationships_path":str(cross_domain_path),"horizon_coverage":horizon_coverage,"local_reasoner_request":reasoner_request,
       "outlook_path":str(outlook_path),"lineage_manifest":lineage,"lineage_path":str(lineage_path),"lineage_verification":checks,
-      "lineage_integrity_passed":lineage_ok,"status":packet_status,"live_trading_enabled":False,"execution_authorized":False,
+      "lineage_integrity_passed":lineage_ok,"cycle_gates":cycle_gates,"status":packet_status,"live_trading_enabled":False,"execution_authorized":False,
       "limitations":["Thesis is heuristic and non-probabilistic.","Outlook cards do not claim calibrated odds or price targets.",
        "Hypothesis reasoning is predicate evidence bookkeeping, not calibrated inference.","Inputs remain local OHLC/derived snapshots; global domains require populated archives and source integrations.",
        "Learning context is cutoff-safe and descriptive; methodology review and strategy changes remain manual/controlled.",
