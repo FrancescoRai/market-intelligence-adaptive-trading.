@@ -4041,3 +4041,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Added `pdf_corpus_coverage_audit.py`: verifica manifest contro expected 86, pages/extracted/OCR, unreadable/hash/duplicate e report coverage non certificativo.
 - Test authored, test fixture correction published (unique hash fixture); tests NOT RUN. Source 11e37d78; tests 90cc9691 e repair 496ee904; doc a25816d0.
 - Corpus path non disponibile in remoto; non è stata dichiarata ingestione reale dei PDF.
+
+
+## A356 — Seed registry delle repository benchmark
+- Creato `config/research_reference_registry.example.json` con riferimenti per pattern/workstream (Astra, Kronos, TradingAgents, Vibe-Trading, TradingAgents-CN, Superalgos, Zipline, AI-Trader, day-trader-skill), tutti UNREVIEWED e license UNVERIFIED; URL incerti marcati TO_BE_VERIFIED, non inventati.
+- Documento `docs/356_SEEDED_RESEARCH_REFERENCE_REGISTRY.md`. Commit config 17aa753d, URL status correction 1fb59bb2, doc 5e8680be15ba4c350115d7228f82ef6dd5dcfad1.
+- Next: review mirata repository-specific prima di adoption; registry non attiva dipendenze/copia codice.
