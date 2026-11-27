@@ -14,5 +14,5 @@ def monitor_scenarios(*,scenarios,observations,as_of):
    for inv in invalidations:
     if inv.get("evidence_id")==oid and inv.get("condition_met") is True:invalid.append(oid)
   status="INVALIDATED" if invalid else ("TRIGGERED" if matches else "UNCONFIRMED")
-  results.append({"scenario_id":sid,"status":status,"trigger_evidence":sorted(set(matches),"invalidating_evidence":sorted(set(invalid)),"as_of":as_of})
+  results.append({"scenario_id":sid,"status":status,"trigger_evidence":sorted(set(matches)),"invalidating_evidence":sorted(set(invalid)),"as_of":as_of})
  return {"schema_version":SCHEMA,"as_of":as_of,"results":results,"execution_authorized":False}
