@@ -60,7 +60,7 @@ def test_passed_candidate_risk_remains_shadow_candidate_only():
     scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-risk","timeframe":"H1"}]}
     context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
     raw={"classification":"PASS_FOR_RISK_REVIEW","execution_authorized":False,"risk_review_summary":{"classification":"PASS_FOR_RISK_REVIEW","blocked_components":[]}}
-    adapted={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"adapter_blockers":[],"bridge":{"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False}}
+    adapted={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"adapter_blockers":[],"risk_completeness_review":{"status":"PASS","required_components":["sizing"],"missing_or_blocked":[],"reason_codes":[]},"bridge":{"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False}}
     risk={"status":"PASS_FOR_SHADOW_REVIEW","execution_authorized":False,"order_submission_allowed":False,"reason_codes":[],"risk_review":raw,"bridge":adapted}
     with TemporaryDirectory() as root:
         result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,risk_review=risk)
