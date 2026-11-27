@@ -4224,3 +4224,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Scenario builder now appends an explicit quantitative confluence record for each candidate, counting directional supportive/opposing available features from EMA20/EMA50, MACD histogram and rolling VWAP.
 - Emits SUPPORTIVE/CONFLICTING/MIXED_OR_UNAVAILABLE and an explicit non-probability flag; neutral scenarios avoid directional voting.
 - Published; runtime tests deferred to final local validation.
+
+
+## A382 — Scenario ranking wired into runtime shadow cycle
+- Il runtime shadow cycle invoca il ranking deterministico dei conditional scenario usando il bundle causale e score MTF disponibili al cutoff.
+- Il ranking descrittivo è esposto separatamente nel packet e nella perception per confronto e audit; non sostituisce scenario prioritization, decision o risk.
+- Regression test di wiring aggiunto, test NOT RUN. PC verification rinviata alla readiness.
+- Execution/order/live flags invariati false. Doc: `docs/382_SCENARIO_RANKING_RUNTIME_WIRING.md`.
