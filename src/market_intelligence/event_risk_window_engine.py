@@ -34,6 +34,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
     calendar_source_as_of=None
     calendar_complete=None
     calendar_max_source_age_seconds=None
+    excluded_snapshot_reason=None
     if isinstance(events,dict):
         calendar_source=events.get("source")
         calendar_complete=events.get("complete")
