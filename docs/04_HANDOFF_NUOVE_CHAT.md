@@ -3831,3 +3831,8 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - A333 hardening dei gate standalone: freshness gate non accetta threshold mancanti/invalidi (finite/non-negative required); portfolio risk gate respinge input non finiti/boolean, frazioni oltre 1 e mappings/exposures/limiti invalidi. Schema 0.1.1.
 - Test aggiunti ma NON ESEGUITI; runtime e wiring end-to-end non verificati. Documentazione: docs/333_GATE_HARDENING_FRESHNESS_PORTFOLIO_RISK.md.
 - Prossima priorità: audit statico e wiring del ciclo (offline intelligence, CLI, provider/parquet review, A328–A332 gates, scenario/forecast/risk/decision archive); test locali riproducibili. Non dichiarare readiness. Mantieni live/order flags false.
+
+
+## A334 — Validator hardening
+- Decision Packet Validator 0.1.1: timestamp ISO timezone-aware, scenario objects, risk gate passed, probabilità finite/bounded, execution/order/live flags vietati. Test ampliati ma NON eseguiti. Doc docs/334_DECISION_PACKET_VALIDATOR_HARDENING.md.
+- Prossimo blocco: wiring verificato nel ciclo decisionale; integrazione gates e pipeline end-to-end, test runtime quando checkout locale disponibile. Nessuna autorizzazione live.
