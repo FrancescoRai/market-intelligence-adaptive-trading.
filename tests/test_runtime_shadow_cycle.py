@@ -406,3 +406,27 @@ def test_runtime_snapshot_requires_explicit_positive_source_freshness_policy():
     stale=_validate_runtime_snapshot_timestamp(stamp,as_of=cutoff,label="PORTFOLIO",max_age_seconds=1800)
     assert stale["status"]=="BLOCKED"
     assert stale["reason"]=="PORTFOLIO_SNAPSHOT_STALE"
+
+
+def test_runtime_local_reasoner_is_opt_in_advisory_only_and_not_part_of_risk_gates():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    invocation=source.index("local_reasoner_result=invoke_local_reasoner(")
+    packet=source.index('"local_reasoner_result":local_reasoner_result')
+    assert invocation < packet
+    assert 'role"]="ADVISORY_ONLY"' in source
+    assert 'if invoke_local_model:' in source
+    assert '"execution_authorized":False' in source
+    assert '"live_trading_enabled":False' in source
+    risk_start=source.index("risk_review=run_candidate_risk_review(")
+    assert risk_start < invocation
+    assert 'candidate_admission' in source
+
+
+def test_runtime_local_reasoner_call_is_not_an_authorization_or_decision_mutator():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    block=source[source.index("local_reasoner_request=None"):source.index('packet={"schema_version":"runtime-shadow-cycle/')]
+    assert 'decision["classification"]' not in block
+    assert 'risk_review=' not in block
+    assert 'execution_authorized"]=False' in block
