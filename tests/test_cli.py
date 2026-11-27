@@ -688,3 +688,20 @@ def test_local_validation_subcommand_is_registered():
  parser=build_parser()
  args=parser.parse_args(["local-validate"])
  assert args.command=="local-validate" and callable(args.func)
+
+
+def test_cli_registers_intelligence_audit_suite():
+    from market_intelligence.cli import build_parser
+
+    args = build_parser().parse_args(["intelligence-audit-suite", "--symbol", "EURUSD"])
+    assert args.func.__name__ == "cmd_intelligence_audit_suite"
+    assert args.min_forecast_sample == 20
+
+
+def test_intelligence_audit_cli_rejects_nonpositive_sample():
+    from market_intelligence.cli import cmd_intelligence_audit_suite
+    import argparse
+
+    args = argparse.Namespace(symbol="EURUSD", as_of=None, scenario_evaluations=None,
+        min_forecast_sample=0, output=None)
+    assert cmd_intelligence_audit_suite(args) == 1
