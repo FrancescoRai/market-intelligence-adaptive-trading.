@@ -2278,6 +2278,14 @@ def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
         value=getattr(args,name,None)
         if value:
             argv.extend([flag,str(value)])
+    if getattr(args,"invoke_local_model",False):
+        argv.append("--invoke-local-model")
+    if getattr(args,"local_model",None):
+        argv.extend(["--local-model",str(args.local_model)])
+    if getattr(args,"local_reasoner_endpoint",None):
+        argv.extend(["--local-reasoner-endpoint",str(args.local_reasoner_endpoint)])
+    if getattr(args,"local_reasoner_timeout_seconds",None) is not None:
+        argv.extend(["--local-reasoner-timeout-seconds",str(args.local_reasoner_timeout_seconds)])
     return shadow_runner_main(argv)
 
 
@@ -2347,6 +2355,10 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--candidate-risk-inputs-json", default=None, help="Bundle di input per il Risk Engine deterministico")
     shadow.add_argument("--methodology-evidence-json", default=None, help="Evidence metodologiche source-backed")
     shadow.add_argument("--forecast-templates-json", default=None, help="Template forecast congelati con outcome misurabile e orizzonte esplicito")
+    shadow.add_argument("--invoke-local-model", action="store_true", help="Invoca Ollama locale; output consultivo e non autorizzante")
+    shadow.add_argument("--local-model", default=None, help="Tag del modello Ollama già installato localmente")
+    shadow.add_argument("--local-reasoner-endpoint", default=None, help="Endpoint loopback Ollama")
+    shadow.add_argument("--local-reasoner-timeout-seconds", type=float, default=None, help="Timeout chiamata locale")
     shadow.set_defaults(func=cmd_runtime_shadow_cycle)
     shadow_batch = sub.add_parser("runtime-shadow-batch", help="Cicli review-only isolati per più simboli")
     shadow_batch.add_argument("--symbols", required=True, help="Lista CSV simboli")
