@@ -22,7 +22,8 @@ def inspect_runtime_bars(frames,*,as_of,required_timeframes):
     if (t>cut).any():issues.append("FUTURE_ROWS_PRESENT")
     numeric={}
     for col in ("open","high","low","close"):
-     \n     if f[col].map(lambda x:isinstance(x,bool)).any():issues.append("BOOLEAN_PRICE:"+col)\n     vals=pd.to_numeric(f[col],errors="coerce")
+     if f[col].map(lambda x:isinstance(x,bool)).any():issues.append("BOOLEAN_PRICE:"+col)
+     vals=pd.to_numeric(f[col],errors="coerce")
      numeric[col]=vals
      if vals.isna().any() or not vals.map(lambda x:math.isfinite(float(x))).all():issues.append("NONFINITE:"+col)
      if (vals<=0).any():issues.append("NONPOSITIVE_PRICE:"+col)
