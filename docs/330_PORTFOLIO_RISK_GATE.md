@@ -1,0 +1,2 @@
+# A330 — Portfolio Risk Gate
+Deterministic budget checks for proposed risk, combined exposure relative to equity, and configured per-asset exposure ceilings. Fail-closed and no execution. This is a primitive; inputs and risk calculation assumptions require integration/audit. Tests authored, NOT RUN.
