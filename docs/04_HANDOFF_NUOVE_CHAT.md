@@ -3825,3 +3825,9 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Freshness gate, decision packet validator, portfolio budget primitive, source checklist and conflict exposer committed.
 - Tests authored only; NOT RUN. These are standalone primitives, not yet integrated end-to-end or operational risk controls.
 - Prioritize wiring and test execution before declaring completeness. Preserve live execution disabled.
+
+
+## 2026-11-27 — Handoff A333 gate hardening
+- A333 hardening dei gate standalone: freshness gate non accetta threshold mancanti/invalidi (finite/non-negative required); portfolio risk gate respinge input non finiti/boolean, frazioni oltre 1 e mappings/exposures/limiti invalidi. Schema 0.1.1.
+- Test aggiunti ma NON ESEGUITI; runtime e wiring end-to-end non verificati. Documentazione: docs/333_GATE_HARDENING_FRESHNESS_PORTFOLIO_RISK.md.
+- Prossima priorità: audit statico e wiring del ciclo (offline intelligence, CLI, provider/parquet review, A328–A332 gates, scenario/forecast/risk/decision archive); test locali riproducibili. Non dichiarare readiness. Mantieni live/order flags false.
