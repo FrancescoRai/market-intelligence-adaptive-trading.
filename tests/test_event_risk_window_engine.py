@@ -10,7 +10,7 @@ def test_invalid_provenance_excluded():
  e=[{"event_id":"e","scheduled_at":"2026-11-27T12:00:00Z","impact":"HIGH"}]
  r=evaluate_event_risk(e,as_of="2026-11-27T11:45:00Z")
  assert r["status"]=="INCOMPLETE"
- assert r["excluded"][0]["reason"]=="MISSING_SOURCE_PROVENANCE"
+ assert "MISSING_SOURCE_PROVENANCE" in [x["reason"] for x in r["excluded"]]
 
 def test_future_event_outside_window_upcoming():
  e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s","source_as_of":"2026-11-27T10:30:00Z","max_source_age_seconds":3600}]
@@ -73,3 +73,18 @@ def test_calendar_envelope_with_non_array_events_is_incomplete_not_crashing():
  result=evaluate_event_risk({"source":"provider","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"complete":True,"events":{}},as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
  assert "EVENT_ROWS_NOT_ARRAY" in [x["reason"] for x in result["excluded"]]
+
+
+def test_nonempty_event_array_without_complete_snapshot_envelope_remains_incomplete():
+ event={"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"provider","source_as_of":"2026-11-27T11:30:00Z","max_source_age_seconds":3600}
+ result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert "CALENDAR_ENVELOPE_REQUIRED" in [x["reason"] for x in result["excluded"]]
+
+
+def test_complete_nonempty_calendar_envelope_can_pass_when_no_event_is_in_window():
+ cutoff="2026-11-27T12:00:00Z"
+ envelope={"source":"provider","source_as_of":cutoff,"max_source_age_seconds":3600,"complete":True,"events":[{"event_id":"e","scheduled_at":"2026-11-27T14:00:00Z","impact":"HIGH","source":"provider","source_as_of":cutoff,"max_source_age_seconds":3600}]}
+ result=evaluate_event_risk(envelope,as_of=cutoff)
+ assert result["status"]=="PASS"
+ assert result["calendar_snapshot"]["snapshot_valid"] is True
