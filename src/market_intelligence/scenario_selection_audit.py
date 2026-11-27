@@ -34,7 +34,7 @@ def audit_scenario_selection(bundle, ranking, decision, lifecycle_by_scenario=No
         if not rank: reasons.append("NOT_PRESENT_IN_RANKING")
         if status in {"INVALIDATED","EXPIRED","ERROR"}: reasons.append("LIFECYCLE_"+status)
         if classification in {"NO_TRADE","WATCH","REVIEW","DEFER","BLOCKED"} and not chosen: reasons.append("DECISION_NOT_SELECTING_CANDIDATE")
-        rows.append({"scenario_id":sid,"timeframe":s.get("timeframe"),"direction":s.get("direction"),"rank":rank.get("rank"),"score":rank.get("score"),"rank_components":rank.get("components"),"decision_selected":chosen,"decision_classification":classification,"lifecycle_status":status,"exclusion_reason_codes":sorted(set(reasons)),"scenario_digest":_hash(s)})
+        rows.append({"scenario_id":sid,"timeframe":s.get("timeframe"),"direction":s.get("direction"),"rank":rank.get("rank"),"score":rank.get("ranking_score"),"rank_components":rank.get("ranking_components"),"decision_selected":chosen,"decision_classification":classification,"lifecycle_status":status,"exclusion_reason_codes":sorted(set(reasons)),"scenario_digest":_hash(s)})
     rows.sort(key=lambda x:(x.get("rank") is None,x.get("rank") or 10**9,x["scenario_id"]))
     payload={"schema_version":SCHEMA,"as_of":cutoff,"candidate_count":len(rows),"selected_scenario_id":selected,"decision_classification":classification,"records":rows,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     payload["audit_hash"]=_hash(payload)
