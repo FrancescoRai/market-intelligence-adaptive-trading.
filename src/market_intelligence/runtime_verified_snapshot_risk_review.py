@@ -23,7 +23,12 @@ def review_verified_snapshot_package(*, snapshot_path, decision, policy, proposa
     if len(instruments)!=1:
         return {**base,"reason_codes":["PROPOSAL_SYMBOL_NOT_UNIQUE_IN_SNAPSHOT_PACKAGE"]}
     inputs={"account":loaded["account"],"instrument":instruments[0],"policy":policy,"proposal":proposal,"exposure_snapshot":loaded["exposure_snapshot"],"exposure_policy":exposure_policy}
-    inputs.update(pipeline_options or {})
+    options=pipeline_options or {}
+    if not isinstance(options,dict):
+        return {**base,"reason_codes":["PIPELINE_OPTIONS_MUST_BE_MAPPING"]}
+    if set(inputs).intersection(options):
+        return {**base,"reason_codes":["PIPELINE_OPTIONS_OVERRIDE_REQUIRED_INPUTS"]}
+    inputs.update(options)
     validation=validate_candidate_risk_input_bundle(inputs)
     if validation.get("status")!="STRUCTURAL_PASS":
         return {**base,"reason_codes":validation.get("reason_codes",["RISK_BUNDLE_VALIDATION_FAILED"]),"input_validation":validation}
