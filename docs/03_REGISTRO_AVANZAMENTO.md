@@ -3767,3 +3767,9 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test aggiunti per bridge e rifiuto candidate incompleto, NON eseguiti.
 - Commit: source 1842f9f5edda50be53940a76993257b3bba4913d; test 24936b4061bebf3832abdcb2566fb628f1b54fc3; doc fcfe4e8e5f6ffb03a8d6adc6764d3134ddf7dae0.
 - Nessuna esecuzione runtime/test. Live/execution disabilitati.
+
+## 2026-11-27 — Forecast horizon excursion evidence
+- Evaluator now reports OHLC envelope across eligible closed bars bounded by horizon and cutoff: count, max_high, min_low, range_points, explicitly unavailable if high/low absent.
+- Direction-neutral range evidence, not profitability/MFE-MAE claim.
+- Regression test authored; execution pending.
+- Commit: source 5c1fbd066142c6d2f0b9b41abbd84e3c07c2ac08; test a634cc5f959fe1da58312acb8e121010f6fd21ca; doc 63f136ecc18aed586d844606adf3e9bcf37a52b9.
