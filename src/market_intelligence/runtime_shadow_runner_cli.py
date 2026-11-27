@@ -53,8 +53,8 @@ def main(argv=None):
     p.add_argument("--output",default=None)
     p.add_argument("--event-calendar-json",default=None,help="Local verified event calendar JSON; envelope needs source/source_as_of/max_source_age_seconds/complete")
     p.add_argument("--event-price-rows-json",default=None,help="Local event-aligned OHLC observations JSON array")
-    p.add_argument("--portfolio-snapshot-json",default=None,help="Local JSON object: observed_at, account_equity, positions, limits")
-    p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, exposures, scenarios")
+    p.add_argument("--portfolio-snapshot-json",default=None,help="Local JSON object: observed_at, max_age_seconds, account_equity, positions, limits")
+    p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, max_age_seconds, exposures, scenarios")
     p.add_argument("--candidate-risk-inputs-json",default=None,help="Local validated deterministic risk-input bundle JSON object")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
@@ -77,12 +77,12 @@ def main(argv=None):
         forecast_templates=_load_runtime_json(a.forecast_templates_json,label="forecast templates",expected="list")
 
         if portfolio_snapshot is not None:
-            required={"observed_at","account_equity","positions","limits"}
+            required={"observed_at","max_age_seconds","account_equity","positions","limits"}
             missing=sorted(required.difference(portfolio_snapshot))
             if missing:
                 raise ValueError("portfolio snapshot missing required fields: "+", ".join(missing))
         if portfolio_stress is not None:
-            required={"observed_at","exposures","scenarios"}
+            required={"observed_at","max_age_seconds","exposures","scenarios"}
             missing=sorted(required.difference(portfolio_stress))
             if missing:
                 raise ValueError("portfolio stress snapshot missing required fields: "+", ".join(missing))
@@ -97,9 +97,11 @@ def main(argv=None):
             portfolio_equity=portfolio_snapshot.get("account_equity") if portfolio_snapshot else None,
             portfolio_limits=portfolio_snapshot.get("limits") if portfolio_snapshot else None,
             portfolio_observed_at=portfolio_snapshot.get("observed_at") if portfolio_snapshot else None,
+            portfolio_max_age_seconds=portfolio_snapshot.get("max_age_seconds") if portfolio_snapshot else None,
             portfolio_stress_exposures=portfolio_stress.get("exposures") if portfolio_stress else None,
             portfolio_stress_scenarios=portfolio_stress.get("scenarios") if portfolio_stress else None,
             portfolio_stress_observed_at=portfolio_stress.get("observed_at") if portfolio_stress else None,
+            portfolio_stress_max_age_seconds=portfolio_stress.get("max_age_seconds") if portfolio_stress else None,
             candidate_risk_inputs=candidate_risk_inputs,
             invoke_local_model=a.invoke_local_model,local_model=a.local_model,
             local_reasoner_endpoint=a.local_reasoner_endpoint,
