@@ -3759,3 +3759,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Commit: source 7c26e3ac6e7c95f7e3b27aac535044c117e0fe3c; test faa7d239073ddd9bdf98b35cb9a0fb8d284c5944.
 - Test non eseguiti; read-back statico.
 - Execution/live trading disabled.
+
+
+## 2026-11-27 — Forecast outcome persistence bridge
+- Aggiunto collegamento esplicito e opt-in fra candidate outcome evaluator e ledger append-only: `persist_evaluated_outcomes(candidates=...)`.
+- I candidati selezionati vengono normalizzati e validati dal ledger esistente e persistiti con scrittura immutabile; evaluation resta read-only e non persiste automaticamente.
+- Test aggiunti per bridge e rifiuto candidate incompleto, NON eseguiti.
+- Commit: source 1842f9f5edda50be53940a76993257b3bba4913d; test 24936b4061bebf3832abdcb2566fb628f1b54fc3; doc fcfe4e8e5f6ffb03a8d6adc6764d3134ddf7dae0.
+- Nessuna esecuzione runtime/test. Live/execution disabilitati.
