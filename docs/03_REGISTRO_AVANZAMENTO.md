@@ -3973,3 +3973,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Portfolio stress simulation now emits explicit BLOCKED/PASS/INCOMPLETE based on input validity and coverage.
 - Regression tests authored, not run. Document: docs/342_SHADOW_GATE_SEMANTICS_AND_STRESS_COVERAGE.md.
 - Continue: close end-to-end runtime integration and run tests on Windows/local checkout; review-only execution remains disabled.
+
+
+## A343 — Pass-with-warnings semantics
+- Runtime aggregate gate now accepts PASS_WITH_WARNINGS for data-quality/freshness as a reviewable pass, rather than incorrectly marking a cycle incomplete. Blocking statuses remain blockers; warnings stay in source reports.
+- Regression test added. Tests remain unexecuted remotely.
