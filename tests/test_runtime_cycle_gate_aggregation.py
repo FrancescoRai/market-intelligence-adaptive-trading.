@@ -146,3 +146,16 @@ def test_candidate_admission_blocks_incomplete_lifecycle_and_forecast_outputs():
  assert result["status"]=="BLOCKED"
  assert "SCENARIO_LIFECYCLE" in result["blockers"]
  assert "SCENARIO_FORECAST_LINKAGE" in result["blockers"]
+
+
+def test_global_macro_and_cross_domain_context_are_visible_but_nonmandatory():
+ data=_base()
+ data["global_market_context"]={"status":"BLOCKED","coverage":{"available_domains":0,"issues":[{"error":"broken"}]}}
+ data["cross_domain_context"]={"status":"BLOCKED","observations":[]}
+ data["macro_context_status"]={"status":"BLOCKED","reason":"MACRO_CONTEXT_INVALID"}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="REVIEW_ONLY_INCOMPLETE" or result["status"]=="REVIEW_ONLY_READY"
+ assert any(g["gate"]=="GLOBAL_MARKET_CONTEXT" and g["required"] is False for g in result["gates"])
+ assert any(g["gate"]=="MACRO_CONTEXT" and g["required"] is False for g in result["gates"])
+ assert result["advisory_coverage"]["global_market_context"]["status"]=="BLOCKED"
+ assert result["advisory_coverage"]["macro_context"]["status"]=="BLOCKED"
