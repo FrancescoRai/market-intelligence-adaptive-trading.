@@ -11,12 +11,12 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  for item in knowledge[:250]:
   if not isinstance(item,dict):continue
   rows.append({k:item.get(k) for k in ("evidence_id","document_id","title","kind","concept_id","text","page_start","page_end","methodology","verified","available_at","source_quote_hash","source","source_group","source_type","bias","strength","description","extraction_status") if k in item})
- bundle={"schema_version":"local-agent-perception/0.6.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),
+ bundle={"schema_version":"local-agent-perception/0.7.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),
  "market_state":runtime_packet.get("context"),"market_vision":runtime_packet.get("market_vision"),"thesis":runtime_packet.get("thesis"),
  "market_evidence":runtime_packet.get("market_evidence"),"evidence_ledger":runtime_packet.get("evidence_ledger"),
  "scenarios":runtime_packet.get("scenarios"),"scenario_priority":runtime_packet.get("scenario_prioritization"),
  "scenario_ranking":runtime_packet.get("scenario_ranking"),"scenario_lifecycle":runtime_packet.get("scenario_lifecycle"),
- "scenario_lifecycle_bundle":runtime_packet.get("scenario_lifecycle_bundle"),"forecasts":runtime_packet.get("conditional_forecasts"),
+ "scenario_lifecycle_bundle":runtime_packet.get("scenario_lifecycle_bundle"),"forecasts":runtime_packet.get("conditional_forecasts"),"forecast_ledger":runtime_packet.get("forecast_ledger"),
  "scenario_forecast_linkage":runtime_packet.get("scenario_forecast_linkage"),"scenario_outcome_attribution":runtime_packet.get("scenario_outcome_attribution"),
  "scenario_attribution_cohorts":runtime_packet.get("scenario_attribution_cohorts"),"scenario_regime_cohorts":runtime_packet.get("scenario_regime_cohorts"),
  "scenario_selection_audit":runtime_packet.get("scenario_selection_audit"),"forecast_outcomes":runtime_packet.get("forecast_outcomes"),
