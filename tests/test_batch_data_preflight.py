@@ -40,3 +40,14 @@ def test_normalized_duplicate_symbols_and_unsafe_timeframe_rejected(tmp_path):
         inspect_batch_data(symbols=["eurusd"," EURUSD "],timeframes=["M15"],market_data_root=tmp_path)
     with pytest.raises(ValueError):
         inspect_batch_data(symbols=["EURUSD"],timeframes=["../M15"],market_data_root=tmp_path)
+
+
+def test_preflight_reports_date_span(tmp_path):
+    for day in ["2026-11-01","2026-11-27"]:
+        path=tmp_path/"EURUSD"/"M15"/f"date={day}"/"bars.parquet"
+        path.parent.mkdir(parents=True);path.write_bytes(b"x")
+    report=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path)
+    row=report["symbols"][0]["timeframes"][0]
+    assert row["date_partition_count"]==2
+    assert row["oldest_partition_date"]=="2026-11-01"
+    assert row["latest_partition_date"]=="2026-11-27"

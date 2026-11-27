@@ -4139,3 +4139,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ### A365 — Batch validation hardening
 - Canonicalizzazione timeframe (trim/uppercase), duplicati simbolo/timeframe normalizzati e blocco timeframe con path traversal; runner callable verificato.
 - Applicato a preflight e orchestratore; test aggiunti, non eseguiti.
+
+
+### A366 — Coverage temporale nel preflight
+- Preflight arricchito con numero partizioni date, data più antica e più recente e rilevazione di naming data-partition malformato. Nessuna lettura o modifica dei dati OHLC; solo inventario filesystem. Test aggiunti, non eseguiti.

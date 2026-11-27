@@ -28,10 +28,12 @@ def inspect_batch_data(*, symbols, timeframes, market_data_root):
         for tf in timeframes:
             folder=root/safe/tf
             partitions=sorted(folder.glob("date=*/bars.parquet")) if folder.is_dir() else []
+            partition_dates=sorted({p.parent.name[5:] for p in partitions if p.parent.name.startswith("date=") and len(p.parent.name[5:])==10})
+            malformed_date_partitions=[p.as_posix() for p in partitions if not p.parent.name.startswith("date=") or len(p.parent.name[5:])!=10]
             empty=[p.as_posix() for p in partitions if not p.is_file() or p.stat().st_size==0]
             valid=[p for p in partitions if p.is_file() and p.stat().st_size>0]
             status="MISSING" if not partitions else "INVALID" if empty or len(valid)!=len(partitions) else "AVAILABLE"
-            checks.append({"timeframe":tf,"partition_count":len(partitions),"valid_partition_count":len(valid),"empty_or_invalid_files":empty,"partition_files":[p.as_posix() for p in partitions],"status":status})
+            checks.append({"timeframe":tf,"partition_count":len(partitions),"date_partition_count":len(partition_dates),"oldest_partition_date":partition_dates[0] if partition_dates else None,"latest_partition_date":partition_dates[-1] if partition_dates else None,"malformed_date_partitions":malformed_date_partitions,"valid_partition_count":len(valid),"empty_or_invalid_files":empty,"partition_files":[p.as_posix() for p in partitions],"status":"INVALID" if malformed_date_partitions and status=="AVAILABLE" else status})
         missing=[x["timeframe"] for x in checks if x["status"]=="MISSING"]
         invalid=[x["timeframe"] for x in checks if x["status"]=="INVALID"]
         symbol_status="READY" if not missing and not invalid else "INCOMPLETE" if missing and not invalid else "INVALID_DATA" if invalid and not missing else "INCOMPLETE_INVALID"

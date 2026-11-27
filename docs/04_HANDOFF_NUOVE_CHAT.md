@@ -3997,3 +3997,7 @@ Preflight batch aggiornato per integrità filesystem: collisioni path, duplicati
 
 ## A365
 Batch/preflight validation hardened: normalized duplicates, timeframe canonicalization and path-traversal rejection, callable runner validation; tests authored, execution unavailable.
+
+
+## A366
+Preflight batch mostra date span per timeframe (count, oldest/latest) e segnala naming partizioni anomalo. Test staticamente aggiunto, non eseguito.
