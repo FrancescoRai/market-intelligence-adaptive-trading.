@@ -45,3 +45,23 @@ def test_persistence_bridge_is_explicit_and_passes_frozen_outcome(monkeypatch, t
 def test_persistence_bridge_rejects_incomplete_candidate(tmp_path):
     with pytest.raises(ValueError):
         evaluator.persist_evaluated_outcomes(candidates=[{"forecast_id":"fc1"}],ledger_root=tmp_path)
+
+def test_evaluator_reports_range_excursion_from_eligible_closed_bars(monkeypatch, tmp_path):
+    forecast={"record_type":"FORECAST","instrument":"XAUUSD","forecast_id":"exc1",
+      "issued_at":"2026-11-27T09:00:00Z","information_cutoff":"2026-11-27T08:59:00Z",
+      "horizon_start_at":"2026-11-27T09:00:00Z","horizon_end_at":"2026-11-27T11:00:00Z",
+      "evaluation":{"timeframe":"H1","operator":"gte","threshold":2000}}
+    bars=pd.DataFrame([
+      {"time":pd.Timestamp("2026-11-27T09:00:00Z"),"available_at":pd.Timestamp("2026-11-27T10:00:00Z"),"close":2001,"high":2005,"low":1995},
+      {"time":pd.Timestamp("2026-11-27T10:00:00Z"),"available_at":pd.Timestamp("2026-11-27T11:00:00Z"),"close":2002,"high":2010,"low":1990},
+      {"time":pd.Timestamp("2026-11-27T11:00:00Z"),"available_at":pd.Timestamp("2026-11-27T12:00:00Z"),"close":2003,"high":2015,"low":1985},
+    ])
+    monkeypatch.setattr(evaluator,"list_forecasts",lambda root:[forecast])
+    monkeypatch.setattr(evaluator,"load_outcomes",lambda root,fid:[])
+    monkeypatch.setattr(evaluator,"_load_bars",lambda symbol,timeframe:bars)
+    report=evaluator.evaluate_forecast_thresholds(symbol="XAUUSD",as_of="2026-11-27T11:00:00Z",ledger_root=tmp_path)
+    candidate=report["evaluated_candidates"][0]
+    assert candidate["result"]["observed_excursion"]["bars_count"] == 2
+    assert candidate["result"]["observed_excursion"]["max_high"] == 2010
+    assert candidate["result"]["observed_excursion"]["min_low"] == 1990
+    assert candidate["result"]["observed_excursion"]["range_points"] == 20
