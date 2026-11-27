@@ -26,6 +26,7 @@ from .market_vision_engine import build_market_vision
 from .runtime_forecast_outcome_rollup import evaluate_saved_shadow_forecasts
 from .context_freshness_gate import evaluate_context_freshness
 from .evidence_ledger_synthesis import synthesize_evidence_ledger
+from .event_risk_window_engine import evaluate_event_risk
 
 
 def _persist(root, payload, key):
@@ -39,7 +40,7 @@ def _persist(root, payload, key):
     return str(path)
 
 
-def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None):
+def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
     frames={}
@@ -57,6 +58,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     freshness=evaluate_context_freshness(context,as_of=cutoff,max_age_seconds={"M15":14400,"H1":43200,"H4":129600,"D1":432000,"W1":1209600,"MN1":5184000})
     if freshness["status"]=="BLOCKED":
         veto["blockers"]=sorted(set(veto.get("blockers",[])+["FRESHNESS:"+x for x in freshness["blockers"]]))
+        veto["status"]="BLOCKED"
+    event_risk=evaluate_event_risk(event_calendar or [],as_of=cutoff,instrument=symbol)
+    if event_risk["status"]=="BLOCKED":
+        veto["blockers"]=sorted(set(veto.get("blockers",[])+event_risk["blockers"]))
         veto["status"]="BLOCKED"
     scenarios=build_conditional_scenario_candidates(context,as_of=cutoff)
     thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)
@@ -90,9 +95,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
-        "context":context,"context_freshness":freshness,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
+        "context":context,"context_freshness":freshness,"event_risk":event_risk,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
