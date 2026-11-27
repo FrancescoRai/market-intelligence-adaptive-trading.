@@ -4014,3 +4014,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A351 — Forecast outcome su sole candele completamente chiuse
 - Outcome tracker esclude ora le barre forward che non hanno completato il timeframe entro il cutoff; timeframe mapping M1/M5/M15/M30/H1/H4/D1/W1.
 - Test regressione authored, NOT RUN; doc docs/351_CLOSED_BAR_OUTCOME_ELIGIBILITY.md. Nessun execution/live.
+
+
+## A352 — Continuità strategica: indicatori, repository di riferimento, 86 PDF e AI locale (27 novembre 2026)
+- Creato documento canonico `docs/352_CONTINUITY_ROADMAP_INDICATORS_REPOSITORIES_PDF_LOCAL_AI.md` per impedire che le chat successive perdano i pilastri strategici.
+- Formalizzati i quattro pilastri permanenti: wiring end-to-end; Trend Surfer Pro 8.6, AMD, Contrarian Level Strength PRO v20 FIX come evidence sources; repository di benchmark; ingestion del corpus 86 PDF e local AI grounded.
+- Definita pipeline d'integrazione, workstream P0–P7, acceptance criteria e regola handoff; evita di sospendere il filone tecnico corrente per tornare alla teoria.
+- Il documento è un roadmap/contratto di continuità: NON dichiara indicator adapter, repository code review, corpus PDF ingestion o local model integration già completati. Questi restano workstream da eseguire.
+- Commit roadmap: `bb3c371b5c62a81446bf6eff936c01ff4b7fff04`.
+- Prossimo batch: implementare/wire concrete indicator evidence contract e reference registry, verificando call-site e test preesistenti, poi avviare inventory/extraction pipeline per PDF; in parallelo non perdere il P0 end-to-end runtime/wiring.
