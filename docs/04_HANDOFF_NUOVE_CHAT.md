@@ -3836,3 +3836,9 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 ## A334 — Validator hardening
 - Decision Packet Validator 0.1.1: timestamp ISO timezone-aware, scenario objects, risk gate passed, probabilità finite/bounded, execution/order/live flags vietati. Test ampliati ma NON eseguiti. Doc docs/334_DECISION_PACKET_VALIDATOR_HARDENING.md.
 - Prossimo blocco: wiring verificato nel ciclo decisionale; integrazione gates e pipeline end-to-end, test runtime quando checkout locale disponibile. Nessuna autorizzazione live.
+
+
+## A335 — Stato e priorità di completamento
+- Audit statico indicativo: fondamenta significative, ma non sistema end-to-end; stima 25–35% verso paper/shadow-ready e 0% live-ready. Non metriche di test.
+- Dashboard e gap: docs/335_REAL_COMPLETION_STATUS_AND_GAP_AUDIT.md.
+- Next P0: checkout/runtime baseline e test eseguibili; poi wiring read-only di acquisition/review/context/freshness/evidence/scenarios/forecast/risk/validator/archive. Evitare micro-moduli standalone.
