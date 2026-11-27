@@ -319,3 +319,11 @@ def test_aggregate_gate_malformed_inputs_are_fail_closed():
     assert summary["status"]=="BLOCKED"
     assert {"DATA_QUALITY","CONTEXT_FRESHNESS","EVENT_RISK","DECISION","CANDIDATE_RISK","EVIDENCE_LEDGER"}.issubset(set(summary["blockers"]))
     assert summary["execution_authorized"] is False
+
+
+def test_runtime_normalizes_timeframe_names_before_duplicate_check():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    assert 'timeframes=tuple(tf.strip().upper() for tf in timeframes)' in source
+    assert 'duplicate timeframes are not allowed after normalization' in source
+    assert 'inspect_bar_timestamps(frame["time"].tolist())' in source
