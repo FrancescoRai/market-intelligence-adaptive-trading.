@@ -172,18 +172,21 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         elif status not in {"PASS","PASS_WITH_WARNINGS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
     # For a candidate, critical upstream gates must be explicitly complete and passing.
     # NOT_RUN/unknown statuses cannot be downgraded to harmless incompleteness.
-    candidate_requested=decision.get("classification")=="TRADE_CANDIDATE"
+    candidate_requested=classification=="TRADE_CANDIDATE"
     def normalize_candidate_gate(source_status, accepted):
         return source_status if not candidate_requested or source_status in accepted else "BLOCKED"
-    quality_status=normalize_candidate_gate(veto.get("status"), {"PASS","PASS_WITH_WARNINGS"})
-    freshness_status=normalize_candidate_gate(freshness.get("status"), {"PASS","PASS_WITH_WARNINGS"})
-    event_status=normalize_candidate_gate(event_risk.get("status"), {"PASS","PASS_WITH_WARNINGS","NOT_APPLICABLE"})
+    quality_status=normalize_candidate_gate(veto.get("status"), {"PASS"})
+    freshness_status=normalize_candidate_gate(freshness.get("status"), {"PASS"})
+    event_status=normalize_candidate_gate(event_risk.get("status"), {"PASS","NOT_APPLICABLE"})
     add("DATA_QUALITY",quality_status,detail={"source_status":veto.get("status"),"blockers":veto.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
     add("CONTEXT_FRESHNESS",freshness_status,detail={"source_status":freshness.get("status"),"blockers":freshness.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
     add("EVENT_RISK",event_status,detail={"source_status":event_risk.get("status"),"blockers":event_risk.get("blockers",event_risk.get("reason",[])),"candidate_requires_explicit_pass":candidate_requested})
-    classification=decision.get("classification")
+    abstention=decision.get("abstention_guard",{}) if isinstance(decision.get("abstention_guard"),dict) else {}
+    classification=decision.get("market_classification") or abstention.get("original_classification") or decision.get("classification")
+    candidate_requested=classification=="TRADE_CANDIDATE"
     valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
     add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
+    add("SHADOW_ABSTENTION","BLOCKED" if candidate_requested and abstention.get("abstained") else "PASS" if candidate_requested else "NOT_APPLICABLE",detail={"abstained":bool(abstention.get("abstained")),"reason_codes":abstention.get("reason_codes",[])})
 
     if decision.get("classification")=="TRADE_CANDIDATE":
         risk_status=risk_review.get("status")
@@ -330,20 +333,33 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
-    portfolio_stress=stress_portfolio(portfolio_stress_exposures or [],portfolio_stress_scenarios or [],as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
-    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions or [],account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None else {"status":"NOT_RUN","reason":"portfolio snapshot inputs not supplied","execution_authorized":False}
+    portfolio_stress=stress_portfolio(portfolio_stress_exposures,portfolio_stress_scenarios,as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
+    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions,account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None and portfolio_positions is not None else {"status":"NOT_RUN","reason":"portfolio equity or explicit positions snapshot not supplied","execution_authorized":False}
     risk_review=run_candidate_risk_review(decision=decision,inputs=candidate_risk_inputs)
-    candidate_risk_passed=(decision.get("classification")!="TRADE_CANDIDATE" or risk_review.get("status")=="PASS_FOR_SHADOW_REVIEW")
+    market_decision=dict(decision)
+    market_classification=market_decision.get("classification")
+    gate_decision=dict(market_decision)
+    gate_decision["abstention_guard"]=decision.get("abstention_guard",{})
+    admission_preview=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts)
+    selected_market_scenario=decision.get("selected_scenario_id") or decision.get("original_selected_scenario_id") or market_decision.get("selected_scenario_id")
+    admission_blocked=market_classification=="TRADE_CANDIDATE" and admission_preview.get("status")!="REVIEW_ONLY_READY"
+    final_decision=dict(decision)
+    final_decision.update({"market_classification":market_classification,"market_direction":market_decision.get("direction"),"market_selected_scenario_id":selected_market_scenario,"market_decision_hash":market_decision.get("decision_hash"),"admission_assessment":{"status":admission_preview.get("status"),"blockers":admission_preview.get("blockers",[]),"incomplete":admission_preview.get("incomplete",[]),"candidate_admission":"BLOCKED" if admission_blocked else admission_preview.get("candidate_admission","NOT_APPLICABLE")}})
+    if admission_blocked:
+        final_decision.update({"classification":"DEFER","direction":None,"selected_scenario_id":None,"selected_scenario_priority":None,"risk_review_required":False,"risk_review_status":"NOT_REQUIRED_ADMISSION_BLOCKED","rationale":"Market candidate deferred because one or more required runtime admission gates did not pass."})
+        final_decision["admission_assessment"]["reason_codes"]=sorted(set(admission_preview.get("blockers",[])+["CANDIDATE_ADMISSION_BLOCKED"]))
+        final_decision["decision_hash"]=hashlib.sha256(json.dumps({k:v for k,v in final_decision.items() if k!="decision_hash"},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    decision=final_decision
+    candidate_risk_passed=(market_classification!="TRADE_CANDIDATE" or (risk_review.get("status")=="PASS_FOR_SHADOW_REVIEW" and not admission_blocked))
     risk_constrained_disposition={
-        "schema_version":"risk-constrained-shadow-disposition/0.1.0",
-        "market_classification":decision.get("classification"),
-        "shadow_classification":"DEFER" if decision.get("classification")=="TRADE_CANDIDATE" and not candidate_risk_passed else decision.get("classification"),
+        "schema_version":"risk-constrained-shadow-disposition/0.2.0",
+        "market_classification":market_classification,
+        "shadow_classification":decision.get("classification"),
         "risk_status":risk_review.get("status"),
-        "status":"BLOCKED" if not candidate_risk_passed else "PASS_FOR_SHADOW_REVIEW" if decision.get("classification")=="TRADE_CANDIDATE" else "NOT_APPLICABLE",
-        "reason_codes":risk_review.get("reason_codes",[]),
-        "execution_authorized":False,
-        "order_submission_allowed":False,
-        "live_trading_enabled":False,
+        "candidate_admission":admission_preview.get("candidate_admission","NOT_APPLICABLE"),
+        "status":"BLOCKED" if market_classification=="TRADE_CANDIDATE" and not candidate_risk_passed else "PASS_FOR_SHADOW_REVIEW" if market_classification=="TRADE_CANDIDATE" else "NOT_APPLICABLE",
+        "reason_codes":sorted(set(risk_review.get("reason_codes",[])+admission_preview.get("blockers",[])+admission_preview.get("incomplete",[]))),
+        "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
     }
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=combined_methodology_evidence)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
@@ -388,10 +404,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     }
     decision_feedback=_build_historical_decision_feedback(historical_decisions,decision_outcome_attribution,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
-    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
+    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"market_decision_assessment":market_decision,"cycle_gate_summary":gate_summary,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
     packet={"schema_version":"runtime-shadow-cycle/0.3.0","instrument":symbol,"as_of":cutoff,
-        "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
+        "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"market_decision_assessment":market_decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
