@@ -2265,20 +2265,19 @@ def cmd_local_validation(args: argparse.Namespace) -> int:
 
 
 def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
-    """Run the local read-only multi-timeframe shadow cycle."""
-    from .runtime_shadow_cycle import run_runtime_shadow_cycle
-    try:
-        result = run_runtime_shadow_cycle(symbol=args.symbol, timeframes=tuple(x.strip() for x in args.timeframes.split(",") if x.strip()), as_of=args.as_of, market_data_root=args.market_data_root)
-        output=json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)
-        if args.output:
-            target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(output+"\\n",encoding="utf-8")
-        print(output)
-        return 0 if result.get("status")=="REVIEW_ONLY_READY" else 2
-    except (ValueError,OSError,KeyError) as exc:
-        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2,ensure_ascii=False),file=sys.stderr)
-        return 1
-
-
+    """Delegate to the canonical read-only runner with explicit local snapshots."""
+    from .runtime_shadow_runner_cli import main as shadow_runner_main
+    argv=["--symbol",args.symbol,"--timeframes",args.timeframes]
+    for flag,name in (
+        ("--as-of","as_of"),("--market-data-root","market_data_root"),("--output","output"),
+        ("--event-calendar-json","event_calendar_json"),("--event-price-rows-json","event_price_rows_json"),
+        ("--portfolio-snapshot-json","portfolio_snapshot_json"),("--portfolio-stress-json","portfolio_stress_json"),
+        ("--candidate-risk-inputs-json","candidate_risk_inputs_json"),("--methodology-evidence-json","methodology_evidence_json"),
+    ):
+        value=getattr(args,name,None)
+        if value:
+            argv.extend([flag,str(value)])
+    return shadow_runner_main(argv)
 
 
 def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
@@ -2340,6 +2339,12 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
     shadow.add_argument("--market-data-root", default=None, help="Override directory OHLC Parquet")
     shadow.add_argument("--output", default=None, help="Salva copia del report JSON")
+    shadow.add_argument("--event-calendar-json", default=None, help="Snapshot calendario verificato e point-in-time")
+    shadow.add_argument("--event-price-rows-json", default=None, help="Prezzi OHLC per lo studio eventi")
+    shadow.add_argument("--portfolio-snapshot-json", default=None, help="Snapshot con observed_at, account_equity, positions e limits")
+    shadow.add_argument("--portfolio-stress-json", default=None, help="Snapshot con observed_at, exposures e scenarios")
+    shadow.add_argument("--candidate-risk-inputs-json", default=None, help="Bundle di input per il Risk Engine deterministico")
+    shadow.add_argument("--methodology-evidence-json", default=None, help="Evidence metodologiche source-backed")
     shadow.set_defaults(func=cmd_runtime_shadow_cycle)
     shadow_batch = sub.add_parser("runtime-shadow-batch", help="Cicli review-only isolati per più simboli")
     shadow_batch.add_argument("--symbols", required=True, help="Lista CSV simboli")
