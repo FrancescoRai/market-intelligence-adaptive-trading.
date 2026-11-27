@@ -65,7 +65,17 @@ def evaluate_forecast_thresholds(*, symbol:str, as_of:str|None=None, ledger_root
         close=float(row["close"]); rule=f["evaluation"]; threshold=float(rule["threshold"])
         met=OPS[rule["operator"]](close,threshold)
         observed=row["available_at"].isoformat()
-        result={"evaluation":rule,"observed_close":close,"threshold_condition_met":bool(met),"bar_time":row["time"].isoformat(),"bar_available_at":observed,"policy":"last_closed_bar_available_by_horizon_end"}
+        excursion={"available":False,"bars_count":int(len(eligible))}
+        if "high" in eligible.columns and "low" in eligible.columns:
+            highs=pd.to_numeric(eligible["high"],errors="coerce").dropna()
+            lows=pd.to_numeric(eligible["low"],errors="coerce").dropna()
+            if not highs.empty and not lows.empty:
+                excursion={"available":True,"bars_count":int(len(eligible)),
+                    "max_high":float(highs.max()),"min_low":float(lows.min()),
+                    "range_points":float(highs.max()-lows.min())}
+        result={"evaluation":rule,"observed_close":close,"threshold_condition_met":bool(met),
+            "bar_time":row["time"].isoformat(),"bar_available_at":observed,
+            "policy":"last_closed_bar_available_by_horizon_end","observed_excursion":excursion}
         outcome_status="CONDITION_MET" if met else "CONDITION_NOT_MET"
         outcome_id="oc_"+hashlib.sha256((f["forecast_id"]+"|"+observed+"|"+json.dumps(rule,sort_keys=True)).encode()).hexdigest()[:32]
         evaluated.append({"forecast_id":f["forecast_id"],"outcome_id":outcome_id,"outcome_status":outcome_status,"observed_at":observed,"evaluated_at":cutoff.isoformat(),"result":result,"evidence_refs":[{"evidence_id":"bar_"+hashlib.sha256((symbol+"|"+tf+"|"+observed).encode()).hexdigest()[:32],"available_at":observed}]})
