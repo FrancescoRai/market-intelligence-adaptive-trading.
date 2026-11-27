@@ -33,3 +33,12 @@ def test_candidate_abstains_on_invalidated_lifecycle():
  out=_run(d,[{"scenario_id":"s1","direction":"BULLISH","ranking_score":40}],{"s1":{"outcome":{"status":"INVALIDATED"}}})
  assert out["classification"]=="DEFER"
  assert "SCENARIO_LIFECYCLE_UNAVAILABLE" in out["abstention_guard"]["reason_codes"]
+
+
+def test_abstention_preserves_original_candidate_scenario_and_direction():
+ d={"classification":"TRADE_CANDIDATE","selected_scenario_id":"s1","direction":"BULLISH"}
+ out=_run(d,[{"scenario_id":"s1","direction":"BEARISH","ranking_score":40}],{"s1":{"status":"AWAITING_TRIGGER"}})
+ assert out["classification"]=="DEFER"
+ assert out["original_selected_scenario_id"]=="s1"
+ assert out["original_direction"]=="BULLISH"
+ assert out["abstention_guard"]["original_selected_scenario_id"]=="s1"
