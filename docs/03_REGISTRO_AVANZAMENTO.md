@@ -4483,3 +4483,13 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Il bridge evita ora associazioni forecast quando lo scenario selezionato non è risolto nel bundle; riferimenti forecast associati esplicitamente allo scenario/timeframe e stato scenario mancante visibile.
 - Aggiunta regressione test per scenario non presente e associazione forecast falsamente implicita; test non eseguiti.
 - Validazione locale e runtime PC ancora differite; execution, order submission e live trading restano disabilitati.
+
+
+## 2026-11-27 — Decision/Risk causal cutoff hardening (consolidamento)
+
+- Rafforzato `decision_risk_bridge.py` con validazione timestamp timezone-aware per cutoff, review e risk observation; osservazioni posteriori al cutoff bloccano il bridge.
+- Il bridge mantiene output non autorizzante: execution/order/live restano false. `build_decision_risk_bridge` verifica anche il timestamp del risk review.
+- Aggiunte regressioni statiche per missing timestamp, cutoff non valido e osservazione oltre cutoff.
+- Commit: `c04cb3213f31d82d0c4e7c01c01953a13cd13a65`, `4cec094cdaa988dc66b98c552d5248d4e1a35b13`, correzione sintassi `6a05003a2b3be46dd02354c84cf0871b2d1f7183`.
+- Test NON ESEGUITI. Nessuna runtime validation. Nessuna esecuzione MT5.
+- Limite: il bridge continua a consumare snapshot caller-supplied; autenticazione indipendente, portfolio checks e wiring operativo completo restano fuori.
