@@ -3757,3 +3757,8 @@ Implementato `src/market_intelligence/forecast_outcome_review.py`: legge esclusi
 A313 amplia il ciclo offline oltre OHLC: report Global Market Context, cross-domain relationship observations con provenance/freshness, coverage dei timeframe gerarchici e un request envelope pronto per un reasoner locale, senza invocarlo. Consultare docs/58. Test authored, non eseguiti. Prossima fase prioritaria: acquisizione e monitoraggio reali, orchestrazione runtime del modello locale, domini macro/Fed, equity/intermarket, options/GEX, e costruzione dei livelli con evidenza e invalidazione; non continuare a produrre soltanto bridge.
 
 A313 follow-up static repair: newline separator artifacts in offline-cycle integration were corrected in commit 9950345ae6fe0a71008b7d29cb5a417b5c2a7a36; runtime/tests remain unverified.
+
+
+## A314/A315 — Retrospective learning-context foundations (27 novembre 2026)
+Sono presenti due primitive nuove: review descrittiva degli outcome raggruppabili per methodology/timeframe e validazione di review counterfactual di sessioni non operative/metodologie alternative. Temporal cutoff fail-closed; nessun risultato futuro, mutazione di regole o tuning automatico. Test authored ma non eseguiti. Doc: `docs/314_315_RETROSPECTIVE_SKILL_REVIEW.md`.
+**Priorità integrazione:** alimentare queste primitive con forecast frozen evaluations e sessioni NO-TRADE/episodic memory chiuse, includere identificativi/evidence/lineage, e poi collegare al report quotidiano senza retroattivamente alterare forecast originali. NOT_TESTABLE quando dati o rule-card mancanti.
