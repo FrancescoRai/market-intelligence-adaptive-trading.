@@ -3953,3 +3953,7 @@ Il forecast engine è stato hardenizzato per selezione causale delle feature: sc
 
 ## Handoff A358 — risk archive fail-closed
 A358 corregge un difetto di stato nel workflow risk packet completion: errori di persistenza o verifica archivio dopo review positiva ora degradano esplicitamente a BLOCKED. Test regressione per entrambi i casi, authored ma NOT RUN. Commit source d70d5d15370f4a71e510af1c26a7f74bb5909d1f, tests 01c8e3d2dcb652afb801464e9668b3ebefe59056, Registro fe4eaf35ee46d70b4722bfac3de84d34121b5569. Riprendere sul core runtime/replay, cercare ulteriori failure-path e wiring disconnect; non spostare focus verso indicatori/repository.
+
+
+## Handoff A359 — forecast outcome robustness
+Timeframe non supportato nel forecast outcome tracker ora produce status UNSUPPORTED_TIMEFRAME senza eccezione. Regression test authored, NOT RUN. Commit source ae88b616a9bb8148dfef47a5003075ef36b22849, test 235e96f1099e620ba755254fd378e19f121e6dcf. Continuare runtime completion, outcome lifecycle e replay.
