@@ -76,6 +76,9 @@ def build_integrated_market_context(
         frame["source"] = source
         if "tick_volume" not in frame.columns:
             frame["tick_volume"] = frame["volume"] if "volume" in frame.columns else 0
+        # MT5/provider tick volume is mapped into the feature engine's volume field.
+        if "volume" not in frame.columns and "tick_volume" in frame.columns:
+            frame["volume"] = frame["tick_volume"]
         frame = frame.sort_values("time").reset_index(drop=True)
         quality = validate_ohlc(frame)
         quality_reports[tf] = quality.to_dict()
