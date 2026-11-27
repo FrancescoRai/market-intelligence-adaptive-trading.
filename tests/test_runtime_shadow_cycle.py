@@ -131,3 +131,21 @@ def test_historical_feedback_joins_by_decision_id_not_scenario_id():
     assert row["mature_observation_count"]==1
     assert row["immature_observation_count"]==1
     assert result["match_policy"]=="EXACT_DECISION_ID_TO_FORWARD_BAR_ATTRIBUTION"
+
+
+def test_decision_memory_history_is_cutoff_filtered_before_summaries():
+    from market_intelligence.runtime_shadow_cycle import _filter_decision_memory_as_of
+    records=[
+        {"decision_id":"past","decision_at":"2026-11-27T09:00:00Z"},
+        {"decision_id":"equal-offset","decision_at":"2026-11-27T11:00:00+01:00"},
+        {"decision_id":"future","decision_at":"2026-11-27T11:01:00+01:00"},
+    ]
+    visible=_filter_decision_memory_as_of(records,as_of="2026-11-27T10:00:00Z")
+    assert [row["decision_id"] for row in visible]==["past","equal-offset"]
+
+
+def test_decision_memory_history_rejects_naive_timestamp():
+    import pytest
+    from market_intelligence.runtime_shadow_cycle import _filter_decision_memory_as_of
+    with pytest.raises(ValueError):
+        _filter_decision_memory_as_of([{"decision_id":"bad","decision_at":"2026-11-27T10:00:00"}],as_of="2026-11-27T12:00:00Z")
