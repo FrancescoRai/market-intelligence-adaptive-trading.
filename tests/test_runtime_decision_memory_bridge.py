@@ -98,3 +98,18 @@ def test_replay_does_not_overwrite_prior_immutable_decision_when_risk_changes():
         assert changed["status"]=="IMMUTABLE_RECORD_CONFLICT"
         assert changed["current_risk_review_persisted"] is False
         assert changed["record"]["risk_assessment"]["status"]=="NOT_ASSESSED"
+
+
+def test_selected_scenario_persists_point_in_time_market_reference():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-market-ref-123","instrument":"EURUSD","selected_scenario_id":"SC-ref","direction":"BULLISH","rationale":"Selected candidate"}
+    scenario={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-ref","timeframe":"H1","regime":"TREND","evidence":[{"close":1.105,"available_at":"2026-01-01T11:00:00Z","bar_time":"2026-01-01T10:00:00Z"}]}]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence)
+        record=result["record"]
+        assert record["direction"]=="BULLISH"
+        assert record["timeframe"]=="H1"
+        assert record["reference_price"]==1.105
+        assert record["reference_available_at"]=="2026-01-01T11:00:00Z"
+        assert record["regime"]=="TREND"
