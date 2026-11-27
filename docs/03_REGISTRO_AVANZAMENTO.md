@@ -3851,3 +3851,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Test authored: compiler cutoff, NO_TRADE inclusion, matrix multi-method e future-window rejection. NON ESEGUITI.
 - Docs 317 e 318. Commits: compiler 183d5fac; cycle repair 697019d2; tests/doc compiler 887c13af/9b7f1f23; matrix 1481d93c; tests/doc matrix a070ec71/2978aab.
 - Limiti: source integrations, knowledge PDF retrieval, complete evidence-ID mapping, invocation locale verificata, runtime/test suite ancora mancanti. Nessuna esecuzione/live autorizzata.
+
+
+## 2026-11-27 — A319 Methodology Rule Card Library
+- Implementata `methodology_rule_card_library.py`: immutable cards con source-document hash/location, definition, conditions, invalidation, limits, data requirements, tags e review status esplicito; hash integrity, fail-closed collision e retrieval deterministico per metodologia/tags.
+- Test authored (non eseguiti), doc `docs/319_METHODODOLOGY_RULE_CARD_LIBRARY.md` (filename spelling as repository path).
+- Commits: library a38311a9, hash repair 214e4237, tests fb3a5a9c, doc d395c859.
+- Non è ancora ingestione OCR/PDF né semantic retrieval; 86-document ingestion pipeline e review workflow restano next work.
