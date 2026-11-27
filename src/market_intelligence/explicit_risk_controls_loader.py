@@ -53,7 +53,14 @@ def load_explicit_risk_controls(path, *, expected_account_scope=None):
     except Exception: raise ValueError("proposal timestamp invalid")
     from .risk_engine import RiskPolicy,TradeProposal
     from .risk_portfolio_guard import PortfolioExposurePolicy
-    policy=RiskPolicy(p["policy_id"],p["version"],_decimal(p["risk_fraction"],"risk_fraction"),scope,p["valid_from"],p["valid_until"],p["approval_reference"])
+    risk_fraction=_decimal(p["risk_fraction"],"risk_fraction")
+    if risk_fraction<=0 or risk_fraction>1: raise ValueError("risk_fraction outside (0,1]")
+    entry=_decimal(q["entry_price"],"entry_price"); stop=_decimal(q["stop_price"],"stop_price")
+    if entry<=0 or stop<=0: raise ValueError("proposal prices must be positive")
+    if q["side"]=="LONG" and stop>=entry: raise ValueError("LONG stop must be below entry")
+    if q["side"]=="SHORT" and stop<=entry: raise ValueError("SHORT stop must be above entry")
+    if _decimal(q["round_turn_cost_buffer_account_currency_per_lot"],"cost buffer")<0: raise ValueError("cost buffer must be nonnegative")
+    policy=RiskPolicy(p["policy_id"],p["version"],risk_fraction,scope,p["valid_from"],p["valid_until"],p["approval_reference"])
     proposal=TradeProposal(q["proposal_id"],q["symbol"],q["side"],_decimal(q["entry_price"],"entry_price"),_decimal(q["stop_price"],"stop_price"),_decimal(q["round_turn_cost_buffer_account_currency_per_lot"],"cost buffer"),q["cost_buffer_basis"],q["proposed_at"])
     maxpos=e["max_open_positions"]; maxsym=e["max_same_symbol_positions"]
     if isinstance(maxpos,bool) or not isinstance(maxpos,int) or isinstance(maxsym,bool) or not isinstance(maxsym,int): raise ValueError("position limits must be integers")
