@@ -160,3 +160,23 @@ def test_global_macro_and_cross_domain_context_are_visible_but_nonmandatory():
  assert any(g["gate"]=="MACRO_CONTEXT" and g["required"] is False for g in result["gates"])
  assert result["advisory_coverage"]["global_market_context"]["status"]=="BLOCKED"
  assert result["advisory_coverage"]["macro_context"]["status"]=="BLOCKED"
+
+
+def test_configured_forecast_ledger_requires_successful_immutable_readback_for_candidate():
+ data=_candidate_gate_data()
+ data["forecast_ledger"]={"status":"INCOMPLETE","records":[],"rejected":[{"reason":"TEMPLATE_MISSING"}]}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="BLOCKED"
+ assert "FORECAST_LEDGER_PERSISTENCE" in result["blockers"]
+ data["forecast_ledger"]={"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_1","scenario_id":"S1","timeframe":"H1","record_type":"FORECAST"}]}
+ assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
+
+
+def test_unconfigured_forecast_ledger_is_explicitly_nonmandatory():
+ data=_candidate_gate_data()
+ data["forecast_ledger"]={"status":"NOT_CONFIGURED","records":[]}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="REVIEW_ONLY_READY"
+ gate=next(item for item in result["gates"] if item["gate"]=="FORECAST_LEDGER_PERSISTENCE")
+ assert gate["required"] is False
+ assert gate["status"]=="NOT_APPLICABLE"
