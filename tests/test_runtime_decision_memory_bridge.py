@@ -68,3 +68,33 @@ def test_passed_candidate_risk_remains_shadow_candidate_only():
         assert result["record"]["risk_assessment"]["status"]=="ASSESSED"
         assert result["record"]["authorization"]["status"]=="NOT_REQUESTED"
         assert result["record"]["execution_status"]=="NOT_PERFORMED_BY_DECISION_MEMORY"
+
+
+def test_watch_and_review_classifications_are_preserved_as_defer_records():
+    for source_classification in ("WATCH","REVIEW"):
+        cutoff="2026-01-01T12:00:00Z"
+        assessment={"classification":source_classification,"as_of":cutoff,"decision_id":"DEC-"+source_classification.lower()+"-1","instrument":"EURUSD","rationale":"Non-final market state"}
+        with TemporaryDirectory() as root:
+            result=persist_shadow_assessment(
+                root,assessment,scenario_bundle={"bundle_hash":"sb","candidates":[]},
+                context={"instrument":"EURUSD","bundle_hash":"ctx"},
+                evidence={"evidence_hash":"ev","conflicts":[]},
+            )
+            assert result["record"]["decision_type"]=="DEFER"
+            assert result["record"]["decision_source_classification"]==source_classification
+
+
+def test_replay_does_not_overwrite_prior_immutable_decision_when_risk_changes():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-immutable-risk-1","instrument":"EURUSD","rationale":"Market candidate"}
+    common={"scenario_bundle":{"bundle_hash":"sb","candidates":[]},"context":{"instrument":"EURUSD","bundle_hash":"ctx"},"evidence":{"evidence_hash":"ev","conflicts":[]}}
+    with TemporaryDirectory() as root:
+        first=persist_shadow_assessment(root,assessment,**common)
+        changed=persist_shadow_assessment(
+            root,assessment,**common,
+            risk_review={"status":"BLOCKED","reason_codes":["RISK_INPUTS_NOT_SUPPLIED"],"execution_authorized":False,"order_submission_allowed":False},
+        )
+        assert first["record"]["decision_type"]=="TRADE_CANDIDATE"
+        assert changed["status"]=="IMMUTABLE_RECORD_CONFLICT"
+        assert changed["current_risk_review_persisted"] is False
+        assert changed["record"]["risk_assessment"]["status"]=="NOT_ASSESSED"
