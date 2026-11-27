@@ -138,6 +138,51 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
                     factor_scores.append(momentum)
                     evidence.append({"factor":"ATR_NORMALIZED_SHORT_MOMENTUM","value":momentum,"move_in_atr":move,"bars":3})
 
+        # Quantitative trend/momentum/mean-reversion/volume evidence (bounded, descriptive).
+        quant_factors = []
+        ema20 = _finite(row.get("close_vs_ema_20"))
+        ema50 = _finite(row.get("close_vs_ema_50"))
+        if ema20 is not None and ema50 is not None:
+            q = (max(-1.0,min(1.0,ema20*20))*0.10 + max(-1.0,min(1.0,ema50*12))*0.08)
+            score += q; factor_scores.append(q)
+            quant_factors.append({"factor":"EMA_RELATIVE_POSITION","value":q,"ema20_distance":ema20,"ema50_distance":ema50})
+        rsi = _finite(row.get("rsi_14"))
+        if rsi is not None:
+            # Centered RSI: avoid treating overbought/oversold as a standalone reversal signal.
+            q = max(-0.10,min(0.10,(rsi-50.0)/50.0*0.10))
+            score += q; factor_scores.append(q)
+            quant_factors.append({"factor":"RSI_MOMENTUM","value":q,"rsi_14":rsi})
+        macd_hist = _finite(row.get("macd_histogram"))
+        atr_values = [_finite(v) for k,v in row.items() if k.lower().startswith("atr_")]
+        atr_value = next((v for v in atr_values if v and v>0),None)
+        if macd_hist is not None and atr_value:
+            q=max(-0.10,min(0.10,(macd_hist/atr_value)*0.08))
+            score+=q;factor_scores.append(q)
+            quant_factors.append({"factor":"MACD_ATR_NORMALIZED","value":q,"histogram":macd_hist})
+        zscore = _finite(row.get("close_zscore_20"))
+        if zscore is not None:
+            quant_factors.append({"factor":"PRICE_ZSCORE_CONTEXT","value":zscore,"interpretation":"EXTENDED" if abs(zscore)>=2 else "NORMALIZED"})
+        bb_width = _finite(row.get("bollinger_width_20"))
+        bb_pct = _finite(row.get("bollinger_percent_b_20"))
+        if bb_width is not None or bb_pct is not None:
+            quant_factors.append({"factor":"BOLLINGER_CONTEXT","width":bb_width,"percent_b":bb_pct,"directional":False})
+        vwap_distance = _finite(row.get("close_vs_rolling_vwap_20"))
+        volume_z = _finite(row.get("volume_zscore_20"))
+        volume_ratio = _finite(row.get("volume_ratio"))
+        if vwap_distance is not None:
+            q=max(-0.08,min(0.08,vwap_distance*8))
+            score+=q;factor_scores.append(q)
+            quant_factors.append({"factor":"ROLLING_VWAP_RELATIVE_POSITION","value":q,"distance":vwap_distance})
+        if volume_z is not None:
+            quant_factors.append({"factor":"VOLUME_ACTIVITY","zscore":volume_z,"ratio":volume_ratio,"directional":False})
+        obv = _finite(row.get("obv"))
+        prior_obv = _finite(causal[-2].get("obv")) if len(causal)>1 else None
+        if obv is not None and prior_obv is not None and obv!=prior_obv:
+            q=0.025 if obv>prior_obv else -0.025
+            score+=q;factor_scores.append(q)
+            quant_factors.append({"factor":"OBV_CHANGE","value":q,"change_direction":"UP" if q>0 else "DOWN"})
+        if quant_factors:
+            evidence.extend(quant_factors)
         # Volatility state modifies interpretation, never adds directional sign.
         vol_ratio = _finite(row.get("volatility_ratio"))
         if vol_ratio is not None:
