@@ -3931,3 +3931,9 @@ Prima di qualsiasi lavoro nella nuova chat leggere `docs/352_CONTINUITY_ROADMAP_
 **Non cambiare focus in un nuovo ciclo teorico:** integra queste priorità nel lavoro tecnico corrente, per tranche che producano codice, test e wiring. La roadmap ordina P0 runtime/wiring, P1 dati/gates, P2 adapter indicatori e parity, P3 corpus PDF, P4 AI locale, P5 replay/shadow, P6 repository benchmark, P7 installazione riproducibile. Ogni tranche deve aggiornare Registro e Handoff. Test non eseguiti vanno dichiarati esplicitamente. Nessun live trading/order submission.
 
 Prompt di ripresa: "Riprendi dal repo `FrancescoRai/market-intelligence-adaptive-trading.`. Leggi roadmap docs/352, Registro, Handoff, status audit e file/test interessati. Mantieni tutti i pilastri strategici: end-to-end shadow system; integrazione evidence dei tre TradingView indicator (Trend Surfer Pro, AMD, Contrarian); benchmark delle repository di riferimento; ingestion/grounding degli 86 PDF e local AI. NON trasformare questo in una pausa teorica: continua la tranche concreta più prioritaria con codice, test e wiring, aggiorna Registro e Handoff, riporta commit e limiti verificati. Live execution disabilitata." 
+
+
+## Handoff A353–A355 — concrete integration foundations
+- Indicator contract A353 e research registry A354 sono scaffolds provider-neutral e fail-closed; leggere docs/353 e 354 prima di estendere. Il prossimo step è wiring di evidenze nel packet/graph, test fixtures reali osservabili e populazione/reference review senza bypass del gate pre-adapter.
+- PDF A355 aggiunge audit contro 86 files sul manifest della pipeline già esistente; preparare workflow/CLI usage, inventory del corpus locale, OCR queue, review card e retrieval grounded. L'audit non equivale a corpus ingested/reviewed.
+- Test remoti authored, NOT RUN. Continuare codice e integrazione, non altra pianificazione teorica. Live/order submission false.
