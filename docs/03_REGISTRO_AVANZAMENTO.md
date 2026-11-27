@@ -4085,3 +4085,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Execution/order/live flags rimangono false nel ciclo.
 - Test statico CLI registration authored; NOT RUN.
 - Source commit 74bc4d9084654cbe46a541375968688d2eada6e5; test commit dc4d2c9ab06610a5abac66c9597c0e4134fa8a4a.
+
+
+## A360 — Repair tranche (27 novembre 2026)
+- Ripristinati cinque sorgenti che presentavano errori sintattici evidenti nell'audit: forecast outcome tracker, local model CLI, macro event reaction study, Ollama reasoner adapter e research reference registry.
+- Corretto anche il contratto di validazione del registry: `limitations` è trattato come lista di stringhe anziché campo stringa.
+- Commit: `693c9f79dc71f1aa361d8316b79e03d9cb5e9d09`.
+- Stato test/compile: NON ESEGUITI in questa sessione; la patch è stata pubblicata via GitHub API e necessita verifica runtime locale.
+- Prossima tranche: riparare i restanti errori di sintassi/collection e integrare test.

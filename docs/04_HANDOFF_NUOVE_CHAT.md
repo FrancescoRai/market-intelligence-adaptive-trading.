@@ -3961,3 +3961,7 @@ Timeframe non supportato nel forecast outcome tracker ora produce status UNSUPPO
 
 ## Handoff A358 — invocazione runtime-shadow-cycle
 Il ciclo runtime shadow ora ha un entrypoint CLI diretto: `miat runtime-shadow-cycle --symbol SYMBOL`, default timeframe M15,H1,H4,D1; supporta --as-of, --market-data-root e --output. Exit status distingue READY (0), review incompleta (2), invocation error (1). Test statico authored, NOT RUN. Prossimo: controllare package/entrypoint e diagnosi di readiness in esecuzione; procedere col wiring/operational diagnostics e con una suite locale riproducibile, senza ordini/live.
+
+
+## Handoff — A360 repair tranche
+HEAD `693c9f79dc71f1aa361d8316b79e03d9cb5e9d09`. Modificati `forecast_outcome_tracker.py`, `local_model_cli.py`, `macro_event_reaction_study.py`, `ollama_reasoner_adapter.py`, `research_reference_registry.py`. Sono state riparate sintassi chiaramente malformate e la validazione `limitations` (lista). Nessun compile/test è stato eseguito; non dichiarare baseline ripristinata. Continuare dal P0: compilazione globale, collection pytest, CLI help, altri errori audit; poi wiring runtime. No live execution.
