@@ -73,19 +73,37 @@ def verify_lineage_manifest(manifest: dict, *, verify_files: bool = True) -> dic
     if not isinstance(expected, str) or actual != expected:
         raise ValueError("lineage manifest hash mismatch")
     entries = manifest.get("artifacts")
-    if not isinstance(entries, list):
-        raise ValueError("artifacts must be list")
-    known = {item.get("artifact_id") for item in entries if isinstance(item, dict)}
-    if len(known) != len(entries):
-        raise ValueError("duplicate or malformed artifact ids")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("artifacts must be a non-empty list")
+    known_ids = []
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError("artifact entries must be objects")
+        aid, role, path, parents = item.get("artifact_id"), item.get("role"), item.get("path"), item.get("parent_artifact_ids")
+        if not isinstance(aid, str) or not aid.strip() or aid in known_ids:
+            raise ValueError("duplicate or malformed artifact ids")
+        if role not in ROLES or not isinstance(path, str) or not path.strip():
+            raise ValueError("invalid artifact role or path")
+        if not isinstance(parents, list) or any(not isinstance(parent, str) for parent in parents):
+            raise ValueError("parent_artifact_ids must be a string list")
+        if aid in parents:
+            raise ValueError("artifact cannot be its own parent")
+        digest = item.get("sha256")
+        if digest is not None and (not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest)):
+            raise ValueError("invalid artifact sha256")
+        known_ids.append(aid)
+    known = set(known_ids)
     checks = []
     for entry in entries:
-        if any(parent not in known for parent in entry.get("parent_artifact_ids", [])):
+        if any(parent not in known for parent in entry["parent_artifact_ids"]):
             raise ValueError(f"unknown parent reference in {entry.get('artifact_id')}")
         if verify_files:
             path = Path(entry["path"])
             exists = path.is_file()
+            metadata_match = exists == (entry.get("exists") is True)
+            hash_match = exists and entry.get("sha256") is not None and file_sha256(path) == entry["sha256"]
+            size_match = exists and isinstance(entry.get("size_bytes"), int) and path.stat().st_size == entry["size_bytes"]
             checks.append({"artifact_id": entry["artifact_id"], "exists": exists,
-                "hash_match": exists and entry.get("sha256") is not None and file_sha256(path) == entry["sha256"]})
+                "metadata_match": metadata_match, "hash_match": hash_match, "size_match": size_match})
     return {"valid": True, "manifest_hash_valid": True, "artifact_checks": checks,
-        "files_valid": all(item["exists"] and item["hash_match"] for item in checks) if verify_files else None}
+        "files_valid": all(item["exists"] and item["metadata_match"] and item["hash_match"] and item["size_match"] for item in checks) if verify_files else None}
