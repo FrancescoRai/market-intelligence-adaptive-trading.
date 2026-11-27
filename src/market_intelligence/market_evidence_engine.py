@@ -76,6 +76,7 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
             if close is not None and prior is not None and close != prior:
                 contribution = strength * (1 if close > prior else -1) * 0.35
                 score += contribution
+                factor_scores.append(contribution)
                 evidence.append({"factor": "TREND_DIRECTION", "value": contribution, "efficiency": eff})
         elif regime == "EXPANSION":
             evidence.append({"factor": "VOLATILITY_EXPANSION", "value": 0.0, "directional": False})
@@ -87,6 +88,7 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
             close_loc = max(0.0, min(1.0, close_loc))
             candle_signal = (close_loc - 0.5) * 0.30
             score += candle_signal
+            factor_scores.append(candle_signal)
             evidence.append({"factor": "CLOSE_LOCATION", "value": candle_signal, "normalized": close_loc})
 
         # Confirmed swing structure: recent available swing sequence.
@@ -103,9 +105,11 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
             lower_low = _finite(l2.get("price")) is not None and _finite(l1.get("price")) is not None and float(l2["price"]) < float(l1["price"])
             if higher_high and higher_low:
                 score += 0.25
+                factor_scores.append(0.25)
                 evidence.append({"factor": "SWING_STRUCTURE", "value": 0.25, "state": "HIGHER_HIGH_HIGHER_LOW"})
             elif lower_high and lower_low:
                 score -= 0.25
+                factor_scores.append(-0.25)
                 evidence.append({"factor": "SWING_STRUCTURE", "value": -0.25, "state": "LOWER_HIGH_LOWER_LOW"})
 
         # Short-window close momentum, normalized by ATR to reduce instrument scale dependence.
