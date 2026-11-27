@@ -717,6 +717,7 @@ def test_runtime_shadow_cycle_cli_command_is_registered():
     assert "--portfolio-snapshot-json" in source
     assert "--portfolio-stress-json" in source
     assert "--candidate-risk-inputs-json" in source
+    assert "--forecast-templates-json" in source
 
 
 
@@ -752,4 +753,5 @@ def test_runtime_shadow_runner_cli_requires_complete_point_in_time_portfolio_sch
     assert '{"observed_at","exposures","scenarios"}' in source
     assert 'portfolio_observed_at=portfolio_snapshot.get("observed_at")' in source
     assert 'portfolio_stress_observed_at=portfolio_stress.get("observed_at")' in source
+    assert 'forecast_templates=forecast_templates' in source
     assert '"execution_authorized":False' in source
