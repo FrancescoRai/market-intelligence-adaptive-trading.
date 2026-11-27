@@ -255,7 +255,11 @@ def test_candidate_gate_summary_explicitly_marks_review_only_admission():
         event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
         risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
         portfolio_guard={"status":"PASS"},portfolio_stress={"status":"PASS"},
-        evidence_ledger={"status":"SYNTHESIZED"})
+        evidence_ledger={"status":"SYNTHESIZED"},
+        scenarios={"candidates":[{"scenario_id":"S1","timeframe":"H1"}]},
+        scenario_lifecycle=[{"scenario_id":"S1","status":"AWAITING_TRIGGER"}],
+        forecasts={"forecast_count":1,"forecasts":[{"forecast_id":"F1","timeframe":"H1"}]},
+        scenario_forecast_linkage={"links":[{"scenario_id":"S1","association_count":1,"status":"LINKED"}]})
     assert summary["status"]=="REVIEW_ONLY_READY"
     assert summary["candidate_admission"]=="REVIEW_ONLY"
     assert summary["execution_authorized"] is False
