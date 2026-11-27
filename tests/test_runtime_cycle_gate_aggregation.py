@@ -24,7 +24,7 @@ def test_blocked_freshness_blocks_cycle():
     data=_base(); data["freshness"]={"status":"BLOCKED","blockers":["STALE:H1"]}
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "CONTEXT_FRESHNESS" in result["blockers"]
+    assert "CONTEXT_FRESHNESS" in result["blockers"]]
 
 
 def test_trade_candidate_requires_independent_candidate_risk_pass():
