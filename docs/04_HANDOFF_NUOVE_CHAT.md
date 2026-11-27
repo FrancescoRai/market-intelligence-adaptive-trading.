@@ -4025,3 +4025,7 @@ Orchestrazione lifecycle bundle: scenario per scenario e timeframe, hash aggrega
 
 ## Handoff A368
 A368 ha cablato evaluator lifecycle bundle nel runtime shadow cycle e packet/perception, con counters diagnostici. Timestamp invalidi vengono ignorati e conteggiati. Tests authored NOT RUN, runtime locale non verificato. Prossimo batch: audit e wiring runtime packet archive/replay e test fixture integrato; mantenere live/order false.
+
+
+## Handoff A370
+Forecast outcome tracker hardened to isolate invalid forward-bar timestamp records and report count. Test authored, NOT RUN. Continue auditing packet archive/runtime replay bridge and causal integrity, avoid claiming validation.

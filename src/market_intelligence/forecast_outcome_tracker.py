@@ -30,14 +30,16 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
             results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FORECAST_TIMING"}); continue
         if refdt>cutoff or issued_dt>cutoff or refdt>issued_dt:
             results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FORECAST_TIMING"}); continue
-        future=[]; seen=set()
+        future=[]; seen=set(); invalid_timestamp_bars=0
         for bar in bars:
-            bt=_utc(bar.get("time"))
+            if not isinstance(bar,dict): continue
+            try: bt=_utc(bar.get("time"))
+            except (TypeError,ValueError): invalid_timestamp_bars+=1; continue
             if bt>refdt and bt+timedelta(seconds=timeframe_seconds[tf])<=cutoff and bt not in seen:
                 seen.add(bt); future.append(bar)
         future.sort(key=lambda x:_utc(x["time"]))
         if len(future)<n:
-            results.append({"forecast_id":forecast.get("forecast_id"),"status":"NOT_MATURE","observed_closed_bars":len(future),"required":n}); continue
+            results.append({"forecast_id":forecast.get("forecast_id"),"status":"NOT_MATURE","observed_closed_bars":len(future),"invalid_timestamp_bars":invalid_timestamp_bars,"required":n}); continue
         window=future[:n]
         try:
             for bar in window:
@@ -48,7 +50,7 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
             if not all(math.isfinite(x) for x in (refprice,lo,hi)) or lo>hi: raise ValueError("invalid forecast range")
             observed_high=max(float(x["high"]) for x in window); observed_low=min(float(x["low"]) for x in window)
         except Exception:
-            results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FUTURE_BAR_OR_FORECAST_DATA","observed_closed_bars":len(window)}); continue
+            results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FUTURE_BAR_OR_FORECAST_DATA","observed_closed_bars":len(window),"invalid_timestamp_bars":invalid_timestamp_bars}); continue
         result={"forecast_id":forecast.get("forecast_id"),"instrument":forecast.get("instrument"),"timeframe":tf,"horizon":h,"status":"EVALUATED","reference_price":refprice,"endpoint_close":close,"absolute_error":abs(close-refprice),"signed_change":close-refprice,"endpoint_inside_forecast_range":lo<=close<=hi,"observed_range_inside_envelope":observed_low>=lo and observed_high<=hi,"observed_low":observed_low,"observed_high":observed_high,"reference_bar_time":ref,"evaluation_cutoff":cutoff.isoformat(),"endpoint_time":end.get("time"),"method":"CLOSED_BAR_FORWARD_WINDOW","probability_score":None,"execution_authorized":False}
         result["evaluation_hash"]=_hash(result); results.append(result)
     payload={"schema_version":"forecast-outcomes/0.1.0","as_of":cutoff.isoformat(),"forecast_bundle_hash":forecast_bundle.get("forecast_bundle_hash"),"evaluated":sum(1 for x in results if x.get("status")=="EVALUATED"),"not_mature":sum(1 for x in results if x.get("status")=="NOT_MATURE"),"results":results,"limitations":["Outcome matching uses forward closed bars and requires explicit timeframe mapping.","Endpoint error and range coverage are descriptive and do not establish predictive skill.","No fills, costs or probability calibration are modeled."]}

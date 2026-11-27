@@ -4170,3 +4170,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Lifecycle counters distinguono input bar eleggibili, deduplicati, duplicati e timestamp invalidi; timestamp malformati vengono ignorati nel singolo scenario invece di propagare l'errore.
 - Regression test authored (NOT RUN). Modifiche source/test/documentazione pubblicate; compile/test e runtime locale non disponibili in questa sessione.
 - Limite: questo wiring non trasforma lifecycle in fill simulation, probabilità, risk approval o execution; review-only.
+
+
+## A370 — Forecast outcome timestamp resilience
+- Outcome tracker is resilient to malformed timestamps in forward bars: invalid bars skipped and telemetry included in maturity/validation reports rather than aborting the entire bundle.
+- Regression fixture authored; NOT RUN in remote session.
