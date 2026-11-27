@@ -36,3 +36,17 @@ def test_reference_must_be_available_at_decision_cutoff():
     d=[{"decision_id":"future-reference","decision_at":"2026-11-27T10:00:00Z","decision_type":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T11:00:00Z"}]
     result=attribute_shadow_decisions(d,{},as_of="2026-11-27T12:00:00Z")
     assert result["skipped"][0]["reason"]=="REFERENCE_NOT_AVAILABLE_AT_DECISION"
+
+
+def test_missing_timeframe_bars_are_not_reported_as_immature():
+    d=[{"decision_id":"missing-tf","decision_at":"2026-11-27T10:00:00Z","decision_type":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T10:00:00Z"}]
+    result=attribute_shadow_decisions(d,{},as_of="2026-11-27T12:00:00Z",horizons=(1,))
+    assert result["records"]==[]
+    assert result["skipped"]==[{"decision_id":"missing-tf","reason":"TIMEFRAME_BARS_UNAVAILABLE"}]
+
+
+def test_empty_timeframe_bars_are_distinguished_from_immature():
+    d=[{"decision_id":"empty-tf","decision_at":"2026-11-27T10:00:00Z","decision_type":"TRADE_CANDIDATE","direction":"BULLISH","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T10:00:00Z"}]
+    result=attribute_shadow_decisions(d,{"H1":[]},as_of="2026-11-27T12:00:00Z",horizons=(1,))
+    assert result["records"]==[]
+    assert result["skipped"]==[{"decision_id":"empty-tf","reason":"TIMEFRAME_BARS_EMPTY"}]
