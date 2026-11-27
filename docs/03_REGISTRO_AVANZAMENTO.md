@@ -4540,3 +4540,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Esclusione e conteggi trasparenti nel payload; schema aggiornato `scenario-forecast-linkage/0.2.0`.
 - Regression tests scritti, NON eseguiti (PC-validation).
 - Commit codice `cc277ec5a5cd39b2db0c4ecb59bc82d5f26fd044`; test `24f7c327af5be8ea7669d37dbcde84734beb46b8`.
+
+
+## 2026-11-28 — Consolidamento unico dei gate di ammissione runtime
+- Consolidata la chiusura dei gate del ciclo shadow: per i `TRADE_CANDIDATE`, Data Quality, Context Freshness ed Event Risk richiedono ora stati esplicitamente ammessi; `NOT_RUN`, stati sconosciuti o incompleti vengono trattati fail-closed. La regola si aggiunge ai gate già consolidati per Candidate Risk, Portfolio Risk e Portfolio Stress.
+- Il gate summary versione 0.4.0 espone `candidate_admission` (`BLOCKED`, `REVIEW_ONLY` o `NOT_APPLICABLE`) e rende i gate incompleti bloccanti per l'ammissione del candidato; la review resta esclusivamente shadow/review, non autorizzazione di esecuzione.
+- Regression tests aggiunti per quality/freshness/event gate NOT_RUN e per candidato review-only con gate esplicitamente PASS. **Test non eseguiti** (direttiva PC-validation).
+- Commit: runtime `b794a61e0e41de0d9f62a3933bacbbdf22f19bb9`; regressioni `1bbd1a252ab0d9a528061460e522a998496bb3f0`.
+- Non è certificata la validazione runtime locale/PC. Execution authorization, order submission e live trading restano false.
