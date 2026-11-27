@@ -293,6 +293,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     lifecycle_by_scenario={str(x.get("scenario_id")):x for x in lifecycle if isinstance(x,dict)}
     scenario_ranking=rank_conditional_scenarios(scenarios,as_of=cutoff,evidence_by_timeframe={str(x.get("timeframe")):{"score":x.get("score"),"available_at":x.get("available_at")} for x in evidence.get("timeframes",[]) if isinstance(x,dict)},lifecycle_by_scenario=lifecycle_by_scenario)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff,lifecycle_by_scenario=lifecycle_by_scenario)
+    market_decision=dict(decision)
     decision=apply_shadow_abstention_guard(decision,evidence=evidence,quality_veto=veto,freshness=freshness,event_risk=event_risk,scenario_ranking=scenario_ranking,lifecycle_by_scenario=lifecycle_by_scenario)
     knowledge_terms=[symbol,str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
@@ -336,7 +337,6 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     portfolio_stress=stress_portfolio(portfolio_stress_exposures,portfolio_stress_scenarios,as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
     portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions,account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None and portfolio_positions is not None else {"status":"NOT_RUN","reason":"portfolio equity or explicit positions snapshot not supplied","execution_authorized":False}
     risk_review=run_candidate_risk_review(decision=decision,inputs=candidate_risk_inputs)
-    market_decision=dict(decision)
     market_classification=market_decision.get("classification")
     gate_decision=dict(market_decision)
     gate_decision["abstention_guard"]=decision.get("abstention_guard",{})
