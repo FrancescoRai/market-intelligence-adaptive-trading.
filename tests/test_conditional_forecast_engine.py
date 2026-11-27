@@ -43,3 +43,27 @@ def test_future_row_does_not_mask_latest_eligible_row():
     r=build_conditional_forecasts(d,as_of="2026-11-27T12:00:00+00:00")
     assert r["forecast_count"]==4
     assert all(x["reference_price"]==1.10 for x in r["forecasts"])
+
+
+def test_forecast_output_availability_is_distinct_from_source_availability():
+    r=build_conditional_forecasts(sample())
+    forecast=r["forecasts"][0]
+    assert forecast["issued_at"]==r["as_of"]
+    assert forecast["available_at"]==forecast["issued_at"]
+    assert forecast["source_available_at"]=="2026-11-27T12:00:00+00:00"
+
+
+def test_missing_or_naive_source_availability_is_not_forecastable():
+    d=sample()
+    row=d["timeframes"]["H1"]["features"][0]
+    row["available_at"]="2026-11-27T11:00:00"
+    assert build_conditional_forecasts(d)["forecast_count"]==0
+    row["available_at"]=None
+    row.pop("feature_available_at",None)
+    assert build_conditional_forecasts(d)["forecast_count"]==0
+
+
+def test_future_evidence_cutoff_is_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        build_conditional_forecasts(sample(),evidence={"schema_version":"market-evidence/0.1.0","as_of":"2026-11-27T13:00:00Z"},as_of="2026-11-27T12:00:00Z")
