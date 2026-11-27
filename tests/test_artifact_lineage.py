@@ -26,3 +26,34 @@ def test_lineage_rejects_unknown_parent(tmp_path):
         build_lineage_manifest(instrument="XAUUSD", as_of="2026-11-26T12:00:00Z", artifacts=[
             {"artifact_id":"a", "role":"context", "path":str(file), "parent_artifact_ids":["missing"]},
         ])
+
+from market_intelligence.artifact_lineage import _canonical
+import hashlib
+
+
+def test_verifier_rejects_malformed_parent_metadata(tmp_path):
+    artifact = tmp_path / "a.json"
+    artifact.write_text("{}", encoding="utf-8")
+    manifest = build_lineage_manifest(instrument="XAUUSD", as_of="2026-11-26T12:00:00Z", artifacts=[
+        {"artifact_id":"a", "role":"context", "path":str(artifact)},
+    ])
+    manifest["artifacts"][0]["parent_artifact_ids"] = "not-a-list"
+    body = dict(manifest)
+    body.pop("manifest_hash")
+    manifest["manifest_hash"] = hashlib.sha256(_canonical(body)).hexdigest()
+    with pytest.raises(ValueError):
+        verify_lineage_manifest(manifest)
+
+
+def test_verifier_rejects_duplicate_ids_after_manifest_rehash(tmp_path):
+    artifact = tmp_path / "a.json"
+    artifact.write_text("{}", encoding="utf-8")
+    manifest = build_lineage_manifest(instrument="XAUUSD", as_of="2026-11-26T12:00:00Z", artifacts=[
+        {"artifact_id":"a", "role":"context", "path":str(artifact)},
+    ])
+    manifest["artifacts"].append(dict(manifest["artifacts"][0]))
+    body = dict(manifest)
+    body.pop("manifest_hash")
+    manifest["manifest_hash"] = hashlib.sha256(_canonical(body)).hexdigest()
+    with pytest.raises(ValueError):
+        verify_lineage_manifest(manifest)
