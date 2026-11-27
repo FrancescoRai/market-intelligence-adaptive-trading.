@@ -46,3 +46,10 @@ def test_none_calendar_is_not_interpreted_as_zero_event_calendar():
  result=evaluate_event_risk(None,as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
  assert result["excluded"][0]["reason"]=="EMPTY_CALENDAR_WITHOUT_VALID_SNAPSHOT"
+
+
+def test_calendar_envelope_without_completeness_confirmation_is_incomplete():
+ result=evaluate_event_risk({"source":"provider","source_as_of":"2026-11-27T12:00:00Z","events":[]},as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert result["calendar_snapshot"]["snapshot_valid"] is False
+ assert "CALENDAR_SNAPSHOT_NOT_CONFIRMED_COMPLETE" in [x["reason"] for x in result["excluded"]]
