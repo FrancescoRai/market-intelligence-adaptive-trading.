@@ -4465,3 +4465,14 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per outcome maturi/immaturi, filtraggio degli outcome successivi al cutoff e wiring del runtime. Test NON ESEGUITI.
 - Commit: e67cb94044d7c5fd7b4f07e4189f465ed9441460, f90e186d3b20f316e725d2493a4bfe9c59f5e9ab, a6a4791a6d7cb5c81d22e9cddf4613a452f99ed5, 66b300438652a2976060e85be070692cdd147d68, d82d9222ffdb3503c0b6d79b792a516cab25b01e.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+## 2026-11-27 — Validazione point-in-time degli input del Risk Engine
+- `risk_input_bundle_validator.py` non si limita più a verificare le classi Python: riceve il cutoff della decisione e verifica gli envelope di AccountSnapshot, InstrumentRiskSnapshot e OpenPositionExposureSnapshot.
+- Per ciascuno snapshot richiede schema e versione attesi, ID non vuoto, source/source_api/account scope/normalizer, broker e server, qualità VALID, freshness FRESH, nessun campo mancante e timestamp osservato/ricevuto timezone-aware. La ricezione deve essere successiva o uguale all'osservazione e non successiva al cutoff; eventuale source_time non può essere posteriore alla ricezione.
+- Verifica inoltre identità broker/server/account scope tra tutti gli snapshot, coerenza con lo scope della RiskPolicy, completezza della query posizioni, cardinalità dichiarata, corrispondenza tra proposta e snapshot strumento, eventuale symbol della decisione e timestamp proposta non successivo al cutoff.
+- `runtime_candidate_risk_review.py` passa ora il cutoff e lo strumento della decisione al validatore. Ogni mismatch blocca il calcolo del rischio prima dell'esecuzione di `assess_candidate_risk`.
+- La freshness numerica resta responsabilità della policy di acquisizione approvata: il validatore richiede il flag FRESH ma non inventa un limite temporale universale.
+- Test aggiunti per bundle completo, snapshot ricevuti dopo il cutoff, identità conto incoerente, snapshot stale, proposta futura e mismatch strumento. Test NON ESEGUITI.
+- Commit: 1077b36b999900bfa750095168fbf8157e46a170, 5f3b2de399f13e1a19d8c71c25da8cafe759ae75, 2b2da7c0d8cee5ca11883e0b95cdfb4e645f2a48.
+- Nessuna autorizzazione di esecuzione, invio ordini o trading live.
