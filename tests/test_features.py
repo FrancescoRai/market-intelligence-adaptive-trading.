@@ -96,3 +96,16 @@ def test_volume_features_are_optional_and_validated():
     frame.loc[2, "volume"] = -1
     with pytest.raises(ValueError, match="non-negative"):
         compute_quantitative_features(frame, atr_period=2, volatility_period=2)
+
+def test_trend_momentum_features_are_exposed_and_bounded():
+    frame=bars(list(range(1,65)))
+    features,_=compute_quantitative_features(frame,atr_period=3,volatility_period=3)
+    assert {"ema_9","ema_20","ema_50","rsi_14","macd_12_26","macd_signal_9","macd_histogram","bollinger_width_20","bollinger_percent_b_20","close_zscore_20"}.issubset(features.columns)
+    assert features["rsi_14"].dropna().between(0,100).all()
+    assert features["close_vs_ema_20"].dropna().map(lambda x: __import__("math").isfinite(x)).all()
+    assert features["feature_version"].eq("quant-features/0.3.0").all()
+
+def test_rsi_flat_market_is_neutral_after_warmup():
+    frame=bars([10]*40)
+    features,_=compute_quantitative_features(frame,atr_period=3,volatility_period=3)
+    assert (features["rsi_14"].dropna()==50).all()

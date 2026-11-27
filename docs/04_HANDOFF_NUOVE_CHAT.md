@@ -4041,3 +4041,7 @@ Packet archive audit strengthened for identity/schema/cutoff fields and UTC-awar
 
 ## Handoff A373
 Validator contract repaired to accept supported audit packet builder shape and verify packet hash; new regression tests added, NOT RUN. Continue contract integration review.
+
+
+## Handoff A374
+Quantitative feature set expanded with trend/momentum/volatility measures (EMA distances, RSI, MACD, Bollinger width/%B, z-score); schema feature_version 0.3.0. Tests authored, UNRUN. Continue substantive implementation/integration, not audit-heavy.

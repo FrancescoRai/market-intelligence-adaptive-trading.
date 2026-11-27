@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import pandas as pd
 
-FEATURE_VERSION = "quant-features/0.2.0"
+FEATURE_VERSION = "quant-features/0.3.0"
 
 def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, swing_right: int = 2, atr_period: int = 14, volatility_period: int = 20) -> tuple[pd.DataFrame, pd.DataFrame]:
     required = {"time", "open", "high", "low", "close"}
@@ -30,6 +30,33 @@ def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, s
     log_returns = data["close"].map(math.log).diff()
     data["log_return_1"] = log_returns
     data["return_1"] = data["close"].pct_change()
+    # Trend/momentum and volatility measures: descriptive features, not trade signals.
+    for period in (9, 20, 50):
+        data[f"ema_{period}"] = data["close"].ewm(span=period, adjust=False, min_periods=period).mean()
+        data[f"close_vs_ema_{period}"] = data["close"].div(data[f"ema_{period}"].where(data[f"ema_{period}"]>0))-1
+    delta = data["close"].diff()
+    gains = delta.clip(lower=0)
+    losses = -delta.clip(upper=0)
+    avg_gain = gains.ewm(alpha=1/14, adjust=False, min_periods=14).mean()
+    avg_loss = losses.ewm(alpha=1/14, adjust=False, min_periods=14).mean()
+    rs = avg_gain.div(avg_loss.where(avg_loss>0))
+    data["rsi_14"] = 100 - (100/(1+rs))
+    data.loc[(avg_gain>0)&(avg_loss==0), "rsi_14"] = 100.0
+    data.loc[(avg_gain==0)&(avg_loss>0), "rsi_14"] = 0.0
+    data.loc[(avg_gain==0)&(avg_loss==0), "rsi_14"] = 50.0
+    ema_fast = data["close"].ewm(span=12, adjust=False, min_periods=12).mean()
+    ema_slow = data["close"].ewm(span=26, adjust=False, min_periods=26).mean()
+    data["macd_12_26"] = ema_fast-ema_slow
+    data["macd_signal_9"] = data["macd_12_26"].ewm(span=9, adjust=False, min_periods=9).mean()
+    data["macd_histogram"] = data["macd_12_26"]-data["macd_signal_9"]
+    bb_mid = data["close"].rolling(20, min_periods=20).mean()
+    bb_std = data["close"].rolling(20, min_periods=20).std()
+    data["bollinger_mid_20"] = bb_mid
+    data["bollinger_upper_20_2"] = bb_mid+2*bb_std
+    data["bollinger_lower_20_2"] = bb_mid-2*bb_std
+    data["bollinger_width_20"] = (4*bb_std).div(bb_mid.where(bb_mid>0))
+    data["bollinger_percent_b_20"] = (data["close"]-(bb_mid-2*bb_std)).div((4*bb_std).where((4*bb_std)>0))
+    data["close_zscore_20"] = (data["close"]-bb_mid).div(bb_std.where(bb_std>0))
     data[f"realized_volatility_{volatility_period}"] = log_returns.rolling(volatility_period, min_periods=volatility_period).std()
     data["candle_range"] = data["high"]-data["low"]
     data["body_size"] = (data["close"]-data["open"]).abs()

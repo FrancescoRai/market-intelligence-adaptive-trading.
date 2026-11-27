@@ -4187,3 +4187,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A373 — Decision packet validator/builder contract repair
 - Validator aligned with decision-audit-packet builder fields (data_readiness, risk_checks, decision_status), and hash verification added when packet_hash present. Tests authored for builder compatibility and tampering (NOT RUN).
+
+
+## A374 — Quantitative feature expansion
+- Added EMA trend-distance (9/20/50), Wilder-style RSI-14, MACD (12/26/9), Bollinger bands/width/%B and close z-score to causal feature output. Feature version advanced to 0.3.0; regression tests authored (UNRUN).
