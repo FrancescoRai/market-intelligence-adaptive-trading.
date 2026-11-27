@@ -30,6 +30,18 @@ def build_conditional_scenario_candidates(context,*,as_of):
    except Exception:pass
   swings.sort(key=lambda x:x[0]);highs=[s for _,s in swings if s.get("event_type")=="SWING_HIGH"];lows=[s for _,s in swings if s.get("event_type")=="SWING_LOW"]
   def add(direction,kind,trigger,invalidation,ev):
+   sign=1 if direction=="BULLISH" else -1 if direction=="BEARISH" else 0
+   qvals=[last.get("close_vs_ema_20"),last.get("close_vs_ema_50"),last.get("macd_histogram"),last.get("close_vs_rolling_vwap_20")]
+   usable=[]
+   for value in qvals:
+    try:
+     numeric=float(value)
+     if numeric==numeric and abs(numeric)!=float("inf"): usable.append(sign*numeric)
+    except (TypeError,ValueError): pass
+   aligned=sum(1 for x in usable if x>0);opposed=sum(1 for x in usable if x<0)
+   alignment="SUPPORTIVE" if aligned and not opposed else "CONFLICTING" if opposed and not aligned else "MIXED_OR_UNAVAILABLE"
+   fusion={"quantitative_confluence":{"scenario_alignment":alignment,"supporting_factor_count":aligned,"opposing_factor_count":opposed,"available_factor_count":len(usable),"not_probability":True}}
+   ev=ev+[fusion]
    body={"instrument":instrument,"timeframe":tf,"direction":direction,"scenario_type":kind,"as_of":cutoff.isoformat(),"trigger":trigger,"invalidation":invalidation,"evidence":ev,"regime":regime}
    body["scenario_id"]="SC-"+_hash(body)[:20];body.update({"status":"CONDITIONAL_ONLY","expiry":{"bars":20},"probability":None,"entry":None,"target":None,"execution_authorized":False});candidates.append(body)
   quant={"ema20_distance":last.get("close_vs_ema_20"),"ema50_distance":last.get("close_vs_ema_50"),"rsi14":last.get("rsi_14"),"macd_histogram":last.get("macd_histogram"),"close_zscore20":last.get("close_zscore_20"),"bollinger_percent_b":last.get("bollinger_percent_b_20"),"rolling_vwap_distance":last.get("close_vs_rolling_vwap_20"),"volume_zscore":last.get("volume_zscore_20"),"volume_ratio":last.get("volume_ratio"),"obv":last.get("obv")}
