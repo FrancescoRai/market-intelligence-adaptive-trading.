@@ -3762,3 +3762,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 ## A314/A315 — Retrospective learning-context foundations (27 novembre 2026)
 Sono presenti due primitive nuove: review descrittiva degli outcome raggruppabili per methodology/timeframe e validazione di review counterfactual di sessioni non operative/metodologie alternative. Temporal cutoff fail-closed; nessun risultato futuro, mutazione di regole o tuning automatico. Test authored ma non eseguiti. Doc: `docs/314_315_RETROSPECTIVE_SKILL_REVIEW.md`.
 **Priorità integrazione:** alimentare queste primitive con forecast frozen evaluations e sessioni NO-TRADE/episodic memory chiuse, includere identificativi/evidence/lineage, e poi collegare al report quotidiano senza retroattivamente alterare forecast originali. NOT_TESTABLE quando dati o rule-card mancanti.
+
+
+## 2026-11-27 — A316 Local Ollama Reasoner Adapter
+- Implementato `ollama_reasoner_adapter.py`: invocation HTTP Ollama loopback-only, JSON response, temperature 0, parse e validation claims/scenario evidence IDs; provider unavailable/invalid JSON/rejected validation esplicitamente fail-closed.
+- Test adapter aggiunti (non eseguiti), doc `docs/316_LOCAL_REASONER_OLLAMA_ADAPTER.md`.
+- Commits: adapter 6fda218; test 6570f93; doc dc7d2db.
+- Non verificato su Ollama locale reale; il ciclo offline non invoca ancora questo adapter e evidence-ID extraction/wiring restano da completare. Nessuna autorizzazione di esecuzione/live.
