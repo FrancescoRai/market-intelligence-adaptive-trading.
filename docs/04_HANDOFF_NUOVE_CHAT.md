@@ -4013,3 +4013,7 @@ Preflight report schema 0.3.0 con status aggregato, contatori per classificazion
 
 ## A366
 Runtime gate summary con telemetria advisory separata: scenario candidates, lifecycle, forecasts, decision memory. Nessuna autorizzazione operativa; test non eseguiti.
+
+
+## A366
+Scenario lifecycle engine aggiornato a 0.3.0 con deduplicazione barre, validazione close e semantics post-trigger; test aggiunti (non eseguiti).

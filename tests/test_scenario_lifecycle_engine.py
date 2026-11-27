@@ -10,3 +10,21 @@ def test_expiry_after_trigger():
  bars=[{"time":"2026-01-01T00:00:00Z","close":11},{"time":"2026-01-02T00:00:00Z","close":12}]
  r=evaluate_scenario_lifecycle(s,bars,as_of="2026-01-02T00:00:00Z")
  assert r["status"]=="EXPIRED"
+
+def test_trigger_bar_does_not_immediately_invalidate():
+ s={"status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10},"invalidation":{"condition":"close_below","level":10}}
+ r=evaluate_scenario_lifecycle(s,[{"time":"2026-01-01T00:00:00Z","close":11}],as_of="2026-01-01T00:00:00Z")
+ assert r["status"]=="CONDITION_MET"
+
+def test_duplicate_timestamps_deduplicated():
+ s={"status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10}}
+ bars=[{"time":"2026-01-01T00:00:00Z","close":9},{"time":"2026-01-01T00:00:00Z","close":11}]
+ r=evaluate_scenario_lifecycle(s,bars,as_of="2026-01-01T00:00:00Z")
+ assert r["eligible_closed_bar_count"]==1
+ assert r["status"]=="CONDITION_MET"
+
+def test_invalid_close_is_not_trigger():
+ s={"status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10}}
+ bars=[{"time":"2026-01-01T00:00:00Z","close":"NaN"}]
+ r=evaluate_scenario_lifecycle(s,bars,as_of="2026-01-01T00:00:00Z")
+ assert r["status"]=="AWAITING_TRIGGER"
