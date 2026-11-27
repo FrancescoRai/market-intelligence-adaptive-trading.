@@ -3755,3 +3755,5 @@ Implementato `src/market_intelligence/forecast_outcome_review.py`: legge esclusi
 
 ## Ripresa 27 novembre 2026 — A313 Brain Foundation
 A313 amplia il ciclo offline oltre OHLC: report Global Market Context, cross-domain relationship observations con provenance/freshness, coverage dei timeframe gerarchici e un request envelope pronto per un reasoner locale, senza invocarlo. Consultare docs/58. Test authored, non eseguiti. Prossima fase prioritaria: acquisizione e monitoraggio reali, orchestrazione runtime del modello locale, domini macro/Fed, equity/intermarket, options/GEX, e costruzione dei livelli con evidenza e invalidazione; non continuare a produrre soltanto bridge.
+
+A313 follow-up static repair: newline separator artifacts in offline-cycle integration were corrected in commit 9950345ae6fe0a71008b7d29cb5a417b5c2a7a36; runtime/tests remain unverified.
