@@ -47,6 +47,19 @@ def _persist(root, payload, key):
 
 def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
+    try:
+        parsed_cutoff=datetime.fromisoformat(str(cutoff).replace("Z","+00:00"))
+        if parsed_cutoff.tzinfo is None or parsed_cutoff.utcoffset() is None:
+            raise ValueError("timezone required")
+        cutoff=parsed_cutoff.astimezone(timezone.utc).isoformat()
+    except (TypeError,ValueError):
+        raise ValueError("as_of must be a timezone-aware ISO timestamp") from None
+    if not isinstance(symbol,str) or not symbol.strip():
+        raise ValueError("symbol must be a nonempty string")
+    if not isinstance(timeframes,(tuple,list)) or not timeframes or any(not isinstance(tf,str) or not tf.strip() for tf in timeframes):
+        raise ValueError("timeframes must be a nonempty tuple/list of nonempty strings")
+    if len(set(timeframes))!=len(timeframes):
+        raise ValueError("duplicate timeframes are not allowed")
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
     frames={}
     for tf in timeframes:
