@@ -58,6 +58,10 @@ def main(argv=None):
     p.add_argument("--candidate-risk-inputs-json",default=None,help="Local validated deterministic risk-input bundle JSON object")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
+    p.add_argument("--invoke-local-model",action="store_true",help="Opt-in local-only Ollama reasoner; output remains advisory and cannot alter risk/decision gates")
+    p.add_argument("--local-model",default=None,help="Installed Ollama model tag, e.g. a locally available Qwen or DeepSeek tag")
+    p.add_argument("--local-reasoner-endpoint",default="http://127.0.0.1:11434/api/generate")
+    p.add_argument("--local-reasoner-timeout-seconds",type=float,default=45)
     a=p.parse_args(argv)
     tfs=tuple(x.strip().upper() for x in a.timeframes.split(",") if x.strip())
     if not tfs:
@@ -97,6 +101,9 @@ def main(argv=None):
             portfolio_stress_scenarios=portfolio_stress.get("scenarios") if portfolio_stress else None,
             portfolio_stress_observed_at=portfolio_stress.get("observed_at") if portfolio_stress else None,
             candidate_risk_inputs=candidate_risk_inputs,
+            invoke_local_model=a.invoke_local_model,local_model=a.local_model,
+            local_reasoner_endpoint=a.local_reasoner_endpoint,
+            local_reasoner_timeout_seconds=a.local_reasoner_timeout_seconds,
         )
         out=Path(a.output).expanduser() if a.output else settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(a.symbol)/"latest-review.json"
         out.parent.mkdir(parents=True,exist_ok=True)
@@ -104,7 +111,7 @@ def main(argv=None):
         temporary=out.with_suffix(out.suffix+".tmp")
         temporary.write_text(serialized,encoding="utf-8")
         temporary.replace(out)
-        print(json.dumps({"status":packet.get("status"),"instrument":packet.get("instrument"),"as_of":packet.get("as_of"),"packet_hash":packet.get("packet_hash"),"packet_path":str(out),"candidate_admission":packet.get("cycle_gate_summary",{}).get("candidate_admission"),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
+        print(json.dumps({"status":packet.get("status"),"instrument":packet.get("instrument"),"as_of":packet.get("as_of"),"packet_hash":packet.get("packet_hash"),"packet_path":str(out),"candidate_admission":packet.get("cycle_gate_summary",{}).get("candidate_admission"),"local_reasoner_status":packet.get("local_reasoner_result",{}).get("status"),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
         return 0 if packet.get("status")=="REVIEW_ONLY_READY" else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
