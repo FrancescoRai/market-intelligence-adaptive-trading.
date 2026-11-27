@@ -1,0 +1,39 @@
+"""A-323: wire local context -> conditional scenarios -> thesis -> quality veto -> review packet."""
+from __future__ import annotations
+from datetime import datetime,timezone
+import hashlib,json
+from pathlib import Path
+import pandas as pd
+from .integrated_market_context_pipeline import build_integrated_market_context
+from .conditional_scenario_candidates import build_conditional_scenario_candidates
+from .market_thesis_synthesis import synthesize_market_thesis
+from .data_quality_veto import evaluate_data_quality_veto
+from .context_review_bridge import review_context_scenario_bundle
+from .settings import settings
+from .mt5_adapter import _safe_symbol
+
+def _persist(root,payload,key):
+ root.mkdir(parents=True,exist_ok=True);p=root/(key+".json");encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
+ if p.exists() and p.read_text(encoding="utf-8")!=encoded:raise FileExistsError("immutable artifact collision")
+ if not p.exists():tmp=p.with_suffix(".tmp");tmp.write_text(encoded,encoding="utf-8");tmp.replace(p)
+ return str(p)
+def run_runtime_shadow_cycle(*,symbol,timeframes=("M15","H1","H4","D1"),as_of=None,market_data_root=None):
+ cutoff=as_of or datetime.now(timezone.utc).isoformat();base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
+ frames={}
+ for tf in timeframes:
+  paths=sorted((base/tf).glob("date=*/bars.parquet"))
+  if not paths:raise FileNotFoundError(f"missing Parquet partitions for {symbol}/{tf}")
+  frame=pd.concat([pd.read_parquet(p) for p in paths],ignore_index=True)
+  frame["time"]=pd.to_datetime(frame["time"],utc=True,errors="coerce")
+  frame=frame.loc[frame["time"].notna() & (frame["time"]<=pd.Timestamp(cutoff))].sort_values("time").drop_duplicates("time").reset_index(drop=True)
+  if frame.empty:raise ValueError(f"no bars at cutoff for {tf}")
+  frames[tf]=frame
+ context=build_integrated_market_context(frames,instrument=symbol,source="LOCAL_PARQUET",as_of=cutoff)
+ veto=evaluate_data_quality_veto(context,required_timeframes=tuple(timeframes))
+ scenarios=build_conditional_scenario_candidates(context,as_of=cutoff)
+ thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)
+ review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
+ packet={"schema_version":"runtime-shadow-cycle/0.1.0","instrument":symbol,"as_of":cutoff,"context":context,"scenarios":scenarios,"thesis":thesis,"quality_veto":veto,"review":review,"status":"BLOCKED" if veto["status"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["Pipeline wiring is deterministic local context/scenario/thesis/review only; forecast, full risk, and methodology adapters are not connected here.","No broker calls or order submission."]}
+ packet["packet_hash"]=hashlib.sha256(json.dumps(packet,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+ root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol);_persist(root,packet,packet["packet_hash"])
+ return packet
