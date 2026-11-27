@@ -81,7 +81,7 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
                 continue
 
         rows = bars_by_timeframe.get(timeframe, [])
-        parsed = []
+        normalized_bars = []
         if not isinstance(rows, list):
             skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_INVALID"})
             continue
@@ -89,15 +89,23 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
             if not isinstance(row, dict):
                 continue
             try:
-                bar_time = _utc(row.get("time"))
+                bar_open = _utc(row.get("time"))
             except (TypeError, ValueError):
-                continue
-            if bar_time <= stamp or bar_time > cutoff:
                 continue
             close = _finite(row.get("close"))
             if close is not None and close > 0:
-                parsed.append((bar_time, close))
-        parsed.sort(key=lambda item: item[0])
+                normalized_bars.append((bar_open, close))
+        normalized_bars.sort(key=lambda item: item[0])
+
+        # OHLC timestamps identify bar opens. A close becomes observable only
+        # at the next bar open; a bar must also start at/after the decision.
+        # This excludes both pre-decision intrabar movement and unclosed bars.
+        parsed = []
+        for index, (bar_open, close) in enumerate(normalized_bars[:-1]):
+            close_available_at = normalized_bars[index + 1][0]
+            if bar_open < stamp or close_available_at > cutoff:
+                continue
+            parsed.append((close_available_at, close))
 
         risk_assessment = decision.get("risk_assessment")
         risk_status = risk_assessment.get("status") if isinstance(risk_assessment, dict) else "NOT_ASSESSED"
@@ -163,6 +171,7 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
             "Forward price observations do not model execution, fees, spread or slippage.",
             "No causal performance or profitability claim; selection and dependence biases remain.",
             "Only decision records with a valid explicit reference price and timeframe are scored.",
+            "A bar close is treated as observable at the next bar open; pre-decision and unclosed bars are excluded.",
             "Risk-deferred decisions remain DEFER and are not represented as executed trades.",
         ],
         "execution_authorized": False,
