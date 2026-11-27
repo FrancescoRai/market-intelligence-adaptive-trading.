@@ -3889,3 +3889,8 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Test aggiunti: `tests/test_normalized_market_observation.py`, `tests/test_macro_event_reaction_study.py`; **NON ESEGUITI**.
 - Documentazione: `docs/326_NORMALIZED_OBSERVATION_CONTRACT.md`, `docs/327_MACRO_EVENT_REACTION_STUDY.md`.
 - Limite: nessun feed macro o dati reali collegati; questo batch aggiunge primitive e contratti, non una pipeline live. Resta obbligatorio l'audit integrato e test runtime sul PC prima di dichiarare readiness.
+
+
+## 2026-11-27 — Static syntax audit corrections
+- Static inspection found and corrected a malformed dictionary expression in `scenario_trigger_monitor.py` and a broken newline literal in `_persist` within `offline_intelligence_cycle.py`.
+- Corrections published to main. They have NOT been runtime-tested; this is a targeted source-level correction, not a full validation.
