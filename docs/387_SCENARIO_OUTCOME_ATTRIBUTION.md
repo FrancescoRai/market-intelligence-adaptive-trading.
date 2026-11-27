@@ -1,0 +1,2 @@
+# A387 — Scenario Outcome Attribution
+Introduces closed-bar, causal retrospective outcome attribution of directional conditional scenarios for configurable horizons. Reference close is extracted from candidate evidence context; outcomes are stratified by timeframe/horizon/direction, with immature windows retained but not scored. This does not model execution, costs or profitability. Tests authored, not run.
