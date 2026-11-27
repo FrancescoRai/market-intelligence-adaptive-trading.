@@ -3903,3 +3903,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A347 — Causal evidence hardening
 - Short momentum now uses causal-filtered features only; swing evidence timestamp validation and ordering hardened.
 - Regression tests added for future-row contamination and malformed swings, not executed. Doc docs/347_CAUSAL_MARKET_EVIDENCE_HARDENING.md.
+
+
+## A348 — MT5 acquisition integrity
+- W1/MN1 incremental durations added; MT5 duplicate/out-of-order rates rejected instead of silently sorted/deduplicated. Regression test added, not executed. Doc docs/348_MT5_ACQUISITION_INTEGRITY.md.
