@@ -9,6 +9,10 @@ def test_scenario_lifecycle_states_and_expiry():
  states={x["scenario_id"]:x["projected_lifecycle_state"] for x in r["records"]}
  assert states=={"a":"HORIZON_EXPIRED_UNRESOLVED","b":"INVALIDATED","c":"DATA_INSUFFICIENT","d":"HORIZON_EXPIRED_UNRESOLVED","e":"NOT_YET_OBSERVED"}
  assert r["count"]==5
+ assert r["expired_unresolved_count"]==2
+ assert r["invalidated_count"]==1
+ assert r["data_insufficient_count"]==1
+ assert r["not_yet_observed_count"]==1
 
 def test_scenario_lifecycle_rejects_naive_cutoff():
  try: project_scenario_lifecycle([],as_of="2026-11-26T11:30:00")
