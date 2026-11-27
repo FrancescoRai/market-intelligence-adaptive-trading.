@@ -3898,3 +3898,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A346 — Forecast outcome timing guard
 - Outcome evaluator rejects forecasts with reference/issuance timestamps beyond evaluation cutoff or reference before issuance. Added regression test.
 - Tests not executed. Document docs/346_FORECAST_OUTCOME_CAUSAL_TIMING.md.
+
+
+## A347 — Causal evidence hardening
+- Short momentum now uses causal-filtered features only; swing evidence timestamp validation and ordering hardened.
+- Regression tests added for future-row contamination and malformed swings, not executed. Doc docs/347_CAUSAL_MARKET_EVIDENCE_HARDENING.md.
