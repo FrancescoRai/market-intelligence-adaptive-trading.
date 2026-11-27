@@ -72,6 +72,10 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("PORTFOLIO_STRESS",portfolio_stress.get("status"),detail=portfolio_stress.get("blockers",[]))
     ledger_status=evidence_ledger.get("status")
     add("EVIDENCE_LEDGER","PASS" if ledger_status=="SYNTHESIZED" else "INCOMPLETE" if ledger_status=="MIXED" else ledger_status,detail=evidence_ledger.get("reason_codes",[]))
+    if decision_memory is not None:
+        memory_status=decision_memory.get("status")
+        memory_gate_status="PASS" if memory_status in {"RECORDED_AND_READ_BACK","RECORDED"} else "BLOCKED" if memory_status=="IMMUTABLE_RECORD_CONFLICT" else "INCOMPLETE"
+        add("DECISION_MEMORY_PERSISTENCE",memory_gate_status,detail={"status":memory_status,"risk_status":decision_memory.get("risk_status")})
     if methodology_coverage is not None:
         mc=methodology_coverage.get("summary",{})
         # The full methodology catalog is a research registry, not a mandatory
