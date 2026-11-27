@@ -4370,3 +4370,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per risk review BLOCKED/PASS e per l'ordine runtime rischio→persistenza. Test NON ESEGUITI; nessuna validazione PC/runtime in questa sessione.
 - Commit source/runtime: `e5649f63f583bd06a3b6d4536e5ceb962a3b0fd3`, `61bf93efdd705676c1886e0561a5b2ae311d462b`. Test: `6b95aecf008dc0d549b0deab91d67d1298bf04f2`, `cc791474dc90114f2544153307595ef3c5e01843`.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+### Addendum — Disposizione risk-constrained e integrità del replay
+- Il gate aggregato include ora `DECISION_MEMORY_PERSISTENCE`: un record non persistito per conflitto immutabile blocca il ciclo invece di essere trattato come semplice advisory.
+- Le classificazioni di mercato `WATCH` e `REVIEW` sono normalizzate a `DEFER` nella Decision Memory, conservando il valore originale in `decision_source_classification`.
+- Versioni aggiornate: `runtime-cycle-gate-summary/0.3.0` e `runtime-shadow-cycle/0.3.0`. L'audit archivio continua a verificare hash, identità, timestamp e flags senza dipendere da un singolo numero di schema.
+- Copertura aggiunta per conflitto immutabile, gate bloccante e classificazioni WATCH/REVIEW. Tutti i test restano NON ESEGUITI.
