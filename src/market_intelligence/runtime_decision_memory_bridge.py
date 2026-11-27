@@ -80,6 +80,7 @@ def _risk_observation(risk_review, market_classification):
     adapted = risk_review.get("bridge")
     summary = raw.get("risk_review_summary") if isinstance(raw, dict) else None
     inner_bridge = adapted.get("bridge") if isinstance(adapted, dict) else None
+    completeness = adapted.get("risk_completeness_review") if isinstance(adapted, dict) else None
     passed = (
         market_classification == "TRADE_CANDIDATE"
         and risk_review.get("status") == "PASS_FOR_SHADOW_REVIEW"
@@ -93,6 +94,8 @@ def _risk_observation(risk_review, market_classification):
         and not summary.get("blocked_components")
         and isinstance(adapted, dict)
         and adapted.get("status") == "PASS_FOR_SHADOW_REVIEW"
+        and isinstance(completeness, dict)
+        and completeness.get("status") == "PASS"
         and adapted.get("execution_authorized") is False
         and isinstance(inner_bridge, dict)
         and inner_bridge.get("status") == "PASS_FOR_SHADOW_REVIEW"
@@ -108,6 +111,8 @@ def _risk_observation(risk_review, market_classification):
         "blocked_components": summary.get("blocked_components", []) if isinstance(summary, dict) else [],
         "bridge_status": adapted.get("status") if isinstance(adapted, dict) else None,
         "bridge_blockers": adapted.get("adapter_blockers", []) if isinstance(adapted, dict) else [],
+        "risk_completeness_status": completeness.get("status") if isinstance(completeness, dict) else "NOT_SUPPLIED",
+        "risk_completeness_blockers": completeness.get("missing_or_blocked", []) if isinstance(completeness, dict) else [],
         "execution_authorized": False,
     }
     reference = "risk-review-" + hashlib.sha256(
