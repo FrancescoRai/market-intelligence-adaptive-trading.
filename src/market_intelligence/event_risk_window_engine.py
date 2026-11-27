@@ -135,7 +135,13 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
 
     rows.sort(key=lambda row:row["scheduled_at"])
     incomplete=bool(excluded)
-    explicit_snapshot_valid=bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is True)
+    explicit_snapshot_valid=bool(
+        calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff
+        and calendar_complete is True
+        and isinstance(calendar_max_source_age_seconds,int) and not isinstance(calendar_max_source_age_seconds,bool)
+        and calendar_max_source_age_seconds>0
+        and (cutoff-calendar_source_as_of).total_seconds()<=calendar_max_source_age_seconds
+    )
     record_provenance_valid=bool(event_rows) and not excluded
     snapshot={
         "source":calendar_source,
