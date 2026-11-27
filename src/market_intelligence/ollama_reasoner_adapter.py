@@ -3,7 +3,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import math
-from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.request import Request, HTTPRedirectHandler, ProxyHandler, build_opener
 from urllib.error import URLError, HTTPError
 from urllib.parse import urlparse
 from .local_reasoner_contract import validate_reasoner_response
@@ -66,7 +66,7 @@ def invoke_local_reasoner(request_packet:dict, *, model:str, endpoint:str=DEFAUL
         raise ValueError("reasoner request must be finite canonical JSON") from exc
     req=Request(endpoint,data=encoded,headers={"Content-Type":"application/json"},method="POST")
     try:
-        opener=build_opener(_RejectRedirects())
+        opener=build_opener(ProxyHandler({}),_RejectRedirects())
         with opener.open(req,timeout=float(timeout_seconds)) as response:
             raw=response.read().decode("utf-8")
     except (URLError,HTTPError,TimeoutError,OSError) as exc:
