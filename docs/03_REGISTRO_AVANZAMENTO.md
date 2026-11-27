@@ -4285,3 +4285,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Tests authored (`tests/test_scenario_selection_audit.py`), NOT RUN as PC/runtime verification remains deferred.
 - Doc: `docs/389_SCENARIO_SELECTION_BIAS_AUDIT.md`.
 - Execution/order/live remain disabled.
+
+
+## A390 — Regime-stratified Scenario Outcomes
+- Added `scenario_regime_cohorts.py`: scenario attribution grouped by timeframe, horizon, direction and regime label; counts, descriptive alignment rate and mean directional change. Missing regime explicitly surfaced.
+- Wired into runtime shadow packet and local-agent perception using market-vision regime label; no decision/risk mutation.
+- Tests authored, NOT RUN: `tests/test_scenario_regime_cohorts.py`. Doc `docs/390_SCENARIO_REGIME_COHORTS.md`.
+- Research telemetry only; live/order/execution remain disabled.
