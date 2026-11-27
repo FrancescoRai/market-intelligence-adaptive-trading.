@@ -3932,3 +3932,11 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Conclusione: repo non è a zero; fondamenta e componenti esistono, ma il sistema non è end-to-end operational. Il collo di bottiglia è wiring, test eseguiti, risk semantics, lifecycle e runtime PC.
 - Creato `docs/335_REAL_COMPLETION_STATUS_AND_GAP_AUDIT.md`, con stime per area, blockers e workstreams orientati a software. Indicativo 25–35% verso paper/shadow-ready; live-ready 0% (non abilitato). Stima qualitativa, non metrica verificata.
 - Priorità: P0 runtime baseline/tests + end-to-end read-only wiring; stop alle micro-tranche standalone salvo blocchi concreti.
+
+
+## 2026-11-27 — A336: wiring gate diagnostici nella Offline Intelligence Cycle
+- Implementato `evaluate_offline_cycle_gates` in `offline_intelligence_cycle.py`: freshness da Parquet inventory, quality scorecard per timeframe, scenario presence, lineage e decision packet candidate validation.
+- Output cycle ora include `cycle_gates`, blockers espliciti, flags false. Risk NOT_ASSESSED blocca: nessun dato broker/account inventato.
+- Test integration helper creati in `tests/test_offline_cycle_gate_wiring.py` (3 test), non eseguiti.
+- Documento: `docs/336_OFFLINE_CYCLE_GATE_WIRING.md`.
+- Limite: non runtime-verified; threshold freshness conservative defaults.
