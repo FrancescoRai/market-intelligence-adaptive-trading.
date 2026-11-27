@@ -12,7 +12,7 @@ def _hash(x):
  return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 
 def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
- cutoff=_utc(as_of);results=[]
+ cutoff=_utc(as_of);results=[]\n timeframe_seconds={"M1":60,"M5":300,"M15":900,"M30":1800,"H1":3600,"H4":14400,"D1":86400,"W1":604800}
  for forecast in forecast_bundle.get("forecasts",[]):
   tf=forecast.get("timeframe");bars=bars_by_timeframe.get(tf,[])
   ref=forecast.get("reference_bar_time");h=forecast.get("horizon")
@@ -29,7 +29,7 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
   future=[];seen=set()
   for bar in bars:
    bt=_utc(bar.get("time"))
-   if bt>refdt and bt<=cutoff and bt not in seen:
+   if bt>refdt and bt+__import__("datetime").timedelta(seconds=timeframe_seconds[tf])<=cutoff and bt not in seen:
     seen.add(bt);future.append(bar)
   future.sort(key=lambda x:_utc(x["time"]))
   if len(future)<n:
