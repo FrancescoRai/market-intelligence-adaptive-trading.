@@ -3740,3 +3740,14 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Documento `docs/51_A305_PERSISTED_FORECAST_OUTCOME_REVIEW.md`.
 - Commit source `99d38dbbbab1fe10c258174c1963383208aa61ee`; test `576b9e3a15afb8d2cd31dc30a366878d72d54102`; doc `7f6668e7ec72a4f4fa034c20bf98d9abc462bda6`.
 - Aggregazione non equivale a PnL, calibration, significatività o performance. Nessun test/runtime/backtest eseguito.
+
+
+## 2026-11-27 — Lineage Integrity Fail-Closed tranche
+- Offline Intelligence Cycle ora distingue un ciclo composto da un ciclo con lineage verificata: fallimenti/non-prova dei tre flag (valid, manifest_hash_valid, files_valid) producono BLOCKED_LINEAGE_INTEGRITY; schema 0.1.3.
+- Predicate dedicata e regressioni per verificare i flag lineage.
+- Artifact Lineage verifier hardening: schema entries, ID duplicati/malformati, role/path, parents list, self-parent, SHA256 format, metadata exists, hash e size checks.
+- Regression tests aggiunti per parents malformati e ID duplicati.
+- Commit source: aebf55f0524dfda002f25b27029dceb20665e51e; 63921e5e3d7d8c0ef5c885ea6732e2f5918f80f; 903039ab7da255f6157a7e9352f34f26b4378c7a.
+- Test commits: a93fd1bd95fa9f72a352bb5551cabae2fb035fc1; 89ea761c539a3a4cff9a4b7955ada282df05c971.
+- Test/runtime: NON ESEGUITI. GitHub read-back non sostituisce pytest sul PC.
+- Execution/live trading restano disabilitati.
