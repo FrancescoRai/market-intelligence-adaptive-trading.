@@ -74,7 +74,7 @@ def test_immutable_decision_memory_conflict_blocks_cycle_gate():
         decision_memory={"status":"IMMUTABLE_RECORD_CONFLICT","risk_status":"NOT_ASSESSED"},
     )
     assert summary["status"]=="BLOCKED"
-    assert "DECISION_MEMORY_PERSISTENCE" in summary["blockers"]
+    assert "DECISION_MEMORY" in summary["blockers"]
 
 
 def test_historical_decision_outcomes_are_wired_to_packet_and_perception():
@@ -261,3 +261,31 @@ def test_candidate_gate_summary_explicitly_marks_review_only_admission():
     assert summary["execution_authorized"] is False
     assert summary["order_submission_allowed"] is False
     assert summary["live_trading_enabled"] is False
+
+
+def test_runtime_constructs_scenario_selection_audit_before_packet_and_agent():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    assignment=source.index("scenario_selection_audit=audit_scenario_selection(")
+    packet=source.index('"scenario_selection_audit":scenario_selection_audit')
+    assert assignment < packet
+    assert "scenario_forecast_linkage=scenario_forecast_linkage" in source
+
+
+def test_runtime_constrains_decision_before_immutable_memory_persistence():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    preview=source.index("admission_preview=_aggregate_cycle_gates(")
+    final_decision=source.index('final_decision.update({"market_classification":market_classification')
+    persistence=source.index("memory_result=persist_shadow_assessment(")
+    assert preview < final_decision < persistence
+    assert '"classification":"DEFER"' in source
+    assert '"candidate_admission":"BLOCKED"' in source
+
+
+def test_runtime_post_persistence_gate_conflict_suppresses_final_candidate():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    assert "post_persist_admission_blocked=" in source
+    assert '"persistence_consistency":"BLOCKED"' in source
+    assert '"final_gate_blockers":gate_summary.get("blockers",[])' in source
