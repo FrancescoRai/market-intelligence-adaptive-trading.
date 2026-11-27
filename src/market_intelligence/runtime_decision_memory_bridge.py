@@ -192,25 +192,34 @@ def persist_shadow_assessment(
     reference_price = assessment.get("reference_price")
     reference_available_at = assessment.get("reference_available_at")
     reference_row = None
+    reference_candidates = []
     if isinstance(selected_candidate, dict):
-        for candidate_evidence in selected_candidate.get("evidence", []):
-            if not isinstance(candidate_evidence, dict) or candidate_evidence.get("close") is None:
-                continue
-            try:
-                price_value = float(candidate_evidence.get("close"))
-                available_value = datetime.fromisoformat(str(candidate_evidence.get("available_at")).replace("Z", "+00:00"))
-                cutoff_value = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
-                if (math.isfinite(price_value) and price_value > 0
-                        and available_value.tzinfo is not None
-                        and cutoff_value.tzinfo is not None
-                        and available_value.astimezone(timezone.utc) <= cutoff_value.astimezone(timezone.utc)):
-                    reference_row = candidate_evidence
-                    break
-            except (TypeError, ValueError, OverflowError):
-                continue
-    if reference_row is not None:
-        reference_price = float(reference_row["close"])
-        reference_available_at = reference_row.get("available_at")
+        try:
+            cutoff_value = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+            if cutoff_value.tzinfo is not None and cutoff_value.utcoffset() is not None:
+                cutoff_value = cutoff_value.astimezone(timezone.utc)
+                for candidate_evidence in selected_candidate.get("evidence", []):
+                    if not isinstance(candidate_evidence, dict) or candidate_evidence.get("close") is None:
+                        continue
+                    try:
+                        price_value = float(candidate_evidence.get("close"))
+                        available_value = datetime.fromisoformat(str(candidate_evidence.get("available_at")).replace("Z", "+00:00"))
+                        if (math.isfinite(price_value) and price_value > 0
+                                and available_value.tzinfo is not None
+                                and available_value.utcoffset() is not None):
+                            available_value = available_value.astimezone(timezone.utc)
+                            if available_value <= cutoff_value:
+                                reference_candidates.append((available_value, price_value, candidate_evidence))
+                    except (TypeError, ValueError, OverflowError):
+                        continue
+        except (TypeError, ValueError, OverflowError):
+            reference_candidates = []
+    if reference_candidates:
+        reference_available_value, reference_price_value, reference_row = max(
+            reference_candidates, key=lambda item: item[0]
+        )
+        reference_price = reference_price_value
+        reference_available_at = reference_available_value.isoformat().replace("+00:00", "Z")
     else:
         try:
             numeric_reference = float(reference_price)
