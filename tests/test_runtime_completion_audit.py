@@ -1,11 +1,20 @@
-from src.market_intelligence.runtime_completion_audit import audit_runtime_packet
-def test_missing_fields_not_pass():
- r=audit_runtime_packet({"packet_hash":"x"})
- assert r["status"]=="INCOMPLETE"
- assert "data_quality" in r["missing_or_not_proven"]
-def test_complete_requires_risk_and_execution_off():
- p={"runtime_input_preflight":{"status":"PASS"},"quality_veto":{"status":"PASS"},"context_freshness":{"status":"PASS"},"scenarios":{"candidates":[{"id":"s"}]},"decision_assessment":{"classification":"NO_TRADE"},"risk_review":{"status":"PASS_FOR_SHADOW_REVIEW"},"conditional_forecasts":{"status":"OK"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},"methodology_coverage":{"status":"PASS"},"portfolio_risk_guard":{"status":"PASS"},"portfolio_stress":{"status":"PASS"},"packet_hash":"a"*64,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+from src.market_intelligence.runtime_completion_audit import audit_runtime_packet, audit_packet_pre_risk_readiness
+
+def packet():
+ return {"runtime_input_preflight":{"status":"PASS"},"quality_veto":{"status":"PASS"},"context_freshness":{"status":"PASS"},"scenarios":{"candidates":[{"id":"s"}]},"decision_assessment":{"classification":"TRADE_CANDIDATE"},"conditional_forecasts":{"status":"OK"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},"methodology_coverage":{"status":"PASS"},"portfolio_risk_guard":{"status":"PASS"},"portfolio_stress":{"status":"PASS"},"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+
+def test_pre_risk_gate_does_not_require_new_review_or_seal():
+ p=packet()
+ r=audit_packet_pre_risk_readiness(p)
+ assert r["status"]=="PRE_RISK_READY"
+ assert "risk_review" not in r["checks"] and "packet_hash" not in r["checks"]
+
+def test_final_gate_requires_risk_review_and_seal():
+ p=packet();p["risk_review"]={"status":"PASS_FOR_SHADOW_REVIEW"};p["packet_hash"]="a"*64
  assert audit_runtime_packet(p)["status"]=="REVIEW_COMPLETE"
-def test_execution_flags_fail():
- p={"execution_authorized":True,"order_submission_allowed":False,"live_trading_enabled":False}
+ p.pop("risk_review")
+ assert audit_runtime_packet(p)["status"]=="INCOMPLETE"
+
+def test_final_gate_flags_execution():
+ p=packet();p["risk_review"]={"status":"PASS_FOR_SHADOW_REVIEW"};p["packet_hash"]="a"*64;p["live_trading_enabled"]=True
  assert "execution_disabled" in audit_runtime_packet(p)["missing_or_not_proven"]
