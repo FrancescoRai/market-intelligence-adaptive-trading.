@@ -172,7 +172,6 @@ def persist_integrated_market_context(bundle: dict, path) -> str:
             raise FileExistsError("snapshot path already contains different data")
         return str(final)
     temp = final.with_suffix(final.suffix + ".tmp")
-    temp.write_text(content + "
-", encoding="utf-8")
+    temp.write_text(content + "\\n", encoding="utf-8")
     temp.replace(final)
     return str(final)
