@@ -26,6 +26,10 @@ DEFAULT_HYPOTHESES = [
                     {"role": "CONTRADICTS", "source_collection": "market_state", "field": "direction", "operator": "eq", "value": "BULLISH"}]},
 ]
 
+def _lineage_integrity_passed(checks: dict) -> bool:
+    return (isinstance(checks, dict) and checks.get("valid") is True
+            and checks.get("manifest_hash_valid") is True and checks.get("files_valid") is True)
+
 def _persist(root: Path, name: str, payload: dict) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     path = root / (name + ".json")
@@ -78,7 +82,7 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
     checks = verify_lineage_manifest(lineage, verify_files=True)
     lineage_path = _persist(data / "offline_lineage" / safe_symbol, lineage["manifest_hash"], lineage)
     outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))
-    lineage_ok = checks.get("valid") is True and checks.get("manifest_hash_valid") is True and checks.get("files_valid") is True
+    lineage_ok = _lineage_integrity_passed(checks)
     packet_status = "COMPOSED_REQUIRES_RUNTIME_VALIDATION" if lineage_ok else "BLOCKED_LINEAGE_INTEGRITY"
     packet = {"schema_version": "offline-intelligence-cycle/0.1.3", "instrument": symbol, "as_of": base["as_of"],
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
