@@ -3985,3 +3985,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Invalid/malformed economic calendar records result in INCOMPLETE event risk.
 - Portfolio risk guard requires all four configured exposure/risk limits; missing limits return INCOMPLETE rather than false PASS (schema 0.1.2).
 - Regression tests updated/added; not executed remotely. Documentation: docs/344_345_DECISION_EVENT_AND_PORTFOLIO_POLICY_HARDENING.md.
+
+
+## A346 — Forecast outcome timing guard
+- Outcome evaluator rejects forecasts with reference/issuance timestamps beyond evaluation cutoff or reference before issuance. Added regression test.
+- Tests not executed. Document docs/346_FORECAST_OUTCOME_CAUSAL_TIMING.md.
