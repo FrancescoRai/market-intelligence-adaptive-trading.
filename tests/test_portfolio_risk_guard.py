@@ -9,3 +9,22 @@ def test_limits_block_overexposure():
 def test_within_limits_pass():
  r=evaluate_portfolio_risk(positions=[{"symbol":"A","signed_notional_account_currency":500,"risk_amount_account_currency":10}],account_equity=10000,as_of="x",limits={"max_gross_notional_equity_multiple":1,"max_open_risk_equity_fraction":.02})
  assert r["status"]=="PASS"
+
+
+def test_invalid_limit_fails_closed_without_crashing():
+ r=evaluate_portfolio_risk(positions=[],account_equity=10000,as_of="x",limits={"max_gross_notional_equity_multiple":"bad"})
+ assert r["status"]=="BLOCKED"
+ assert "INVALID_LIMIT:max_gross_notional_equity_multiple" in r["blockers"]
+
+
+def test_boolean_equity_and_limit_fail_closed():
+ r=evaluate_portfolio_risk(positions=[],account_equity=True,as_of="x",limits={"max_gross_notional_equity_multiple":True})
+ assert r["status"]=="BLOCKED"
+ assert "INVALID_EQUITY" in r["blockers"]
+ assert "INVALID_LIMIT:max_gross_notional_equity_multiple" in r["blockers"]
+
+
+def test_non_mapping_limits_fail_closed():
+ r=evaluate_portfolio_risk(positions=[],account_equity=10000,as_of="x",limits=None)
+ assert r["status"]=="BLOCKED"
+ assert "LIMITS_NOT_MAPPING" in r["blockers"]
