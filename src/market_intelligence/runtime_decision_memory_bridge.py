@@ -204,7 +204,7 @@ def persist_shadow_assessment(
     for persisted in persisted_forecast_records if isinstance(persisted_forecast_records,list) else []:
         if not isinstance(persisted,dict) or persisted.get("record_type")!="FORECAST":
             continue
-        if persisted.get("scenario_id")!=selected or persisted.get("timeframe")!=timeframe:
+        if persisted.get("scenario_id")!=selected or persisted.get("timeframe")!=(selected_candidate.get("timeframe") if isinstance(selected_candidate,dict) else None):
             continue
         forecast_id=persisted.get("forecast_id")
         if isinstance(forecast_id,str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",forecast_id):
