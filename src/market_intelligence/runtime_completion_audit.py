@@ -10,9 +10,9 @@ def _checks(packet, *, include_risk_review=True, include_packet_hash=True):
       "decision_assessment":isinstance(packet.get("decision_assessment"),dict) and packet.get("decision_assessment",{}).get("classification") not in {"BLOCKED",""},
       "forecast_output":isinstance(packet.get("conditional_forecasts"),dict) and bool(packet.get("conditional_forecasts")),
       "decision_memory":packet.get("decision_memory",{}).get("status")=="RECORDED_AND_READ_BACK",
-      "methodology_evidence":packet.get("methodology_coverage",{}).get("status") not in {"NOT_RUN",""},
-      "portfolio_risk_inputs":packet.get("portfolio_risk_guard",{}).get("status") not in {"NOT_RUN","BLOCKED"},
-      "stress_inputs":packet.get("portfolio_stress",{}).get("status") not in {"NOT_RUN","BLOCKED"},
+      "methodology_evidence":isinstance(packet.get("methodology_coverage"),dict) and isinstance(packet.get("methodology_coverage",{}).get("methodologies"),list) and bool(packet.get("methodology_coverage",{}).get("methodologies")) and all(isinstance(x,dict) and x.get("status") in {"COVERED","CONFLICT","INSUFFICIENT"} for x in packet.get("methodology_coverage",{}).get("methodologies",[])),
+      "portfolio_risk_inputs":isinstance(packet.get("portfolio_risk_guard"),dict) and packet.get("portfolio_risk_guard",{}).get("status")=="PASS",
+      "stress_inputs":isinstance(packet.get("portfolio_stress"),dict) and isinstance(packet.get("portfolio_stress",{}).get("scenarios"),list) and bool(packet.get("portfolio_stress",{}).get("scenarios")) and not packet.get("portfolio_stress",{}).get("invalid_inputs") and all(x.get("coverage_status")=="COMPLETE" for x in packet.get("portfolio_stress",{}).get("scenarios",[]) if isinstance(x,dict)) and all(isinstance(x,dict) for x in packet.get("portfolio_stress",{}).get("scenarios",[])),
       "execution_disabled":packet.get("execution_authorized") is False and packet.get("order_submission_allowed") is False and packet.get("live_trading_enabled") is False,
     }
     if include_risk_review: checks["risk_review"]=packet.get("risk_review",{}).get("status")=="PASS_FOR_SHADOW_REVIEW"
