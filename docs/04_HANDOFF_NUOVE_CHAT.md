@@ -3848,3 +3848,10 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Nuova helper integrata in offline_intelligence_cycle per aggregate freshness, source-quality checklist, scenario availability, lineage, packet validation e blockers.
 - Risk remains NOT_ASSESSED, gate fail-closed. Test helper authored ma NON eseguiti.
 - File: docs/336_OFFLINE_CYCLE_GATE_WIRING.md. Next: checkout runtime/test baseline, fixture integration, risk snapshots/control wiring e end-to-end test.
+
+
+## A337 — Hardening offline gates
+- Complete M15/H1/H4/D1 coverage is now required; missing TF blocker added.
+- Quality pass now requires provenance/timestamp/schema/coverage.
+- Malformed scenario inputs fail closed; tests expanded (still not run).
+- Docs: docs/337_OFFLINE_GATE_COVERAGE_HARDENING.md. Continue with runtime baseline, real fixture execution, and downstream integration; do not create further isolated gates.
