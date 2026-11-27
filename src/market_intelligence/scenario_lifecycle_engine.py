@@ -23,11 +23,13 @@ def _condition(rule,bar):
 
 def evaluate_scenario_lifecycle(scenario,closed_bars,*,as_of):
     if not isinstance(scenario,dict) or scenario.get("status")!="CONDITIONAL_ONLY": raise ValueError("only conditional scenarios supported")
-    cutoff=_utc(as_of); eligible=[]
+    cutoff=_utc(as_of); eligible=[]; invalid_timestamp_count=0; raw_eligible_count=0
     for bar in closed_bars:
         if not isinstance(bar,dict): continue
-        t=_utc(bar.get("time"))
-        if t<=cutoff: eligible.append((t,bar))
+        try: t=_utc(bar.get("time"))
+        except (TypeError,ValueError): invalid_timestamp_count+=1; continue
+        if t<=cutoff:
+            raw_eligible_count+=1; eligible.append((t,bar))
     eligible.sort(key=lambda x:x[0])
     # Deduplicate bars deterministically: latest occurrence supplied for a timestamp.
     unique={}
@@ -53,7 +55,7 @@ def evaluate_scenario_lifecycle(scenario,closed_bars,*,as_of):
                 state="EXPIRED";expired=True;break
     if state=="ACTIVE_CONDITION": state="CONDITION_MET"
     events=[e for e in (trigger_event,invalid_event) if e]
-    payload={"schema_version":"scenario-lifecycle/0.3.0","scenario_id":scenario.get("scenario_id"),"instrument":scenario.get("instrument"),"as_of":cutoff.isoformat(),"status":state,"trigger_condition":trigger_condition,"trigger_level":trigger.get("level"),"invalidation_rule":invalidation,"expiry_rule":expiry,"trigger_observed_at":trigger_event.get("occurred_at") if trigger_event else None,"trigger_observed_close":trigger_event.get("close") if trigger_event else None,"invalidation_observed_at":invalid_event.get("occurred_at") if invalid_event else None,"eligible_closed_bar_count":len(eligible),"deduplicated_bar_count":len(eligible),"lifecycle_events":events,"limitations":["Only supplied closed bars at or before cutoff are evaluated.","Trigger bar is excluded from post-trigger expiry and invalidation checks.","Invalidation and expiry are evaluated only where explicit supported rules are supplied.","Lifecycle state does not authorize execution or simulate intrabar fills."]}
+    payload={"schema_version":"scenario-lifecycle/0.3.0","scenario_id":scenario.get("scenario_id"),"instrument":scenario.get("instrument"),"as_of":cutoff.isoformat(),"status":state,"trigger_condition":trigger_condition,"trigger_level":trigger.get("level"),"invalidation_rule":invalidation,"expiry_rule":expiry,"trigger_observed_at":trigger_event.get("occurred_at") if trigger_event else None,"trigger_observed_close":trigger_event.get("close") if trigger_event else None,"invalidation_observed_at":invalid_event.get("occurred_at") if invalid_event else None,"eligible_closed_bar_count":raw_eligible_count,"deduplicated_bar_count":len(eligible),"invalid_timestamp_bar_count":invalid_timestamp_count,"duplicate_bar_count":raw_eligible_count-len(eligible),"lifecycle_events":events,"limitations":["Only supplied closed bars at or before cutoff are evaluated.","Trigger bar is excluded from post-trigger expiry and invalidation checks.","Invalidation and expiry are evaluated only where explicit supported rules are supplied.","Lifecycle state does not authorize execution or simulate intrabar fills."]}
     payload["lifecycle_hash"]=_hash(payload);return payload
 
 def evaluate_scenario_bundle_lifecycle(bundle,closed_bars_by_timeframe,*,as_of):

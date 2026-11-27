@@ -10,7 +10,7 @@ from .market_thesis_synthesis import synthesize_market_thesis
 from .market_evidence_engine import evaluate_market_evidence
 from .scenario_prioritization_engine import prioritize_scenarios
 from .shadow_decision_engine import assess_market_decision
-from .scenario_lifecycle_engine import evaluate_scenario_lifecycle
+from .scenario_lifecycle_engine import evaluate_scenario_bundle_lifecycle
 from .conditional_forecast_engine import build_conditional_forecasts
 from .data_quality_veto import evaluate_data_quality_veto
 from .context_review_bridge import review_context_scenario_bundle
@@ -136,12 +136,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
-    lifecycle=[]
-    for scenario in scenarios.get("candidates",[]):
-        tf_frame=frames.get(scenario.get("timeframe"),pd.DataFrame())
-        bars=[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in tf_frame.to_dict("records")]
-        if scenario.get("trigger"):
-            lifecycle.append(evaluate_scenario_lifecycle(scenario,bars,as_of=cutoff))
+    bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
+    lifecycle_bundle=evaluate_scenario_bundle_lifecycle(scenarios,bars_by_tf,as_of=cutoff)
+    lifecycle=[item["outcome"] if "outcome" in item else {"scenario_id":item.get("scenario_id"),"status":"ERROR","error_type":item.get("error_type")} for item in lifecycle_bundle.get("results",[])]
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
@@ -158,9 +155,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
     gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
-        "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
+        "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,

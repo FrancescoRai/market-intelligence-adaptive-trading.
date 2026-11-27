@@ -4163,3 +4163,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A367 — Scenario lifecycle bundle orchestration
 - Evaluazione bundle scenario per timeframe, isolamento errori, bundle hashato review-only. Test aggiunti, non eseguiti.
+
+
+## A368 — Lifecycle bundle wiring nel ciclo shadow e telemetry
+- Integrato l'evaluator scenario-lifecycle bundle nel runtime shadow cycle: candidate per timeframe, error isolation, bundle hash e flags non esecutivi vengono ora inclusi nel packet e nella perception.
+- Lifecycle counters distinguono input bar eleggibili, deduplicati, duplicati e timestamp invalidi; timestamp malformati vengono ignorati nel singolo scenario invece di propagare l'errore.
+- Regression test authored (NOT RUN). Modifiche source/test/documentazione pubblicate; compile/test e runtime locale non disponibili in questa sessione.
+- Limite: questo wiring non trasforma lifecycle in fill simulation, probabilità, risk approval o execution; review-only.

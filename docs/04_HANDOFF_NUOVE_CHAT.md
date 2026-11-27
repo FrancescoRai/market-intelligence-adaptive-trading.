@@ -4021,3 +4021,7 @@ Scenario lifecycle engine aggiornato a 0.3.0 con deduplicazione barre, validazio
 
 ## A367
 Orchestrazione lifecycle bundle: scenario per scenario e timeframe, hash aggregato e non-esecuzione. Test non eseguiti.
+
+
+## Handoff A368
+A368 ha cablato evaluator lifecycle bundle nel runtime shadow cycle e packet/perception, con counters diagnostici. Timestamp invalidi vengono ignorati e conteggiati. Tests authored NOT RUN, runtime locale non verificato. Prossimo batch: audit e wiring runtime packet archive/replay e test fixture integrato; mantenere live/order false.
