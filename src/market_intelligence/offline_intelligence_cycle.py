@@ -36,8 +36,7 @@ def _lineage_integrity_passed(checks:dict)->bool:
 
 def _persist(root:Path,name:str,payload:dict)->Path:
     root.mkdir(parents=True,exist_ok=True); path=root/(name+".json")
-    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"
-"
+    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\\n"
     if path.exists():
         if path.read_text(encoding="utf-8")!=encoded: raise FileExistsError(f"artifact collision: {path}")
     else:
