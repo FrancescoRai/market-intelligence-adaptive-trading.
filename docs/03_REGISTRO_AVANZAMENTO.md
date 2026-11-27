@@ -3783,3 +3783,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Difesa aggiuntiva forecast-review: status outcome assente normalizzato in `UNSPECIFIED` per evitare rollup fragili su record legacy; regressione aggiunta (test non eseguito). Commit source 1ec1f37a1b6b084b6e86a22afca02669090a7899; test b411ea5e029d69543cd1d1c1e627dad60a4526f3; doc c07c37a3ad82f938c3f56901723b43690e2ff1e.
 
 - Scenario Engine: validazione schema timeframes del graph e rifiuto delle dichiarazioni timeframe duplicate, con regressione. Test non eseguito. Commit source 765be54cb49ccb361b26eb0add1831c570c6f54c; test 35849d2291d7c9b875ff62b00bebc756e64b57e.
+
+## 2026-11-27 — A306: Feedback diagnostics e runtime gap worklist
+- Creato `forecast_feedback_diagnostics.py`: diagnostica coverage/sample/unclassified/unresolved e duplicati outcome per forecast; niente scoring o tuning.
+- Creato `runtime_gap_diagnostics.py`: worklist action-oriented basata sugli audit pre-risk/finali, senza mutare packet/gate.
+- Test di regressione scritti; non eseguiti localmente.
+- Doc: `docs/52_A306_FEEDBACK_AND_RUNTIME_GAP_DIAGNOSTICS.md`.
+- Commit source/test: feedback dcfcd9a6acbd89ae1088f2233671b2d41840f54e / 8dee68e9370e955addeaaaf1f5d8954b198dbde8; runtime gap 6b8928804a20da59c71bf8ecfb46915466eaae41 / 2fab05f9430d3d295d10ce4280b744e57b9c0279; documentazione e04719f563fccdf83bfd929334a799e27b612097.
+- Flags execution sempre disabilitati.
