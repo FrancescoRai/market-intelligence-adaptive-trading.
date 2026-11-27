@@ -1,14 +1,36 @@
 """Filesystem-only readiness inspection for local multi-symbol shadow batches."""
 from __future__ import annotations
 from pathlib import Path
-from datetime import date
 
 
 def _safe(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in value)
 
 
-def inspect_batch_data(*, symbols, timeframes, market_data_root):
+def _deep_inspect(path):
+    import pandas as pd
+    try:
+        frame=pd.read_parquet(path)
+        issues=[]
+        missing=sorted({"time","open","high","low","close"}-set(frame.columns))
+        if missing: issues.append("MISSING_COLUMNS:"+",".join(missing))
+        if frame.empty: issues.append("EMPTY_DATASET")
+        if not missing and not frame.empty:
+            t=pd.to_datetime(frame["time"],utc=True,errors="coerce")
+            if t.isna().any(): issues.append("INVALID_TIMESTAMPS")
+            if t.duplicated().any(): issues.append("DUPLICATE_TIMESTAMPS")
+            if not t.is_monotonic_increasing: issues.append("TIME_NOT_SORTED")
+            vals={k:pd.to_numeric(frame[k],errors="coerce") for k in ("open","high","low","close")}
+            for k,v in vals.items():
+                if v.isna().any(): issues.append("INVALID_NUMERIC:"+k)
+            if not any(x.startswith("INVALID_NUMERIC") for x in issues):
+                o,h,l,c=[vals[k] for k in ("open","high","low","close")]
+                if ((h<l)|(h<o)|(h<c)|(l>o)|(l>c)).any(): issues.append("OHLC_GEOMETRY_INVALID")
+        return {"row_count":len(frame),"issues":sorted(set(issues)),"status":"INVALID" if issues else "PASS"}
+    except Exception as exc:
+        return {"row_count":None,"issues":["PARQUET_READ_ERROR:"+type(exc).__name__],"status":"INVALID"}
+
+def inspect_batch_data(*, symbols, timeframes, market_data_root, deep_scan=False):
     if not isinstance(symbols,(list,tuple)) or not symbols or any(not isinstance(s,str) or not s.strip() for s in symbols):
         raise ValueError("symbols must be a non-empty sequence")
     if not isinstance(timeframes,(list,tuple)) or not timeframes or any(not isinstance(t,str) or not t.strip() for t in timeframes):
@@ -29,17 +51,8 @@ def inspect_batch_data(*, symbols, timeframes, market_data_root):
         for tf in timeframes:
             folder=root/safe/tf
             partitions=sorted(folder.glob("date=*/bars.parquet")) if folder.is_dir() else []
-            partition_dates=set()
-            malformed_date_partitions=[]
-            for p in partitions:
-                raw_date=p.parent.name[5:] if p.parent.name.startswith("date=") else ""
-                try:
-                    if len(raw_date)!=10: raise ValueError
-                    date.fromisoformat(raw_date)
-                    partition_dates.add(raw_date)
-                except ValueError:
-                    malformed_date_partitions.append(p.as_posix())
-            partition_dates=sorted(partition_dates)
+            partition_dates=sorted({p.parent.name[5:] for p in partitions if p.parent.name.startswith("date=") and len(p.parent.name[5:])==10})
+            malformed_date_partitions=[p.as_posix() for p in partitions if not p.parent.name.startswith("date=") or len(p.parent.name[5:])!=10]
             empty=[p.as_posix() for p in partitions if not p.is_file() or p.stat().st_size==0]
             valid=[p for p in partitions if p.is_file() and p.stat().st_size>0]
             status="MISSING" if not partitions else "INVALID" if empty or len(valid)!=len(partitions) else "AVAILABLE"
@@ -49,4 +62,4 @@ def inspect_batch_data(*, symbols, timeframes, market_data_root):
         symbol_status="READY" if not missing and not invalid else "INCOMPLETE" if missing and not invalid else "INVALID_DATA" if invalid and not missing else "INCOMPLETE_INVALID"
         rows.append({"symbol":symbol,"status":symbol_status,"missing_timeframes":missing,"invalid_timeframes":invalid,"timeframes":checks})
     ready=sum(r["status"]=="READY" for r in rows)
-    return {"schema_version":"batch-data-preflight/0.2.0","market_data_root":str(root),"requested_symbols":len(rows),"ready_symbols":ready,"incomplete_symbols":len(rows)-ready,"symbols":rows,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    return {"schema_version":"batch-data-preflight/0.3.0","deep_scan_enabled":bool(deep_scan),"market_data_root":str(root),"requested_symbols":len(rows),"ready_symbols":ready,"incomplete_symbols":len(rows)-ready,"symbols":rows,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}

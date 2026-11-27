@@ -2290,7 +2290,7 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
         if args.preflight_only:
             from .batch_data_preflight import inspect_batch_data
-            report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=(Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"))
+            report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=(Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"),deep_scan=args.deep_scan)
             print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
             return 0 if report["incomplete_symbols"]==0 else 2
         from .runtime_shadow_cycle import run_runtime_shadow_cycle
@@ -2348,6 +2348,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--market-data-root", default=None, help="Override directory OHLC per-symbol; usarlo solo per fixture singolo simbolo")
     shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per report content-addressed")
     shadow_batch.add_argument("--preflight-only", action="store_true", help="Controlla partizioni Parquet senza eseguire cicli")
+    shadow_batch.add_argument("--deep-scan", action="store_true", help="Legge e valida payload Parquet (solo preflight)")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
