@@ -57,6 +57,7 @@ def main(argv=None):
     p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, exposures, scenarios")
     p.add_argument("--candidate-risk-inputs-json",default=None,help="Local validated deterministic risk-input bundle JSON object")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
+    p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
     a=p.parse_args(argv)
     tfs=tuple(x.strip().upper() for x in a.timeframes.split(",") if x.strip())
     if not tfs:
@@ -69,6 +70,7 @@ def main(argv=None):
         portfolio_stress=_load_runtime_json(a.portfolio_stress_json,label="portfolio stress",expected="mapping")
         candidate_risk_inputs=_load_runtime_json(a.candidate_risk_inputs_json,label="candidate risk inputs",expected="mapping")
         methodology_evidence=_load_runtime_json(a.methodology_evidence_json,label="methodology evidence",expected="list")
+        forecast_templates=_load_runtime_json(a.forecast_templates_json,label="forecast templates",expected="list")
 
         if portfolio_snapshot is not None:
             required={"observed_at","account_equity","positions","limits"}
@@ -86,6 +88,7 @@ def main(argv=None):
             symbol=a.symbol,timeframes=tfs,as_of=cutoff,market_data_root=data_root,
             event_calendar=event_calendar,event_price_rows=event_price_rows,
             methodology_evidence=methodology_evidence,
+            forecast_templates=forecast_templates,
             portfolio_positions=portfolio_snapshot.get("positions") if portfolio_snapshot else None,
             portfolio_equity=portfolio_snapshot.get("account_equity") if portfolio_snapshot else None,
             portfolio_limits=portfolio_snapshot.get("limits") if portfolio_snapshot else None,
