@@ -54,7 +54,7 @@ def test_methodology_catalog_gaps_are_advisory_but_conflict_blocks():
     data["methodology_coverage"]["summary"]["conflicted"]=1
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "METHODOLOGY_CONFLICTS" in result["blockers"]]
+    assert "METHODOLOGY_CONFLICTS" in result["blockers"]
 
 
 def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
@@ -63,4 +63,4 @@ def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
     data["evidence_ledger"]={"status":"MIXED"}
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "EVIDENCE_LEDGER" in result["blockers"
+    assert "EVIDENCE_LEDGER" in result["blockers"]
