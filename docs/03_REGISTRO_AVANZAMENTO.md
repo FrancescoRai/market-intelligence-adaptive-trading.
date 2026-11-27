@@ -4427,3 +4427,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - La Decision Memory conserva anche la mappa `component_statuses`, i controlli opzionali configurati, le componenti mancanti/bloccate, i blocker dell'adapter e lo stato dell'envelope. Il riferimento hash del risk review copre questi dettagli.
 - Test di integrazione del profilo con FX e broker metadata aggiunti; non eseguiti.
 - Commit: `b9d57b382dd3f00bbc03561391d3a68536cbe998`, `1aef5cb208f40e45baac69bec1f1fece95224f01`, `a09d0998d465952a10566ed253de4eb088aaea73`, `7a92c6d3b410c94eac6767f9a54eaf25f88f2a61`.
+
+
+### Addendum — Filtro point-in-time centralizzato per Decision Memory
+- Il runtime ora applica un filtro timezone-aware ai record immutabili prima di calcolare `memory_history_summary`, ultime decisioni, coorti, metodologia, outcome e feedback. I record con `decision_at` successivo al cutoff sono esclusi da tutti questi output.
+- Timestamp equivalenti con offset diversi vengono confrontati dopo normalizzazione UTC. Record con timestamp naive o malformati causano un errore fail-closed invece di entrare nei conteggi.
+- `decision_analytics_engine` e `forecast_evaluation_engine` avevano già un proprio filtro `as_of`; il nuovo filtro rende coerente il resto del runtime.
+- Test aggiunti per timestamp con offset differente, record futuri e timestamp naive. Test NON ESEGUITI.
+- Commit: `d1d8517dcfbc0ca7d7bf1c475b6f26faaa82157e`, `fefc75619c0a8472b9c8b97257c212fdb6951dab`.
