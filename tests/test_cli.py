@@ -712,4 +712,44 @@ def test_runtime_shadow_cycle_cli_command_is_registered():
     source = source_path.read_text(encoding="utf-8")
     assert 'sub.add_parser("runtime-shadow-cycle"' in source
     assert "def cmd_runtime_shadow_cycle" in source
-    assert "run_runtime_shadow_cycle(symbol=args.symbol" in source
+    assert "runtime_shadow_runner_cli" in source
+    assert "--event-calendar-json" in source
+    assert "--portfolio-snapshot-json" in source
+    assert "--portfolio-stress-json" in source
+    assert "--candidate-risk-inputs-json" in source
+
+
+
+def test_runtime_shadow_runner_cli_strictly_loads_local_snapshot_contracts(tmp_path):
+    import json
+    import pytest
+    from market_intelligence.runtime_shadow_runner_cli import _load_runtime_json
+
+    calendar=tmp_path/"calendar.json"
+    calendar.write_text(json.dumps({
+        "source":"provider","source_as_of":"2026-11-28T10:00:00Z",
+        "max_source_age_seconds":3600,"complete":True,"events":[]
+    }),encoding="utf-8")
+    assert _load_runtime_json(str(calendar),label="calendar",expected="calendar")["complete"] is True
+    with pytest.raises(ValueError,match="JSON array"):
+        _load_runtime_json(str(calendar),label="rows",expected="list")
+
+
+def test_runtime_shadow_runner_cli_rejects_nonstandard_json_constants(tmp_path):
+    import pytest
+    from market_intelligence.runtime_shadow_runner_cli import _load_runtime_json
+
+    payload=tmp_path/"invalid.json"
+    payload.write_text('{"account_equity": NaN}',encoding="utf-8")
+    with pytest.raises(ValueError,match="non-standard JSON constant"):
+        _load_runtime_json(str(payload),label="portfolio",expected="mapping")
+
+
+def test_runtime_shadow_runner_cli_requires_complete_point_in_time_portfolio_schema():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_runner_cli.py").read_text(encoding="utf-8")
+    assert '{"observed_at","account_equity","positions","limits"}' in source
+    assert '{"observed_at","exposures","scenarios"}' in source
+    assert 'portfolio_observed_at=portfolio_snapshot.get("observed_at")' in source
+    assert 'portfolio_stress_observed_at=portfolio_stress.get("observed_at")' in source
+    assert '"execution_authorized":False' in source
