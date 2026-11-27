@@ -4077,3 +4077,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Trovato crash path nell'outcome tracker: timeframe forecast non mappato poteva generare KeyError nella selezione delle barre future.
 - Ora restituisce esplicitamente UNSUPPORTED_TIMEFRAME e prosegue senza crash.
 - Test regression aggiunto; authored, NOT RUN. Source commit ae88b616a9bb8148dfef47a5003075ef36b22849; test commit 235e96f1099e620ba755254fd378e19f121e6dcf.
+
+
+## A358 — Esposto runtime shadow integrato dalla CLI
+- Aggiunto comando `miat runtime-shadow-cycle --symbol SYMBOL [--timeframes M15,H1,H4,D1] [--as-of ...] [--market-data-root ...] [--output ...]` per invocare direttamente il ciclo multi-timeframe locale già esistente.
+- Output JSON stampato e opzionalmente scritto su file; exit code 0 solo per REVIEW_ONLY_READY, 2 per incomplete/blocked, 1 per errore invocation.
+- Execution/order/live flags rimangono false nel ciclo.
+- Test statico CLI registration authored; NOT RUN.
+- Source commit 74bc4d9084654cbe46a541375968688d2eada6e5; test commit dc4d2c9ab06610a5abac66c9597c0e4134fa8a4a.
