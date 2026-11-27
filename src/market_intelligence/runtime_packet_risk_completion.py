@@ -35,6 +35,11 @@ def run_packet_risk_completion(*, packet_path, snapshot_path, controls_path, arc
     review["workflow_schema"]="packet-risk-completion/0.2.0"
     if review.get("status")!="PASS_FOR_SHADOW_REVIEW" or final_audit.get("status")!="REVIEW_COMPLETE":
         return {**review,"status":"BLOCKED","reason_codes":review.get("reason_codes",[])+["FINAL_COMPLETION_AUDIT_INCOMPLETE"],"workflow_status":"NOT_ARCHIVED"}
-    persisted=persist_review_artifact(archive_dir,review,recorded_at=recorded_at)
+    try:
+        persisted=persist_review_artifact(archive_dir,review,recorded_at=recorded_at)
+    except Exception as exc:
+        return {**review,**base,"status":"BLOCKED","reason_codes":list(review.get("reason_codes",[]))+["REVIEW_ARTIFACT_PERSISTENCE_FAILURE"],"error_type":type(exc).__name__,"workflow_status":"ARCHIVE_FAILED"}
     verification=verify_review_artifact(persisted["path"]) if persisted.get("path") else {"status":"INVALID"}
-    return {**review,"artifact_persistence":persisted,"artifact_verification":verification,"workflow_status":"REVIEW_ARCHIVED_AND_VERIFIED" if verification.get("status")=="VALID" else "ARCHIVE_VERIFICATION_FAILED",**base}
+    if verification.get("status")!="VALID":
+        return {**review,**base,"status":"BLOCKED","reason_codes":list(review.get("reason_codes",[]))+["REVIEW_ARTIFACT_VERIFICATION_FAILURE"],"artifact_persistence":persisted,"artifact_verification":verification,"workflow_status":"ARCHIVE_VERIFICATION_FAILED"}
+    return {**review,"artifact_persistence":persisted,"artifact_verification":verification,"workflow_status":"REVIEW_ARCHIVED_AND_VERIFIED",**base}
