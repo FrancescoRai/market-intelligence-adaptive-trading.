@@ -39,7 +39,10 @@ def build_embedding_index(records, *, model, endpoint="http://127.0.0.1:11434/ap
     return {"status":"INDEXED","record_count":len(items),"skipped_count":skipped,"index_hash":payload["index_hash"],"index_path":str(target)}
 
 def retrieve_semantic(query, *, index_path, model, endpoint="http://127.0.0.1:11434/api/embed", limit=8, timeout=60):
-    index=json.loads(Path(index_path).read_text(encoding="utf-8"));
+    index=json.loads(Path(index_path).read_text(encoding="utf-8"))
+    claimed=index.get("index_hash"); canonical={k:v for k,v in index.items() if k!="index_hash"}
+    actual=hashlib.sha256(json.dumps(canonical,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    if claimed!=actual: return {"status":"BLOCKED","reason":"INDEX_HASH_MISMATCH","items":[]}
     if index.get("embedding_model")!=model: return {"status":"BLOCKED","reason":"EMBEDDING_MODEL_MISMATCH","items":[]}
     q=embed_local(query,model=model,endpoint=endpoint,timeout=timeout);scored=[]
     for item in index.get("records",[]):
