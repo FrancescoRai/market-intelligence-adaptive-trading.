@@ -17,13 +17,22 @@ def _reject_json_constant(value):
     raise ValueError(f"non-standard JSON constant is not accepted: {value}")
 
 
+def _reject_duplicate_json_keys(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key is not accepted: {key}")
+        result[key]=value
+    return result
+
+
 def _load_runtime_json(path, *, label, expected):
     if not path:
         return None
     target=Path(path).expanduser()
     try:
         with target.open("r",encoding="utf-8") as handle:
-            value=json.load(handle,parse_constant=_reject_json_constant)
+            value=json.load(handle,parse_constant=_reject_json_constant,object_pairs_hook=_reject_duplicate_json_keys)
     except (OSError,UnicodeError,json.JSONDecodeError,ValueError) as exc:
         raise ValueError(f"{label} input cannot be read as strict JSON: {type(exc).__name__}: {exc}") from exc
     if expected=="mapping" and not isinstance(value,dict):
@@ -72,7 +81,6 @@ def main(argv=None):
             if missing:
                 raise ValueError("portfolio stress snapshot missing required fields: "+", ".join(missing))
 
-        tfs=tfs
         data_root=Path(a.market_data_root).expanduser() if a.market_data_root else None
         packet=run_runtime_shadow_cycle(
             symbol=a.symbol,timeframes=tfs,as_of=cutoff,market_data_root=data_root,
@@ -89,7 +97,10 @@ def main(argv=None):
         )
         out=Path(a.output).expanduser() if a.output else settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(a.symbol)/"latest-review.json"
         out.parent.mkdir(parents=True,exist_ok=True)
-        out.write_text(json.dumps(packet,indent=2,sort_keys=True,ensure_ascii=False,allow_nan=False)+"\n",encoding="utf-8")
+        serialized=json.dumps(packet,indent=2,sort_keys=True,ensure_ascii=False,allow_nan=False)+"\n"
+        temporary=out.with_suffix(out.suffix+".tmp")
+        temporary.write_text(serialized,encoding="utf-8")
+        temporary.replace(out)
         print(json.dumps({"status":packet.get("status"),"instrument":packet.get("instrument"),"as_of":packet.get("as_of"),"packet_hash":packet.get("packet_hash"),"packet_path":str(out),"candidate_admission":packet.get("cycle_gate_summary",{}).get("candidate_admission"),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
         return 0 if packet.get("status")=="REVIEW_ONLY_READY" else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
