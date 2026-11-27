@@ -39,3 +39,12 @@ def test_gate_advisory_coverage_counts():
     assert s['advisory_coverage']['forecast_count']==4
     assert s['advisory_coverage']['scenario_lifecycle_states']['AWAITING_TRIGGER']==1
     assert s['execution_authorized'] is False
+
+
+def test_runtime_cycle_wires_descriptive_scenario_ranking_into_packet():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    assert 'rank_conditional_scenarios' in source
+    assert 'scenario_ranking=rank_conditional_scenarios' in source
+    assert '"scenario_ranking":scenario_ranking' in source
+    assert 'execution_authorized':False in source or 'execution_authorized":False' in source
