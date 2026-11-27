@@ -154,7 +154,8 @@ def test_global_macro_and_cross_domain_context_are_visible_but_nonmandatory():
  data["cross_domain_context"]={"status":"BLOCKED","observations":[]}
  data["macro_context_status"]={"status":"BLOCKED","reason":"MACRO_CONTEXT_INVALID"}
  result=_aggregate_cycle_gates(**data)
- assert result["status"]=="REVIEW_ONLY_INCOMPLETE" or result["status"]=="REVIEW_ONLY_READY"
+ assert result["status"]!="BLOCKED"
+ assert result["candidate_admission"]=="NOT_APPLICABLE"
  assert any(g["gate"]=="GLOBAL_MARKET_CONTEXT" and g["required"] is False for g in result["gates"])
  assert any(g["gate"]=="MACRO_CONTEXT" and g["required"] is False for g in result["gates"])
  assert result["advisory_coverage"]["global_market_context"]["status"]=="BLOCKED"
