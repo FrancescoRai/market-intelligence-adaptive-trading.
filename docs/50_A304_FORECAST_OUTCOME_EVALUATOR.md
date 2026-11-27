@@ -19,3 +19,10 @@ Nuovo `forecast_outcome_evaluator.py`:
 - Test e runtime non eseguiti.
 
 Commit codice: `8f5d2bebb84fbce6b9c216b1a55577847ba83728`.
+
+
+## 2026-11-27 — Explicit outcome persistence bridge
+- Evaluator now exposes `persist_evaluated_outcomes(candidates=...)` to persist only caller-selected review candidates into the append-only Forecast Ledger.
+- Persistence validates via existing ledger schema and immutable write semantics; no automatic persistence during evaluation.
+- Regression tests for explicit persistence and incomplete candidate rejection authored (not run).
+- Commits: source 1842f9f5edda50be53940a76993257b3bba4913d; tests 24936b4061bebf3832abdcb2566fb628f1b54fc3.
