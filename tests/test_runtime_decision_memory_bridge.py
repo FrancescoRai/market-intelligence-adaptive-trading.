@@ -211,3 +211,21 @@ def test_gate_blocked_market_candidate_is_persisted_as_defer_with_original_conte
         assert record["scenario_refs"]==[{"scenario_id":"SC-original","status":"NOT_ADMITTED_GATE_BLOCKED","timeframe":"H1"}]
         assert record["admission_assessment"]["blockers"]==["PORTFOLIO_RISK"]
         assert record["risk_assessment"]["status"]=="ASSESSED"
+
+
+def test_decision_memory_links_only_persisted_forecast_ledger_records(tmp_path):
+    from market_intelligence.forecast_record_builder import draft_forecast_record
+    from market_intelligence.forecast_ledger import record_forecast
+    cutoff="2026-11-28T12:00:00Z"
+    scenario={"scenario_id":"SC-ledger","hypothesis":"BULLISH","statement":"Close above target","trigger":"close above 1.1","invalidation":"close below 1.0"}
+    evaluation={"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":1.12}
+    record=draft_forecast_record(instrument="EURUSD",timeframe="H1",model_version="miats-review/1",scenario=scenario,information_cutoff=cutoff,issued_at=cutoff,horizon_start_at=cutoff,horizon_end_at="2026-11-28T13:00:00Z",evaluation=evaluation,evidence_graph={"as_of":cutoff,"nodes":[{"node_id":"ev-ledger","available_at":"2026-11-28T11:59:00Z"}]})
+    forecast_root=tmp_path/"forecast_ledger"
+    record_forecast(forecast_root,record)
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-ledger-link-1","instrument":"EURUSD","selected_scenario_id":"SC-ledger","direction":"BULLISH","rationale":"Reviewed market candidate"}
+    bundle={"bundle_hash":"sb","candidates":[{"scenario_id":"SC-ledger","timeframe":"H1"}]}
+    with TemporaryDirectory() as memory_root:
+        result=persist_shadow_assessment(memory_root,assessment,scenario_bundle=bundle,context={"instrument":"EURUSD","bundle_hash":"ctx"},evidence={"evidence_hash":"ev","conflicts":[]},persisted_forecast_records=[{"forecast_id":record["forecast_id"],"scenario_id":"SC-ledger","timeframe":"H1","record_type":"FORECAST"}],forecast_root=forecast_root)
+        saved=result["record"]
+        assert saved["forecast_refs"]==[{"forecast_id":record["forecast_id"],"timeframe":"H1","scenario_id":"SC-ledger"}]
+        assert saved["decision_type"]=="DEFER"
