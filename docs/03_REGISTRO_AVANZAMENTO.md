@@ -4507,3 +4507,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regressioni statiche: offset equivalenti e cutoff intelligence naive.
 - Commit: `6c95a28b307b20822060a96273cd08ddae396a49`, `4cfb05fdef18e32bb4dd43bbb7584063a4fb6886`.
 - Test NON ESEGUITI; nessuna runtime validation.
+
+
+## 2026-11-27 — Runtime Shadow Risk Gate fail-closed consolidation
+- Rafforzato il gate aggregato del ciclo shadow: quando la decisione è `TRADE_CANDIDATE`, la gate `CANDIDATE_RISK` è ora **BLOCKED** per qualsiasi esito risk review diverso da `PASS_FOR_SHADOW_REVIEW`. Gli esiti assenti, non eseguiti o incompleti non vengono più presentati come semplice incompletezza operativa per un candidato.
+- Il dettaglio conserva status originale e reason codes della risk review. La pass condition è esclusivamente shadow-review e non abilita ordini o trading.
+- Aggiunte regressioni per esito risk review non PASS e per il caso PASS_FOR_SHADOW_REVIEW.
+- Test scritti ma **non eseguiti**, per la direttiva PC-validation.
+- File: `src/market_intelligence/runtime_shadow_cycle.py`, `tests/test_runtime_shadow_cycle.py`, registro.
+- Verifica runtime/backtest/MT5: non eseguita.
