@@ -147,6 +147,8 @@ def persist_shadow_assessment(
     forecasts: dict | None = None,
     risk_review: dict | None = None,
     methodology_evidence: list | None = None,
+    persisted_forecast_records: list | None = None,
+    forecast_root: str | Path | None = None,
 ):
     if not all(isinstance(x, dict) for x in (assessment, scenario_bundle, context, evidence)):
         raise ValueError("all inputs must be objects")
@@ -199,6 +201,14 @@ def persist_shadow_assessment(
     # cutoff-validated analysis references; never create typed ledger references
     # that Decision Memory would attempt to dereference as persisted forecasts.
     forecast_refs = []
+    for persisted in persisted_forecast_records if isinstance(persisted_forecast_records,list) else []:
+        if not isinstance(persisted,dict) or persisted.get("record_type")!="FORECAST":
+            continue
+        if persisted.get("scenario_id")!=selected or persisted.get("timeframe")!=timeframe:
+            continue
+        forecast_id=persisted.get("forecast_id")
+        if isinstance(forecast_id,str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",forecast_id):
+            forecast_refs.append({"forecast_id":forecast_id,"timeframe":timeframe,"scenario_id":selected})
     analysis_refs = []
     if selected and isinstance(selected_candidate, dict) and isinstance(forecasts, dict):
         timeframe = selected_candidate.get("timeframe")
@@ -346,8 +356,8 @@ def persist_shadow_assessment(
         ],
     }
     try:
-        path = record_decision(root, record)
-        saved = load_decision(root, decision_id)
+        path = record_decision(root, record, forecast_root=forecast_root)
+        saved = load_decision(root, decision_id, forecast_root=forecast_root)
         return {
             "status": "RECORDED_AND_READ_BACK",
             "decision_id": saved["decision_id"],
@@ -359,7 +369,7 @@ def persist_shadow_assessment(
     except DecisionMemoryConflict:
         # Append-only memory must never rewrite an earlier assessment when a
         # replay produces a different risk observation for the same decision ID.
-        saved = load_decision(root, decision_id)
+        saved = load_decision(root, decision_id, forecast_root=forecast_root)
         return {
             "status": "IMMUTABLE_RECORD_CONFLICT",
             "decision_id": saved["decision_id"],
