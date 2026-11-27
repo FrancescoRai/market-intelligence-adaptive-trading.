@@ -1,5 +1,6 @@
 """Scenario monitoring dashboard composition over frozen evaluations."""
 from __future__ import annotations
+import hashlib, json
 from .scenario_lifecycle import project_scenario_lifecycle
 
 SCHEMA="scenario-monitoring-summary/0.1.0"
@@ -20,7 +21,7 @@ def build_scenario_monitoring_summary(evaluations, *, as_of):
             aggregate["state_counts"][state]=aggregate["state_counts"].get(state,0)+count
     body={"schema_version":SCHEMA,"as_of":projection.get("as_of"),"scenario_count":projection.get("count"),
       "state_counts":counts,"instrument_rollups":[{"instrument":key,**value} for key,value in sorted(instrument_rollups.items())],
-      "alerts":alerts,"projection_hash":projection.get("projection_hash") or projection.get("hash"),
+      "alerts":alerts,"projection_hash":hashlib.sha256(json.dumps(projection,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest(),
       "status":"MONITORING_ONLY","limitations":["Summary derives from supplied frozen evaluations; it does not refresh market evidence.","Alert severity is operational labeling, not directional or trading advice.","No automatic scenario mutation or execution."],
       "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     return body
