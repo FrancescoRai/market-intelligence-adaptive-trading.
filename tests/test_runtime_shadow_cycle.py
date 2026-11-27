@@ -327,3 +327,25 @@ def test_runtime_normalizes_timeframe_names_before_duplicate_check():
     assert 'timeframes=tuple(tf.strip().upper() for tf in timeframes)' in source
     assert 'duplicate timeframes are not allowed after normalization' in source
     assert 'inspect_bar_timestamps(frame["time"].tolist())' in source
+
+
+def test_macro_context_loader_excludes_future_artifacts(monkeypatch,tmp_path):
+    import json
+    from market_intelligence.runtime_shadow_cycle import _load_optional_macro_evidence_graph
+    from market_intelligence.settings import settings
+    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    folder=tmp_path/"macro";folder.mkdir()
+    (folder/"macro_context.json").write_text(json.dumps({"as_of":"2026-11-28T13:00:00Z","status":"AVAILABLE"}),encoding="utf-8")
+    status,graph=_load_optional_macro_evidence_graph(as_of="2026-11-28T12:00:00Z")
+    assert status["status"]=="NOT_AVAILABLE"
+    assert status["reason"]=="MACRO_CONTEXT_CUTOFF_AFTER_RUNTIME_CUTOFF"
+    assert graph is None
+
+
+def test_macro_context_loader_reports_missing_artifact(monkeypatch,tmp_path):
+    from market_intelligence.runtime_shadow_cycle import _load_optional_macro_evidence_graph
+    from market_intelligence.settings import settings
+    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    status,graph=_load_optional_macro_evidence_graph(as_of="2026-11-28T12:00:00Z")
+    assert status["status"]=="NOT_AVAILABLE"
+    assert graph is None
