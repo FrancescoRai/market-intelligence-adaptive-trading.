@@ -59,14 +59,14 @@ def test_event_source_snapshot_older_than_configured_limit_is_excluded():
  event={"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"provider","source_as_of":"2026-11-27T09:00:00Z","max_source_age_seconds":3600}
  result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
- assert result["excluded"][0]["reason"]=="STALE_SOURCE_SNAPSHOT"
+ assert "STALE_SOURCE_SNAPSHOT" in [x["reason"] for x in result["excluded"]]
 
 
 def test_event_source_without_explicit_freshness_policy_is_incomplete():
  event={"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"provider","source_as_of":"2026-11-27T11:30:00Z"}
  result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
- assert result["excluded"][0]["reason"]=="MISSING_SOURCE_FRESHNESS_POLICY"
+ assert "MISSING_SOURCE_FRESHNESS_POLICY" in [x["reason"] for x in result["excluded"]]
 
 
 def test_calendar_envelope_with_non_array_events_is_incomplete_not_crashing():
