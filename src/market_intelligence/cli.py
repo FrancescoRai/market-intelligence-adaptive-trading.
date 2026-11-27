@@ -2279,6 +2279,27 @@ def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
         return 1
 
 
+
+
+def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
+    """Run isolated review-only cycles for a configured symbol batch."""
+    from .multi_symbol_shadow_batch import run_batch, persist_batch
+    try:
+        settings.ensure_directories()
+        symbols=[item.strip() for item in args.symbols.split(",") if item.strip()]
+        timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
+        batch=run_batch(symbols=symbols,cycle_runner=__import__("market_intelligence.runtime_shadow_cycle",fromlist=["run_runtime_shadow_cycle"]).run_runtime_shadow_cycle,timeframes=timeframes,as_of=args.as_of,runner_kwargs={"market_data_root":args.market_data_root} if args.market_data_root else None)
+        target=Path(args.output) if args.output else settings.data_dir/"runtime_shadow_batch"/(batch["batch_hash"]+".json")
+        persisted=persist_batch(batch,target.parent)
+        if args.output and target.name!=persisted.name:
+            target.write_text(json.dumps(batch,indent=2,ensure_ascii=False,allow_nan=False)+"\\n",encoding="utf-8")
+        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
+        return 0 if batch["summary"]["failed"]==0 else 2
+    except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False),file=sys.stderr)
+        return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2312,6 +2333,13 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--market-data-root", default=None, help="Override directory OHLC Parquet")
     shadow.add_argument("--output", default=None, help="Salva copia del report JSON")
     shadow.set_defaults(func=cmd_runtime_shadow_cycle)
+    shadow_batch = sub.add_parser("runtime-shadow-batch", help="Cicli review-only isolati per più simboli")
+    shadow_batch.add_argument("--symbols", required=True, help="Lista CSV simboli")
+    shadow_batch.add_argument("--timeframes", default="M15,H1,H4,D1")
+    shadow_batch.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
+    shadow_batch.add_argument("--market-data-root", default=None, help="Override directory OHLC per-symbol; usarlo solo per fixture singolo simbolo")
+    shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per batch hash")
+    shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)

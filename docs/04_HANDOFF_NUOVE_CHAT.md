@@ -3974,3 +3974,7 @@ HEAD `18a4cedd57cf4e7e4b65e84c4b9ce38db06eeb67`. Riparati `offline_intelligence_
 ## Ripresa A362 — 27 novembre 2026
 
 Nuovo modulo `multi_symbol_shadow_batch.py` per comporre cicli review-only per lista simboli, isolando errori e conservando hash/persistenza immutabile del report batch. Test deterministici aggiunti ma NON eseguiti. Prossimo passo concreto: wiring CLI multi-symbol, quindi compile/test baseline Windows e chiusura dei blocker reali. Non abilita ordini.
+
+
+## A362 — CLI batch collegata
+Comando `python -m market_intelligence runtime-shadow-batch --symbols XAUUSD,NAS100` (timeframes default M15,H1,H4,D1) ora orchestra review-only multi-symbol, salva report content-addressed e ritorna exit status 2 se uno o più cicli falliscono. Test CLI authored, NOT RUN.

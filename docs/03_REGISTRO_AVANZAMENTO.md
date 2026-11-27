@@ -4109,3 +4109,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Fixture test per failure isolation, validazione input, persistenza idempotente e tamper detection.
 - Test non eseguiti (repository remoto, runtime locale non disponibile in questa sessione). Nessun ordine/live autorizzato.
 - Doc: `docs/362_A362_MULTI_SYMBOL_SHADOW_BATCH.md`.
+
+
+## A362 — CLI wiring multi-symbol batch
+- Collegato `runtime-shadow-batch` alla CLI: parsing lista simboli/timeframe, cutoff, chiamata ciclo shadow, report persistito per hash e status di errore per batch con failure.
+- Test parser wiring aggiunto ma non eseguito. La modalità batch resta review-only e non invia ordini.
