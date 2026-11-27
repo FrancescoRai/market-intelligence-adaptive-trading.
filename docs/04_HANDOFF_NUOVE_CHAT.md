@@ -4017,3 +4017,7 @@ Runtime gate summary con telemetria advisory separata: scenario candidates, life
 
 ## A366
 Scenario lifecycle engine aggiornato a 0.3.0 con deduplicazione barre, validazione close e semantics post-trigger; test aggiunti (non eseguiti).
+
+
+## A367
+Orchestrazione lifecycle bundle: scenario per scenario e timeframe, hash aggregato e non-esecuzione. Test non eseguiti.

@@ -4159,3 +4159,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A366 — Scenario lifecycle robustness
 - Corretto il lifecycle: trigger bar esclusa dai controlli post-trigger; deduplicazione timestamp; close invalidi/non finiti ignorati; expiry applicata alle barre successive al trigger. Test aggiunti, non eseguiti.
+
+
+### A367 — Scenario lifecycle bundle orchestration
+- Evaluazione bundle scenario per timeframe, isolamento errori, bundle hashato review-only. Test aggiunti, non eseguiti.

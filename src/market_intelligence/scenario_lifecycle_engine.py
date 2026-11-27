@@ -55,3 +55,19 @@ def evaluate_scenario_lifecycle(scenario,closed_bars,*,as_of):
     events=[e for e in (trigger_event,invalid_event) if e]
     payload={"schema_version":"scenario-lifecycle/0.3.0","scenario_id":scenario.get("scenario_id"),"instrument":scenario.get("instrument"),"as_of":cutoff.isoformat(),"status":state,"trigger_condition":trigger_condition,"trigger_level":trigger.get("level"),"invalidation_rule":invalidation,"expiry_rule":expiry,"trigger_observed_at":trigger_event.get("occurred_at") if trigger_event else None,"trigger_observed_close":trigger_event.get("close") if trigger_event else None,"invalidation_observed_at":invalid_event.get("occurred_at") if invalid_event else None,"eligible_closed_bar_count":len(eligible),"deduplicated_bar_count":len(eligible),"lifecycle_events":events,"limitations":["Only supplied closed bars at or before cutoff are evaluated.","Trigger bar is excluded from post-trigger expiry and invalidation checks.","Invalidation and expiry are evaluated only where explicit supported rules are supplied.","Lifecycle state does not authorize execution or simulate intrabar fills."]}
     payload["lifecycle_hash"]=_hash(payload);return payload
+
+def evaluate_scenario_bundle_lifecycle(bundle,closed_bars_by_timeframe,*,as_of):
+    """Evaluate conditional candidates against per-timeframe closed-bar streams."""
+    if not isinstance(bundle,dict) or bundle.get("schema_version")!="conditional-scenarios/0.1.0": raise ValueError("scenario bundle schema mismatch")
+    if not isinstance(closed_bars_by_timeframe,dict): raise ValueError("bars map must be an object")
+    cutoff=_utc(as_of);results=[]
+    for candidate in bundle.get("candidates",[]):
+        if not isinstance(candidate,dict) or candidate.get("status")!="CONDITIONAL_ONLY": continue
+        tf=candidate.get("timeframe")
+        try:
+            outcome=evaluate_scenario_lifecycle(candidate,closed_bars_by_timeframe.get(tf,[]),as_of=cutoff.isoformat())
+            results.append({"scenario_id":candidate.get("scenario_id"),"timeframe":tf,"outcome":outcome})
+        except Exception as exc:
+            results.append({"scenario_id":candidate.get("scenario_id"),"timeframe":tf,"status":"ERROR","error_type":type(exc).__name__})
+    payload={"schema_version":"scenario-lifecycle-bundle/0.1.0","as_of":cutoff.isoformat(),"scenario_bundle_hash":bundle.get("bundle_hash"),"candidate_count":len(bundle.get("candidates",[])),"evaluated_count":sum("outcome" in x for x in results),"error_count":sum(x.get("status")=="ERROR" for x in results),"results":results,"execution_authorized":False,"order_submission_allowed":False}
+    payload["bundle_hash"]=_hash(payload);return payload

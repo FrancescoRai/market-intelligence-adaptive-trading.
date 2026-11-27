@@ -28,3 +28,16 @@ def test_invalid_close_is_not_trigger():
  bars=[{"time":"2026-01-01T00:00:00Z","close":"NaN"}]
  r=evaluate_scenario_lifecycle(s,bars,as_of="2026-01-01T00:00:00Z")
  assert r["status"]=="AWAITING_TRIGGER"
+
+def test_bundle_lifecycle_evaluates_candidates_by_timeframe():
+ from market_intelligence.scenario_lifecycle_engine import evaluate_scenario_bundle_lifecycle
+ bundle={"schema_version":"conditional-scenarios/0.1.0","bundle_hash":"b","candidates":[{"scenario_id":"a","timeframe":"M15","status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10}}]}
+ r=evaluate_scenario_bundle_lifecycle(bundle,{"M15":[{"time":"2026-01-01T00:00:00Z","close":11}]},as_of="2026-01-01T00:00:00Z")
+ assert r["evaluated_count"]==1 and r["results"][0]["outcome"]["status"]=="CONDITION_MET"
+ assert r["execution_authorized"] is False
+
+def test_bundle_lifecycle_missing_timeframe_awaits():
+ from market_intelligence.scenario_lifecycle_engine import evaluate_scenario_bundle_lifecycle
+ bundle={"schema_version":"conditional-scenarios/0.1.0","candidates":[{"scenario_id":"a","timeframe":"H1","status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10}}]}
+ r=evaluate_scenario_bundle_lifecycle(bundle,{},as_of="2026-01-01T00:00:00Z")
+ assert r["results"][0]["outcome"]["status"]=="AWAITING_TRIGGER"
