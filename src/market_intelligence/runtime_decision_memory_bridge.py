@@ -8,6 +8,64 @@ from pathlib import Path
 from .decision_memory import record_decision, load_decision, DecisionMemoryConflict
 
 
+
+def _persistable_methodology_evidence(records, *, decision_id, cutoff):
+    """Retain source-grounded methodology evidence that was available by decision time."""
+    if not isinstance(records, list):
+        return []
+    try:
+        cutoff_time = datetime.fromisoformat(str(cutoff).replace("Z", "+00:00"))
+        if cutoff_time.tzinfo is None or cutoff_time.utcoffset() is None:
+            return []
+        cutoff_time = cutoff_time.astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return []
+
+    allowed_fields = (
+        "methodology", "type", "source", "source_group", "source_type",
+        "bias", "strength", "document_id", "page_start", "page_end",
+        "source_quote_hash", "description",
+    )
+    refs = []
+    seen = set()
+    for item in records:
+        if not isinstance(item, dict):
+            continue
+        evidence_id = item.get("evidence_id")
+        if not isinstance(evidence_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", evidence_id):
+            continue
+        if evidence_id in seen:
+            continue
+        try:
+            available = datetime.fromisoformat(str(item.get("available_at")).replace("Z", "+00:00"))
+            if available.tzinfo is None or available.utcoffset() is None:
+                continue
+            available = available.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        if available > cutoff_time:
+            continue
+        reference = {
+            "ref_id": evidence_id,
+            "evidence_id": evidence_id,
+            "decision_id": decision_id,
+            "available_at": available.isoformat().replace("+00:00", "Z"),
+        }
+        for field in allowed_fields:
+            value = item.get(field)
+            if value is None or isinstance(value, (str, int, bool)):
+                if value is not None:
+                    reference[field] = value
+            elif isinstance(value, float) and math.isfinite(value):
+                reference[field] = value
+        try:
+            json.dumps(reference, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        except (TypeError, ValueError):
+            continue
+        refs.append(reference)
+        seen.add(evidence_id)
+    return refs
+
 def _risk_observation(risk_review, market_classification):
     if not isinstance(risk_review, dict):
         return {
@@ -72,6 +130,7 @@ def persist_shadow_assessment(
     evidence: dict,
     forecasts: dict | None = None,
     risk_review: dict | None = None,
+    methodology_evidence: list | None = None,
 ):
     if not all(isinstance(x, dict) for x in (assessment, scenario_bundle, context, evidence)):
         raise ValueError("all inputs must be objects")
@@ -187,7 +246,7 @@ def persist_shadow_assessment(
         "scenario_refs": scenario_refs,
         "forecast_refs": forecast_refs,
         "analysis_refs": [],
-        "evidence_refs": [],
+        "evidence_refs": _persistable_methodology_evidence(methodology_evidence, decision_id=decision_id, cutoff=cutoff),
         "disagreements": {
             "evidence_conflicts": evidence.get("conflicts", []),
             "blockers": assessment.get("blockers", []),
