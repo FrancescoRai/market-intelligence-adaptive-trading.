@@ -1,0 +1,2 @@
+# A386 — Shadow Abstention Guard
+The guard applies fail-closed review conditions to a preliminary shadow decision. For candidate decisions, missing ranked selection, low descriptive ranking score (<25), direction mismatch, blocked quality/freshness/event risk, or unavailable lifecycle metadata cause suppression to DEFER. Existing non-candidate classifications are retained while abstention reasons remain diagnostic. No execution permission is created. Tests are authored, not run.
