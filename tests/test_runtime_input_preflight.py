@@ -17,3 +17,11 @@ def test_boolean_ohlc_values_block():
  f=frame();f.loc[0,'open']=True
  result=inspect_runtime_bars({'H1':f},as_of='2026-01-01T02:00:00Z',required_timeframes=['H1'])
  assert 'H1:BOOLEAN_PRICE:open' in result['blockers']
+
+
+def test_timezone_naive_bar_timestamps_block_before_utc_coercion():
+ f=frame()
+ f["time"]=pd.to_datetime(["2026-01-01 00:00:00","2026-01-01 01:00:00"])
+ result=inspect_runtime_bars({"H1":f},as_of="2026-01-01T02:00:00Z",required_timeframes=["H1"])
+ assert result["status"]=="BLOCKED"
+ assert "H1:TIMEZONE_MISSING" in result["blockers"]
