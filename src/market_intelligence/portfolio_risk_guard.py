@@ -1,0 +1,36 @@
+"""Portfolio risk guard over caller-supplied position and account snapshots.
+
+Fail-closed review-only limits. No broker interaction or execution actions.
+"""
+from __future__ import annotations
+import hashlib,json,math
+def _hash(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+def evaluate_portfolio_risk(*,positions,account_equity,as_of,limits):
+ try:eq=float(account_equity)
+ except (TypeError,ValueError):eq=float("nan")
+ blockers=[];warnings=[];parsed=[];gross=net=0.0;symbol_gross={}
+ if not math.isfinite(eq) or eq<=0:blockers.append("INVALID_EQUITY")
+ if not isinstance(positions,list):blockers.append("POSITIONS_NOT_LIST");positions=[]
+ for i,p in enumerate(positions):
+  try:
+   symbol=str(p["symbol"]).upper();notional=float(p["signed_notional_account_currency"]);risk=float(p["risk_amount_account_currency"])
+   if not all(math.isfinite(v) for v in (notional,risk)) or risk<0:raise ValueError()
+   parsed.append({"symbol":symbol,"signed_notional":notional,"risk_amount":risk})
+   gross+=abs(notional);net+=notional;symbol_gross[symbol]=symbol_gross.get(symbol,0)+abs(notional)
+  except Exception:blockers.append("INVALID_POSITION:"+str(i))
+ max_gross=limits.get("max_gross_notional_equity_multiple");max_net=limits.get("max_net_notional_equity_multiple");max_risk=limits.get("max_open_risk_equity_fraction");max_symbol=limits.get("max_symbol_gross_equity_multiple")
+ for key,value in [("max_gross_notional_equity_multiple",max_gross),("max_net_notional_equity_multiple",max_net),("max_open_risk_equity_fraction",max_risk),("max_symbol_gross_equity_multiple",max_symbol)]:
+  if value is not None:
+   try:v=float(value)
+   except Exception:v=float("nan")
+   if not math.isfinite(v) or v<0:blockers.append("INVALID_LIMIT:"+key)
+ totalrisk=sum(x["risk_amount"] for x in parsed)
+ if eq>0:
+  if max_gross is not None and gross/eq>float(max_gross):blockers.append("GROSS_EXPOSURE_LIMIT")
+  if max_net is not None and abs(net)/eq>float(max_net):blockers.append("NET_EXPOSURE_LIMIT")
+  if max_risk is not None and totalrisk/eq>float(max_risk):blockers.append("OPEN_RISK_LIMIT")
+  if max_symbol is not None:
+   for sym,amt in symbol_gross.items():
+    if amt/eq>float(max_symbol):blockers.append("SYMBOL_EXPOSURE_LIMIT:"+sym)
+ result={"schema_version":"portfolio-risk-guard/0.1.0","as_of":as_of,"status":"BLOCKED" if blockers else "PASS","blockers":sorted(set(blockers)),"warnings":warnings,"equity":eq if math.isfinite(eq) else None,"gross_notional":gross,"net_notional":net,"gross_equity_multiple":gross/eq if eq>0 else None,"net_equity_multiple":net/eq if eq>0 else None,"open_risk":totalrisk,"open_risk_equity_fraction":totalrisk/eq if eq>0 else None,"symbol_gross":symbol_gross,"position_count":len(parsed),"limits":limits,"limitations":["Caller must supply reliable, reconciled positions and account values.","Notional and risk must already be converted to account currency.","No correlation aggregation, liquidity, margin, gap risk or execution costs included.","This guard does not size, open, close or modify positions."],"execution_authorized":False}
+ result["guard_hash"]=_hash(result);return result
