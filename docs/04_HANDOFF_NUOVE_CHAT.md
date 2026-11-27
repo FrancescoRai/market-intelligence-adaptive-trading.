@@ -3911,3 +3911,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A349 — Conflict-aware evidence gate
 - Mixed directional evidence now yields REVIEW_ONLY_INCOMPLETE instead of a hard block; conflicts are normal market context, not data integrity failure. Regression expectations updated; tests not executed. Doc docs/349_CONFLICT_AWARE_EVIDENCE_GATE.md.
+
+
+## Handoff A350
+Portfolio stress simulation was hardened (schema 0.2.0): empty/invalid inputs, malformed/nonfinite exposures/shocks and duplicate scenario IDs BLOCKED; coverage gaps INCOMPLETE; full coverage PASS. Regression tests authored but NOT RUN. Continue integration contract review and local smoke-tests when runtime access exists. Live/order flags remain false.
