@@ -157,7 +157,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     regime_label=vision.get("dominant_regime_label",vision.get("regime_label"))
     scenario_regime_cohorts=summarize_regime_cohorts(scenario_outcome_attribution,regime_by_timeframe={tf:regime_label for tf in timeframes})
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
-    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
+    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts)
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
     portfolio_stress=stress_portfolio(portfolio_stress_exposures or [],portfolio_stress_scenarios or [],as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
