@@ -3919,3 +3919,9 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Documento `docs/333_GATE_HARDENING_FRESHNESS_PORTFOLIO_RISK.md`.
 - Commit source/test/doc: 9dcd9f0d, fead6f4f, 39c41d8f, 2fae2d0f, 41ac073e.
 - Limite: componenti ancora non collegati/verificati end-to-end; test non eseguiti, MT5/runtime non verificato, live trading non autorizzato.
+
+
+## 2026-11-27 — A334 Decision Packet validation hardening
+- Validator A329 incrementato a schema 0.1.1: timezone-aware as_of, probability finita e [0,1] (boolean/NaN/Infinity esclusi), scenario list di oggetti, fail-closed flags execution/live.
+- Test regressione ampliati; test NOT RUN. Doc A334.
+- Validator strutturale non ancora wired end-to-end nel decision lifecycle.
