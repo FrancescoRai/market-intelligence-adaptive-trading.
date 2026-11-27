@@ -3915,3 +3915,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## Handoff A350
 Portfolio stress simulation was hardened (schema 0.2.0): empty/invalid inputs, malformed/nonfinite exposures/shocks and duplicate scenario IDs BLOCKED; coverage gaps INCOMPLETE; full coverage PASS. Regression tests authored but NOT RUN. Continue integration contract review and local smoke-tests when runtime access exists. Live/order flags remain false.
+
+
+## Handoff A351
+Outcome tracker ora considera eleggibili solo future candles completamente chiuse entro cutoff, usando timeframe duration; test authored ma non eseguiti. Continuare con audit causal/data integrity e wiring, poi validazione locale. Execution live remains disabled.
