@@ -9,7 +9,7 @@ from .artifact_lineage import build_lineage_manifest, verify_lineage_manifest
 from .settings import settings
 from .mt5_adapter import _safe_symbol
 from .forecast_outcome_review import review_persisted_forecast_outcomes
-from .global_market_context import build_global_market_context
+from .global_market_context import build_global_market_context\nfrom .cross_domain_relationships import build_cross_domain_relations\nfrom .horizon_coverage import build_horizon_coverage\nfrom .local_reasoner_contract import build_reasoner_request
 
 DEFAULT_HORIZONS = [
     {"horizon": "intraday", "timeframe": "M15", "monitor_conditions": [], "invalidation_conditions": []},
@@ -84,14 +84,14 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
     lineage_path = _persist(data / "offline_lineage" / safe_symbol, lineage["manifest_hash"], lineage)
     outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))
     global_context = build_global_market_context(data / "global_context", as_of=base["as_of"])
-    global_context_path = _persist(data / "global_context_reports" / safe_symbol, global_context["context_hash"], global_context)
+    global_context_path = _persist(data / "global_context_reports" / safe_symbol, global_context["context_hash"], global_context)\n    cross_domain = build_cross_domain_relations(global_context, as_of=base["as_of"])\n    cross_domain_path = _persist(data / "cross_domain_reports" / safe_symbol, cross_domain["hash"], cross_domain)\n    timeframe_status = {tf: {"status": "AVAILABLE", **inventory} for tf, inventory in base.get("parquet_inventory", {}).items()}\n    horizon_coverage = build_horizon_coverage(instrument=symbol, as_of=base["as_of"], timeframe_status=timeframe_status)\n    evidence_ids = {str(node.get("node_id")) for node in graph.get("nodes", []) if isinstance(node, dict) and node.get("node_id")} if isinstance(graph, dict) else set()\n    reasoner_request = build_reasoner_request(instrument=symbol, as_of=base["as_of"], context_packet={"context": context, "global_context": global_context, "cross_domain": cross_domain, "horizon_coverage": horizon_coverage, "thesis": thesis, "scenario_candidates": scenarios, "hypothesis_reasoning": reasoning}, question="Analyze competing market scenarios across monthly, weekly, daily and tactical horizons. Identify relevant macro/intermarket/options evidence, levels, triggers, invalidations, missing data and contradictions. Do not invent probabilities.")
     lineage_ok = _lineage_integrity_passed(checks)
     packet_status = "COMPOSED_REQUIRES_RUNTIME_VALIDATION" if lineage_ok else "BLOCKED_LINEAGE_INTEGRITY"
     packet = {"schema_version": "offline-intelligence-cycle/0.1.3", "instrument": symbol, "as_of": base["as_of"],
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
               "scenarios": scenarios, "thesis": thesis, "outlook": outlook,
               "hypothesis_reasoning": reasoning, "persisted_outcome_review": outcome_review, "global_market_context": global_context,
-              "global_market_context_path": str(global_context_path), "outlook_path": str(outlook_path),
+              "global_market_context_path": str(global_context_path), "cross_domain_relationships": cross_domain,\n              "cross_domain_relationships_path": str(cross_domain_path), "horizon_coverage": horizon_coverage,\n              "local_reasoner_request": reasoner_request, "outlook_path": str(outlook_path),
               "lineage_manifest": lineage, "lineage_path": str(lineage_path),
               "lineage_verification": checks, "lineage_integrity_passed": lineage_ok, "status": packet_status,
               "live_trading_enabled": False, "execution_authorized": False,
