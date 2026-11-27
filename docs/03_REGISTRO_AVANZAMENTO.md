@@ -4523,3 +4523,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Per classificazioni non candidate, portfolio guard e stress restano diagnostici/non bloccanti nel riepilogo, senza alterare la decisione di mercato.
 - Aggiunte regressioni per candidato senza snapshot/stress e per non-candidate che non devono essere bloccati da tali gate.
 - Test non eseguiti. Nessun runtime, backtest, MT5 o trading live.
+
+
+## 2026-11-27 — Scenario selection/lifecycle reconciliation in abstention gate
+- Rafforzato `shadow_abstention_guard.py`: per `TRADE_CANDIDATE` controlla la presenza dell'ID selezionato, la corrispondenza scenario-ranking, score, direzione decisione/ranking/evidenza e disponibilità di una valutazione lifecycle.
+- Il gate interpreta anche il wrapper `outcome.status` del lifecycle bundle; stati INVALIDATED/EXPIRED/ERROR producono abstention. Lifecycle assente o status assente non viene più ignorato per un candidato.
+- L'abstention trasforma il candidato in DEFER, cancella selezione e review richiesta, mantenendo flags execution/order/live false. Le classificazioni non candidate restano non sovrascritte.
+- Regression tests aggiunti per lifecycle mancante, mismatch di direzione e scenario invalidato, oltre alla copertura precedente. Test NON ESEGUITI (direttiva PC-validation).
+- Commit codice: `e61acc1e3e0ae0ce7cad621756ddf2c3783bbe12`; test: `611e03fdba7925286d4c69511d42bbe3423bab27`.
+- Nessun runtime test, backtest, MT5 o trading live eseguito.
