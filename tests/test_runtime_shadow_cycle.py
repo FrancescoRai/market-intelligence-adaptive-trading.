@@ -99,3 +99,35 @@ def test_methodology_attribution_reads_only_persisted_decision_evidence():
     assert 'attribute_decision_methodologies(historical_decisions,methodology_evidence_rows' in source
     assert '"decision_methodology_attribution":decision_methodology_attribution' in source
     assert '_persistable_methodology_evidence(methodology_evidence' in bridge
+
+
+def test_historical_feedback_joins_by_decision_id_not_scenario_id():
+    from market_intelligence.runtime_shadow_cycle import _build_historical_decision_feedback
+    decisions=[
+        {
+            "decision_id":"d1","decision_at":"2026-11-27T10:00:00Z",
+            "decision_type":"DEFER","decision_source_classification":"TRADE_CANDIDATE",
+            "direction":"BULLISH","timeframe":"H1","regime":"TREND",
+            "risk_assessment":{"status":"BLOCKED"},
+            "scenario_refs":[{"scenario_id":"SC-old","status":"SELECTED_CONDITIONAL"}],
+        },
+        {"decision_id":"future","decision_at":"2026-11-27T13:00:00Z","decision_type":"NO_TRADE"},
+    ]
+    attribution={
+        "records":[
+            {"decision_id":"d1","status":"MATURE","horizon_bars":1,"alignment":True},
+            {"decision_id":"d1","status":"IMMATURE","horizon_bars":3,"alignment":None},
+        ],
+        "skipped":[],
+    }
+    result=_build_historical_decision_feedback(decisions,attribution,as_of="2026-11-27T12:00:00Z")
+    assert result["decision_count"]==1
+    row=result["records"][0]
+    assert row["decision_id"]=="d1"
+    assert row["market_classification"]=="TRADE_CANDIDATE"
+    assert row["decision_disposition"]=="DEFER"
+    assert row["risk_assessment_status"]=="BLOCKED"
+    assert row["status"]=="PARTIALLY_MATURE"
+    assert row["mature_observation_count"]==1
+    assert row["immature_observation_count"]==1
+    assert result["match_policy"]=="EXACT_DECISION_ID_TO_FORWARD_BAR_ATTRIBUTION"
