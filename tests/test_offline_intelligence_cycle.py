@@ -5,3 +5,14 @@ def test_outlook_does_not_claim_probability():
     result=build_market_outlook(thesis,[{"horizon":"short","timeframe":"H1"}])
     assert result["horizons"][0]["probability"] is None
     assert result["execution_authorized"] is False
+
+
+from market_intelligence.offline_intelligence_cycle import _lineage_integrity_passed
+
+
+def test_lineage_integrity_requires_all_verification_flags():
+    assert _lineage_integrity_passed({"valid": True, "manifest_hash_valid": True, "files_valid": True})
+    assert not _lineage_integrity_passed({"valid": True, "manifest_hash_valid": True, "files_valid": False})
+    assert not _lineage_integrity_passed({"valid": True, "manifest_hash_valid": False, "files_valid": True})
+    assert not _lineage_integrity_passed({"valid": False, "manifest_hash_valid": True, "files_valid": True})
+    assert not _lineage_integrity_passed(None)
