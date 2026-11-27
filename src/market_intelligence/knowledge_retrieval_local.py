@@ -10,7 +10,7 @@ def retrieve_local_knowledge(query,*,root,limit=12,as_of=None):
  for path in root.rglob("*.json"):
   try:data=json.loads(path.read_text(encoding="utf-8"))
   except Exception:continue
-  candidates=data if isinstance(data,list) else data.get("evidence",data.get("items",data.get("pages",[]))) if isinstance(data,dict) else []
+  candidates=data if isinstance(data,list) else data.get("records",data.get("evidence",data.get("items",data.get("pages",[])))) if isinstance(data,dict) else []
   if not isinstance(candidates,list):continue
   for item in candidates:
    if not isinstance(item,dict):continue
