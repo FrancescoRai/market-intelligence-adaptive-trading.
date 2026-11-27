@@ -332,11 +332,11 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         for reference in historical.get("evidence_refs",[]) if isinstance(historical.get("evidence_refs",[]),list) else []:
             if isinstance(reference,dict):
                 methodology_evidence_rows.append({**reference,"decision_id":historical.get("decision_id")})
-    decision_methodology_attribution=attribute_decision_methodologies(historical_decisions,methodology_evidence_rows,as_of=cutoff)
     memory_history_summary["latest_decisions"]=[{"decision_id":x.get("decision_id"),"decision_at":x.get("decision_at"),"decision_type":x.get("decision_type"),"rationale":x.get("rationale"),"scenario_refs":x.get("scenario_refs",[])} for x in historical_decisions[:10]]
     memory_history_summary["read_only"]=True; memory_history_summary["learning_enabled"]=False; memory_history_summary["execution_authorized"]=False
     decision_outcome_attribution=attribute_shadow_decisions(historical_decisions,bars_by_tf,as_of=cutoff,horizons=(1,3,5))
     decision_outcome_rows=decision_outcome_attribution.get("records",[])
+    decision_methodology_attribution=attribute_decision_methodologies(historical_decisions,methodology_evidence_rows,as_of=cutoff,decision_outcomes=decision_outcome_rows)
     decision_feedback_summary=summarize_decision_feedback(decision_outcome_rows,as_of=cutoff)
     mature_decision_rows=[row for row in decision_outcome_rows if isinstance(row,dict) and row.get("status")=="MATURE"]
     decision_error_taxonomy=classify_batch(mature_decision_rows,as_of=cutoff)
