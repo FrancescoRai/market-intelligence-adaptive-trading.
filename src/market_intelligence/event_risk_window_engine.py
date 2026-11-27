@@ -46,7 +46,13 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         if not isinstance(event_rows,list):
             event_rows=[]
             calendar_complete=False
+        elif calendar_complete is not True:
+            calendar_complete=False
+            excluded_snapshot_reason="CALENDAR_SNAPSHOT_NOT_CONFIRMED_COMPLETE"
+        else:
+            excluded_snapshot_reason=None
     elif isinstance(events,list):
+        excluded_snapshot_reason=None
         event_rows=events
     elif events is None:
         event_rows=[]
@@ -56,8 +62,10 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         calendar_complete=False
 
     rows=[];blockers=[];excluded=[]
+    if isinstance(events,dict) and excluded_snapshot_reason:
+        excluded.append({"reason":excluded_snapshot_reason})
     if not event_rows:
-        if not calendar_source or calendar_source_as_of is None or calendar_source_as_of>cutoff or calendar_complete is False:
+        if not calendar_source or calendar_source_as_of is None or calendar_source_as_of>cutoff or calendar_complete is not True:
             excluded.append({"reason":"EMPTY_CALENDAR_WITHOUT_VALID_SNAPSHOT"})
     elif calendar_source_as_of is not None and calendar_source_as_of>cutoff:
         excluded.append({"reason":"FUTURE_CALENDAR_SOURCE_AS_OF"})
@@ -112,7 +120,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
 
     rows.sort(key=lambda row:row["scheduled_at"])
     incomplete=bool(excluded)
-    explicit_snapshot_valid=bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is not False)
+    explicit_snapshot_valid=bool(calendar_source and calendar_source_as_of and calendar_source_as_of<=cutoff and calendar_complete is True)
     record_provenance_valid=bool(event_rows) and not excluded
     snapshot={
         "source":calendar_source,
