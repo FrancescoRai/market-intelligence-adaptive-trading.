@@ -264,6 +264,8 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     gates=[]; blockers=[]; incomplete=[]
     def add(name,status,required=True,detail=None):
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
+        if not required:
+            return
         if status=="BLOCKED": blockers.append(name)
         elif status not in {"PASS","PASS_WITH_WARNINGS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
 
@@ -348,7 +350,17 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS"
         add("METHODOLOGY_CONFLICTS",mc_status,detail=mc)
 
-    advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
+    macro_context_status=macro_context_status if isinstance(macro_context_status,dict) else {"status":"NOT_AVAILABLE","reason":"NOT_SUPPLIED"}
+    global_market_context=global_market_context if isinstance(global_market_context,dict) else {"status":"NOT_AVAILABLE","coverage":{}}
+    cross_domain_context=cross_domain_context if isinstance(cross_domain_context,dict) else {"status":"NOT_AVAILABLE","observations":[]}
+    global_coverage=global_market_context.get("coverage",{}) if isinstance(global_market_context.get("coverage"),dict) else {}
+    macro_gate_status="PASS" if macro_context_status.get("status")=="AVAILABLE" else "BLOCKED" if macro_context_status.get("status")=="BLOCKED" else "NOT_APPLICABLE"
+    global_gate_status="PASS" if global_market_context.get("status")=="AVAILABLE" else "BLOCKED" if global_market_context.get("status")=="BLOCKED" else "NOT_APPLICABLE"
+    cross_gate_status="PASS" if cross_domain_context.get("status")=="AVAILABLE" else "BLOCKED" if cross_domain_context.get("status")=="BLOCKED" else "NOT_APPLICABLE"
+    add("MACRO_CONTEXT",macro_gate_status,required=False,detail=macro_context_status)
+    add("GLOBAL_MARKET_CONTEXT",global_gate_status,required=False,detail={"status":global_market_context.get("status"),"coverage":global_coverage})
+    add("CROSS_DOMAIN_RELATIONSHIPS",cross_gate_status,required=False,detail={"status":cross_domain_context.get("status"),"relationship_count":len(cross_domain_context.get("observations",[])) if isinstance(cross_domain_context.get("observations"),list) else None})
+    advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"global_market_context":{"status":global_market_context.get("status"),"available_domains":global_coverage.get("available_domains"),"observation_count":global_coverage.get("observation_count"),"stale_observation_count":global_coverage.get("stale_observation_count"),"freshness_unassessed_count":global_coverage.get("freshness_unassessed_count"),"issues":len(global_coverage.get("issues",[])) if isinstance(global_coverage.get("issues"),list) else None},"cross_domain_relationship_count":len(cross_domain_context.get("observations",[])) if isinstance(cross_domain_context.get("observations"),list) else None,"macro_context":{"status":macro_context_status.get("status"),"node_count":macro_context_status.get("node_count"),"age_seconds":macro_context_status.get("age_seconds")},"coverage_notes":[]}
     for item in lifecycle_rows:
         if not isinstance(item,dict):
             state="INVALID_RECORD"
