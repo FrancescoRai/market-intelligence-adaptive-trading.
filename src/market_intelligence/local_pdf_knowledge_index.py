@@ -24,5 +24,6 @@ def build_local_pdf_knowledge_index(*,registry_root,index_path,chunk_chars=1800,
     if end==len(text):break
     start=max(start+1,end-max(0,int(overlap)))
  payload={"schema_version":"local-pdf-evidence-index/0.1.0","registry_root":str(root.resolve()),"document_count":len({r["document_id"] for r in records}),"evidence_count":len(records),"records":records,"warnings":warnings,"limitations":["Text-only index. OCR-needed pages remain absent until OCR is run.","Extracted chunks are unverified and not methodology rules until human/AI-assisted review with source provenance.","This is lexical retrieval support, not semantic understanding or signal generation."]}
- target=Path(index_path);target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+ target=Path(index_path);target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"
+",encoding="utf-8")
  return {"status":"INDEXED","document_count":payload["document_count"],"evidence_count":payload["evidence_count"],"warnings":warnings,"index_path":str(target)}
