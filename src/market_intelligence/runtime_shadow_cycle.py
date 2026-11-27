@@ -57,6 +57,91 @@ def _persist(root, payload, key):
 
 
 
+
+def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of):
+    """Join retrospective observations to immutable decisions by exact decision ID."""
+    cutoff_dt=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
+    if cutoff_dt.tzinfo is None or cutoff_dt.utcoffset() is None:
+        raise ValueError("feedback cutoff must be timezone-aware")
+    cutoff_dt=cutoff_dt.astimezone(timezone.utc)
+
+    rows_by_decision={}
+    for outcome in outcome_attribution.get("records",[]) if isinstance(outcome_attribution,dict) else []:
+        if isinstance(outcome,dict) and outcome.get("decision_id"):
+            rows_by_decision.setdefault(str(outcome["decision_id"]),[]).append(outcome)
+    skipped_by_decision={}
+    for item in outcome_attribution.get("skipped",[]) if isinstance(outcome_attribution,dict) else []:
+        if isinstance(item,dict) and item.get("decision_id"):
+            skipped_by_decision.setdefault(str(item["decision_id"]),[]).append(item.get("reason","OUTCOME_NOT_EVALUABLE"))
+
+    feedback_rows=[]
+    for decision in decisions if isinstance(decisions,list) else []:
+        if not isinstance(decision,dict):
+            continue
+        decision_id=str(decision.get("decision_id",""))
+        try:
+            decision_at=datetime.fromisoformat(str(decision.get("decision_at","")).replace("Z","+00:00"))
+            if decision_at.tzinfo is None or decision_at.utcoffset() is None:
+                continue
+            decision_at=decision_at.astimezone(timezone.utc)
+        except (TypeError,ValueError):
+            continue
+        if decision_at>cutoff_dt:
+            continue
+        outcomes=rows_by_decision.get(decision_id,[])
+        mature=sum(1 for item in outcomes if item.get("status")=="MATURE")
+        immature=sum(1 for item in outcomes if item.get("status")=="IMMATURE")
+        if mature and immature:
+            status="PARTIALLY_MATURE"
+        elif mature:
+            status="OUTCOMES_MATURE"
+        elif immature:
+            status="OUTCOMES_PENDING"
+        elif skipped_by_decision.get(decision_id):
+            status="NOT_EVALUABLE"
+        else:
+            status="NO_OUTCOME_RECORDS"
+        feedback_rows.append({
+            "decision_id":decision_id,
+            "decision_at":decision_at.isoformat(),
+            "market_classification":decision.get("decision_source_classification") or decision.get("decision_type"),
+            "decision_disposition":decision.get("decision_type"),
+            "direction":decision.get("direction"),
+            "timeframe":decision.get("timeframe"),
+            "regime":decision.get("regime"),
+            "risk_assessment_status":decision.get("risk_assessment",{}).get("status") if isinstance(decision.get("risk_assessment"),dict) else "UNKNOWN",
+            "scenario_refs":decision.get("scenario_refs",[]),
+            "mature_observation_count":mature,
+            "immature_observation_count":immature,
+            "outcomes":outcomes,
+            "reason_codes":sorted(set(str(x) for x in skipped_by_decision.get(decision_id,[]) if x)),
+            "status":status,
+        })
+    mature_count=sum(1 for row in feedback_rows if row["mature_observation_count"])
+    pending_count=sum(1 for row in feedback_rows if row["status"] in {"OUTCOMES_PENDING","PARTIALLY_MATURE"})
+    not_evaluable_count=sum(1 for row in feedback_rows if row["status"] in {"NOT_EVALUABLE","NO_OUTCOME_RECORDS"})
+    return {
+        "schema_version":"runtime-decision-feedback/0.2.0",
+        "as_of":cutoff_dt.isoformat(),
+        "decision_count":len(feedback_rows),
+        "decisions_with_mature_outcomes":mature_count,
+        "decisions_with_pending_outcomes":pending_count,
+        "decisions_not_evaluable":not_evaluable_count,
+        "records":feedback_rows,
+        "match_policy":"EXACT_DECISION_ID_TO_FORWARD_BAR_ATTRIBUTION",
+        "interpretation":"DESCRIPTIVE_MARKET_DIRECTION_ONLY",
+        "learning_enabled":False,
+        "execution_authorized":False,
+        "order_submission_allowed":False,
+        "live_trading_enabled":False,
+        "limitations":[
+            "Feedback is linked to immutable decisions by decision_id, not regenerated scenario IDs.",
+            "Directional price observations do not imply fills, PnL or profitability.",
+            "Risk-deferred market candidates remain separately identifiable as DEFER.",
+            "No automated model adaptation or parameter update occurs.",
+        ],
+    }
+
 def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None):
     gates=[]; blockers=[]; incomplete=[]
     def add(name,status,required=True,detail=None):
@@ -223,22 +308,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         "order_submission_allowed":False,
         "live_trading_enabled":False,
     }
-    # Decision-to-scenario feedback: deterministic read-only linkage using selected scenario refs and cutoff-filtered outcomes.
-    outcome_by_scenario={}
-    for outcome_row in scenario_outcome_attribution.get("results",[]):
-        if isinstance(outcome_row,dict) and outcome_row.get("status")=="EVALUATED":
-            outcome_by_scenario.setdefault(str(outcome_row.get("scenario_id")),[]).append(outcome_row)
-    feedback_rows=[]; linked_count=0
-    for historical in historical_decisions:
-        if not isinstance(historical,dict) or str(historical.get("decision_at",""))>cutoff: continue
-        refs=historical.get("scenario_refs",[]) if isinstance(historical.get("scenario_refs",[]),list) else []
-        selected_ids=[str(ref.get("scenario_id")) for ref in refs if isinstance(ref,dict) and ref.get("status")=="SELECTED_CONDITIONAL" and ref.get("scenario_id")]
-        matched=[]
-        for sid in selected_ids:
-            matched.extend(outcome_by_scenario.get(sid,[]))
-        linked_count+=1 if matched else 0
-        feedback_rows.append({"decision_id":historical.get("decision_id"),"decision_at":historical.get("decision_at"),"decision_type":historical.get("decision_type"),"scenario_ids":selected_ids,"outcomes":matched,"status":"OUTCOME_LINKED" if matched else "OUTCOME_PENDING"})
-    decision_feedback={"schema_version":"runtime-decision-feedback/0.1.0","instrument":symbol,"as_of":cutoff,"decision_count":len(feedback_rows),"linked_decisions":linked_count,"pending_decisions":len(feedback_rows)-linked_count,"records":feedback_rows,"interpretation":"DESCRIPTIVE_RESEARCH_ONLY","learning_enabled":False,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["Decision records with no selected conditional scenario remain pending rather than being assigned fabricated outcomes.","Scenario endpoint attribution is not execution or profitability.","No automated model adaptation or parameter update occurs."]}
+    decision_feedback=_build_historical_decision_feedback(historical_decisions,decision_outcome_attribution,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     knowledge_terms=[symbol, str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
