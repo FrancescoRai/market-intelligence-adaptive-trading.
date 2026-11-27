@@ -105,6 +105,10 @@ def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, deci
     if template.get("schema_version")!="forecast-template/0.1.0":
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"UNSUPPORTED_TEMPLATE_SCHEMA"}],"execution_authorized":False}
     timeframe=str(selected_row.get("timeframe","")).upper()
+    if template.get("trigger")!=selected_row.get("trigger") or template.get("invalidation")!=selected_row.get("invalidation"):
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"TEMPLATE_TRIGGER_INVALIDATION_MISMATCH"}],"execution_authorized":False}
+    if not isinstance(template.get("hypothesis"),str) or not template["hypothesis"].strip() or not isinstance(template.get("statement"),str) or not template["statement"].strip():
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"INCOMPLETE","records":[],"rejected":[{"scenario_id":selected,"reason":"HYPOTHESIS_OR_STATEMENT_INVALID"}],"execution_authorized":False}
     if str(template.get("timeframe","")).upper()!=timeframe:
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"TEMPLATE_TIMEFRAME_MISMATCH","scenario_timeframe":timeframe,"template_timeframe":template.get("timeframe")}],"execution_authorized":False}
 
