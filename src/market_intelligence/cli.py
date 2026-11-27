@@ -2290,10 +2290,15 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
         if args.preflight_only:
             from .batch_data_preflight import inspect_batch_data
-            report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=settings.market_data_dir/"ohlc")
+            report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=(Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"))
             print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
             return 0 if report["incomplete_symbols"]==0 else 2
-        batch=run_batch(symbols=symbols,cycle_runner=__import__("market_intelligence.runtime_shadow_cycle",fromlist=["run_runtime_shadow_cycle"]).run_runtime_shadow_cycle,timeframes=timeframes,as_of=args.as_of,runner_kwargs={"market_data_root":args.market_data_root} if args.market_data_root else None)
+        from .runtime_shadow_cycle import run_runtime_shadow_cycle
+        data_root=Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"
+        def symbol_runner(*,symbol,timeframes,as_of,**kwargs):
+            safe_symbol="".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in symbol)
+            return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,market_data_root=data_root/safe_symbol)
+        batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
         persisted=persist_batch(batch,target_dir)
         print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))

@@ -3985,3 +3985,7 @@ A362 fix: `runtime-shadow-batch --output` è directory (non file); report salvat
 
 ## A363
 Nuovo `runtime-shadow-batch --preflight-only`: verifica disponibilità partizioni OHLC Parquet in `data/market_data/ohlc/<symbol>/<timeframe>/date=*/bars.parquet` (root effettivo dipendente dalle settings), senza avviare il ciclo. Modulo/test A363 staticamente scritti, test NOT RUN.
+
+
+## A364
+Wiring custom data root per batch: root OHLC contiene directory per simbolo, derivata nel preflight e ciclo; fix statico, test non eseguiti.

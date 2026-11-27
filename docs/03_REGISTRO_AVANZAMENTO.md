@@ -4126,3 +4126,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test fixture aggiunti; non eseguiti in questa sessione.
 
 - Test CLI aggiornato per il flag preflight-only.
+
+
+### A364 — Root custom multi-symbol corretto
+- `--market-data-root` ora è root OHLC che contiene directory per simbolo; preflight e ciclo derivano la directory simbolo coerentemente.
