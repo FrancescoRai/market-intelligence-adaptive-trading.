@@ -11,7 +11,7 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  for item in knowledge[:250]:
   if not isinstance(item,dict):continue
   rows.append({k:item.get(k) for k in ("evidence_id","document_id","title","kind","concept_id","text","page_start","page_end","methodology","verified","available_at","source_quote_hash","source","source_group","source_type","bias","strength","description","extraction_status") if k in item})
- bundle={"schema_version":"local-agent-perception/0.5.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),
+ bundle={"schema_version":"local-agent-perception/0.6.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),
  "market_state":runtime_packet.get("context"),"market_vision":runtime_packet.get("market_vision"),"thesis":runtime_packet.get("thesis"),
  "market_evidence":runtime_packet.get("market_evidence"),"evidence_ledger":runtime_packet.get("evidence_ledger"),
  "scenarios":runtime_packet.get("scenarios"),"scenario_priority":runtime_packet.get("scenario_prioritization"),
@@ -27,6 +27,8 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  "event_risk":runtime_packet.get("event_risk"),"event_reaction_study":runtime_packet.get("event_reaction_study"),
  "methodology_coverage":runtime_packet.get("methodology_coverage"),"portfolio_risk_guard":runtime_packet.get("portfolio_risk_guard"),
  "portfolio_stress":runtime_packet.get("portfolio_stress"),"decision_memory":runtime_packet.get("decision_memory"),
+ "global_market_context":runtime_packet.get("global_market_context"),"cross_domain_relationships":runtime_packet.get("cross_domain_relationships"),
+ "macro_context_status":runtime_packet.get("macro_context_status"),"macro_evidence_graph":runtime_packet.get("macro_evidence_graph"),
  "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),
  "decision_feedback_summary":runtime_packet.get("decision_feedback_summary"),"decision_error_taxonomy":runtime_packet.get("decision_error_taxonomy"),
  "decision_methodology_attribution":runtime_packet.get("decision_methodology_attribution"),"descriptive_feedback":runtime_packet.get("descriptive_feedback"),
