@@ -35,15 +35,15 @@ def build_conditional_scenario_candidates(context: dict, *, as_of: str) -> dict:
         def add(direction,kind,trigger,invalidation,evidence):
             body={"instrument":instrument,"timeframe":tf,"direction":direction,"scenario_type":kind,"as_of":cutoff.isoformat(),"trigger":trigger,"invalidation":invalidation,"evidence":evidence,"regime":regime}
             body["scenario_id"]="SC-"+_hash(body)[:20]
-            body.update({"status":"CONDITIONAL_ONLY","probability":None,"entry":None,"target":None,"execution_authorized":False})
+            body.update({"status":"CONDITIONAL_ONLY","expiry":{"bars":20},"probability":None,"entry":None,"target":None,"execution_authorized":False})
             candidates.append(body)
         evidence=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"regime":regime,"close":close}]
         if highs:
             h=max(highs,key=lambda x:x.get("available_at",""))
-            add("BULLISH","BREAKOUT_CONFIRMATION",{"condition":"close_above","level":h["price"]},None,evidence+[{"swing_high":h}])
+            add("BULLISH","BREAKOUT_CONFIRMATION",{"condition":"close_above","level":h["price"]},({"condition":"close_below","level":lows[-1]["price"]} if lows else None),evidence+[{"swing_high":h}])
         if lows:
             l=max(lows,key=lambda x:x.get("available_at",""))
-            add("BEARISH","BREAKDOWN_CONFIRMATION",{"condition":"close_below","level":l["price"]},None,evidence+[{"swing_low":l}])
+            add("BEARISH","BREAKDOWN_CONFIRMATION",{"condition":"close_below","level":l["price"]},({"condition":"close_above","level":highs[-1]["price"]} if highs else None),evidence+[{"swing_low":l}])
         if regime in {"RANGE","COMPRESSION","TRANSITION","UNKNOWN"}:
             add("NEUTRAL","NO_DIRECTIONAL_CONFIRMATION",{"condition":"await_new_confirmed_evidence"},None,evidence)
     result={"schema_version":"conditional-scenarios/0.1.0","as_of":cutoff.isoformat(),"instrument":instrument,"candidate_count":len(candidates),"candidates":candidates,"limitations":["Breakout/breakdown candidates are simple structural hypotheses and require additional evidence and validation.","No calibrated probabilities, price targets, entries, or trade decisions are generated.","Swing references are derived only from context's supplied, confirmed evidence.","This output does not authorize trading."]}
