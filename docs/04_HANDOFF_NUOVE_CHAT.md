@@ -3862,3 +3862,8 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Portfolio risk guard rejects malformed limits/equity and position structures fail-closed, prevents invalid values reaching numeric comparisons, and emits execution flags false.
 - Added focused regression tests; not run in this environment.
 - Continue with wider runtime pipeline contract verification, integration fixture execution and shadow-cycle wiring. No live execution.
+
+
+## A339 — Aggregate runtime shadow-cycle gates
+
+Implemented deterministic gate aggregation in runtime shadow cycle. Packet status now derives from quality, freshness, event risk, decision, independent candidate risk (when applicable), portfolio risk, stress, and evidence-ledger status. Added regression tests. Statuses distinguish BLOCKED, REVIEW_ONLY_INCOMPLETE and REVIEW_ONLY_READY; the latter remains review-only and never enables execution. Tests authored but not executed locally.
