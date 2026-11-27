@@ -54,19 +54,24 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
     observed = 0
     for tf, payload in sorted(rows.items()):
         features = payload.get("features") or []
-        if not features:
-            per_tf.append({"timeframe": tf, "status": "MISSING", "score": 0.0, "weight": TIMEFRAME_WEIGHT.get(tf, 1.0)})
+        causal=[]
+        for candidate in features:
+            available=candidate.get("available_at") or candidate.get("feature_available_at")
+            if available:
+                try:
+                    if _utc(available)<=cutoff:causal.append(candidate)
+                except Exception:continue
+        causal.sort(key=lambda x:_utc(x.get("available_at") or x.get("feature_available_at")))
+        if not causal:
+            per_tf.append({"timeframe": tf, "status": "MISSING_CAUSAL_FEATURES", "score": 0.0, "weight": TIMEFRAME_WEIGHT.get(tf, 1.0)})
+            blockers.append("NO_CAUSAL_FEATURES:"+tf)
             continue
-        row = features[-1]
+        row = causal[-1]
         available = row.get("available_at") or row.get("feature_available_at")
-        if available:
-            if _utc(available) > cutoff:
-                blockers.append("FUTURE_FEATURE:" + tf)
-                continue
         regime = str(row.get("regime", payload.get("latest_regime", "UNKNOWN"))).upper()
         eff = _finite(row.get("directional_efficiency"))
         close = _finite(row.get("close"))
-        prior = _finite(features[-2].get("close")) if len(features) > 1 else None
+        prior = _finite(causal[-2].get("close")) if len(causal) > 1 else None
         close_loc = _finite(row.get("close_location_in_range"))
         score, evidence = 0.0, []\n        factor_scores = []
 
