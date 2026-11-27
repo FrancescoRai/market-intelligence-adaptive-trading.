@@ -3866,3 +3866,12 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Integrato retrieval opzionale nel `offline_intelligence_cycle` via `knowledge_index_dir` e `knowledge_query_terms`, incluso nel packet locale del reasoner.
 - Tests authored e doc 320; NON ESEGUITI. Nessun corpus PDF reale ingested, OCR non eseguito, runtime non validato. Execution/live trading off.
 - Commit source 7dc5c96e; tests 26682586; doc 889ae6d4; wiring 19670180; fix newline f6b6ae1b.
+
+
+## 2026-11-27 — A321/A324 Knowledge, Forecast e Scenario cycle
+- A321 `knowledge_retrieval_engine.py`: retrieval lexical-ranked, richiede documento SHA e page locator, cita source filename/pages, matching terms, hash del retrieval; chiaramente non semantico e text unreviewed. Tests authored.
+- A322 `frozen_forecast_archive.py`: snapshots content-addressed immutable, timestamp timezone-aware, cutoff<=issue, NO-TRADE reason obbligatoria, flags execution disabilitati, idempotenza/fail-closed. Tests authored.
+- A323 `no_trade_episode_ledger.py`: episodi hashed append-only e duplicate suppression.
+- A324 `scenario_trigger_monitor.py`: trigger/invalidation espliciti, cutoff observation available_at, invalidation precedence, UNCONFIRMED default; fix syntax published.
+- Tests authored, NOT RUN. Source refs: retrieval 854fe3dd; forecast bfcd5aba; ledger 30842d2e; monitor 07fd5c9b fix 05837258. Docs 321/322/323/324.
+- Live trading/order submission rimane disabilitato; nessuna runtime verification.
