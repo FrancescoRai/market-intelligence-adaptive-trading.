@@ -3867,3 +3867,8 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 ## A339 — Aggregate runtime shadow-cycle gates
 
 Implemented deterministic gate aggregation in runtime shadow cycle. Packet status now derives from quality, freshness, event risk, decision, independent candidate risk (when applicable), portfolio risk, stress, and evidence-ledger status. Added regression tests. Statuses distinguish BLOCKED, REVIEW_ONLY_INCOMPLETE and REVIEW_ONLY_READY; the latter remains review-only and never enables execution. Tests authored but not executed locally.
+
+
+## A341 — Missing-input integrity and methodology gate
+
+Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggregation marks it incomplete. Methodology coverage is aggregated using the actual summary contract: conflicting coverage blocks; full coverage passes; insufficient coverage remains incomplete. Regression tests added; not executed.
