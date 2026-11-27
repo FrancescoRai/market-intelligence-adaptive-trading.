@@ -3751,3 +3751,11 @@ Next: sync attempt idempotency, transactional cursor/audit state machine, failur
 - Test commits: a93fd1bd95fa9f72a352bb5551cabae2fb035fc1; 89ea761c539a3a4cff9a4b7955ada282df05c971.
 - Test/runtime: NON ESEGUITI. GitHub read-back non sostituisce pytest sul PC.
 - Execution/live trading restano disabilitati.
+
+
+## 2026-11-27 — Forecast outcome causality hardening
+- Outcome evaluator ora esclude forecast non visibili al cutoff di valutazione: confronto issued_at (fallback information_cutoff) con as_of; classificazione FORECAST_NOT_VISIBLE_AT_CUTOFF.
+- Test regression mock per forecast futuro aggiunto.
+- Commit: source 7c26e3ac6e7c95f7e3b27aac535044c117e0fe3c; test faa7d239073ddd9bdf98b35cb9a0fb8d284c5944.
+- Test non eseguiti; read-back statico.
+- Execution/live trading disabled.
