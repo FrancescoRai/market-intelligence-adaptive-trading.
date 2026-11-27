@@ -755,3 +755,12 @@ def test_runtime_shadow_runner_cli_requires_complete_point_in_time_portfolio_sch
     assert 'portfolio_stress_observed_at=portfolio_stress.get("observed_at")' in source
     assert 'forecast_templates=forecast_templates' in source
     assert '"execution_authorized":False' in source
+
+
+def test_duplicate_json_keys_are_rejected_in_shadow_runner_inputs(tmp_path):
+    import pytest
+    from market_intelligence.runtime_shadow_runner_cli import _load_runtime_json
+    source=tmp_path/"duplicate.json"
+    source.write_text('{"observed_at":"2026-11-28T12:00:00Z","observed_at":"2026-11-28T13:00:00Z"}',encoding="utf-8")
+    with pytest.raises(ValueError,match="duplicate JSON object key"):
+        _load_runtime_json(str(source),label="portfolio",expected="mapping")
