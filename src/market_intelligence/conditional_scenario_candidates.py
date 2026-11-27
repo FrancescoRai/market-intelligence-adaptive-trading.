@@ -28,7 +28,7 @@ def build_conditional_scenario_candidates(context: dict, *, as_of: str) -> dict:
         last=features[-1]
         regime=last.get("regime","UNKNOWN")
         close=last.get("close")
-        latest_swings=[s for s in swings if s.get("available_at") and datetime.fromisoformat(s["available_at"].replace("Z","+00:00"))<=cutoff]
+        latest_swings=sorted([s for s in swings if s.get("available_at") and datetime.fromisoformat(s["available_at"].replace("Z","+00:00"))<=cutoff],key=lambda s:datetime.fromisoformat(s["available_at"].replace("Z","+00:00")))
         highs=[s for s in latest_swings if s.get("event_type")=="SWING_HIGH"]
         lows=[s for s in latest_swings if s.get("event_type")=="SWING_LOW"]
         def add(direction,kind,trigger,invalidation,evidence):
