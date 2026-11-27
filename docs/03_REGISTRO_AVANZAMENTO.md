@@ -4532,3 +4532,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per lifecycle mancante, mismatch di direzione e scenario invalidato, oltre alla copertura precedente. Test NON ESEGUITI (direttiva PC-validation).
 - Commit codice: `e61acc1e3e0ae0ce7cad621756ddf2c3783bbe12`; test: `611e03fdba7925286d4c69511d42bbe3423bab27`.
 - Nessun runtime test, backtest, MT5 o trading live eseguito.
+
+
+## 2026-11-28 — Scenario/forecast causal linkage hardening
+- Scenario–forecast linkage ora riconosce correttamente lifecycle bundle records con stato annidato in `outcome.status`.
+- Forecast linkable solo se `forecast_id` univoco e timestamp espliciti `issued_at` e `available_at` timezone-aware e coerenti (available non prima dell'issue), entrambi non oltre cutoff. Duplicati/record malformed/missing availability/future excluded con contatori diagnostici.
+- Esclusione e conteggi trasparenti nel payload; schema aggiornato `scenario-forecast-linkage/0.2.0`.
+- Regression tests scritti, NON eseguiti (PC-validation).
+- Commit codice `cc277ec5a5cd39b2db0c4ecb59bc82d5f26fd044`; test `24f7c327af5be8ea7669d37dbcde84734beb46b8`.
