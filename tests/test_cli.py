@@ -766,3 +766,14 @@ def test_duplicate_json_keys_are_rejected_in_shadow_runner_inputs(tmp_path):
     source.write_text('{"observed_at":"2026-11-28T12:00:00Z","observed_at":"2026-11-28T13:00:00Z"}',encoding="utf-8")
     with pytest.raises(ValueError,match="duplicate JSON object key"):
         _load_runtime_json(str(source),label="portfolio",expected="mapping")
+
+
+def test_runtime_shadow_cli_forwards_opt_in_local_reasoner_flags():
+    from pathlib import Path
+    source=Path("src/market_intelligence/cli.py").read_text(encoding="utf-8")
+    runner=Path("src/market_intelligence/runtime_shadow_runner_cli.py").read_text(encoding="utf-8")
+    assert 'if getattr(args,"invoke_local_model",False)' in source
+    assert 'argv.append("--invoke-local-model")' in source
+    assert 'shadow.add_argument("--invoke-local-model"' in source
+    assert 'p.add_argument("--invoke-local-model"' in runner
+    assert 'invoke_local_model=a.invoke_local_model' in runner
