@@ -4214,3 +4214,13 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - A379 wired resolver into market evidence output as a parallel cross-timeframe disagreement view; the existing weighted score remains unchanged. Resolver snapshot is included in the evidence hash.
 - Regression test authored for resolver integration; tests NOT RUN, deferred to final local validation.
 - No probability calibration, risk approval, entry/target or execution permission.
+
+
+## A380 — Scenario ranking engine
+- Added deterministic conditional scenario ranking with transparent component scores (structural definition, invalidation completeness, evidence quality, quantitative confluence, optional causal timeframe alignment/conflict).
+- Scores are bounded descriptive indices, not probability/returns; future timeframe evidence is cutoff-excluded. Tests authored, NOT RUN.
+
+## A381 — Quantitative scenario confluence metadata repair/strengthening
+- Scenario builder now appends an explicit quantitative confluence record for each candidate, counting directional supportive/opposing available features from EMA20/EMA50, MACD histogram and rolling VWAP.
+- Emits SUPPORTIVE/CONFLICTING/MIXED_OR_UNAVAILABLE and an explicit non-probability flag; neutral scenarios avoid directional voting.
+- Published; runtime tests deferred to final local validation.
