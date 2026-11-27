@@ -170,9 +170,14 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
         if status=="BLOCKED": blockers.append(name)
         elif status not in {"PASS","PASS_WITH_WARNINGS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
-    # For a candidate, critical upstream gates must be explicitly complete and passing.
-    # NOT_RUN/unknown statuses cannot be downgraded to harmless incompleteness.
+
+    abstention=decision.get("abstention_guard",{}) if isinstance(decision.get("abstention_guard"),dict) else {}
+    classification=decision.get("market_classification") or abstention.get("original_classification") or decision.get("classification")
     candidate_requested=classification=="TRADE_CANDIDATE"
+    valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
+    add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
+    add("SHADOW_ABSTENTION","BLOCKED" if candidate_requested and abstention.get("abstained") else "PASS" if candidate_requested else "NOT_APPLICABLE",detail={"abstained":bool(abstention.get("abstained")),"reason_codes":abstention.get("reason_codes",[])})
+
     def normalize_candidate_gate(source_status, accepted):
         return source_status if not candidate_requested or source_status in accepted else "BLOCKED"
     quality_status=normalize_candidate_gate(veto.get("status"), {"PASS"})
@@ -181,23 +186,17 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("DATA_QUALITY",quality_status,detail={"source_status":veto.get("status"),"blockers":veto.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
     add("CONTEXT_FRESHNESS",freshness_status,detail={"source_status":freshness.get("status"),"blockers":freshness.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
     add("EVENT_RISK",event_status,detail={"source_status":event_risk.get("status"),"blockers":event_risk.get("blockers",event_risk.get("reason",[])),"candidate_requires_explicit_pass":candidate_requested})
-    abstention=decision.get("abstention_guard",{}) if isinstance(decision.get("abstention_guard"),dict) else {}
-    classification=decision.get("market_classification") or abstention.get("original_classification") or decision.get("classification")
-    candidate_requested=classification=="TRADE_CANDIDATE"
-    valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
-    add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
-    add("SHADOW_ABSTENTION","BLOCKED" if candidate_requested and abstention.get("abstained") else "PASS" if candidate_requested else "NOT_APPLICABLE",detail={"abstained":bool(abstention.get("abstained")),"reason_codes":abstention.get("reason_codes",[])})
 
     if candidate_requested:
         risk_status=risk_review.get("status")
-        # A trade candidate must not be reported as merely incomplete when
-        # risk inputs are absent, malformed, or fail to establish shadow admission.
         normalized_risk_gate="PASS_FOR_SHADOW_REVIEW" if risk_status=="PASS_FOR_SHADOW_REVIEW" else "BLOCKED"
         add("CANDIDATE_RISK",normalized_risk_gate,detail={"risk_status":risk_status,"reason_codes":risk_review.get("reason_codes",[]),"fail_closed":True})
-    else: add("CANDIDATE_RISK","NOT_APPLICABLE",detail="decision is not a trade candidate")
+    else:
+        add("CANDIDATE_RISK","NOT_APPLICABLE",detail="decision is not a trade candidate")
+
     portfolio_status=portfolio_guard.get("status")
     stress_status=portfolio_stress.get("status")
-    if classification=="TRADE_CANDIDATE":
+    if candidate_requested:
         portfolio_gate="PASS" if portfolio_status=="PASS" else "BLOCKED"
         stress_gate="PASS" if stress_status=="PASS" else "BLOCKED"
         add("PORTFOLIO_RISK",portfolio_gate,detail={"source_status":portfolio_status,"blockers":portfolio_guard.get("blockers",[]),"missing_policy_limits":portfolio_guard.get("missing_policy_limits",[]),"candidate_requires_complete_snapshot":True})
@@ -205,6 +204,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     else:
         add("PORTFOLIO_RISK",portfolio_status,detail=portfolio_guard.get("blockers",[]))
         add("PORTFOLIO_STRESS",stress_status,detail=portfolio_stress.get("blockers",[]))
+
     ledger_status=evidence_ledger.get("status")
     add("EVIDENCE_LEDGER","PASS" if ledger_status=="SYNTHESIZED" else "INCOMPLETE" if ledger_status=="MIXED" else ledger_status,detail=evidence_ledger.get("reason_codes",[]))
     if decision_memory is not None:
@@ -213,11 +213,9 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         add("DECISION_MEMORY_PERSISTENCE",memory_gate_status,detail={"status":memory_status,"risk_status":decision_memory.get("risk_status")})
     if methodology_coverage is not None:
         mc=methodology_coverage.get("summary",{})
-        # The full methodology catalog is a research registry, not a mandatory
-        # prerequisite for every single shadow review. Conflicts are material;
-        # missing coverage remains visible as advisory metadata.
         mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS"
         add("METHODOLOGY_CONFLICTS",mc_status,detail=mc)
+
     advisory={"scenario_candidates":len(scenarios.get("candidates",[])) if isinstance(scenarios,dict) else None,"scenario_lifecycle_evaluated":len(scenario_lifecycle) if isinstance(scenario_lifecycle,list) else None,"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
     if isinstance(scenario_lifecycle,list):
         for item in scenario_lifecycle:
@@ -226,15 +224,13 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     if advisory["scenario_candidates"]==0: advisory["coverage_notes"].append("NO_SCENARIO_CANDIDATES")
     if advisory["forecast_count"]==0: advisory["coverage_notes"].append("NO_CONDITIONAL_FORECASTS")
     if not scenario_lifecycle: advisory["coverage_notes"].append("NO_LIFECYCLE_EVALUATIONS")
-    # Gate closure for a candidate is deliberately fail-closed. A candidate may
-    # only be surfaced as review-ready when every required gate is explicit.
-    if candidate_requested and incomplete:
-        for gate_name in list(incomplete):
-            blockers.append("CANDIDATE_GATE_INCOMPLETE:"+gate_name)
-        incomplete=[]
-    status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
-    return {"schema_version":"runtime-cycle-gate-summary/0.4.0","status":status,"gates":gates,"blockers":sorted(set(blockers)),"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
+    if candidate_requested and incomplete:
+        blockers.extend("CANDIDATE_GATE_INCOMPLETE:"+name for name in incomplete)
+        incomplete=[]
+    blockers=sorted(set(blockers))
+    status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
+    return {"schema_version":"runtime-cycle-gate-summary/0.5.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     try:
