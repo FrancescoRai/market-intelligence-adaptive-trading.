@@ -1,4 +1,4 @@
-import json
+import json,hashlib
 from src.market_intelligence.pdf_corpus_coverage_audit import audit_pdf_manifest
 
 def manifest(docs):
@@ -7,7 +7,7 @@ def doc(hash="a"*64,status="EXTRACTED"):
  return {"sha256":hash,"page_count":3,"extracted_pages":3,"ocr_required_pages":0,"status":status}
 
 def test_exact_coverage_report(tmp_path):
- p=tmp_path/"manifest.json";p.write_text(json.dumps(manifest([doc()]*86)))
+ p=tmp_path/"manifest.json";p.write_text(json.dumps(manifest([doc(hashlib.sha256(str(i).encode()).hexdigest()) for i in range(86])) ))
  r=audit_pdf_manifest(p)
  assert r["actual_documents"]==86 and r["status"]=="COVERAGE_REPORTED"
 
