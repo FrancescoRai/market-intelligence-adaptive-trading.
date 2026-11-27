@@ -58,7 +58,7 @@ def evaluate_offline_cycle_gates(*, context:dict, review:dict, scenarios:dict, l
         if tf in FRESHNESS_THRESHOLDS_SECONDS and meta.get("last"):
             sources[tf]={"available_at":meta["last"],"source_mode":"LOCAL_PARQUET"}
             thresholds[tf]=FRESHNESS_THRESHOLDS_SECONDS[tf]
-    required=[tf for tf in ("M15","H1","H4","D1") if tf in inventory]
+    required=["M15","H1","H4","D1"]
     freshness=evaluate_freshness(sources=sources,as_of=as_of,required_sources=required,max_age_seconds=thresholds)
     q=context.get("quality",{})
     quality_cards={}
@@ -71,17 +71,17 @@ def evaluate_offline_cycle_gates(*, context:dict, review:dict, scenarios:dict, l
           "independent_source":False})
     quality_pass=bool(quality_cards) and all(card.get("status")=="ASSESSED" and card.get("checks",{}).get("schema_valid") is True and card.get("checks",{}).get("timestamp_quality") is True for card in quality_cards.values())
     lineage_ok=_lineage_integrity_passed(lineage_checks)
-    scenario_pass=bool(scenarios.get("candidate_count",0)) and isinstance(scenarios.get("candidates"),list)
+    scenario_pass=isinstance(scenarios,dict) and bool(scenarios.get("candidate_count",0)) and isinstance(scenarios.get("candidates"),list)
     risk={"status":"NOT_ASSESSED","passed":False,"reason":"Broker/account/portfolio risk snapshots and sizing inputs are not supplied by the offline review cycle."}
     blockers=[]
-    if not freshness.get("passed"): blockers.append("DATA_FRESHNESS_BLOCKED")
+    if not freshness.get("passed"): blockers.append("DATA_FRESHNESS_BLOCKED")\n    if any(tf not in inventory for tf in required): blockers.append("REQUIRED_TIMEFRAME_MISSING")
     if not quality_pass: blockers.append("DATA_QUALITY_BLOCKED")
     if not scenario_pass: blockers.append("SCENARIO_CANDIDATES_UNAVAILABLE")
     if not lineage_ok: blockers.append("LINEAGE_INTEGRITY_BLOCKED")
     blockers.append("RISK_NOT_ASSESSED")
-    candidate={"instrument":context.get("instrument"),"as_of":as_of,"data_quality":quality_pass and freshness.get("passed"),"risk":risk,"scenarios":scenarios.get("candidates",[]),"decision":"UNDECIDED","decision_reason":"Offline intelligence review does not provide broker-aware risk assessment or a trade decision.","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    candidate={"instrument":context.get("instrument"),"as_of":as_of,"data_quality":quality_pass and freshness.get("passed"),"risk":risk,"scenarios":scenarios.get("candidates",[]) if isinstance(scenarios,dict) else [],"decision":"UNDECIDED","decision_reason":"Offline intelligence review does not provide broker-aware risk assessment or a trade decision.","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     packet_validation=validate_decision_packet(candidate)
-    return {"schema_version":"offline-cycle-gates/0.1.0","as_of":as_of,"freshness":freshness,"source_quality":quality_cards,"source_quality_passed":quality_pass,"scenario_candidates_passed":scenario_pass,"lineage_integrity_passed":lineage_ok,"risk_assessment":risk,"decision_packet_candidate":candidate,"decision_packet_validation":packet_validation,"blockers":sorted(set(blockers)),"status":"BLOCKED" if blockers else "REVIEW_ONLY","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["This diagnostic wiring is not a risk approval or trade signal.","Freshness thresholds are conservative defaults and need broker/session-specific calibration.","LOCAL_PARQUET is not treated as an independent source."]}
+    return {"schema_version":"offline-cycle-gates/0.1.0","as_of":as_of,"freshness":freshness,"source_quality":quality_cards,"source_quality_passed":quality_pass,"scenario_candidates_passed":scenario_pass,"lineage_integrity_passed":lineage_ok,"risk_assessment":risk,"decision_packet_candidate":candidate,"decision_packet_validation":packet_validation,"blockers":sorted(set(blockers)),"status":"BLOCKED" if blockers else "REVIEW_ONLY","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["This diagnostic wiring is not a risk approval or trade signal.","Freshness thresholds are conservative defaults and need broker/session-specific calibration.","All four M15/H1/H4/D1 inputs are required by this review gate.","LOCAL_PARQUET is not treated as an independent source."]}
 
 def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15","H1","H4","D1"),
  as_of:str|None=None,horizons:list[dict]|None=None,hypotheses:list[dict]|None=None,
