@@ -28,3 +28,8 @@ Regression coverage authored for aggregation denominators and lifecycle rollups.
 - Lifecycle projection: 6e2d88643c79aed8a6cc85acff0ea7afef381727
 - Lifecycle regression: 77595598494edcec01e15f226910af33d8316a5e
 - Register: 18dc476b91b65a41e1ed7b162af4eb8e341d9c62
+
+## Defensive status normalization
+Missing outcome_status is grouped as UNSPECIFIED instead of failing sort/count aggregation. Regression test authored (not run).
+- source commit: 1ec1f37a1b6b084b6e86a22afca02669090a7899
+- test commit: b411ea5e029d69543cd1d1c1e627dad60a4526f3
