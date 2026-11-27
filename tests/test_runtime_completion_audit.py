@@ -1,7 +1,7 @@
 from src.market_intelligence.runtime_completion_audit import audit_runtime_packet, audit_packet_pre_risk_readiness
 
 def packet():
- return {"runtime_input_preflight":{"status":"PASS"},"quality_veto":{"status":"PASS"},"context_freshness":{"status":"PASS"},"scenarios":{"candidates":[{"id":"s"}]},"decision_assessment":{"classification":"TRADE_CANDIDATE"},"conditional_forecasts":{"status":"OK"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},"methodology_coverage":{"status":"PASS"},"portfolio_risk_guard":{"status":"PASS"},"portfolio_stress":{"status":"PASS"},"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+ return {"runtime_input_preflight":{"status":"PASS"},"quality_veto":{"status":"PASS"},"context_freshness":{"status":"PASS"},"scenarios":{"candidates":[{"id":"s"}]},"decision_assessment":{"classification":"TRADE_CANDIDATE"},"conditional_forecasts":{"status":"OK"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},"methodology_coverage":{"methodologies":[{"status":"INSUFFICIENT"}]},"portfolio_risk_guard":{"status":"PASS"},"portfolio_stress":{"scenarios":[{"coverage_status":"COMPLETE"}],"invalid_inputs":[]},"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
 def test_pre_risk_gate_does_not_require_new_review_or_seal():
  p=packet()
