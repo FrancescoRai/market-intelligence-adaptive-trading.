@@ -19,3 +19,18 @@ def test_rejects_future_evidence():
     try: compare_hypotheses(graph,[{"hypothesis_id":"h","predicates":[{"source_collection":"x","field":"y","operator":"eq","value":1,"role":"SUPPORTS"}]}])
     except ValueError: return
     assert False, "future evidence must fail closed"
+
+def test_rejects_duplicate_hypothesis_ids():
+    graph={"instrument":"X","as_of":"2026-01-01T12:00:00Z","nodes":[]}
+    h=[{"hypothesis_id":"h","predicates":[{"source_collection":"x","field":"y","operator":"eq","value":1,"role":"SUPPORTS"}]},
+       {"hypothesis_id":"h","predicates":[{"source_collection":"x","field":"y","operator":"eq","value":1,"role":"SUPPORTS"}]}]
+    import pytest
+    with pytest.raises(ValueError,match="duplicate hypothesis_id"):
+        compare_hypotheses(graph,h)
+
+def test_rejects_noninteger_min_matches():
+    graph={"instrument":"X","as_of":"2026-01-01T12:00:00Z","nodes":[]}
+    h=[{"hypothesis_id":"h","predicates":[{"source_collection":"x","field":"y","operator":"eq","value":1,"role":"SUPPORTS","min_matches":"2"}]}]
+    import pytest
+    with pytest.raises(ValueError,match="min_matches"):
+        compare_hypotheses(graph,h)
