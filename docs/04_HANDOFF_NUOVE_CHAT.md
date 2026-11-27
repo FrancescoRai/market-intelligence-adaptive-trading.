@@ -3945,3 +3945,7 @@ Prompt di ripresa: "Riprendi dal repo `FrancescoRai/market-intelligence-adaptive
 
 ## Handoff A357 — ripresa core runtime
 Priorità immediata: proseguire wiring e verifiche sul runtime shadow end-to-end. A357 ora aggrega i gate per trigger scenario/lifecycle, forecast e Decision Memory read-back. Test regression authored, NOT RUN. Verificare staticamente il contratto di lifecycle e output forecast nei call-site, quindi proseguire con wiring della risk-review e packet completion/archive; non tornare alla tranche indicatori/repository finché core runtime workstream corrente non avanza. Nessuna order submission/live.
+
+
+## Handoff A358
+Il forecast engine è stato hardenizzato per selezione causale delle feature: sceglie la più recente eligible row al cutoff, non si fida dell'ordine di lista e ignora future/malformed timestamps. Test aggiunti ma NOT RUN. Continuare core: runtime packet e risk workflow integration, persistence e replay/backtest; no live.
