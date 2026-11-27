@@ -7,6 +7,7 @@ import pandas as pd
 from .integrated_market_context_pipeline import build_integrated_market_context
 from .conditional_scenario_candidates import build_conditional_scenario_candidates
 from .market_thesis_synthesis import synthesize_market_thesis
+from .market_evidence_engine import evaluate_market_evidence
 from .data_quality_veto import evaluate_data_quality_veto
 from .context_review_bridge import review_context_scenario_bundle
 from .settings import settings
@@ -31,9 +32,9 @@ def run_runtime_shadow_cycle(*,symbol,timeframes=("M15","H1","H4","D1"),as_of=No
  context=build_integrated_market_context(frames,instrument=symbol,source="LOCAL_PARQUET",as_of=cutoff)
  veto=evaluate_data_quality_veto(context,required_timeframes=tuple(timeframes))
  scenarios=build_conditional_scenario_candidates(context,as_of=cutoff)
- thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)
+ thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)\n evidence=evaluate_market_evidence(context,thesis,scenarios,as_of=cutoff)
  review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
- packet={"schema_version":"runtime-shadow-cycle/0.1.0","instrument":symbol,"as_of":cutoff,"context":context,"scenarios":scenarios,"thesis":thesis,"quality_veto":veto,"review":review,"status":"BLOCKED" if veto["status"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["Pipeline wiring is deterministic local context/scenario/thesis/review only; forecast, full risk, and methodology adapters are not connected here.","No broker calls or order submission."]}
+ packet={"schema_version":"runtime-shadow-cycle/0.1.0","instrument":symbol,"as_of":cutoff,"context":context,"scenarios":scenarios,"thesis":thesis,"market_evidence":evidence,"quality_veto":veto,"review":review,"status":"BLOCKED" if veto["status"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"limitations":["Pipeline wiring is deterministic local context/scenario/thesis/review only; forecast calibration, full risk, and methodology runtime adapters are not connected here.","No broker calls or order submission."]}
  packet["packet_hash"]=hashlib.sha256(json.dumps(packet,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
  root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol);_persist(root,packet,packet["packet_hash"])
  return packet
