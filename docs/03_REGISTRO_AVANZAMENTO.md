@@ -3947,3 +3947,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Source Quality gate richiede provenance, timestamp, schema e coverage.
 - Scenario payload malformed fail-closed; 4 nuovi test relativi alla coverage, missing timeframe e payload malformed.
 - Documentazione: docs/337_OFFLINE_GATE_COVERAGE_HARDENING.md. Test non eseguiti.
+
+
+## 2026-11-27 — A338: runtime input and portfolio risk guard hardening
+- Runtime shadow-cycle validates cutoff ISO timezone awareness, symbol and timeframe collection/duplicates before data access; canonicalizes cutoff UTC.
+- Portfolio risk guard hardened to reject bool equity/limits, non-mapping limits, invalid limits and malformed position inputs without unsafe numeric coercion; invalid policy inputs fail closed. schema 0.1.1.
+- Tests added for malformed runtime cutoff/duplicate TF/empty symbol and risk guard invalid limits/equity/mapping. Tests not executed.
+- Files: runtime_shadow_cycle.py, portfolio_risk_guard.py, tests/test_runtime_shadow_cycle.py, tests/test_portfolio_risk_guard.py.
