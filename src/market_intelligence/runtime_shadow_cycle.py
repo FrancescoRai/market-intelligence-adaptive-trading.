@@ -254,7 +254,6 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         strength="STRONG" if abs(value)>=0.5 else "MODERATE" if abs(value)>=0.2 else "WEAK"
         ledger_records.append({"evidence_id":"TF-"+str(tf_row.get("timeframe"))+"-"+str(tf_row.get("available_at")),"bias":bias,"strength":strength,"available_at":tf_row.get("available_at"),"source_group":"TIMEFRAME-"+str(tf_row.get("timeframe")),"source_type":"DETERMINISTIC_TECHNICAL","methodology":"MULTI_TIMEFRAME_CONTEXT","description":"Aggregated causal timeframe evidence"})
     evidence_ledger=synthesize_evidence_ledger(ledger_records,as_of=cutoff,minimum_required_sources=3)
-    methodology_coverage=assess_methodology_evidence(methodology_evidence or [],as_of=cutoff)
     event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
 
@@ -265,6 +264,36 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     scenario_ranking=rank_conditional_scenarios(scenarios,as_of=cutoff,evidence_by_timeframe={str(x.get("timeframe")):{"score":x.get("score"),"available_at":x.get("available_at")} for x in evidence.get("timeframes",[]) if isinstance(x,dict)},lifecycle_by_scenario=lifecycle_by_scenario)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff,lifecycle_by_scenario=lifecycle_by_scenario)
     decision=apply_shadow_abstention_guard(decision,evidence=evidence,quality_veto=veto,freshness=freshness,event_risk=event_risk,scenario_ranking=scenario_ranking,lifecycle_by_scenario=lifecycle_by_scenario)
+    knowledge_terms=[symbol,str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
+    knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
+    knowledge_query=" ".join(knowledge_terms)
+    knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
+    local_methodology_evidence=[]
+    for item in knowledge_result.get("items",[]):
+        if not isinstance(item,dict) or not isinstance(item.get("evidence_id"),str):
+            continue
+        document_id=item.get("document_id")
+        if not isinstance(document_id,str) or not document_id.strip():
+            continue
+        local_methodology_evidence.append({
+            "evidence_id":item["evidence_id"],
+            "methodology":item.get("methodology") or "METHODOLOGY_UNSPECIFIED",
+            "type":item.get("type") or item.get("kind") or "DOCUMENT_REFERENCE",
+            "source":item.get("source") or document_id,
+            "source_group":item.get("source_group") or "LOCAL_KNOWLEDGE:"+document_id,
+            "source_type":item.get("source_type") or item.get("format") or "LOCAL_DOCUMENT",
+            "bias":item.get("bias") or "UNKNOWN",
+            "strength":item.get("strength") or "UNKNOWN",
+            "available_at":item["available_at"],
+            "document_id":document_id,
+            "page_start":item.get("page_start"),
+            "page_end":item.get("page_end"),
+            "source_quote_hash":item.get("source_quote_hash"),
+            "description":item.get("title") or item.get("description") or "",
+        })
+    supplied_methodology_evidence=methodology_evidence if isinstance(methodology_evidence,list) else []
+    combined_methodology_evidence=supplied_methodology_evidence+local_methodology_evidence
+    methodology_coverage=assess_methodology_evidence(combined_methodology_evidence,as_of=cutoff)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,forecasts,lifecycle_by_scenario,as_of=cutoff)
     scenario_outcome_attribution=attribute_scenario_outcomes(scenarios,bars_by_tf,as_of=cutoff)
@@ -289,7 +318,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         "order_submission_allowed":False,
         "live_trading_enabled":False,
     }
-    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=methodology_evidence)
+    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=combined_methodology_evidence)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     # Read-only historical decision memory context; never feeds execution or modifies past records.
     from .decision_memory import list_decisions
@@ -332,12 +361,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     }
     decision_feedback=_build_historical_decision_feedback(historical_decisions,decision_outcome_attribution,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
-    knowledge_terms=[symbol, str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
-    knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
-    knowledge_query=" ".join(knowledge_terms)
-    knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
     gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
     packet={"schema_version":"runtime-shadow-cycle/0.3.0","instrument":symbol,"as_of":cutoff,
         "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
