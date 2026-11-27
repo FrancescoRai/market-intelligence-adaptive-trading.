@@ -69,3 +69,30 @@ def test_synthesized_ledger_status_passes_and_mixed_is_review_incomplete():
 def test_pass_with_warnings_is_reviewable_not_incomplete():
     data=_base(); data["veto"]={"status":"PASS_WITH_WARNINGS"}; data["freshness"]={"status":"PASS_WITH_WARNINGS"}
     assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
+
+
+def test_triggered_scenario_requires_lifecycle_evaluation():
+    data=_base(); data["scenarios"]={"candidates":[{"scenario_id":"S1","trigger":{"price":1}}]}; data["scenario_lifecycle"]=[]
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="REVIEW_ONLY_INCOMPLETE"
+    assert "SCENARIO_LIFECYCLE" in result["incomplete"]
+
+
+def test_scenario_lifecycle_gate_passes_when_triggered_candidates_evaluated():
+    data=_base(); data["scenarios"]={"candidates":[{"scenario_id":"S1","trigger":{"price":1}}]}; data["scenario_lifecycle"]=[{"scenario_id":"S1","status":"EVALUATED"}]
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="REVIEW_ONLY_READY"
+
+
+def test_forecast_and_memory_gate_missing_outputs_are_incomplete():
+    data=_base(); data["forecasts"]={}; data["decision_memory"]={"status":"NOT_RECORDED"}
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="REVIEW_ONLY_INCOMPLETE"
+    assert "FORECAST_OUTPUT" in result["incomplete"]
+    assert "DECISION_MEMORY" in result["incomplete"]
+
+
+def test_forecast_and_memory_gate_present_outputs_pass():
+    data=_base(); data["forecasts"]={"items":[{"forecast_id":"F1"}]}; data["decision_memory"]={"status":"RECORDED_AND_READ_BACK"}
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="REVIEW_ONLY_READY"
