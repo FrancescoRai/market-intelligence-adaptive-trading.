@@ -3872,3 +3872,12 @@ Implemented deterministic gate aggregation in runtime shadow cycle. Packet statu
 ## A341 — Missing-input integrity and methodology gate
 
 Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggregation marks it incomplete. Methodology coverage is aggregated using the actual summary contract: conflicting coverage blocks; full coverage passes; insufficient coverage remains incomplete. Regression tests added; not executed.
+
+
+## A342 — Shadow gate semantics and stress coverage
+
+- Unknown decision classification fails closed; evidence ledger statuses map correctly (SYNTHESIZED accepted, MIXED blocked).
+- Methodology catalog gaps remain visible but advisory for a single cycle; contradictory evidence blocks.
+- Portfolio stress simulation now emits explicit BLOCKED/PASS/INCOMPLETE based on input validity and coverage.
+- Regression tests authored, not run. Document: docs/342_SHADOW_GATE_SEMANTICS_AND_STRESS_COVERAGE.md.
+- Continue: close end-to-end runtime integration and run tests on Windows/local checkout; review-only execution remains disabled.
