@@ -57,7 +57,7 @@ def test_methodology_catalog_gaps_are_advisory_but_conflict_blocks():
     assert "METHODOLOGY_CONFLICTS" in result["blockers"]
 
 
-def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
+def test_synthesized_ledger_status_passes_and_mixed_is_review_incomplete():
     data=_base(); data["evidence_ledger"]={"status":"SYNTHESIZED"}
     assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
     data["evidence_ledger"]={"status":"MIXED"}
