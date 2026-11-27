@@ -9,16 +9,15 @@ def review_verified_snapshot_package(*, snapshot_path, decision, policy, proposa
     base={"status":"BLOCKED","execution_authorized":False,"order_submission_allowed":False}
     if not isinstance(decision,dict) or decision.get("classification")!="TRADE_CANDIDATE":
         return {**base,"reason_codes":["DECISION_NOT_TRADE_CANDIDATE"]}
+    from .risk_engine import RiskPolicy,TradeProposal
+    from .risk_portfolio_guard import PortfolioExposurePolicy
+    if not isinstance(policy,RiskPolicy) or not isinstance(proposal,TradeProposal) or not isinstance(exposure_policy,PortfolioExposurePolicy):
+        return {**base,"reason_codes":["EXPLICIT_POLICY_PROPOSAL_OR_EXPOSURE_POLICY_TYPE_INVALID"]}
     from .risk_snapshot_package_loader import load_verified_risk_snapshot
     loaded=load_verified_risk_snapshot(snapshot_path,expected_account_scope=expected_account_scope,expected_symbol=expected_symbol or getattr(proposal,"symbol",None))
     if loaded.get("status")!="SNAPSHOTS_RECONSTRUCTED_REVIEW_ONLY":
         return {**base,"reason_codes":loaded.get("reason_codes",["SNAPSHOT_PACKAGE_BLOCKED"]),"snapshot_load":{k:v for k,v in loaded.items() if k not in ("account","instruments","exposure_snapshot")}}
     from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
-    from .risk_snapshots import AccountSnapshot,OpenPositionExposureSnapshot
-    from .risk_engine import RiskPolicy,TradeProposal
-    from .risk_portfolio_guard import PortfolioExposurePolicy
-    if not isinstance(policy,RiskPolicy) or not isinstance(proposal,TradeProposal) or not isinstance(exposure_policy,PortfolioExposurePolicy):
-        return {**base,"reason_codes":["EXPLICIT_POLICY_PROPOSAL_OR_EXPOSURE_POLICY_TYPE_INVALID"]}
     instruments=[i for i in loaded["instruments"] if i.symbol.upper()==proposal.symbol.upper()]
     if len(instruments)!=1:
         return {**base,"reason_codes":["PROPOSAL_SYMBOL_NOT_UNIQUE_IN_SNAPSHOT_PACKAGE"]}
