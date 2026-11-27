@@ -18,7 +18,7 @@ def append_catalog_record(root,record):
 
 def catalog_status_summary(root):
  counts={s:0 for s in STATUS};records=0
- for file in Path(root).glob("*.json") if Path(root).exists() else []:
+ for file in (Path(root).glob("*.json") if Path(root).exists() else []):
   try:item=json.loads(file.read_text(encoding="utf-8"))
   except Exception:continue
   status=item.get("status");
