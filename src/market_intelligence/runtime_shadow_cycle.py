@@ -137,12 +137,12 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
 
-    decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
     bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
     lifecycle_bundle=evaluate_scenario_bundle_lifecycle(scenarios,bars_by_tf,as_of=cutoff)
     lifecycle=[item["outcome"] if "outcome" in item else {"scenario_id":item.get("scenario_id"),"status":"ERROR","error_type":item.get("error_type")} for item in lifecycle_bundle.get("results",[])]
     lifecycle_by_scenario={str(x.get("scenario_id")):x for x in lifecycle if isinstance(x,dict)}
     scenario_ranking=rank_conditional_scenarios(scenarios,as_of=cutoff,evidence_by_timeframe={str(x.get("timeframe")):{"score":x.get("score"),"available_at":x.get("available_at")} for x in evidence.get("timeframes",[]) if isinstance(x,dict)},lifecycle_by_scenario=lifecycle_by_scenario)
+    decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff,lifecycle_by_scenario=lifecycle_by_scenario)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
