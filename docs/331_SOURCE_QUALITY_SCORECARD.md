@@ -1,0 +1,2 @@
+# A331 — Source Quality Scorecard
+Checklist-style source quality assessment across provenance, timestamp, schema, coverage and independence. Explicitly uncalibrated and non-probabilistic; no source ranking or weights inferred. Tests authored, NOT RUN.
