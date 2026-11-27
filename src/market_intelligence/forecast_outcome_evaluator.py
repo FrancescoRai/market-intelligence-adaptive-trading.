@@ -39,6 +39,10 @@ def evaluate_forecast_thresholds(*, symbol:str, as_of:str|None=None, ledger_root
     for f in forecasts:
         if f.get("instrument","").upper()!=symbol.upper() or f.get("record_type")!="FORECAST":
             continue
+        # Point-in-time eligibility: a forecast created after the evaluation cutoff is invisible.
+        if _utc(f.get("issued_at", f.get("information_cutoff"))) > cutoff:
+            skipped.append({"forecast_id":f["forecast_id"],"status":"FORECAST_NOT_VISIBLE_AT_CUTOFF"})
+            continue
         if _utc(f["horizon_end_at"])>cutoff:
             pending.append({"forecast_id":f["forecast_id"],"horizon_end_at":f["horizon_end_at"],"status":"HORIZON_NOT_ENDED"})
             continue
