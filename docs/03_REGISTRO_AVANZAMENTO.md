@@ -4244,3 +4244,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Decision engine riceve lifecycle map e scarta scenari INVALIDATED, EXPIRED o ERROR dalla selezione direzionale; runtime sposta la valutazione decisionale dopo lifecycle.
 - Esposizione lifecycle status dello scenario selezionato nel decision packet.
 - Regression test authored NOT RUN; doc `docs/384_DECISION_LIFECYCLE_EXCLUSION.md`. Review-only, nessun ordine/live.
+
+
+## 2026-11-27 — A385 Scenario–Forecast Linkage
+- Implementato `src/market_intelligence/scenario_forecast_linkage.py`: associa scenari e forecast ATR per timeframe, cutoff causale, confronto direzionale limitato e indicazione lifecycle invalidato.
+- Integrato il linkage nel packet runtime shadow e nel payload di percezione dell'agente.
+- Aggiunti test: `tests/test_scenario_forecast_linkage.py` (non eseguiti).
+- Documentazione: `docs/385_SCENARIO_FORECAST_LINKAGE.md`.
+- Commit: `fd29adf52b2aa156c5acbfe81bedcba4e9cb478b`, `7d4dc9b8c91a1196f04fa8dcd5abc9f662136a16`, `f46dae3e8bd607a8fa936707f8a6d3759d3ae6b2`; runtime `1ab9d865919c8f9ad6afcdd7c36c8b23e2a3772b`.
+- Limiti: associazione non equivale a validazione, probabilità o autorizzazione. Nessun test/runtime PC eseguito; esecuzione e trading live restano disabilitati.
