@@ -45,8 +45,10 @@ def _aggregate(records: list[dict]) -> dict:
     met = sum(1 for item in records if item["outcome"].get("result", {}).get("threshold_condition_met") is True)
     not_met = sum(1 for item in records if item["outcome"].get("result", {}).get("threshold_condition_met") is False)
     unclassified = count - met - not_met
+    forecast_ids = {item["forecast"].get("forecast_id") for item in records if isinstance(item.get("forecast"), dict)}
     return {
         "records": count,
+        "unique_forecasts": len(forecast_ids) if records and any("forecast" in item for item in records) else None,
         "condition_met": met,
         "condition_not_met": not_met,
         "unclassified": unclassified,
@@ -97,6 +99,8 @@ def review_persisted_forecast_outcomes(
         "groups": groups,
         "unresolved_forecasts": unresolved,
         "outcome_record_count": len(all_records),
+        "unique_forecasts_with_outcomes": len({item["forecast"].get("forecast_id") for item in all_records}),
+        "outcome_status_counts": {status: sum(1 for item in all_records if item["outcome"].get("outcome_status")==status) for status in sorted({item["outcome"].get("outcome_status") for item in all_records})},
         "forecast_count_without_outcome": len(unresolved),
         "status": "DESCRIPTIVE_REVIEW",
         "limitations": [
