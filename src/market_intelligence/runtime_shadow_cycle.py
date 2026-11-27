@@ -335,7 +335,7 @@ def _validate_runtime_snapshot_timestamp(value, *, as_of, label):
     return {"status":"PASS","reason":None,"observed_at":observed.isoformat(),"information_cutoff":cutoff.isoformat()}
 
 
-def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None, global_market_context=None, cross_domain_context=None, macro_context_status=None):
+def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None, forecast_ledger=None, global_market_context=None, cross_domain_context=None, macro_context_status=None):
     veto=veto if isinstance(veto,dict) else {"status":"NOT_RUN","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
     freshness=freshness if isinstance(freshness,dict) else {"status":"NOT_RUN","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
     event_risk=event_risk if isinstance(event_risk,dict) else {"status":"NOT_RUN","blockers":["EVENT_RISK_INPUT_NOT_OBJECT"]}
@@ -428,10 +428,20 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     ledger_status=evidence_ledger.get("status")
     ledger_gate="PASS" if ledger_status=="SYNTHESIZED" else "BLOCKED" if ledger_status=="MIXED" else ledger_status
     add("EVIDENCE_LEDGER",ledger_gate,detail=evidence_ledger.get("reason_codes",[]))
+    forecast_ledger=forecast_ledger if isinstance(forecast_ledger,dict) else {"status":"NOT_CONFIGURED","records":[]}
+    persisted_forecast_records=forecast_ledger.get("records",[]) if isinstance(forecast_ledger.get("records"),list) else []
     if forecasts is not None:
         forecast_items=forecasts.get("forecasts",forecasts.get("items",[]))
         forecast_count=forecasts.get("forecast_count",len(forecast_items) if isinstance(forecast_items,list) else None)
-        add("FORECAST_OUTPUT","PASS" if isinstance(forecast_count,int) and not isinstance(forecast_count,bool) and forecast_count>0 else "INCOMPLETE",detail={"forecast_count":forecast_count})
+        total_forecast_count=(forecast_count if isinstance(forecast_count,int) and not isinstance(forecast_count,bool) else 0)+len(persisted_forecast_records)
+        add("FORECAST_OUTPUT","PASS" if total_forecast_count>0 else "INCOMPLETE",detail={"conditional_range_forecast_count":forecast_count,"persisted_forecast_record_count":len(persisted_forecast_records)})
+    ledger_configured=forecast_ledger.get("status") not in {"NOT_CONFIGURED","NOT_APPLICABLE"}
+    if ledger_configured:
+        ledger_persist_status=forecast_ledger.get("status")
+        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "BLOCKED" if ledger_persist_status=="BLOCKED" else "INCOMPLETE"
+        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=candidate_requested,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"rejected":forecast_ledger.get("rejected",[])})
+    else:
+        add("FORECAST_LEDGER_PERSISTENCE","NOT_APPLICABLE",required=False,detail={"status":forecast_ledger.get("status")})
     if decision_memory is not None:
         memory_status=decision_memory.get("status")
         memory_gate_status="PASS" if memory_status in {"RECORDED_AND_READ_BACK","RECORDED"} else "BLOCKED" if memory_status=="IMMUTABLE_RECORD_CONFLICT" else "INCOMPLETE"
@@ -451,7 +461,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("MACRO_CONTEXT",macro_gate_status,required=False,detail=macro_context_status)
     add("GLOBAL_MARKET_CONTEXT",global_gate_status,required=False,detail={"status":global_market_context.get("status"),"coverage":global_coverage})
     add("CROSS_DOMAIN_RELATIONSHIPS",cross_gate_status,required=False,detail={"status":cross_domain_context.get("status"),"relationship_count":len(cross_domain_context.get("observations",[])) if isinstance(cross_domain_context.get("observations"),list) else None})
-    advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"global_market_context":{"status":global_market_context.get("status"),"available_domains":global_coverage.get("available_domains"),"observation_count":global_coverage.get("observation_count"),"stale_observation_count":global_coverage.get("stale_observation_count"),"freshness_unassessed_count":global_coverage.get("freshness_unassessed_count"),"issues":len(global_coverage.get("issues",[])) if isinstance(global_coverage.get("issues"),list) else None},"cross_domain_relationship_count":len(cross_domain_context.get("observations",[])) if isinstance(cross_domain_context.get("observations"),list) else None,"macro_context":{"status":macro_context_status.get("status"),"node_count":macro_context_status.get("node_count"),"age_seconds":macro_context_status.get("age_seconds")},"coverage_notes":[]}
+    advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"forecast_ledger_status":forecast_ledger.get("status"),"forecast_ledger_records":len(persisted_forecast_records),"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"global_market_context":{"status":global_market_context.get("status"),"available_domains":global_coverage.get("available_domains"),"observation_count":global_coverage.get("observation_count"),"stale_observation_count":global_coverage.get("stale_observation_count"),"freshness_unassessed_count":global_coverage.get("freshness_unassessed_count"),"issues":len(global_coverage.get("issues",[])) if isinstance(global_coverage.get("issues"),list) else None},"cross_domain_relationship_count":len(cross_domain_context.get("observations",[])) if isinstance(cross_domain_context.get("observations"),list) else None,"macro_context":{"status":macro_context_status.get("status"),"node_count":macro_context_status.get("node_count"),"age_seconds":macro_context_status.get("age_seconds")},"coverage_notes":[]}
     for item in lifecycle_rows:
         if not isinstance(item,dict):
             state="INVALID_RECORD"
@@ -599,7 +609,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     market_classification=market_decision.get("classification")
     gate_decision=dict(market_decision)
     gate_decision["abstention_guard"]=decision.get("abstention_guard",{})
-    admission_preview=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,scenario_forecast_linkage=scenario_forecast_linkage)
+    admission_preview=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,scenario_forecast_linkage=scenario_forecast_linkage,forecast_ledger=forecast_ledger_bridge)
     selected_market_scenario=decision.get("selected_scenario_id") or decision.get("original_selected_scenario_id") or market_decision.get("selected_scenario_id")
     admission_blocked=market_classification=="TRADE_CANDIDATE" and admission_preview.get("status")!="REVIEW_ONLY_READY"
     final_decision=dict(decision)
@@ -665,7 +675,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     macro_context_status,macro_evidence_graph=_load_optional_macro_evidence_graph(as_of=cutoff)
     global_market_context,cross_domain_relationships=_load_optional_global_context(as_of=cutoff)
-    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result,scenario_forecast_linkage=scenario_forecast_linkage,global_market_context=global_market_context,cross_domain_context=cross_domain_relationships,macro_context_status=macro_context_status)
+    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result,scenario_forecast_linkage=scenario_forecast_linkage,forecast_ledger=forecast_ledger_bridge,global_market_context=global_market_context,cross_domain_context=cross_domain_relationships,macro_context_status=macro_context_status)
     # A persistence conflict or incomplete memory write must also suppress the
     # final packet candidate, even though the immutable prior record is untouched.
     post_persist_admission_blocked=market_classification=="TRADE_CANDIDATE" and gate_summary.get("status")!="REVIEW_ONLY_READY"
