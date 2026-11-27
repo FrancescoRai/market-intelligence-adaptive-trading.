@@ -4055,3 +4055,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test regressione aggiunti in test_runtime_cycle_gate_aggregation.py; authored, NOT RUN (runtime/test environment remoto non disponibile).
 - Source commit 8bea2ec9205bc5cc36d82f0b18bef658c0558613; test commit 87ac1096c2ac98135ef2abb0d0361760260be6cb.
 - Nessuna modifica indicator adapter, nessun bypass gate, no execution/live.
+
+
+## A358 — Forecast feature selection point-in-time
+- Il forecast engine seleziona ora la feature row più recente eleggibile al cutoff, indipendentemente dall'ordine input; esclude righe con timestamp disponibili oltre cutoff e righe timestamp malformed.
+- Timestamp eligibility usa available_at/feature_available_at e fallback time.
+- Regression test aggiunti: rows unsorted e future row non deve mascherare la row eleggibile.
+- Test authored, NOT RUN. Source commit 1983de387aa9876a155214dd18a45916120dc8a1; test commit 192c041f866b98c95c559fb745fd39886afb0bf8.
+- Non modifica risk policy né execution. Shadow-only.
