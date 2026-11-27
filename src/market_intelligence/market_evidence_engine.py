@@ -73,7 +73,8 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         close = _finite(row.get("close"))
         prior = _finite(causal[-2].get("close")) if len(causal) > 1 else None
         close_loc = _finite(row.get("close_location_in_range"))
-        score, evidence = 0.0, []\n        factor_scores = []
+        score, evidence = 0.0, []
+        factor_scores = []
 
         # Trend state is evidence, not a forecast.
         if regime == "TREND" and eff is not None:
@@ -98,7 +99,14 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
 
         # Confirmed swing structure: recent available swing sequence.
         swings = payload.get("confirmed_swings") or []
-        visible = [s for s in swings if s.get("available_at") and _utc(s["available_at"]) <= cutoff]
+        visible = []
+        for swing in swings:
+            try:
+                if swing.get("available_at") and _utc(swing["available_at"]) <= cutoff:
+                    visible.append(swing)
+            except (TypeError,ValueError):
+                continue
+        visible.sort(key=lambda swing:_utc(swing["available_at"]))
         highs = [s for s in visible if s.get("event_type") == "SWING_HIGH"]
         lows = [s for s in visible if s.get("event_type") == "SWING_LOW"]
         if len(highs) >= 2 and len(lows) >= 2:
