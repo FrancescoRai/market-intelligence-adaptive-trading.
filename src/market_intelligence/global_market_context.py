@@ -75,6 +75,9 @@ def load_domain_snapshots(root:Path,as_of:str):
                         continue
                     if available>cutoff:
                         continue
+                    if observed>cutoff or observed>available:
+                        issues.append({"domain":domain,"file":path.name,"index":index,"observation_id":identity,"reason":"OBSERVATION_TIME_ORDER_INVALID"})
+                        continue
                     values=item.get("values")
                     if not isinstance(values,dict):
                         issues.append({"domain":domain,"file":path.name,"index":index,"observation_id":identity,"reason":"VALUES_NOT_OBJECT"})
