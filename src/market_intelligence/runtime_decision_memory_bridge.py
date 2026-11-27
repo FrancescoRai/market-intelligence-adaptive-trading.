@@ -79,6 +79,8 @@ def persist_shadow_assessment(
         "NO_TRADE": "NO_TRADE",
         "DEFER": "DEFER",
         "BLOCKED": "DEFER",
+        "WATCH": "DEFER",
+        "REVIEW": "DEFER",
     }
     if classification not in mapping:
         raise ValueError("unsupported shadow classification")
