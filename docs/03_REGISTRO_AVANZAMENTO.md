@@ -3881,3 +3881,11 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Registry append-only `macro_event_registry.py`: event ID, scheduled/available time, source, category, consensus/previous/actual fields, hash, strict visibility cutoff.
 - Duplicate event ID rejected; correction requires explicit supersession rather than overwrite. Tests authored, not run.
 - Commit source 6aeb6d5b, test 4849a868, doc da272ce2. No external calendar provider yet; observations must be sourced manually/adapter.
+
+
+## 2026-11-27 — A326–A327: Observation Contract & Macro Event Study
+- A326: `normalized_market_observation.py` — normalizzazione provider-neutral con provenienza, timestamps timezone-aware, validazione OHLC, identity hash, dedup e filtro point-in-time.
+- A327: `macro_event_reaction_study.py` — statistiche descrittive su finestre configurabili intorno a eventi, cutoff su available_at e riferimenti alle osservazioni; nessuna causalità dichiarata.
+- Test aggiunti: `tests/test_normalized_market_observation.py`, `tests/test_macro_event_reaction_study.py`; **NON ESEGUITI**.
+- Documentazione: `docs/326_NORMALIZED_OBSERVATION_CONTRACT.md`, `docs/327_MACRO_EVENT_REACTION_STUDY.md`.
+- Limite: nessun feed macro o dati reali collegati; questo batch aggiunge primitive e contratti, non una pipeline live. Resta obbligatorio l'audit integrato e test runtime sul PC prima di dichiarare readiness.
