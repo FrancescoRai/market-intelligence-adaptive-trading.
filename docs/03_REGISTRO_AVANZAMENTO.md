@@ -4191,3 +4191,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A374 — Quantitative feature expansion
 - Added EMA trend-distance (9/20/50), Wilder-style RSI-14, MACD (12/26/9), Bollinger bands/width/%B and close z-score to causal feature output. Feature version advanced to 0.3.0; regression tests authored (UNRUN).
+
+
+## A375 — Volume-derived quantitative context
+- Added volume z-score, OBV and rolling 20-bar volume-weighted price plus relative close distance where volume is present; handles zero-volume rolling windows without division artifacts. Tests authored, UNRUN.

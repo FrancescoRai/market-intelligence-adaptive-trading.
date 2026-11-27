@@ -4045,3 +4045,7 @@ Validator contract repaired to accept supported audit packet builder shape and v
 
 ## Handoff A374
 Quantitative feature set expanded with trend/momentum/volatility measures (EMA distances, RSI, MACD, Bollinger width/%B, z-score); schema feature_version 0.3.0. Tests authored, UNRUN. Continue substantive implementation/integration, not audit-heavy.
+
+
+## Handoff A375
+Volume-aware features expanded: volume z-score, OBV and rolling VWAP 20 / relative price distance, with zero-volume behavior tested in authored tests (UNRUN).

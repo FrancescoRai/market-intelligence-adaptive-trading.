@@ -76,6 +76,12 @@ def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, s
             vol=data["volume"].dropna()
             if (vol<0).any() or not vol.map(math.isfinite).all(): raise ValueError("Volume must be finite and non-negative")
             data[f"volume_sma_{volatility_period}"] = data["volume"].rolling(volatility_period, min_periods=volatility_period).mean()
+            data[f"volume_zscore_{volatility_period}"] = (data["volume"]-data[f"volume_sma_{volatility_period}"]).div(data["volume"].rolling(volatility_period,min_periods=volatility_period).std().where(data["volume"].rolling(volatility_period,min_periods=volatility_period).std()>0))
+            signed_volume = data["volume"] * data["close"].diff().map(lambda x: 1 if x>0 else -1 if x<0 else 0)
+            data["obv"] = signed_volume.fillna(0).cumsum()
+            typical_price = (data["high"]+data["low"]+data["close"])/3
+            data["rolling_vwap_20"] = (typical_price*data["volume"]).rolling(20,min_periods=20).sum().div(data["volume"].rolling(20,min_periods=20).sum().where(data["volume"].rolling(20,min_periods=20).sum()>0))
+            data["close_vs_rolling_vwap_20"] = data["close"].div(data["rolling_vwap_20"].where(data["rolling_vwap_20"]>0))-1
             data["volume_ratio"] = data["volume"].div(data[f"volume_sma_{volatility_period}"].where(data[f"volume_sma_{volatility_period}"]>0))
     data["feature_version"] = FEATURE_VERSION
     data["feature_available_at"] = data["time"].shift(-1)

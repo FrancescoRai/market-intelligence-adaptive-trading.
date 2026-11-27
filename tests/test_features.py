@@ -109,3 +109,14 @@ def test_rsi_flat_market_is_neutral_after_warmup():
     frame=bars([10]*40)
     features,_=compute_quantitative_features(frame,atr_period=3,volatility_period=3)
     assert (features["rsi_14"].dropna()==50).all()
+
+def test_volume_enrichment_features_and_zero_volume_guard():
+    frame=bars([10,11,12,11,13,12,14,13,15,14,16,15,17,16,18,17,19,18,20,19,21,20,22,21])
+    frame["volume"]=[float(i%5+1) for i in range(len(frame))]
+    features,_=compute_quantitative_features(frame,atr_period=3,volatility_period=3)
+    assert {"volume_zscore_3","obv","rolling_vwap_20","close_vs_rolling_vwap_20"}.issubset(features.columns)
+    assert features["obv"].notna().all()
+    assert features["rolling_vwap_20"].iloc[-1]>0
+    frame["volume"]=0
+    features,_=compute_quantitative_features(frame,atr_period=3,volatility_period=3)
+    assert features["rolling_vwap_20"].isna().all()
