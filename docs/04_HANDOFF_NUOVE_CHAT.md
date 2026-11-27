@@ -3781,3 +3781,13 @@ Sono presenti due primitive nuove: review descrittiva degli outcome raggruppabil
 
 
 **Immediate priorities:** 1) static validation and tests on repaired offline-cycle source; 2) evidence registry beyond market-state graph nodes; 3) PDF knowledge extraction/grounded rule cards; 4) populated domain ingestion feeds; 5) local Ollama integration on PC with validated JSON; 6) daily forecast freeze/review and no-trade counterfactual persistence; 7) broad runtime audit before any trading authorization.
+
+
+## 2026-11-27 — A319 Methodology Rule Card Library
+- Implementata `methodology_rule_card_library.py`: immutable cards con source-document hash/location, definition, conditions, invalidation, limits, data requirements, tags e review status esplicito; hash integrity, fail-closed collision e retrieval deterministico per metodologia/tags.
+- Test authored (non eseguiti), doc `docs/319_METHODODOLOGY_RULE_CARD_LIBRARY.md` (filename spelling as repository path).
+- Commits: library a38311a9, hash repair 214e4237, tests fb3a5a9c, doc d395c859.
+- Non è ancora ingestione OCR/PDF né semantic retrieval; 86-document ingestion pipeline e review workflow restano next work.
+
+
+A319 next: build PDF/OCR provenance extraction pipeline, source-page chunk indexing and review queues; ingest cards from available corpus with document hashes; integrate retrieval into offline packet and local reasoner. Keep extracted text unreviewed until explicit review status and citations are grounded.
