@@ -136,3 +136,29 @@ def test_decision_persists_only_causal_methodology_evidence_refs():
         assert refs[0]["methodology"]=="WYCKOFF"
         assert refs[0]["decision_id"]=="DEC-method-evidence-1"
         assert refs[0]["available_at"]=="2026-01-01T10:00:00Z"
+
+
+def test_selected_scenario_uses_latest_available_reference_from_unordered_evidence():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-latest-reference-123","instrument":"EURUSD","selected_scenario_id":"SC-ref-latest","direction":"BULLISH"}
+    scenario={
+        "bundle_hash":"sb",
+        "candidates":[{
+            "scenario_id":"SC-ref-latest",
+            "timeframe":"H1",
+            "regime":"TREND",
+            "evidence":[
+                {"close":1.101,"available_at":"2026-01-01T10:00:00Z"},
+                {"close":1.104,"available_at":"2026-01-01T11:00:00Z"},
+                {"close":1.199,"available_at":"2026-01-01T13:00:00Z"},
+            ],
+        }],
+    }
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(
+            root,assessment,scenario_bundle=scenario,
+            context={"instrument":"EURUSD","bundle_hash":"ctx"},
+            evidence={"evidence_hash":"ev","conflicts":[]},
+        )
+        assert result["record"]["reference_price"]==1.104
+        assert result["record"]["reference_available_at"]=="2026-01-01T11:00:00Z"
