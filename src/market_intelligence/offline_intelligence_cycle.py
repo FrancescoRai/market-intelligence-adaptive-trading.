@@ -14,7 +14,8 @@ from .cross_domain_relationships import build_cross_domain_relations
 from .horizon_coverage import build_horizon_coverage
 from .local_reasoner_contract import build_reasoner_request
 from .learning_context_compiler import build_learning_context
-from .ollama_reasoner_adapter import invoke_local_reasoner\nfrom .pdf_corpus_ingestion import retrieve_pdf_chunks
+from .ollama_reasoner_adapter import invoke_local_reasoner
+from .pdf_corpus_ingestion import retrieve_pdf_chunks
 
 DEFAULT_HORIZONS = [
     {"horizon":"intraday","timeframe":"M15","monitor_conditions":[],"invalidation_conditions":[]},
@@ -35,7 +36,8 @@ def _lineage_integrity_passed(checks:dict)->bool:
 
 def _persist(root:Path,name:str,payload:dict)->Path:
     root.mkdir(parents=True,exist_ok=True); path=root/(name+".json")
-    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
+    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"
+"
     if path.exists():
         if path.read_text(encoding="utf-8")!=encoded: raise FileExistsError(f"artifact collision: {path}")
     else:
@@ -75,7 +77,8 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
     horizon_coverage=build_horizon_coverage(instrument=symbol,as_of=base["as_of"],timeframe_status=timeframe_status)
     evidence_ids={str(node.get("node_id")) for node in graph.get("nodes",[]) if isinstance(node,dict) and node.get("node_id")} if isinstance(graph,dict) else set()
     learning_context=build_learning_context(data/"forecast_ledger",instrument=symbol,as_of=base["as_of"])
-    knowledge_retrieval=retrieve_pdf_chunks(knowledge_index_dir,query_terms=knowledge_query_terms,limit=12) if knowledge_index_dir else {"status":"INDEX_NOT_CONFIGURED","chunks":[]}\n    reasoner_context={"context":context,"global_context":global_context,"cross_domain":cross_domain,"horizon_coverage":horizon_coverage,"thesis":thesis,"scenario_candidates":scenarios,"hypothesis_reasoning":reasoning,"learning_context":learning_context,"methodology_knowledge_retrieval":knowledge_retrieval}
+    knowledge_retrieval=retrieve_pdf_chunks(knowledge_index_dir,query_terms=knowledge_query_terms,limit=12) if knowledge_index_dir else {"status":"INDEX_NOT_CONFIGURED","chunks":[]}
+    reasoner_context={"context":context,"global_context":global_context,"cross_domain":cross_domain,"horizon_coverage":horizon_coverage,"thesis":thesis,"scenario_candidates":scenarios,"hypothesis_reasoning":reasoning,"learning_context":learning_context,"methodology_knowledge_retrieval":knowledge_retrieval}
     reasoner_request=build_reasoner_request(instrument=symbol,as_of=base["as_of"],context_packet=reasoner_context,question="Analyze competing market scenarios across monthly, weekly, daily and tactical horizons. Identify macro/intermarket/options evidence, levels, triggers, invalidations, missing data and contradictions. Do not invent probabilities.")
     reasoner_request["request"]["context"]["evidence_registry"]=sorted(evidence_ids)
     local_reasoner_result=None
@@ -92,5 +95,6 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
       "lineage_integrity_passed":lineage_ok,"status":packet_status,"live_trading_enabled":False,"execution_authorized":False,
       "limitations":["Thesis is heuristic and non-probabilistic.","Outlook cards do not claim calibrated odds or price targets.",
        "Hypothesis reasoning is predicate evidence bookkeeping, not calibrated inference.","Inputs remain local OHLC/derived snapshots; global domains require populated archives and source integrations.",
-       "Learning context is cutoff-safe and descriptive; methodology review and strategy changes remain manual/controlled.",\n       "PDF retrieval is transparent lexical filtering over extracted unreviewed chunks; citations must be checked against source pages.",
+       "Learning context is cutoff-safe and descriptive; methodology review and strategy changes remain manual/controlled.",
+       "PDF retrieval is transparent lexical filtering over extracted unreviewed chunks; citations must be checked against source pages.",
        "Local reasoner invocation is opt-in; local service runtime remains unverified."]}
