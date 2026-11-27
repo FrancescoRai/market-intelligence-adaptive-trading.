@@ -3802,3 +3802,9 @@ Verificare syntax/import/test localmente: recent modules include knowledge retri
 
 ## Handoff A325
 A325 event registry is a local provenance primitive only: no calendar feed/provider wired. Validate test/runtime; then build provider adapters and event reaction study with causal windows, aligned market data and pre/post event frozen contexts; avoid claiming causal impact absent rigorous test.
+
+## Ripresa — 27 novembre 2026: A326–A327
+- A326 normalized observation contract: provenance/time fields, finite value/OHLC checks, deterministic identity, dedup, cutoff filtering.
+- A327 descriptive macro-event windows: configurable intervals and return summaries, visibility cutoff, no causal inference.
+- Tests written but NOT RUN; no feed integration or local runtime validation yet.
+- Next: integrate observation contract into existing provider ingestion/Parquet review without disrupting CLI; build instrument/source registry mappings and macro-event outcome persistence; then comprehensive audit, reproducible local installation, smoke-test and paper/shadow gates.
