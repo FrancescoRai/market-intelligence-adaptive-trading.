@@ -177,3 +177,32 @@ def test_methodology_attribution_consumes_outcomes_from_exact_decision_records()
     from pathlib import Path
     source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
     assert 'decision_methodology_attribution=attribute_decision_methodologies(historical_decisions,methodology_evidence_rows,as_of=cutoff,decision_outcomes=decision_outcome_rows)' in source
+
+
+def test_trade_candidate_risk_gate_fail_closed_when_review_not_passed():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(
+        veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        risk_review={"status":"NOT_RUN","reason_codes":["INPUTS_MISSING"]},
+        portfolio_guard={"status":"NOT_RUN"},portfolio_stress={"status":"NOT_RUN"},
+        evidence_ledger={"status":"SYNTHESIZED"})
+    gate=next(x for x in summary["gates"] if x["gate"]=="CANDIDATE_RISK")
+    assert gate["status"]=="BLOCKED"
+    assert summary["status"]=="BLOCKED"
+    assert "CANDIDATE_RISK" in summary["blockers"]
+
+
+def test_trade_candidate_risk_gate_accepts_shadow_review_only_pass():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(
+        veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
+        portfolio_guard={"status":"NOT_RUN"},portfolio_stress={"status":"NOT_RUN"},
+        evidence_ledger={"status":"SYNTHESIZED"})
+    gate=next(x for x in summary["gates"] if x["gate"]=="CANDIDATE_RISK")
+    assert gate["status"]=="PASS_FOR_SHADOW_REVIEW"
+    assert summary["execution_authorized"] is False
+    assert summary["order_submission_allowed"] is False
+    assert summary["live_trading_enabled"] is False
