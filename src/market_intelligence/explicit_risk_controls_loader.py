@@ -36,7 +36,21 @@ def load_explicit_risk_controls(path, *, expected_account_scope=None):
     if a["approval_reference"]!=p["approval_reference"]: raise ValueError("approval reference mismatch")
     scope=p["account_scope"]
     if not isinstance(scope,str) or not scope.strip(): raise ValueError("account scope required")
-    if expected_account_scope is not None and scope!=expected_account_scope: raise ValueError("account scope mismatch")\n    for k in ("policy_id","version","valid_from","valid_until","approval_reference"):\n        if not isinstance(p[k],str) or not p[k].strip(): raise ValueError("risk_policy."+k+" required")\n    for k in ("proposal_id","symbol","side","cost_buffer_basis","proposed_at"):\n        if not isinstance(q[k],str) or not q[k].strip(): raise ValueError("proposal."+k+" required")\n    if q["side"] not in ("LONG","SHORT"): raise ValueError("proposal side invalid")\n    for k in ("valid_from","valid_until"):\n        try:\n            dt=__import__("datetime").datetime.fromisoformat(p[k].replace("Z","+00:00"))\n            if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError()\n        except Exception: raise ValueError("risk_policy validity timestamp invalid")\n    try:\n        dt=__import__("datetime").datetime.fromisoformat(q["proposed_at"].replace("Z","+00:00"))\n        if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError()\n    except Exception: raise ValueError("proposal timestamp invalid")
+    if expected_account_scope is not None and scope!=expected_account_scope: raise ValueError("account scope mismatch")
+    for k in ("policy_id","version","valid_from","valid_until","approval_reference"):
+        if not isinstance(p[k],str) or not p[k].strip(): raise ValueError("risk_policy."+k+" required")
+    for k in ("proposal_id","symbol","side","cost_buffer_basis","proposed_at"):
+        if not isinstance(q[k],str) or not q[k].strip(): raise ValueError("proposal."+k+" required")
+    if q["side"] not in ("LONG","SHORT"): raise ValueError("proposal side invalid")
+    for k in ("valid_from","valid_until"):
+        try:
+            dt=__import__("datetime").datetime.fromisoformat(p[k].replace("Z","+00:00"))
+            if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError()
+        except Exception: raise ValueError("risk_policy validity timestamp invalid")
+    try:
+        dt=__import__("datetime").datetime.fromisoformat(q["proposed_at"].replace("Z","+00:00"))
+        if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError()
+    except Exception: raise ValueError("proposal timestamp invalid")
     from .risk_engine import RiskPolicy,TradeProposal
     from .risk_portfolio_guard import PortfolioExposurePolicy
     policy=RiskPolicy(p["policy_id"],p["version"],_decimal(p["risk_fraction"],"risk_fraction"),scope,p["valid_from"],p["valid_until"],p["approval_reference"])
