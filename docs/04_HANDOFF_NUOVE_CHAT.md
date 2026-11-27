@@ -3978,3 +3978,6 @@ Nuovo modulo `multi_symbol_shadow_batch.py` per comporre cicli review-only per l
 
 ## A362 — CLI batch collegata
 Comando `python -m market_intelligence runtime-shadow-batch --symbols XAUUSD,NAS100` (timeframes default M15,H1,H4,D1) ora orchestra review-only multi-symbol, salva report content-addressed e ritorna exit status 2 se uno o più cicli falliscono. Test CLI authored, NOT RUN.
+
+
+A362 fix: `runtime-shadow-batch --output` è directory (non file); report salvato immutabilmente con filename hash e collision-check.

@@ -2289,10 +2289,8 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         symbols=[item.strip() for item in args.symbols.split(",") if item.strip()]
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
         batch=run_batch(symbols=symbols,cycle_runner=__import__("market_intelligence.runtime_shadow_cycle",fromlist=["run_runtime_shadow_cycle"]).run_runtime_shadow_cycle,timeframes=timeframes,as_of=args.as_of,runner_kwargs={"market_data_root":args.market_data_root} if args.market_data_root else None)
-        target=Path(args.output) if args.output else settings.data_dir/"runtime_shadow_batch"/(batch["batch_hash"]+".json")
-        persisted=persist_batch(batch,target.parent)
-        if args.output and target.name!=persisted.name:
-            target.write_text(json.dumps(batch,indent=2,ensure_ascii=False,allow_nan=False)+"\\n",encoding="utf-8")
+        target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
+        persisted=persist_batch(batch,target_dir)
         print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
         return 0 if batch["summary"]["failed"]==0 else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
@@ -2338,7 +2336,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--timeframes", default="M15,H1,H4,D1")
     shadow_batch.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
     shadow_batch.add_argument("--market-data-root", default=None, help="Override directory OHLC per-symbol; usarlo solo per fixture singolo simbolo")
-    shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per batch hash")
+    shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per report content-addressed")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")

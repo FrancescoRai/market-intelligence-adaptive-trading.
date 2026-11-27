@@ -4114,3 +4114,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A362 — CLI wiring multi-symbol batch
 - Collegato `runtime-shadow-batch` alla CLI: parsing lista simboli/timeframe, cutoff, chiamata ciclo shadow, report persistito per hash e status di errore per batch con failure.
 - Test parser wiring aggiunto ma non eseguito. La modalità batch resta review-only e non invia ordini.
+
+
+### A362 fix — output CLI batch
+- `--output` ora è interpretato coerentemente come directory di destinazione per il report content-addressed, senza scrittura secondaria non atomica di un file dal nome arbitrario.
