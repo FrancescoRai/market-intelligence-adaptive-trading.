@@ -36,7 +36,7 @@ def test_perception_exposes_historical_methodology_attribution():
         "instrument":"EURUSD",
         "as_of":"2026-11-27T12:00:00Z",
         "decision_methodology_attribution":{
-            "schema_version":"decision-methodology-attribution/0.2.0",
+            "schema_version":"decision-methodology-attribution/0.3.0",
             "decision_count":2,
             "group_count":1,
             "records":[{"decision_id":"d1","methodology":"WYCKOFF","source_family":"PDF-WYCKOFF"}],
