@@ -2,6 +2,8 @@
 from __future__ import annotations
 import hashlib
 import json
+import math
+from datetime import datetime, timezone
 from pathlib import Path
 from .decision_memory import record_decision, load_decision, DecisionMemoryConflict
 
@@ -93,6 +95,11 @@ def persist_shadow_assessment(
     persisted_type = "DEFER" if risk_blocked else mapping[classification]
     scenario_refs = []
     selected = assessment.get("selected_scenario_id")
+    selected_candidate = next(
+        (x for x in scenario_bundle.get("candidates", [])
+         if isinstance(x, dict) and x.get("scenario_id") == selected),
+        None,
+    ) if selected else None
     if selected:
         scenario_refs = [{"scenario_id": selected, "status": "SELECTED_CONDITIONAL"}]
     elif classification == "NO_TRADE":
@@ -104,12 +111,7 @@ def persist_shadow_assessment(
 
     forecast_refs = []
     if selected and isinstance(forecasts, dict):
-        candidate = next(
-            (x for x in scenario_bundle.get("candidates", [])
-             if isinstance(x, dict) and x.get("scenario_id") == selected),
-            None,
-        )
-        timeframe = candidate.get("timeframe") if isinstance(candidate, dict) else None
+        timeframe = selected_candidate.get("timeframe") if isinstance(selected_candidate, dict) else None
         forecast_refs = [
             {"forecast_id": f["forecast_id"]}
             for f in forecasts.get("forecasts", [])
@@ -117,6 +119,47 @@ def persist_shadow_assessment(
             and f.get("timeframe") == timeframe
             and isinstance(f.get("forecast_id"), str)
         ]
+
+    # Capture only the reference observation demonstrably available by the decision cutoff.
+    reference_price = assessment.get("reference_price")
+    reference_available_at = assessment.get("reference_available_at")
+    reference_row = None
+    if isinstance(selected_candidate, dict):
+        for candidate_evidence in selected_candidate.get("evidence", []):
+            if not isinstance(candidate_evidence, dict) or candidate_evidence.get("close") is None:
+                continue
+            try:
+                price_value = float(candidate_evidence.get("close"))
+                available_value = datetime.fromisoformat(str(candidate_evidence.get("available_at")).replace("Z", "+00:00"))
+                cutoff_value = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+                if (math.isfinite(price_value) and price_value > 0
+                        and available_value.tzinfo is not None
+                        and cutoff_value.tzinfo is not None
+                        and available_value.astimezone(timezone.utc) <= cutoff_value.astimezone(timezone.utc)):
+                    reference_row = candidate_evidence
+                    break
+            except (TypeError, ValueError, OverflowError):
+                continue
+    if reference_row is not None:
+        reference_price = float(reference_row["close"])
+        reference_available_at = reference_row.get("available_at")
+    else:
+        try:
+            numeric_reference = float(reference_price)
+            available_value = datetime.fromisoformat(str(reference_available_at).replace("Z", "+00:00"))
+            cutoff_value = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+            if (not math.isfinite(numeric_reference) or numeric_reference <= 0
+                    or available_value.tzinfo is None or cutoff_value.tzinfo is None
+                    or available_value.astimezone(timezone.utc) > cutoff_value.astimezone(timezone.utc)):
+                reference_price = None
+                reference_available_at = None
+            else:
+                reference_price = numeric_reference
+        except (TypeError, ValueError, OverflowError):
+            reference_price = None
+            reference_available_at = None
+    decision_timeframe = selected_candidate.get("timeframe") if isinstance(selected_candidate, dict) else None
+    decision_regime = selected_candidate.get("regime") if isinstance(selected_candidate, dict) else None
 
     rationale = assessment.get("rationale") or "Runtime shadow assessment persisted."
     if risk_blocked:
@@ -134,6 +177,11 @@ def persist_shadow_assessment(
         "information_cutoff": cutoff,
         "decision_type": persisted_type,
         "decision_source_classification": classification,
+        "direction": assessment.get("direction"),
+        "timeframe": decision_timeframe,
+        "reference_price": reference_price,
+        "reference_available_at": reference_available_at,
+        "regime": decision_regime,
         "actor": {"type": "SYSTEM", "id": "runtime-shadow-cycle"},
         "rationale": rationale,
         "scenario_refs": scenario_refs,
