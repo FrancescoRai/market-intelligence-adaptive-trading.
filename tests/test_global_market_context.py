@@ -46,8 +46,9 @@ def test_global_context_exposes_unassessed_and_source_policy_freshness(tmp_path)
     ]}),encoding="utf-8")
     report=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
     rows=report["domains"]["macro"]["records"]
-    assert rows[0]["freshness_status"]=="FRESHNESS_UNASSESSED"
-    assert rows[1]["freshness_status"]=="STALE"
+    by_id={row["observation_id"]:row for row in rows}
+    assert by_id["no-policy"]["freshness_status"]=="FRESHNESS_UNASSESSED"
+    assert by_id["stale"]["freshness_status"]=="STALE"
     assert report["coverage"]["stale_observation_count"]==1
     assert report["coverage"]["freshness_unassessed_count"]==1
 
