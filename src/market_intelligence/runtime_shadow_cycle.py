@@ -165,6 +165,14 @@ def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of
     }
 
 def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None):
+    veto=veto if isinstance(veto,dict) else {"status":"NOT_RUN","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
+    freshness=freshness if isinstance(freshness,dict) else {"status":"NOT_RUN","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
+    event_risk=event_risk if isinstance(event_risk,dict) else {"status":"NOT_RUN","blockers":["EVENT_RISK_INPUT_NOT_OBJECT"]}
+    decision=decision if isinstance(decision,dict) else {"classification":"INVALID"}
+    risk_review=risk_review if isinstance(risk_review,dict) else {"status":"NOT_RUN","reason_codes":["RISK_REVIEW_INPUT_NOT_OBJECT"]}
+    portfolio_guard=portfolio_guard if isinstance(portfolio_guard,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_INPUT_NOT_OBJECT"]}
+    portfolio_stress=portfolio_stress if isinstance(portfolio_stress,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_STRESS_INPUT_NOT_OBJECT"]}
+    evidence_ledger=evidence_ledger if isinstance(evidence_ledger,dict) else {"status":"NOT_RUN","reason_codes":["EVIDENCE_LEDGER_INPUT_NOT_OBJECT"]}
     gates=[]; blockers=[]; incomplete=[]
     def add(name,status,required=True,detail=None):
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
@@ -188,7 +196,8 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("EVENT_RISK",event_status,detail={"source_status":event_risk.get("status"),"blockers":event_risk.get("blockers",event_risk.get("reason",[])),"candidate_requires_explicit_pass":candidate_requested})
 
     selected=decision.get("selected_scenario_id") or decision.get("market_selected_scenario_id") or decision.get("original_selected_scenario_id") or abstention.get("original_selected_scenario_id")
-    scenario_rows=scenarios.get("candidates",[]) if isinstance(scenarios,dict) else []
+    scenario_candidate_rows=scenarios.get("candidates",[]) if isinstance(scenarios,dict) else []
+    scenario_rows=scenario_candidate_rows if isinstance(scenario_candidate_rows,list) else []
     lifecycle_rows=scenario_lifecycle if isinstance(scenario_lifecycle,list) else []
     lifecycle_by_id={str(item.get("scenario_id")):item for item in lifecycle_rows if isinstance(item,dict) and item.get("scenario_id")}
     selected_lifecycle=lifecycle_by_id.get(str(selected),{}) if selected else {}
@@ -206,11 +215,14 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     else:
         add("SCENARIO_LIFECYCLE","NOT_APPLICABLE",detail="no scenario candidates")
 
-    linkage_rows=scenario_forecast_linkage.get("links",[]) if isinstance(scenario_forecast_linkage,dict) else []
+    raw_linkage_rows=scenario_forecast_linkage.get("links",[]) if isinstance(scenario_forecast_linkage,dict) else []
+    linkage_rows=raw_linkage_rows if isinstance(raw_linkage_rows,list) else []
     selected_link=next((x for x in linkage_rows if isinstance(x,dict) and x.get("scenario_id")==selected),None)
+    selected_association_count=selected_link.get("association_count",0) if isinstance(selected_link,dict) else 0
+    selected_association_count=selected_association_count if isinstance(selected_association_count,int) and not isinstance(selected_association_count,bool) and selected_association_count>=0 else 0
     if candidate_requested:
-        linkage_gate="PASS" if selected_link and selected_link.get("association_count",0)>0 and not selected_link.get("scenario_excluded_from_review") else "BLOCKED"
-        add("SCENARIO_FORECAST_LINKAGE",linkage_gate,detail={"selected_scenario_id":selected,"association_count":selected_link.get("association_count") if selected_link else 0,"status":selected_link.get("status") if selected_link else "MISSING","fail_closed":True})
+        linkage_gate="PASS" if selected_link and selected_association_count>0 and not selected_link.get("scenario_excluded_from_review") else "BLOCKED"
+        add("SCENARIO_FORECAST_LINKAGE",linkage_gate,detail={"selected_scenario_id":selected,"association_count":selected_association_count,"status":selected_link.get("status") if selected_link else "MISSING","fail_closed":True})
     elif scenarios is not None and forecasts is not None:
         add("SCENARIO_FORECAST_LINKAGE","PASS" if scenario_forecast_linkage is not None else "INCOMPLETE",detail={"status":scenario_forecast_linkage.get("schema_version") if isinstance(scenario_forecast_linkage,dict) else "MISSING"})
 
@@ -250,9 +262,12 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
 
     advisory={"scenario_candidates":len(scenario_rows),"scenario_lifecycle_evaluated":len(lifecycle_rows),"scenario_lifecycle_states":{},"forecast_count":forecasts.get("forecast_count") if isinstance(forecasts,dict) else None,"decision_memory_status":decision_memory.get("status") if isinstance(decision_memory,dict) else None,"coverage_notes":[]}
     for item in lifecycle_rows:
-        state=str(item.get("status","UNKNOWN"))
-        if isinstance(item.get("outcome"),dict):
-            state=str(item["outcome"].get("status","UNKNOWN"))
+        if not isinstance(item,dict):
+            state="INVALID_RECORD"
+        else:
+            state=str(item.get("status","UNKNOWN"))
+            if isinstance(item.get("outcome"),dict):
+                state=str(item["outcome"].get("status","UNKNOWN"))
         advisory["scenario_lifecycle_states"][state]=advisory["scenario_lifecycle_states"].get(state,0)+1
     if advisory["scenario_candidates"]==0: advisory["coverage_notes"].append("NO_SCENARIO_CANDIDATES")
     if advisory["forecast_count"]==0: advisory["coverage_notes"].append("NO_CONDITIONAL_FORECASTS")
