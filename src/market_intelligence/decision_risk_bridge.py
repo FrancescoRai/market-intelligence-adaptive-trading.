@@ -65,7 +65,7 @@ def build_decision_risk_bridge(*,decision:dict,risk_review:dict,as_of:str)->dict
     if not isinstance(summary,dict) or summary.get("classification")!="PASS_FOR_RISK_REVIEW": blockers.append("RISK_SUMMARY_NOT_PASS")
     if not isinstance(summary,dict) or summary.get("blocked_components"): blockers.append("RISK_COMPONENTS_BLOCKED")
     payload={"schema_version":"decision-risk-bridge/0.2.0","decision_id":decision.get("decision_id"),
-      "instrument":decision.get("instrument),"as_of":as_of,"decision_type":decision.get("decision_type),
+      "instrument":decision.get("instrument"),"as_of":as_of,"decision_type":decision.get("decision_type"),
       "risk_classification":risk_review.get("classification"),
       "candidate_volume":risk_review.get("sizing",{}).get("candidate_volume") if isinstance(risk_review.get("sizing"),dict) else None,
       "risk_reason_codes":summary.get("reason_codes",[]) if isinstance(summary,dict) else [],
