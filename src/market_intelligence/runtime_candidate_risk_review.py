@@ -6,7 +6,7 @@ def run_candidate_risk_review(*,decision,inputs=None):
  if decision.get("classification")!="TRADE_CANDIDATE":
   return {**base,"status":"NOT_APPLICABLE","reason_codes":["DECISION_NOT_TRADE_CANDIDATE"]}
  from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
- validation=validate_candidate_risk_input_bundle(inputs)
+ validation=validate_candidate_risk_input_bundle(inputs,as_of=decision.get("as_of"),instrument=decision.get("instrument") or decision.get("symbol"))
  if validation["status"]!="STRUCTURAL_PASS":
   return {**base,"status":"BLOCKED","reason_codes":validation["reason_codes"],"input_validation":validation}
  from .candidate_risk_pipeline import assess_candidate_risk
