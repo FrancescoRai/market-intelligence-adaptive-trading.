@@ -164,6 +164,24 @@ def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of
         ],
     }
 
+def _validate_runtime_snapshot_timestamp(value, *, as_of, label):
+    """Validate a caller-supplied portfolio snapshot time against the decision cutoff."""
+    if not isinstance(value,str) or not value.strip():
+        return {"status":"NOT_RUN","reason":label+"_TIMESTAMP_NOT_SUPPLIED","observed_at":None}
+    try:
+        observed=datetime.fromisoformat(value.replace("Z","+00:00"))
+        cutoff=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
+        if observed.tzinfo is None or observed.utcoffset() is None or cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("timezone required")
+        observed=observed.astimezone(timezone.utc)
+        cutoff=cutoff.astimezone(timezone.utc)
+    except (TypeError,ValueError):
+        return {"status":"BLOCKED","reason":label+"_TIMESTAMP_INVALID","observed_at":None}
+    if observed>cutoff:
+        return {"status":"BLOCKED","reason":label+"_SNAPSHOT_AFTER_CUTOFF","observed_at":observed.isoformat()}
+    return {"status":"PASS","reason":None,"observed_at":observed.isoformat(),"information_cutoff":cutoff.isoformat()}
+
+
 def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None):
     veto=veto if isinstance(veto,dict) else {"status":"NOT_RUN","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
     freshness=freshness if isinstance(freshness,dict) else {"status":"NOT_RUN","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
@@ -279,7 +297,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     blockers=sorted(set(blockers))
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
     return {"schema_version":"runtime-cycle-gate-summary/0.6.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
-def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
+def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_observed_at=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, portfolio_stress_observed_at=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     try:
         parsed_cutoff=datetime.fromisoformat(str(cutoff).replace("Z","+00:00"))
@@ -380,8 +398,20 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
-    portfolio_stress=stress_portfolio(portfolio_stress_exposures,portfolio_stress_scenarios,as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
-    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions,account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None and portfolio_positions is not None else {"status":"NOT_RUN","reason":"portfolio equity or explicit positions snapshot not supplied","execution_authorized":False}
+    portfolio_snapshot_validation=_validate_runtime_snapshot_timestamp(portfolio_observed_at,as_of=cutoff,label="PORTFOLIO")
+    if portfolio_equity is not None and portfolio_positions is not None and portfolio_snapshot_validation["status"]=="PASS":
+        portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions,account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {})
+        portfolio_guard["snapshot_validation"]=portfolio_snapshot_validation
+        portfolio_guard["information_cutoff"]=cutoff
+    else:
+        portfolio_guard={"status":"BLOCKED" if portfolio_snapshot_validation["status"]=="BLOCKED" else "NOT_RUN","reason":portfolio_snapshot_validation.get("reason") or "portfolio equity or explicit positions snapshot not supplied","snapshot_validation":portfolio_snapshot_validation,"execution_authorized":False}
+    portfolio_stress_validation=_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at,as_of=cutoff,label="PORTFOLIO_STRESS")
+    if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None and portfolio_stress_validation["status"]=="PASS":
+        portfolio_stress=stress_portfolio(portfolio_stress_exposures,portfolio_stress_scenarios,as_of=cutoff)
+        portfolio_stress["snapshot_validation"]=portfolio_stress_validation
+        portfolio_stress["information_cutoff"]=cutoff
+    else:
+        portfolio_stress={"status":"BLOCKED" if portfolio_stress_validation["status"]=="BLOCKED" else "NOT_RUN","reason":portfolio_stress_validation.get("reason") or "stress inputs not supplied","snapshot_validation":portfolio_stress_validation,"execution_authorized":False}
     risk_review=run_candidate_risk_review(decision=decision,inputs=candidate_risk_inputs)
     market_classification=market_decision.get("classification")
     gate_decision=dict(market_decision)
