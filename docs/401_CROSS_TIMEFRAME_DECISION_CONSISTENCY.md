@@ -1,0 +1,2 @@
+# A401 — Cross-Timeframe Decision Consistency
+Descriptive comparison of directional bias snapshots across timeframes. Reports agreement/conflict ratios and state. No decision mutation. Tests authored, not run.
