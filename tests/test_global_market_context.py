@@ -59,3 +59,11 @@ def test_global_context_rejects_nonfinite_values_without_crashing_context(tmp_pa
     report=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
     assert report["domains"]["rates"]["count"]==0
     assert report["coverage"]["issues"]
+
+
+def test_global_context_rejects_observation_after_available_time(tmp_path):
+ folder=tmp_path/"macro";folder.mkdir()
+ (folder/"records.json").write_text(json.dumps({"observations":[{"observation_id":"bad-time-order","source":"provider","observed_at":"2026-11-27T13:00:00Z","available_at":"2026-11-27T11:00:00Z","values":{"cpi":2.5}}]}),encoding="utf-8")
+ result=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
+ assert result["domains"]["macro"]["count"]==0
+ assert result["coverage"]["issues"][0]["reason"]=="OBSERVATION_TIME_ORDER_INVALID"
