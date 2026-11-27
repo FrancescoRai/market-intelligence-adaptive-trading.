@@ -4292,3 +4292,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Wired into runtime shadow packet and local-agent perception using market-vision regime label; no decision/risk mutation.
 - Tests authored, NOT RUN: `tests/test_scenario_regime_cohorts.py`. Doc `docs/390_SCENARIO_REGIME_COHORTS.md`.
 - Research telemetry only; live/order/execution remain disabled.
+
+
+## A391 — Shadow Decision Outcome Attribution
+- Added `decision_outcome_attribution.py`: evaluates historical shadow decision directional classifications against subsequent closed observations for configurable horizons; preserves IMMATURE rows and cutoff filtering.
+- Requires explicit reference price/timeframe; reports missing or future decisions as skipped. Not fill/profitability attribution. Persistence/read-back wiring is deliberately pending so no synthetic history is assumed.
+- Tests authored NOT RUN: `tests/test_decision_outcome_attribution.py`; doc `docs/391_DECISION_OUTCOME_ATTRIBUTION.md`.
+- Execution/order/live disabled.
