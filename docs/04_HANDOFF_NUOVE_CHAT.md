@@ -3949,3 +3949,7 @@ Priorità immediata: proseguire wiring e verifiche sul runtime shadow end-to-end
 
 ## Handoff A358
 Il forecast engine è stato hardenizzato per selezione causale delle feature: sceglie la più recente eligible row al cutoff, non si fida dell'ordine di lista e ignora future/malformed timestamps. Test aggiunti ma NOT RUN. Continuare core: runtime packet e risk workflow integration, persistence e replay/backtest; no live.
+
+
+## Handoff A358 — risk archive fail-closed
+A358 corregge un difetto di stato nel workflow risk packet completion: errori di persistenza o verifica archivio dopo review positiva ora degradano esplicitamente a BLOCKED. Test regressione per entrambi i casi, authored ma NOT RUN. Commit source d70d5d15370f4a71e510af1c26a7f74bb5909d1f, tests 01c8e3d2dcb652afb801464e9668b3ebefe59056, Registro fe4eaf35ee46d70b4722bfac3de84d34121b5569. Riprendere sul core runtime/replay, cercare ulteriori failure-path e wiring disconnect; non spostare focus verso indicatori/repository.
