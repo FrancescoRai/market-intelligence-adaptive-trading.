@@ -170,9 +170,17 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         gates.append({"gate":name,"status":status,"required":required,"detail":detail})
         if status=="BLOCKED": blockers.append(name)
         elif status not in {"PASS","PASS_WITH_WARNINGS","PASS_FOR_SHADOW_REVIEW","NOT_APPLICABLE"}: incomplete.append(name)
-    add("DATA_QUALITY",veto.get("status"),detail=veto.get("blockers",[]))
-    add("CONTEXT_FRESHNESS",freshness.get("status"),detail=freshness.get("blockers",[]))
-    add("EVENT_RISK",event_risk.get("status"),detail=event_risk.get("blockers",event_risk.get("reason",[])))
+    # For a candidate, critical upstream gates must be explicitly complete and passing.
+    # NOT_RUN/unknown statuses cannot be downgraded to harmless incompleteness.
+    candidate_requested=decision.get("classification")=="TRADE_CANDIDATE"
+    def normalize_candidate_gate(source_status, accepted):
+        return source_status if not candidate_requested or source_status in accepted else "BLOCKED"
+    quality_status=normalize_candidate_gate(veto.get("status"), {"PASS","PASS_WITH_WARNINGS"})
+    freshness_status=normalize_candidate_gate(freshness.get("status"), {"PASS","PASS_WITH_WARNINGS"})
+    event_status=normalize_candidate_gate(event_risk.get("status"), {"PASS","PASS_WITH_WARNINGS","NOT_APPLICABLE"})
+    add("DATA_QUALITY",quality_status,detail={"source_status":veto.get("status"),"blockers":veto.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
+    add("CONTEXT_FRESHNESS",freshness_status,detail={"source_status":freshness.get("status"),"blockers":freshness.get("blockers",[]),"candidate_requires_explicit_pass":candidate_requested})
+    add("EVENT_RISK",event_status,detail={"source_status":event_risk.get("status"),"blockers":event_risk.get("blockers",event_risk.get("reason",[])),"candidate_requires_explicit_pass":candidate_requested})
     classification=decision.get("classification")
     valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
     add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
@@ -215,8 +223,14 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     if advisory["scenario_candidates"]==0: advisory["coverage_notes"].append("NO_SCENARIO_CANDIDATES")
     if advisory["forecast_count"]==0: advisory["coverage_notes"].append("NO_CONDITIONAL_FORECASTS")
     if not scenario_lifecycle: advisory["coverage_notes"].append("NO_LIFECYCLE_EVALUATIONS")
+    # Gate closure for a candidate is deliberately fail-closed. A candidate may
+    # only be surfaced as review-ready when every required gate is explicit.
+    if candidate_requested and incomplete:
+        for gate_name in list(incomplete):
+            blockers.append("CANDIDATE_GATE_INCOMPLETE:"+gate_name)
+        incomplete=[]
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
-    return {"schema_version":"runtime-cycle-gate-summary/0.3.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    return {"schema_version":"runtime-cycle-gate-summary/0.4.0","status":status,"gates":gates,"blockers":sorted(set(blockers)),"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
 def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
