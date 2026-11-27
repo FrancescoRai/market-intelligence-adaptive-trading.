@@ -61,7 +61,10 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("PORTFOLIO_RISK",portfolio_guard.get("status"),detail=portfolio_guard.get("blockers",[]))
     add("PORTFOLIO_STRESS",portfolio_stress.get("status"),detail=portfolio_stress.get("blockers",[]))
     add("EVIDENCE_LEDGER",evidence_ledger.get("status"),detail=evidence_ledger.get("reason_codes",[]))
-    if methodology_coverage is not None: add("METHODOLOGY_COVERAGE",methodology_coverage.get("status"),detail=methodology_coverage.get("blockers",methodology_coverage.get("reason_codes",[])))
+    if methodology_coverage is not None:
+        mc=methodology_coverage.get("summary",{})
+        mc_status="BLOCKED" if mc.get("conflicted",0)>0 else "PASS" if mc.get("covered",0)==len(methodology_coverage.get("methodologies",[])) and mc.get("insufficient",0)==0 else "INCOMPLETE"
+        add("METHODOLOGY_COVERAGE",mc_status,detail=mc)
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
     return {"schema_version":"runtime-cycle-gate-summary/0.1.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
