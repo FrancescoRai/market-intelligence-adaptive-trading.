@@ -32,7 +32,8 @@ def build_conditional_scenario_candidates(context,*,as_of):
   def add(direction,kind,trigger,invalidation,ev):
    body={"instrument":instrument,"timeframe":tf,"direction":direction,"scenario_type":kind,"as_of":cutoff.isoformat(),"trigger":trigger,"invalidation":invalidation,"evidence":ev,"regime":regime}
    body["scenario_id"]="SC-"+_hash(body)[:20];body.update({"status":"CONDITIONAL_ONLY","expiry":{"bars":20},"probability":None,"entry":None,"target":None,"execution_authorized":False});candidates.append(body)
-  ev=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"available_at":stamp.isoformat(),"regime":regime,"close":close}]
+  quant={"ema20_distance":last.get("close_vs_ema_20"),"ema50_distance":last.get("close_vs_ema_50"),"rsi14":last.get("rsi_14"),"macd_histogram":last.get("macd_histogram"),"close_zscore20":last.get("close_zscore_20"),"bollinger_percent_b":last.get("bollinger_percent_b_20"),"rolling_vwap_distance":last.get("close_vs_rolling_vwap_20"),"volume_zscore":last.get("volume_zscore_20"),"volume_ratio":last.get("volume_ratio"),"obv":last.get("obv")}
+  ev=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"available_at":stamp.isoformat(),"regime":regime,"close":close,"quantitative_context":quant}]
   if highs:
    h=highs[-1];add("BULLISH","BREAKOUT_CONFIRMATION",{"condition":"close_above","level":h.get("price")},({"condition":"close_below","level":lows[-1].get("price")} if lows else None),ev+[{"swing_high":h}])
   if lows:
