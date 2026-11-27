@@ -8,9 +8,9 @@ def _utc(v):
  d=datetime.fromisoformat(v.replace("Z","+00:00"))
  if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone-aware timestamp required")
  return d.astimezone(timezone.utc)
-def build_decision_analytics(root,*,as_of=None,instrument=None):
+def build_decision_analytics(root,*,as_of=None,instrument=None,forecast_root=None):
  cutoff=_utc(as_of) if as_of else None
- records=[d for d in list_decisions(root,instrument=instrument) if cutoff is None or _utc(d["decision_at"])<=cutoff]
+ records=[d for d in list_decisions(root,instrument=instrument,forecast_root=forecast_root) if cutoff is None or _utc(d["decision_at"])<=cutoff]
  counts=Counter(d["decision_type"] for d in records); risk=Counter(d["risk_assessment"]["status"] for d in records)
  by_instrument=defaultdict(Counter);by_day=defaultdict(Counter)
  for d in records:
