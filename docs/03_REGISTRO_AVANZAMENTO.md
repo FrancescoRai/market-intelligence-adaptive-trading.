@@ -4331,3 +4331,17 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - A402 `research_feedback_packet.py`: hashed read-only packet compiler for supplied decision/outcome/method/error artifacts.
 - A403 `event_overlap_detector.py`: overlap reporting for timestamped event intervals.
 - Five tests authored NOT RUN and five docs (399–403) added. These modules remain modular and not yet wired to persistent storage/runtime. Execution, order submission and live trading disabled.
+
+
+## A404–A413 — Decision feedback, traceability, quality e research loop
+- A404 `decision_feedback_bridge.py`: linking decision records with supplied outcome rows, linked/pending status and digest; read-only.
+- A405 `decision_revision_history.py`: chronological revision diff, changed fields and reasons.
+- A406 `scenario_alternative_comparison.py`: ordinal comparison of bounded supplied ranking scores; no automatic selection.
+- A407 `evidence_degradation_incidents.py`: incident flags for freshness, source availability, quality and coverage.
+- A408 `research_issue_prioritization.py`: deterministic severity/recurrence/gate blocker priority sorting.
+- A409 `decision_traceability_index.py`: cutoff-filtered index linking decisions to evidence sources/methodologies.
+- A410 `market_condition_watchlist.py`: repeated condition-flag monitoring, no action.
+- A411 `recurring_pattern_registry.py`: cutoff-filtered pattern-tag counts; candidates only.
+- A412 `outcome_data_quality_gate.py`: record completeness and value sanity gate before aggregation.
+- A413 `adaptive_research_candidates.py`: minimum-sample research candidates from supplied metrics; no model parameter changes.
+- Moduli, test files e documenti A404–A413 creati. Tests authored ma NON ESEGUITI; nessuna integrazione persistence/runtime affermata in questa tranche. PC/runtime validation deferred. Execution/order/live trading disabled.
