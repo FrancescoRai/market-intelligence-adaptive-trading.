@@ -4419,3 +4419,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per baseline incompleta, baseline completa ed envelope mancante. Test NON ESEGUITI; nessuna verifica locale/PC in questa sessione.
 - Commit: `ba269c85370f2ed58fd7f31c1e66a7a7528469ee`, `be0dd5fbe2e5c0a4432514a90c95cd96ea1fcb03`, `756f708c3b47dee3472ff0285333283a930a3bc3`, `097ab798f739b64fa83192f14bced4a68abc7adf`.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+### Addendum — Controlli contestuali nel profilo di rischio
+- Esteso il registry dei controlli ammessi dal `RiskConfigurationProfile` con `currency_exposure` e `broker_metadata`.
+- La valutazione del profilo è stata spostata dopo i controlli FX e broker: i flag di configurazione sono ora basati sui rispettivi risultati reali, non su valori anticipati o assunti.
+- La Decision Memory conserva anche la mappa `component_statuses`, i controlli opzionali configurati, le componenti mancanti/bloccate, i blocker dell'adapter e lo stato dell'envelope. Il riferimento hash del risk review copre questi dettagli.
+- Test di integrazione del profilo con FX e broker metadata aggiunti; non eseguiti.
+- Commit: `b9d57b382dd3f00bbc03561391d3a68536cbe998`, `1aef5cb208f40e45baac69bec1f1fece95224f01`, `a09d0998d465952a10566ed253de4eb088aaea73`, `7a92c6d3b410c94eac6767f9a54eaf25f88f2a61`.
