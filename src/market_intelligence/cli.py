@@ -2264,6 +2264,21 @@ def cmd_local_validation(args: argparse.Namespace) -> int:
     return run()
 
 
+def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
+    """Run the local read-only multi-timeframe shadow cycle."""
+    from .runtime_shadow_cycle import run_runtime_shadow_cycle
+    try:
+        result = run_runtime_shadow_cycle(symbol=args.symbol, timeframes=tuple(x.strip() for x in args.timeframes.split(",") if x.strip()), as_of=args.as_of, market_data_root=args.market_data_root)
+        output=json.dumps(result,indent=2,ensure_ascii=False,allow_nan=False)
+        if args.output:
+            target=Path(args.output); target.parent.mkdir(parents=True,exist_ok=True); target.write_text(output+"\\n",encoding="utf-8")
+        print(output)
+        return 0 if result.get("status")=="REVIEW_ONLY_READY" else 2
+    except (ValueError,OSError,KeyError) as exc:
+        print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2,ensure_ascii=False),file=sys.stderr)
+        return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2287,7 +2302,15 @@ def build_parser() -> argparse.ArgumentParser:
     baseline.add_argument("--observed-at", help="Timezone-aware ISO-8601 timestamp; required for initialize/observe")
     baseline.set_defaults(func=cmd_risk_baseline)
 
-    local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")\n    local_validate.set_defaults(func=cmd_local_validation)\n\n    status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
+    local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")\n    local_validate.set_defaults(func=cmd_local_validation)\n\n    shadow = sub.add_parser("runtime-shadow-cycle", help="Esegue il ciclo multi-timeframe locale read-only/shadow")
+    shadow.add_argument("--symbol", required=True)
+    shadow.add_argument("--timeframes", default="M15,H1,H4,D1", help="Lista CSV di timeframe")
+    shadow.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
+    shadow.add_argument("--market-data-root", default=None, help="Override directory OHLC Parquet")
+    shadow.add_argument("--output", default=None, help="Salva copia del report JSON")
+    shadow.set_defaults(func=cmd_runtime_shadow_cycle)
+
+    status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
