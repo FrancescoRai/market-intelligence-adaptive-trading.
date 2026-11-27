@@ -20,7 +20,7 @@ def audit_scenario_selection(bundle, ranking, decision, lifecycle_by_scenario=No
     ranks={}
     for i,item in enumerate(ranked or [],1):
         sid=str(item.get("scenario_id",""))
-        if sid:ranks[sid]=item
+        if sid:ranks[sid]={**item,"rank":i}
     selected=decision.get("selected_scenario_id") or decision.get("scenario_id")
     classification=decision.get("classification","UNKNOWN")
     rows=[]
