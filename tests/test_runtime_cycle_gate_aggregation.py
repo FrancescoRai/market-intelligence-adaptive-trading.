@@ -37,3 +37,30 @@ def test_trade_candidate_requires_independent_candidate_risk_pass():
 def test_missing_stress_review_prevents_ready():
     data=_base(); data["portfolio_stress"]={"status":"NOT_RUN"}
     assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_INCOMPLETE"
+
+
+def test_unknown_decision_classification_blocks_fail_closed():
+    data=_base(); data["decision"]={"classification":"SOME_UNKNOWN_VALUE"}
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="BLOCKED"
+    assert "DECISION" in result["blockers"
+
+
+def test_methodology_catalog_gaps_are_advisory_but_conflict_blocks():
+    data=_base()
+    data["methodology_coverage"]={"summary":{"covered":1,"conflicted":0,"insufficient":11},"methodologies":[{} for _ in range(12)]}
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="REVIEW_ONLY_READY"
+    data["methodology_coverage"]["summary"]["conflicted"]=1
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="BLOCKED"
+    assert "METHODOLOGY_CONFLICTS" in result["blockers"]
+
+
+def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
+    data=_base(); data["evidence_ledger"]={"status":"SYNTHESIZED"}
+    assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
+    data["evidence_ledger"]={"status":"MIXED"}
+    result=_aggregate_cycle_gates(**data)
+    assert result["status"]=="BLOCKED"
+    assert "EVIDENCE_LEDGER" in result["blockers"
