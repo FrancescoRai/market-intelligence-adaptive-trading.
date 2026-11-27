@@ -14,7 +14,7 @@ from .cross_domain_relationships import build_cross_domain_relations
 from .horizon_coverage import build_horizon_coverage
 from .local_reasoner_contract import build_reasoner_request
 from .learning_context_compiler import build_learning_context
-from .ollama_reasoner_adapter import invoke_local_reasoner
+from .ollama_reasoner_adapter import invoke_local_reasoner\nfrom .pdf_corpus_ingestion import retrieve_pdf_chunks
 
 DEFAULT_HORIZONS = [
     {"horizon":"intraday","timeframe":"M15","monitor_conditions":[],"invalidation_conditions":[]},
@@ -44,7 +44,7 @@ def _persist(root:Path,name:str,payload:dict)->Path:
 
 def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15","H1","H4","D1"),
  as_of:str|None=None,horizons:list[dict]|None=None,hypotheses:list[dict]|None=None,
- invoke_local_model:bool=False,local_model:str|None=None)->dict:
+ invoke_local_model:bool=False,local_model:str|None=None,knowledge_index_dir:str|None=None,knowledge_query_terms:tuple[str,...]=())->dict:
     base=run_offline_parquet_review(symbol=symbol,timeframes=timeframes,as_of=as_of)
     data=settings.data_dir
     thesis=json.loads(Path(base["thesis_snapshot"]).read_text(encoding="utf-8"))
@@ -75,7 +75,7 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
     horizon_coverage=build_horizon_coverage(instrument=symbol,as_of=base["as_of"],timeframe_status=timeframe_status)
     evidence_ids={str(node.get("node_id")) for node in graph.get("nodes",[]) if isinstance(node,dict) and node.get("node_id")} if isinstance(graph,dict) else set()
     learning_context=build_learning_context(data/"forecast_ledger",instrument=symbol,as_of=base["as_of"])
-    reasoner_context={"context":context,"global_context":global_context,"cross_domain":cross_domain,"horizon_coverage":horizon_coverage,"thesis":thesis,"scenario_candidates":scenarios,"hypothesis_reasoning":reasoning,"learning_context":learning_context}
+    knowledge_retrieval=retrieve_pdf_chunks(knowledge_index_dir,query_terms=knowledge_query_terms,limit=12) if knowledge_index_dir else {"status":"INDEX_NOT_CONFIGURED","chunks":[]}\n    reasoner_context={"context":context,"global_context":global_context,"cross_domain":cross_domain,"horizon_coverage":horizon_coverage,"thesis":thesis,"scenario_candidates":scenarios,"hypothesis_reasoning":reasoning,"learning_context":learning_context,"methodology_knowledge_retrieval":knowledge_retrieval}
     reasoner_request=build_reasoner_request(instrument=symbol,as_of=base["as_of"],context_packet=reasoner_context,question="Analyze competing market scenarios across monthly, weekly, daily and tactical horizons. Identify macro/intermarket/options evidence, levels, triggers, invalidations, missing data and contradictions. Do not invent probabilities.")
     reasoner_request["request"]["context"]["evidence_registry"]=sorted(evidence_ids)
     local_reasoner_result=None
@@ -85,12 +85,12 @@ def run_offline_intelligence_cycle(*,symbol:str,timeframes:tuple[str,...]=("M15"
     packet_status="COMPOSED_REQUIRES_RUNTIME_VALIDATION" if lineage_ok else "BLOCKED_LINEAGE_INTEGRITY"
     return {"schema_version":"offline-intelligence-cycle/0.1.4","instrument":symbol,"as_of":base["as_of"],"source_mode":"LOCAL_PARQUET_OFFLINE",
       "review":base,"context":context,"scenarios":scenarios,"thesis":thesis,"outlook":outlook,"hypothesis_reasoning":reasoning,
-      "persisted_outcome_review":outcome_review,"learning_context":learning_context,"local_reasoner_result":local_reasoner_result,
+      "persisted_outcome_review":outcome_review,"learning_context":learning_context,"methodology_knowledge_retrieval":knowledge_retrieval,"local_reasoner_result":local_reasoner_result,
       "global_market_context":global_context,"global_market_context_path":str(global_context_path),"cross_domain_relationships":cross_domain,
       "cross_domain_relationships_path":str(cross_domain_path),"horizon_coverage":horizon_coverage,"local_reasoner_request":reasoner_request,
       "outlook_path":str(outlook_path),"lineage_manifest":lineage,"lineage_path":str(lineage_path),"lineage_verification":checks,
       "lineage_integrity_passed":lineage_ok,"status":packet_status,"live_trading_enabled":False,"execution_authorized":False,
       "limitations":["Thesis is heuristic and non-probabilistic.","Outlook cards do not claim calibrated odds or price targets.",
        "Hypothesis reasoning is predicate evidence bookkeeping, not calibrated inference.","Inputs remain local OHLC/derived snapshots; global domains require populated archives and source integrations.",
-       "Learning context is cutoff-safe and descriptive; methodology review and strategy changes remain manual/controlled.",
+       "Learning context is cutoff-safe and descriptive; methodology review and strategy changes remain manual/controlled.",\n       "PDF retrieval is transparent lexical filtering over extracted unreviewed chunks; citations must be checked against source pages.",
        "Local reasoner invocation is opt-in; local service runtime remains unverified."]}
