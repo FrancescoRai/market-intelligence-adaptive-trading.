@@ -26,3 +26,9 @@ Commit codice: `8f5d2bebb84fbce6b9c216b1a55577847ba83728`.
 - Persistence validates via existing ledger schema and immutable write semantics; no automatic persistence during evaluation.
 - Regression tests for explicit persistence and incomplete candidate rejection authored (not run).
 - Commits: source 1842f9f5edda50be53940a76993257b3bba4913d; tests 24936b4061bebf3832abdcb2566fb628f1b54fc3.
+
+## 2026-11-27 — Range excursion evidence
+- Evaluator adds observed OHLC excursion envelope over eligible closed bars through horizon cutoff: bar count, max_high, min_low, range_points. Does not imply directional MFE/MAE or profitability; direction-neutral range only.
+- Missing high/low explicitly reports available=false.
+- Regression test authored; not run.
+- Commits: source 5c1fbd066142c6d2f0b9b41abbd84e3c07c2ac08; test a634cc5f959fe1da58312acb8e121010f6fd21ca.
