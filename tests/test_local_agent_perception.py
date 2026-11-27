@@ -29,3 +29,20 @@ def test_perception_preserves_integrated_risk_and_historical_feedback():
     assert bundle["decision_memory_history"]["decision_count"]==3
     assert bundle["descriptive_feedback"]["learning_enabled"] is False
     assert bundle["execution_authorized"] is False
+
+
+def test_perception_exposes_historical_methodology_attribution():
+    packet={
+        "instrument":"EURUSD",
+        "as_of":"2026-11-27T12:00:00Z",
+        "decision_methodology_attribution":{
+            "schema_version":"decision-methodology-attribution/0.2.0",
+            "decision_count":2,
+            "group_count":1,
+            "records":[{"decision_id":"d1","methodology":"WYCKOFF","source_family":"PDF-WYCKOFF"}],
+            "execution_authorized":False,
+        },
+    }
+    bundle=build_local_agent_perception(runtime_packet=packet)
+    assert bundle["decision_methodology_attribution"]["group_count"]==1
+    assert bundle["decision_methodology_attribution"]["records"][0]["methodology"]=="WYCKOFF"
