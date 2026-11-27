@@ -11,7 +11,27 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  for item in knowledge[:250]:
   if not isinstance(item,dict):continue
   rows.append({k:item.get(k) for k in ("evidence_id","document_id","title","kind","concept_id","text","page_start","page_end","methodology","verified","available_at","source_quote_hash") if k in item})
- bundle={"schema_version":"local-agent-perception/0.3.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),"market_state":runtime_packet.get("context"),"thesis":runtime_packet.get("thesis"),"market_evidence":runtime_packet.get("market_evidence"),"scenarios":runtime_packet.get("scenarios"),"scenario_priority":runtime_packet.get("scenario_prioritization"),"scenario_lifecycle":runtime_packet.get("scenario_lifecycle"),"forecasts":runtime_packet.get("conditional_forecasts"),"forecast_evaluation":runtime_packet.get("forecast_evaluation"),"decision":runtime_packet.get("decision_assessment"),"risk_review":runtime_packet.get("risk_review"),"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition"),"decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),"decision_feedback_summary":runtime_packet.get("decision_feedback_summary"),"decision_error_taxonomy":runtime_packet.get("decision_error_taxonomy"),"decision_methodology_attribution":runtime_packet.get("decision_methodology_attribution"),"descriptive_feedback":runtime_packet.get("descriptive_feedback"),"decision_feedback":runtime_packet.get("decision_feedback"),"quality_veto":runtime_packet.get("quality_veto"),"review":runtime_packet.get("review"),"knowledge_evidence":rows,"source_digest":source_digest,"limitations":["This bundle is an evidence pack for a local model, not an autonomous trading instruction.","Knowledge excerpts are source-grounded only to the extent their provenance and extraction status are supplied.","Model-generated interpretation must distinguish facts, source claims, inference and uncertainty.","No execution, order submission or authorization is supported."]}
+ bundle={"schema_version":"local-agent-perception/0.4.0","cutoff":cutoff,"instrument":runtime_packet.get("instrument"),
+ "market_state":runtime_packet.get("context"),"market_vision":runtime_packet.get("market_vision"),"thesis":runtime_packet.get("thesis"),
+ "market_evidence":runtime_packet.get("market_evidence"),"evidence_ledger":runtime_packet.get("evidence_ledger"),
+ "scenarios":runtime_packet.get("scenarios"),"scenario_priority":runtime_packet.get("scenario_prioritization"),
+ "scenario_ranking":runtime_packet.get("scenario_ranking"),"scenario_lifecycle":runtime_packet.get("scenario_lifecycle"),
+ "scenario_lifecycle_bundle":runtime_packet.get("scenario_lifecycle_bundle"),"forecasts":runtime_packet.get("conditional_forecasts"),
+ "scenario_forecast_linkage":runtime_packet.get("scenario_forecast_linkage"),"scenario_outcome_attribution":runtime_packet.get("scenario_outcome_attribution"),
+ "scenario_attribution_cohorts":runtime_packet.get("scenario_attribution_cohorts"),"scenario_regime_cohorts":runtime_packet.get("scenario_regime_cohorts"),
+ "scenario_selection_audit":runtime_packet.get("scenario_selection_audit"),"forecast_outcomes":runtime_packet.get("forecast_outcomes"),
+ "forecast_evaluation":runtime_packet.get("forecast_evaluation"),"market_decision":runtime_packet.get("market_decision_assessment"),
+ "decision":runtime_packet.get("decision_assessment"),"cycle_gate_summary":runtime_packet.get("cycle_gate_summary"),
+ "risk_review":runtime_packet.get("risk_review"),"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition"),
+ "quality_veto":runtime_packet.get("quality_veto"),"context_freshness":runtime_packet.get("context_freshness"),
+ "event_risk":runtime_packet.get("event_risk"),"event_reaction_study":runtime_packet.get("event_reaction_study"),
+ "methodology_coverage":runtime_packet.get("methodology_coverage"),"portfolio_risk_guard":runtime_packet.get("portfolio_risk_guard"),
+ "portfolio_stress":runtime_packet.get("portfolio_stress"),"decision_memory":runtime_packet.get("decision_memory"),
+ "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),
+ "decision_feedback_summary":runtime_packet.get("decision_feedback_summary"),"decision_error_taxonomy":runtime_packet.get("decision_error_taxonomy"),
+ "decision_methodology_attribution":runtime_packet.get("decision_methodology_attribution"),"descriptive_feedback":runtime_packet.get("descriptive_feedback"),
+ "decision_feedback":runtime_packet.get("decision_feedback"),"review":runtime_packet.get("review"),
+ "knowledge_evidence":rows,"source_digest":source_digest,"limitations":["This bundle is an evidence pack for a local model, not an autonomous trading instruction.","Knowledge excerpts are source-grounded only to the extent their provenance and extraction status are supplied.","Model-generated interpretation must distinguish facts, source claims, inference and uncertainty.","No execution, order submission or authorization is supported."]}
  digest=hashlib.sha256(json.dumps(bundle,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str).encode()).hexdigest()
  bundle["bundle_hash"]=digest;bundle["execution_authorized"]=False;bundle["order_submission_allowed"]=False
  return bundle
