@@ -32,7 +32,7 @@ def acquire_risk_snapshots(*,symbol,account_scope,terminal_path=None,tick_value_
   payload_hash=hashlib.sha256(canonical.encode()).hexdigest()
   target=Path(root) if root else settings.data_dir/"risk_snapshots"/symbol.upper()
   target.mkdir(parents=True,exist_ok=True); file=target/(payload_hash+".json")
-  encoded=json.dumps({"snapshot_hash":payload_hash,**payload},sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\\n"
+  encoded=json.dumps({"snapshot_hash":payload_hash,**payload},sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
   if file.exists() and file.read_text(encoding="utf-8")!=encoded: raise RuntimeError("immutable snapshot collision")
   if not file.exists():
    tmp=file.with_suffix(".tmp");tmp.write_text(encoded,encoding="utf-8");tmp.replace(file)
