@@ -117,8 +117,6 @@ def _risk_observation(risk_review, market_classification):
         "risk_completeness_missing_or_blocked": completeness.get("missing_or_blocked", []) if isinstance(completeness, dict) else [],
         "adapter_blockers": adapted.get("adapter_blockers", []) if isinstance(adapted, dict) else [],
         "risk_envelope_status": raw.get("envelope_validation", {}).get("status") if isinstance(raw, dict) and isinstance(raw.get("envelope_validation"), dict) else None,
-        "risk_completeness_status": completeness.get("status") if isinstance(completeness, dict) else "NOT_SUPPLIED",
-        "risk_completeness_blockers": completeness.get("missing_or_blocked", []) if isinstance(completeness, dict) else [],
         "execution_authorized": False,
     }
     reference = "risk-review-" + hashlib.sha256(
@@ -275,6 +273,7 @@ def persist_shadow_assessment(
             "Persisted shadow classification is observational; no order is submitted or authorized.",
             "A risk-review PASS is only a deterministic shadow-review result, never execution permission.",
             "A blocked or missing candidate risk review is persisted as DEFER.",
+            "Forecast references are timeframe associations only, not scenario-specific forecast validation.",
         ],
     }
     try:
