@@ -27,12 +27,18 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
   if instrument and currencies and str(instrument).upper() not in [str(x).upper() for x in currencies] and not any(str(instrument).upper().startswith(str(x).upper()) for x in currencies):continue
   if not eid:excluded.append({"index":i,"reason":"MISSING_EVENT_ID"});continue
   if not e.get("source"):excluded.append({"index":i,"event_id":eid,"reason":"MISSING_SOURCE_PROVENANCE"});continue
+  try:
+   source_as_of=_utc(e.get("source_as_of"))
+  except Exception:
+   excluded.append({"index":i,"event_id":eid,"reason":"MISSING_SOURCE_AS_OF"});continue
+  if source_as_of>cutoff:
+   excluded.append({"index":i,"event_id":eid,"reason":"FUTURE_SOURCE_AS_OF"});continue
   delta=(stamp-cutoff).total_seconds()/60
   window=delta<=pre_event_minutes and delta>=-post_event_minutes
   eligible=rank>=threshold
   status="IN_WINDOW" if window and eligible else "UPCOMING" if delta>pre_event_minutes and eligible else "PAST_WINDOW" if delta< -post_event_minutes and eligible else "LOWER_IMPACT"
   if window and eligible:blockers.append("EVENT_WINDOW:"+eid)
-  rows.append({"event_id":eid,"name":str(e.get("name","")),"scheduled_at":stamp.isoformat(),"minutes_until_event":delta,"impact":impact,"currencies_or_assets":currencies,"source":e.get("source"),"source_as_of":e.get("source_as_of"),"status":status,"window_applies":window and eligible})
+  rows.append({"event_id":eid,"name":str(e.get("name","")),"scheduled_at":stamp.isoformat(),"minutes_until_event":delta,"impact":impact,"currencies_or_assets":currencies,"source":e.get("source"),"source_as_of":source_as_of.isoformat(),"status":status,"window_applies":window and eligible})
  rows.sort(key=lambda x:x["scheduled_at"])
  payload={"schema_version":"event-risk-window/0.1.0","instrument":instrument,"as_of":cutoff.isoformat(),"status":"BLOCKED" if blockers else "INCOMPLETE" if excluded else "PASS","events":rows,"blockers":sorted(set(blockers)),"excluded":excluded,"policy":{"pre_event_minutes":pre_event_minutes,"post_event_minutes":post_event_minutes,"minimum_impact":minimum_impact},"limitations":["Calendar data must be supplied by caller and verified; no data is fetched.","Instrument-to-event mapping is simplistic and requires explicit asset/currency coverage.","A blocked event window is a review constraint, not a market forecast or order-control.","No surprise, consensus, revision, or historical event-response model is included."],"execution_authorized":False}
  payload["event_risk_hash"]=_hash(payload);return payload
