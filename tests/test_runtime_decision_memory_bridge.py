@@ -35,7 +35,7 @@ def test_selected_decision_persists_matching_timeframe_forecast_refs():
     with TemporaryDirectory() as root:
         result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
         refs=result["record"]["forecast_refs"]
-        assert refs==[{"forecast_id":"FC-H1-a"}]
+        assert refs==[{"forecast_id":"FC-H1-a","timeframe":"H1","scenario_id":"SC-test"}]
 
 
 def test_blocked_candidate_risk_is_persisted_as_defer():
@@ -162,3 +162,15 @@ def test_selected_scenario_uses_latest_available_reference_from_unordered_eviden
         )
         assert result["record"]["reference_price"]==1.104
         assert result["record"]["reference_available_at"]=="2026-01-01T11:00:00Z"
+
+
+def test_missing_selected_scenario_does_not_create_false_forecast_association():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"TRADE_CANDIDATE","as_of":cutoff,"decision_id":"DEC-missing-scenario-1","instrument":"EURUSD","selected_scenario_id":"SC-absent"}
+    scenario={"bundle_hash":"sb","candidates":[]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}; evidence={"evidence_hash":"ev","conflicts":[]}
+    forecasts={"forecasts":[{"forecast_id":"FC-H1-a","timeframe":"H1"},{"forecast_id":"FC-none","timeframe":None}]}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence,forecasts=forecasts)
+        assert result["record"]["forecast_refs"]==[]
+        assert result["record"]["scenario_refs"]==[{"scenario_id":"SC-absent","status":"SELECTED_REFERENCE_MISSING"}]
