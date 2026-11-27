@@ -4175,3 +4175,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A370 — Forecast outcome timestamp resilience
 - Outcome tracker is resilient to malformed timestamps in forward bars: invalid bars skipped and telemetry included in maturity/validation reports rather than aborting the entire bundle.
 - Regression fixture authored; NOT RUN in remote session.
+
+
+## A371 — Outcome anomaly telemetry
+- Invalid forward-bar timestamp counter now included in evaluated forecast records too, not only maturity/validation outcomes. Regression assertion added (NOT RUN).

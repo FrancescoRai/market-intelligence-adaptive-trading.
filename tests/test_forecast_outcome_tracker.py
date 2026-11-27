@@ -45,4 +45,4 @@ def test_invalid_future_timestamps_are_isolated():
  bars={"H1":[{"time":"broken","high":1.1,"low":.9,"close":1.0},{"time":"2025-01-01T01:00:00Z","high":1.02,"low":.99,"close":1.01}]}
  out=evaluate_forecast_outcomes(f,bars_by_timeframe=bars,as_of="2025-01-01T02:00:00Z")
  assert out["evaluated"]==1
- assert out["results"][0]["endpoint_close"]==1.01
+ assert out["results"][0]["endpoint_close"]==1.01\n assert out["results"][0]["invalid_timestamp_bars_skipped"]==1

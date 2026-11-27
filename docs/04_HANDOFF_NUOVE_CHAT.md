@@ -4029,3 +4029,7 @@ A368 ha cablato evaluator lifecycle bundle nel runtime shadow cycle e packet/per
 
 ## Handoff A370
 Forecast outcome tracker hardened to isolate invalid forward-bar timestamp records and report count. Test authored, NOT RUN. Continue auditing packet archive/runtime replay bridge and causal integrity, avoid claiming validation.
+
+
+## Handoff A371
+Completed follow-up telemetry: invalid timestamp skip count is visible even for successfully evaluated forecasts; assertion added. Not executed here.
