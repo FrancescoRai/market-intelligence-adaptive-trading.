@@ -8,7 +8,8 @@ from .hypothesis_reasoning import compare_hypotheses
 from .artifact_lineage import build_lineage_manifest, verify_lineage_manifest
 from .settings import settings
 from .mt5_adapter import _safe_symbol
-from .forecast_outcome_review import review_persisted_forecast_outcomes\nfrom .global_market_context import build_global_market_context
+from .forecast_outcome_review import review_persisted_forecast_outcomes
+from .global_market_context import build_global_market_context
 
 DEFAULT_HORIZONS = [
     {"horizon": "intraday", "timeframe": "M15", "monitor_conditions": [], "invalidation_conditions": []},
