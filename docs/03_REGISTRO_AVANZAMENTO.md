@@ -4399,3 +4399,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression tests aggiunti per conservazione delle prove point-in-time, esclusione delle prove future e propagazione nella percezione. Test NON ESEGUITI; nessuna verifica locale o su PC in questa sessione.
 - Commit principali: `93554284900d60e81fbafd37f5b857275a79907d`, `559672c9c78989aedb325ec54b49a5c481d50069`, `2121e0244de2a6c4c98313cec0496b7b7e206eeb`, `a3159cb6dbe52f851081a79052d6c08fbd85e351`.
 - Nessun training o tuning automatico. Execution, order submission e live trading restano disabilitati.
+
+
+### Addendum — Decision feedback consolidato per ID immutabile
+- Sostituito il vecchio collegamento decisione→outcome basato sullo `scenario_id` rigenerato nel ciclo corrente. Il feedback storico ora associa le osservazioni al `decision_id` immutabile, con cutoff timezone-aware e senza dipendere dalla stabilità degli ID scenario tra cicli.
+- Per ogni decisione il runtime espone classificazione di mercato, disposizione finale risk-constrained, stato Risk Engine, timeframe/regime, scenario refs e conteggi di osservazioni mature/immature; distingue `OUTCOMES_MATURE`, `OUTCOMES_PENDING`, `PARTIALLY_MATURE`, `NOT_EVALUABLE` e `NO_OUTCOME_RECORDS`.
+- Il riepilogo delle coorti distingue ora `market_classification` da `decision_disposition` e stratifica anche per stato del risk assessment, evitando di confondere un candidato di mercato respinto dal rischio con una decisione direzionale originariamente `DEFER`.
+- Il collegamento è descrittivo e directional-only: non produce PnL, fill, probabilità calibrate o aggiornamenti del modello. Test di regressione aggiunti ma NON ESEGUITI.
+- Commit: `6a0a56b9b98083708c1e0215ce4f1fa721813b03`, `d7c39e1aeeacc0aa737fb057f0a09590e01f23b3`, `0d6e8df335940484005c707c72ff3a22f69aaca2`.
+- Execution authorization, order submission e live trading restano disabilitati.
