@@ -69,13 +69,14 @@ def _persistable_methodology_evidence(records, *, decision_id, cutoff):
 
 def _risk_observation(risk_review, market_classification):
     if not isinstance(risk_review, dict):
+        blocked = market_classification == "TRADE_CANDIDATE"
         return {
-            "status": "NOT_ASSESSED",
+            "status": "BLOCKED" if blocked else "NOT_ASSESSED",
             "risk_review_ref": None,
             "runtime_status": "NOT_SUPPLIED",
-            "reason_codes": [],
+            "reason_codes": ["RISK_REVIEW_NOT_SUPPLIED"] if blocked else [],
             "execution_authorized": False,
-        }, False
+        }, blocked
 
     raw = risk_review.get("risk_review")
     adapted = risk_review.get("bridge")
@@ -103,7 +104,12 @@ def _risk_observation(risk_review, market_classification):
         and inner_bridge.get("execution_authorized") is False
         and inner_bridge.get("order_submission_allowed") is False
     )
-    blocked = market_classification == "TRADE_CANDIDATE" and not passed
+    not_requested_after_abstention = (
+        market_classification == "TRADE_CANDIDATE"
+        and risk_review.get("status") == "NOT_APPLICABLE"
+        and "DECISION_NOT_TRADE_CANDIDATE" in risk_review.get("reason_codes", [])
+    )
+    blocked = market_classification == "TRADE_CANDIDATE" and not passed and not not_requested_after_abstention
     payload = {
         "runtime_status": risk_review.get("status"),
         "reason_codes": sorted(str(x) for x in risk_review.get("reason_codes", []) if x is not None),
@@ -145,6 +151,8 @@ def persist_shadow_assessment(
     if not all(isinstance(x, dict) for x in (assessment, scenario_bundle, context, evidence)):
         raise ValueError("all inputs must be objects")
     classification = assessment.get("classification")
+    abstention = assessment.get("abstention_guard") if isinstance(assessment.get("abstention_guard"), dict) else {}
+    source_classification = assessment.get("market_classification") or abstention.get("original_classification") or classification
     mapping = {
         "TRADE_CANDIDATE": "TRADE_CANDIDATE",
         "NO_TRADE": "NO_TRADE",
@@ -160,37 +168,77 @@ def persist_shadow_assessment(
     if not isinstance(cutoff, str) or not isinstance(decision_id, str):
         raise ValueError("decision cutoff/id missing")
 
-    risk_assessment, risk_blocked = _risk_observation(risk_review, classification)
-    persisted_type = "DEFER" if risk_blocked else mapping[classification]
+    risk_assessment, risk_blocked = _risk_observation(risk_review, source_classification)
+    persisted_type = "DEFER" if risk_blocked or classification == "DEFER" else mapping[classification]
     scenario_refs = []
-    selected = assessment.get("selected_scenario_id")
+    selected = assessment.get("market_selected_scenario_id") or assessment.get("original_selected_scenario_id") or assessment.get("selected_scenario_id")
     selected_candidate = next(
         (x for x in scenario_bundle.get("candidates", [])
          if isinstance(x, dict) and x.get("scenario_id") == selected),
         None,
     ) if selected else None
     if selected:
-        scenario_refs = [{"scenario_id": selected, "status": "SELECTED_CONDITIONAL" if selected_candidate else "SELECTED_REFERENCE_MISSING"}]
+        if selected_candidate:
+            selection_status = "SELECTED_CONDITIONAL"
+            if classification != source_classification:
+                admission = assessment.get("admission_assessment", {})
+                selection_status = "NOT_ADMITTED_GATE_BLOCKED" if isinstance(admission, dict) and admission.get("status") != "REVIEW_ONLY_READY" else "NOT_ADMITTED_ABSTENTION"
+        else:
+            selection_status = "SELECTED_REFERENCE_MISSING"
+        scenario_refs = [{"scenario_id": selected, "status": selection_status}]
         if isinstance(selected_candidate, dict):
             scenario_refs[0]["timeframe"] = selected_candidate.get("timeframe")
-    elif classification == "NO_TRADE":
+    elif source_classification == "NO_TRADE":
         scenario_refs = [
             {"scenario_id": s["scenario_id"], "status": "NOT_SELECTED"}
             for s in scenario_bundle.get("candidates", [])
             if isinstance(s, dict) and isinstance(s.get("scenario_id"), str)
         ]
 
+    # Conditional ATR envelopes are not Forecast Ledger records. Keep them as
+    # cutoff-validated analysis references; never create typed ledger references
+    # that Decision Memory would attempt to dereference as persisted forecasts.
     forecast_refs = []
+    analysis_refs = []
     if selected and isinstance(selected_candidate, dict) and isinstance(forecasts, dict):
         timeframe = selected_candidate.get("timeframe")
-        if isinstance(timeframe, str) and timeframe.strip():
-            forecast_refs = [
-                {"forecast_id": f["forecast_id"], "timeframe": timeframe, "scenario_id": selected}
-                for f in forecasts.get("forecasts", [])
-                if isinstance(f, dict)
-                and f.get("timeframe") == timeframe
-                and isinstance(f.get("forecast_id"), str)
-            ]
+        try:
+            cutoff_time = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+            if cutoff_time.tzinfo is None or cutoff_time.utcoffset() is None:
+                raise ValueError("timezone required")
+            cutoff_time = cutoff_time.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            cutoff_time = None
+        if isinstance(timeframe, str) and timeframe.strip() and cutoff_time is not None:
+            seen_analysis_refs = set()
+            for forecast in forecasts.get("forecasts", []):
+                if not isinstance(forecast, dict) or forecast.get("timeframe") != timeframe:
+                    continue
+                forecast_id = forecast.get("forecast_id")
+                if not isinstance(forecast_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", forecast_id) or forecast_id in seen_analysis_refs:
+                    continue
+                try:
+                    issued_at = datetime.fromisoformat(str(forecast.get("issued_at", "")).replace("Z", "+00:00"))
+                    available_at = datetime.fromisoformat(str(forecast.get("available_at", "")).replace("Z", "+00:00"))
+                    if issued_at.tzinfo is None or issued_at.utcoffset() is None or available_at.tzinfo is None or available_at.utcoffset() is None:
+                        continue
+                    issued_at = issued_at.astimezone(timezone.utc)
+                    available_at = available_at.astimezone(timezone.utc)
+                    if issued_at > cutoff_time or available_at > cutoff_time:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+                analysis_refs.append({
+                    "ref_id": forecast_id,
+                    "available_at": available_at.isoformat().replace("+00:00", "Z"),
+                    "reference_type": "DETERMINISTIC_CONDITIONAL_RANGE_ENVELOPE",
+                    "issued_at": issued_at.isoformat().replace("+00:00", "Z"),
+                    "timeframe": timeframe,
+                    "scenario_id": selected,
+                    "probability": None,
+                    "calibration_status": forecast.get("calibration_status", "NOT_CALIBRATED"),
+                })
+                seen_analysis_refs.add(forecast_id)
 
     # Capture only the reference observation demonstrably available by the decision cutoff.
     reference_price = assessment.get("reference_price")
@@ -243,6 +291,10 @@ def persist_shadow_assessment(
     decision_regime = selected_candidate.get("regime") if isinstance(selected_candidate, dict) else None
 
     rationale = assessment.get("rationale") or "Runtime shadow assessment persisted."
+    admission = assessment.get("admission_assessment", {})
+    admission_blockers = admission.get("blockers", []) if isinstance(admission, dict) else []
+    if admission_blockers:
+        rationale = f"{rationale} Candidate admission blocked by: {', '.join(str(x) for x in admission_blockers)}."
     if risk_blocked:
         reasons = risk_assessment.get("reason_codes", [])
         suffix = ", ".join(reasons) if reasons else "risk review did not pass"
@@ -257,8 +309,8 @@ def persist_shadow_assessment(
         "recorded_at": cutoff,
         "information_cutoff": cutoff,
         "decision_type": persisted_type,
-        "decision_source_classification": classification,
-        "direction": assessment.get("direction"),
+        "decision_source_classification": source_classification,
+        "direction": assessment.get("market_direction", assessment.get("original_direction", assessment.get("direction"))),
         "timeframe": decision_timeframe,
         "reference_price": reference_price,
         "reference_available_at": reference_available_at,
@@ -267,18 +319,20 @@ def persist_shadow_assessment(
         "rationale": rationale,
         "scenario_refs": scenario_refs,
         "forecast_refs": forecast_refs,
-        "analysis_refs": [],
+        "analysis_refs": analysis_refs,
         "evidence_refs": _persistable_methodology_evidence(methodology_evidence, decision_id=decision_id, cutoff=cutoff),
         "disagreements": {
             "evidence_conflicts": evidence.get("conflicts", []),
             "blockers": assessment.get("blockers", []),
         },
         "risk_assessment": risk_assessment,
+        "admission_assessment": admission if isinstance(admission, dict) else {},
         "authorization": {"status": "NOT_REQUESTED"},
         "context_refs": {
             "context_hash": context.get("bundle_hash"),
             "evidence_hash": evidence.get("evidence_hash"),
             "decision_hash": assessment.get("decision_hash"),
+            "market_decision_hash": assessment.get("market_decision_hash"),
             "scenario_bundle_hash": scenario_bundle.get("bundle_hash"),
             "risk_review_ref": risk_assessment.get("risk_review_ref"),
         },
@@ -286,7 +340,8 @@ def persist_shadow_assessment(
             "Persisted shadow classification is observational; no order is submitted or authorized.",
             "A risk-review PASS is only a deterministic shadow-review result, never execution permission.",
             "A blocked or missing candidate risk review is persisted as DEFER.",
-            "Forecast references are timeframe associations only, not scenario-specific forecast validation.",
+            "Deterministic conditional range envelopes are stored as analysis references, not persisted Forecast Ledger records.",
+            "Only explicit Forecast Ledger records may be placed in forecast_refs.",
         ],
     }
     try:
