@@ -1,0 +1,2 @@
+# A399 — Scenario Duplicate Detection
+Fingerprint-based duplicate candidate reporting across instrument/timeframe/direction/type/trigger/invalidation. Report only; no automatic removal. Tests authored, not run.
