@@ -78,12 +78,14 @@ def run_offline_intelligence_cycle(*, symbol: str, timeframes: tuple[str, ...] =
     checks = verify_lineage_manifest(lineage, verify_files=True)
     lineage_path = _persist(data / "offline_lineage" / safe_symbol, lineage["manifest_hash"], lineage)
     outcome_review = review_persisted_forecast_outcomes(symbol=symbol, dimensions=("timeframe", "model_version"))
-    packet = {"schema_version": "offline-intelligence-cycle/0.1.2", "instrument": symbol, "as_of": base["as_of"],
+    lineage_ok = checks.get("valid") is True and checks.get("manifest_hash_valid") is True and checks.get("files_valid") is True
+    packet_status = "COMPOSED_REQUIRES_RUNTIME_VALIDATION" if lineage_ok else "BLOCKED_LINEAGE_INTEGRITY"
+    packet = {"schema_version": "offline-intelligence-cycle/0.1.3", "instrument": symbol, "as_of": base["as_of"],
               "source_mode": "LOCAL_PARQUET_OFFLINE", "review": base, "context": context,
               "scenarios": scenarios, "thesis": thesis, "outlook": outlook,
               "hypothesis_reasoning": reasoning, "persisted_outcome_review": outcome_review, "outlook_path": str(outlook_path),
               "lineage_manifest": lineage, "lineage_path": str(lineage_path),
-              "lineage_verification": checks, "status": "COMPOSED_REQUIRES_RUNTIME_VALIDATION",
+              "lineage_verification": checks, "lineage_integrity_passed": lineage_ok, "status": packet_status,
               "live_trading_enabled": False, "execution_authorized": False,
               "limitations": ["Thesis is heuristic and non-probabilistic.",
                              "Outlook cards do not claim calibrated odds or price targets.",
