@@ -3965,3 +3965,7 @@ Il ciclo runtime shadow ora ha un entrypoint CLI diretto: `miat runtime-shadow-c
 
 ## Handoff — A360 repair tranche
 HEAD `693c9f79dc71f1aa361d8316b79e03d9cb5e9d09`. Modificati `forecast_outcome_tracker.py`, `local_model_cli.py`, `macro_event_reaction_study.py`, `ollama_reasoner_adapter.py`, `research_reference_registry.py`. Sono state riparate sintassi chiaramente malformate e la validazione `limitations` (lista). Nessun compile/test è stato eseguito; non dichiarare baseline ripristinata. Continuare dal P0: compilazione globale, collection pytest, CLI help, altri errori audit; poi wiring runtime. No live execution.
+
+
+## Handoff A361 — P0
+HEAD `18a4cedd57cf4e7e4b65e84c4b9ce38db06eeb67`. Riparati `offline_intelligence_cycle.py`, `paper_trade_store.py`, `cli.py` per tre difetti sintattici evidenti. Non dichiarare compilazione/pytest passati: non eseguiti. Priorità: auditare gli altri 14 compile errors e collection errors, poi verificare `miat --help`, local-validate e runtime-shadow-cycle.

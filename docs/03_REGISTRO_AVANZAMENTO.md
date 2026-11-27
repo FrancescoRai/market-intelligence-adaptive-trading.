@@ -4093,3 +4093,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Commit: `693c9f79dc71f1aa361d8316b79e03d9cb5e9d09`.
 - Stato test/compile: NON ESEGUITI in questa sessione; la patch è stata pubblicata via GitHub API e necessita verifica runtime locale.
 - Prossima tranche: riparare i restanti errori di sintassi/collection e integrare test.
+
+## A361 — P0 sintassi e CLI (27 novembre 2026)
+- Riparato il newline malformato nella registrazione dei gate offline.
+- Riparata la chiusura della funzione `closed_results` in paper_trade_store.
+- Riparato il blocco di registrazione CLI `local-validate` / `runtime-shadow-cycle` con newline effettivi invece di escape letterali.
+- Commit: `18a4cedd57cf4e7e4b65e84c4b9ce38db06eeb67`.
+- Verifica runtime/compile/test ancora NOT RUN.
