@@ -4353,3 +4353,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Aggiunta regressione di wiring; test scritto, non eseguito. Nessuna verifica runtime sul PC.
 - Commit: `9044a6d`, `753466b`, `915000b`.
 - Limiti: collegamento automatico decisione→outcome maturo, attribution e feedback adattivo restano da integrare nel prossimo blocco. Execution, order submission e live trading restano disabilitati.
+
+
+## 2026-11-27 — Consolidamento shadow feedback e forecast traceability
+- Runtime shadow packet now links cutoff-filtered Decision Memory records to available scenario attribution rows as linked/pending descriptive feedback, exposed to local-agent perception; no adaptation is activated.
+- Decision Memory bridge now records forecast IDs matching the selected scenario timeframe from the cycle forecast bundle, improving traceability from decision to forecast. This association is timeframe-based, not proof of scenario-specific forecast validity.
+- Fixed remaining malformed literal newline sequences in runtime-shadow source discovered during integration.
+- Regression coverage authored NOT RUN. PC/runtime validation deferred. Live execution/order submission remain disabled.
