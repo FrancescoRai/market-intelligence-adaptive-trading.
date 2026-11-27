@@ -4322,3 +4322,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - A397: `market_context_transition_tracker.py` tracks chronological regime label transitions. Tests NOT RUN; docs/397.
 - A398: `evidence_source_reliability_ledger.py` preserves evidence-source provenance and quality flags cutoff-filtered; no adaptive weighting. Tests NOT RUN; docs/398.
 - Five test files authored, not executed. These components are modular utilities pending persistence-backed integration. Execution, order submission and live trading remain disabled.
+
+
+## A399–A403 — Candidate, Decision and Event Analysis Batch
+- A399 `scenario_duplicate_detector.py`: fingerprints scenario candidates and reports duplicate groups; no automatic removal.
+- A400 `shadow_veto_reason_rollup.py`: cutoff-filtered reason frequency rollup.
+- A401 `decision_cross_timeframe_consistency.py`: directional bias consistency/conflict comparison.
+- A402 `research_feedback_packet.py`: hashed read-only packet compiler for supplied decision/outcome/method/error artifacts.
+- A403 `event_overlap_detector.py`: overlap reporting for timestamped event intervals.
+- Five tests authored NOT RUN and five docs (399–403) added. These modules remain modular and not yet wired to persistent storage/runtime. Execution, order submission and live trading disabled.
