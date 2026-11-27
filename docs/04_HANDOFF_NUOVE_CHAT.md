@@ -3842,3 +3842,9 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 - Audit statico indicativo: fondamenta significative, ma non sistema end-to-end; stima 25–35% verso paper/shadow-ready e 0% live-ready. Non metriche di test.
 - Dashboard e gap: docs/335_REAL_COMPLETION_STATUS_AND_GAP_AUDIT.md.
 - Next P0: checkout/runtime baseline e test eseguibili; poi wiring read-only di acquisition/review/context/freshness/evidence/scenarios/forecast/risk/validator/archive. Evitare micro-moduli standalone.
+
+
+## A336 — Offline cycle gate wiring
+- Nuova helper integrata in offline_intelligence_cycle per aggregate freshness, source-quality checklist, scenario availability, lineage, packet validation e blockers.
+- Risk remains NOT_ASSESSED, gate fail-closed. Test helper authored ma NON eseguiti.
+- File: docs/336_OFFLINE_CYCLE_GATE_WIRING.md. Next: checkout runtime/test baseline, fixture integration, risk snapshots/control wiring e end-to-end test.
