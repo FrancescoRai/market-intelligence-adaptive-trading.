@@ -43,6 +43,9 @@ from .decision_outcome_attribution import attribute_shadow_decisions
 from .decision_feedback_summary import summarize_decision_feedback
 from .decision_error_taxonomy import classify_batch
 from .decision_methodology_attribution import attribute_decision_methodologies
+from .global_market_context import build_global_market_context
+from .cross_domain_relationships import build_cross_domain_relations
+from .macro_evidence_graph import build_macro_evidence_graph
 
 
 def _persist(root, payload, key):
@@ -57,6 +60,65 @@ def _persist(root, payload, key):
 
 
 
+
+
+def _reject_runtime_json_constant(value):
+    raise ValueError("non-finite JSON constant is not accepted: "+str(value))
+
+
+def _reject_runtime_duplicate_keys(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key: "+str(key))
+        result[key]=value
+    return result
+
+
+def _load_optional_macro_evidence_graph(*, as_of):
+    """Load only a macro artifact whose own cutoff does not exceed this cycle."""
+    path=settings.data_dir/"macro"/"macro_context.json"
+    if not path.is_file():
+        return {"status":"NOT_AVAILABLE","reason":"MACRO_CONTEXT_NOT_FOUND","path":str(path)},None
+    try:
+        macro=json.loads(path.read_text(encoding="utf-8"),parse_constant=_reject_runtime_json_constant,object_pairs_hook=_reject_runtime_duplicate_keys)
+        if not isinstance(macro,dict):
+            raise ValueError("macro context root must be an object")
+        macro_as_of=datetime.fromisoformat(str(macro.get("as_of","")).replace("Z","+00:00"))
+        cutoff=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
+        if macro_as_of.tzinfo is None or macro_as_of.utcoffset() is None or cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("macro context and runtime cutoff must be timezone-aware")
+        macro_as_of=macro_as_of.astimezone(timezone.utc)
+        cutoff=cutoff.astimezone(timezone.utc)
+        if macro_as_of>cutoff:
+            return {"status":"NOT_AVAILABLE","reason":"MACRO_CONTEXT_CUTOFF_AFTER_RUNTIME_CUTOFF","path":str(path),"macro_as_of":macro_as_of.isoformat(),"runtime_as_of":cutoff.isoformat()},None
+        graph=build_macro_evidence_graph(macro)
+        summary={
+            "status":"AVAILABLE" if macro.get("status")=="AVAILABLE" and graph.get("node_count",0)>0 else "INSUFFICIENT_DATA",
+            "path":str(path),"as_of":macro_as_of.isoformat(),
+            "age_seconds":(cutoff-macro_as_of).total_seconds(),
+            "source_observation_count":macro.get("source_observation_count"),
+            "feature_count":macro.get("feature_count"),
+            "node_count":graph.get("node_count",0),"edge_count":graph.get("edge_count",0),
+            "source_coverage":graph.get("source_coverage",{}),
+            "scope":graph.get("scope"),"limitations":["Macro context remains a separate US_MACRO_DAILY evidence graph, not an intraday directional vote.","Source availability is point-in-time validated; source-specific freshness policy is not inferred here."],
+        }
+        return summary,graph
+    except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
+        return {"status":"BLOCKED","reason":"MACRO_CONTEXT_INVALID","error":f"{type(exc).__name__}: {exc}","path":str(path)},None
+
+
+def _load_optional_global_context(*, as_of):
+    """Compose normalized local cross-market snapshots without inferring missing feeds."""
+    root=settings.data_dir/"global_context"
+    try:
+        context=build_global_market_context(root,as_of=as_of)
+        relations=build_cross_domain_relations(context,as_of=as_of)
+        return context,relations
+    except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
+        failure={"schema_version":"global-market-context/0.1.0","as_of":as_of,"status":"BLOCKED","domains":{},"coverage":{"configured_domains":11,"available_domains":0,"observation_count":0,"missing_domains":[],"issues":[{"error":f"{type(exc).__name__}: {exc}"}]}}
+        relations={"schema_version":"cross-domain-observation/0.1.0","as_of":as_of,"status":"BLOCKED","observations":[],"excluded_or_incomplete":[{"reason":"GLOBAL_CONTEXT_INVALID","error":f"{type(exc).__name__}: {exc}"}]}
+        return failure,relations
 
 
 def _filter_decision_memory_as_of(decisions, *, as_of):
@@ -182,7 +244,7 @@ def _validate_runtime_snapshot_timestamp(value, *, as_of, label):
     return {"status":"PASS","reason":None,"observed_at":observed.isoformat(),"information_cutoff":cutoff.isoformat()}
 
 
-def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None):
+def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None, global_market_context=None, cross_domain_context=None, macro_context_status=None):
     veto=veto if isinstance(veto,dict) else {"status":"NOT_RUN","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
     freshness=freshness if isinstance(freshness,dict) else {"status":"NOT_RUN","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
     event_risk=event_risk if isinstance(event_risk,dict) else {"status":"NOT_RUN","blockers":["EVENT_RISK_INPUT_NOT_OBJECT"]}
@@ -495,7 +557,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     }
     decision_feedback=_build_historical_decision_feedback(historical_decisions,decision_outcome_attribution,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
-    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result,scenario_forecast_linkage=scenario_forecast_linkage)
+    macro_context_status,macro_evidence_graph=_load_optional_macro_evidence_graph(as_of=cutoff)
+    global_market_context,cross_domain_relationships=_load_optional_global_context(as_of=cutoff)
+    gate_summary=_aggregate_cycle_gates(veto=veto,freshness=freshness,event_risk=event_risk,decision=gate_decision,risk_review=risk_review,portfolio_guard=portfolio_guard,portfolio_stress=portfolio_stress,evidence_ledger=evidence_ledger,methodology_coverage=methodology_coverage,scenarios=scenarios,scenario_lifecycle=lifecycle,forecasts=forecasts,decision_memory=memory_result,scenario_forecast_linkage=scenario_forecast_linkage,global_market_context=global_market_context,cross_domain_context=cross_domain_relationships,macro_context_status=macro_context_status)
     # A persistence conflict or incomplete memory write must also suppress the
     # final packet candidate, even though the immutable prior record is untouched.
     post_persist_admission_blocked=market_classification=="TRADE_CANDIDATE" and gate_summary.get("status")!="REVIEW_ONLY_READY"
@@ -508,10 +572,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         decision["decision_hash"]=hashlib.sha256(json.dumps({k:v for k,v in decision.items() if k!="decision_hash"},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
         risk_constrained_disposition=dict(risk_constrained_disposition)
         risk_constrained_disposition.update({"shadow_classification":"DEFER","status":"BLOCKED","candidate_admission":"BLOCKED","reason_codes":sorted(set(risk_constrained_disposition.get("reason_codes",[])+gate_summary.get("blockers",[])+["FINAL_ADMISSION_NOT_CLOSED"]))})
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"market_decision_assessment":market_decision,"cycle_gate_summary":gate_summary,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"market_decision_assessment":market_decision,"cycle_gate_summary":gate_summary,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
     packet={"schema_version":"runtime-shadow-cycle/0.3.0","instrument":symbol,"as_of":cutoff,
         "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"market_decision_assessment":market_decision,"thesis":thesis,"market_evidence":evidence,
-        "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
+        "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
