@@ -69,23 +69,6 @@ def assess_candidate_risk(
     if projected_margin_policy is not None:
         from .projected_margin_review import assess_projected_margin
         projected_margin=assess_projected_margin(account,candidate_margin_requirement,projected_margin_policy,calculation_basis=margin_calculation_basis)
-    risk_profile_review=None
-    if risk_profile is not None:
-        from .risk_configuration_profile import validate_risk_profile
-        profile_controls=dict()
-        profile_controls["sizing"]=sizing.status=="SIZED_CANDIDATE"
-        profile_controls["portfolio_exposure"]=portfolio.status=="PASS_FOR_RISK_REVIEW"
-        profile_controls["account_state"]=account_state is not None and account_state.status=="PASS_ACCOUNT_STATE_REVIEW"
-        profile_controls.update({
-          "daily_loss":daily_loss is not None and daily_loss.status=="PASS_DAILY_LOSS_REVIEW",
-          "drawdown":drawdown is not None and drawdown.status=="PASS_DRAWDOWN_REVIEW",
-          "transaction_cost":transaction_cost is not None and transaction_cost.status=="PASS_TRANSACTION_COST_REVIEW",
-          "correlation":correlation is not None and correlation.get("status")=="NO_HIGH_CORRELATION_PAIRS",
-          "aggregate_stop_risk":aggregate_risk is not None and aggregate_risk.status=="PASS_FOR_RISK_REVIEW",
-          "projected_margin":projected_margin is not None and projected_margin.status=="PASS_FOR_RISK_REVIEW",
-          "circuit_breaker":circuit_breaker.state=="CLOSED",
-          "risk_reference_store":risk_reference_store_path is not None and not store_error_block})
-        risk_profile_review=asdict(validate_risk_profile(risk_profile,profile_controls,account_scope=risk_profile_account_scope or getattr(account,"account_scope",""),approval_reference=risk_profile_approval_reference or ""))
     fx_review=None
     if currency_exposure_native is not None or fx_conversion_snapshots is not None:
         from .currency_exposure_contract import convert_currency_exposure
@@ -103,6 +86,30 @@ def assess_candidate_risk(
             broker_review=asdict(validate_broker_metadata(**broker_metadata_input))
         except Exception as exc:
             broker_review={"status":"BLOCKED","reason_codes":["BROKER_METADATA_REVIEW_EXCEPTION"],"error_type":type(exc).__name__,"execution_authorized":False}
+    risk_profile_review=None
+    if risk_profile is not None:
+        from .risk_configuration_profile import validate_risk_profile
+        profile_controls={
+          "sizing":sizing.status=="SIZED_CANDIDATE",
+          "portfolio_exposure":portfolio.status=="PASS_FOR_RISK_REVIEW",
+          "account_state":account_state is not None and account_state.status=="PASS_ACCOUNT_STATE_REVIEW",
+          "daily_loss":daily_loss is not None and daily_loss.status=="PASS_DAILY_LOSS_REVIEW",
+          "drawdown":drawdown is not None and drawdown.status=="PASS_DRAWDOWN_REVIEW",
+          "transaction_cost":transaction_cost is not None and transaction_cost.status=="PASS_TRANSACTION_COST_REVIEW",
+          "correlation":correlation is not None and correlation.get("status")=="NO_HIGH_CORRELATION_PAIRS",
+          "aggregate_stop_risk":aggregate_risk is not None and aggregate_risk.status=="PASS_FOR_RISK_REVIEW",
+          "projected_margin":projected_margin is not None and projected_margin.status=="PASS_FOR_RISK_REVIEW",
+          "circuit_breaker":circuit_breaker.state=="CLOSED",
+          "risk_reference_store":risk_reference_store_path is not None and not store_error_block,
+          "currency_exposure":fx_review is not None and fx_review.get("status")=="PASS_FOR_RISK_REVIEW",
+          "broker_metadata":broker_review is not None and broker_review.get("status")=="PASS_FOR_RISK_REVIEW",
+        }
+        risk_profile_review=asdict(validate_risk_profile(
+            risk_profile,
+            profile_controls,
+            account_scope=risk_profile_account_scope or getattr(account,"account_scope",""),
+            approval_reference=risk_profile_approval_reference or "",
+        ))
     blocked=(store_error_block or sizing.status!="SIZED_CANDIDATE" or portfolio.status!="PASS_FOR_RISK_REVIEW"
       or (account_state is not None and account_state.status!="PASS_ACCOUNT_STATE_REVIEW")
       or (daily_loss is not None and daily_loss.status!="PASS_DAILY_LOSS_REVIEW")
