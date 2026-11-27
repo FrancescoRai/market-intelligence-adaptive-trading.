@@ -3769,3 +3769,15 @@ Sono presenti due primitive nuove: review descrittiva degli outcome raggruppabil
 - Test adapter aggiunti (non eseguiti), doc `docs/316_LOCAL_REASONER_OLLAMA_ADAPTER.md`.
 - Commits: adapter 6fda218; test 6570f93; doc dc7d2db.
 - Non verificato su Ollama locale reale; il ciclo offline non invoca ancora questo adapter e evidence-ID extraction/wiring restano da completare. Nessuna autorizzazione di esecuzione/live.
+
+
+## 2026-11-27 — A317/A318 Learning Context & Alternative Methodology Matrix
+- A317: nuovo `learning_context_compiler.py`, legge ledger immutabile e outcome, cutoff su forecast/outcome future, summary descrittivo methodology/timeframe e NO_TRADE records; integrato nel packet offline intelligence.
+- Riparazione completa del `offline_intelligence_cycle.py`: riscritto il file per eliminare stringhe escaped newline che rompevano sintassi; aggiunta opt-in `invoke_local_model` / `local_model`, reasoner evidence registry. Local invocation resta OFF di default.
+- A318: `alternative_methodology_matrix.py`, review multi-metodologia su sessione chiusa, rule-card refs, observations/evidence e stato NOT_TESTABLE esplicito, temporal cutoff fail-closed.
+- Test authored: compiler cutoff, NO_TRADE inclusion, matrix multi-method e future-window rejection. NON ESEGUITI.
+- Docs 317 e 318. Commits: compiler 183d5fac; cycle repair 697019d2; tests/doc compiler 887c13af/9b7f1f23; matrix 1481d93c; tests/doc matrix a070ec71/2978aab.
+- Limiti: source integrations, knowledge PDF retrieval, complete evidence-ID mapping, invocation locale verificata, runtime/test suite ancora mancanti. Nessuna esecuzione/live autorizzata.
+
+
+**Immediate priorities:** 1) static validation and tests on repaired offline-cycle source; 2) evidence registry beyond market-state graph nodes; 3) PDF knowledge extraction/grounded rule cards; 4) populated domain ingestion feeds; 5) local Ollama integration on PC with validated JSON; 6) daily forecast freeze/review and no-trade counterfactual persistence; 7) broad runtime audit before any trading authorization.
