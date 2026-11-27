@@ -184,8 +184,16 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         normalized_risk_gate="PASS_FOR_SHADOW_REVIEW" if risk_status=="PASS_FOR_SHADOW_REVIEW" else "BLOCKED"
         add("CANDIDATE_RISK",normalized_risk_gate,detail={"risk_status":risk_status,"reason_codes":risk_review.get("reason_codes",[]),"fail_closed":True})
     else: add("CANDIDATE_RISK","NOT_APPLICABLE",detail="decision is not a trade candidate")
-    add("PORTFOLIO_RISK",portfolio_guard.get("status"),detail=portfolio_guard.get("blockers",[]))
-    add("PORTFOLIO_STRESS",portfolio_stress.get("status"),detail=portfolio_stress.get("blockers",[]))
+    portfolio_status=portfolio_guard.get("status")
+    stress_status=portfolio_stress.get("status")
+    if classification=="TRADE_CANDIDATE":
+        portfolio_gate="PASS" if portfolio_status=="PASS" else "BLOCKED"
+        stress_gate="PASS" if stress_status=="PASS" else "BLOCKED"
+        add("PORTFOLIO_RISK",portfolio_gate,detail={"source_status":portfolio_status,"blockers":portfolio_guard.get("blockers",[]),"missing_policy_limits":portfolio_guard.get("missing_policy_limits",[]),"candidate_requires_complete_snapshot":True})
+        add("PORTFOLIO_STRESS",stress_gate,detail={"source_status":stress_status,"blockers":portfolio_stress.get("blockers",[]),"candidate_requires_complete_stress":True})
+    else:
+        add("PORTFOLIO_RISK",portfolio_status,detail=portfolio_guard.get("blockers",[]))
+        add("PORTFOLIO_STRESS",stress_status,detail=portfolio_stress.get("blockers",[]))
     ledger_status=evidence_ledger.get("status")
     add("EVIDENCE_LEDGER","PASS" if ledger_status=="SYNTHESIZED" else "INCOMPLETE" if ledger_status=="MIXED" else ledger_status,detail=evidence_ledger.get("reason_codes",[]))
     if decision_memory is not None:
