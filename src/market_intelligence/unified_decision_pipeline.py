@@ -5,20 +5,24 @@ from typing import Any
 
 def _canon(x): return json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
 def _hash(x): return hashlib.sha256(_canon(x).encode()).hexdigest()
-def _valid_cutoff(v):
- from datetime import datetime
- if not isinstance(v,str): return False
+def _parse_cutoff(v):
+ from datetime import datetime, timezone
+ if not isinstance(v,str): return None
  try: d=datetime.fromisoformat(v.replace("Z","+00:00"))
- except ValueError: return False
- return d.tzinfo is not None and d.utcoffset() is not None
+ except ValueError: return None
+ if d.tzinfo is None or d.utcoffset() is None: return None
+ return d.astimezone(timezone.utc)
 
 def build_unified_decision(*, intelligence:dict, decision_assessment:dict, as_of:str)->dict:
  if not isinstance(intelligence,dict) or not isinstance(decision_assessment,dict): raise ValueError("inputs must be objects")
  blockers=[]
- if not _valid_cutoff(as_of): blockers.append("AS_OF_INVALID_OR_TIMEZONE_MISSING")
+ cutoff=_parse_cutoff(as_of)
+ if cutoff is None: blockers.append("AS_OF_INVALID_OR_TIMEZONE_MISSING")
  if intelligence.get("execution_authorized") is True or intelligence.get("live_trading_enabled") is True: blockers.append("INTELLIGENCE_EXECUTION_FLAGS_UNSAFE")
  if intelligence.get("instrument") is None: blockers.append("INSTRUMENT_MISSING")
- if intelligence.get("as_of") and _valid_cutoff(as_of) and intelligence["as_of"]!=as_of: blockers.append("CUTOFF_MISMATCH")
+ intel_cutoff=_parse_cutoff(intelligence.get("as_of")) if intelligence.get("as_of") is not None else None
+ if intelligence.get("as_of") is not None and intel_cutoff is None: blockers.append("INTELLIGENCE_CUTOFF_INVALID")
+ if intel_cutoff is not None and cutoff is not None and intel_cutoff!=cutoff: blockers.append("CUTOFF_MISMATCH")
  status=intelligence.get("status") or intelligence.get("review_summary",{}).get("cognition_status") or intelligence.get("cognition_cycle",{}).get("status")
  if status not in {"PASS","COMPOSED_REQUIRES_RUNTIME_VALIDATION","REVIEW_PASS","VALID","READY_FOR_REVIEW"}: blockers.append("INTELLIGENCE_STATUS_UNSUPPORTED")
  lineage=intelligence.get("lineage_verification") or intelligence.get("cognition_cycle",{}).get("lineage_verification")
