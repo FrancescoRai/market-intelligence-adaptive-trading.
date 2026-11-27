@@ -3813,3 +3813,9 @@ A325 event registry is a local provenance primitive only: no calendar feed/provi
 ## 2026-11-27 — Static syntax audit corrections
 - Static inspection found and corrected a malformed dictionary expression in `scenario_trigger_monitor.py` and a broken newline literal in `_persist` within `offline_intelligence_cycle.py`.
 - Corrections published to main. They have NOT been runtime-tested; this is a targeted source-level correction, not a full validation.
+
+
+## 2026-11-27 — A328–A330 checkpoint
+- Source capability registry, fail-closed data readiness gate and hash-stamped decision audit packet added with tests/docs (tests NOT RUN).
+- Macro-event-study cutoff now filters both observed_at and available_at against cutoff; source readback confirms patch publication, but runtime validation remains pending.
+- Next: provider/Parquet integration, portfolio-risk and data coverage diagnostics, then broad static audit and local validation plan.
