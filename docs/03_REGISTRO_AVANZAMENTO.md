@@ -3978,3 +3978,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## A343 — Pass-with-warnings semantics
 - Runtime aggregate gate now accepts PASS_WITH_WARNINGS for data-quality/freshness as a reviewable pass, rather than incorrectly marking a cycle incomplete. Blocking statuses remain blockers; warnings stay in source reports.
 - Regression test added. Tests remain unexecuted remotely.
+
+
+## A344–A345 — Decision/event/risk semantics
+- DEFER classification is now explicitly supported in cycle gate.
+- Invalid/malformed economic calendar records result in INCOMPLETE event risk.
+- Portfolio risk guard requires all four configured exposure/risk limits; missing limits return INCOMPLETE rather than false PASS (schema 0.1.2).
+- Regression tests updated/added; not executed remotely. Documentation: docs/344_345_DECISION_EVENT_AND_PORTFOLIO_POLICY_HARDENING.md.
