@@ -26,3 +26,10 @@ def test_forecast_reference_after_cutoff_is_rejected():
  f={"forecasts":[{"forecast_id":"future","instrument":"EURUSD","timeframe":"H1","horizon":"1_BAR","reference_bar_time":"2025-01-01T02:00:00Z","issued_at":"2025-01-01T02:00:00Z","reference_price":1.0,"conditional_range":{"lower":.9,"upper":1.1}}]}
  out=evaluate_forecast_outcomes(f,bars_by_timeframe={"H1":[]},as_of="2025-01-01T01:00:00Z")
  assert out["results"][0]["status"]=="INVALID_FORECAST_TIMING"
+
+
+def test_in_progress_future_bar_not_counted_until_bar_close():
+ f={"forecasts":[{"forecast_id":"x","instrument":"EURUSD","timeframe":"H1","horizon":"1_BAR","reference_bar_time":"2025-01-01T00:00:00Z","reference_price":1.0,"conditional_range":{"lower":.9,"upper":1.1}}]}
+ bars={"H1":[{"time":"2025-01-01T01:30:00Z","high":1.02,"low":.99,"close":1.01}]}
+ out=evaluate_forecast_outcomes(f,bars_by_timeframe=bars,as_of="2025-01-01T02:00:00Z")
+ assert out["not_mature"]==1
