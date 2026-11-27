@@ -77,7 +77,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         ledger_records.append({"evidence_id":"TF-"+str(tf_row.get("timeframe"))+"-"+str(tf_row.get("available_at")),"bias":bias,"strength":strength,"available_at":tf_row.get("available_at"),"source_group":"TIMEFRAME-"+str(tf_row.get("timeframe")),"source_type":"DETERMINISTIC_TECHNICAL","methodology":"MULTI_TIMEFRAME_CONTEXT","description":"Aggregated causal timeframe evidence"})
     evidence_ledger=synthesize_evidence_ledger(ledger_records,as_of=cutoff,minimum_required_sources=3)
     methodology_coverage=assess_methodology_evidence(methodology_evidence or [],as_of=cutoff)
-    event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}\n    scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
+    event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
+    scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
     lifecycle=[]
     for scenario in scenarios.get("candidates",[]):
