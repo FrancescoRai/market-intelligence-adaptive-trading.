@@ -3957,3 +3957,7 @@ A358 corregge un difetto di stato nel workflow risk packet completion: errori di
 
 ## Handoff A359 — forecast outcome robustness
 Timeframe non supportato nel forecast outcome tracker ora produce status UNSUPPORTED_TIMEFRAME senza eccezione. Regression test authored, NOT RUN. Commit source ae88b616a9bb8148dfef47a5003075ef36b22849, test 235e96f1099e620ba755254fd378e19f121e6dcf. Continuare runtime completion, outcome lifecycle e replay.
+
+
+## Handoff A358 — invocazione runtime-shadow-cycle
+Il ciclo runtime shadow ora ha un entrypoint CLI diretto: `miat runtime-shadow-cycle --symbol SYMBOL`, default timeframe M15,H1,H4,D1; supporta --as-of, --market-data-root e --output. Exit status distingue READY (0), review incompleta (2), invocation error (1). Test statico authored, NOT RUN. Prossimo: controllare package/entrypoint e diagnosi di readiness in esecuzione; procedere col wiring/operational diagnostics e con una suite locale riproducibile, senza ordini/live.
