@@ -1,0 +1,2 @@
+# A398 — Evidence Source Ledger
+Records provenance/source metadata, methodology, source family and quality flags for cutoff-eligible evidence. No adaptive source trust scores or weighting are produced. Tests authored, not run.
