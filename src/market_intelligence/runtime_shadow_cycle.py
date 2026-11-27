@@ -23,6 +23,7 @@ from .decision_analytics_engine import build_decision_analytics
 from .local_agent_perception import build_local_agent_perception
 from .knowledge_retrieval_local import retrieve_local_knowledge
 from .market_vision_engine import build_market_vision
+from .runtime_forecast_outcome_rollup import evaluate_saved_shadow_forecasts
 
 
 def _persist(root, payload, key):
@@ -65,6 +66,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
+    bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
+    forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
     risk_review=run_candidate_risk_review(decision=decision,inputs=None)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
@@ -73,10 +76,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"decision_assessment":decision,"quality_veto":veto,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
         "context":context,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
-        "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
+        "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
