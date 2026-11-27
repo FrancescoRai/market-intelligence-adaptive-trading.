@@ -21,7 +21,7 @@ class RiskProfileValidation:
     missing_optional_controls: tuple[str,...]
     execution_authorized: bool=False
 
-KNOWN={"sizing","portfolio_exposure","account_state","daily_loss","drawdown","transaction_cost","correlation","aggregate_stop_risk","projected_margin","circuit_breaker","risk_reference_store"}
+KNOWN={"sizing","portfolio_exposure","account_state","daily_loss","drawdown","transaction_cost","correlation","aggregate_stop_risk","projected_margin","circuit_breaker","risk_reference_store","currency_exposure","broker_metadata"}
 
 def validate_risk_profile(profile: RiskConfigurationProfile, configured_controls: Mapping[str,bool], *, account_scope: str, approval_reference: str) -> RiskProfileValidation:
     reasons=[]
