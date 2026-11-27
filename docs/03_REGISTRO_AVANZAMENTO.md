@@ -4408,3 +4408,14 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Il collegamento è descrittivo e directional-only: non produce PnL, fill, probabilità calibrate o aggiornamenti del modello. Test di regressione aggiunti ma NON ESEGUITI.
 - Commit: `6a0a56b9b98083708c1e0215ce4f1fa721813b03`, `d7c39e1aeeacc0aa737fb057f0a09590e01f23b3`, `0d6e8df335940484005c707c72ff3a22f69aaca2`.
 - Execution authorization, order submission e live trading restano disabilitati.
+
+
+## 2026-11-27 — Gate di completezza del Risk Engine
+- Il passaggio da `candidate-risk-review` a `PASS_FOR_SHADOW_REVIEW` non considera più sufficiente la sola classificazione positiva del motore di rischio quando la sintesi contiene controlli essenziali in stato `NOT_CONFIGURED`.
+- Baseline minima obbligatoria nell'adapter: `sizing`, `portfolio_exposure`, `account_state`, `daily_loss`, `drawdown`, `transaction_cost`, `aggregate_stop_risk`, `projected_margin`, `risk_configuration_profile`, `circuit_breaker` e `risk_reference_store`. Ogni componente deve restituire il proprio stato di passaggio previsto; assenza o stato diverso blocca la shadow review.
+- Il profilo di rischio deve essere presente e validato; l'envelope del risk review deve riportare `VALID_REVIEW_ENVELOPE`, la sintesi deve avere classificazione PASS, nessun componente bloccato e flag di esecuzione false.
+- Correlazione, FX, broker metadata e altri controlli contestuali restano esposti come componenti separati: possono essere richiesti dal profilo approvato dove pertinenti. Non sono stati aggiunti limiti percentuali, sizing o soglie arbitrarie.
+- La completeness review e i relativi blocchi vengono propagati alla Decision Memory; un candidato incompleto viene conservato come `DEFER`, mai come autorizzazione operativa.
+- Regression tests aggiunti per baseline incompleta, baseline completa ed envelope mancante. Test NON ESEGUITI; nessuna verifica locale/PC in questa sessione.
+- Commit: `ba269c85370f2ed58fd7f31c1e66a7a7528469ee`, `be0dd5fbe2e5c0a4432514a90c95cd96ea1fcb03`, `756f708c3b47dee3472ff0285333283a930a3bc3`, `097ab798f739b64fa83192f14bced4a68abc7adf`.
+- Execution authorization, order submission e live trading restano disabilitati.
