@@ -4360,3 +4360,13 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Decision Memory bridge now records forecast IDs matching the selected scenario timeframe from the cycle forecast bundle, improving traceability from decision to forecast. This association is timeframe-based, not proof of scenario-specific forecast validity.
 - Fixed remaining malformed literal newline sequences in runtime-shadow source discovered during integration.
 - Regression coverage authored NOT RUN. PC/runtime validation deferred. Live execution/order submission remain disabled.
+
+
+## 2026-11-27 — Consolidamento del gate Risk Engine → Decision Memory
+- Il ciclo shadow ora completa la valutazione deterministica del rischio prima di persistere la decisione, evitando che la Decision Memory registri un candidato senza conoscere l'esito del risk review corrente.
+- La Decision Memory conserva la classificazione originale del motore di mercato in `decision_source_classification`, ma applica una disposizione distinta: un `TRADE_CANDIDATE` con risk review mancante, bloccato o non validato viene registrato come `DEFER`; solo un risk review che supera tutti i controlli espliciti rimane `TRADE_CANDIDATE` in sola shadow review.
+- Il record registra stato, motivazioni, componenti bloccati, hash di riferimento del risk review e riferimenti contestuali. Un conflitto con un record già immutabile viene segnalato senza sovrascrivere la memoria precedente.
+- La disposizione risk-constrained è esposta anche nel runtime packet e nella percezione dell'agente locale. Il market decision originale resta separato; nessun esito di rischio autorizza ordini o trading live.
+- Regression tests aggiunti per risk review BLOCKED/PASS e per l'ordine runtime rischio→persistenza. Test NON ESEGUITI; nessuna validazione PC/runtime in questa sessione.
+- Commit source/runtime: `e5649f63f583bd06a3b6d4536e5ceb962a3b0fd3`, `61bf93efdd705676c1886e0561a5b2ae311d462b`. Test: `6b95aecf008dc0d549b0deab91d67d1298bf04f2`, `cc791474dc90114f2544153307595ef3c5e01843`.
+- Execution authorization, order submission e live trading restano disabilitati.
