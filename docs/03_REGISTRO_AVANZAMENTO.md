@@ -4253,3 +4253,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Documentazione: `docs/385_SCENARIO_FORECAST_LINKAGE.md`.
 - Commit: `fd29adf52b2aa156c5acbfe81bedcba4e9cb478b`, `7d4dc9b8c91a1196f04fa8dcd5abc9f662136a16`, `f46dae3e8bd607a8fa936707f8a6d3759d3ae6b2`; runtime `1ab9d865919c8f9ad6afcdd7c36c8b23e2a3772b`.
 - Limiti: associazione non equivale a validazione, probabilità o autorizzazione. Nessun test/runtime PC eseguito; esecuzione e trading live restano disabilitati.
+
+
+## 2026-11-27 — A386 Shadow Abstention Guard
+- Creato `src/market_intelligence/shadow_abstention_guard.py`: guard fail-closed che può sopprimere una classificazione TRADE_CANDIDATE a DEFER in presenza di veto qualità/freshness/event risk, ranking insufficiente, mismatch direzionale o lifecycle non valido.
+- Integrato immediatamente dopo l'assessment nel runtime shadow, prima di risk review e persistenza.
+- Test aggiunti (non eseguiti): `tests/test_shadow_abstention_guard.py`; documentazione `docs/386_SHADOW_ABSTENTION_GUARD.md`.
+- Commit: `008a3845442bca5fe29fabe3fa3a3e04cca4e494`, `2648a2704ab5aa965c5b479ac471210ee9b8f629`, `22afb968bc5cbab36cf7738403f77ed31d139f33`; runtime `e8e9ef3ac08b6a8c11c16d4c5032f91bda31f239`.
+- Guard diagnostico/decisionale shadow; nessuna autorizzazione operativa. Test non eseguiti e PC non verificato.
