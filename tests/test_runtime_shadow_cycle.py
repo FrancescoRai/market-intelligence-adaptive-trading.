@@ -149,3 +149,25 @@ def test_decision_memory_history_rejects_naive_timestamp():
     from market_intelligence.runtime_shadow_cycle import _filter_decision_memory_as_of
     with pytest.raises(ValueError):
         _filter_decision_memory_as_of([{"decision_id":"bad","decision_at":"2026-11-27T10:00:00"}],as_of="2026-11-27T12:00:00Z")
+
+
+def test_local_knowledge_is_retrieved_before_decision_memory_persistence():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    retrieval_index=source.index('knowledge_result=retrieve_local_knowledge(')
+    coverage_index=source.index('methodology_coverage=assess_methodology_evidence(combined_methodology_evidence')
+    persistence_index=source.index('memory_result=persist_shadow_assessment(')
+    assert retrieval_index < coverage_index < persistence_index
+    assert 'methodology_evidence=combined_methodology_evidence' in source
+
+
+def test_local_knowledge_provenance_is_included_in_runtime_packet():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    bridge=Path('src/market_intelligence/runtime_decision_memory_bridge.py').read_text(encoding='utf-8')
+    retrieval=Path('src/market_intelligence/knowledge_retrieval_local.py').read_text(encoding='utf-8')
+    assert '"knowledge_retrieval":knowledge_result' in source
+    assert 'knowledge_evidence=knowledge_result.get("items",[])' in source
+    assert '_persistable_methodology_evidence(methodology_evidence' in bridge
+    assert 'missing_available_at' in retrieval
+    assert 'Ingestion/processed timestamps are not substituted' in retrieval
