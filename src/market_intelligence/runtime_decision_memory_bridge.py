@@ -233,6 +233,7 @@ def persist_shadow_assessment(
                     "available_at": available_at.isoformat().replace("+00:00", "Z"),
                     "reference_type": "DETERMINISTIC_CONDITIONAL_RANGE_ENVELOPE",
                     "issued_at": issued_at.isoformat().replace("+00:00", "Z"),
+                    "source_available_at": forecast.get("source_available_at"),
                     "timeframe": timeframe,
                     "scenario_id": selected,
                     "probability": None,
