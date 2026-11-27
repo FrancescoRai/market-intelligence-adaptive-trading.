@@ -3799,3 +3799,6 @@ Priorità immediate: eseguire localmente compile/import/test runner, verificare 
 
 ## Handoff A321–A324
 Verificare syntax/import/test localmente: recent modules include knowledge retrieval, immutable forecast snapshot, NO-TRADE ledger, deterministic trigger monitor. Fix scenario-monitor malformed dictionary syntax committed (05837258) but test still not run. Priority: run py_compile + pytest; inspect package signatures/cycle; integrate snapshot/episode/monitor into CLI and cycle with explicit input/output contracts; next develop source-data provider adapters and causal event registry.
+
+## Handoff A325
+A325 event registry is a local provenance primitive only: no calendar feed/provider wired. Validate test/runtime; then build provider adapters and event reaction study with causal windows, aligned market data and pre/post event frozen contexts; avoid claiming causal impact absent rigorous test.
