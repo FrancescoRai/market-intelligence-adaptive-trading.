@@ -56,7 +56,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("CONTEXT_FRESHNESS",freshness.get("status"),detail=freshness.get("blockers",[]))
     add("EVENT_RISK",event_risk.get("status"),detail=event_risk.get("blockers",event_risk.get("reason",[])))
     classification=decision.get("classification")
-    valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW"}
+    valid_classifications={"TRADE_CANDIDATE","NO_TRADE","WATCH","BLOCKED","REVIEW","DEFER"}
     add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
 
     if decision.get("classification")=="TRADE_CANDIDATE": add("CANDIDATE_RISK",risk_review.get("status"),detail=risk_review.get("reason_codes",[]))
