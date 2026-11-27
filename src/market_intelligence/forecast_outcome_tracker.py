@@ -19,7 +19,14 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
   n={"1_BAR":1,"3_BARS":3,"5_BARS":5,"10_BARS":10}.get(h)
   if not ref or not n:
    results.append({"forecast_id":forecast.get("forecast_id"),"status":"UNSUPPORTED_HORIZON_OR_REFERENCE"});continue
-  refdt=_utc(ref);future=[];seen=set()
+  refdt=_utc(ref)
+  issued=forecast.get("issued_at")
+  try:issued_dt=_utc(issued) if issued else refdt
+  except Exception:
+   results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FORECAST_TIMING"});continue
+  if refdt>cutoff or issued_dt>cutoff or refdt>issued_dt:
+   results.append({"forecast_id":forecast.get("forecast_id"),"status":"INVALID_FORECAST_TIMING"});continue
+  future=[];seen=set()
   for bar in bars:
    bt=_utc(bar.get("time"))
    if bt>refdt and bt<=cutoff and bt not in seen:
