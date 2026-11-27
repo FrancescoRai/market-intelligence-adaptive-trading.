@@ -37,5 +37,10 @@ def project_scenario_lifecycle(evaluations:list[dict],*,as_of:str)->dict:
           "horizon_minutes":horizon,"projected_horizon_end":expiry.isoformat().replace("+00:00","Z"),"projection_cutoff":cutoff.isoformat().replace("+00:00","Z")})
     records.sort(key=lambda r:(r["instrument"],r["timeframe"],r["scenario_id"]))
     rollups=[{"instrument":k[0],"timeframe":k[1],"scenario_count":v["scenario_count"],"state_counts":dict(sorted(v["state_counts"].items()))} for k,v in sorted(groups.items())]
-    return {"schema_version":"scenario-lifecycle/0.2.0","as_of":cutoff.isoformat().replace("+00:00","Z"),"count":len(records),"state_counts":dict(sorted(counts.items())),"group_rollups":rollups,"records":records,
-      "limitations":["Projection uses evaluation as_of plus declared horizon only; no new evidence is ingested.","Expired unresolved scenarios are not classified as failed or successful.","No trade authorization, probability or execution state is produced."]}
+    return {"schema_version":"scenario-lifecycle/0.3.0","as_of":cutoff.isoformat().replace("+00:00","Z"),"count":len(records),"state_counts":dict(sorted(counts.items())),"group_rollups":rollups,
+      "active_or_watch_count":counts.get("ACTIVE",0)+counts.get("WATCH",0),
+      "expired_unresolved_count":counts.get("HORIZON_EXPIRED_UNRESOLVED",0),
+      "invalidated_count":counts.get("INVALIDATED",0),
+      "data_insufficient_count":counts.get("DATA_INSUFFICIENT",0),
+      "not_yet_observed_count":counts.get("NOT_YET_OBSERVED",0),"records":records,
+      "limitations":["Projection uses evaluation as_of plus declared horizon only; no new evidence is ingested.","Expired unresolved scenarios are not classified as failed or successful.","Counts describe lifecycle states, not trade performance or probabilities.","No trade authorization, probability or execution state is produced."]}
