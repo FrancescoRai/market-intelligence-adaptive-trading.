@@ -18,7 +18,7 @@ from .mt5_adapter import _safe_symbol
 def _persist(root, payload, key):
     root.mkdir(parents=True, exist_ok=True)
     path=root/(key+".json")
-    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\\n"
+    encoded=json.dumps(payload,sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
     if path.exists() and path.read_text(encoding="utf-8")!=encoded:
         raise FileExistsError("immutable artifact collision")
     if not path.exists():
