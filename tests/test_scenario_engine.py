@@ -397,3 +397,9 @@ def test_single_timeframe_rejects_required_source_timeframe_mismatch():
     configured=scenario(required_sources=[{"source_collection":"structure_events","timeframe":"H1"}])
     with pytest.raises(ValueError,match="required source timeframe mismatch"):
         evaluate_scenarios(graph([]),[configured])
+
+def test_duplicate_graph_timeframe_declaration_rejected():
+    evidence=graph([])
+    evidence["timeframes"]=["M15","M15"]
+    with pytest.raises(ValueError,match="duplicate evidence graph timeframes"):
+        evaluate_scenarios(evidence,[])
