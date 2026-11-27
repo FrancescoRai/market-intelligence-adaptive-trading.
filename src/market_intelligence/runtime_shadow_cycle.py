@@ -312,7 +312,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         strength="STRONG" if abs(value)>=0.5 else "MODERATE" if abs(value)>=0.2 else "WEAK"
         ledger_records.append({"evidence_id":"TF-"+str(tf_row.get("timeframe"))+"-"+str(tf_row.get("available_at")),"bias":bias,"strength":strength,"available_at":tf_row.get("available_at"),"source_group":"TIMEFRAME-"+str(tf_row.get("timeframe")),"source_type":"DETERMINISTIC_TECHNICAL","methodology":"MULTI_TIMEFRAME_CONTEXT","description":"Aggregated causal timeframe evidence"})
     evidence_ledger=synthesize_evidence_ledger(ledger_records,as_of=cutoff,minimum_required_sources=3)
-    event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
+    event_rows_for_reaction=event_calendar.get("events",[]) if isinstance(event_calendar,dict) else event_calendar or []
+    event_reaction=study_event_windows(event_rows_for_reaction,event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
 
     bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
