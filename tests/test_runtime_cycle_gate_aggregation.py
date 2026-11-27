@@ -43,7 +43,7 @@ def test_unknown_decision_classification_blocks_fail_closed():
     data=_base(); data["decision"]={"classification":"SOME_UNKNOWN_VALUE"}
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "DECISION" in result["blockers"
+    assert "DECISION" in result["blockers"]
 
 
 def test_methodology_catalog_gaps_are_advisory_but_conflict_blocks():
@@ -54,7 +54,7 @@ def test_methodology_catalog_gaps_are_advisory_but_conflict_blocks():
     data["methodology_coverage"]["summary"]["conflicted"]=1
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
-    assert "METHODOLOGY_CONFLICTS" in result["blockers"]
+    assert "METHODOLOGY_CONFLICTS" in result["blockers"]]
 
 
 def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
