@@ -90,8 +90,10 @@ def test_pipeline_integrates_valid_fx_conversion_review():
     proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
     exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
     fx=(FxConversionSnapshot("EUR","USD",Decimal("1.1"),"2026-11-24T07:00:00Z","test","fx1"),)
-    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),currency_exposure_native={"EUR":Decimal("10")},fx_conversion_snapshots=fx,currency_exposure_account_currency="USD",currency_exposure_decision_at="2026-11-24T07:00:02Z")
+    profile=RiskConfigurationProfile("fx-profile","1",("currency_exposure",),(),0,"FX-APP","acct")
+    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),currency_exposure_native={"EUR":Decimal("10")},fx_conversion_snapshots=fx,currency_exposure_account_currency="USD",currency_exposure_decision_at="2026-11-24T07:00:02Z",risk_profile=profile,risk_profile_approval_reference="FX-APP",risk_profile_account_scope="acct")
     assert result["currency_exposure_review"]["status"]=="PASS_FOR_RISK_REVIEW"
+    assert result["risk_configuration_profile_review"]["status"]=="PASS_PROFILE_REVIEW"
     assert result["currency_exposure_review"]["used_fx_snapshot_ids"]==("fx1",)
     assert result["execution_authorized"] is False
 
@@ -103,8 +105,10 @@ def test_pipeline_integrates_broker_metadata_and_blocks_invalid():
     proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
     exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
     metadata={"broker":"B","server":"S","symbol":"XAUUSD","tick_size":"0.1","contract_size":"100","volume_min":"0.1","volume_max":"100","volume_step":"0.1","margin_model":"broker","trading_mode":"enabled","metadata_snapshot_id":"m1","observed_at":"2026-11-24T07:00:00Z","decision_at":"2026-11-24T07:00:02Z"}
-    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),broker_metadata_input=metadata)
+    profile=RiskConfigurationProfile("broker-profile","1",("broker_metadata",),(),0,"BROKER-APP","acct")
+    result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),broker_metadata_input=metadata,risk_profile=profile,risk_profile_approval_reference="BROKER-APP",risk_profile_account_scope="acct")
     assert result["broker_metadata_review"]["status"]=="PASS_FOR_RISK_REVIEW"
+    assert result["risk_configuration_profile_review"]["status"]=="PASS_PROFILE_REVIEW"
     assert result["risk_review_summary"]["component_statuses"]["broker_metadata"]=="PASS_FOR_RISK_REVIEW"
     assert result["execution_authorized"] is False
 
