@@ -1,0 +1,3 @@
+# A356 — Seeded external research registry
+
+Seeded `config/research_reference_registry.example.json` with the reference projects previously selected as research sources. Entries are explicitly UNREVIEWED and licensing UNVERIFIED; this file is an inventory, not a recommendation, dependency lock, code copy or endorsement. A few repository URLs are marked TO_BE_VERIFIED rather than guessed. Update an entry only after repository identity, active source, license, relevant pattern, compatibility and limitations have been reviewed.
