@@ -25,7 +25,7 @@ def acquire_risk_snapshots(*,symbol,account_scope,terminal_path=None,tick_value_
   payload={"account":_serialize(account),"instruments":_serialize(instruments),"exposure":_serialize(exposure)}
   payload_hash=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
   target=Path(root) if root else settings.data_dir/"risk_snapshots"/symbol.upper()
-  target.mkdir(parents=True,exist_ok=True); file=target/(payload_hash+".json"); encoded=json.dumps({"snapshot_hash":payload_hash,"captured_at":observed,**payload},sort_keys=True,indent=2,ensure_ascii=False)+"\\n"
+  target.mkdir(parents=True,exist_ok=True); file=target/(payload_hash+".json"); encoded=json.dumps({"snapshot_hash":payload_hash,**payload},sort_keys=True,indent=2,ensure_ascii=False)+"\\n"
   if file.exists() and file.read_text(encoding="utf-8")!=encoded: raise RuntimeError("immutable snapshot collision")
   if not file.exists():
    tmp=file.with_suffix(".tmp");tmp.write_text(encoded,encoding="utf-8");tmp.replace(file)
