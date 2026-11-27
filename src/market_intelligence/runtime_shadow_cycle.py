@@ -14,6 +14,7 @@ from .scenario_lifecycle_engine import evaluate_scenario_bundle_lifecycle
 from .scenario_ranking_engine import rank_conditional_scenarios
 from .conditional_forecast_engine import build_conditional_forecasts
 from .scenario_forecast_linkage import link_scenarios_to_forecasts
+from .shadow_abstention_guard import apply_shadow_abstention_guard
 from .data_quality_veto import evaluate_data_quality_veto
 from .context_review_bridge import review_context_scenario_bundle
 from .settings import settings
@@ -144,6 +145,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     lifecycle_by_scenario={str(x.get("scenario_id")):x for x in lifecycle if isinstance(x,dict)}
     scenario_ranking=rank_conditional_scenarios(scenarios,as_of=cutoff,evidence_by_timeframe={str(x.get("timeframe")):{"score":x.get("score"),"available_at":x.get("available_at")} for x in evidence.get("timeframes",[]) if isinstance(x,dict)},lifecycle_by_scenario=lifecycle_by_scenario)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff,lifecycle_by_scenario=lifecycle_by_scenario)
+    decision=apply_shadow_abstention_guard(decision,evidence=evidence,quality_veto=veto,freshness=freshness,event_risk=event_risk,scenario_ranking=scenario_ranking,lifecycle_by_scenario=lifecycle_by_scenario)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,forecasts,lifecycle_by_scenario,as_of=cutoff)
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
