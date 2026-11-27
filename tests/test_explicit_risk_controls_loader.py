@@ -34,3 +34,16 @@ def test_reject_invalid_side_and_limits(tmp_path):
  with pytest.raises(ValueError):load_explicit_risk_controls(f)
  d=sample();d['portfolio_exposure_policy']['max_open_positions']=0;f.write_text(json.dumps(d))
  with pytest.raises(ValueError):load_explicit_risk_controls(f)
+
+
+def test_reject_risk_fraction_out_of_range(tmp_path):
+ d=sample();d["risk_policy"]["risk_fraction"]="1.01";f=tmp_path/"cfg.json";f.write_text(json.dumps(d))
+ with pytest.raises(ValueError):load_explicit_risk_controls(f)
+
+def test_reject_long_stop_above_entry(tmp_path):
+ d=sample();d["proposal"]["stop_price"]="1.11";f=tmp_path/"cfg.json";f.write_text(json.dumps(d))
+ with pytest.raises(ValueError):load_explicit_risk_controls(f)
+
+def test_reject_short_stop_below_entry(tmp_path):
+ d=sample();d["proposal"]["side"]="SHORT";d["proposal"]["stop_price"]="1.09";f=tmp_path/"cfg.json";f.write_text(json.dumps(d))
+ with pytest.raises(ValueError):load_explicit_risk_controls(f)
