@@ -158,7 +158,10 @@ def persist_integrated_market_context(bundle: dict, path) -> str:
     destination = Path(target)
     destination.parent.mkdir(parents=True, exist_ok=True)
     sealed = dict(bundle)
-    claimed_hash = sealed.pop("bundle_hash", None)\n    if claimed_hash != _canonical_hash(sealed):\n        raise ValueError("context bundle hash mismatch")\n    content = json.dumps(bundle, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)
+    claimed_hash = sealed.pop("bundle_hash", None)
+    if claimed_hash != _canonical_hash(sealed):
+        raise ValueError("context bundle hash mismatch")
+    content = json.dumps(bundle, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)
     name = bundle.get("bundle_hash")
     if not isinstance(name, str) or len(name) != 64:
         raise ValueError("bundle hash missing")
@@ -169,6 +172,7 @@ def persist_integrated_market_context(bundle: dict, path) -> str:
             raise FileExistsError("snapshot path already contains different data")
         return str(final)
     temp = final.with_suffix(final.suffix + ".tmp")
-    temp.write_text(content + "\n", encoding="utf-8")
+    temp.write_text(content + "
+", encoding="utf-8")
     temp.replace(final)
     return str(final)
