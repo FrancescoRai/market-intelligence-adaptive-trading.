@@ -4277,3 +4277,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test (non eseguiti): `tests/test_scenario_attribution_cohorts.py`; docs `docs/388_SCENARIO_ATTRIBUTION_COHORTS.md`.
 - Commit: `4733fd43487c957ef383b65d3ce78d603a79cbc7`, `bd7085c2979032abbd556659be7cf524723d2969`, `e14c8b8c70a650e6bedc6ec872e982a9a0773996`; runtime `560f3ad9827a36b8fac60224697ecf9ee5e2e5d8`.
 - Wilson intervals e cohort restano descrittivi e non correggono dipendenza, selection bias, costi o non-stazionarietà. PC/test non eseguiti.
+
+
+## A389 — Scenario Selection Bias Audit
+- Added `scenario_selection_audit.py`: preserves all generated candidates, including non-selected hypotheses, with rank, descriptive score/components, lifecycle state, selection state, exclusion reason codes and candidate digest; cutoff-bound audit hash.
+- Integrated into runtime shadow cycle packet and local-agent perception for later cohort/selection-bias evaluation. Does not alter decision/ranking or execution.
+- Tests authored (`tests/test_scenario_selection_audit.py`), NOT RUN as PC/runtime verification remains deferred.
+- Doc: `docs/389_SCENARIO_SELECTION_BIAS_AUDIT.md`.
+- Execution/order/live remain disabled.
