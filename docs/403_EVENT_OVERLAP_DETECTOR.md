@@ -1,0 +1,2 @@
+# A403 — Event Overlap Detector
+Identifies overlapping timestamped event intervals. Requires consistent sortable timestamp strings; reports interval overlaps only and does not alter event risk. Tests authored, not run.
