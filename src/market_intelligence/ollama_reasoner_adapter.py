@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json
 from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
+from urllib.error import URLError, HTTPError\nfrom urllib.parse import urlparse
 from .local_reasoner_contract import validate_reasoner_response
 
 DEFAULT_ENDPOINT="http://127.0.0.1:11434/api/generate"
