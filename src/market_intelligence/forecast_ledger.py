@@ -167,6 +167,11 @@ def validate_forecast_record(record: dict) -> dict:
         raise ForecastLedgerError("horizon_end_at must be later than horizon_start_at")
 
     result["evaluation"] = _validate_evaluation(result.get("evaluation"))
+    if result["evaluation"]["timeframe"] != result["timeframe"].strip().upper():
+        raise ForecastLedgerError("evaluation.timeframe must match forecast timeframe")
+    result["instrument"] = result["instrument"].strip().upper()
+    result["timeframe"] = result["timeframe"].strip().upper()
+    result["model_version"] = result["model_version"].strip()
     result["evidence_refs"] = _validate_evidence_refs(
         result.get("evidence_refs", []),
         result["information_cutoff"],
@@ -239,10 +244,27 @@ def _envelope(payload: dict) -> dict:
     return {"payload": payload, "payload_sha256": digest}
 
 
+def _reject_json_constant(value: str):
+    raise ForecastLedgerError(f"Non-standard JSON constant is not accepted: {value}")
+
+
+def _reject_duplicate_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ForecastLedgerError(f"Duplicate JSON object key in ledger record: {key}")
+        result[key] = value
+    return result
+
+
 def _read_envelope(path: Path) -> dict:
     try:
-        envelope = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        envelope = json.loads(
+            path.read_text(encoding="utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_pairs,
+        )
+    except (OSError, json.JSONDecodeError, ForecastLedgerError) as exc:
         raise ForecastLedgerError(f"Cannot read immutable ledger record {path}: {exc}") from exc
     if not isinstance(envelope, dict) or not isinstance(envelope.get("payload"), dict):
         raise ForecastLedgerError(f"Malformed ledger envelope: {path}")
