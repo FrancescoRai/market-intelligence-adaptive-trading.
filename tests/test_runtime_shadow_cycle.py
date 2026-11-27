@@ -206,3 +206,27 @@ def test_trade_candidate_risk_gate_accepts_shadow_review_only_pass():
     assert summary["execution_authorized"] is False
     assert summary["order_submission_allowed"] is False
     assert summary["live_trading_enabled"] is False
+
+
+def test_trade_candidate_requires_portfolio_guard_pass_and_stress_pass():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(
+        veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
+        portfolio_guard={"status":"NOT_RUN","blockers":[]},portfolio_stress={"status":"NOT_RUN","blockers":[]},
+        evidence_ledger={"status":"SYNTHESIZED"})
+    assert summary["status"]=="BLOCKED"
+    assert "PORTFOLIO_RISK" in summary["blockers"]
+    assert "PORTFOLIO_STRESS" in summary["blockers"]
+
+
+def test_non_candidate_review_does_not_require_portfolio_admission():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(
+        veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"NO_TRADE"},
+        risk_review={"status":"NOT_APPLICABLE"},portfolio_guard={"status":"NOT_RUN"},
+        portfolio_stress={"status":"NOT_RUN"},evidence_ledger={"status":"SYNTHESIZED"})
+    assert "PORTFOLIO_RISK" not in summary["blockers"]
+    assert "PORTFOLIO_STRESS" not in summary["blockers"]
