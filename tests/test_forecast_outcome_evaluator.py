@@ -28,3 +28,20 @@ def test_future_issued_forecast_is_excluded_at_cutoff(monkeypatch, tmp_path):
     result=evaluator.evaluate_forecast_thresholds(symbol="XAUUSD",as_of="2026-11-27T11:00:00Z",ledger_root=tmp_path)
     assert result["evaluated_candidates"] == []
     assert result["skipped"][0]["status"] == "FORECAST_NOT_VISIBLE_AT_CUTOFF"
+
+def test_persistence_bridge_is_explicit_and_passes_frozen_outcome(monkeypatch, tmp_path):
+    calls=[]
+    monkeypatch.setattr(evaluator, "record_outcome", lambda root, payload: calls.append((root,payload)) or tmp_path/"record.json")
+    candidate={"forecast_id":"fc1","outcome_id":"oc1","outcome_status":"CONDITION_MET",
+        "observed_at":"2026-11-27T12:00:00Z","evaluated_at":"2026-11-27T12:30:00Z",
+        "result":{"evaluation":{"metric":"closed_bar_threshold"},"threshold_condition_met":True},
+        "evidence_refs":[]}
+    report=evaluator.persist_evaluated_outcomes(candidates=[candidate],ledger_root=tmp_path)
+    assert report["status"] == "PERSISTED_IMMUTABLY"
+    assert calls[0][1]["forecast_id"] == "fc1"
+    assert calls[0][1]["result"] == candidate["result"]
+
+
+def test_persistence_bridge_rejects_incomplete_candidate(tmp_path):
+    with pytest.raises(ValueError):
+        evaluator.persist_evaluated_outcomes(candidates=[{"forecast_id":"fc1"}],ledger_root=tmp_path)
