@@ -118,8 +118,8 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
                 evidence.append({"factor": "SWING_STRUCTURE", "value": -0.25, "state": "LOWER_HIGH_LOWER_LOW"})
 
         # Short-window close momentum, normalized by ATR to reduce instrument scale dependence.
-        if len(features) >= 4 and close is not None:
-            closes = [_finite(x.get("close")) for x in features[-4:]]
+        if len(causal) >= 4 and close is not None:
+            closes = [_finite(x.get("close")) for x in causal[-4:]]
             if all(x is not None for x in closes):
                 atr_candidates = [_finite(v) for k,v in row.items() if k.lower().startswith("atr_")]
                 atr_value = next((v for v in atr_candidates if v and v > 0), None)
