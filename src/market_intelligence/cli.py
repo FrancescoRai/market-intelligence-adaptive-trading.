@@ -2273,6 +2273,7 @@ def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
         ("--event-calendar-json","event_calendar_json"),("--event-price-rows-json","event_price_rows_json"),
         ("--portfolio-snapshot-json","portfolio_snapshot_json"),("--portfolio-stress-json","portfolio_stress_json"),
         ("--candidate-risk-inputs-json","candidate_risk_inputs_json"),("--methodology-evidence-json","methodology_evidence_json"),
+        ("--forecast-templates-json","forecast_templates_json"),
     ):
         value=getattr(args,name,None)
         if value:
@@ -2345,6 +2346,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--portfolio-stress-json", default=None, help="Snapshot con observed_at, exposures e scenarios")
     shadow.add_argument("--candidate-risk-inputs-json", default=None, help="Bundle di input per il Risk Engine deterministico")
     shadow.add_argument("--methodology-evidence-json", default=None, help="Evidence metodologiche source-backed")
+    shadow.add_argument("--forecast-templates-json", default=None, help="Template forecast congelati con outcome misurabile e orizzonte esplicito")
     shadow.set_defaults(func=cmd_runtime_shadow_cycle)
     shadow_batch = sub.add_parser("runtime-shadow-batch", help="Cicli review-only isolati per più simboli")
     shadow_batch.add_argument("--symbols", required=True, help="Lista CSV simboli")
