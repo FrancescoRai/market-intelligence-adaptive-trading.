@@ -44,3 +44,11 @@ def test_quality_veto_warns_on_unclassified_continuity_gaps():
  p=evaluate_data_quality_veto(context,required_timeframes=("H1",))
  assert p["status"]=="PASS_WITH_WARNINGS"
  assert "CONTINUITY_REQUIRES_REVIEW:H1" in p["warnings"]
+
+
+def test_ohlc_warnings_are_propagated_to_review_status():
+ context=_complete_context()
+ context["quality"]["H1"]["warnings"]=["One or more bars have zero range"]
+ p=evaluate_data_quality_veto(context,required_timeframes=("H1",))
+ assert p["status"]=="PASS_WITH_WARNINGS"
+ assert "OHLC_QUALITY_REQUIRES_REVIEW:H1" in p["warnings"]
