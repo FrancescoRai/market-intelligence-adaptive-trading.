@@ -32,3 +32,11 @@ def test_duplicate_timeframes_rejected(tmp_path):
     import pytest
     with pytest.raises(ValueError):
         inspect_batch_data(symbols=["EURUSD"],timeframes=["M15","M15"],market_data_root=tmp_path)
+
+
+def test_normalized_duplicate_symbols_and_unsafe_timeframe_rejected(tmp_path):
+    import pytest
+    with pytest.raises(ValueError):
+        inspect_batch_data(symbols=["eurusd"," EURUSD "],timeframes=["M15"],market_data_root=tmp_path)
+    with pytest.raises(ValueError):
+        inspect_batch_data(symbols=["EURUSD"],timeframes=["../M15"],market_data_root=tmp_path)

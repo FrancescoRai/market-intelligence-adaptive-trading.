@@ -3993,3 +3993,7 @@ Wiring custom data root per batch: root OHLC contiene directory per simbolo, der
 
 ## A365
 Preflight batch aggiornato per integrità filesystem: collisioni path, duplicati e partizioni vuote/non valide; status distinti missing/invalid; test staticamente aggiunti (non eseguiti).
+
+
+## A365
+Batch/preflight validation hardened: normalized duplicates, timeframe canonicalization and path-traversal rejection, callable runner validation; tests authored, execution unavailable.

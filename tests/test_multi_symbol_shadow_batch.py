@@ -19,3 +19,9 @@ def test_validation_and_immutable_persistence(tmp_path):
     assert persist_batch(batch,tmp_path)==path
     bad=dict(batch);bad["batch_hash"]="wrong"
     with pytest.raises(ValueError):persist_batch(bad,tmp_path)
+
+
+def test_normalized_duplicates_and_unsafe_timeframes():
+    def runner(**kwargs): return {}
+    with pytest.raises(ValueError): run_batch(symbols=["eurusd"," EURUSD "],cycle_runner=runner)
+    with pytest.raises(ValueError): run_batch(symbols=["EURUSD"],timeframes=["../M15"],cycle_runner=runner)

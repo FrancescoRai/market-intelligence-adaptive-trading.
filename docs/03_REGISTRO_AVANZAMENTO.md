@@ -4134,3 +4134,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A365 — Preflight qualità filesystem batch
 - Preflight versione 0.2: rifiuta duplicati e collisioni di simboli sanitizzati; rileva partizioni Parquet vuote o file non validi; distingue timeframe mancanti da timeframe invalidi; espone conteggio partizioni valide e flags execution disabilitati. Test aggiunti, non eseguiti.
+
+
+### A365 — Batch validation hardening
+- Canonicalizzazione timeframe (trim/uppercase), duplicati simbolo/timeframe normalizzati e blocco timeframe con path traversal; runner callable verificato.
+- Applicato a preflight e orchestratore; test aggiunti, non eseguiti.

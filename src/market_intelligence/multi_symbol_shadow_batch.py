@@ -13,10 +13,16 @@ def run_batch(*, symbols, cycle_runner: Callable, timeframes=("M15","H1","H4","D
     """Run each symbol independently; failures are captured and do not abort peers."""
     if not isinstance(symbols,(list,tuple)) or not symbols or any(not isinstance(s,str) or not s.strip() for s in symbols):
         raise ValueError("symbols must be a non-empty list/tuple of non-empty strings")
-    if len(set(symbols)) != len(symbols): raise ValueError("duplicate symbols are not allowed")
+    normalized_symbols=[s.strip().casefold() for s in symbols]
+    normalized_timeframes=[t.strip().upper() for t in timeframes]
+    if len(set(normalized_symbols))!=len(normalized_symbols): raise ValueError("duplicate symbols after normalization")
+    if len(set(normalized_timeframes))!=len(normalized_timeframes): raise ValueError("duplicate timeframes after normalization")
+    if any("/" in t or "\\" in t or t in {".",".."} for t in normalized_timeframes): raise ValueError("unsafe timeframe path")
+    symbols=[s.strip() for s in symbols]
+    timeframes=normalized_timeframes
     if not isinstance(timeframes,(list,tuple)) or not timeframes or any(not isinstance(tf,str) or not tf.strip() for tf in timeframes):
         raise ValueError("timeframes must be a non-empty list/tuple")
-    if len(set(timeframes)) != len(timeframes): raise ValueError("duplicate timeframes are not allowed")
+    if not callable(cycle_runner): raise ValueError("cycle_runner must be callable")
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     try:
         dt=datetime.fromisoformat(str(cutoff).replace("Z","+00:00"))

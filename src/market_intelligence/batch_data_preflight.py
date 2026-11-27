@@ -12,8 +12,13 @@ def inspect_batch_data(*, symbols, timeframes, market_data_root):
         raise ValueError("symbols must be a non-empty sequence")
     if not isinstance(timeframes,(list,tuple)) or not timeframes or any(not isinstance(t,str) or not t.strip() for t in timeframes):
         raise ValueError("timeframes must be a non-empty sequence")
-    if len(set(symbols))!=len(symbols): raise ValueError("duplicate symbols are not allowed")
-    if len(set(timeframes))!=len(timeframes): raise ValueError("duplicate timeframes are not allowed")
+    normalized_symbols=[s.strip().casefold() for s in symbols]
+    normalized_timeframes=[t.strip().upper() for t in timeframes]
+    if len(set(normalized_symbols))!=len(normalized_symbols): raise ValueError("duplicate symbols after normalization")
+    if len(set(normalized_timeframes))!=len(normalized_timeframes): raise ValueError("duplicate timeframes after normalization")
+    if any("/" in t or "\\" in t or t in {".",".."} for t in normalized_timeframes): raise ValueError("unsafe timeframe path")
+    symbols=[s.strip() for s in symbols]
+    timeframes=normalized_timeframes
     safe_symbols=[_safe(s) for s in symbols]
     if len(set(safe_symbols))!=len(safe_symbols): raise ValueError("symbol names collide after path sanitization")
     root=Path(market_data_root).expanduser().resolve()
