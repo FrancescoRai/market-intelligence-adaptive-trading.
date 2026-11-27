@@ -29,6 +29,7 @@ from .evidence_ledger_synthesis import synthesize_evidence_ledger
 from .event_risk_window_engine import evaluate_event_risk
 from .event_reaction_study import study_event_windows
 from .methodology_evidence_coverage import assess_methodology_evidence
+from .portfolio_risk_guard import evaluate_portfolio_risk
 
 
 def _persist(root, payload, key):
@@ -42,7 +43,7 @@ def _persist(root, payload, key):
     return str(path)
 
 
-def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None):
+def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
     frames={}
@@ -92,16 +93,16 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
-    risk_review=run_candidate_risk_review(decision=decision,inputs=None)
+    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions or [],account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None else {"status":"NOT_RUN","reason":"portfolio snapshot inputs not supplied","execution_authorized":False}\n    risk_review=run_candidate_risk_review(decision=decision,inputs=None)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     knowledge_terms=[symbol, str(vision.get("dominant_regime_label","")), "market structure liquidity volatility trend range accumulation distribution"]
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
-        "context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
+        "context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
