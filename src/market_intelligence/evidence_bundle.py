@@ -46,7 +46,9 @@ def build_directional_evidence_bundles(
     if not isinstance(nodes, list):
         raise ValueError("Evidence graph nodes must be a list")
     cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
-    cutoff = cutoff.replace(tzinfo=timezone.utc) if cutoff.tzinfo is None else cutoff.astimezone(timezone.utc)
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise ValueError("Evidence graph as_of must be timezone-aware")
+    cutoff = cutoff.astimezone(timezone.utc)
     for node in nodes:
         if not isinstance(node, dict) or not node.get("node_id"):
             raise ValueError("Every evidence node must have a node_id")
@@ -54,7 +56,9 @@ def build_directional_evidence_bundles(
         if not isinstance(timestamp, str):
             raise ValueError("Every evidence node must have an ISO available_at")
         parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-        parsed = parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("Evidence node available_at must be timezone-aware")
+        parsed = parsed.astimezone(timezone.utc)
         if parsed > cutoff:
             raise ValueError("Evidence graph contains a node later than its as_of cutoff")
 
