@@ -4063,3 +4063,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regression test aggiunti: rows unsorted e future row non deve mascherare la row eleggibile.
 - Test authored, NOT RUN. Source commit 1983de387aa9876a155214dd18a45916120dc8a1; test commit 192c041f866b98c95c559fb745fd39886afb0bf8.
 - Non modifica risk policy né execution. Shadow-only.
+
+
+## A358 — Fail-closed risk-review archive verification
+- Individuato un punto di sicurezza/consistenza nel workflow packet-risk-completion: dopo PASS risk review, errore persistence o artifact verification INVALID poteva lasciare lo status principale della review PASS mentre workflow era fallito.
+- Ora persistence exception restituisce BLOCKED e reason code REVIEW_ARTIFACT_PERSISTENCE_FAILURE; verification non VALID restituisce BLOCKED e REVIEW_ARTIFACT_VERIFICATION_FAILURE. Nessun archivio verificato viene dichiarato.
+- Due regression test aggiunti per simulare verification INVALID e write exception. Test authored, NOT RUN.
+- Source commit d70d5d15370f4a71e510af1c26a7f74bb5909d1f; test commit 01c8e3d2dcb652afb801464e9668b3ebefe59056.
+- Review-only, execution flags disabled.
