@@ -1,15 +1,21 @@
 """Fail-closed shadow Decision Engine over integrated evidence/scenario packets."""
 from __future__ import annotations
 import hashlib,json
-from datetime import datetime
+from datetime import datetime, timezone
 
 def _hash(x):return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 
+def _utc(value):
+    d=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+    if d.tzinfo is None or d.utcoffset() is None: raise ValueError("timezone required")
+    return d.astimezone(timezone.utc)
+
 def assess_market_decision(*,context,evidence,scenarios,prioritization,quality_veto,as_of=None):
     cutoff=as_of or context.get("as_of")
+    cutoff_dt=_utc(cutoff)
     for name,obj in (("context",context),("evidence",evidence),("scenarios",scenarios),("prioritization",prioritization)):
         if not isinstance(obj,dict):raise ValueError(name+" bundle must be object")
-        if obj.get("as_of") and obj["as_of"]>cutoff:raise ValueError(name+" beyond decision cutoff")
+        if obj.get("as_of") and _utc(obj["as_of"])>cutoff_dt:raise ValueError(name+" beyond decision cutoff")
     blockers=[]
     if quality_veto.get("status")=="BLOCKED":blockers.extend(quality_veto.get("reason_codes",quality_veto.get("blockers",["QUALITY_VETO_BLOCKED"])))
     if evidence.get("blockers"): blockers.extend(evidence["blockers"])
