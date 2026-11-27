@@ -1,0 +1,8 @@
+from market_intelligence.conditional_scenario_candidates import build_conditional_scenario_candidates
+
+def test_candidates_ignore_future_feature_and_future_swing():
+ cutoff="2025-01-02T00:00:00Z"
+ ctx={"schema_version":"integrated-market-context/0.1.0","as_of":cutoff,"instrument":"EURUSD","timeframes":{"H1":{"features":[{"available_at":"2025-01-01T23:00:00Z","time":"2025-01-01T22:00:00Z","regime":"TREND","close":1.0},{"available_at":"2025-01-02T01:00:00Z","time":"2025-01-02T00:00:00Z","regime":"TREND","close":1.2}],"confirmed_swings":[{"event_type":"SWING_HIGH","price":1.1,"available_at":"2025-01-01T20:00:00Z"},{"event_type":"SWING_HIGH","price":1.5,"available_at":"2025-01-02T01:00:00Z"}]}}}
+ out=build_conditional_scenario_candidates(ctx,as_of=cutoff)
+ assert all(c["evidence"][0]["close"]==1.0 for c in out["candidates"])
+ assert all(c["trigger"].get("level")!=1.5 for c in out["candidates"])
