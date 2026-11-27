@@ -52,3 +52,22 @@ def test_gate_wiring_blocks_quality_and_missing_scenarios():
     assert result["scenario_candidates_passed"] is False
     assert "DATA_QUALITY_BLOCKED" in result["blockers"]
     assert "SCENARIO_CANDIDATES_UNAVAILABLE" in result["blockers"]
+
+
+
+def test_gate_wiring_requires_all_four_timeframes():
+    context,review,scenarios,lineage,as_of=fixture()
+    review["parquet_inventory"].pop("D1")
+    context["quality"].pop("D1")
+    context["timeframes"].pop("D1")
+    result=evaluate_offline_cycle_gates(context=context,review=review,scenarios=scenarios,lineage_checks=lineage,as_of=as_of)
+    assert result["freshness"]["passed"] is False
+    assert "REQUIRED_TIMEFRAME_MISSING" in result["blockers"]
+
+
+def test_gate_wiring_handles_malformed_scenario_payload_fail_closed():
+    context,review,scenarios,lineage,as_of=fixture()
+    scenarios=None
+    result=evaluate_offline_cycle_gates(context=context,review=review,scenarios=scenarios,lineage_checks=lineage,as_of=as_of)
+    assert result["scenario_candidates_passed"] is False
+    assert "SCENARIO_CANDIDATES_UNAVAILABLE" in result["blockers"]
