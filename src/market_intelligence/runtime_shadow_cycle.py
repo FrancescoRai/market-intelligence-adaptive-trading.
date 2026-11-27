@@ -17,6 +17,7 @@ from .context_review_bridge import review_context_scenario_bundle
 from .settings import settings
 from .mt5_adapter import _safe_symbol
 from .runtime_decision_memory_bridge import persist_shadow_assessment
+from .forecast_evaluation_engine import build_evaluation_report
 
 
 def _persist(root, payload, key):
@@ -58,10 +59,11 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence)
+    forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
         "context":context,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
-        "conditional_forecasts":forecasts,"decision_memory":memory_result,"quality_veto":veto,"review":review,
+        "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"decision_memory":memory_result,"quality_veto":veto,"review":review,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
