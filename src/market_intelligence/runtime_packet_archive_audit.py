@@ -16,9 +16,9 @@ def verify_runtime_packet_file(path):
   else:
    if actual!=claimed:issues.append("PACKET_HASH_MISMATCH")
    if p.stem!=claimed:issues.append("FILENAME_HASH_MISMATCH")
- if packet.get("execution_authorized") is not False:issues.append("EXECUTION_FLAG_NOT_FALSE")
+ if not isinstance(packet.get("schema_version"),str) or not packet.get("schema_version"):issues.append("SCHEMA_VERSION_MISSING")\n if not isinstance(packet.get("instrument"),str) or not packet.get("instrument").strip():issues.append("INSTRUMENT_MISSING")\n if not isinstance(packet.get("as_of"),str) or not packet.get("as_of"):issues.append("AS_OF_MISSING")\n else:\n  try:\n   from datetime import datetime\n   dt=datetime.fromisoformat(packet["as_of"].replace("Z","+00:00"))\n   if dt.tzinfo is None or dt.utcoffset() is None:issues.append("AS_OF_NOT_TIMEZONE_AWARE")\n  except (TypeError,ValueError):issues.append("AS_OF_INVALID")\n if packet.get("execution_authorized") is not False:issues.append("EXECUTION_FLAG_NOT_FALSE")
  if packet.get("order_submission_allowed") is not False:issues.append("ORDER_FLAG_NOT_FALSE")
  return {"path":str(p),"instrument":packet.get("instrument"),"as_of":packet.get("as_of"),"packet_hash":claimed,"status":"PASS" if not issues else "INVALID","issues":issues,"execution_authorized":False}
 def verify_runtime_packet_archive(root):
  p=Path(root);files=sorted(p.glob("*.json")) if p.exists() else []
- return {"schema_version":"runtime-packet-archive-audit/0.1.0","root":str(p),"file_count":len(files),"status":"EMPTY" if not files else "PASS" if all(verify_runtime_packet_file(x)["status"]=="PASS" for x in files) else "INVALID","results":[verify_runtime_packet_file(x) for x in files],"execution_authorized":False}
+ results=[verify_runtime_packet_file(x) for x in files]\n return {"schema_version":"runtime-packet-archive-audit/0.1.0","root":str(p),"file_count":len(files),"status":"EMPTY" if not files else "PASS" if all(x["status"]=="PASS" for x in results) else "INVALID","results":results,"execution_authorized":False}

@@ -4179,3 +4179,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A371 — Outcome anomaly telemetry
 - Invalid forward-bar timestamp counter now included in evaluated forecast records too, not only maturity/validation outcomes. Regression assertion added (NOT RUN).
+
+
+## A372 — Packet archive audit identity hardening
+- Archive audit validates packet schema version, instrument identity and timezone-aware as_of in addition to hash and non-execution flags. Results are computed once per file. Regression tests added, NOT RUN.

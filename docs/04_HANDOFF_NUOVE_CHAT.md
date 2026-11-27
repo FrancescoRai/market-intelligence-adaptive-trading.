@@ -4033,3 +4033,7 @@ Forecast outcome tracker hardened to isolate invalid forward-bar timestamp recor
 
 ## Handoff A371
 Completed follow-up telemetry: invalid timestamp skip count is visible even for successfully evaluated forecasts; assertion added. Not executed here.
+
+
+## Handoff A372
+Packet archive audit strengthened for identity/schema/cutoff fields and UTC-awareness, plus test coverage. NOT RUN. Next: replay/archive wiring and evaluation integrity review.
