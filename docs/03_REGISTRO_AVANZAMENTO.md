@@ -3875,3 +3875,9 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - A324 `scenario_trigger_monitor.py`: trigger/invalidation espliciti, cutoff observation available_at, invalidation precedence, UNCONFIRMED default; fix syntax published.
 - Tests authored, NOT RUN. Source refs: retrieval 854fe3dd; forecast bfcd5aba; ledger 30842d2e; monitor 07fd5c9b fix 05837258. Docs 321/322/323/324.
 - Live trading/order submission rimane disabilitato; nessuna runtime verification.
+
+
+## A325 — Macro Event Registry
+- Registry append-only `macro_event_registry.py`: event ID, scheduled/available time, source, category, consensus/previous/actual fields, hash, strict visibility cutoff.
+- Duplicate event ID rejected; correction requires explicit supersession rather than overwrite. Tests authored, not run.
+- Commit source 6aeb6d5b, test 4849a868, doc da272ce2. No external calendar provider yet; observations must be sourced manually/adapter.
