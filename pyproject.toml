@@ -30,6 +30,7 @@ miat-index-pdfs = "market_intelligence.local_pdf_index_cli:main"
 miat-local-analyze = "market_intelligence.local_model_cli:main"
 miat-semantic-knowledge = "market_intelligence.local_semantic_cli:main"
 miat-audit-packet = "market_intelligence.runtime_completion_cli:main"
+miat-audit-archive = "market_intelligence.runtime_packet_archive_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
