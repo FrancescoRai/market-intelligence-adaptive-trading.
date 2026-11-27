@@ -4001,3 +4001,7 @@ Batch/preflight validation hardened: normalized duplicates, timeframe canonicali
 
 ## A366
 Preflight batch mostra date span per timeframe (count, oldest/latest) e segnala naming partizioni anomalo. Test staticamente aggiunto, non eseguito.
+
+
+## A367
+Partizioni date validate come date ISO reali; date impossibili segnalate. Test aggiunto, non eseguito.

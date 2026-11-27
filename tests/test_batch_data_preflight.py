@@ -51,3 +51,11 @@ def test_preflight_reports_date_span(tmp_path):
     assert row["date_partition_count"]==2
     assert row["oldest_partition_date"]=="2026-11-01"
     assert row["latest_partition_date"]=="2026-11-27"
+
+
+def test_invalid_calendar_partition_date_is_flagged(tmp_path):
+    path=tmp_path/"EURUSD"/"M15"/"date=2026-99-99"/"bars.parquet"
+    path.parent.mkdir(parents=True);path.write_bytes(b"x")
+    report=inspect_batch_data(symbols=["EURUSD"],timeframes=["M15"],market_data_root=tmp_path)
+    assert report["symbols"][0]["status"]=="INVALID_DATA"
+    assert report["symbols"][0]["timeframes"][0]["malformed_date_partitions"]

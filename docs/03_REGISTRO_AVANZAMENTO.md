@@ -4143,3 +4143,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ### A366 — Coverage temporale nel preflight
 - Preflight arricchito con numero partizioni date, data più antica e più recente e rilevazione di naming data-partition malformato. Nessuna lettura o modifica dei dati OHLC; solo inventario filesystem. Test aggiunti, non eseguiti.
+
+
+### A367 — Validazione date partition
+- Le date di partizione vengono ora verificate con parser calendario ISO, non soltanto tramite lunghezza/naming. Date impossibili vengono segnalate come malformed. Test aggiunto (non eseguito).

@@ -1,6 +1,7 @@
 """Filesystem-only readiness inspection for local multi-symbol shadow batches."""
 from __future__ import annotations
 from pathlib import Path
+from datetime import date
 
 
 def _safe(value: str) -> str:
@@ -28,8 +29,17 @@ def inspect_batch_data(*, symbols, timeframes, market_data_root):
         for tf in timeframes:
             folder=root/safe/tf
             partitions=sorted(folder.glob("date=*/bars.parquet")) if folder.is_dir() else []
-            partition_dates=sorted({p.parent.name[5:] for p in partitions if p.parent.name.startswith("date=") and len(p.parent.name[5:])==10})
-            malformed_date_partitions=[p.as_posix() for p in partitions if not p.parent.name.startswith("date=") or len(p.parent.name[5:])!=10]
+            partition_dates=set()
+            malformed_date_partitions=[]
+            for p in partitions:
+                raw_date=p.parent.name[5:] if p.parent.name.startswith("date=") else ""
+                try:
+                    if len(raw_date)!=10: raise ValueError
+                    date.fromisoformat(raw_date)
+                    partition_dates.add(raw_date)
+                except ValueError:
+                    malformed_date_partitions.append(p.as_posix())
+            partition_dates=sorted(partition_dates)
             empty=[p.as_posix() for p in partitions if not p.is_file() or p.stat().st_size==0]
             valid=[p for p in partitions if p.is_file() and p.stat().st_size>0]
             status="MISSING" if not partitions else "INVALID" if empty or len(valid)!=len(partitions) else "AVAILABLE"
