@@ -17,3 +17,17 @@ def test_nonfinite_probability_and_execution_flags_fail():
 def test_no_trade_reason_required():
  p=packet();p["decision"]="NO_TRADE";assert not validate_decision_packet(p)["valid"]
  p["decision_reason"]="data gap";assert validate_decision_packet(p)["valid"]
+
+
+def test_decision_audit_packet_builder_shape_is_supported():
+ from src.market_intelligence.decision_audit_packet import build_decision_packet
+ packet=build_decision_packet(instrument="EURUSD",as_of="2026-01-01T00:00:00+00:00",market_context={},scenarios=[{"id":"s"}],readiness={"analysis_allowed":True},risk_checks={"passed":True})
+ result=validate_decision_packet(packet)
+ assert result["valid"],result["errors"]
+
+def test_audit_packet_hash_tampering_detected():
+ from src.market_intelligence.decision_audit_packet import build_decision_packet
+ packet=build_decision_packet(instrument="EURUSD",as_of="2026-01-01T00:00:00+00:00",market_context={},scenarios=[{"id":"s"}],readiness={"analysis_allowed":True},risk_checks={"passed":True})
+ packet["instrument"]="USDJPY"
+ result=validate_decision_packet(packet)
+ assert "packet_hash mismatch" in result["errors"]

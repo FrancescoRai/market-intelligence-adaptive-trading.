@@ -4037,3 +4037,7 @@ Completed follow-up telemetry: invalid timestamp skip count is visible even for 
 
 ## Handoff A372
 Packet archive audit strengthened for identity/schema/cutoff fields and UTC-awareness, plus test coverage. NOT RUN. Next: replay/archive wiring and evaluation integrity review.
+
+
+## Handoff A373
+Validator contract repaired to accept supported audit packet builder shape and verify packet hash; new regression tests added, NOT RUN. Continue contract integration review.

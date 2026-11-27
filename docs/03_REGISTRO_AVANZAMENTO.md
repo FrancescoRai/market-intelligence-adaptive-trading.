@@ -4183,3 +4183,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A372 — Packet archive audit identity hardening
 - Archive audit validates packet schema version, instrument identity and timezone-aware as_of in addition to hash and non-execution flags. Results are computed once per file. Regression tests added, NOT RUN.
+
+
+## A373 — Decision packet validator/builder contract repair
+- Validator aligned with decision-audit-packet builder fields (data_readiness, risk_checks, decision_status), and hash verification added when packet_hash present. Tests authored for builder compatibility and tampering (NOT RUN).
