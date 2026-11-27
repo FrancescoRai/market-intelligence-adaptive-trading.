@@ -4023,3 +4023,21 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Il documento è un roadmap/contratto di continuità: NON dichiara indicator adapter, repository code review, corpus PDF ingestion o local model integration già completati. Questi restano workstream da eseguire.
 - Commit roadmap: `bb3c371b5c62a81446bf6eff936c01ff4b7fff04`.
 - Prossimo batch: implementare/wire concrete indicator evidence contract e reference registry, verificando call-site e test preesistenti, poi avviare inventory/extraction pipeline per PDF; in parallelo non perdere il P0 end-to-end runtime/wiring.
+
+
+## A353–A355 — indicator evidence, research registry e corpus PDF audit (27 novembre 2026)
+
+### A353 — Provider-neutral indicator evidence contract
+- Aggiunto `indicator_evidence_contract.py`: IDs canonici dei 3 indicatori, timestamp timezone-aware/cutoff, source reference/hash, bar closed, output preservato, flags decision/risk/execution false; batch coverage INCOMPLETE e record invalidi BLOCKED.
+- Tests `test_indicator_evidence_contract.py` e doc 353. Source commit caf2d8b3; tests bddf421f; doc f5a6537d.
+- Contract scaffold: non interpreta output proprietari, non implementa parity né wiring Evidence Graph/Decision Packet. Gate pre-adapter invariato.
+
+### A354 — External research reference registry
+- Added `research_reference_registry.py` con entry hash, status review, workstream target, limitation e license-status; ADOPTED richiede licensing review compatibile.
+- Tests `test_research_reference_registry.py`; doc 354. Source cade480bd; tests 65868cbd; doc 6653c8bc.
+- Entry reference ancora non populate/reviewate e non importano codice automaticamente.
+
+### A355 — PDF corpus coverage audit
+- Added `pdf_corpus_coverage_audit.py`: verifica manifest contro expected 86, pages/extracted/OCR, unreadable/hash/duplicate e report coverage non certificativo.
+- Test authored, test fixture correction published (unique hash fixture); tests NOT RUN. Source 11e37d78; tests 90cc9691 e repair 496ee904; doc a25816d0.
+- Corpus path non disponibile in remoto; non è stata dichiarata ingestione reale dei PDF.
