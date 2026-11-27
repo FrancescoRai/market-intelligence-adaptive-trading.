@@ -236,8 +236,9 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     ledger_gate="PASS" if ledger_status=="SYNTHESIZED" else "BLOCKED" if ledger_status=="MIXED" else ledger_status
     add("EVIDENCE_LEDGER",ledger_gate,detail=evidence_ledger.get("reason_codes",[]))
     if forecasts is not None:
-        forecast_count=forecasts.get("forecast_count",len(forecasts.get("forecasts",[])) if isinstance(forecasts.get("forecasts"),list) else None)
-        add("FORECAST_OUTPUT","PASS" if isinstance(forecast_count,int) and forecast_count>0 else "INCOMPLETE",detail={"forecast_count":forecast_count})
+        forecast_items=forecasts.get("forecasts",forecasts.get("items",[]))
+        forecast_count=forecasts.get("forecast_count",len(forecast_items) if isinstance(forecast_items,list) else None)
+        add("FORECAST_OUTPUT","PASS" if isinstance(forecast_count,int) and not isinstance(forecast_count,bool) and forecast_count>0 else "INCOMPLETE",detail={"forecast_count":forecast_count})
     if decision_memory is not None:
         memory_status=decision_memory.get("status")
         memory_gate_status="PASS" if memory_status in {"RECORDED_AND_READ_BACK","RECORDED"} else "BLOCKED" if memory_status=="IMMUTABLE_RECORD_CONFLICT" else "INCOMPLETE"
