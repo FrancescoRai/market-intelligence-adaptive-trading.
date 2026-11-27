@@ -3940,3 +3940,10 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Test integration helper creati in `tests/test_offline_cycle_gate_wiring.py` (3 test), non eseguiti.
 - Documento: `docs/336_OFFLINE_CYCLE_GATE_WIRING.md`.
 - Limite: non runtime-verified; threshold freshness conservative defaults.
+
+
+## 2026-11-27 — A337: hardening gate coverage
+- Freshness gate nel ciclo offline ora richiede M15/H1/H4/D1; missing TF explicit blocker.
+- Source Quality gate richiede provenance, timestamp, schema e coverage.
+- Scenario payload malformed fail-closed; 4 nuovi test relativi alla coverage, missing timeframe e payload malformed.
+- Documentazione: docs/337_OFFLINE_GATE_COVERAGE_HARDENING.md. Test non eseguiti.
