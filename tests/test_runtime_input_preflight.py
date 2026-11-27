@@ -1,0 +1,13 @@
+import pandas as pd
+from src.market_intelligence.runtime_input_preflight import inspect_runtime_bars
+
+def frame():
+ return pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:00:00Z","2026-01-01T01:00:00Z"]),"open":[1,1],"high":[2,2],"low":[.5,.5],"close":[1.5,1.5]})
+def test_pass():
+ assert inspect_runtime_bars({"H1":frame()},as_of="2026-01-01T02:00:00Z",required_timeframes=["H1"])["status"]=="PASS"
+def test_duplicate_block():
+ f=frame();f.loc[1,"time"]=f.loc[0,"time"]
+ assert "H1:DUPLICATE_TIMESTAMPS" in inspect_runtime_bars({"H1":f},as_of="2026-01-01T02:00:00Z",required_timeframes=["H1"])["blockers"]
+def test_bad_geometry_block():
+ f=frame();f.loc[0,"high"]=0.4
+ assert "H1:OHLC_GEOMETRY_INVALID" in inspect_runtime_bars({"H1":f},as_of="2026-01-01T02:00:00Z",required_timeframes=["H1"])["blockers"]
