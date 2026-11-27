@@ -4306,3 +4306,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Attribution describes evidence presence only, not causal influence or methodology effectiveness. Historical persistence integration remains future work.
 - Tests authored NOT RUN; doc `docs/392_DECISION_METHODOLOGY_ATTRIBUTION.md`.
 - Execution/order/live remain disabled.
+
+
+## A393 — Decision Error Taxonomy
+- Added `decision_error_taxonomy.py`: deterministic rule-based retrospective categories for mismatch, insufficient follow-through, invalidation/reversal, context/data failure, supported abstention and unclassified.
+- Labels are not forced where evidence is insufficient; no training or causal claims. Integration with persisted outcome records remains pending.
+- Tests authored NOT RUN; doc `docs/393_DECISION_ERROR_TAXONOMY.md`.
+- Execution/order/live remain disabled.
