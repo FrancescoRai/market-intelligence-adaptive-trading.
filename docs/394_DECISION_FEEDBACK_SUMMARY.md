@@ -1,0 +1,2 @@
+# A394 — Decision Feedback Summary
+Aggregates mature/immature outcome records by decision classification, timeframe and regime, with descriptive alignment rates over mature observations only. This is observational and not predictive or performance validation. Tests authored, not run.
