@@ -323,10 +323,12 @@ def _build_historical_decision_feedback(decisions, outcome_attribution, *, as_of
         ],
     }
 
-def _validate_runtime_snapshot_timestamp(value, *, as_of, label):
-    """Validate a caller-supplied portfolio snapshot time against the decision cutoff."""
+def _validate_runtime_snapshot_timestamp(value, *, as_of, label, max_age_seconds=None):
+    """Validate a supplied snapshot against the decision cutoff and an explicit source policy."""
     if not isinstance(value,str) or not value.strip():
         return {"status":"NOT_RUN","reason":label+"_TIMESTAMP_NOT_SUPPLIED","observed_at":None}
+    if isinstance(max_age_seconds,bool) or not isinstance(max_age_seconds,(int,float)) or not math.isfinite(float(max_age_seconds)) or max_age_seconds<=0:
+        return {"status":"NOT_RUN","reason":label+"_MAX_AGE_POLICY_NOT_CONFIGURED","observed_at":None}
     try:
         observed=datetime.fromisoformat(value.replace("Z","+00:00"))
         cutoff=datetime.fromisoformat(str(as_of).replace("Z","+00:00"))
@@ -338,7 +340,10 @@ def _validate_runtime_snapshot_timestamp(value, *, as_of, label):
         return {"status":"BLOCKED","reason":label+"_TIMESTAMP_INVALID","observed_at":None}
     if observed>cutoff:
         return {"status":"BLOCKED","reason":label+"_SNAPSHOT_AFTER_CUTOFF","observed_at":observed.isoformat()}
-    return {"status":"PASS","reason":None,"observed_at":observed.isoformat(),"information_cutoff":cutoff.isoformat()}
+    age_seconds=(cutoff-observed).total_seconds()
+    if age_seconds>float(max_age_seconds):
+        return {"status":"BLOCKED","reason":label+"_SNAPSHOT_STALE","observed_at":observed.isoformat(),"age_seconds":age_seconds,"max_age_seconds":float(max_age_seconds)}
+    return {"status":"PASS","reason":None,"observed_at":observed.isoformat(),"information_cutoff":cutoff.isoformat(),"age_seconds":age_seconds,"max_age_seconds":float(max_age_seconds)}
 
 
 def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None, forecast_ledger=None, global_market_context=None, cross_domain_context=None, macro_context_status=None):
@@ -597,14 +602,14 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     memory_root=settings.data_dir/"decision_memory"/_safe_symbol(symbol)
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
-    portfolio_snapshot_validation=_validate_runtime_snapshot_timestamp(portfolio_observed_at,as_of=cutoff,label="PORTFOLIO")
+    portfolio_snapshot_validation=_validate_runtime_snapshot_timestamp(portfolio_observed_at,as_of=cutoff,label="PORTFOLIO",max_age_seconds=portfolio_max_age_seconds)
     if portfolio_equity is not None and portfolio_positions is not None and portfolio_snapshot_validation["status"]=="PASS":
         portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions,account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {})
         portfolio_guard["snapshot_validation"]=portfolio_snapshot_validation
         portfolio_guard["information_cutoff"]=cutoff
     else:
         portfolio_guard={"status":"BLOCKED" if portfolio_snapshot_validation["status"]=="BLOCKED" else "NOT_RUN","reason":portfolio_snapshot_validation.get("reason") or "portfolio equity or explicit positions snapshot not supplied","snapshot_validation":portfolio_snapshot_validation,"execution_authorized":False}
-    portfolio_stress_validation=_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at,as_of=cutoff,label="PORTFOLIO_STRESS")
+    portfolio_stress_validation=_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at,as_of=cutoff,label="PORTFOLIO_STRESS",max_age_seconds=portfolio_stress_max_age_seconds)
     if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None and portfolio_stress_validation["status"]=="PASS":
         portfolio_stress=stress_portfolio(portfolio_stress_exposures,portfolio_stress_scenarios,as_of=cutoff)
         portfolio_stress["snapshot_validation"]=portfolio_stress_validation
