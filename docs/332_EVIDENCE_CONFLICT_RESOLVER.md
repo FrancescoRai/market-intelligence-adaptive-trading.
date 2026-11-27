@@ -1,0 +1,2 @@
+# A332 — Evidence Conflict Resolver
+Groups visible evidence by explicit claim key, exposes inconsistent claim values and IDs, and never resolves conflicts through majority voting. Cutoff-filtered. Tests authored, NOT RUN.
