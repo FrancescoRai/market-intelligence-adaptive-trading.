@@ -100,7 +100,7 @@ def review_persisted_forecast_outcomes(
         "unresolved_forecasts": unresolved,
         "outcome_record_count": len(all_records),
         "unique_forecasts_with_outcomes": len({item["forecast"].get("forecast_id") for item in all_records}),
-        "outcome_status_counts": {status: sum(1 for item in all_records if item["outcome"].get("outcome_status")==status) for status in sorted({item["outcome"].get("outcome_status") for item in all_records})},
+        "outcome_status_counts": {status: sum(1 for item in all_records if (item["outcome"].get("outcome_status") or "UNSPECIFIED")==status) for status in sorted({item["outcome"].get("outcome_status") or "UNSPECIFIED" for item in all_records})},
         "forecast_count_without_outcome": len(unresolved),
         "status": "DESCRIPTIVE_REVIEW",
         "limitations": [
