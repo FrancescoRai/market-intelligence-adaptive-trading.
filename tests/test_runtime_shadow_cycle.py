@@ -47,7 +47,7 @@ def test_runtime_cycle_wires_descriptive_scenario_ranking_into_packet():
     assert 'rank_conditional_scenarios' in source
     assert 'scenario_ranking=rank_conditional_scenarios' in source
     assert '"scenario_ranking":scenario_ranking' in source
-    assert 'execution_authorized':False in source or 'execution_authorized":False' in source
+    assert '"execution_authorized":False' in source or "'execution_authorized': False" in source
 
 
 def test_risk_review_precedes_and_constrains_decision_memory_persistence():
@@ -58,3 +58,20 @@ def test_risk_review_precedes_and_constrains_decision_memory_persistence():
     assert risk_index < memory_index
     assert 'risk_review=risk_review' in source
     assert '"risk_constrained_disposition":risk_constrained_disposition' in source
+
+
+def test_immutable_decision_memory_conflict_blocks_cycle_gate():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(
+        veto={"status":"PASS","blockers":[]},
+        freshness={"status":"PASS","blockers":[]},
+        event_risk={"status":"NOT_APPLICABLE"},
+        decision={"classification":"NO_TRADE"},
+        risk_review={"status":"NOT_APPLICABLE"},
+        portfolio_guard={"status":"NOT_RUN"},
+        portfolio_stress={"status":"NOT_RUN"},
+        evidence_ledger={"status":"SYNTHESIZED"},
+        decision_memory={"status":"IMMUTABLE_RECORD_CONFLICT","risk_status":"NOT_ASSESSED"},
+    )
+    assert summary["status"]=="BLOCKED"
+    assert "DECISION_MEMORY_PERSISTENCE" in summary["blockers"]
