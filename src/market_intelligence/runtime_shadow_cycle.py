@@ -75,6 +75,97 @@ def _reject_runtime_duplicate_keys(pairs):
     return result
 
 
+def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, decision, lifecycle_by_scenario, templates):
+    """Persist only an explicitly frozen, measurable scenario forecast."""
+    if templates is None:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"NOT_CONFIGURED","records":[],"rejected":[],"execution_authorized":False}
+    if not isinstance(templates,list):
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"reason":"TEMPLATES_NOT_ARRAY"}],"execution_authorized":False}
+    if decision.get("classification")!="TRADE_CANDIDATE":
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"NOT_APPLICABLE","records":[],"rejected":[],"execution_authorized":False}
+    selected=decision.get("selected_scenario_id")
+    selected_row=next((x for x in scenarios.get("candidates",[]) if isinstance(x,dict) and x.get("scenario_id")==selected),None)
+    if not selected or not isinstance(selected_row,dict):
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"reason":"SELECTED_SCENARIO_NOT_FOUND"}],"execution_authorized":False}
+    lifecycle=lifecycle_by_scenario.get(str(selected),{})
+    lifecycle_status=lifecycle.get("status","UNKNOWN") if isinstance(lifecycle,dict) else "UNKNOWN"
+    if isinstance(lifecycle,dict) and isinstance(lifecycle.get("outcome"),dict):
+        lifecycle_status=lifecycle["outcome"].get("status","UNKNOWN")
+    if lifecycle_status in {"INVALIDATED","EXPIRED","ERROR","UNKNOWN","None"}:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"SCENARIO_LIFECYCLE_NOT_ELIGIBLE","lifecycle_status":lifecycle_status}],"execution_authorized":False}
+
+    matches=[x for x in templates if isinstance(x,dict) and x.get("scenario_id")==selected]
+    if len(matches)!=1:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"INCOMPLETE","records":[],"rejected":[{"scenario_id":selected,"reason":"EXACTLY_ONE_EXPLICIT_TEMPLATE_REQUIRED","matching_templates":len(matches)}],"execution_authorized":False}
+    template=matches[0]
+    required=("schema_version","scenario_id","timeframe","model_version","hypothesis","statement","trigger","invalidation","horizon_start_at","horizon_end_at","evaluation")
+    missing=[key for key in required if key not in template or template.get(key) is None or template.get(key)==""]
+    if missing:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"INCOMPLETE","records":[],"rejected":[{"scenario_id":selected,"reason":"TEMPLATE_FIELDS_MISSING","fields":missing}],"execution_authorized":False}
+    if template.get("schema_version")!="forecast-template/0.1.0":
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"UNSUPPORTED_TEMPLATE_SCHEMA"}],"execution_authorized":False}
+    timeframe=str(selected_row.get("timeframe","")).upper()
+    if str(template.get("timeframe","")).upper()!=timeframe:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"TEMPLATE_TIMEFRAME_MISMATCH","scenario_timeframe":timeframe,"template_timeframe":template.get("timeframe")}],"execution_authorized":False}
+
+    cutoff_time=datetime.fromisoformat(str(cutoff).replace("Z","+00:00"))
+    if cutoff_time.tzinfo is None or cutoff_time.utcoffset() is None:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"INVALID_INFORMATION_CUTOFF"}],"execution_authorized":False}
+    cutoff_time=cutoff_time.astimezone(timezone.utc)
+    evidence_nodes=[];seen=set()
+    for evidence_row in selected_row.get("evidence",[]) if isinstance(selected_row.get("evidence"),list) else []:
+        if not isinstance(evidence_row,dict):
+            continue
+        try:
+            available=datetime.fromisoformat(str(evidence_row.get("available_at","")).replace("Z","+00:00"))
+            if available.tzinfo is None or available.utcoffset() is None:
+                continue
+            available=available.astimezone(timezone.utc)
+            if available>cutoff_time:
+                continue
+            canonical=json.dumps(evidence_row,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+        except (TypeError,ValueError):
+            continue
+        evidence_id="CTX-"+timeframe+"-"+hashlib.sha256((instrument+"|"+canonical).encode("utf-8")).hexdigest()[:24]
+        if evidence_id in seen:
+            continue
+        seen.add(evidence_id)
+        evidence_nodes.append({"node_id":evidence_id,"available_at":available.isoformat(),"epistemic_class":"CONTEXT_FEATURE_REFERENCE"})
+    if not evidence_nodes:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"INCOMPLETE","records":[],"rejected":[{"scenario_id":selected,"reason":"NO_CUTOFF_VALID_SCENARIO_EVIDENCE"}],"execution_authorized":False}
+
+    scenario_record={
+        "scenario_id":selected,"hypothesis":template["hypothesis"],"statement":template["statement"],
+        "trigger":template["trigger"],"invalidation":template["invalidation"],
+    }
+    try:
+        from .forecast_record_builder import draft_forecast_record
+        from .forecast_ledger import record_forecast,load_forecast
+        record=draft_forecast_record(
+            instrument=instrument,timeframe=timeframe,model_version=template["model_version"],
+            scenario=scenario_record,information_cutoff=cutoff,issued_at=cutoff,
+            horizon_start_at=template["horizon_start_at"],horizon_end_at=template["horizon_end_at"],
+            evaluation=template["evaluation"],
+            evidence_graph={"instrument":instrument,"timeframe":timeframe,"as_of":cutoff,"nodes":evidence_nodes},
+            methodology_versions=template.get("methodology_versions"),
+            assumptions=template.get("assumptions"),
+        )
+        ledger_root=settings.data_dir/"forecast_ledger"
+        record_path=record_forecast(ledger_root,record)
+        saved=load_forecast(ledger_root,record["forecast_id"])
+        return {
+            "schema_version":"runtime-forecast-ledger-bridge/0.1.0",
+            "status":"PERSISTED_AND_READ_BACK",
+            "records":[{"forecast_id":saved["forecast_id"],"scenario_id":selected,"timeframe":timeframe,
+                       "record_type":saved["record_type"],"issued_at":saved["issued_at"],
+                       "information_cutoff":saved["information_cutoff"],"horizon_end_at":saved["horizon_end_at"],
+                       "path":str(record_path),"available_at":saved["issued_at"],"probability":"NOT_ASSIGNED"}],
+            "rejected":[],"execution_authorized":False,
+        }
+    except (OSError,ValueError,TypeError,KeyError) as exc:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"FORECAST_LEDGER_WRITE_OR_VALIDATION_FAILED","error":f"{type(exc).__name__}: {exc}"}],"execution_authorized":False}
+
+
 def _load_optional_macro_evidence_graph(*, as_of):
     """Load only a macro artifact whose own cutoff does not exceed this cycle."""
     path=settings.data_dir/"macro"/"macro_context.json"
@@ -379,7 +470,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     blockers=sorted(set(blockers))
     status="BLOCKED" if blockers else "REVIEW_ONLY_READY" if not incomplete else "REVIEW_ONLY_INCOMPLETE"
     return {"schema_version":"runtime-cycle-gate-summary/0.6.0","status":status,"gates":gates,"blockers":blockers,"incomplete":incomplete,"advisory_coverage":advisory,"candidate_admission":"BLOCKED" if candidate_requested and blockers else "REVIEW_ONLY" if candidate_requested else "NOT_APPLICABLE","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
-def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_observed_at=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, portfolio_stress_observed_at=None, candidate_risk_inputs=None):
+def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None, forecast_templates=None, portfolio_positions=None, portfolio_equity=None, portfolio_limits=None, portfolio_observed_at=None, portfolio_stress_exposures=None, portfolio_stress_scenarios=None, portfolio_stress_observed_at=None, candidate_risk_inputs=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     try:
         parsed_cutoff=datetime.fromisoformat(str(cutoff).replace("Z","+00:00"))
@@ -479,7 +570,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     combined_methodology_evidence=supplied_methodology_evidence+local_methodology_evidence
     methodology_coverage=assess_methodology_evidence(combined_methodology_evidence,as_of=cutoff)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
-    scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,forecasts,lifecycle_by_scenario,as_of=cutoff)
+    forecast_ledger_bridge=_persist_configured_forecast_template(instrument=symbol,cutoff=cutoff,scenarios=scenarios,decision=decision,lifecycle_by_scenario=lifecycle_by_scenario,templates=forecast_templates)
+    forecast_ledger_link_records=[{**item,"issued_at":item.get("issued_at"),"available_at":item.get("available_at"),"directional_bias":"UNKNOWN","horizon":"FROZEN_MEASURABLE_OUTCOME_RULE"} for item in forecast_ledger_bridge.get("records",[]) if isinstance(item,dict)]
+    linkage_forecasts={**forecasts,"forecasts":list(forecasts.get("forecasts",[]))+forecast_ledger_link_records,"forecast_count":forecasts.get("forecast_count",0)+len(forecast_ledger_link_records)}
+    scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,linkage_forecasts,lifecycle_by_scenario,as_of=cutoff)
     scenario_outcome_attribution=attribute_scenario_outcomes(scenarios,bars_by_tf,as_of=cutoff)
     scenario_attribution_cohorts=summarize_scenario_attribution(scenario_outcome_attribution)
     regime_label=vision.get("dominant_regime_label",vision.get("regime_label"))
@@ -526,7 +620,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         "reason_codes":sorted(set(risk_review.get("reason_codes",[])+admission_preview.get("blockers",[])+admission_preview.get("incomplete",[]))),
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
     }
-    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=combined_methodology_evidence)
+    memory_result=persist_shadow_assessment(memory_root,decision,scenario_bundle=scenarios,context=context,evidence=evidence,forecasts=forecasts,risk_review=risk_review,methodology_evidence=combined_methodology_evidence,persisted_forecast_records=forecast_ledger_bridge.get("records",[]),forecast_root=settings.data_dir/"forecast_ledger")
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     # Read-only historical decision memory context; never feeds execution or modifies past records.
     from .decision_memory import list_decisions
@@ -584,10 +678,10 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         decision["decision_hash"]=hashlib.sha256(json.dumps({k:v for k,v in decision.items() if k!="decision_hash"},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
         risk_constrained_disposition=dict(risk_constrained_disposition)
         risk_constrained_disposition.update({"shadow_classification":"DEFER","status":"BLOCKED","candidate_admission":"BLOCKED","reason_codes":sorted(set(risk_constrained_disposition.get("reason_codes",[])+gate_summary.get("blockers",[])+["FINAL_ADMISSION_NOT_CLOSED"]))})
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"market_decision_assessment":market_decision,"cycle_gate_summary":gate_summary,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"conditional_forecasts":forecasts,"forecast_ledger":forecast_ledger_bridge,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_attribution_cohorts":scenario_attribution_cohorts,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"market_decision_assessment":market_decision,"cycle_gate_summary":gate_summary,"risk_constrained_disposition":risk_constrained_disposition,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"risk_review":risk_review,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method"),"excluded":knowledge_result.get("excluded",{})})
     packet={"schema_version":"runtime-shadow-cycle/0.3.0","instrument":symbol,"as_of":cutoff,
         "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"market_decision_assessment":market_decision,"thesis":thesis,"market_evidence":evidence,
-        "conditional_forecasts":forecasts,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
+        "conditional_forecasts":forecasts,"forecast_ledger":forecast_ledger_bridge,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
