@@ -48,6 +48,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         if not isinstance(event_rows,list):
             event_rows=[]
             calendar_complete=False
+            excluded_snapshot_reason="EVENT_ROWS_NOT_ARRAY"
         elif calendar_complete is not True:
             calendar_complete=False
             excluded_snapshot_reason="CALENDAR_SNAPSHOT_NOT_CONFIRMED_COMPLETE"
