@@ -3900,3 +3900,13 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - A328 source capability registry (provider-neutral config/validation), A329 fail-closed domain readiness gate, A330 deterministic hash-stamped decision audit packet.
 - Modules, test files and docs published; tests NOT RUN.
 - Targeted temporal audit also corrected macro event study to require observation timestamps not later than cutoff, in addition to availability timestamps. Published; runtime remains unverified.
+
+
+## 2026-11-27 — A328–A332: Quality Gates, Decision Packet and Evidence Integrity
+- A328 `data_freshness_gate.py`: missing/stale/future data gate with configured source age limits.
+- A329 `decision_packet_validator.py`: structure, decision enum, NO-TRADE rationale and data/risk gates; rejects execution flags.
+- A330 `portfolio_risk_gate.py`: candidate and aggregate risk budget plus per-asset exposure ceiling primitive; not integrated with broker/execution.
+- A331 `source_quality_scorecard.py`: transparent checklist score (not calibrated reliability).
+- A332 `evidence_conflict_resolver.py`: explicit contradictory claims; no majority voting.
+- Tests authored for these modules, **NOT RUN**. No claim of integration/runtime validation.
+- Docs 328–332 published.
