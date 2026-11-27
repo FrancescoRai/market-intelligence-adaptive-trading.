@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 
 
-SCHEMA = "decision-feedback-summary/0.2.0"
+SCHEMA = "decision-feedback-summary/0.3.0"
 
 
 def _hash(value):
@@ -28,9 +28,11 @@ def summarize_decision_feedback(records, *, as_of):
         if not isinstance(record_as_of, str) or record_as_of > str(as_of):
             continue
         key = (
+            str(record.get("market_classification") or record.get("classification") or "UNKNOWN"),
             str(record.get("classification", "UNKNOWN")),
             str(record.get("timeframe", "UNKNOWN")),
             str(record.get("regime", "UNKNOWN")),
+            str(record.get("risk_assessment_status", "UNKNOWN")),
         )
         group = groups[key]
         group["count"] += 1
@@ -45,9 +47,11 @@ def summarize_decision_feedback(records, *, as_of):
 
     rows = [
         {
-            "classification": key[0],
-            "timeframe": key[1],
-            "regime": key[2],
+            "market_classification": key[0],
+            "decision_disposition": key[1],
+            "timeframe": key[2],
+            "regime": key[3],
+            "risk_assessment_status": key[4],
             **values,
             "alignment_rate": values["aligned"] / values["mature"] if values["mature"] else None,
         }
@@ -61,6 +65,7 @@ def summarize_decision_feedback(records, *, as_of):
         "interpretation": "DESCRIPTIVE_NOT_PREDICTIVE",
         "limitations": [
             "Observational cohort summary; selection and dependence bias remain.",
+            "Market classification and risk-constrained disposition are reported separately.",
             "Immature records are retained and are not counted as mature failures.",
             "No calibrated forecasts or profitability inference.",
         ],
