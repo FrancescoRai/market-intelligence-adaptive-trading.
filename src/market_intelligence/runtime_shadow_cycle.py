@@ -28,6 +28,7 @@ from .context_freshness_gate import evaluate_context_freshness
 from .evidence_ledger_synthesis import synthesize_evidence_ledger
 from .event_risk_window_engine import evaluate_event_risk
 from .event_reaction_study import study_event_windows
+from .methodology_evidence_coverage import assess_methodology_evidence
 
 
 def _persist(root, payload, key):
@@ -41,7 +42,7 @@ def _persist(root, payload, key):
     return str(path)
 
 
-def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None):
+def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of=None, market_data_root=None, event_calendar=None, event_price_rows=None, methodology_evidence=None):
     cutoff=as_of or datetime.now(timezone.utc).isoformat()
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
     frames={}
@@ -74,7 +75,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         bias="BULLISH" if value>0.08 else "BEARISH" if value< -0.08 else "NEUTRAL"
         strength="STRONG" if abs(value)>=0.5 else "MODERATE" if abs(value)>=0.2 else "WEAK"
         ledger_records.append({"evidence_id":"TF-"+str(tf_row.get("timeframe"))+"-"+str(tf_row.get("available_at")),"bias":bias,"strength":strength,"available_at":tf_row.get("available_at"),"source_group":"TIMEFRAME-"+str(tf_row.get("timeframe")),"source_type":"DETERMINISTIC_TECHNICAL","methodology":"MULTI_TIMEFRAME_CONTEXT","description":"Aggregated causal timeframe evidence"})
-    evidence_ledger=synthesize_evidence_ledger(ledger_records,as_of=cutoff,minimum_required_sources=3)
+    evidence_ledger=synthesize_evidence_ledger(ledger_records,as_of=cutoff,minimum_required_sources=3)\n    methodology_coverage=assess_methodology_evidence(methodology_evidence or [],as_of=cutoff)
     event_reaction=study_event_windows(event_calendar or [],event_price_rows or [],as_of=cutoff) if event_price_rows is not None else {"status":"NOT_RUN","reason":"event price rows not supplied","execution_authorized":False}\n    scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
     lifecycle=[]
@@ -96,9 +97,9 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     knowledge_terms.extend(str(x.get("scenario_id",x.get("title",x.get("description","")))) for x in scenarios.get("candidates",[])[:8])
     knowledge_query=" ".join(knowledge_terms)
     knowledge_result=retrieve_local_knowledge(knowledge_query,root=settings.data_dir/"knowledge",limit=20,as_of=cutoff)
-    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
+    perception=build_local_agent_perception(runtime_packet={"instrument":symbol,"as_of":cutoff,"context":context,"market_vision":vision,"thesis":thesis,"market_evidence":evidence,"evidence_ledger":evidence_ledger,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_assessment":decision,"quality_veto":veto,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"review":review},knowledge_evidence=knowledge_result.get("items",[]),source_digest={"retrieval_status":knowledge_result.get("status"),"retrieval_method":knowledge_result.get("method")})
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
-        "context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
+        "context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_lifecycle":lifecycle,"decision_assessment":decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"decision_memory":memory_result,"quality_veto":veto,"review":review,"local_agent_perception":perception,"knowledge_retrieval":knowledge_result,
         "status":"BLOCKED" if veto["status"]=="BLOCKED" or decision["classification"]=="BLOCKED" else "REVIEW_ONLY_INCOMPLETE",
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
