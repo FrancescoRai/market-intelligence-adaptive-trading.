@@ -3954,3 +3954,8 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Portfolio risk guard hardened to reject bool equity/limits, non-mapping limits, invalid limits and malformed position inputs without unsafe numeric coercion; invalid policy inputs fail closed. schema 0.1.1.
 - Tests added for malformed runtime cutoff/duplicate TF/empty symbol and risk guard invalid limits/equity/mapping. Tests not executed.
 - Files: runtime_shadow_cycle.py, portfolio_risk_guard.py, tests/test_runtime_shadow_cycle.py, tests/test_portfolio_risk_guard.py.
+
+
+## A339 — Aggregate runtime shadow-cycle gates
+
+Implemented deterministic gate aggregation in runtime shadow cycle. Packet status now derives from quality, freshness, event risk, decision, independent candidate risk (when applicable), portfolio risk, stress, and evidence-ledger status. Added regression tests. Statuses distinguish BLOCKED, REVIEW_ONLY_INCOMPLETE and REVIEW_ONLY_READY; the latter remains review-only and never enables execution. Tests authored but not executed locally.
