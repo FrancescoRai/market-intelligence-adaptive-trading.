@@ -1,0 +1,104 @@
+{
+  "schema_version": "research-reference-registry/0.1.0",
+  "entries": [
+    {
+      "reference_id": "astra-quant-agent",
+      "repository_url": "https://github.com/0xethanq/astra-quant-agent",
+      "pattern": "agent architecture, intelligence-risk separation, workflow lifecycle",
+      "target_workstream": "agent-governance-risk",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Crypto-centric assumptions and API dependencies require scrutiny"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "kronos",
+      "repository_url": "https://github.com/???",
+      "pattern": "forecasting research and evaluation workflow",
+      "target_workstream": "forecast-research",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Repository URL/identity must be confirmed; avoid model-performance claims"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "tradingagents",
+      "repository_url": "https://github.com/TradingAgents",
+      "pattern": "multi-agent role orchestration",
+      "target_workstream": "orchestration",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Validate applicability and dependencies"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "vibe-trading",
+      "repository_url": "https://github.com/Vibe-Trading",
+      "pattern": "MT5 research and backtesting workflow",
+      "target_workstream": "mt5-replay-workflow",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Verify runtime compatibility and licensing"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "tradingagents-cn",
+      "repository_url": "https://github.com/TradingAgents-CN",
+      "pattern": "agent workflow, memory, research process",
+      "target_workstream": "local-agent-memory",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Review provider, language and runtime dependencies"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "superalgos",
+      "repository_url": "https://github.com/Superalgos",
+      "pattern": "data pipeline and workflow orchestration",
+      "target_workstream": "data-pipeline",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Review complexity, licensing and architecture fit"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "zipline",
+      "repository_url": "https://github.com/quantopian/zipline",
+      "pattern": "event-driven replay, causality, transaction-cost model",
+      "target_workstream": "replay-validation",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Historical project; assess maintenance status and version compatibility"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "ai-trader",
+      "repository_url": "https://github.com/AI-Trader",
+      "pattern": "agent workflow and task collaboration",
+      "target_workstream": "agent-research",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Repository identity to confirm; verify project URL and scope"
+      ],
+      "license_status": "UNVERIFIED"
+    },
+    {
+      "reference_id": "day-trader-skill",
+      "repository_url": "https://github.com/day-trader-skill",
+      "pattern": "trading methodology workflow and skills",
+      "target_workstream": "knowledge-methodology",
+      "review_status": "UNREVIEWED",
+      "limitations": [
+        "Repository identity to confirm; do not treat workflow as validated edge"
+      ],
+      "license_status": "UNVERIFIED"
+    }
+  ]
+}
