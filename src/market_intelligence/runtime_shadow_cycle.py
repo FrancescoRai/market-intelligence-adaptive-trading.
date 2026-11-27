@@ -75,7 +75,7 @@ def _reject_runtime_duplicate_keys(pairs):
     return result
 
 
-def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, decision, lifecycle_by_scenario, templates):
+def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, decision, lifecycle_by_scenario, templates, quality_status, freshness_status, event_status):
     """Persist only an explicitly frozen, measurable scenario forecast."""
     if templates is None:
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"NOT_CONFIGURED","records":[],"rejected":[],"execution_authorized":False}
@@ -83,6 +83,8 @@ def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, deci
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"reason":"TEMPLATES_NOT_ARRAY"}],"execution_authorized":False}
     if decision.get("classification")!="TRADE_CANDIDATE":
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"NOT_APPLICABLE","records":[],"rejected":[],"execution_authorized":False}
+    if quality_status!="PASS" or freshness_status!="PASS" or event_status not in {"PASS","NOT_APPLICABLE"}:
+        return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"reason":"UPSTREAM_DATA_GATE_NOT_PASS","quality_status":quality_status,"freshness_status":freshness_status,"event_status":event_status}],"execution_authorized":False}
     selected=decision.get("selected_scenario_id")
     selected_row=next((x for x in scenarios.get("candidates",[]) if isinstance(x,dict) and x.get("scenario_id")==selected),None)
     if not selected or not isinstance(selected_row,dict):
@@ -584,7 +586,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     combined_methodology_evidence=supplied_methodology_evidence+local_methodology_evidence
     methodology_coverage=assess_methodology_evidence(combined_methodology_evidence,as_of=cutoff)
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
-    forecast_ledger_bridge=_persist_configured_forecast_template(instrument=symbol,cutoff=cutoff,scenarios=scenarios,decision=decision,lifecycle_by_scenario=lifecycle_by_scenario,templates=forecast_templates)
+    forecast_ledger_bridge=_persist_configured_forecast_template(instrument=symbol,cutoff=cutoff,scenarios=scenarios,decision=decision,lifecycle_by_scenario=lifecycle_by_scenario,templates=forecast_templates,quality_status=veto.get("status"),freshness_status=freshness.get("status"),event_status=event_risk.get("status"))
     forecast_ledger_link_records=[{**item,"issued_at":item.get("issued_at"),"available_at":item.get("available_at"),"directional_bias":"UNKNOWN","horizon":"FROZEN_MEASURABLE_OUTCOME_RULE"} for item in forecast_ledger_bridge.get("records",[]) if isinstance(item,dict)]
     linkage_forecasts={**forecasts,"forecasts":list(forecasts.get("forecasts",[]))+forecast_ledger_link_records,"forecast_count":forecasts.get("forecast_count",0)+len(forecast_ledger_link_records)}
     scenario_forecast_linkage=link_scenarios_to_forecasts(scenarios,linkage_forecasts,lifecycle_by_scenario,as_of=cutoff)
