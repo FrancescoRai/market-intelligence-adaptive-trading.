@@ -3969,3 +3969,8 @@ HEAD `693c9f79dc71f1aa361d8316b79e03d9cb5e9d09`. Modificati `forecast_outcome_tr
 
 ## Handoff A361 — P0
 HEAD `18a4cedd57cf4e7e4b65e84c4b9ce38db06eeb67`. Riparati `offline_intelligence_cycle.py`, `paper_trade_store.py`, `cli.py` per tre difetti sintattici evidenti. Non dichiarare compilazione/pytest passati: non eseguiti. Priorità: auditare gli altri 14 compile errors e collection errors, poi verificare `miat --help`, local-validate e runtime-shadow-cycle.
+
+
+## Ripresa A362 — 27 novembre 2026
+
+Nuovo modulo `multi_symbol_shadow_batch.py` per comporre cicli review-only per lista simboli, isolando errori e conservando hash/persistenza immutabile del report batch. Test deterministici aggiunti ma NON eseguiti. Prossimo passo concreto: wiring CLI multi-symbol, quindi compile/test baseline Windows e chiusura dei blocker reali. Non abilita ordini.

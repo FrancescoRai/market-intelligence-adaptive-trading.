@@ -4100,3 +4100,12 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Riparato il blocco di registrazione CLI `local-validate` / `runtime-shadow-cycle` con newline effettivi invece di escape letterali.
 - Commit: `18a4cedd57cf4e7e4b65e84c4b9ce38db06eeb67`.
 - Verifica runtime/compile/test ancora NOT RUN.
+
+
+## 2026-11-27 — A362 multi-symbol shadow batch
+
+- Implementato `multi_symbol_shadow_batch.py`: orchestrazione review-only indipendente per simboli/timeframe, isolamento delle eccezioni per simbolo, riepilogo aggregato e hash batch deterministico.
+- Aggiunta persistenza immutabile content-addressed con verifica hash.
+- Fixture test per failure isolation, validazione input, persistenza idempotente e tamper detection.
+- Test non eseguiti (repository remoto, runtime locale non disponibile in questa sessione). Nessun ordine/live autorizzato.
+- Doc: `docs/362_A362_MULTI_SYMBOL_SHADOW_BATCH.md`.
