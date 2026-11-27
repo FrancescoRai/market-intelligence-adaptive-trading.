@@ -94,7 +94,8 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     bars_by_tf={tf:[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in frame.to_dict("records")] for tf,frame in frames.items()}
     forecast_outcomes=evaluate_saved_shadow_forecasts(root=settings.data_dir/"runtime_shadow_cycle"/_safe_symbol(symbol),bars_by_timeframe=bars_by_tf,as_of=cutoff,instrument=symbol)
     forecast_evaluation=build_evaluation_report(settings.data_dir,as_of=cutoff,instrument=symbol)
-    portfolio_stress=stress_portfolio(portfolio_stress_exposures or [],portfolio_stress_scenarios or [],as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}\n    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions or [],account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None else {"status":"NOT_RUN","reason":"portfolio snapshot inputs not supplied","execution_authorized":False}
+    portfolio_stress=stress_portfolio(portfolio_stress_exposures or [],portfolio_stress_scenarios or [],as_of=cutoff) if portfolio_stress_exposures is not None and portfolio_stress_scenarios is not None else {"status":"NOT_RUN","reason":"stress inputs not supplied","execution_authorized":False}
+    portfolio_guard=evaluate_portfolio_risk(positions=portfolio_positions or [],account_equity=portfolio_equity,as_of=cutoff,limits=portfolio_limits or {}) if portfolio_equity is not None else {"status":"NOT_RUN","reason":"portfolio snapshot inputs not supplied","execution_authorized":False}
     risk_review=run_candidate_risk_review(decision=decision,inputs=None)
     decision_analytics=build_decision_analytics(memory_root,as_of=cutoff,instrument=symbol)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
