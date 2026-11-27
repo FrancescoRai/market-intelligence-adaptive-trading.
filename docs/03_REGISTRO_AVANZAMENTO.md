@@ -4201,3 +4201,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Integrato EMA relative position, RSI, MACD normalizzato ATR, VWAP rolling e OBV nella evidence synthesis, con contributi bounded e metadati volume/Z-score/Bollinger/Z-score price non direzionali.
 - Il contesto pipeline mappa tick_volume a volume quando il provider non fornisce volume, rendendo utilizzabili le feature A375 nel caso MT5.
 - Test di integrazione evidence authored; esecuzione rimandata al collaudo finale su PC come richiesto.
+
+ 
+## A377 — Quantitative confluence nel scenario lifecycle candidates
+- I conditional structural scenario candidates ora conservano il quantitative snapshot (EMA distance, RSI, MACD, Bollinger, Z-score, VWAP rolling e volume context).
+- Scoring di confluence direzionale non probabilistico e label SUPPORTIVE/CONFLICTING/MIXED_OR_UNAVAILABLE; non modifica trigger, entry, target, probability o autorizzazione.
+- Test authored; runtime/pytest su PC rinviati alla final readiness.
