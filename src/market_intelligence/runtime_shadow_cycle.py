@@ -188,7 +188,7 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     add("DECISION","BLOCKED" if classification=="BLOCKED" or classification not in valid_classifications else "PASS",detail=classification if classification in valid_classifications else "INVALID_CLASSIFICATION")
     add("SHADOW_ABSTENTION","BLOCKED" if candidate_requested and abstention.get("abstained") else "PASS" if candidate_requested else "NOT_APPLICABLE",detail={"abstained":bool(abstention.get("abstained")),"reason_codes":abstention.get("reason_codes",[])})
 
-    if decision.get("classification")=="TRADE_CANDIDATE":
+    if candidate_requested:
         risk_status=risk_review.get("status")
         # A trade candidate must not be reported as merely incomplete when
         # risk inputs are absent, malformed, or fail to establish shadow admission.
@@ -344,7 +344,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     selected_market_scenario=decision.get("selected_scenario_id") or decision.get("original_selected_scenario_id") or market_decision.get("selected_scenario_id")
     admission_blocked=market_classification=="TRADE_CANDIDATE" and admission_preview.get("status")!="REVIEW_ONLY_READY"
     final_decision=dict(decision)
-    final_decision.update({"market_classification":market_classification,"market_direction":market_decision.get("direction"),"market_selected_scenario_id":selected_market_scenario,"market_decision_hash":market_decision.get("decision_hash"),"admission_assessment":{"status":admission_preview.get("status"),"blockers":admission_preview.get("blockers",[]),"incomplete":admission_preview.get("incomplete",[]),"candidate_admission":"BLOCKED" if admission_blocked else admission_preview.get("candidate_admission","NOT_APPLICABLE")}})
+    final_decision.update({"market_classification":market_classification,"market_direction":market_decision.get("direction") or decision.get("original_direction"),"market_selected_scenario_id":selected_market_scenario,"market_decision_hash":market_decision.get("decision_hash"),"admission_assessment":{"status":admission_preview.get("status"),"blockers":admission_preview.get("blockers",[]),"incomplete":admission_preview.get("incomplete",[]),"candidate_admission":"BLOCKED" if admission_blocked else admission_preview.get("candidate_admission","NOT_APPLICABLE")}})
     if admission_blocked:
         final_decision.update({"classification":"DEFER","direction":None,"selected_scenario_id":None,"selected_scenario_priority":None,"risk_review_required":False,"risk_review_status":"NOT_REQUIRED_ADMISSION_BLOCKED","rationale":"Market candidate deferred because one or more required runtime admission gates did not pass."})
         final_decision["admission_assessment"]["reason_codes"]=sorted(set(admission_preview.get("blockers",[])+["CANDIDATE_ADMISSION_BLOCKED"]))
