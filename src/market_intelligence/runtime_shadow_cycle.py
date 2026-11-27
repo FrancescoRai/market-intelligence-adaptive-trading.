@@ -48,7 +48,12 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     evidence=evaluate_market_evidence(context,thesis,scenarios,as_of=cutoff)
     scenario_priority=prioritize_scenarios(scenarios,evidence,thesis,as_of=cutoff)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff)
-    lifecycle=[evaluate_scenario_lifecycle(s,frames.get(s.get("timeframe"),pd.DataFrame()).to_dict("records"),as_of=cutoff) for s in scenarios.get("candidates",[]) if s.get("trigger")]
+    lifecycle=[]
+    for scenario in scenarios.get("candidates",[]):
+        tf_frame=frames.get(scenario.get("timeframe"),pd.DataFrame())
+        bars=[{**row,"time":row["time"].isoformat() if hasattr(row.get("time"),"isoformat") else str(row.get("time"))} for row in tf_frame.to_dict("records")]
+        if scenario.get("trigger"):
+            lifecycle.append(evaluate_scenario_lifecycle(scenario,bars,as_of=cutoff))
     forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     review=review_context_scenario_bundle(context,scenarios,as_of=cutoff)
     packet={"schema_version":"runtime-shadow-cycle/0.2.0","instrument":symbol,"as_of":cutoff,
