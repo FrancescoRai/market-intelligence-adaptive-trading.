@@ -75,3 +75,17 @@ def test_immutable_decision_memory_conflict_blocks_cycle_gate():
     )
     assert summary["status"]=="BLOCKED"
     assert "DECISION_MEMORY_PERSISTENCE" in summary["blockers"]
+
+
+def test_historical_decision_outcomes_are_wired_to_packet_and_perception():
+    from pathlib import Path
+    source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
+    perception=Path('src/market_intelligence/local_agent_perception.py').read_text(encoding='utf-8')
+    assert 'attribute_shadow_decisions(historical_decisions,bars_by_tf' in source
+    assert 'summarize_decision_feedback(decision_outcome_rows' in source
+    assert 'classify_batch(mature_decision_rows' in source
+    assert '"decision_outcome_attribution":decision_outcome_attribution' in source
+    assert '"decision_feedback_summary":decision_feedback_summary' in source
+    assert '"decision_error_taxonomy":decision_error_taxonomy' in source
+    assert '"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution")' in perception
+    assert '"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition")' in perception
