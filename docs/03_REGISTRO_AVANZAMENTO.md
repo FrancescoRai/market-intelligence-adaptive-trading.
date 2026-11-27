@@ -3999,3 +3999,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A348 — MT5 acquisition integrity
 - W1/MN1 incremental durations added; MT5 duplicate/out-of-order rates rejected instead of silently sorted/deduplicated. Regression test added, not executed. Doc docs/348_MT5_ACQUISITION_INTEGRITY.md.
+
+
+## A349 — Conflict-aware evidence gate
+- Mixed directional evidence now yields REVIEW_ONLY_INCOMPLETE instead of a hard block; conflicts are normal market context, not data integrity failure. Regression expectations updated; tests not executed. Doc docs/349_CONFLICT_AWARE_EVIDENCE_GATE.md.
