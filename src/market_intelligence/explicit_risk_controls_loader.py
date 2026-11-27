@@ -39,7 +39,7 @@ def load_explicit_risk_controls(path, *, expected_account_scope=None):
     if expected_account_scope is not None and scope!=expected_account_scope: raise ValueError("account scope mismatch")
     from .risk_engine import RiskPolicy,TradeProposal
     from .risk_portfolio_guard import PortfolioExposurePolicy
-    policy=RiskPolicy(p["policy_id"],p["version"],_decimal(p["risk_fraction","risk_fraction"],"risk_fraction"),scope,p["valid_from"],p["valid_until"],p["approval_reference"])
+    policy=RiskPolicy(p["policy_id"],p["version"],_decimal(p["risk_fraction"],"risk_fraction"),scope,p["valid_from"],p["valid_until"],p["approval_reference"])
     proposal=TradeProposal(q["proposal_id"],q["symbol"],q["side"],_decimal(q["entry_price"],"entry_price"),_decimal(q["stop_price"],"stop_price"),_decimal(q["round_turn_cost_buffer_account_currency_per_lot"],"cost buffer"),q["cost_buffer_basis"],q["proposed_at"])
     maxpos=e["max_open_positions"]; maxsym=e["max_same_symbol_positions"]
     if isinstance(maxpos,bool) or not isinstance(maxpos,int) or isinstance(maxsym,bool) or not isinstance(maxsym,int): raise ValueError("position limits must be integers")
