@@ -116,7 +116,7 @@ def _load_optional_global_context(*, as_of):
         relations=build_cross_domain_relations(context,as_of=as_of)
         return context,relations
     except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
-        failure={"schema_version":"global-market-context/0.1.0","as_of":as_of,"status":"BLOCKED","domains":{},"coverage":{"configured_domains":11,"available_domains":0,"observation_count":0,"missing_domains":[],"issues":[{"error":f"{type(exc).__name__}: {exc}"}]}}
+        failure={"schema_version":"global-market-context/0.2.0","as_of":as_of,"status":"BLOCKED","domains":{},"coverage":{"configured_domains":11,"available_domains":0,"observation_count":0,"missing_domains":[],"issues":[{"error":f"{type(exc).__name__}: {exc}"}]}}
         relations={"schema_version":"cross-domain-observation/0.1.0","as_of":as_of,"status":"BLOCKED","observations":[],"excluded_or_incomplete":[{"reason":"GLOBAL_CONTEXT_INVALID","error":f"{type(exc).__name__}: {exc}"}]}
         return failure,relations
 
