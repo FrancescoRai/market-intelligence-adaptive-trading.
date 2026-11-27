@@ -1,7 +1,7 @@
 """Local shadow-cycle orchestration. Review-only and fail-closed."""
 from __future__ import annotations
 from datetime import datetime, timezone
-import hashlib, json
+import hashlib, json, math
 from pathlib import Path
 import pandas as pd
 from .integrated_market_context_pipeline import build_integrated_market_context
