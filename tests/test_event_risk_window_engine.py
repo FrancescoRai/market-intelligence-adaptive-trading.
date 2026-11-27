@@ -31,3 +31,18 @@ def test_missing_source_snapshot_time_is_not_treated_as_clean_calendar():
  r=evaluate_event_risk(e,as_of="2026-11-27T12:00:00Z")
  assert r["status"]=="INCOMPLETE"
  assert r["excluded"][0]["reason"]=="MISSING_SOURCE_AS_OF"
+
+
+def test_empty_calendar_requires_verified_snapshot_envelope():
+ cutoff="2026-11-27T12:00:00Z"
+ missing=evaluate_event_risk([],as_of=cutoff)
+ assert missing["status"]=="INCOMPLETE"
+ verified=evaluate_event_risk({"source":"provider","source_as_of":cutoff,"complete":True,"events":[]},as_of=cutoff)
+ assert verified["status"]=="PASS"
+ assert verified["calendar_snapshot"]["snapshot_valid"] is True
+
+
+def test_none_calendar_is_not_interpreted_as_zero_event_calendar():
+ result=evaluate_event_risk(None,as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert result["excluded"][0]["reason"]=="EMPTY_CALENDAR_WITHOUT_VALID_SNAPSHOT"
