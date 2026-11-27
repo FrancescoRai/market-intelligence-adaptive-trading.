@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 
-SCHEMA = "decision-methodology-attribution/0.2.0"
+SCHEMA = "decision-methodology-attribution/0.3.0"
 
 
 def _utc(value, field):
@@ -24,9 +24,11 @@ def _hash(value):
     ).hexdigest()
 
 
-def attribute_decision_methodologies(decisions, evidence_records, *, as_of):
+def attribute_decision_methodologies(decisions, evidence_records, *, as_of, decision_outcomes=None):
     if not isinstance(decisions, list) or not isinstance(evidence_records, list):
         raise ValueError("list inputs required")
+    if decision_outcomes is not None and not isinstance(decision_outcomes, list):
+        raise ValueError("decision_outcomes must be a list when supplied")
     cutoff = _utc(as_of, "as_of")
     eligible_decisions = {}
     skipped_decisions = []
@@ -44,6 +46,34 @@ def attribute_decision_methodologies(decisions, evidence_records, *, as_of):
             continue
         if decision_id:
             eligible_decisions[decision_id] = decision
+
+    outcomes_by_decision = defaultdict(list)
+    skipped_outcomes = []
+    for outcome in decision_outcomes or []:
+        if not isinstance(outcome, dict):
+            continue
+        decision_id = str(outcome.get("decision_id", ""))
+        if decision_id not in eligible_decisions:
+            continue
+        status = outcome.get("status")
+        if status == "MATURE":
+            try:
+                observed_at = _utc(outcome.get("observed_at"), "outcome.observed_at")
+            except (TypeError, ValueError):
+                skipped_outcomes.append({"decision_id": decision_id, "reason": "INVALID_OUTCOME_TIMESTAMP"})
+                continue
+            if observed_at > cutoff:
+                skipped_outcomes.append({"decision_id": decision_id, "reason": "OUTCOME_AFTER_CUTOFF"})
+                continue
+        elif status != "IMMATURE":
+            continue
+        outcomes_by_decision[decision_id].append({
+            "status": status,
+            "horizon_bars": outcome.get("horizon_bars"),
+            "alignment": outcome.get("alignment") if isinstance(outcome.get("alignment"), bool) else None,
+            "directional_change_pct": outcome.get("directional_change_pct"),
+            "observed_at": outcome.get("observed_at"),
+        })
 
     groups = defaultdict(list)
     skipped_evidence = []
@@ -84,6 +114,23 @@ def attribute_decision_methodologies(decisions, evidence_records, *, as_of):
                 for item in decision.get("scenario_refs", [])
                 if isinstance(item, dict) and item.get("status") == "SELECTED_CONDITIONAL"
             ), None)
+        decision_outcomes_for_id = outcomes_by_decision.get(decision_id, [])
+        mature_outcomes = [item for item in decision_outcomes_for_id if item.get("status") == "MATURE"]
+        immature_outcomes = [item for item in decision_outcomes_for_id if item.get("status") == "IMMATURE"]
+        directional_outcomes = [item for item in mature_outcomes if isinstance(item.get("alignment"), bool)]
+        aligned_outcomes = sum(1 for item in directional_outcomes if item.get("alignment") is True)
+        outcome_association = {
+            "status": "AVAILABLE" if mature_outcomes else "PENDING" if immature_outcomes else "NOT_AVAILABLE",
+            "mature_observation_count": len(mature_outcomes),
+            "immature_observation_count": len(immature_outcomes),
+            "directionally_classified_count": len(directional_outcomes),
+            "aligned_count": aligned_outcomes,
+            "opposed_count": sum(1 for item in directional_outcomes if item.get("alignment") is False),
+            "alignment_rate": aligned_outcomes / len(directional_outcomes) if directional_outcomes else None,
+            "horizon_bars": sorted({item.get("horizon_bars") for item in decision_outcomes_for_id if isinstance(item.get("horizon_bars"), int)}),
+            "observations": decision_outcomes_for_id,
+            "interpretation": "DECISION_OUTCOME_ASSOCIATION_ONLY",
+        }
         records.append({
             "decision_id": decision_id,
             "decision_classification": decision.get("decision_source_classification") or decision.get("decision_type") or decision.get("classification"),
@@ -96,6 +143,7 @@ def attribute_decision_methodologies(decisions, evidence_records, *, as_of):
                 for bias in sorted({item.get("bias") for item in items})
             },
             "evidence": items,
+            "outcome_association": outcome_association,
         })
 
     payload = {
@@ -106,12 +154,16 @@ def attribute_decision_methodologies(decisions, evidence_records, *, as_of):
         "records": records,
         "skipped_decisions": skipped_decisions,
         "skipped_evidence": skipped_evidence,
-        "interpretation": "EVIDENCE_PRESENCE_NOT_CAUSAL_CONTRIBUTION",
+        "skipped_outcomes": skipped_outcomes,
+        "interpretation": "METHODOLOGY_EVIDENCE_AND_DECISION_OUTCOME_ASSOCIATION_NOT_CAUSAL_CONTRIBUTION",
         "limitations": [
             "Attribution records which methodology/source labels were attached to a decision; it does not prove influence, validity or efficacy.",
             "Only decision and evidence timestamps at or before the decision information cutoff are eligible.",
             "Source-family groupings may be inconsistent or incomplete.",
-            "No outcome/performance inference, probabilities, risk or execution permissions.",
+            "Decision outcomes are joined by decision_id; the observed market move is not attributable to any one evidence item or methodology.",
+            "The same decision outcome can appear for multiple methodology/source groups from the same decision; this is descriptive co-occurrence only.",
+            "No profitability, expectancy, calibrated probability or causal methodology edge is inferred.",
+            "No execution permission is produced.",
         ],
         "execution_authorized": False,
         "order_submission_allowed": False,
