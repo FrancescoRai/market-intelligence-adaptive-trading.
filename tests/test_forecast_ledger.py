@@ -163,3 +163,23 @@ def test_forecast_evaluation_policy_is_normalized_and_frozen(tmp_path):
     record_forecast(tmp_path, forecast_record())
     stored = load_forecast(tmp_path, "nq-2026-11-24-open")
     assert stored["evaluation"]["observation_policy"] == "last_closed_bar_available_by_horizon_end"
+
+
+def test_evaluation_timeframe_must_match_forecast_timeframe(tmp_path):
+    record=forecast_record(evaluation={"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":21000,"observation_policy":"last_closed_bar_available_by_horizon_end"})
+    with pytest.raises(ForecastLedgerError,match="timeframe must match"):
+        record_forecast(tmp_path,record)
+
+
+def test_ledger_rejects_duplicate_json_keys_and_nonstandard_numbers(tmp_path):
+    path=record_forecast(tmp_path,forecast_record())
+    path.write_text('{"payload":{},"payload":{},"payload_sha256":"x"}',encoding="utf-8")
+    with pytest.raises(ForecastLedgerError,match="Duplicate JSON object key"):
+        load_forecast(tmp_path,"nq-2026-11-24-open")
+
+
+def test_ledger_rejects_nan_in_immutable_envelope(tmp_path):
+    path=record_forecast(tmp_path,forecast_record())
+    path.write_text('{"payload":{"value":NaN},"payload_sha256":"x"}',encoding="utf-8")
+    with pytest.raises(ForecastLedgerError,match="Non-standard JSON constant"):
+        load_forecast(tmp_path,"nq-2026-11-24-open")
