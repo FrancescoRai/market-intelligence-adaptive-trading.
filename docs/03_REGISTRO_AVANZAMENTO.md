@@ -3858,3 +3858,11 @@ A313 follow-up static repair: newline separator artifacts in offline-cycle integ
 - Test authored (non eseguiti), doc `docs/319_METHODODOLOGY_RULE_CARD_LIBRARY.md` (filename spelling as repository path).
 - Commits: library a38311a9, hash repair 214e4237, tests fb3a5a9c, doc d395c859.
 - Non è ancora ingestione OCR/PDF né semantic retrieval; 86-document ingestion pipeline e review workflow restano next work.
+
+
+## A320 — PDF corpus extraction, page chunking e retrieval nel reasoner packet (27 novembre 2026)
+- Nuovo `pdf_corpus_ingestion.py`: scansione ricorsiva offline, SHA-256 documento, estrazione pypdf pagina per pagina, chunk stabili con hash, stato UNREVIEWED, manifest e OCR queue esplicita.
+- Output `manifest.json`, `chunks.jsonl`, `ocr_queue.jsonl`; retrieval trasparente a termini esatti (non semantico).
+- Integrato retrieval opzionale nel `offline_intelligence_cycle` via `knowledge_index_dir` e `knowledge_query_terms`, incluso nel packet locale del reasoner.
+- Tests authored e doc 320; NON ESEGUITI. Nessun corpus PDF reale ingested, OCR non eseguito, runtime non validato. Execution/live trading off.
+- Commit source 7dc5c96e; tests 26682586; doc 889ae6d4; wiring 19670180; fix newline f6b6ae1b.
