@@ -1,7 +1,7 @@
 from src.market_intelligence.event_risk_window_engine import evaluate_event_risk
 
 def test_high_impact_window_blocks_review():
- events=[{"event_id":"e1","name":"test","scheduled_at":"2026-11-27T12:00:00Z","impact":"HIGH","currencies":["EUR"],"source":"provider","source_as_of":"2026-11-27T10:00:00Z"}]
+ events=[{"event_id":"e1","name":"test","scheduled_at":"2026-11-27T12:00:00Z","impact":"HIGH","currencies":["EUR"],"source":"provider","source_as_of":"2026-11-27T10:00:00Z","max_source_age_seconds":7200}]
  r=evaluate_event_risk(events,as_of="2026-11-27T11:45:00Z",instrument="EURUSD")
  assert r["status"]=="BLOCKED"
  assert r["blockers"]==["EVENT_WINDOW:e1"]
@@ -13,13 +13,13 @@ def test_invalid_provenance_excluded():
  assert r["excluded"][0]["reason"]=="MISSING_SOURCE_PROVENANCE"
 
 def test_future_event_outside_window_upcoming():
- e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s","source_as_of":"2026-11-27T10:30:00Z"}]
+ e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s","source_as_of":"2026-11-27T10:30:00Z","max_source_age_seconds":3600}]
  r=evaluate_event_risk(e,as_of="2026-11-27T11:00:00Z")
  assert r["events"][0]["status"]=="UPCOMING"
 
 
 def test_future_calendar_source_snapshot_is_excluded():
- e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s","source_as_of":"2026-11-27T12:30:00Z"}]
+ e=[{"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"s","source_as_of":"2026-11-27T12:30:00Z","max_source_age_seconds":3600}]
  r=evaluate_event_risk(e,as_of="2026-11-27T12:00:00Z")
  assert r["status"]=="INCOMPLETE"
  assert r["events"]==[]
@@ -37,7 +37,7 @@ def test_empty_calendar_requires_verified_snapshot_envelope():
  cutoff="2026-11-27T12:00:00Z"
  missing=evaluate_event_risk([],as_of=cutoff)
  assert missing["status"]=="INCOMPLETE"
- verified=evaluate_event_risk({"source":"provider","source_as_of":cutoff,"complete":True,"events":[]},as_of=cutoff)
+ verified=evaluate_event_risk({"source":"provider","source_as_of":cutoff,"max_source_age_seconds":3600,"complete":True,"events":[]},as_of=cutoff)
  assert verified["status"]=="PASS"
  assert verified["calendar_snapshot"]["snapshot_valid"] is True
 
@@ -49,7 +49,21 @@ def test_none_calendar_is_not_interpreted_as_zero_event_calendar():
 
 
 def test_calendar_envelope_without_completeness_confirmation_is_incomplete():
- result=evaluate_event_risk({"source":"provider","source_as_of":"2026-11-27T12:00:00Z","events":[]},as_of="2026-11-27T12:00:00Z")
+ result=evaluate_event_risk({"source":"provider","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"events":[]},as_of="2026-11-27T12:00:00Z")
  assert result["status"]=="INCOMPLETE"
  assert result["calendar_snapshot"]["snapshot_valid"] is False
  assert "CALENDAR_SNAPSHOT_NOT_CONFIRMED_COMPLETE" in [x["reason"] for x in result["excluded"]]
+
+
+def test_event_source_snapshot_older_than_configured_limit_is_excluded():
+ event={"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"provider","source_as_of":"2026-11-27T09:00:00Z","max_source_age_seconds":3600}
+ result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert result["excluded"][0]["reason"]=="STALE_SOURCE_SNAPSHOT"
+
+
+def test_event_source_without_explicit_freshness_policy_is_incomplete():
+ event={"event_id":"e","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"provider","source_as_of":"2026-11-27T11:30:00Z"}
+ result=evaluate_event_risk([event],as_of="2026-11-27T12:00:00Z")
+ assert result["status"]=="INCOMPLETE"
+ assert result["excluded"][0]["reason"]=="MISSING_SOURCE_FRESHNESS_POLICY"
