@@ -3981,3 +3981,7 @@ Comando `python -m market_intelligence runtime-shadow-batch --symbols XAUUSD,NAS
 
 
 A362 fix: `runtime-shadow-batch --output` è directory (non file); report salvato immutabilmente con filename hash e collision-check.
+
+
+## A363
+Nuovo `runtime-shadow-batch --preflight-only`: verifica disponibilità partizioni OHLC Parquet in `data/market_data/ohlc/<symbol>/<timeframe>/date=*/bars.parquet` (root effettivo dipendente dalle settings), senza avviare il ciclo. Modulo/test A363 staticamente scritti, test NOT RUN.

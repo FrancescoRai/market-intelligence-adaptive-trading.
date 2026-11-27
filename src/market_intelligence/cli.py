@@ -2288,6 +2288,11 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         settings.ensure_directories()
         symbols=[item.strip() for item in args.symbols.split(",") if item.strip()]
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
+        if args.preflight_only:
+            from .batch_data_preflight import inspect_batch_data
+            report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=settings.market_data_dir/"ohlc")
+            print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
+            return 0 if report["incomplete_symbols"]==0 else 2
         batch=run_batch(symbols=symbols,cycle_runner=__import__("market_intelligence.runtime_shadow_cycle",fromlist=["run_runtime_shadow_cycle"]).run_runtime_shadow_cycle,timeframes=timeframes,as_of=args.as_of,runner_kwargs={"market_data_root":args.market_data_root} if args.market_data_root else None)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
         persisted=persist_batch(batch,target_dir)
@@ -2337,6 +2342,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
     shadow_batch.add_argument("--market-data-root", default=None, help="Override directory OHLC per-symbol; usarlo solo per fixture singolo simbolo")
     shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per report content-addressed")
+    shadow_batch.add_argument("--preflight-only", action="store_true", help="Controlla partizioni Parquet senza eseguire cicli")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
