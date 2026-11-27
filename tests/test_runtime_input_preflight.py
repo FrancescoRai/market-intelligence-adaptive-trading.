@@ -11,3 +11,9 @@ def test_duplicate_block():
 def test_bad_geometry_block():
  f=frame();f.loc[0,"high"]=0.4
  assert "H1:OHLC_GEOMETRY_INVALID" in inspect_runtime_bars({"H1":f},as_of="2026-01-01T02:00:00Z",required_timeframes=["H1"])["blockers"]
+
+
+def test_boolean_ohlc_values_block():
+ f=frame();f.loc[0,'open']=True
+ result=inspect_runtime_bars({'H1':f},as_of='2026-01-01T02:00:00Z',required_timeframes=['H1'])
+ assert 'H1:BOOLEAN_PRICE:open' in result['blockers']
