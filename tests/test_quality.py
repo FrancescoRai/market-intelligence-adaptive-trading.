@@ -219,3 +219,16 @@ def test_continuity_rejects_unknown_timeframe():
     frame=pd.DataFrame({"time":pd.to_datetime(["2026-01-01T00:00:00Z"],utc=True)})
     with pytest.raises(ValueError,match="unsupported timeframe"):
         inspect_bar_continuity(frame,timeframe="TICK")
+
+
+def test_mt5_adapter_rejects_duplicate_bars_before_dedup(monkeypatch):
+ import sys,types
+ from datetime import datetime,timezone
+ from market_intelligence.mt5_adapter import MT5Adapter
+ now=int(datetime.now(timezone.utc).timestamp())
+ row={"time":now-60,"open":1,"high":2,"low":.5,"close":1,"tick_volume":1}
+ fake=types.SimpleNamespace(TIMEFRAME_M1=1,symbol_info=lambda symbol:types.SimpleNamespace(visible=True),copy_rates_from_pos=lambda *args:[row,row],terminal_info=lambda:types.SimpleNamespace(connected=True,name="Test"),account_info=lambda:types.SimpleNamespace(company="Broker",server="Demo",currency="USD"),last_error=lambda:(0,"ok"))
+ monkeypatch.setitem(sys.modules,"MetaTrader5",fake)
+ adapter=MT5Adapter()
+ with pytest.raises(ValueError,match="duplicate bar timestamps"):
+  adapter.fetch_rates("X","M1",10)
