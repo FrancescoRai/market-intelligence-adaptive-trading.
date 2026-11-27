@@ -311,3 +311,11 @@ def test_runtime_portfolio_and_stress_snapshots_are_required_before_gate_pass():
     assert "portfolio_stress_validation=_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at" in source
     assert "portfolio_positions is not None and portfolio_snapshot_validation[\"status\"]==\"PASS\"" in source
     assert "portfolio_stress_scenarios is not None and portfolio_stress_validation[\"status\"]==\"PASS\"" in source
+
+
+def test_aggregate_gate_malformed_inputs_are_fail_closed():
+    from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
+    summary=_aggregate_cycle_gates(veto=None,freshness=None,event_risk=None,decision=None,risk_review=None,portfolio_guard=None,portfolio_stress=None,evidence_ledger=None)
+    assert summary["status"]=="BLOCKED"
+    assert {"DATA_QUALITY","CONTEXT_FRESHNESS","EVENT_RISK","DECISION","CANDIDATE_RISK","EVIDENCE_LEDGER"}.issubset(set(summary["blockers"]))
+    assert summary["execution_authorized"] is False
