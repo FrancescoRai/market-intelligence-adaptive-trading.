@@ -3941,3 +3941,7 @@ Prompt di ripresa: "Riprendi dal repo `FrancescoRai/market-intelligence-adaptive
 
 ## Handoff A356 — research registry populated as unreviewed inventory
 `config/research_reference_registry.example.json` now inventories the research projects previously named. All entries are UNREVIEWED/licensing UNVERIFIED; unresolved URLs explicitly TO_BE_VERIFIED. No repository was adopted or code copied. Review these entries against concrete internal gaps only, preserving licensing and compatibility scrutiny.
+
+
+## Handoff A357 — ripresa core runtime
+Priorità immediata: proseguire wiring e verifiche sul runtime shadow end-to-end. A357 ora aggrega i gate per trigger scenario/lifecycle, forecast e Decision Memory read-back. Test regression authored, NOT RUN. Verificare staticamente il contratto di lifecycle e output forecast nei call-site, quindi proseguire con wiring della risk-review e packet completion/archive; non tornare alla tranche indicatori/repository finché core runtime workstream corrente non avanza. Nessuna order submission/live.
