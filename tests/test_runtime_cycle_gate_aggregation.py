@@ -64,3 +64,8 @@ def test_synthesized_ledger_status_is_accepted_and_mixed_blocks():
     result=_aggregate_cycle_gates(**data)
     assert result["status"]=="BLOCKED"
     assert "EVIDENCE_LEDGER" in result["blockers"]
+
+
+def test_pass_with_warnings_is_reviewable_not_incomplete():
+    data=_base(); data["veto"]={"status":"PASS_WITH_WARNINGS"}; data["freshness"]={"status":"PASS_WITH_WARNINGS"}
+    assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
