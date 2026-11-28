@@ -6,7 +6,7 @@ proof that no market events exist.
 """
 from __future__ import annotations
 from datetime import datetime,timezone
-import hashlib,json
+import hashlib,json,math
 
 
 def _utc(value):
@@ -27,8 +27,9 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
     threshold={"LOW":1,"MEDIUM":2,"HIGH":3,"CRITICAL":4}.get(str(minimum_impact).upper())
     if threshold is None:
         raise ValueError("invalid minimum impact")
-    if isinstance(pre_event_minutes,bool) or isinstance(post_event_minutes,bool) or pre_event_minutes<0 or post_event_minutes<0:
-        raise ValueError("windows must be nonnegative")
+    for label,value in (("pre_event_minutes",pre_event_minutes),("post_event_minutes",post_event_minutes)):
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(float(value)) or value<0:
+            raise ValueError(label+" must be a finite nonnegative number")
 
     calendar_source=None
     calendar_source_as_of=None
