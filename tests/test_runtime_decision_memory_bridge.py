@@ -165,9 +165,9 @@ def test_selected_scenario_uses_latest_available_reference_from_unordered_eviden
             "timeframe":"H1",
             "regime":"TREND",
             "evidence":[
-                {"close":1.101,"available_at":"2026-01-01T10:00:00Z"},
-                {"close":1.104,"available_at":"2026-01-01T11:00:00Z"},
-                {"close":1.199,"available_at":"2026-01-01T13:00:00Z"},
+                {"close":1.101,"bar_time":"2026-01-01T09:00:00Z","available_at":"2026-01-01T10:00:00Z"},
+                {"close":1.104,"bar_time":"2026-01-01T10:00:00Z","available_at":"2026-01-01T11:00:00Z"},
+                {"close":1.199,"bar_time":"2026-01-01T12:00:00Z","available_at":"2026-01-01T13:00:00Z"},
             ],
         }],
     }
@@ -179,6 +179,7 @@ def test_selected_scenario_uses_latest_available_reference_from_unordered_eviden
         )
         assert result["record"]["reference_price"]==1.104
         assert result["record"]["reference_available_at"]=="2026-01-01T11:00:00Z"
+        assert result["record"]["reference_bar_time"]=="2026-01-01T10:00:00Z"
 
 
 def test_missing_selected_scenario_does_not_create_false_forecast_association():
