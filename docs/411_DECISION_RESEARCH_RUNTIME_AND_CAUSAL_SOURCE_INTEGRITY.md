@@ -99,3 +99,13 @@ The next work should move vertically toward completion:
 4. Integrate replay/archive/recovery and end-to-end shadow/paper report reconciliation.
 5. Produce the PC-validation runbook and wait for actual Windows execution; tests are not to be run remotely in the meantime.
 6. Only after the local evidence exists, evaluate whether any controlled paper execution adapter is ready. Live trading remains out of scope and disabled.
+
+
+## Follow-up hardening after the A411 baseline
+
+- Decision outcome attribution now rejects a decision whose declared information cutoff follows its decision timestamp, requires reference availability, validates optional bar-time ordering, and excludes duplicate OHLC timestamps rather than selecting an arbitrary close.
+- Forecast outcome tracker advanced to `forecast-outcomes/0.2.0`: it requires `reference_bar_time <= source_available_at <= issued_at <= available_at <= as_of`; a missing or misordered timestamp cannot mature a forecast.
+- Forecast horizons are evaluated only on closed bars. A bar close becomes observable at the next observed bar open, not at an assumed fixed-duration boundary. This preserves session gaps and prevents in-progress bars from being counted. Duplicate OHLC timestamps are excluded and reported.
+- Saved forecast rollup uses strict JSON parsing (duplicate keys and non-standard numeric constants rejected); its regression fixtures now include explicit source availability/issuance and a next bar open.
+- Structure primitives return stable empty schemas for empty input and validate timezone-aware, ordered pivot/confirmation times. Outcome and forecast tests were updated to reflect the new causal contracts.
+- These are code/static changes only. Tests remain authored but NOT executed; no PC validation is claimed.
