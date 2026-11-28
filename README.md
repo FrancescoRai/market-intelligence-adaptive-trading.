@@ -514,7 +514,7 @@ Cross-domain inputs are local JSON snapshots; the runtime does not fetch externa
 - `--portfolio-stress-json`: object with `observed_at`, positive `max_age_seconds`, `exposures`, and `scenarios`.
 - `--candidate-risk-inputs-json`: validated deterministic Risk Engine input bundle. A market candidate cannot pass risk review when snapshots/policy components are missing or outside the information cutoff.
 - `--methodology-evidence-json`: source-backed methodology evidence array.
-- `--forecast-templates-json`: explicit `forecast-template/0.1.0` array. A template freezes the selected scenario's exact trigger/invalidation, timeframe, model version, hypothesis, horizon and measurable evaluation rule. Without a configured template, the ATR envelopes remain analysis-only and are not represented as calibrated or ledger-persisted forecasts.
+- `--forecast-templates-json`: explicit `forecast-template/0.1.0` array. A template freezes the selected scenario's exact trigger/invalidation, timeframe, model version, hypothesis, horizon and measurable evaluation rule. A candidate must supply exactly one valid template for its selected scenario; absent or invalid templates block candidate admission. Without one, ATR envelopes remain analysis-only and are never represented as calibrated or ledger-persisted forecasts.
 
 Local Ollama reasoning is opt-in and advisory only:
 
@@ -524,6 +524,6 @@ miat runtime-shadow-cycle --symbol EURUSD --invoke-local-model --local-model <in
 
 The reasoner endpoint is constrained to loopback HTTP, proxies and redirects are disabled, and cited evidence IDs are validated. Its output cannot modify the decision, risk review, admission gates or execution permissions.
 
-For `TRADE_CANDIDATE`, admission requires explicit passing quality/freshness/event controls, selected-scenario lifecycle and forecast linkage, deterministic candidate risk, portfolio risk and stress, evidence synthesis, and successful decision-memory persistence. If a forecast template is configured, its append-only Forecast Ledger write and read-back are also required. Failed candidates are persisted/surfaced as `DEFER` while original market classification and scenario references remain available for audit. `REVIEW_ONLY_READY` is never an order authorization.
+For `TRADE_CANDIDATE`, admission requires explicit passing quality/freshness/event controls, selected-scenario lifecycle and forecast linkage, deterministic candidate risk, portfolio risk and stress, evidence synthesis, and successful decision-memory persistence. A scenario-specific append-only Forecast Ledger write and read-back are mandatory for every candidate; a missing/invalid template blocks admission. Failed candidates are persisted/surfaced as `DEFER` while original market classification and scenario references remain available for audit. `REVIEW_ONLY_READY` is never an order authorization.
 
 **Validation status:** regression tests were added/updated but not executed, per PC-validation constraint. No local Windows/Ollama/MT5 runtime, replay, sustained paper cycle or broker integration has been certified. Order submission and live trading remain disabled.
