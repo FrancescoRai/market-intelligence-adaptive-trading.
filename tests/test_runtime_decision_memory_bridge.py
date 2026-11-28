@@ -257,18 +257,19 @@ def test_no_trade_decision_uses_latest_causal_context_bar_as_reference():
 
 
 def test_decision_revision_conflict_does_not_change_original_parent_hash():
-    from market_intelligence.decision_memory import load_decision,list_decision_revisions
+    import hashlib
+    from market_intelligence.decision_memory import load_decision,list_decision_revisions,_canonical
     cutoff="2026-01-01T12:00:00Z"
     assessment={"classification":"NO_TRADE","as_of":cutoff,"decision_id":"DEC-revision-parent-hash-1","instrument":"EURUSD","rationale":"original"}
     common={"scenario_bundle":{"bundle_hash":"sb","candidates":[]},"context":{"instrument":"EURUSD","bundle_hash":"ctx"},"evidence":{"evidence_hash":"ev","conflicts":[]}}
     with TemporaryDirectory() as root:
         original=persist_shadow_assessment(root,assessment,**common)
-        original_hash=original["record"]["payload_sha256"]
+        original_hash=hashlib.sha256(_canonical(original["record"])).hexdigest()
         changed=dict(assessment);changed["rationale"]="new replay observation"
         revised=persist_shadow_assessment(root,changed,**common)
         saved=load_decision(root,assessment["decision_id"])
         revisions=list_decision_revisions(root,decision_id=assessment["decision_id"])
         assert revised["status"]=="IMMUTABLE_RECORD_CONFLICT"
-        assert saved["payload_sha256"]==original_hash
+        assert hashlib.sha256(_canonical(saved)).hexdigest()==original_hash
         assert len(revisions)==1
         assert revisions[0]["previous_payload_sha256"]!=revisions[0]["proposed_payload_sha256"]
