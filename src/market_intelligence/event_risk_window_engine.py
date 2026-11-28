@@ -5,7 +5,7 @@ cutoff-valid provider snapshot. Missing calendar data is never interpreted as
 proof that no market events exist.
 """
 from __future__ import annotations
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 import hashlib,json,math
 
 
@@ -149,6 +149,8 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
             blockers.append("EVENT_WINDOW:"+event_id)
         rows.append({
             "event_id":event_id,"name":str(event.get("name","")),"scheduled_at":scheduled_at.isoformat(),
+            "window_start":(scheduled_at-timedelta(minutes=float(pre_event_minutes))).isoformat(),
+            "window_end":(scheduled_at+timedelta(minutes=float(post_event_minutes))).isoformat(),
             "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":scope_values,"scope_type":scope_type,
             "source":source,"source_as_of":source_as_of.isoformat(),
             "source_age_seconds":source_age_seconds,"max_source_age_seconds":max_source_age,"status":status,
