@@ -232,3 +232,18 @@ def test_mt5_adapter_rejects_duplicate_bars_before_dedup(monkeypatch):
  adapter=MT5Adapter()
  with pytest.raises(ValueError,match="duplicate bar timestamps"):
   adapter.fetch_rates("X","M1",10)
+
+
+def test_base_quality_rejects_timezone_naive_timestamps_before_utc_coercion():
+    frame=valid_frame()
+    frame["time"]=pd.to_datetime(["2026-01-01 00:00:00","2026-01-01 00:15:00"])
+    report=validate_ohlc(frame)
+    assert not report.accepted
+    assert any("Timezone missing" in error for error in report.errors)
+
+
+def test_continuity_rejects_timezone_naive_timestamps():
+    from market_intelligence.quality import inspect_bar_continuity
+    frame=pd.DataFrame({"time":pd.to_datetime(["2026-01-01 00:00:00","2026-01-01 00:15:00"])})
+    with pytest.raises(ValueError,match="timezone-aware"):
+        inspect_bar_continuity(frame,timeframe="M15")
