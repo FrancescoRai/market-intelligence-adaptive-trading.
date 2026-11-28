@@ -100,3 +100,14 @@ def test_cross_timeframe_conflict_resolver_is_included():
     assert conflict["source_count"]==2
     assert conflict["state"] in {"CONFLICTING","WEAK_OR_MIXED","BULLISH_CONSENSUS","BEARISH_CONSENSUS"}
     assert conflict["execution_authorized"] is False
+
+
+def test_market_evidence_excludes_bar_after_its_source_availability():
+ context={"schema_version":"integrated-market-context/0.1.0","instrument":"EURUSD","as_of":"2026-11-28T12:00:00Z","timeframes":{"H1":{"features":[
+  {"time":"2026-11-28T10:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.1,"regime":"TREND","directional_efficiency":0.9,"close_location_in_range":0.9},
+  {"time":"2026-11-28T12:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.9,"regime":"TREND","directional_efficiency":0.9,"close_location_in_range":0.9},
+ ]}}}
+ result=evaluate_market_evidence(context,as_of="2026-11-28T12:00:00Z")
+ row=next(x for x in result["timeframes"] if x["timeframe"]=="H1")
+ assert row["close"]==1.1
+ assert row["available_at"]=="2026-11-28T11:00:00Z"
