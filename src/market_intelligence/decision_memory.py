@@ -250,10 +250,27 @@ def validate_no_trade_session(record: dict) -> dict:
     return result
 
 
+def _reject_json_constant(value: str):
+    raise DecisionMemoryError(f"Non-standard JSON constant is not accepted: {value}")
+
+
+def _reject_duplicate_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DecisionMemoryError(f"Duplicate JSON object key is not accepted: {key}")
+        result[key] = value
+    return result
+
+
 def _read(path: Path) -> dict:
     try:
-        envelope = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        envelope = json.loads(
+            path.read_text(encoding="utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_reject_duplicate_json_pairs,
+        )
+    except (OSError, json.JSONDecodeError, DecisionMemoryError) as exc:
         raise DecisionMemoryError(f"Cannot read immutable memory record {path}: {exc}") from exc
     if not isinstance(envelope, dict) or not isinstance(envelope.get("payload"), dict):
         raise DecisionMemoryError(f"Malformed memory envelope: {path}")
@@ -369,6 +386,88 @@ def list_decisions(
         if instrument is None or payload["instrument"] == instrument.strip().upper():
             records.append(payload)
     return records
+
+
+
+
+def validate_decision_revision(record: dict) -> dict:
+    """Validate an immutable revision event without mutating its parent decision."""
+    if not isinstance(record, dict):
+        raise DecisionMemoryError("Decision revision must be an object")
+    result = dict(record)
+    if result.get("schema_version", "decision-revision/0.1.0") != "decision-revision/0.1.0":
+        raise DecisionMemoryError("Unsupported decision revision schema_version")
+    result["schema_version"] = "decision-revision/0.1.0"
+    result["revision_id"] = _id(result.get("revision_id"), "revision_id")
+    result["decision_id"] = _id(result.get("decision_id"), "decision_id")
+    result["instrument"] = _nonempty(result.get("instrument"), "instrument").upper()
+    result["revision_at"] = _timestamp(result.get("revision_at"), "revision_at")
+    result["information_cutoff"] = _timestamp(result.get("information_cutoff"), "information_cutoff")
+    if result["information_cutoff"] > result["revision_at"]:
+        raise DecisionMemoryError("revision information cutoff cannot follow revision_at")
+    result["revision_reason"] = _nonempty(result.get("revision_reason"), "revision_reason")
+    for field in ("previous_payload_sha256", "proposed_payload_sha256"):
+        value = result.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise DecisionMemoryError(f"{field} must be a SHA-256 hex digest")
+    changed = result.get("changed_fields")
+    if not isinstance(changed, list) or not changed or any(not isinstance(x, str) or not x.strip() for x in changed):
+        raise DecisionMemoryError("changed_fields must be a non-empty list of names")
+    if len(set(changed)) != len(changed):
+        raise DecisionMemoryError("changed_fields must be unique")
+    snapshot = result.get("proposed_snapshot")
+    if not isinstance(snapshot, dict):
+        raise DecisionMemoryError("proposed_snapshot must be an object")
+    if "execution" in snapshot or snapshot.get("execution_authorized") is True or snapshot.get("order_submission_allowed") is True or snapshot.get("live_trading_enabled") is True:
+        raise DecisionMemoryError("Decision revision cannot claim execution authority or execution")
+    result["changed_fields"] = sorted(changed)
+    result["proposed_snapshot"] = snapshot
+    result["limitations"] = result.get("limitations", [])
+    if not isinstance(result["limitations"], list) or not all(isinstance(x, str) and x.strip() for x in result["limitations"]):
+        raise DecisionMemoryError("revision limitations must be a list of non-empty strings")
+    for limitation in (
+        "A revision event never overwrites the original immutable decision.",
+        "A revision records a new assessment, not an execution, fill, or authorization.",
+    ):
+        if limitation not in result["limitations"]:
+            result["limitations"].append(limitation)
+    return result
+
+
+def record_decision_revision(root: str | Path, record: dict) -> Path:
+    validated = validate_decision_revision(record)
+    decision_path = Path(root) / "decisions" / f"{validated['decision_id']}.json"
+    if not decision_path.is_file():
+        raise DecisionMemoryError("A decision revision must reference an existing immutable decision")
+    parent = load_decision(root, validated["decision_id"])
+    if parent["instrument"] != validated["instrument"]:
+        raise DecisionMemoryError("Decision revision instrument differs from parent")
+    return _write(
+        Path(root) / "decision_revisions" / validated["decision_id"] / f"{validated['revision_id']}.json",
+        validated,
+    )
+
+
+def list_decision_revisions(root: str | Path, *, decision_id: str | None = None) -> list[dict]:
+    base = Path(root) / "decision_revisions"
+    if not base.exists():
+        return []
+    if decision_id is not None:
+        safe_id = _id(decision_id, "decision_id")
+        paths = sorted((base / safe_id).glob("*.json")) if (base / safe_id).is_dir() else []
+    else:
+        paths = sorted(base.glob("*/*.json"))
+    revisions = []
+    for path in paths:
+        payload = _read(path)
+        if validate_decision_revision(payload) != payload:
+            raise DecisionMemoryError(f"Stored decision revision is not normalized: {path}")
+        parent_path = Path(root) / "decisions" / f"{payload['decision_id']}.json"
+        if not parent_path.is_file():
+            raise DecisionMemoryError(f"Decision revision parent is missing: {payload['decision_id']}")
+        revisions.append(payload)
+    revisions.sort(key=lambda x: (x["revision_at"], x["decision_id"], x["revision_id"]))
+    return revisions
 
 
 def record_no_trade_session(
