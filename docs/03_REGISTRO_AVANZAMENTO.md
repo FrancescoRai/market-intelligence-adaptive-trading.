@@ -4562,3 +4562,16 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Integrato il reasoner Ollama locale nel ciclo canonico come opzione esplicita. L'endpoint è vincolato a loopback HTTP, proxy e redirect disabilitati, JSON rigoroso e validazione degli evidence IDs. Il risultato è advisory-only: non scrive nella decisione né modifica Risk Engine/gate/autorizzazioni.
 - Aggiunte/aggiornate regressioni per gate, lifecycle/linkage, persistenza immutabile, forecast availability, provenienza calendari, freshness portfolio, timestamp OHLC, contesto cross-domain, CLI e reasoner. **Test NON ESEGUITI** per direttiva PC-validation.
 - PC Windows, modello Ollama installato, replay, paper trading sostenuto, MT5/broker semantics e feed esterni non sono stati eseguiti né certificati in questa sessione. Execution authorization, order submission e live trading restano false.
+
+
+## 2026-11-28 — A411: Decision Research Runtime & Causal Source Integrity
+
+- La repository live contieneva già A388–A409 e A410; A387 non era l'ultimo work registrato. Il vecchio Handoff si fermava ad A375 ed è stato aggiornato separatamente.
+- Creato `decision_research_runtime.py`: gli artefatti A396–A409 sono ora composti nel ciclo shadow canonico dopo la chiusura dei gate e inclusi nel packet e nella percezione dell'analista locale. Sono descrittivi/read-only e non influenzano classificazione, ranking, Risk Engine, ammissione o execution.
+- Decision Memory: aggiunto ledger append-only delle revisioni replay. Conflict sotto lo stesso decision ID conserva la decisione originale e archivia la proposta con hash precedente/proposto, campi cambiati e read-back; JSON con chiavi duplicate/NaN rifiutato.
+- Decision reference: prezzo, `reference_bar_time` e `reference_available_at` sono validati come tupla causale. Il fallback per NO_TRADE/DEFER sceglie la barra più recente con `bar_time <= available_at <= cutoff`. I record legacy senza bar_time restano leggibili senza normalizzare/riscrivere il payload storico.
+- Market evidence e candidate generator filtrano le feature con `bar_time <= available_at <= cutoff`; gli swing richiedono `pivot_time <= confirmed_at/available_at <= cutoff`. Le primitive structure rifiutano timestamp naive e pivot successivi alla conferma.
+- `validate_ohlc` e `inspect_bar_continuity` rifiutano timestamp timezone-naive anche fuori dal runtime principale. Il market evidence output espone reference price, bar time e availability selezionati.
+- Event overlap conserva le finestre future, normalizza gli offset timezone, segnala overlap attivi e non promuove automaticamente la severità. Scenario duplicate detector esclude fingerprint non canonici senza interrompere il packet.
+- Test e regressioni scritti/aggiornati per revision ledger, immutabilità, causal references, no-trade attribution, swing pivot, OHLC timezone, research telemetry, event overlaps e duplicate detector. **TEST NON ESEGUITI**.
+- Nessuna verifica runtime su PC Windows, modello Ollama, MT5, provider esterni, replay o paper cycle. Execution authorization, order submission e live trading restano false.
