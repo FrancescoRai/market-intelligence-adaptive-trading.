@@ -434,12 +434,17 @@ def validate_decision_revision(record: dict) -> dict:
     return result
 
 
-def record_decision_revision(root: str | Path, record: dict) -> Path:
+def record_decision_revision(
+    root: str | Path,
+    record: dict,
+    *,
+    forecast_root: str | Path | None = None,
+) -> Path:
     validated = validate_decision_revision(record)
     decision_path = Path(root) / "decisions" / f"{validated['decision_id']}.json"
     if not decision_path.is_file():
         raise DecisionMemoryError("A decision revision must reference an existing immutable decision")
-    parent = load_decision(root, validated["decision_id"])
+    parent = load_decision(root, validated["decision_id"], forecast_root=forecast_root)
     if parent["instrument"] != validated["instrument"]:
         raise DecisionMemoryError("Decision revision instrument differs from parent")
     return _write(
