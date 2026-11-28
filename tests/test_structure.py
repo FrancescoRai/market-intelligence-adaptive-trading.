@@ -42,3 +42,18 @@ def test_unconfirmed_swing_cannot_trigger_break():
         "price": 15,
     }])
     assert detect_structure_breaks(bars, swings).empty
+
+
+def test_classify_swings_rejects_pivot_after_confirmation():
+    import pytest
+    swings=pd.DataFrame([{"pivot_time":"2026-01-01T01:00:00Z","confirmed_at":"2026-01-01T00:45:00Z","event_type":"SWING_HIGH","price":10}])
+    with pytest.raises(ValueError,match="pivot_time cannot follow confirmation"):
+        classify_swings(swings)
+
+
+def test_structure_rejects_naive_bar_and_swing_timestamps():
+    import pytest
+    bars=pd.DataFrame({"time":["2026-01-01 00:00:00","2026-01-01 00:15:00"],"close":[10,11]})
+    swings=pd.DataFrame([{"pivot_time":"2026-01-01T00:00:00Z","confirmed_at":"2026-01-01T00:15:00Z","event_type":"SWING_HIGH","price":10}])
+    with pytest.raises(ValueError,match="timezone-aware"):
+        detect_structure_breaks(bars,swings)
