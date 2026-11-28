@@ -15,14 +15,16 @@ def _require_timezone_aware(values, label):
 
 
 def classify_swings(swings: pd.DataFrame) -> pd.DataFrame:
-    required = {"pivot_time", "confirmed_at", "event_type", "price"}
-    missing = sorted(required.difference(swings.columns))
-    if missing:
-        raise ValueError(f"Missing swing columns: {', '.join(missing)}")
+    if not isinstance(swings, pd.DataFrame):
+        raise ValueError("swings must be a DataFrame")
     result = swings.copy()
     if result.empty:
         result["structure_label"] = pd.Series(dtype="object")
         return result
+    required = {"pivot_time", "confirmed_at", "event_type", "price"}
+    missing = sorted(required.difference(result.columns))
+    if missing:
+        raise ValueError(f"Missing swing columns: {', '.join(missing)}")
     _require_timezone_aware(result["pivot_time"].tolist(), "pivot_time")
     _require_timezone_aware(result["confirmed_at"].tolist(), "confirmed_at")
     result["pivot_time"] = pd.to_datetime(result["pivot_time"], utc=True)
@@ -52,15 +54,22 @@ def classify_swings(swings: pd.DataFrame) -> pd.DataFrame:
 
 
 def detect_structure_breaks(bars: pd.DataFrame, swings: pd.DataFrame) -> pd.DataFrame:
-    required_bars, required_swings = {"time", "close"}, {
-        "confirmed_at", "event_type", "price", "pivot_time"
-    }
-    if missing := sorted(required_bars.difference(bars.columns)):
-        raise ValueError(f"Missing bar columns: {', '.join(missing)}")
-    if missing := sorted(required_swings.difference(swings.columns)):
-        raise ValueError(f"Missing swing columns: {', '.join(missing)}")
+    if not isinstance(bars, pd.DataFrame) or not isinstance(swings, pd.DataFrame):
+        raise ValueError("bars and swings must be DataFrames")
+    required_bars = {"time", "close"}
     columns = ["event_time", "level_pivot_time", "level_price", "event_type",
                "structure_event", "prior_trend", "resulting_trend"]
+    if missing := sorted(required_bars.difference(bars.columns)):
+        if bars.empty:
+            return pd.DataFrame(columns=columns)
+        raise ValueError(f"Missing bar columns: {', '.join(missing)}")
+    if bars.empty:
+        return pd.DataFrame(columns=columns)
+    if swings.empty:
+        return pd.DataFrame(columns=columns)
+    required_swings = {"confirmed_at", "event_type", "price", "pivot_time"}
+    if missing := sorted(required_swings.difference(swings.columns)):
+        raise ValueError(f"Missing swing columns: {', '.join(missing)}")
     data = bars.copy()
     _require_timezone_aware(data["time"].tolist(), "bar time")
     _require_timezone_aware(swings["pivot_time"].tolist(), "swing pivot_time")
