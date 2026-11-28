@@ -430,3 +430,13 @@ def test_runtime_local_reasoner_call_is_not_an_authorization_or_decision_mutator
     assert 'decision["classification"]' not in block
     assert 'risk_review=' not in block
     assert 'execution_authorized"]=False' in block
+
+
+def test_runtime_portfolio_snapshot_max_age_policy_is_forwarded_to_gate_helper():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    signature=source[source.index("def run_runtime_shadow_cycle"):source.index("\n    cutoff=",source.index("def run_runtime_shadow_cycle"))]
+    assert "portfolio_max_age_seconds=None" in signature
+    assert "portfolio_stress_max_age_seconds=None" in signature
+    assert '_validate_runtime_snapshot_timestamp(portfolio_observed_at,as_of=cutoff,label="PORTFOLIO",max_age_seconds=portfolio_max_age_seconds)' in source
+    assert '_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at,as_of=cutoff,label="PORTFOLIO_STRESS",max_age_seconds=portfolio_stress_max_age_seconds)' in source
