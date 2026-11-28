@@ -117,3 +117,19 @@ def test_forecast_reference_availability_order_must_precede_issue_and_publicatio
  forecast["issued_at"]="2025-01-01T00:01:00Z"
  result=evaluate_forecast_outcomes({"forecasts":[forecast]},{"H1":[]},as_of="2025-01-01T02:00:00Z")
  assert result["results"][0]["status"]=="INVALID_FORECAST_TIMING"
+
+
+def test_bars_before_forecast_publication_are_never_counted():
+    forecast=_forecast(horizon="1_BAR")
+    forecast["source_available_at"]="2025-01-01T00:00:00Z"
+    forecast["issued_at"]="2025-01-01T02:00:00Z"
+    forecast["available_at"]="2025-01-01T02:00:00Z"
+    bars={"H1":[
+        {"time":"2025-01-01T01:00:00Z","open":1.0,"high":1.5,"low":0.8,"close":1.4},
+        {"time":"2025-01-01T02:00:00Z","open":1.4,"high":1.45,"low":1.35,"close":1.42},
+        {"time":"2025-01-01T03:00:00Z","open":1.42,"high":1.46,"low":1.4,"close":1.43},
+    ]}
+    result=evaluate_forecast_outcomes({"forecasts":[forecast]},bars,as_of="2025-01-01T03:00:00Z")
+    assert result["evaluated"]==1
+    assert result["results"][0]["observed_low"]==1.35
+    assert result["results"][0]["observed_high"]==1.46
