@@ -28,7 +28,7 @@ def test_unknown_evidence_rejected():
 
 
 def test_rejects_non_loopback_and_redirect_capable_endpoint_shapes():
- for endpoint in ("https://127.0.0.1:11434/api/generate","http://example.com/api/generate","http://127.0.0.1:11434/redirect","http://user:pass@127.0.0.1:11434/api/generate"):
+ for endpoint in ("https://127.0.0.1:11434/api/generate","http://example.com/api/generate","http://localhost:11434/api/generate","http://127.0.0.1:11434/redirect","http://user:pass@127.0.0.1:11434/api/generate"):
   try:
    invoke_local_reasoner(packet(),model="qwen",endpoint=endpoint)
   except ValueError:
