@@ -33,7 +33,7 @@ def build_decision_research_telemetry(
     methodology_attribution, error_taxonomy, current_decision_id,
     market_decision, scenarios, scenario_ranking, lifecycle_by_scenario,
     evidence, context, veto, freshness, event_risk, global_market_context,
-    macro_context_status, gate_summary,
+    macro_context_status, gate_summary, forecast_root=None,
 ):
     """Build cutoff-valid descriptive artefacts without changing runtime gates."""
     cutoff_time = _utc(cutoff)
@@ -44,7 +44,7 @@ def build_decision_research_telemetry(
     revision_error = None
     try:
         revisions = [
-            row for row in list_decision_revisions(memory_root)
+            row for row in list_decision_revisions(memory_root, forecast_root=forecast_root)
             if row.get("instrument") == instrument
             and _utc(row.get("revision_at")) <= cutoff_time
         ]
