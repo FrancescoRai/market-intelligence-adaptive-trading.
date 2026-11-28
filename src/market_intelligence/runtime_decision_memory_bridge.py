@@ -411,7 +411,7 @@ def persist_shadow_assessment(
         # containing the newly proposed assessment and the exact field delta.
         saved = load_decision(root, decision_id, forecast_root=forecast_root)
         proposed = validate_decision(record)
-        canonical = lambda value: (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        canonical = lambda value: (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
         previous_digest = hashlib.sha256(canonical(saved)).hexdigest()
         proposed_digest = hashlib.sha256(canonical(proposed)).hexdigest()
         changed_fields = sorted(
