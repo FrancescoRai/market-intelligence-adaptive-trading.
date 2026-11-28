@@ -2,12 +2,25 @@
 from __future__ import annotations
 import json,hashlib
 from collections import defaultdict
-from datetime import datetime,timezone,timezone
+from datetime import datetime,timezone
 from pathlib import Path
 from .forecast_outcome_tracker import evaluate_forecast_outcomes
 
+def _reject_json_constant(value):
+ raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _reject_duplicate_pairs(pairs):
+ result={}
+ for key,value in pairs:
+  if key in result: raise ValueError(f"duplicate JSON key: {key}")
+  result[key]=value
+ return result
+
+
 def _utc(value):
- d=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+ if not isinstance(value,str) or not value.strip(): raise ValueError("timezone-aware timestamp required")
+ d=datetime.fromisoformat(value.replace("Z","+00:00"))
  if d.tzinfo is None or d.utcoffset() is None: raise ValueError("timezone required")
  return d.astimezone(timezone.utc)
 
@@ -27,8 +40,11 @@ def evaluate_saved_shadow_forecasts(*,root,bars_by_timeframe,as_of,instrument=No
  cutoff=_utc(as_of)
  if not root.exists():return {"status":"EMPTY","reports":[],"errors":[],"evaluated_total":0,"stratified_summary":[],"execution_authorized":False}
  for path in sorted(root.glob("*.json")):
-  try:packet=json.loads(path.read_text(encoding="utf-8"))
-  except Exception:errors.append({"file":path.name,"reason":"READ_ERROR"});continue
+  try:
+   packet=json.loads(path.read_text(encoding="utf-8"),parse_constant=_reject_json_constant,object_pairs_hook=_reject_duplicate_pairs)
+   if not isinstance(packet,dict): raise ValueError("packet root must be an object")
+  except (OSError,ValueError,json.JSONDecodeError) as exc:
+   errors.append({"file":path.name,"reason":"INVALID_OR_UNREADABLE_PACKET","error_type":type(exc).__name__});continue
   if instrument and packet.get("instrument")!=instrument:continue
   forecasts=packet.get("conditional_forecasts")
   if not isinstance(forecasts,dict) or not forecasts.get("forecasts"):continue
