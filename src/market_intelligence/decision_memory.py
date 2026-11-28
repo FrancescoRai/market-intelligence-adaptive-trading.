@@ -418,6 +418,8 @@ def validate_decision_revision(record: dict) -> dict:
     snapshot = result.get("proposed_snapshot")
     if not isinstance(snapshot, dict):
         raise DecisionMemoryError("proposed_snapshot must be an object")
+    if hashlib.sha256(_canonical(snapshot)).hexdigest() != result["proposed_payload_sha256"]:
+        raise DecisionMemoryError("proposed_payload_sha256 does not match proposed_snapshot")
     if "execution" in snapshot or snapshot.get("execution_authorized") is True or snapshot.get("order_submission_allowed") is True or snapshot.get("live_trading_enabled") is True:
         raise DecisionMemoryError("Decision revision cannot claim execution authority or execution")
     result["changed_fields"] = sorted(changed)
@@ -447,6 +449,9 @@ def record_decision_revision(
     parent = load_decision(root, validated["decision_id"], forecast_root=forecast_root)
     if parent["instrument"] != validated["instrument"]:
         raise DecisionMemoryError("Decision revision instrument differs from parent")
+    parent_digest = hashlib.sha256(_canonical(parent)).hexdigest()
+    if parent_digest != validated["previous_payload_sha256"]:
+        raise DecisionMemoryError("previous_payload_sha256 does not match immutable parent decision")
     return _write(
         Path(root) / "decision_revisions" / validated["decision_id"] / f"{validated['revision_id']}.json",
         validated,
@@ -470,6 +475,10 @@ def list_decision_revisions(root: str | Path, *, decision_id: str | None = None)
         parent_path = Path(root) / "decisions" / f"{payload['decision_id']}.json"
         if not parent_path.is_file():
             raise DecisionMemoryError(f"Decision revision parent is missing: {payload['decision_id']}")
+        parent = load_decision(root, payload["decision_id"])
+        parent_digest = hashlib.sha256(_canonical(parent)).hexdigest()
+        if parent_digest != payload["previous_payload_sha256"]:
+            raise DecisionMemoryError(f"Decision revision parent hash mismatch: {path}")
         revisions.append(payload)
     revisions.sort(key=lambda x: (x["revision_at"], x["decision_id"], x["revision_id"]))
     return revisions
