@@ -128,6 +128,7 @@ def test_selected_scenario_persists_point_in_time_market_reference():
         assert record["timeframe"]=="H1"
         assert record["reference_price"]==1.105
         assert record["reference_available_at"]=="2026-01-01T11:00:00Z"
+        assert record["reference_bar_time"]=="2026-01-01T10:00:00Z"
         assert record["regime"]=="TREND"
 
 
@@ -253,6 +254,7 @@ def test_no_trade_decision_uses_latest_causal_context_bar_as_reference():
         assert record["timeframe"]=="H1"
         assert record["reference_price"]==1.1010
         assert record["reference_available_at"]=="2026-01-01T11:00:00Z"
+        assert record["reference_bar_time"]=="2026-01-01T10:00:00Z"
         assert record["regime"]=="RANGE"
 
 
@@ -273,3 +275,39 @@ def test_decision_revision_conflict_does_not_change_original_parent_hash():
         assert hashlib.sha256(_canonical(saved)).hexdigest()==original_hash
         assert len(revisions)==1
         assert revisions[0]["previous_payload_sha256"]!=revisions[0]["proposed_payload_sha256"]
+
+
+def test_legacy_decision_load_validates_reference_without_rewriting_original_timestamp(tmp_path):
+    import hashlib,json
+    from market_intelligence.decision_memory import _canonical
+    assessment={"classification":"NO_TRADE","as_of":"2026-01-01T12:00:00Z","decision_id":"DEC-legacy-reference-1","instrument":"EURUSD","rationale":"Legacy record"}
+    scenario={"bundle_hash":"sb","candidates":[]}
+    context={"instrument":"EURUSD","bundle_hash":"ctx"}
+    evidence={"evidence_hash":"ev","conflicts":[]}
+    with TemporaryDirectory() as root:
+        record=persist_shadow_assessment(root,assessment,scenario_bundle=scenario,context=context,evidence=evidence)["record"]
+        legacy=dict(record)
+        legacy["reference_price"]=1.1
+        legacy["reference_available_at"]="2026-01-01T12:00:00+01:00"
+        legacy.pop("reference_bar_time",None)
+        # Simulate a historically stored payload that predates reference_bar_time.
+        from market_intelligence.decision_memory import record_decision
+        decision_path=record_decision(root,record)
+        envelope=json.loads(decision_path.read_text(encoding="utf-8"))
+        envelope["payload"]=legacy
+        envelope["payload_sha256"]=hashlib.sha256(_canonical(legacy)).hexdigest()
+        decision_path.write_text(_canonical(envelope).decode("utf-8"),encoding="utf-8")
+        from market_intelligence.decision_memory import load_decision
+        loaded=load_decision(root,legacy["decision_id"])
+        assert loaded["reference_available_at"]=="2026-01-01T12:00:00+01:00"
+        assert "reference_bar_time" not in loaded
+
+
+def test_new_reference_tuple_requires_bar_time_and_causal_order(tmp_path):
+    import pytest
+    from market_intelligence.decision_memory import DecisionMemoryError,record_decision
+    assessment={"classification":"NO_TRADE","as_of":"2026-01-01T12:00:00Z","decision_id":"DEC-reference-validation-1","instrument":"EURUSD","rationale":"Validation"}
+    result=persist_shadow_assessment(tmp_path,assessment,scenario_bundle={"bundle_hash":"sb","candidates":[]},context={"instrument":"EURUSD","bundle_hash":"ctx"},evidence={"evidence_hash":"ev","conflicts":[]})["record"]
+    partial=dict(result);partial["reference_price"]=1.1;partial["reference_available_at"]="2026-01-01T11:00:00Z"
+    with pytest.raises(DecisionMemoryError,match="bar time and availability together"):
+        record_decision(tmp_path,partial)
