@@ -27,7 +27,9 @@ def detect_duplicates(candidates):
         try:
             fingerprint=_hash(identity)
         except (TypeError,ValueError,OverflowError) as exc:
-            excluded.append({"index":index,"scenario_id":candidate.get("scenario_id"),
+            raw_id=candidate.get("scenario_id")
+            safe_id=raw_id if isinstance(raw_id,str) and raw_id else None
+            excluded.append({"index":index,"scenario_id":safe_id,
                              "reason":"NON_CANONICAL_FINGERPRINT_INPUT","error_type":type(exc).__name__})
             continue
         groups.setdefault(fingerprint,[]).append(candidate.get("scenario_id"))
