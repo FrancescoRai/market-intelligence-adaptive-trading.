@@ -262,6 +262,7 @@ def persist_shadow_assessment(
     # Capture only the reference observation demonstrably available by the decision cutoff.
     reference_price = assessment.get("reference_price")
     reference_available_at = assessment.get("reference_available_at")
+    reference_bar_time = assessment.get("reference_bar_time")
     reference_row = None
     reference_candidates = []
     if isinstance(selected_candidate, dict):
@@ -290,11 +291,12 @@ def persist_shadow_assessment(
         except (TypeError, ValueError, OverflowError):
             reference_candidates = []
     if reference_candidates:
-        reference_available_value, reference_price_value, reference_row = max(
+        reference_available_value, reference_bar_time_value, reference_price_value, reference_row = max(
             reference_candidates, key=lambda item: (item[0], item[1])
         )
         reference_price = reference_price_value
         reference_available_at = reference_available_value.isoformat().replace("+00:00", "Z")
+        reference_bar_time = reference_bar_time_value.isoformat().replace("+00:00", "Z")
     else:
         try:
             numeric_reference = float(reference_price)
@@ -349,6 +351,7 @@ def persist_shadow_assessment(
                 available, _, price, selected_row = max(candidates, key=lambda item: (item[0], item[1]))
                 reference_price = price
                 reference_available_at = available.isoformat().replace("+00:00", "Z")
+                reference_bar_time = bar_time.isoformat().replace("+00:00", "Z")
                 decision_timeframe = str(timeframe_key).upper()
                 decision_regime = selected_row.get("regime") or payload.get("latest_regime") or decision_regime
                 break
@@ -377,6 +380,7 @@ def persist_shadow_assessment(
         "timeframe": decision_timeframe,
         "reference_price": reference_price,
         "reference_available_at": reference_available_at,
+        "reference_bar_time": reference_bar_time,
         "regime": decision_regime,
         "actor": {"type": "SYSTEM", "id": "runtime-shadow-cycle"},
         "rationale": rationale,
