@@ -67,3 +67,16 @@ def test_global_context_rejects_observation_after_available_time(tmp_path):
  result=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
  assert result["domains"]["macro"]["count"]==0
  assert result["coverage"]["issues"][0]["reason"]=="OBSERVATION_TIME_ORDER_INVALID"
+
+
+def test_legacy_observation_without_explicit_id_gets_stable_derived_identity(tmp_path):
+    folder=tmp_path/"rates";folder.mkdir()
+    row={"source":"provider","observed_at":"2026-11-27T10:00:00Z","available_at":"2026-11-27T10:00:00Z","values":{"yield":4.1}}
+    (folder/"records.json").write_text(json.dumps({"observations":[row]}),encoding="utf-8")
+    first=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
+    second=build_global_market_context(tmp_path,as_of="2026-11-27T12:00:00Z")
+    record=first["domains"]["rates"]["records"][0]
+    assert record["observation_id"].startswith("derived_")
+    assert record["observation_id_status"]=="DERIVED_FROM_IMMUTABLE_SOURCE_ROW"
+    assert record["observation_id"]==second["domains"]["rates"]["records"][0]["observation_id"]
+    assert first["coverage"]["derived_identity_count"]==1
