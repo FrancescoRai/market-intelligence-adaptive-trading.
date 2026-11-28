@@ -458,7 +458,12 @@ def record_decision_revision(
     )
 
 
-def list_decision_revisions(root: str | Path, *, decision_id: str | None = None) -> list[dict]:
+def list_decision_revisions(
+    root: str | Path,
+    *,
+    decision_id: str | None = None,
+    forecast_root: str | Path | None = None,
+) -> list[dict]:
     base = Path(root) / "decision_revisions"
     if not base.exists():
         return []
@@ -475,7 +480,7 @@ def list_decision_revisions(root: str | Path, *, decision_id: str | None = None)
         parent_path = Path(root) / "decisions" / f"{payload['decision_id']}.json"
         if not parent_path.is_file():
             raise DecisionMemoryError(f"Decision revision parent is missing: {payload['decision_id']}")
-        parent = load_decision(root, payload["decision_id"])
+        parent = load_decision(root, payload["decision_id"], forecast_root=forecast_root)
         parent_digest = hashlib.sha256(_canonical(parent)).hexdigest()
         if parent_digest != payload["previous_payload_sha256"]:
             raise DecisionMemoryError(f"Decision revision parent hash mismatch: {path}")
