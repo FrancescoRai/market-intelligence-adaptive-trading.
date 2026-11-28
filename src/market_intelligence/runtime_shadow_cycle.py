@@ -440,7 +440,14 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
     ledger_gate="PASS" if ledger_status=="SYNTHESIZED" else "BLOCKED" if ledger_status=="MIXED" else ledger_status
     add("EVIDENCE_LEDGER",ledger_gate,detail=evidence_ledger.get("reason_codes",[]))
     forecast_ledger=forecast_ledger if isinstance(forecast_ledger,dict) else {"status":"NOT_CONFIGURED","records":[]}
-    persisted_forecast_records=forecast_ledger.get("records",[]) if isinstance(forecast_ledger.get("records"),list) else []
+    raw_forecast_records=forecast_ledger.get("records",[])
+    persisted_forecast_records=raw_forecast_records if isinstance(raw_forecast_records,list) else []
+    selected_forecast_record=next((record for record in persisted_forecast_records
+        if isinstance(record,dict) and record.get("scenario_id")==selected
+        and record.get("record_type")=="FORECAST"
+        and isinstance(record.get("forecast_id"),str) and record.get("forecast_id")
+        and record.get("timeframe")==next((row.get("timeframe") for row in scenario_rows if isinstance(row,dict) and row.get("scenario_id")==selected),None)
+    ),None)
     if forecasts is not None:
         forecast_items=forecasts.get("forecasts",forecasts.get("items",[]))
         forecast_count=forecasts.get("forecast_count",len(forecast_items) if isinstance(forecast_items,list) else None)
@@ -448,8 +455,8 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         add("FORECAST_OUTPUT","PASS" if total_forecast_count>0 else "INCOMPLETE",detail={"conditional_range_forecast_count":forecast_count,"persisted_forecast_record_count":len(persisted_forecast_records)})
     ledger_persist_status=forecast_ledger.get("status")
     if candidate_requested:
-        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "BLOCKED"
-        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=True,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"selected_scenario_id":selected,"scenario_specific_record_required":True,"rejected":forecast_ledger.get("rejected",[])})
+        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and selected_forecast_record else "BLOCKED"
+        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=True,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"selected_scenario_id":selected,"selected_scenario_record_found":selected_forecast_record is not None,"scenario_specific_record_required":True,"rejected":forecast_ledger.get("rejected",[])})
     else:
         ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "NOT_APPLICABLE" if ledger_persist_status in {"NOT_CONFIGURED","NOT_APPLICABLE"} else "INCOMPLETE"
         add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=False,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"rejected":forecast_ledger.get("rejected",[])})
