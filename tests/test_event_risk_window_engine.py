@@ -105,3 +105,13 @@ def test_event_without_instrument_scope_is_incomplete_not_globally_applied():
  assert result["status"]=="INCOMPLETE"
  assert "MISSING_OR_INVALID_INSTRUMENT_SCOPE" in [x["reason"] for x in result["excluded"]]
  assert result["events"]==[]
+
+
+def test_event_risk_exposes_causal_interval_boundaries_for_overlap_analysis():
+ cutoff="2026-11-27T12:00:00Z"
+ event={"event_id":"a","scheduled_at":"2026-11-27T12:15:00Z","impact":"HIGH","currencies":["EUR"],"source":"p","source_as_of":cutoff,"max_source_age_seconds":3600}
+ envelope={"source":"p","source_as_of":cutoff,"max_source_age_seconds":3600,"complete":True,"events":[event]}
+ result=evaluate_event_risk(envelope,as_of=cutoff,instrument="EURUSD")
+ row=result["events"][0]
+ assert row["window_start"]=="2026-11-27T11:45:00+00:00"
+ assert row["window_end"]=="2026-11-27T12:45:00+00:00"
