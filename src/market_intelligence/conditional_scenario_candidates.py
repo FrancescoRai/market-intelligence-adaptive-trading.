@@ -27,11 +27,14 @@ def build_conditional_scenario_candidates(context,*,as_of):
   if not causal:continue
   stamp,last=causal[-1];regime=last.get("regime","UNKNOWN");close=last.get("close")
   swings=[]
-  for s in data.get("confirmed_swings",[]):
+  for swing in data.get("confirmed_swings",[]):
+   if not isinstance(swing,dict):continue
    try:
-    dt=_utc(s["available_at"])
-    if dt<=cutoff:swings.append((dt,s))
-   except Exception:pass
+    available_at=_utc(swing.get("available_at") or swing.get("confirmed_at"))
+    pivot_time=_utc(swing.get("pivot_time") or swing.get("time"))
+    if pivot_time<=available_at<=cutoff:
+     swings.append((available_at,swing))
+   except (TypeError,ValueError,OverflowError):pass
   swings.sort(key=lambda x:x[0]);highs=[s for _,s in swings if s.get("event_type")=="SWING_HIGH"];lows=[s for _,s in swings if s.get("event_type")=="SWING_LOW"]
   def add(direction,kind,trigger,invalidation,ev):
    sign=1 if direction=="BULLISH" else -1 if direction=="BEARISH" else 0
@@ -55,5 +58,5 @@ def build_conditional_scenario_candidates(context,*,as_of):
   if lows:
    l=lows[-1];add("BEARISH","BREAKDOWN_CONFIRMATION",{"condition":"close_below","level":l.get("price")},({"condition":"close_above","level":highs[-1].get("price")} if highs else None),ev+[{"swing_low":l}])
   if regime in {"RANGE","COMPRESSION","TRANSITION","UNKNOWN"}:add("NEUTRAL","NO_DIRECTIONAL_CONFIRMATION",{"condition":"await_new_confirmed_evidence"},None,ev)
- result={"schema_version":"conditional-scenarios/0.1.0","as_of":cutoff.isoformat(),"instrument":instrument,"candidate_count":len(candidates),"candidates":candidates,"limitations":["Structural hypotheses require additional evidence and validation.","No probability, entry, target or trade decision is generated.","Feature observations require bar_time <= available_at <= cutoff.","Swing references are timestamped and cutoff-filtered.","No trading authorization."]}
+ result={"schema_version":"conditional-scenarios/0.1.0","as_of":cutoff.isoformat(),"instrument":instrument,"candidate_count":len(candidates),"candidates":candidates,"limitations":["Structural hypotheses require additional evidence and validation.","No probability, entry, target or trade decision is generated.","Feature observations require bar_time <= available_at <= cutoff.","Swing references require pivot_time <= confirmed/available_at <= cutoff.","No trading authorization."]}
  result["bundle_hash"]=_hash(result);return result
