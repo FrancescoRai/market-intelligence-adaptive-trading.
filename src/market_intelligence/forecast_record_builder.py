@@ -63,6 +63,8 @@ def draft_forecast_record(*, instrument, timeframe, model_version, scenario,
         if datetime.fromisoformat(available.replace("Z","+00:00"))<=datetime.fromisoformat(cutoff.replace("Z","+00:00")):
             refs.append({"evidence_id":evidence_id,"available_at":available})
             seen.add(evidence_id)
+    if not refs:
+        raise ValueError("forecast requires at least one cutoff-valid evidence reference")
     identity={"instrument":instrument.strip().upper(),"timeframe":timeframe.strip().upper(),"scenario":frozen_scenario,
       "cutoff":cutoff,"horizon_end":_utc(horizon_end_at),"model":model_version.strip(),
       "evaluation":evaluation}
