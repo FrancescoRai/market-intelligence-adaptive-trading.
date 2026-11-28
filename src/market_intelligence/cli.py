@@ -2348,7 +2348,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
     shadow.add_argument("--market-data-root", default=None, help="Override directory OHLC Parquet")
     shadow.add_argument("--output", default=None, help="Salva copia del report JSON")
-    shadow.add_argument("--event-calendar-json", default=None, help="Snapshot calendario verificato e point-in-time")
+    shadow.add_argument("--event-calendar-json", default=None, help="Envelope verificato con source, source_as_of, max_source_age_seconds, complete ed events")
     shadow.add_argument("--event-price-rows-json", default=None, help="Prezzi OHLC per lo studio eventi")
     shadow.add_argument("--portfolio-snapshot-json", default=None, help="Snapshot con observed_at, max_age_seconds, account_equity, positions e limits")
     shadow.add_argument("--portfolio-stress-json", default=None, help="Snapshot con observed_at, max_age_seconds, exposures e scenarios")
