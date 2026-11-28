@@ -112,3 +112,14 @@ def test_market_evidence_excludes_bar_after_its_source_availability():
  assert row["reference_price"]==1.1
  assert row["reference_bar_time"]=="2026-11-28T10:00:00Z"
  assert row["available_at"]=="2026-11-28T11:00:00Z"
+
+
+def test_market_evidence_excludes_swing_pivot_after_its_confirmation():
+ data=context()
+ data["timeframes"]["H1"]["confirmed_swings"]=[
+  {"event_type":"SWING_HIGH","price":1.0,"pivot_time":"2026-11-27T09:00:00Z","available_at":"2026-11-27T10:00:00Z"},
+  {"event_type":"SWING_HIGH","price":2.0,"pivot_time":"2026-11-27T11:30:00Z","available_at":"2026-11-27T11:00:00Z"},
+ ]
+ result=evaluate_market_evidence(data,as_of="2026-11-27T12:00:00Z")
+ row=next(item for item in result["timeframes"] if item["timeframe"]=="H1")
+ assert all(item.get("state")!="HIGHER_HIGH_HIGHER_LOW" for item in row["evidence"])
