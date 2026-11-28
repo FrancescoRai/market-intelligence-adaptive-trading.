@@ -4049,3 +4049,47 @@ Quantitative feature set expanded with trend/momentum/volatility measures (EMA d
 
 ## Handoff A375
 Volume-aware features expanded: volume z-score, OBV and rolling VWAP 20 / relative price distance, with zero-volume behavior tested in authored tests (UNRUN).
+
+
+---
+
+# Handoff A411 — 28 November 2026
+
+## Repository truth and current position
+- Source of truth: `FrancescoRai/market-intelligence-adaptive-trading.`, branch `main`.
+- The user referenced A387, but live `main` already contains A388–A410 (A410 is the repository-wide structural audit). This handoff supersedes the stale A375 handoff below.
+- Latest milestone note: `docs/411_DECISION_RESEARCH_RUNTIME_AND_CAUSAL_SOURCE_INTEGRITY.md`.
+- Read next: README, `docs/03_REGISTRO_AVANZAMENTO.md`, `docs/410_REPOSITORY_WIDE_ARCHITECTURE_AND_COMPLETION_AUDIT.md`, A411 note, and the canonical runtime modules named below.
+
+## Work delivered in A411
+- `decision_research_runtime.py` composes A396–A409 analytics (alternatives, duplicate detection, cross-timeframe consistency, stability, regime transitions, veto rollup, traceability, outcome feedback, revisions, abstention review, event overlaps, evidence degradation, research prioritization and feedback packet). Runtime calls it after admission/persistence gates and includes it in packet/local-agent perception. Strictly descriptive; it does not affect decisions or Risk Engine.
+- `decision_memory.py` has an append-only decision revision ledger; replay conflicts preserve parent and record proposal hashes/delta as new revision. Hashes verify against real parent and proposal; revision write performs read-back. Strict JSON parser rejects duplicate object keys and NaN.
+- New decision reference tuples require positive finite price plus timezone-aware `reference_bar_time` and `reference_available_at`, with `bar_time <= available_at <= information_cutoff <= decision_at`. Historical records lacking bar time remain readable without payload rewriting.
+- `NO_TRADE`/abstention memory now uses the latest causal available bar when present, preserving price/timeframe/regime and reference timestamp.
+- `conditional_scenario_candidates.py`, `market_evidence_engine.py`, and memory reference selection reject features where bar time follows source availability or availability follows cutoff. Swing observations require `pivot_time <= confirmed_at/available_at <= cutoff`; structure rejects naive timestamps and pivots after confirmation.
+- Base OHLC quality/continuity validators now reject timezone-naive timestamps, not only runtime preflight.
+- Event-risk rows expose interval boundaries; overlap detector retains upcoming overlapping windows, normalizes timezone offsets, and marks active overlaps. It remains reporting-only.
+- Scenario duplicate fingerprint generation safely reports malformed/non-finite rows instead of crashing research telemetry.
+
+## Important files
+- `src/market_intelligence/runtime_shadow_cycle.py` — canonical cycle, packet schema `runtime-shadow-cycle/0.5.0`, A396–A409 composer call.
+- `src/market_intelligence/decision_research_runtime.py` — research telemetry composition.
+- `src/market_intelligence/decision_memory.py` and `runtime_decision_memory_bridge.py` — immutable decisions and revision history.
+- `src/market_intelligence/conditional_scenario_candidates.py`, `market_evidence_engine.py`, `structure.py`, `quality.py` — causal source-time and structure.
+- `src/market_intelligence/event_risk_window_engine.py`, `event_overlap_detector.py` — event calendar/overlap intervals.
+
+## Mandatory constraints
+- Do NOT execute pytest or test suites until the user performs the PC-validation phase.
+- Do not claim compilation, test, Windows runtime, local Ollama, MT5, feed/provider, replay or sustained paper acceptance without actual execution evidence.
+- Live trading, order submission and execution authorization remain disabled.
+- Keep work implementation-first; do not generate another audit-only milestone or micro-module unless required to close an existing runtime contract.
+
+## Next implementation program — start immediately
+1. Review A411 source changes as a static code review; fix any integration/type/fixture mismatch without running tests.
+2. Close the remaining end-to-end feedback lifecycle: outcome attribution for all decision types/horizons, immutable linkage, maturity and reconciliation; ensure no market move is described as P&L or missed profit.
+3. Consolidate offline intelligence and canonical shadow context so macro/global domains, local research knowledge and provider snapshots enter one lineage-aware evidence packet.
+4. Complete runtime recovery/replay/lease/ledger reconciliation and report final state consistently; ensure persistence/readback failures fail closed.
+5. Improve source-registry/provider adapters and evidence provenance; do not invent feed data or provider freshness limits.
+6. Build a single Windows PC-validation runbook (compile/import, CLI help, offline fixture cycle, tests, MT5 read-only, local Ollama, replay, sustained shadow/paper); wait for actual PC-run evidence before marking validation.
+
+Do not ask the user to repeat known constraints. Continue coding from the live branch and update this handoff only after a substantive implementation tranche.
