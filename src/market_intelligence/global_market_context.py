@@ -57,13 +57,15 @@ def load_domain_snapshots(root:Path,as_of:str):
                         issues.append({"domain":domain,"file":path.name,"index":index,"reason":"OBSERVATION_NOT_OBJECT"})
                         continue
                     identity=item.get("observation_id")
-                    source=item.get("source")
+                    identity_status="EXPLICIT"
                     if not isinstance(identity,str) or not identity.strip():
-                        issues.append({"domain":domain,"file":path.name,"index":index,"reason":"MISSING_OBSERVATION_ID"})
-                        continue
+                        identity_payload={"domain":domain,"file":path.name,"index":index,"record":item}
+                        identity="derived_"+_hash(identity_payload)[:24]
+                        identity_status="DERIVED_FROM_IMMUTABLE_SOURCE_ROW"
                     if identity in seen_ids:
                         issues.append({"domain":domain,"file":path.name,"index":index,"observation_id":identity,"reason":"DUPLICATE_OBSERVATION_ID"})
                         continue
+                    source=item.get("source")
                     if not isinstance(source,str) or not source.strip():
                         issues.append({"domain":domain,"file":path.name,"index":index,"observation_id":identity,"reason":"MISSING_SOURCE"})
                         continue
@@ -102,7 +104,7 @@ def load_domain_snapshots(root:Path,as_of:str):
                         age=(cutoff-available).total_seconds()
                         freshness_status="FRESH" if age<=float(max_age) else "STALE"
                     records.append({
-                        "observation_id":identity,"source":source.strip(),
+                        "observation_id":identity,"observation_id_status":identity_status,"source":source.strip(),
                         "observed_at":observed.isoformat(),"available_at":available.isoformat(),
                         "age_seconds":(cutoff-available).total_seconds(),
                         "freshness_status":freshness_status,"max_age_seconds":max_age,
@@ -120,6 +122,7 @@ def load_domain_snapshots(root:Path,as_of:str):
             "stale_count":sum(1 for row in records if row["freshness_status"]=="STALE"),
             "freshness_unassessed_count":sum(1 for row in records if row["freshness_status"]=="FRESHNESS_UNASSESSED"),
             "provenance_fallback_count":sum(1 for row in records if row["provenance_status"]!="EXPLICIT"),
+            "derived_identity_count":sum(1 for row in records if row["observation_id_status"]!="EXPLICIT"),
         }
     total=sum(x["count"] for x in domains.values())
     payload={
@@ -133,6 +136,7 @@ def load_domain_snapshots(root:Path,as_of:str):
             "stale_observation_count":sum(x["stale_count"] for x in domains.values()),
             "freshness_unassessed_count":sum(x["freshness_unassessed_count"] for x in domains.values()),
             "provenance_fallback_count":sum(x["provenance_fallback_count"] for x in domains.values()),
+            "derived_identity_count":sum(x["derived_identity_count"] for x in domains.values()),
         },
         "status":"AVAILABLE" if total else "INSUFFICIENT_DATA",
         "limitations":[
