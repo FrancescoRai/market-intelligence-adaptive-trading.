@@ -57,3 +57,13 @@ def test_structure_rejects_naive_bar_and_swing_timestamps():
     swings=pd.DataFrame([{"pivot_time":"2026-01-01T00:00:00Z","confirmed_at":"2026-01-01T00:15:00Z","event_type":"SWING_HIGH","price":10}])
     with pytest.raises(ValueError,match="timezone-aware"):
         detect_structure_breaks(bars,swings)
+
+
+def test_structure_primitives_handle_empty_inputs_with_stable_schema():
+    empty_swings=pd.DataFrame()
+    classified=classify_swings(empty_swings)
+    assert classified.empty
+    assert "structure_label" in classified.columns
+    events=detect_structure_breaks(pd.DataFrame(),empty_swings)
+    assert events.empty
+    assert events.columns.tolist()==["event_time","level_pivot_time","level_price","event_type","structure_event","prior_trend","resulting_trend"]
