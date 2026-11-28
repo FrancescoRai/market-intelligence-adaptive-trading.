@@ -446,13 +446,13 @@ def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review
         forecast_count=forecasts.get("forecast_count",len(forecast_items) if isinstance(forecast_items,list) else None)
         total_forecast_count=(forecast_count if isinstance(forecast_count,int) and not isinstance(forecast_count,bool) else 0)+len(persisted_forecast_records)
         add("FORECAST_OUTPUT","PASS" if total_forecast_count>0 else "INCOMPLETE",detail={"conditional_range_forecast_count":forecast_count,"persisted_forecast_record_count":len(persisted_forecast_records)})
-    ledger_configured=forecast_ledger.get("status") not in {"NOT_CONFIGURED","NOT_APPLICABLE"}
-    if ledger_configured:
-        ledger_persist_status=forecast_ledger.get("status")
-        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "BLOCKED" if ledger_persist_status=="BLOCKED" else "INCOMPLETE"
-        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=candidate_requested,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"rejected":forecast_ledger.get("rejected",[])})
+    ledger_persist_status=forecast_ledger.get("status")
+    if candidate_requested:
+        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "BLOCKED"
+        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=True,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"selected_scenario_id":selected,"scenario_specific_record_required":True,"rejected":forecast_ledger.get("rejected",[])})
     else:
-        add("FORECAST_LEDGER_PERSISTENCE","NOT_APPLICABLE",required=False,detail={"status":forecast_ledger.get("status")})
+        ledger_gate_status="PASS" if ledger_persist_status=="PERSISTED_AND_READ_BACK" and persisted_forecast_records else "NOT_APPLICABLE" if ledger_persist_status in {"NOT_CONFIGURED","NOT_APPLICABLE"} else "INCOMPLETE"
+        add("FORECAST_LEDGER_PERSISTENCE",ledger_gate_status,required=False,detail={"status":ledger_persist_status,"record_count":len(persisted_forecast_records),"rejected":forecast_ledger.get("rejected",[])})
     if decision_memory is not None:
         memory_status=decision_memory.get("status")
         memory_gate_status="PASS" if memory_status in {"RECORDED_AND_READ_BACK","RECORDED"} else "BLOCKED" if memory_status=="IMMUTABLE_RECORD_CONFLICT" else "INCOMPLETE"
