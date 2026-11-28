@@ -61,7 +61,7 @@ def test_agent_bundle_preserves_source_methodology_and_decision_gate_context():
     assert result["cycle_gate_summary"]==runtime_packet["cycle_gate_summary"]
     assert result["decision_memory"]==runtime_packet["decision_memory"]
     assert result["market_decision"]==runtime_packet["market_decision_assessment"]
-    assert result["schema_version"]=="local-agent-perception/0.7.0"
+    assert result["schema_version"]=="local-agent-perception/0.8.0"
     assert result["execution_authorized"] is False
 
 
@@ -79,3 +79,11 @@ def test_local_agent_receives_forecast_ledger_status():
  packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","forecast_ledger":{"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_123"}]}}
  result=build_local_agent_perception(runtime_packet=packet)
  assert result["forecast_ledger"]["status"]=="PERSISTED_AND_READ_BACK"
+
+
+def test_local_agent_receives_integrated_decision_research_telemetry():
+    telemetry={"decision_revision_history":{"records":[{"revision_id":"REV-1"}]},"abstention_review":{"abstention_count":2},"event_overlap_analysis":{"overlap_count":1},"research_issue_prioritization":{"items":[{"issue_id":"GATE:PORTFOLIO_RISK"}]}}
+    result=build_local_agent_perception(runtime_packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","research_telemetry":telemetry})
+    assert result["research_telemetry"]==telemetry
+    assert result["schema_version"]=="local-agent-perception/0.8.0"
+    assert result["execution_authorized"] is False
