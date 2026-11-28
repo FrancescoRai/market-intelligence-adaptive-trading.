@@ -493,10 +493,17 @@ def record_decision_revision(
     parent_digest = hashlib.sha256(_canonical(parent)).hexdigest()
     if parent_digest != validated["previous_payload_sha256"]:
         raise DecisionMemoryError("previous_payload_sha256 does not match immutable parent decision")
-    return _write(
+    path = _write(
         Path(root) / "decision_revisions" / validated["decision_id"] / f"{validated['revision_id']}.json",
         validated,
     )
+    # Verify the durable envelope and its payload digest after persistence.
+    stored = _read(path)
+    if _canonical(stored) != _canonical(validated):
+        raise DecisionMemoryError("Decision revision read-back differs from persisted payload")
+    if validate_decision_revision(stored) != stored:
+        raise DecisionMemoryError("Decision revision read-back is not normalized")
+    return path
 
 
 def list_decision_revisions(
