@@ -105,7 +105,14 @@ def test_replay_does_not_overwrite_prior_immutable_decision_when_risk_changes():
         assert first["record"]["decision_type"]=="DEFER"
         assert first["record"]["risk_assessment"]["status"]=="BLOCKED"
         assert changed["status"]=="IMMUTABLE_RECORD_CONFLICT"
+        assert changed["revision_status"]=="RECORDED_AND_READ_BACK"
+        assert changed["revision_id"].startswith("REV-")
         assert changed["current_risk_review_persisted"] is False
+        from market_intelligence.decision_memory import list_decision_revisions
+        revisions=list_decision_revisions(root)
+        assert len(revisions)==1
+        assert revisions[0]["decision_id"]=="DEC-immutable-risk-1"
+        assert revisions[0]["proposed_snapshot"]["risk_assessment"]["status"]=="BLOCKED"
         assert changed["record"]["risk_assessment"]["status"]=="NOT_ASSESSED"
 
 
@@ -229,3 +236,39 @@ def test_decision_memory_links_only_persisted_forecast_ledger_records(tmp_path):
         saved=result["record"]
         assert saved["forecast_refs"]==[{"forecast_id":record["forecast_id"],"timeframe":"H1","scenario_id":"SC-ledger"}]
         assert saved["decision_type"]=="DEFER"
+
+
+def test_no_trade_decision_uses_latest_causal_context_bar_as_reference():
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"NO_TRADE","as_of":cutoff,"decision_id":"DEC-no-trade-reference-1","instrument":"EURUSD","direction":"NEUTRAL","rationale":"No directional edge"}
+    context={"instrument":"EURUSD","bundle_hash":"ctx","timeframes":{"H1":{"latest_regime":"RANGE","features":[
+        {"time":"2026-01-01T09:00:00Z","available_at":"2026-01-01T10:00:00Z","close":1.1000,"regime":"RANGE"},
+        {"time":"2026-01-01T10:00:00Z","available_at":"2026-01-01T11:00:00Z","close":1.1010,"regime":"RANGE"},
+        {"time":"2026-01-01T12:00:00Z","available_at":"2026-01-01T13:00:00Z","close":1.1990,"regime":"TREND"},
+    ]}}}
+    with TemporaryDirectory() as root:
+        result=persist_shadow_assessment(root,assessment,scenario_bundle={"bundle_hash":"sb","candidates":[]},context=context,evidence={"evidence_hash":"ev","conflicts":[]})
+        record=result["record"]
+        assert record["decision_type"]=="NO_TRADE"
+        assert record["timeframe"]=="H1"
+        assert record["reference_price"]==1.1010
+        assert record["reference_available_at"]=="2026-01-01T11:00:00Z"
+        assert record["regime"]=="RANGE"
+
+
+def test_decision_revision_conflict_does_not_change_original_parent_hash():
+    from market_intelligence.decision_memory import load_decision,list_decision_revisions
+    cutoff="2026-01-01T12:00:00Z"
+    assessment={"classification":"NO_TRADE","as_of":cutoff,"decision_id":"DEC-revision-parent-hash-1","instrument":"EURUSD","rationale":"original"}
+    common={"scenario_bundle":{"bundle_hash":"sb","candidates":[]},"context":{"instrument":"EURUSD","bundle_hash":"ctx"},"evidence":{"evidence_hash":"ev","conflicts":[]}}
+    with TemporaryDirectory() as root:
+        original=persist_shadow_assessment(root,assessment,**common)
+        original_hash=original["record"]["payload_sha256"]
+        changed=dict(assessment);changed["rationale"]="new replay observation"
+        revised=persist_shadow_assessment(root,changed,**common)
+        saved=load_decision(root,assessment["decision_id"])
+        revisions=list_decision_revisions(root,decision_id=assessment["decision_id"])
+        assert revised["status"]=="IMMUTABLE_RECORD_CONFLICT"
+        assert saved["payload_sha256"]==original_hash
+        assert len(revisions)==1
+        assert revisions[0]["previous_payload_sha256"]!=revisions[0]["proposed_payload_sha256"]
