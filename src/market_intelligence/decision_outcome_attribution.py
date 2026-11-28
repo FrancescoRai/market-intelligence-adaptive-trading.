@@ -108,6 +108,7 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
         if not rows:
             skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_EMPTY"})
             continue
+        by_timestamp = {}
         for row in rows:
             if not isinstance(row, dict):
                 continue
@@ -117,8 +118,19 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
                 continue
             close = _finite(row.get("close"))
             if close is not None and close > 0:
-                normalized_bars.append((bar_open, close))
+                by_timestamp.setdefault(bar_open, []).append(close)
+        duplicate_timestamps = [stamp for stamp, values in by_timestamp.items() if len(values) > 1]
+        for bar_open, values in by_timestamp.items():
+            if len(values) != 1:
+                continue
+            normalized_bars.append((bar_open, values[0]))
         normalized_bars.sort(key=lambda item: item[0])
+        if duplicate_timestamps:
+            skipped.append({
+                "decision_id": decision_id,
+                "reason": "DUPLICATE_BAR_TIMESTAMPS_EXCLUDED",
+                "duplicate_timestamp_count": len(duplicate_timestamps),
+            })
 
         # OHLC timestamps identify bar opens. A close becomes observable only
         # at the next bar open; a bar must also start at/after the decision.
