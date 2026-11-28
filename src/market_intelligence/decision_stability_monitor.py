@@ -1,14 +1,44 @@
-"""Descriptive stability/conflict monitor for chronologically ordered decision snapshots."""
+"""Timezone-aware descriptive stability/conflict monitor for decision snapshots."""
+from datetime import datetime, timezone
 import hashlib,json
-SCHEMA="decision-stability-monitor/0.1.0"
-def _hash(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+SCHEMA="decision-stability-monitor/0.2.0"
+
+
+def _utc(value):
+    if not isinstance(value,str) or not value.strip(): raise ValueError("timezone-aware timestamp required")
+    dt=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if dt.tzinfo is None or dt.utcoffset() is None: raise ValueError("timezone-aware timestamp required")
+    return dt.astimezone(timezone.utc)
+
+
+def _hash(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+
 def monitor_decision_stability(records,*,as_of,window=5):
- causal=[r for r in records or [] if isinstance(r,dict) and str(r.get("as_of",""))<=str(as_of)]
- causal.sort(key=lambda r:str(r.get("as_of","")))
- w=max(1,int(window));rows=[]
- for i,r in enumerate(causal):
-  subset=causal[max(0,i-w+1):i+1]; dirs=[x.get("directional_bias") for x in subset if x.get("directional_bias") in {"BULLISH","BEARISH"}]
-  counts={d:dirs.count(d) for d in ("BULLISH","BEARISH")}
-  rows.append({"decision_id":r.get("decision_id"),"as_of":r.get("as_of"),"window_size":len(subset),"directional_observations":len(dirs),"bullish_count":counts["BULLISH"],"bearish_count":counts["BEARISH"],"directional_flip":bool(len(dirs)>1 and dirs[-1]!=dirs[-2]),"conflict_ratio":min(counts.values())/len(dirs) if dirs else None})
- p={"schema_version":SCHEMA,"as_of":as_of,"window":w,"records":rows,"interpretation":"DESCRIPTIVE_STABILITY_ONLY","execution_authorized":False}
- p["monitor_hash"]=_hash(p);return p
+    cutoff=_utc(as_of)
+    if isinstance(window,bool) or not isinstance(window,int) or window<1:
+        raise ValueError("window must be a positive integer")
+    causal=[];skipped=[]
+    for row in records or []:
+        if not isinstance(row,dict): continue
+        try: stamp=_utc(row.get("as_of") or row.get("decision_at"))
+        except (TypeError,ValueError):
+            skipped.append({"decision_id":row.get("decision_id"),"reason":"INVALID_TIMESTAMP"});continue
+        if stamp<=cutoff: causal.append((stamp,row))
+        else: skipped.append({"decision_id":row.get("decision_id"),"reason":"AFTER_CUTOFF"})
+    causal.sort(key=lambda item:(item[0],str(item[1].get("decision_id",""))))
+    rows=[]
+    for i,(stamp,row) in enumerate(causal):
+        subset=causal[max(0,i-window+1):i+1]
+        directions=[(x.get("directional_bias") or x.get("direction")) for _,x in subset]
+        directions=[d for d in directions if d in {"BULLISH","BEARISH"}]
+        bullish=directions.count("BULLISH");bearish=directions.count("BEARISH")
+        rows.append({"decision_id":row.get("decision_id"),"as_of":stamp.isoformat(),"window_size":len(subset),
+            "directional_observations":len(directions),"bullish_count":bullish,"bearish_count":bearish,
+            "directional_flip":bool(len(directions)>1 and directions[-1]!=directions[-2]),
+            "conflict_ratio":min(bullish,bearish)/len(directions) if directions else None})
+    payload={"schema_version":SCHEMA,"as_of":cutoff.isoformat(),"window":window,"records":rows,"skipped":skipped,
+        "interpretation":"DESCRIPTIVE_STABILITY_ONLY","execution_authorized":False,
+        "order_submission_allowed":False,"live_trading_enabled":False}
+    payload["monitor_hash"]=_hash(payload);return payload
