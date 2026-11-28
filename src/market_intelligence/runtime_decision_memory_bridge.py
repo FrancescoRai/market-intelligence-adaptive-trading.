@@ -298,8 +298,48 @@ def persist_shadow_assessment(
         except (TypeError, ValueError, OverflowError):
             reference_price = None
             reference_available_at = None
-    decision_timeframe = selected_candidate.get("timeframe") if isinstance(selected_candidate, dict) else None
-    decision_regime = selected_candidate.get("regime") if isinstance(selected_candidate, dict) else None
+    decision_timeframe = selected_candidate.get("timeframe") if isinstance(selected_candidate, dict) else assessment.get("market_reference_timeframe")
+    decision_regime = selected_candidate.get("regime") if isinstance(selected_candidate, dict) else assessment.get("market_reference_regime")
+    # Abstentions and decisions without a selected scenario still need a
+    # causal price/timeframe anchor for retrospective market observation.
+    if reference_price is None or reference_available_at is None:
+        timeframe_contexts = context.get("timeframes", {}) if isinstance(context.get("timeframes"), dict) else {}
+        resolution_order = {"M1": 1, "M5": 2, "M15": 3, "M30": 4, "H1": 5, "H4": 6, "D1": 7, "W1": 8, "MN1": 9}
+        requested = decision_timeframe if isinstance(decision_timeframe, str) and decision_timeframe in timeframe_contexts else None
+        ordered_timeframes = ([requested] if requested else []) + [
+            tf for tf in sorted(timeframe_contexts, key=lambda value: (resolution_order.get(str(value).upper(), 99), str(value)))
+            if tf != requested
+        ]
+        cutoff_for_context = datetime.fromisoformat(cutoff.replace("Z", "+00:00")).astimezone(timezone.utc)
+        for timeframe_key in ordered_timeframes:
+            payload = timeframe_contexts.get(timeframe_key)
+            rows = payload.get("features", []) if isinstance(payload, dict) else []
+            candidates = []
+            for row in rows if isinstance(rows, list) else []:
+                if not isinstance(row, dict):
+                    continue
+                try:
+                    price = float(row.get("close"))
+                    available = datetime.fromisoformat(str(row.get("available_at") or row.get("feature_available_at")).replace("Z", "+00:00"))
+                    bar_time = datetime.fromisoformat(str(row.get("time")).replace("Z", "+00:00"))
+                    if (not math.isfinite(price) or price <= 0
+                            or available.tzinfo is None or available.utcoffset() is None
+                            or bar_time.tzinfo is None or bar_time.utcoffset() is None):
+                        continue
+                    available = available.astimezone(timezone.utc)
+                    bar_time = bar_time.astimezone(timezone.utc)
+                    if bar_time > available or available > cutoff_for_context:
+                        continue
+                    candidates.append((available, bar_time, price, row))
+                except (TypeError, ValueError, OverflowError):
+                    continue
+            if candidates:
+                available, _, price, selected_row = max(candidates, key=lambda item: (item[0], item[1]))
+                reference_price = price
+                reference_available_at = available.isoformat().replace("+00:00", "Z")
+                decision_timeframe = str(timeframe_key).upper()
+                decision_regime = selected_row.get("regime") or payload.get("latest_regime") or decision_regime
+                break
 
     rationale = assessment.get("rationale") or "Runtime shadow assessment persisted."
     admission = assessment.get("admission_assessment", {})
