@@ -97,8 +97,9 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
             continue
         currencies=event.get("currencies")
         affected_assets=event.get("affected_assets")
-        scope_values=currencies if currencies is not None else affected_assets
-        scope_type="CURRENCY" if currencies is not None else "ASSET"
+        use_currency_scope=isinstance(currencies,(list,tuple)) and bool(currencies)
+        scope_values=currencies if use_currency_scope else affected_assets
+        scope_type="CURRENCY" if use_currency_scope else "ASSET"
         if instrument:
             if not isinstance(scope_values,(list,tuple)) or not scope_values or any(not isinstance(item,str) or not item.strip() for item in scope_values):
                 excluded.append({"index":index,"event_id":event_id,"reason":"MISSING_OR_INVALID_INSTRUMENT_SCOPE"})
