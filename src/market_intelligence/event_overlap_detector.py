@@ -55,11 +55,8 @@ def detect_event_overlaps(events,*,as_of=None):
                 excluded.append({"index":index,"event_id":event.get("event_id"),"reason":"SCHEDULE_OUTSIDE_WINDOW"});continue
         else:
             scheduled_key=None
-        if cutoff is not None:
-            if start_key[0]!=1:
-                excluded.append({"index":index,"event_id":event.get("event_id"),"reason":"TIME_ONLY_INTERVAL_NOT_CUTOFF_SAFE"});continue
-            if start_key[1]>cutoff[1]:
-                excluded.append({"index":index,"event_id":event.get("event_id"),"reason":"WINDOW_AFTER_CUTOFF"});continue
+        if cutoff is not None and start_key[0]!=1:
+            excluded.append({"index":index,"event_id":event.get("event_id"),"reason":"TIME_ONLY_INTERVAL_NOT_CUTOFF_SAFE"});continue
         rows.append({"event_id":event.get("event_id"),"start":start,"end":end,
                      "start_key":start_key,"end_key":end_key,"scheduled_at":scheduled,
                      "impact":event.get("impact"),"scope_type":event.get("scope_type"),
@@ -79,6 +76,9 @@ def detect_event_overlaps(events,*,as_of=None):
                     "overlap_start":max(left["start_key"],right["start_key"])[1].isoformat() if left["start_key"][0]==1 else None,
                     "overlap_end":min(left["end_key"],right["end_key"])[1].isoformat() if left["start_key"][0]==1 else None,
                     "impact_a":left["impact"],"impact_b":right["impact"],
+                    "currently_active":bool(cutoff is not None and
+                        max(left["start_key"],right["start_key"])<=cutoff and
+                        min(left["end_key"],right["end_key"])>cutoff),
                 })
     payload={"schema_version":SCHEMA,"as_of":as_of,"event_count":len(rows),
         "overlap_count":len(overlaps),"overlaps":overlaps,"excluded":excluded,
