@@ -106,6 +106,7 @@ def _candidate_gate_data():
  data["scenario_lifecycle"]=[{"scenario_id":"S1","status":"AWAITING_TRIGGER"}]
  data["forecasts"]={"forecast_count":1,"forecasts":[{"forecast_id":"F1"}]}
  data["scenario_forecast_linkage"]={"links":[{"scenario_id":"S1","association_count":1,"status":"LINKED"}]}
+ data["forecast_ledger"]={"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_S1","scenario_id":"S1","timeframe":"H1","record_type":"FORECAST"}]}
  return data
 
 
@@ -172,11 +173,12 @@ def test_configured_forecast_ledger_requires_successful_immutable_readback_for_c
  assert _aggregate_cycle_gates(**data)["status"]=="REVIEW_ONLY_READY"
 
 
-def test_unconfigured_forecast_ledger_is_explicitly_nonmandatory():
+def test_unconfigured_forecast_ledger_blocks_candidate_admission():
  data=_candidate_gate_data()
  data["forecast_ledger"]={"status":"NOT_CONFIGURED","records":[]}
  result=_aggregate_cycle_gates(**data)
- assert result["status"]=="REVIEW_ONLY_READY"
+ assert result["status"]=="BLOCKED"
+ assert "FORECAST_LEDGER_PERSISTENCE" in result["blockers"]
  gate=next(item for item in result["gates"] if item["gate"]=="FORECAST_LEDGER_PERSISTENCE")
- assert gate["required"] is False
- assert gate["status"]=="NOT_APPLICABLE"
+ assert gate["required"] is True
+ assert gate["status"]=="BLOCKED"
