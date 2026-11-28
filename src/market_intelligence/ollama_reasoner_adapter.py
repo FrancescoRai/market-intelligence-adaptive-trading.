@@ -35,7 +35,7 @@ def _validate_loopback_endpoint(endpoint):
     parsed=urlparse(endpoint)
     if parsed.scheme!="http" or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("local reasoner endpoint must be plain HTTP loopback without credentials/query/fragment")
-    if parsed.hostname not in ("127.0.0.1","::1","localhost"):
+    if parsed.hostname not in ("127.0.0.1","::1"):
         raise ValueError("local reasoner endpoint must be loopback")
     if parsed.path!="/api/generate":
         raise ValueError("local reasoner endpoint path must be /api/generate")
