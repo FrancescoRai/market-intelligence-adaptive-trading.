@@ -109,5 +109,6 @@ def test_market_evidence_excludes_bar_after_its_source_availability():
  ]}}}
  result=evaluate_market_evidence(context,as_of="2026-11-28T12:00:00Z")
  row=next(x for x in result["timeframes"] if x["timeframe"]=="H1")
- assert row["close"]==1.1
+ assert row["reference_price"]==1.1
+ assert row["reference_bar_time"]=="2026-11-28T10:00:00Z"
  assert row["available_at"]=="2026-11-28T11:00:00Z"
