@@ -57,12 +57,20 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         features = payload.get("features") or []
         causal=[]
         for candidate in features:
+            if not isinstance(candidate,dict):
+                continue
             available=candidate.get("available_at") or candidate.get("feature_available_at")
-            if available:
+            bar_time=candidate.get("time") or candidate.get("bar_time")
+            if available and bar_time:
                 try:
-                    if _utc(available)<=cutoff:causal.append(candidate)
-                except Exception:continue
-        causal.sort(key=lambda x:_utc(x.get("available_at") or x.get("feature_available_at")))
+                    available_at=_utc(available)
+                    observed_bar_time=_utc(bar_time)
+                    if observed_bar_time<=available_at<=cutoff:
+                        causal.append(candidate)
+                except (TypeError,ValueError,OverflowError):
+                    continue
+        causal.sort(key=lambda x:(_utc(x.get("available_at") or x.get("feature_available_at")),
+                                  _utc(x.get("time") or x.get("bar_time"))))
         if not causal:
             per_tf.append({"timeframe": tf, "status": "MISSING_CAUSAL_FEATURES", "score": 0.0, "weight": TIMEFRAME_WEIGHT.get(tf, 1.0)})
             blockers.append("NO_CAUSAL_FEATURES:"+tf)
