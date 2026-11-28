@@ -127,9 +127,15 @@ def validate_decision(record: dict, *, require_reference_bar_time: bool = False)
                 raise DecisionMemoryError("reference_price must be a finite positive number") from exc
             if not math.isfinite(price_value) or price_value<=0:
                 raise DecisionMemoryError("reference_price must be a finite positive number")
-            result["reference_price"]=price_value
-        available_at=_timestamp(result["reference_available_at"],"reference_available_at") if result.get("reference_available_at") is not None else None
-        bar_time=_timestamp(result["reference_bar_time"],"reference_bar_time") if result.get("reference_bar_time") is not None else None
+            if require_reference_bar_time:
+                result["reference_price"]=price_value
+
+        available_at=None
+        bar_time=None
+        if result.get("reference_available_at") is not None:
+            available_at=_timestamp(result["reference_available_at"],"reference_available_at")
+        if result.get("reference_bar_time") is not None:
+            bar_time=_timestamp(result["reference_bar_time"],"reference_bar_time")
         cutoff_time=datetime.fromisoformat(result["information_cutoff"].replace("Z","+00:00"))
         decision_time=datetime.fromisoformat(result["decision_at"].replace("Z","+00:00"))
         if available_at is not None:
@@ -140,10 +146,10 @@ def validate_decision(record: dict, *, require_reference_bar_time: bool = False)
             bar_datetime=datetime.fromisoformat(bar_time.replace("Z","+00:00"))
             if available_at is None or bar_datetime>datetime.fromisoformat(available_at.replace("Z","+00:00")):
                 raise DecisionMemoryError("reference_bar_time cannot follow reference availability")
-        # Do not synthesize missing bar timestamps when reading legacy records.
-        if available_at is not None:
+        # New records are normalized to UTC. Historical records are validated
+        # without rewriting their original timestamp strings or payload hashes.
+        if require_reference_bar_time:
             result["reference_available_at"]=available_at
-        if bar_time is not None:
             result["reference_bar_time"]=bar_time
     decision_type = result.get("decision_type")
     if not isinstance(decision_type, str) or decision_type not in _DECISION_TYPES:
