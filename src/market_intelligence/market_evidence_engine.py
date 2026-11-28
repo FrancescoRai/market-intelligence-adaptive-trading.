@@ -209,6 +209,7 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         weight = TIMEFRAME_WEIGHT.get(tf, 1.0)
         per_tf.append({"timeframe": tf, "status": "AVAILABLE", "regime": regime,
                        "directional_efficiency": eff, "score": score, "weight": weight, "factor_conflict": factor_conflict,
+                       "reference_price": close, "reference_bar_time": row.get("time"),
                        "available_at": available, "evidence": evidence})
         net += score * weight
         total_weight += weight
