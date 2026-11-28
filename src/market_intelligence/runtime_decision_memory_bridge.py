@@ -301,14 +301,21 @@ def persist_shadow_assessment(
         try:
             numeric_reference = float(reference_price)
             available_value = datetime.fromisoformat(str(reference_available_at).replace("Z", "+00:00"))
+            bar_time_value = datetime.fromisoformat(str(reference_bar_time).replace("Z", "+00:00"))
             cutoff_value = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
             if (not math.isfinite(numeric_reference) or numeric_reference <= 0
-                    or available_value.tzinfo is None or cutoff_value.tzinfo is None
+                    or available_value.tzinfo is None or available_value.utcoffset() is None
+                    or bar_time_value.tzinfo is None or bar_time_value.utcoffset() is None
+                    or cutoff_value.tzinfo is None or cutoff_value.utcoffset() is None
+                    or bar_time_value.astimezone(timezone.utc) > available_value.astimezone(timezone.utc)
                     or available_value.astimezone(timezone.utc) > cutoff_value.astimezone(timezone.utc)):
                 reference_price = None
                 reference_available_at = None
+                reference_bar_time = None
             else:
                 reference_price = numeric_reference
+                reference_available_at = available_value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+                reference_bar_time = bar_time_value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
         except (TypeError, ValueError, OverflowError):
             reference_price = None
             reference_available_at = None
