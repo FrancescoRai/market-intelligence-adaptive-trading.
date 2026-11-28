@@ -110,12 +110,16 @@ def evaluate_market_evidence(context: dict, thesis: dict | None = None,
         swings = payload.get("confirmed_swings") or []
         visible = []
         for swing in swings:
-            try:
-                if swing.get("available_at") and _utc(swing["available_at"]) <= cutoff:
-                    visible.append(swing)
-            except (TypeError,ValueError):
+            if not isinstance(swing,dict):
                 continue
-        visible.sort(key=lambda swing:_utc(swing["available_at"]))
+            try:
+                confirmed_at=_utc(swing.get("available_at") or swing.get("confirmed_at"))
+                pivot_time=_utc(swing.get("pivot_time") or swing.get("time"))
+                if pivot_time<=confirmed_at<=cutoff:
+                    visible.append(swing)
+            except (TypeError,ValueError,OverflowError):
+                continue
+        visible.sort(key=lambda swing:_utc(swing.get("available_at") or swing.get("confirmed_at")))
         highs = [s for s in visible if s.get("event_type") == "SWING_HIGH"]
         lows = [s for s in visible if s.get("event_type") == "SWING_LOW"]
         if len(highs) >= 2 and len(lows) >= 2:
