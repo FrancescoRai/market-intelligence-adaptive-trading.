@@ -4,6 +4,16 @@ from __future__ import annotations
 import pandas as pd
 
 
+def _require_timezone_aware(values, label):
+    for index, value in enumerate(values):
+        try:
+            stamp = pd.Timestamp(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{label} contains invalid timestamp at index {index}") from exc
+        if pd.isna(stamp) or stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError(f"{label} requires timezone-aware timestamps")
+
+
 def classify_swings(swings: pd.DataFrame) -> pd.DataFrame:
     required = {"pivot_time", "confirmed_at", "event_type", "price"}
     missing = sorted(required.difference(swings.columns))
@@ -13,7 +23,12 @@ def classify_swings(swings: pd.DataFrame) -> pd.DataFrame:
     if result.empty:
         result["structure_label"] = pd.Series(dtype="object")
         return result
+    _require_timezone_aware(result["pivot_time"].tolist(), "pivot_time")
+    _require_timezone_aware(result["confirmed_at"].tolist(), "confirmed_at")
+    result["pivot_time"] = pd.to_datetime(result["pivot_time"], utc=True)
     result["confirmed_at"] = pd.to_datetime(result["confirmed_at"], utc=True)
+    if (result["pivot_time"] > result["confirmed_at"]).any():
+        raise ValueError("pivot_time cannot follow confirmation time")
     result = result.sort_values(["confirmed_at", "pivot_time"]).reset_index(drop=True)
     previous: dict[str, float] = {}
     labels = []
@@ -47,6 +62,9 @@ def detect_structure_breaks(bars: pd.DataFrame, swings: pd.DataFrame) -> pd.Data
     columns = ["event_time", "level_pivot_time", "level_price", "event_type",
                "structure_event", "prior_trend", "resulting_trend"]
     data = bars.copy()
+    _require_timezone_aware(data["time"].tolist(), "bar time")
+    _require_timezone_aware(swings["pivot_time"].tolist(), "swing pivot_time")
+    _require_timezone_aware(swings["confirmed_at"].tolist(), "swing confirmed_at")
     data["time"] = pd.to_datetime(data["time"], utc=True)
     data["close"] = pd.to_numeric(data["close"], errors="coerce")
     if data["time"].isna().any() or data["close"].isna().any():
@@ -55,7 +73,10 @@ def detect_structure_breaks(bars: pd.DataFrame, swings: pd.DataFrame) -> pd.Data
     events = swings.copy()
     if events.empty or len(data) < 2:
         return pd.DataFrame(columns=columns)
+    events["pivot_time"] = pd.to_datetime(events["pivot_time"], utc=True)
     events["confirmed_at"] = pd.to_datetime(events["confirmed_at"], utc=True)
+    if (events["pivot_time"] > events["confirmed_at"]).any():
+        raise ValueError("swing pivot_time cannot follow confirmation time")
     events = events.sort_values("confirmed_at").reset_index(drop=True)
 
     active = {"SWING_HIGH": None, "SWING_LOW": None}
