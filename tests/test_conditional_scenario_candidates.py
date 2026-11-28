@@ -27,9 +27,10 @@ def test_scenario_candidates_expose_quant_confluence_without_probability():
 
 def test_scenario_generator_rejects_bar_time_after_source_availability():
  context={"schema_version":"integrated-market-context/0.1.0","instrument":"EURUSD","as_of":"2026-11-28T12:00:00Z","timeframes":{"H1":{"features":[
-  {"time":"2026-11-28T10:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.1,"regime":"TREND","close_vs_ema_20":0.1},
-  {"time":"2026-11-28T12:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.9,"regime":"TREND","close_vs_ema_20":0.9},
+  {"time":"2026-11-28T10:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.1,"regime":"RANGE","close_vs_ema_20":0.1},
+  {"time":"2026-11-28T12:00:00Z","available_at":"2026-11-28T11:00:00Z","close":1.9,"regime":"RANGE","close_vs_ema_20":0.9},
  ]}}}
  result=build_conditional_scenario_candidates(context,as_of="2026-11-28T12:00:00Z")
+ assert result["candidate_count"]==1
  assert all(item["evidence"][0]["close"]==1.1 for item in result["candidates"])
  assert all(item["evidence"][0]["bar_time"]=="2026-11-28T10:00:00Z" for item in result["candidates"])
