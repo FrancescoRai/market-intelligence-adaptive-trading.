@@ -70,15 +70,32 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
             continue
 
         reference_available_at = decision.get("reference_available_at")
-        if reference_available_at is not None:
+        if reference_available_at is None:
+            skipped.append({"decision_id": decision_id, "reason": "REFERENCE_AVAILABILITY_UNAVAILABLE"})
+            continue
+        try:
+            reference_stamp = _utc(reference_available_at)
+            information_cutoff = _utc(
+                decision.get("information_cutoff") or decision.get("as_of") or decision.get("decision_at")
+            )
+        except (TypeError, ValueError):
+            skipped.append({"decision_id": decision_id, "reason": "REFERENCE_TIMESTAMP_INVALID"})
+            continue
+        if reference_stamp > stamp or reference_stamp > information_cutoff:
+            skipped.append({"decision_id": decision_id, "reason": "REFERENCE_NOT_AVAILABLE_AT_DECISION"})
+            continue
+        reference_bar_time = decision.get("reference_bar_time")
+        reference_provenance_status = "LEGACY_AVAILABILITY_ONLY"
+        if reference_bar_time is not None:
             try:
-                reference_stamp = _utc(reference_available_at)
+                reference_bar_stamp = _utc(reference_bar_time)
             except (TypeError, ValueError):
-                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_TIMESTAMP_INVALID"})
+                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_BAR_TIMESTAMP_INVALID"})
                 continue
-            if reference_stamp > stamp:
-                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_NOT_AVAILABLE_AT_DECISION"})
+            if reference_bar_stamp > reference_stamp:
+                skipped.append({"decision_id": decision_id, "reason": "REFERENCE_BAR_AFTER_AVAILABILITY"})
                 continue
+            reference_provenance_status = "BAR_AND_AVAILABILITY_VERIFIED"
 
         if timeframe not in bars_by_timeframe:
             skipped.append({"decision_id": decision_id, "reason": "TIMEFRAME_BARS_UNAVAILABLE"})
@@ -133,6 +150,9 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
             "risk_assessment_status": risk_status,
             "abstention_supported": abstention_supported,
             "reference_price": reference_price,
+            "reference_bar_time": reference_bar_time,
+            "reference_available_at": reference_stamp.isoformat(),
+            "reference_provenance_status": reference_provenance_status,
         }
 
         for horizon in horizons:
@@ -176,7 +196,8 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
             "Decision classification is not a trade or fill.",
             "Forward price observations do not model execution, fees, spread or slippage.",
             "No causal performance or profitability claim; selection and dependence biases remain.",
-            "Only decision records with a valid explicit reference price and timeframe are scored.",
+            "Outcome attribution requires a reference price, timeframe and explicit reference availability at/before the decision information cutoff.",
+            "Legacy records without reference_bar_time are marked LEGACY_AVAILABILITY_ONLY and are not equivalent to fully verified bar/availability tuples.",
             "A bar close is treated as observable at the next bar open; pre-decision and unclosed bars are excluded.",
             "Risk-deferred decisions remain DEFER and are not represented as executed trades.",
         ],
