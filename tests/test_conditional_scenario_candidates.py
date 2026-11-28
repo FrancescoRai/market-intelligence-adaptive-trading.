@@ -16,7 +16,7 @@ def test_candidate_has_expiry_and_structural_invalidation():
 
  
 def test_scenario_candidates_expose_quant_confluence_without_probability():
- ctx={"schema_version":"integrated-market-context/0.1.0","as_of":"2025-01-02T00:00:00Z","instrument":"EURUSD","timeframes":{"H1":{"features":[{"available_at":"2025-01-01T23:00:00Z","time":"2025-01-01T22:00:00Z","regime":"TREND","close":1.0,"close_vs_ema_20":0.01,"close_vs_ema_50":0.02,"macd_histogram":0.001,"close_vs_rolling_vwap_20":0.01}],"confirmed_swings":[{"event_type":"SWING_HIGH","price":1.1,"available_at":"2025-01-01T20:00:00Z"},{"event_type":"SWING_LOW","price":.9,"available_at":"2025-01-01T20:30:00Z"}]}}}
+ ctx={"schema_version":"integrated-market-context/0.1.0","as_of":"2025-01-02T00:00:00Z","instrument":"EURUSD","timeframes":{"H1":{"features":[{"available_at":"2025-01-01T23:00:00Z","time":"2025-01-01T22:00:00Z","regime":"TREND","close":1.0,"close_vs_ema_20":0.01,"close_vs_ema_50":0.02,"macd_histogram":0.001,"close_vs_rolling_vwap_20":0.01}],"confirmed_swings":[{"event_type":"SWING_HIGH","price":1.1,"pivot_time":"2025-01-01T19:45:00Z","available_at":"2025-01-01T20:00:00Z"},{"event_type":"SWING_LOW","price":.9,"pivot_time":"2025-01-01T20:15:00Z","available_at":"2025-01-01T20:30:00Z"}]}}}
  out=build_conditional_scenario_candidates(ctx,as_of=ctx["as_of"])
  bull=next(x for x in out["candidates"] if x["direction"]=="BULLISH")
  fusion=next(x for x in bull["evidence"] if "quantitative_confluence" in x)
