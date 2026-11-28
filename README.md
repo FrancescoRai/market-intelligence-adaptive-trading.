@@ -527,3 +527,14 @@ The reasoner endpoint is constrained to loopback HTTP, proxies and redirects are
 For `TRADE_CANDIDATE`, admission requires explicit passing quality/freshness/event controls, selected-scenario lifecycle and forecast linkage, deterministic candidate risk, portfolio risk and stress, evidence synthesis, and successful decision-memory persistence. A scenario-specific append-only Forecast Ledger write and read-back are mandatory for every candidate; a missing/invalid template blocks admission. Failed candidates are persisted/surfaced as `DEFER` while original market classification and scenario references remain available for audit. `REVIEW_ONLY_READY` is never an order authorization.
 
 **Validation status:** regression tests were added/updated but not executed, per PC-validation constraint. No local Windows/Ollama/MT5 runtime, replay, sustained paper cycle or broker integration has been certified. Order submission and live trading remain disabled.
+
+
+## A411 — Decision Research Runtime & Causal Source Integrity — 28 November 2026
+
+- [A411 implementation note](docs/411_DECISION_RESEARCH_RUNTIME_AND_CAUSAL_SOURCE_INTEGRITY.md).
+- A396–A409 research utilities are composed in the canonical shadow packet and local analyst dossier after final gates; they are descriptive only and never modify risk, admission, decisions or execution.
+- Decision Memory replay conflicts are retained as append-only revision events with verified parent/proposal hashes and read-back; the original decision remains immutable.
+- New decision reference prices require a timezone-aware causal tuple (bar time, availability, information cutoff); legacy records without bar time remain readable without payload rewriting.
+- Scenario/evidence features require bar time before availability; swings require pivot time before confirmation/availability; base OHLC quality and continuity reject timezone-naive timestamps.
+- Duplicate-scenario and event-overlap research utilities are hardened for malformed inputs and timezone-aware intervals.
+- Regression tests authored/updated but NOT EXECUTED. PC Windows, Ollama, MT5, replay and sustained paper operation are not certified. Order submission and live trading remain disabled.
