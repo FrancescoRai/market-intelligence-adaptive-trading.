@@ -72,7 +72,7 @@ def test_agent_bundle_includes_macro_and_global_context_domains():
     assert result["cross_domain_relationships"]==runtime_packet["cross_domain_relationships"]
     assert result["macro_context_status"]==runtime_packet["macro_context_status"]
     assert result["macro_evidence_graph"]==runtime_packet["macro_evidence_graph"]
-    assert result["schema_version"]=="local-agent-perception/0.7.0"
+    assert result["schema_version"]=="local-agent-perception/0.8.0"
 
 
 def test_local_agent_receives_forecast_ledger_status():
