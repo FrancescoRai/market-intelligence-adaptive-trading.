@@ -105,3 +105,15 @@ def test_next_observed_bar_open_confirms_close_across_session_gap():
     result=evaluate_forecast_outcomes(bundle,bars,as_of="2025-01-05T22:00:00Z")
     assert result["evaluated"]==1
     assert result["results"][0]["endpoint_time"]=="2025-01-05T22:00:00+00:00"
+
+
+def test_forecast_reference_availability_order_must_precede_issue_and_publication():
+ forecast=_forecast(horizon="1_BAR")
+ forecast["source_available_at"]="2025-01-01T00:01:00Z"
+ result=evaluate_forecast_outcomes({"forecasts":[forecast]},{"H1":[]},as_of="2025-01-01T02:00:00Z")
+ assert result["results"][0]["status"]=="INVALID_FORECAST_TIMING"
+ forecast=_forecast(horizon="1_BAR")
+ forecast["available_at"]="2025-01-01T00:00:00Z"
+ forecast["issued_at"]="2025-01-01T00:01:00Z"
+ result=evaluate_forecast_outcomes({"forecasts":[forecast]},{"H1":[]},as_of="2025-01-01T02:00:00Z")
+ assert result["results"][0]["status"]=="INVALID_FORECAST_TIMING"
