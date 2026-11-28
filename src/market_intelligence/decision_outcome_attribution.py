@@ -81,6 +81,9 @@ def attribute_shadow_decisions(decisions, bars_by_timeframe, *, as_of, horizons=
         except (TypeError, ValueError):
             skipped.append({"decision_id": decision_id, "reason": "REFERENCE_TIMESTAMP_INVALID"})
             continue
+        if information_cutoff > stamp:
+            skipped.append({"decision_id": decision_id, "reason": "INFORMATION_CUTOFF_AFTER_DECISION"})
+            continue
         if reference_stamp > stamp or reference_stamp > information_cutoff:
             skipped.append({"decision_id": decision_id, "reason": "REFERENCE_NOT_AVAILABLE_AT_DECISION"})
             continue
