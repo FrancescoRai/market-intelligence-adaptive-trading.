@@ -77,7 +77,9 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
             except (TypeError,ValueError,OverflowError):
                 invalid_timestamp_bars+=1
                 continue
-            if bar_open>reference_bar_time:
+            # The outcome window starts only once the forecast is available to
+            # observers, not at the older reference bar used to construct it.
+            if bar_open>=available_at:
                 by_timestamp.setdefault(bar_open,[]).append(bar)
         duplicate_timestamps={stamp for stamp,rows in by_timestamp.items() if len(rows)>1}
         unique_bars=sorted(
@@ -155,6 +157,7 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
         "limitations":[
             "A bar close is observable only at the next bar open; no fixed-duration close is assumed across sessions.",
             "Reference bar, source availability, forecast issuance and forecast availability must be timezone-aware and ordered.",
+            "Outcome bars must open at or after forecast available_at; bars formed before publication are never credited to the forecast."
             "Outcome matching is descriptive and does not establish predictive skill or profitability.",
             "No fills, costs, spreads, slippage or probability calibration are modeled.",
         ],
