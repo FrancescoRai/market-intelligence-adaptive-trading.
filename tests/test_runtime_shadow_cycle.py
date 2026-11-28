@@ -441,3 +441,26 @@ def test_runtime_portfolio_snapshot_max_age_policy_is_forwarded_to_gate_helper()
     assert "portfolio_stress_max_age_seconds=None" in signature
     assert '_validate_runtime_snapshot_timestamp(portfolio_observed_at,as_of=cutoff,label="PORTFOLIO",max_age_seconds=portfolio_max_age_seconds)' in source
     assert '_validate_runtime_snapshot_timestamp(portfolio_stress_observed_at,as_of=cutoff,label="PORTFOLIO_STRESS",max_age_seconds=portfolio_stress_max_age_seconds)' in source
+
+
+def test_a396_a409_research_telemetry_is_built_after_gates_and_included_in_packet():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    gate=source.index("gate_summary=_aggregate_cycle_gates(")
+    telemetry=source.index("research_telemetry=build_decision_research_telemetry(")
+    perception=source.index("perception=build_local_agent_perception(")
+    packet=source.index('"research_telemetry":research_telemetry',source.index('packet={"schema_version":"runtime-shadow-cycle/'))
+    assert gate < telemetry < perception < packet
+    assert '"research_telemetry":research_telemetry' in source
+    assert "build_decision_research_telemetry" in source
+    assert '"execution_authorized":False' in source
+
+
+def test_research_telemetry_is_not_an_authoritative_gate_input():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    aggregate=source[source.index("def _aggregate_cycle_gates"):source.index("def run_runtime_shadow_cycle")]
+    assert "research_telemetry" not in aggregate
+    helper=Path("src/market_intelligence/decision_research_runtime.py").read_text(encoding="utf-8")
+    assert '"execution_authorized": False' in helper
+    assert '"learning_enabled": True' not in helper
