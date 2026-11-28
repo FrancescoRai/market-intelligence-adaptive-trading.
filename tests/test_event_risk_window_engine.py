@@ -88,3 +88,20 @@ def test_complete_nonempty_calendar_envelope_can_pass_when_no_event_is_in_window
  result=evaluate_event_risk(envelope,as_of=cutoff)
  assert result["status"]=="PASS"
  assert result["calendar_snapshot"]["snapshot_valid"] is True
+
+
+def test_event_scope_matches_explicit_fx_base_or_quote_currency():
+ event={"event_id":"eur-event","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","currencies":["EUR"],"source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600}
+ envelope={"source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"complete":True,"events":[event]}
+ result=evaluate_event_risk(envelope,as_of="2026-11-27T12:00:00Z",instrument="EURUSD")
+ assert result["status"]=="BLOCKED"
+ assert result["blockers"]==["EVENT_WINDOW:eur-event"]
+
+
+def test_event_without_instrument_scope_is_incomplete_not_globally_applied():
+ event={"event_id":"unmapped","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600}
+ envelope={"source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"complete":True,"events":[event]}
+ result=evaluate_event_risk(envelope,as_of="2026-11-27T12:00:00Z",instrument="EURUSD")
+ assert result["status"]=="INCOMPLETE"
+ assert "MISSING_OR_INVALID_INSTRUMENT_SCOPE" in [x["reason"] for x in result["excluded"]]
+ assert result["events"]==[]
