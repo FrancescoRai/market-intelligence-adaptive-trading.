@@ -16,3 +16,10 @@ def test_duplicate_detector_skips_non_finite_fingerprint_and_continues():
     assert result["duplicate_count"]==1
     assert result["excluded"][0]["reason"]=="NON_CANONICAL_FINGERPRINT_INPUT"
     assert result["execution_authorized"] is False
+
+
+def test_duplicate_detector_does_not_crash_on_malformed_scenario_id_with_nan():
+    result=detect_duplicates([{"scenario_id":float("nan"),"trigger":{"x":float("nan")}}])
+    assert result["excluded_count"]==1
+    assert result["excluded"][0]["scenario_id"] is None
+    assert result["report_hash"]
