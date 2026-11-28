@@ -497,3 +497,33 @@ Il template è vuoto: popolare le regole solo dopo estrazione e review delle fon
 - Repository inventory at audit snapshot: 309 runtime modules, 320 test files, 322 Markdown files.
 - Current bottleneck: canonical end-to-end integration, source/data reality, risk semantics, replay/paper acceptance and PC validation—not adding standalone modules.
 - Audit is static and selective; no test execution or local runtime verification. Live trading remains disabled.
+
+
+## Canonical integrated runtime shadow cycle — 28 November 2026
+
+The supported end-to-end local review path is now the same runner behind both `miat runtime-shadow-cycle` and `miat-runtime-shadow`. The latter is a compatibility entrypoint; it no longer invokes a reduced pipeline.
+
+```powershell
+miat runtime-shadow-cycle --symbol EURUSD --timeframes M15,H1,H4,D1 --output .\data\runtime_shadow_cycle\EURUSD\review.json
+```
+
+Cross-domain inputs are local JSON snapshots; the runtime does not fetch external feeds. The following explicit contracts are accepted by the canonical runner:
+
+- `--event-calendar-json`: object envelope with `source`, timezone-aware `source_as_of`, positive source-specific `max_source_age_seconds`, `complete: true`, and an `events` array. A plain array or a missing calendar is diagnostic/incomplete, never proof that no event risk exists. An empty clean calendar must be an explicitly complete provider snapshot.
+- `--portfolio-snapshot-json`: object with `observed_at`, positive `max_age_seconds`, `account_equity`, `positions`, and approved `limits`.
+- `--portfolio-stress-json`: object with `observed_at`, positive `max_age_seconds`, `exposures`, and `scenarios`.
+- `--candidate-risk-inputs-json`: validated deterministic Risk Engine input bundle. A market candidate cannot pass risk review when snapshots/policy components are missing or outside the information cutoff.
+- `--methodology-evidence-json`: source-backed methodology evidence array.
+- `--forecast-templates-json`: explicit `forecast-template/0.1.0` array. A template freezes the selected scenario's exact trigger/invalidation, timeframe, model version, hypothesis, horizon and measurable evaluation rule. Without a configured template, the ATR envelopes remain analysis-only and are not represented as calibrated or ledger-persisted forecasts.
+
+Local Ollama reasoning is opt-in and advisory only:
+
+```powershell
+miat runtime-shadow-cycle --symbol EURUSD --invoke-local-model --local-model <installed-local-model-tag>
+```
+
+The reasoner endpoint is constrained to loopback HTTP, proxies and redirects are disabled, and cited evidence IDs are validated. Its output cannot modify the decision, risk review, admission gates or execution permissions.
+
+For `TRADE_CANDIDATE`, admission requires explicit passing quality/freshness/event controls, selected-scenario lifecycle and forecast linkage, deterministic candidate risk, portfolio risk and stress, evidence synthesis, and successful decision-memory persistence. If a forecast template is configured, its append-only Forecast Ledger write and read-back are also required. Failed candidates are persisted/surfaced as `DEFER` while original market classification and scenario references remain available for audit. `REVIEW_ONLY_READY` is never an order authorization.
+
+**Validation status:** regression tests were added/updated but not executed, per PC-validation constraint. No local Windows/Ollama/MT5 runtime, replay, sustained paper cycle or broker integration has been certified. Order submission and live trading remain disabled.
