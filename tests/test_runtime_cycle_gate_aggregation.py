@@ -182,3 +182,13 @@ def test_unconfigured_forecast_ledger_blocks_candidate_admission():
  gate=next(item for item in result["gates"] if item["gate"]=="FORECAST_LEDGER_PERSISTENCE")
  assert gate["required"] is True
  assert gate["status"]=="BLOCKED"
+
+
+def test_candidate_forecast_ledger_record_must_match_selected_scenario_and_timeframe():
+ data=_candidate_gate_data()
+ data["forecast_ledger"]={"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_other","scenario_id":"S2","timeframe":"H1","record_type":"FORECAST"}]}
+ result=_aggregate_cycle_gates(**data)
+ assert result["status"]=="BLOCKED"
+ assert "FORECAST_LEDGER_PERSISTENCE" in result["blockers"]
+ data["forecast_ledger"]["records"]=[{"forecast_id":"fc_wrong_tf","scenario_id":"S1","timeframe":"M15","record_type":"FORECAST"}]
+ assert "FORECAST_LEDGER_PERSISTENCE" in _aggregate_cycle_gates(**data)["blockers"]
