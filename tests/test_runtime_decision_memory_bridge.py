@@ -311,3 +311,20 @@ def test_new_reference_tuple_requires_bar_time_and_causal_order(tmp_path):
     partial=dict(result);partial["reference_price"]=1.1;partial["reference_available_at"]="2026-01-01T11:00:00Z"
     with pytest.raises(DecisionMemoryError,match="bar time and availability together"):
         record_decision(tmp_path,partial)
+
+
+
+def test_selected_scenario_reference_rejects_bar_after_availability(tmp_path):
+    import pytest
+    from market_intelligence.decision_memory import DecisionMemoryError,record_decision
+    cutoff="2026-01-01T12:00:00Z"
+    record={"decision_id":"DEC-invalid-reference-order","instrument":"EURUSD",
+        "decision_at":cutoff,"recorded_at":cutoff,"information_cutoff":cutoff,
+        "decision_type":"NO_TRADE","actor":{"type":"SYSTEM","id":"test"},
+        "rationale":"Invalid causal tuple","scenario_refs":[],"forecast_refs":[],
+        "analysis_refs":[],"evidence_refs":[],"disagreements":{},"risk_assessment":{"status":"NOT_ASSESSED"},
+        "authorization":{"status":"NOT_REQUESTED"},"context_refs":{},
+        "reference_price":1.1,"reference_available_at":"2026-01-01T11:00:00Z",
+        "reference_bar_time":"2026-01-01T11:30:00Z"}
+    with pytest.raises(DecisionMemoryError,match="cannot follow reference availability"):
+        record_decision(tmp_path,record)
