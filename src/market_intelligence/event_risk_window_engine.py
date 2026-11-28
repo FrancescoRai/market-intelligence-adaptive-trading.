@@ -95,9 +95,26 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
         if impact_rank is None:
             excluded.append({"index":index,"event_id":event_id,"reason":"UNKNOWN_IMPACT"})
             continue
-        currencies=event.get("currencies") or event.get("affected_assets") or []
-        if instrument and currencies and str(instrument).upper() not in [str(item).upper() for item in currencies] and not any(str(instrument).upper().startswith(str(item).upper()) for item in currencies):
-            continue
+        currencies=event.get("currencies")
+        affected_assets=event.get("affected_assets")
+        scope_values=currencies if currencies is not None else affected_assets
+        scope_type="CURRENCY" if currencies is not None else "ASSET"
+        if instrument:
+            if not isinstance(scope_values,(list,tuple)) or not scope_values or any(not isinstance(item,str) or not item.strip() for item in scope_values):
+                excluded.append({"index":index,"event_id":event_id,"reason":"MISSING_OR_INVALID_INSTRUMENT_SCOPE"})
+                continue
+            instrument_key="".join(ch for ch in str(instrument).upper() if ch.isalnum())
+            normalized_scope={str(item).strip().upper() for item in scope_values}
+            if scope_type=="CURRENCY":
+                if len(instrument_key)==6 and instrument_key.isalpha():
+                    instrument_currencies={instrument_key[:3],instrument_key[3:]}
+                    if not normalized_scope.intersection(instrument_currencies):
+                        continue
+                else:
+                    excluded.append({"index":index,"event_id":event_id,"reason":"CURRENCY_SCOPE_CANNOT_BE_MAPPED_TO_INSTRUMENT"})
+                    continue
+            elif instrument_key not in normalized_scope and not any(instrument_key.startswith(item) for item in normalized_scope):
+                continue
         if not event_id:
             excluded.append({"index":index,"reason":"MISSING_EVENT_ID"})
             continue
@@ -131,7 +148,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
             blockers.append("EVENT_WINDOW:"+event_id)
         rows.append({
             "event_id":event_id,"name":str(event.get("name","")),"scheduled_at":scheduled_at.isoformat(),
-            "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":currencies,
+            "minutes_until_event":minutes_until,"impact":impact,"currencies_or_assets":scope_values,"scope_type":scope_type,
             "source":source,"source_as_of":source_as_of.isoformat(),
             "source_age_seconds":source_age_seconds,"max_source_age_seconds":max_source_age,"status":status,
             "window_applies":in_window and eligible,
@@ -167,7 +184,7 @@ def evaluate_event_risk(events,*,as_of,instrument=None,pre_event_minutes=30,post
             "Calendar data must be supplied by caller and verified; no data is fetched.",
             "An empty list without provider, source_as_of and explicit completeness is unknown data, not a clean calendar.",
             "Provider snapshot age must be below an explicit source-specific max_source_age_seconds policy; no universal stale threshold is invented.",
-            "Instrument-to-event mapping is simplistic and requires explicit asset/currency coverage.",
+            "Instrument matching requires explicit currency/asset scope; six-character FX symbols match their base/quote currencies, while non-FX assets require exact/prefix asset identifiers.",
             "A blocked event window is a review constraint, not a market forecast or order-control.",
             "No surprise, consensus, revision, or historical event-response model is included.",
         ],
