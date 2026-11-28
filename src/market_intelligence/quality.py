@@ -32,10 +32,24 @@ def validate_ohlc(frame) -> QualityReport:
     if frame.empty:
         return QualityReport(False, 0, ("No bars received",), ())
 
-    times = pd.to_datetime(frame["time"], utc=True, errors="coerce")
-    if times.isna().any():
+    naive_timestamp_indices = []
+    invalid_timestamp_indices = []
+    for index, value in enumerate(frame["time"].tolist()):
+        try:
+            stamp = pd.Timestamp(value)
+        except (TypeError, ValueError, OverflowError):
+            invalid_timestamp_indices.append(index)
+            continue
+        if pd.isna(stamp):
+            invalid_timestamp_indices.append(index)
+        elif stamp.tzinfo is None or stamp.utcoffset() is None:
+            naive_timestamp_indices.append(index)
+    if invalid_timestamp_indices:
         errors.append("Invalid or missing timestamps")
-    elif times.duplicated().any():
+    if naive_timestamp_indices:
+        errors.append("Timezone missing in timestamps")
+    times = pd.to_datetime(frame["time"], utc=True, errors="coerce")
+    if not invalid_timestamp_indices and not naive_timestamp_indices and times.duplicated().any():
         errors.append("Duplicate bar timestamps")
     elif not times.is_monotonic_increasing:
         errors.append("Bar timestamps are not ascending")
@@ -103,6 +117,15 @@ def inspect_bar_continuity(frame, *, timeframe, max_gap_pairs=100):
         raise ValueError("frame requires time column")
     if frame.empty:
         return ContinuityReport(tf,seconds,0,0,0,(),("No bars to inspect",))
+    for value in frame["time"].tolist():
+        try:
+            stamp=pd.Timestamp(value)
+        except (TypeError,ValueError,OverflowError) as exc:
+            raise ValueError("continuity inspection requires valid timestamps") from exc
+        if pd.isna(stamp):
+            raise ValueError("continuity inspection requires valid timestamps")
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError("continuity inspection requires timezone-aware timestamps")
     times=pd.to_datetime(frame["time"],utc=True,errors="coerce")
     if times.isna().any(): raise ValueError("continuity inspection requires valid timestamps")
     if times.duplicated().any(): raise ValueError("continuity inspection requires unique timestamps")
