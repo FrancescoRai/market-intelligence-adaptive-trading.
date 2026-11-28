@@ -70,3 +70,11 @@ def test_outcome_attribution_marks_legacy_barless_reference_provenance():
  d=[{"decision_id":"legacy-ref","decision_at":"2026-11-27T10:00:00Z","decision_type":"NO_TRADE","direction":"NEUTRAL","timeframe":"H1","reference_price":100,"reference_available_at":"2026-11-27T10:00:00Z"}]
  result=attribute_shadow_decisions(d,{"H1":[{"time":"2026-11-27T11:00:00Z","close":101},{"time":"2026-11-27T12:00:00Z","close":102}]},as_of="2026-11-27T12:00:00Z",horizons=(1,))
  assert result["records"][0]["reference_provenance_status"]=="LEGACY_AVAILABILITY_ONLY"
+
+
+def test_outcome_attribution_excludes_duplicate_bar_timestamps():
+ decision={"decision_id":"duplicate-bar","decision_at":"2026-11-27T10:00:00Z","decision_type":"NO_TRADE","direction":"NEUTRAL","timeframe":"H1","reference_price":100,"reference_bar_time":"2026-11-27T09:00:00Z","reference_available_at":"2026-11-27T10:00:00Z"}
+ bars={"H1":[{"time":"2026-11-27T11:00:00Z","close":101},{"time":"2026-11-27T11:00:00Z","close":103},{"time":"2026-11-27T12:00:00Z","close":102}]}
+ result=attribute_shadow_decisions([decision],bars,as_of="2026-11-27T12:00:00Z",horizons=(1,))
+ assert result["records"][0]["status"]=="IMMATURE"
+ assert result["skipped"][0]["reason"]=="DUPLICATE_BAR_TIMESTAMPS_EXCLUDED"
