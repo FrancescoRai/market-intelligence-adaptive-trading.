@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -92,7 +93,7 @@ def _refs(value: Any, cutoff: str, field: str) -> list[dict]:
     return result
 
 
-def validate_decision(record: dict) -> dict:
+def validate_decision(record: dict, *, require_reference_bar_time: bool = False) -> dict:
     if not isinstance(record, dict):
         raise DecisionMemoryError("Decision record must be an object")
     result = dict(record)
@@ -110,6 +111,40 @@ def validate_decision(record: dict) -> dict:
         raise DecisionMemoryError("information_cutoff cannot follow decision_at")
     if result["recorded_at"] < result["decision_at"]:
         raise DecisionMemoryError("recorded_at cannot precede decision_at")
+    reference_fields=("reference_price","reference_available_at","reference_bar_time")
+    reference_present=any(result.get(field) is not None for field in reference_fields)
+    if reference_present:
+        missing=[field for field in reference_fields if result.get(field) is None]
+        if require_reference_bar_time and missing:
+            raise DecisionMemoryError("new reference-price records require price, bar time and availability together")
+        price=result.get("reference_price")
+        if price is not None:
+            if isinstance(price,bool):
+                raise DecisionMemoryError("reference_price must be a finite positive number")
+            try:
+                price_value=float(price)
+            except (TypeError,ValueError,OverflowError) as exc:
+                raise DecisionMemoryError("reference_price must be a finite positive number") from exc
+            if not math.isfinite(price_value) or price_value<=0:
+                raise DecisionMemoryError("reference_price must be a finite positive number")
+            result["reference_price"]=price_value
+        available_at=_timestamp(result["reference_available_at"],"reference_available_at") if result.get("reference_available_at") is not None else None
+        bar_time=_timestamp(result["reference_bar_time"],"reference_bar_time") if result.get("reference_bar_time") is not None else None
+        cutoff_time=datetime.fromisoformat(result["information_cutoff"].replace("Z","+00:00"))
+        decision_time=datetime.fromisoformat(result["decision_at"].replace("Z","+00:00"))
+        if available_at is not None:
+            available_time=datetime.fromisoformat(available_at.replace("Z","+00:00"))
+            if available_time>cutoff_time or available_time>decision_time:
+                raise DecisionMemoryError("reference_available_at cannot follow decision cutoff or decision time")
+        if bar_time is not None:
+            bar_datetime=datetime.fromisoformat(bar_time.replace("Z","+00:00"))
+            if available_at is None or bar_datetime>datetime.fromisoformat(available_at.replace("Z","+00:00")):
+                raise DecisionMemoryError("reference_bar_time cannot follow reference availability")
+        # Do not synthesize missing bar timestamps when reading legacy records.
+        if available_at is not None:
+            result["reference_available_at"]=available_at
+        if bar_time is not None:
+            result["reference_bar_time"]=bar_time
     decision_type = result.get("decision_type")
     if not isinstance(decision_type, str) or decision_type not in _DECISION_TYPES:
         raise DecisionMemoryError("Unsupported decision_type")
@@ -349,7 +384,7 @@ def record_decision(
     *,
     forecast_root: str | Path | None = None,
 ) -> Path:
-    validated = validate_decision(record)
+    validated = validate_decision(record, require_reference_bar_time=True)
     _validate_forecast_links(forecast_root if forecast_root is not None else root, validated)
     return _write(Path(root) / "decisions" / f"{validated['decision_id']}.json", validated)
 
