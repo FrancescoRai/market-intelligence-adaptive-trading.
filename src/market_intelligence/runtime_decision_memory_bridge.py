@@ -169,6 +169,14 @@ def persist_shadow_assessment(
     decision_id = assessment.get("decision_id")
     if not isinstance(cutoff, str) or not isinstance(decision_id, str):
         raise ValueError("decision cutoff/id missing")
+    try:
+        cutoff_time = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+        if cutoff_time.tzinfo is None or cutoff_time.utcoffset() is None:
+            raise ValueError("timezone-aware cutoff required")
+        cutoff_time = cutoff_time.astimezone(timezone.utc)
+        cutoff = cutoff_time.isoformat().replace("+00:00", "Z")
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("decision cutoff must be timezone-aware ISO-8601") from exc
 
     risk_assessment, risk_blocked = _risk_observation(risk_review, source_classification)
     persisted_type = "DEFER" if risk_blocked or classification == "DEFER" else mapping[classification]
@@ -266,20 +274,24 @@ def persist_shadow_assessment(
                         continue
                     try:
                         price_value = float(candidate_evidence.get("close"))
-                        available_value = datetime.fromisoformat(str(candidate_evidence.get("available_at")).replace("Z", "+00:00"))
+                        raw_available = candidate_evidence.get("available_at")
+                        raw_bar_time = candidate_evidence.get("bar_time") or candidate_evidence.get("time")
+                        available_value = datetime.fromisoformat(str(raw_available).replace("Z", "+00:00"))
+                        bar_time_value = datetime.fromisoformat(str(raw_bar_time).replace("Z", "+00:00"))
                         if (math.isfinite(price_value) and price_value > 0
-                                and available_value.tzinfo is not None
-                                and available_value.utcoffset() is not None):
+                                and available_value.tzinfo is not None and available_value.utcoffset() is not None
+                                and bar_time_value.tzinfo is not None and bar_time_value.utcoffset() is not None):
                             available_value = available_value.astimezone(timezone.utc)
-                            if available_value <= cutoff_value:
-                                reference_candidates.append((available_value, price_value, candidate_evidence))
+                            bar_time_value = bar_time_value.astimezone(timezone.utc)
+                            if bar_time_value <= available_value <= cutoff_value:
+                                reference_candidates.append((available_value, bar_time_value, price_value, candidate_evidence))
                     except (TypeError, ValueError, OverflowError):
                         continue
         except (TypeError, ValueError, OverflowError):
             reference_candidates = []
     if reference_candidates:
         reference_available_value, reference_price_value, reference_row = max(
-            reference_candidates, key=lambda item: item[0]
+            reference_candidates, key=lambda item: (item[0], item[1])
         )
         reference_price = reference_price_value
         reference_available_at = reference_available_value.isoformat().replace("+00:00", "Z")
