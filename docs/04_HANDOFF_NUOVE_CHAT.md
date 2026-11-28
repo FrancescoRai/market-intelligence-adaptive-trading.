@@ -4070,7 +4070,7 @@ Volume-aware features expanded: volume z-score, OBV and rolling VWAP 20 / relati
 - Base OHLC quality/continuity validators now reject timezone-naive timestamps, not only runtime preflight.
 - Event-risk rows expose interval boundaries; overlap detector retains upcoming overlapping windows, normalizes timezone offsets, and marks active overlaps. It remains reporting-only.
 - Scenario duplicate fingerprint generation safely reports malformed/non-finite rows instead of crashing research telemetry.
-- Forecast Outcome Tracker v0.2 requires the causal order `reference_bar_time <= source_available_at <= issued_at <= available_at <= cutoff`; a forecast horizon matures only when the next observed bar opens and thereby confirms the previous bar close. Duplicate OHLC timestamps are excluded, session gaps are handled without assumed fixed durations, and the saved rollup uses strict JSON parsing.
+- Forecast Outcome Tracker v0.2 requires the causal order `reference_bar_time <= source_available_at <= issued_at <= available_at <= cutoff`; its forward window begins only with bars opening at/after forecast `available_at`. A forecast horizon matures only when the next observed bar opens and thereby confirms the previous bar close. Pre-publication bars and duplicate OHLC timestamps are excluded, session gaps are handled without assumed fixed durations, and the saved rollup uses strict JSON parsing.
 - Decision outcome attribution requires a cutoff-valid reference and information_cutoff no later than decision_at; duplicate bars are excluded. Structural primitives have explicit empty-input schemas.
 
 ## Important files
