@@ -13,6 +13,8 @@ from market_intelligence.decision_memory import (
     list_decisions,
     list_no_trade_sessions,
     record_decision,
+    record_decision_revision,
+    list_decision_revisions,
     record_no_trade_session,
     search_decisions,
     search_no_trade_sessions,
@@ -349,3 +351,63 @@ def test_decision_requires_forecast_scenario_linked_in_scenario_refs(tmp_path):
         record_decision(tmp_path, decision_record(
             forecast_refs=[{"forecast_id": "fc_scenario_link_test"}]
         ), forecast_root=forecast_root)
+
+
+def test_decision_revision_is_append_only_and_bound_to_parent_hash(tmp_path):
+    import hashlib
+    from market_intelligence.decision_memory import _canonical
+    record_decision(tmp_path,decision_record())
+    parent=load_decision(tmp_path,"dec_nas100_20261124_1300")
+    proposed=dict(parent);proposed["rationale"]="Reviewed replay revision"
+    revision={
+        "schema_version":"decision-revision/0.1.0",
+        "revision_id":"REV-test-parent-1",
+        "decision_id":parent["decision_id"],
+        "instrument":parent["instrument"],
+        "revision_at":"2026-11-24T13:05:00Z",
+        "information_cutoff":"2026-11-24T13:04:00Z",
+        "revision_reason":"REPLAY_CONFLICT",
+        "previous_payload_sha256":hashlib.sha256(_canonical(parent)).hexdigest(),
+        "proposed_payload_sha256":hashlib.sha256(_canonical(proposed)).hexdigest(),
+        "changed_fields":["rationale"],"proposed_snapshot":proposed,
+        "limitations":[],
+    }
+    record_decision_revision(tmp_path,revision)
+    revisions=list_decision_revisions(tmp_path,decision_id=parent["decision_id"])
+    assert len(revisions)==1
+    assert revisions[0]["proposed_snapshot"]["rationale"]=="Reviewed replay revision"
+    assert revisions[0]["previous_payload_sha256"]==revision["previous_payload_sha256"]
+    assert load_decision(tmp_path,parent["decision_id"])["rationale"]==parent["rationale"]
+
+
+def test_decision_revision_rejects_parent_or_proposed_payload_hash_mismatch(tmp_path):
+    import hashlib
+    from market_intelligence.decision_memory import _canonical
+    record_decision(tmp_path,decision_record())
+    parent=load_decision(tmp_path,"dec_nas100_20261124_1300")
+    proposed=dict(parent);proposed["rationale"]="changed"
+    valid={
+        "schema_version":"decision-revision/0.1.0","revision_id":"REV-invalid-hash-1",
+        "decision_id":parent["decision_id"],"instrument":parent["instrument"],
+        "revision_at":"2026-11-24T13:05:00Z","information_cutoff":"2026-11-24T13:04:00Z",
+        "revision_reason":"REPLAY_CONFLICT",
+        "previous_payload_sha256":hashlib.sha256(_canonical(parent)).hexdigest(),
+        "proposed_payload_sha256":hashlib.sha256(_canonical(proposed)).hexdigest(),
+        "changed_fields":["rationale"],"proposed_snapshot":proposed,"limitations":[],
+    }
+    wrong_parent={**valid,"revision_id":"REV-invalid-parent-1","previous_payload_sha256":"0"*64}
+    with pytest.raises(DecisionMemoryError,match="does not match immutable parent"):
+        record_decision_revision(tmp_path,wrong_parent)
+    wrong_snapshot={**valid,"revision_id":"REV-invalid-proposal-1","proposed_snapshot":{**proposed,"rationale":"different"}}
+    with pytest.raises(DecisionMemoryError,match="does not match proposed_snapshot"):
+        record_decision_revision(tmp_path,wrong_snapshot)
+
+
+def test_decision_memory_rejects_duplicate_keys_and_nonstandard_json_constants(tmp_path):
+    path=record_decision(tmp_path,decision_record())
+    path.write_text('{"payload":{},"payload":{},"payload_sha256":"bad"}',encoding="utf-8")
+    with pytest.raises(DecisionMemoryError,match="Duplicate JSON object key"):
+        load_decision(tmp_path,"dec_nas100_20261124_1300")
+    path.write_text('{"payload":{"value":NaN},"payload_sha256":"bad"}',encoding="utf-8")
+    with pytest.raises(DecisionMemoryError,match="Non-standard JSON constant"):
+        load_decision(tmp_path,"dec_nas100_20261124_1300")
