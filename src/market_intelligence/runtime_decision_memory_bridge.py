@@ -367,11 +367,48 @@ def persist_shadow_assessment(
             "record": saved,
         }
     except DecisionMemoryConflict:
-        # Append-only memory must never rewrite an earlier assessment when a
-        # replay produces a different risk observation for the same decision ID.
+        # Preserve the immutable parent and append a separate revision event
+        # containing the newly proposed assessment and the exact field delta.
         saved = load_decision(root, decision_id, forecast_root=forecast_root)
+        proposed = validate_decision(record)
+        canonical = lambda value: (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        previous_digest = hashlib.sha256(canonical(saved)).hexdigest()
+        proposed_digest = hashlib.sha256(canonical(proposed)).hexdigest()
+        changed_fields = sorted(
+            key for key in set(saved) | set(proposed)
+            if saved.get(key) != proposed.get(key)
+        )
+        revision_identity = hashlib.sha256(json.dumps({
+            "decision_id": decision_id,
+            "previous_payload_sha256": previous_digest,
+            "proposed_payload_sha256": proposed_digest,
+            "information_cutoff": cutoff,
+        }, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()[:32]
+        revision = {
+            "schema_version": "decision-revision/0.1.0",
+            "revision_id": "REV-" + revision_identity,
+            "decision_id": decision_id,
+            "instrument": saved["instrument"],
+            "revision_at": cutoff,
+            "information_cutoff": cutoff,
+            "revision_reason": "IMMUTABLE_DECISION_CONFLICT_ON_REPLAY",
+            "previous_payload_sha256": previous_digest,
+            "proposed_payload_sha256": proposed_digest,
+            "changed_fields": changed_fields or ["PAYLOAD_HASH"],
+            "proposed_snapshot": proposed,
+            "current_risk_review_ref": risk_assessment.get("risk_review_ref"),
+            "current_admission_status": admission.get("status") if isinstance(admission, dict) else None,
+            "limitations": [
+                "The revision records a new replay observation, not an amendment to the original decision.",
+                "Changed fields are descriptive and do not imply that the later assessment supersedes the earlier one.",
+            ],
+        }
+        revision_path = record_decision_revision(root, revision, forecast_root=forecast_root)
         return {
             "status": "IMMUTABLE_RECORD_CONFLICT",
+            "revision_status": "RECORDED_AND_READ_BACK",
+            "revision_id": revision["revision_id"],
+            "revision_path": str(revision_path),
             "decision_id": saved["decision_id"],
             "decision_type": saved["decision_type"],
             "risk_status": saved["risk_assessment"]["status"],
