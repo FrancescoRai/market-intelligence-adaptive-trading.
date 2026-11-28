@@ -51,7 +51,7 @@ def main(argv=None):
     p.add_argument("--as-of",default=None)
     p.add_argument("--market-data-root",default=None)
     p.add_argument("--output",default=None)
-    p.add_argument("--event-calendar-json",default=None,help="Local verified event calendar JSON; envelope needs source/source_as_of/max_source_age_seconds/complete")
+    p.add_argument("--event-calendar-json",default=None,help="Local verified event calendar JSON; a clean PASS requires source/source_as_of/max_source_age_seconds/complete and events array")
     p.add_argument("--event-price-rows-json",default=None,help="Local event-aligned OHLC observations JSON array")
     p.add_argument("--portfolio-snapshot-json",default=None,help="Local JSON object: observed_at, max_age_seconds, account_equity, positions, limits")
     p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, max_age_seconds, exposures, scenarios")
@@ -115,7 +115,7 @@ def main(argv=None):
         temporary.replace(out)
         print(json.dumps({"status":packet.get("status"),"instrument":packet.get("instrument"),"as_of":packet.get("as_of"),"packet_hash":packet.get("packet_hash"),"packet_path":str(out),"candidate_admission":packet.get("cycle_gate_summary",{}).get("candidate_admission"),"local_reasoner_status":packet.get("local_reasoner_result",{}).get("status"),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
         return 0 if packet.get("status")=="REVIEW_ONLY_READY" else 2
-    except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
+    except (ValueError,TypeError,OverflowError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2))
         return 1
 
