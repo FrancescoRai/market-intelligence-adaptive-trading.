@@ -4200,3 +4200,10 @@ A428 introdotto `opportunity_engine.py` assessment integrato a livello di contra
 - Exposed nel runtime packet e local-agent perception. Non altera Decision, Risk admission o autorizzazione.
 - Contract tests authored NOT RUN. Nessun test/runtime/backtest effettuato.
 - Implementazione reapplicata e consolidata sul tree corrente dopo aver rilevato che il commit A431 precedente era basato su tree stale e non preservava A430. Il branch è stato ripristinato con il tree corrente come base.
+
+
+## A431 — Cross-instrument Opportunity Universe Comparison
+- Added comparison utility accepting PIT-cutoff-aligned opportunity assessment bundles, descriptive rank, review-candidate cap, optional caller-supplied correlation matrix and deferral of later candidates when absolute correlation is at least 0.85.
+- Missing correlations remain UNKNOWN; comparison is shortlist-only, not portfolio risk approval or sizing. Module is available for future multi-symbol orchestration; not yet wired to single-symbol shadow cycle.
+- Contract tests authored NOT RUN. No runtime/test/backtest executed.
+- Commit: `69251e0e6bc565157a1879d485472a8a72b3a8a0`.
