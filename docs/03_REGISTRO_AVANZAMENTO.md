@@ -4643,3 +4643,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## 2026-11-30 — A421 Runtime paper journal wiring
 - A420 structural paper-journal integrity report wired into shadow-cycle packet, read-only at `settings.data_dir/paper_trades.sqlite`; absent journal represented `NOT_CONFIGURED`, no DB creation.
 - Packet/hash integration and contract regression/document added. Tests/runtime NOT RUN; execution disabled.
+
+
+## 2026-11-30 — A422 Paper state snapshot integration
+- Nuovo snapshot read-only `paper_state_snapshot.py`: records e lifecycle events, open/closed counts, hash deterministico; SQL read failure BLOCKED.
+- Snapshot cablato nel shadow runtime packet, assieme all'A420 journal integrity report. No repair, mutations, execution/live.
+- Regression contract e doc authored. Tests/runtime NOT RUN.
