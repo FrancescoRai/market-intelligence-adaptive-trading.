@@ -59,9 +59,15 @@ def compile_decision_feedback_cycle(*, decisions, forecasts, outcomes, as_of):
         if issued<=cutoff: visible_f[fid]=f
     visible_o={}
     for oid,o in omap.items():
-        try: observed=_utc(o.get("observed_at") or o.get("outcome_at"))
+        try:
+            observed=_utc(o.get("observed_at") or o.get("outcome_at"))
+            evaluated_raw=o.get("evaluated_at")
+            evaluated=_utc(evaluated_raw) if evaluated_raw else observed
         except (ValueError,TypeError): issues.append("OUTCOME_TIMESTAMP_INVALID");continue
-        if observed<=cutoff: visible_o[oid]=o
+        # The outcome is visible only once its evaluation was completed, not
+        # merely when the underlying market observation occurred.
+        if observed<=cutoff and evaluated<=cutoff: visible_o[oid]=o
+        elif observed<=cutoff and evaluated>cutoff: issues.append("OUTCOME_EVALUATION_AFTER_CUTOFF")
 
     outcome_by_forecast=defaultdict(list)
     for o in visible_o.values():
