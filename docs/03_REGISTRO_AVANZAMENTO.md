@@ -4576,3 +4576,13 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Follow-up A411: outcome attribution rifiuta information cutoff successivi alla decisione ed esclude timestamp OHLC duplicati; Forecast Outcome Tracker v0.2 usa `reference_bar_time <= source_available_at <= issued_at <= available_at <= cutoff`, avvia la finestra outcome solo da barre aperte a partire da `available_at` del forecast e considera una barra chiusa solo all'apertura della barra successiva, senza assumere durate nominali attraverso le sessioni. Rollup JSON rigoroso; primitive structure con output vuoto stabile.
 - Test e regressioni scritti/aggiornati per revision ledger, immutabilità, causal references, no-trade attribution, swing pivot, OHLC timezone, research telemetry, event overlaps e duplicate detector. **TEST NON ESEGUITI**.
 - Nessuna verifica runtime su PC Windows, modello Ollama, MT5, provider esterni, replay o paper cycle. Execution authorization, order submission e live trading restano false.
+
+
+## 2026-11-30 — A412: consolidamento feedback Decision/Forecast/Outcome
+- Aggiunto `src/market_intelligence/decision_feedback_cycle.py`: consolidamento read-only di decisioni, forecast e outcome tramite ID espliciti, visibility cutoff, causal issue/cutoff e linkage forecast-outcome.
+- Filtra record futuri, outcome precedenti all'emissione, forecast non visibili o successivi al cutoff decisionale; report stratificato timeframe/orizzonte/label, senza inferire P&L.
+- Hash canonico e flag autorizzativi disabilitati. Aggiunte regressioni in `tests/test_decision_feedback_cycle.py` (non eseguite).
+- Nota tecnica: `docs/412_DECISION_FORECAST_OUTCOME_FEEDBACK_CONSOLIDATION.md`.
+- Limite: tranche read-only, non ancora wiring automatico nel canonical shadow packet; integration follow-up rimane. Nessun test/runtime eseguito.
+- Commit: 4b8b1f8 (modulo), 3744474 (regressioni), 234d9a0 (nota).
+- Live/order/execution flags restano false.
