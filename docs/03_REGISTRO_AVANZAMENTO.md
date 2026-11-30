@@ -4687,3 +4687,10 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - `runtime_shadow_cycle.py` ora assembla A428 assessment dopo scenario ranking/lifecycle e prima della decision assessment, con bundle causali già composti: scenario, evidence, forecast, thesis e lifecycle.
 - Opportunity assessment aggiunto al canonical runtime packet e local-agent perception. Advisory/diagnostic output: non modifica Decision Engine o Risk admission e non autorizza execution.
 - Wiring commit: `66213d3b82070f1eaa4d1696e0f3cc59441ae582`. Test/runtime NOT RUN.
+
+
+## A430 — Opportunity/Decision consistency bridge
+- Read-only bridge confronta la shortlist Opportunity con lo scenario selezionato dal Decision Engine; identifica cutoff mismatch, scenario mismatch, blocker, conflicts e classificazioni non-reviewable.
+- Exposed nel runtime packet e local-agent perception. Non altera Decision, Risk admission o autorizzazione.
+- Contract tests authored NOT RUN. Nessun test/runtime/backtest effettuato.
+- Implementazione reapplicata e consolidata sul tree corrente dopo aver rilevato che il commit A431 precedente era basato su tree stale e non preservava A430. Il branch è stato ripristinato con il tree corrente come base.
