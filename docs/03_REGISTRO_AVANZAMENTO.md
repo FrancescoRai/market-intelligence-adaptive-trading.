@@ -4649,3 +4649,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Nuovo snapshot read-only `paper_state_snapshot.py`: records e lifecycle events, open/closed counts, hash deterministico; SQL read failure BLOCKED.
 - Snapshot cablato nel shadow runtime packet, assieme all'A420 journal integrity report. No repair, mutations, execution/live.
 - Regression contract e doc authored. Tests/runtime NOT RUN.
+
+
+## A423 — Paper State Reconciliation
+A423 aggiunge `paper_state_reconciliation.py`, reconciler read-only deterministico di righe trade e lifecycle events: stato/versione/event count, sequenza, timestamp e payload OPENED/CLOSED, JSON evento e orphan events. Report per-trade, issue codes, hash e status CONSISTENT/INCONSISTENT/BLOCKED/NOT_CONFIGURED. Integrato nel runtime shadow packet. Nessuna repair/mutazione/autorizzazione. Test authored NOT RUN.
