@@ -42,6 +42,19 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
             if not report["ready"]:
                 raise ReplayLabError(f"Dataset preflight blocked {ident}: {report['blockers']}")
 
+    period_bounds = None
+    if split_manifest is not None:
+        if not isinstance(split_manifest, dict) or split_manifest.get("status") != "MANIFEST_ONLY":
+            raise ReplayLabError("split_manifest must be a chronological manifest")
+        periods = split_manifest.get("periods")
+        if not isinstance(periods, list) or not periods:
+            raise ReplayLabError("split manifest periods missing")
+        try:
+            from .chronological_research_split import _dt
+            period_bounds = [(_dt(p["start"]), _dt(p["end"]), p.get("label"), p.get("role")) for p in periods]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ReplayLabError("split manifest periods invalid") from exc
+
     outputs = []
     seen_ids = set()
     for setup in setups:
@@ -100,6 +113,16 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         except ReplayError as exc:
             raise ReplayLabError(f"{ident}: {exc}") from exc
 
+        if split_manifest is not None:
+            try:
+                entry_time = _utc_sort_key(setup.get("entry_at"))
+            except ReplayLabError as exc:
+                raise ReplayLabError(f"{ident}: invalid entry timestamp for split assignment") from exc
+            assigned = [p for p in period_bounds if p[0] <= entry_time <= p[1]]
+            if len(assigned) != 1:
+                raise ReplayLabError(f"{ident}: entry time does not belong to exactly one split period")
+            result["research_split_label"] = assigned[0][2]
+            result["research_split_role"] = assigned[0][3]
         result["setup_id"] = ident
         result["cost_source"] = (
             "EXPLICIT_ASSUMPTIONS_ESTIMATE" if estimate is not None
@@ -118,7 +141,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
     try:
         canonical = json.dumps(
             {"setups": setups, "candles": candle_map, "preflight_timeframe": preflight_timeframe,
-             "preflight_enabled": preflight_frames is not None}, sort_keys=True,
+             "preflight_enabled": preflight_frames is not None, "split_manifest": split_manifest}, sort_keys=True,
             separators=(",", ":"), default=str, allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
