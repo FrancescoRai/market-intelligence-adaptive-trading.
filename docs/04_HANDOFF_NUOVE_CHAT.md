@@ -4131,3 +4131,7 @@ A414 integra nel runtime shadow metriche strutturali di coverage/maturity per il
 
 # Handoff A415
 A415 hardens temporal visibility: a market outcome must have observed_at and, when present, evaluated_at no later than cutoff to be visible. Added regression, not executed. Continue from live A415/A414/A413 and further consolidate research and paper state; no testing/runtime until PC-validation.
+
+
+# Handoff A416
+A416 aggiunge containment fail-closed per errori di compilazione del feedback bridge: `COMPILATION_BLOCKED` diagnostico con autorizzazioni false. Regressione scritta non eseguita. Continuare sviluppo verticalmente; tests/runtime rimangono vietati fino PC-validation.
