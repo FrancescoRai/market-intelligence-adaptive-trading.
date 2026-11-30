@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime,timezone
 import hashlib,json
+from .quantitative_regime_classifier import classify_quantitative_regime
 def _utc(v):
  d=datetime.fromisoformat(str(v).replace("Z","+00:00"))
  if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone required")
@@ -25,7 +26,7 @@ def build_conditional_scenario_candidates(context,*,as_of):
    except (TypeError,ValueError,OverflowError):pass
   causal.sort(key=lambda x:x[0])
   if not causal:continue
-  stamp,last=causal[-1];regime=last.get("regime","UNKNOWN");close=last.get("close")
+  stamp,last=causal[-1];quantitative_regime=classify_quantitative_regime(last);regime=quantitative_regime.get("regime",last.get("regime","UNKNOWN"));close=last.get("close")
   swings=[]
   for swing in data.get("confirmed_swings",[]):
    if not isinstance(swing,dict):continue
@@ -52,7 +53,7 @@ def build_conditional_scenario_candidates(context,*,as_of):
    body={"instrument":instrument,"timeframe":tf,"direction":direction,"scenario_type":kind,"as_of":cutoff.isoformat(),"trigger":trigger,"invalidation":invalidation,"evidence":ev,"regime":regime}
    body["scenario_id"]="SC-"+_hash(body)[:20];body.update({"status":"CONDITIONAL_ONLY","expiry":{"bars":20},"probability":None,"entry":None,"target":None,"execution_authorized":False});candidates.append(body)
   quant={"ema20_distance":last.get("close_vs_ema_20"),"ema50_distance":last.get("close_vs_ema_50"),"rsi14":last.get("rsi_14"),"macd_histogram":last.get("macd_histogram"),"close_zscore20":last.get("close_zscore_20"),"bollinger_percent_b":last.get("bollinger_percent_b_20"),"rolling_vwap_distance":last.get("close_vs_rolling_vwap_20"),"volume_zscore":last.get("volume_zscore_20"),"volume_ratio":last.get("volume_ratio"),"obv":last.get("obv")}
-  ev=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"available_at":stamp.isoformat(),"regime":regime,"close":close,"quantitative_context":quant}]
+  ev=[{"feature_version":last.get("feature_version"),"bar_time":last.get("time"),"available_at":stamp.isoformat(),"regime":regime,"close":close,"quantitative_context":quant,"quantitative_regime_classification":quantitative_regime}]
   if highs:
    h=highs[-1];add("BULLISH","BREAKOUT_CONFIRMATION",{"condition":"close_above","level":h.get("price")},({"condition":"close_below","level":lows[-1].get("price")} if lows else None),ev+[{"swing_high":h}])
   if lows:
