@@ -4614,3 +4614,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Bridge A413 ora contiene eccezioni ValueError/TypeError/KeyError/OverflowError del compilatore, restituendo `COMPILATION_BLOCKED` senza propagare il guasto al ciclo orchestratore.
 - Regresione statica aggiunta, non eseguita; doc `docs/416_FEEDBACK_BRIDGE_FAIL_CLOSED.md`.
 - Commit: fc5ea0f (bridge), 51d0a02 (test), b2ceb95 (doc).
+
+
+## 2026-11-30 — A417 Replay Research Diagnostics
+- `replay_research_diagnostics.py` e wiring in `replay_lab.py`: aggregati descrittivi per tag espliciti (strumento/timeframe/metodologia/regime), count closed, net-R descrittivo, cost-source, provenance gaps e hash report.
+- Missing tags restano UNSPECIFIED; non inferisce classificazioni. Selection/survivorship bias e assenza di validazione indipendente esplicitati. Learning/trading/execution false.
+- Regressioni scritte, NOT RUN; niente replay/runtime/test eseguiti.
