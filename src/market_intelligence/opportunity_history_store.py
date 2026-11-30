@@ -36,7 +36,8 @@ def record_opportunity_observations(root,assessment,*,as_of):
   sid=item.get("scenario_id");direction=item.get("direction")
   if not isinstance(sid,str) or direction not in {"BULLISH","BEARISH"}:continue
   oid=stable_opportunity_id(assessment.get("instrument",""),sid,direction);prior=_events(root,oid,cutoff)
-  state=prior[-1].get("state","DETECTED") if prior else "DETECTED"
+  prior_before_cutoff=[r for r in prior if _dt(r.get("as_of"))<cutoff]
+  state=prior_before_cutoff[-1].get("state","DETECTED") if prior_before_cutoff else "DETECTED"
   obs={"schema_version":SCHEMA,"event_type":"ASSESSMENT_OBSERVATION","event_id":"OBS-"+_hash({"oid":oid,"cutoff":cutoff_s,"assessment":item.get("opportunity_hash")})[:32],"opportunity_id":oid,"instrument":assessment.get("instrument"),"scenario_id":sid,"direction":direction,"as_of":cutoff_s,"state":state,"classification":item.get("classification"),"score":item.get("score"),"components":item.get("components"),"conflicts":item.get("conflicts",[]),"blockers":item.get("blockers",[]),"trigger":item.get("trigger"),"invalidation":item.get("invalidation"),"source_refs":item.get("evidence_refs",[]),"assessment_hash":item.get("opportunity_hash"),"previous_event_hash":prior[-1].get("event_hash") if prior else None}
   obs["event_hash"]=_hash(obs)
   try:
