@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation
 from .causal_replay import replay_trade, ReplayError
 from .paper_metrics import evaluate_closed_paper_results
 from .cost_model import estimate_round_trip_cost_r, CostModelError
+from .replay_research_diagnostics import build_replay_research_diagnostics
 
 
 class ReplayLabError(ValueError):
@@ -122,7 +123,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         )
     except (TypeError, ValueError) as exc:
         raise ReplayLabError("replay input cannot be fingerprinted as valid JSON") from exc
-    dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()\n    research_diagnostics = build_replay_research_diagnostics(results=outputs, dataset_fingerprint=dataset_fingerprint, dataset_metadata=dataset_metadata or {})
 
     return {
         "schema": "replay-lab/0.4",
@@ -134,7 +135,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         "setups_count": len(outputs),
         "closed_count": len(closed),
         "open_count": len(outputs) - len(closed),
-        "results": outputs,
+        "results": outputs,\n        "research_diagnostics": research_diagnostics,
         "metrics": {
             "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
             "breakeven": metrics.breakeven,
