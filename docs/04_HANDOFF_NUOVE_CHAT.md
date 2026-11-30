@@ -4183,3 +4183,7 @@ A426 collegato classifier quantitative regime al scenario ranking: adjustments r
 - Regression contract `tests/test_a427_quantitative_factor_fusion_contract.py` added; not executed.
 - No runtime, test, backtest or trading validation performed. Execution remains disabled.
 - Commit sequence: forecast engine `5408049c7a74e8dce3c3410de78d6edfb7e605c`; ranking `b2bb491171280931f2b6f93059d8191c69263af8`; test `98daac490ac46aeb15ee4d3bfd78dd4806fe47d3`; technical doc `27d11f592709ca6bfed2edf18c082ff0fd7f76b9`.
+
+
+## Handoff A428
+A428 introdotto `opportunity_engine.py` assessment integrato a livello di contract over conditional scenario bundle: score descrittivo e bounded, component breakdown, source conflicts, coverage/classification, lifecycle blockers, cutoff checks, optional forecast/thesis/evidence/risk status, candidate shortlist per independent risk review. Probabilità ed expected return restano null. Test authored NOT RUN; no runtime/backtest. Proseguire con integrazione del packet Opportunity nel Decision/Shadow pipeline e con risk/portfolio gates in blocco funzionale consolidato, senza duplicare engine esistenti. No live/order submission.
