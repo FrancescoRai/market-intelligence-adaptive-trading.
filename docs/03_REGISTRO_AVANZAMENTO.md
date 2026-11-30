@@ -4653,3 +4653,7 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 
 ## A423 — Paper State Reconciliation
 A423 aggiunge `paper_state_reconciliation.py`, reconciler read-only deterministico di righe trade e lifecycle events: stato/versione/event count, sequenza, timestamp e payload OPENED/CLOSED, JSON evento e orphan events. Report per-trade, issue codes, hash e status CONSISTENT/INCONSISTENT/BLOCKED/NOT_CONFIGURED. Integrato nel runtime shadow packet. Nessuna repair/mutazione/autorizzazione. Test authored NOT RUN.
+
+
+## A424 — Paper Portfolio Summary
+A424 aggiunge `paper_portfolio_summary.py`: aggregazione descrittiva snapshot canonicale per instrument/side/status, trade counts, quantità aggregate journal e somme outcome-R descrittive per CLOSED, malformati e hash. Wiring runtime. Non è exposure broker, P&L, expectancy o performance validata. Test authored NOT RUN.
