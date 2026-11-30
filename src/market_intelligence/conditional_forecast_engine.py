@@ -91,6 +91,21 @@ def build_conditional_forecasts(context:dict,evidence:dict|None=None,scenarios:d
         regime=str(row.get("regime",payload.get("latest_regime","UNKNOWN"))).upper()
         score=_num(evidence.get("directional_evidence_score")) if evidence else 0.0
         direction=evidence.get("directional_bias","UNKNOWN") if evidence else "UNKNOWN"
+        # Decomposed directional evidence: bounded, descriptive, and uncalibrated.
+        factor_specs=(("close_vs_ema_20",1.0),("close_vs_ema_50",1.0),
+                      ("macd_histogram",1.0),("close_vs_rolling_vwap_20",1.0))
+        directional_factors=[]
+        for key,weight in factor_specs:
+            value=_num(row.get(key))
+            if value is not None:
+                directional_factors.append({"factor":key,"value":value,"weight":weight,
+                  "direction":"BULLISH" if value>0 else "BEARISH" if value<0 else "NEUTRAL"})
+        bull=sum(x["weight"] for x in directional_factors if x["direction"]=="BULLISH")
+        bear=sum(x["weight"] for x in directional_factors if x["direction"]=="BEARISH")
+        denom=sum(x["weight"] for x in directional_factors)
+        factor_score=(bull-bear)/denom if denom else None
+        factor_coverage=len(directional_factors)/len(factor_specs)
+        factor_consensus=("BULLISH" if bull>bear else "BEARISH" if bear>bull else "NEUTRAL") if denom else "UNKNOWN"
         for horizon,scale in HORIZONS.items():
             projected_range=atr*scale
             forecast={
@@ -101,6 +116,9 @@ def build_conditional_forecasts(context:dict,evidence:dict|None=None,scenarios:d
                 "horizon":horizon,"bars_equivalent":scale*scale,
                 "reference_price":close,"atr_reference":atr,"regime":regime,
                 "directional_bias":direction,"directional_evidence_score":score,
+                "quantitative_factor_consensus":factor_consensus,"quantitative_factor_score":factor_score,
+                "quantitative_factor_coverage":factor_coverage,"quantitative_factor_evidence":directional_factors,
+                "quantitative_factor_interpretation":"bounded factor consensus; not calibrated or predictive probability",
                 "conditional_range":{"lower":close-projected_range,"upper":close+projected_range,"width":2*projected_range},
                 "directional_envelopes":[{"multiplier":m,"upside":close+atr*scale*m,"downside":close-atr*scale*m} for m in multipliers],
                 "scenario_condition":"Range envelope assumes volatility scale remains comparable; direction is not asserted.",
@@ -116,7 +134,8 @@ def build_conditional_forecasts(context:dict,evidence:dict|None=None,scenarios:d
         "Forecast available_at records output issuance; source_available_at records the latest input observation availability.",
         "Forecasts are issued only from explicit timezone-aware source and bar timestamps available by the cutoff.",
         "Scaling with square root of bars is a simplified assumption and is not validated.",
-        "No directional target or calibrated probability is produced."],
+        "No directional target or calibrated probability is produced.",
+        "Quantitative factor consensus uses signs of available EMA-distance, MACD and VWAP-distance features; it is uncalibrated."],
         "execution_authorized":False,"order_submission_allowed":False}
     result["forecast_bundle_hash"]=_hash(result)
     return result
