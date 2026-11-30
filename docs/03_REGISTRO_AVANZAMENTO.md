@@ -4620,3 +4620,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - `replay_research_diagnostics.py` e wiring in `replay_lab.py`: aggregati descrittivi per tag espliciti (strumento/timeframe/metodologia/regime), count closed, net-R descrittivo, cost-source, provenance gaps e hash report.
 - Missing tags restano UNSPECIFIED; non inferisce classificazioni. Selection/survivorship bias e assenza di validazione indipendente esplicitati. Learning/trading/execution false.
 - Regressioni scritte, NOT RUN; niente replay/runtime/test eseguiti.
+
+
+## 2026-11-30 — A418 Chronological Split Manifest
+- Creato `chronological_research_split.py`: manifest esplicito di periodi cronologici, timezone-aware, non-overlap e embargo minimo; hash manifest.
+- Manifest-only, non esegue replay né stabilisce validazione. Regression authored NOT RUN.
