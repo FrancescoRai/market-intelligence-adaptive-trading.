@@ -4673,3 +4673,11 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - Regression contract `tests/test_a427_quantitative_factor_fusion_contract.py` added; not executed.
 - No runtime, test, backtest or trading validation performed. Execution remains disabled.
 - Commit sequence: forecast engine `5408049c7a74e8dce3c3410de78d6edfb7e605c`; ranking `b2bb491171280931f2b6f93059d8191c69263af8`; test `98daac490ac46aeb15ee4d3bfd78dd4806fe47d3`; technical doc `27d11f592709ca6bfed2edf18c082ff0fd7f76b9`.
+
+
+## A428 — Integrated Opportunity Assessment Engine
+- Implementato `opportunity_engine.py`: envelope causale, scoring bounded e decomposizione trasparente, conflitti, coverage/classification, selezione descrittiva per review Risk, fail-closed su blocker/lifecycle e cutoff.
+- Inputs: conditional scenarios e optional evidence, forecast bundle, thesis, lifecycle, risk-context status. Future-dated bundle rejected.
+- Output probability/expected_return null; no execution/live authorization. Heuristics uncalibrated.
+- Contract tests and technical doc authored; NOT RUN. Nessun test/runtime/backtest effettuato.
+- Commit: `27468c9de234c6651aa0530fa4f23d6d73d4e2d9`.
