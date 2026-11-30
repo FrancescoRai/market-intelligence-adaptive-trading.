@@ -4143,3 +4143,7 @@ Replay Lab integra il packet A417 `research_diagnostics`: cohort descriptive str
 
 # Handoff A418
 A418 aggiunge manifest cronologico esplicito per research splits con periodi ordinati/non sovrapposti, timezone-aware e embargo-gap opzionale; hash e status MANIFEST_ONLY. Non applica dati e non dichiara validazione. Test authored NOT RUN. Continuare con integration orchestration di manifests nel replay workflow e report lineage; PC-validation only for tests/runtime.
+
+
+# Handoff A419
+A419 wired optional split-manifest assignment into Replay Lab and corrected malformed escaped newline serialization in replay source. Each setup entry time must map to exactly one period; manifest packet retained. Scope still does not partition candle streams or assert OOS validity. Regression authored NOT RUN. Continue with broader paper/research workflow integration; PC-validation constraint remains.
