@@ -4713,3 +4713,7 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - Added deterministic lifecycle state graph with controlled transitions, timezone-aware cutoff, optional linked previous-transition hash, hash integrity validation, chain continuity diagnostics, and future-transition rejection in historical reconstruction.
 - Append-only-ready contract but no storage/runtime integration yet. Test suite authored NOT RUN.
 - Commit: `2b73ef0822923a8f3e83057ec3dc98c26ec4227c`; integrity hardening commit `b0dec42c647c1fdac87499499be3f8a84e180870`.
+
+
+## A432 — Persistent Opportunity History
+Opportunity observations and stable IDs are now persisted append-only in a dedicated local history root and cutoff-projected into the shadow-cycle packet. Runtime writes immutable assessment observations plus state-transition events, idempotent by instrument/scenario/direction/cutoff, with failure telemetry and execution flags false. Tests authored, NOT RUN.

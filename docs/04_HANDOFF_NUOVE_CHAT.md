@@ -4219,3 +4219,7 @@ A428 introdotto `opportunity_engine.py` assessment integrato a livello di contra
 - Added deterministic lifecycle state graph with controlled transitions, timezone-aware cutoff, optional linked previous-transition hash, hash integrity validation, chain continuity diagnostics, and future-transition rejection in historical reconstruction.
 - Append-only-ready contract but no storage/runtime integration yet. Test suite authored NOT RUN.
 - Commit: `2b73ef0822923a8f3e83057ec3dc98c26ec4227c`; integrity hardening commit `b0dec42c647c1fdac87499499be3f8a84e180870`.
+
+
+## Handoff A432
+A432 adds local append-only opportunity history persistence and cutoff projection, integrated into the canonical shadow cycle packet/perception. Stable opportunity identity across cutoffs; observation events preserve assessment hash, score/components, conflicts/blockers, trigger/invalidation and source refs. Repeated same-cutoff writes are idempotent; historical projections exclude future events. Tests authored NOT RUN. No runtime/backtest/MT5/order validation. Continue portfolio-aware selection and forecast calibration; do not execute tests before PC validation.
