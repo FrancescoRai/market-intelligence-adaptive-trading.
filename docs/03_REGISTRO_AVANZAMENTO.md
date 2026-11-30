@@ -4594,3 +4594,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Regressione statica aggiunta: `tests/test_decision_ledger_feedback_bridge.py` (non eseguita). Documentazione: `docs/413_DECISION_LEDGER_FEEDBACK_INTEGRATION.md`.
 - Non sono stati eseguiti test/runtime. Flag execution/live restano false.
 - Commit bridge: 91086f4; test: 48c682e; doc: 550f4e2; runtime wiring: 690194a.
+
+
+## 2026-11-30 — A414: feedback coverage/maturity runtime metrics
+- Aggiunto `decision_feedback_coverage.py`: aggrega copertura decision→forecast, riferimenti visibili, pending/blocked e outcome IDs, stratificando per decision type/instrument; hash canonico e flag non-operativi.
+- Wiring nel packet e local-agent perception del runtime shadow. Metriche di completeness strutturale, non accuracy/calibration/P&L.
+- Test statici: `tests/test_decision_feedback_coverage.py` (non eseguito); documento `docs/414_FEEDBACK_COVERAGE_AND_MATURITY_METRICS.md`.
+- Commit: 3bfd5e2 (module), 3dd6b74 (tests), 42d52cf (doc), 1a6da47 (runtime wiring).
+- Nessun test/runtime eseguito; live/execution flags false.
