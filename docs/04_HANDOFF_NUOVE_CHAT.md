@@ -4171,3 +4171,7 @@ Paper portfolio summary A424 cablato al runtime packet. Proseguire con idempoten
 
 ## Handoff A425
 A425 sposta sviluppo su capacità quantitative: classifier regime incorporato negli evidence candidate; features 0.4.0 include DI/ADX, ATR%, multi-period return e Donchian channel causali (prior window shift). Continuare su quant/decision/risk capability, evitare proliferazione audit paper-state. Nessun test/runtime eseguito; validazione PC rinviata.
+
+
+## Handoff A426
+A426 collegato classifier quantitative regime al scenario ranking: adjustments regime-aware descrittivi e bounded. Continuare sviluppo core (scenario fusion, forecast quality, risk sizing deterministic), non periferiche. Test e runtime mai eseguiti in questa sessione.
