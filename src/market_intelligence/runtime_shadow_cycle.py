@@ -571,7 +571,6 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     lifecycle_by_scenario={str(x.get("scenario_id")):x for x in lifecycle if isinstance(x,dict)}
     scenario_ranking=rank_conditional_scenarios(scenarios,as_of=cutoff,evidence_by_timeframe={str(x.get("timeframe")):{"score":x.get("score"),"available_at":x.get("available_at")} for x in evidence.get("timeframes",[]) if isinstance(x,dict)},lifecycle_by_scenario=lifecycle_by_scenario)
     opportunity_assessment=assess_opportunities(instrument=symbol,scenarios=scenarios,as_of=cutoff,evidence=evidence,forecasts=forecasts,thesis=thesis,lifecycle_by_scenario=lifecycle_by_scenario)
-    opportunity_decision_bridge=reconcile_opportunity_decision(opportunity_assessment=opportunity_assessment,decision=decision,as_of=cutoff)
     decision=assess_market_decision(context=context,evidence=evidence,scenarios=scenarios,prioritization=scenario_priority,quality_veto=veto,as_of=cutoff,lifecycle_by_scenario=lifecycle_by_scenario)
     opportunity_decision_bridge=reconcile_opportunity_decision(opportunity_assessment=opportunity_assessment,decision=decision,as_of=cutoff)
     market_decision=dict(decision)
