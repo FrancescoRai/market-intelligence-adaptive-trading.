@@ -47,7 +47,11 @@ def compile_decision_feedback_cycle(*, decisions, forecasts, outcomes, as_of):
     dmap=index(decisions,"decision_id","DECISION")
     fmap=index(forecasts,"forecast_id","FORECAST")
     omap=index(outcomes,"outcome_id","OUTCOME")
-    visible_d={k:v for k,v in dmap.items() if _utc(v.get("decision_at") or v.get("as_of"))<=cutoff}
+    visible_d={}
+    for did,d in dmap.items():
+        try: decision_stamp=_utc(d.get("decision_at") or d.get("as_of"))
+        except (ValueError,TypeError): issues.append("DECISION_TIMESTAMP_INVALID"); continue
+        if decision_stamp<=cutoff: visible_d[did]=d
     visible_f={}
     for fid,f in fmap.items():
         try: issued=_utc(f.get("issued_at") or f.get("forecast_at") or f.get("created_at"))
