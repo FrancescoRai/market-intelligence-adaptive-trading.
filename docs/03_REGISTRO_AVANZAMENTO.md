@@ -4701,3 +4701,9 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - Missing correlations remain UNKNOWN; comparison is shortlist-only, not portfolio risk approval or sizing. Module is available for future multi-symbol orchestration; not yet wired to single-symbol shadow cycle.
 - Contract tests authored NOT RUN. No runtime/test/backtest executed.
 - Commit: `69251e0e6bc565157a1879d485472a8a72b3a8a0`.
+
+
+## A430 — Guard-aware opportunity/decision reconciliation
+- Spostata la reconciliation Opportunity ↔ Decision nel runtime shadow dopo `apply_shadow_abstention_guard`: il bridge confronta ora la decisione guardata/abstained, non solo il pre-guard candidate.
+- Questo resta diagnostico read-only e non altera risk gate, disposition o execution.
+- Commit: `84fbe325c11910e95b02501b3ae6d57b61e7a0a8`. Nessun test/runtime eseguito.
