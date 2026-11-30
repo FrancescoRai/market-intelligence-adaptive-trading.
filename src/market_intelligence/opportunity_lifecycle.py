@@ -55,7 +55,10 @@ def validate_opportunity_transition_chain(records,*,as_of):
   if t>cutoff:errors.append("FUTURE_TRANSITION:"+str(i));continue
   oid=r.get("opportunity_id")
   if not isinstance(oid,str):errors.append("IDENTITY_MISSING:"+str(i));continue
+  claimed=r.get("transition_hash"); payload={k:v for k,v in r.items() if k!="transition_hash"}
+  if not isinstance(claimed,str) or claimed!=_hash(payload):errors.append("HASH_INVALID:"+str(i))
   prior=last.get(oid)
+  if prior and t<_ts(prior.get("as_of")):errors.append("TIME_ORDER_INVALID:"+oid)
   if prior and (r.get("from_state")!=prior.get("target_state") or r.get("previous_transition_hash")!=prior.get("transition_hash")):errors.append("CHAIN_DISCONTINUITY:"+oid)
   last[oid]=r
  return {"schema_version":SCHEMA,"as_of":cutoff.isoformat(),"valid":not errors,"errors":errors,"last_states":{k:v.get("target_state") for k,v in last.items()},"chain_hash":_hash(records)}
