@@ -60,6 +60,22 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
             q=ev.get("quantitative_confluence") if isinstance(ev,dict) else None
             if q:quant=q
         alignment_label=quant.get("scenario_alignment") if isinstance(quant,dict) else None
+        regime_classifier=None
+        for ev in evidence:
+            if isinstance(ev,dict):
+                qctx=ev.get("quantitative_context")
+                if isinstance(qctx,dict): regime_classifier=qctx.get("quantitative_regime_classification")
+        regime=regime_classifier.get("regime") if isinstance(regime_classifier,dict) else None
+        regime_component=0
+        regime_reason="REGIME_UNAVAILABLE"
+        if regime in {"TRENDING"} and sign and direction in {"BULLISH","BEARISH"}:
+            regime_component=5 if alignment_label=="SUPPORTIVE" else -3 if alignment_label=="CONFLICTING" else 0
+            regime_reason="TREND_REGIME_ALIGNMENT_BONUS_OR_CONFLICT"
+        elif regime=="COMPRESSION" and candidate.get("scenario_type") in {"BREAKOUT_CONFIRMATION","BREAKDOWN_CONFIRMATION"}:
+            regime_component=3;regime_reason="COMPRESSION_BREAKOUT_HYPOTHESIS_CONTEXT"
+        elif regime in {"RANGE"} and candidate.get("scenario_type") in {"BREAKOUT_CONFIRMATION","BREAKDOWN_CONFIRMATION"}:
+            regime_component=-2;regime_reason="RANGE_BREAKOUT_REQUIRES_EXTRA_CONFIRMATION"
+
         # Transparent bounded components, explicitly descriptive.
         structural=20 if candidate.get("trigger") and candidate.get("scenario_type") else 0
         invalidation=15 if candidate.get("invalidation") else 0
@@ -68,11 +84,11 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
         tf_score_component=10*tf_alignment if tf_alignment is not None else 0
         tf_conflict_penalty=-10 if tf_alignment is not None and tf_alignment < -0.25 else 0
         neutral_penalty=0 if sign else 5
-        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty-neutral_penalty))
+        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty+regime_component-neutral_penalty))
         details={"structural_definition":structural,"invalidation_completeness":invalidation,
           "evidence_quality":causal_quality,"quantitative_alignment":quant_score,
           "timeframe_alignment":tf_score_component,"timeframe_conflict_penalty":tf_conflict_penalty,
-          "neutral_scenario_adjustment":neutral_penalty}
+          "neutral_scenario_adjustment":neutral_penalty,"regime_alignment_adjustment":regime_component,"regime_adjustment_reason":regime_reason,"regime":regime}
         scored.append({"scenario_id":candidate.get("scenario_id"),"direction":direction,
           "timeframe":tf,"scenario_type":candidate.get("scenario_type"),
           "ranking_score":round(total,4),"ranking_components":details,
