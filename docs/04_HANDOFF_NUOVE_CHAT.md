@@ -4127,3 +4127,7 @@ A414 integra nel runtime shadow metriche strutturali di coverage/maturity per il
 - Proseguire con consolidamento forecast lifecycle/outcome attribution/research e paper-state integration in flusso unico, rispettando point-in-time.
 - Migliorare ledger bridge fail-safe e handling di records malformati/deduplicati senza test execution.
 - No runtime/tests fino a PC-validation; no live trading.
+
+
+# Handoff A415
+A415 hardens temporal visibility: a market outcome must have observed_at and, when present, evaluated_at no later than cutoff to be visible. Added regression, not executed. Continue from live A415/A414/A413 and further consolidate research and paper state; no testing/runtime until PC-validation.
