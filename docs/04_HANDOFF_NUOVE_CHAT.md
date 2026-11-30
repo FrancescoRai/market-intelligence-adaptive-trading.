@@ -4163,3 +4163,7 @@ A422 aggiunge snapshot read-only dello stato paper (trade/event rows, conteggi O
 
 ## Handoff A423
 A423 integra reconciliation paper-state nel runtime packet. Riprendere con lifecycle idempotency/recovery protocol e portfolio aggregation, senza repair automatica prima di un recovery policy controllato. Test/runtime NON eseguiti. PC validation deferred; live/order submission/execution false.
+
+
+## Handoff A424
+Paper portfolio summary A424 cablato al runtime packet. Proseguire con idempotent journal lifecycle/recovery policy controllata e portfolio risk aggregation distinta dal mero journal summary. Test/runtime non eseguiti. Live/order submission/execution false.
