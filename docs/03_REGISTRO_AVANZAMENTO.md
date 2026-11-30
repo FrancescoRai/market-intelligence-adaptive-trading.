@@ -4625,3 +4625,10 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 ## 2026-11-30 — A418 Chronological Split Manifest
 - Creato `chronological_research_split.py`: manifest esplicito di periodi cronologici, timezone-aware, non-overlap e embargo minimo; hash manifest.
 - Manifest-only, non esegue replay né stabilisce validazione. Regression authored NOT RUN.
+
+
+## 2026-11-30 — A419 Replay split wiring + source correction
+- Corrected A417 replay-lab source serialization: literal escaped newline artifacts replaced with actual source line breaks.
+- Optional chronological split manifest wired into replay batch: validates manifest status/period payload and assigns entry timestamp to exactly one period label/role, fail-closed when outside/ambiguous.
+- Manifest included in input fingerprint and replay output packet. This remains metadata assignment scaffolding, not independently validated out-of-sample evaluation or candle partitioning.
+- Regression contract/doc authored. NOT RUN; no runtime or replay execution.
