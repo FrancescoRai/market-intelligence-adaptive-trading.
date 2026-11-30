@@ -4632,3 +4632,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Optional chronological split manifest wired into replay batch: validates manifest status/period payload and assigns entry timestamp to exactly one period label/role, fail-closed when outside/ambiguous.
 - Manifest included in input fingerprint and replay output packet. This remains metadata assignment scaffolding, not independently validated out-of-sample evaluation or candle partitioning.
 - Regression contract/doc authored. NOT RUN; no runtime or replay execution.
+
+
+## 2026-11-30 — A420 Paper Journal Integrity Diagnostics
+- Nuovo auditor read-only `paper_journal_integrity.py` per audit strutturale del journal paper trade esistente: lifecycle event, stato OPEN/CLOSED, campi close, conteggio eventi e orphan.
+- Hash report; fail/block su journal assente o schema/read error. Nessuna mutazione/exec authorization.
+- Regression e documento authored NOT RUN.
