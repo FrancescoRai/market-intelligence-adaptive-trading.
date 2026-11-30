@@ -4118,3 +4118,12 @@ A413 aggiunge il bridge read-only `decision_ledger_feedback_bridge.py`, integrat
 - Unificare report di outcome attribution, forecast lifecycle, decision feedback e research telemetry in un consumatore quantitativo descrittivo, senza reinterpretare market condition come P&L.
 - Portare paper simulation e cost-model state nel runtime shadow/replay, con persistence/recovery/idempotency e senza ordini.
 - Continuare integrazione verticalmente; evitare audit generali. PC-validation resta l'unica fase in cui eseguire test/runtime.
+
+
+# Handoff A414 — coverage metrics wired
+A414 integra nel runtime shadow metriche strutturali di coverage/maturity per il feedback ledger (decision→forecast link, pending/blocked, outcome IDs e strata). Il packet `decision_feedback_coverage` è diagnostico e read-only. Non rappresenta forecast accuracy, calibration, edge o P&L.
+
+## Continuazione
+- Proseguire con consolidamento forecast lifecycle/outcome attribution/research e paper-state integration in flusso unico, rispettando point-in-time.
+- Migliorare ledger bridge fail-safe e handling di records malformati/deduplicati senza test execution.
+- No runtime/tests fino a PC-validation; no live trading.
