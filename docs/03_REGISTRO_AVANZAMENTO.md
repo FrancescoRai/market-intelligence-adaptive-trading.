@@ -4661,3 +4661,7 @@ A424 aggiunge `paper_portfolio_summary.py`: aggregazione descrittiva snapshot ca
 
 ## A425 — Quantitative Regime & Feature Expansion
 A425 realizza capacità quantitative operative: `quantitative_regime_classifier.py` classifica causal feature row in TRENDING/COMPRESSION/RANGE/TRANSITION/UNCLASSIFIED e descrive trend EMA, consensus momentum, RSI, directional efficiency, BB width, Z-score, ATR%. Integrato nei conditional scenario candidates. `features.py` aggiornato quant-features/0.4.0: ATR%, directional movement/DI/ADX, return 5/10/20 e Donchian 20/50 su finestre precedenti (shift 1). Test authored, NOT RUN; classificazioni/threshold heuristics non calibrate.
+
+
+## A426 — Regime-aware Scenario Ranking
+Scenario ranking engine riceve la classificazione quantitativa embedded nelle evidenze e applica adjustments trasparenti e limitati: support/conflict nel TRENDING, contestualizzazione breakout in COMPRESSION, cautela breakout in RANGE. Componenti e motivazioni esplicitate. Non probabilità o segnali; soglie non calibrate. Test authored NOT RUN.
