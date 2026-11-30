@@ -4159,3 +4159,7 @@ A421 collega il paper-journal integrity diagnostic al packet canonico `runtime_s
 
 # Handoff A422
 A422 aggiunge snapshot read-only dello stato paper (trade/event rows, conteggi OPEN/CLOSED, hash) e lo integra nel packet shadow runtime. No mutation/recovery repair, no live. Tests authored NOT RUN. Continuare con reconciliation causale e idempotenza event/state recovery, in blocchi operativi integrati.
+
+
+## Handoff A423
+A423 integra reconciliation paper-state nel runtime packet. Riprendere con lifecycle idempotency/recovery protocol e portfolio aggregation, senza repair automatica prima di un recovery policy controllato. Test/runtime NON eseguiti. PC validation deferred; live/order submission/execution false.
