@@ -4107,3 +4107,14 @@ A412 aggiunge `decision_feedback_cycle.py` e test statici non eseguiti. Funzione
 - Estendere riconciliazione decision/scenario/forecast/outcome a tutte le classificazioni di astensione e candidato e per più orizzonti; gestire IDs espliciti, forecast non maturi, outcome indeterminati e duplicati.
 - Consolidare ciclo runtime/recovery/paper/report e data lineage in blocchi consistenti.
 - Test e runtime non eseguire fino alla PC-validation. Live, order submission ed execution restano disabled.
+
+
+# Handoff A413 — feedback ledger wiring
+
+A413 aggiunge il bridge read-only `decision_ledger_feedback_bridge.py`, integrato nel `runtime_shadow_cycle.py`. Recupera forecast e outcome dall'immutabile ledger, filtra per instrument e cutoff, poi usa il compilatore A412 per linkage decisione/forecast/outcome tramite riferimenti espliciti. Il packet è presente sia nel runtime packet sia nella local-agent perception. Non abilita learning, risk adaptation, decision ranking, execution o trading.
+
+## Next substantive blocks
+- Hardening della bridge assembly: compatibilità con forme reali del ledger, read failures, record malformed, outcome duplicates e multi-horizon; no test execution.
+- Unificare report di outcome attribution, forecast lifecycle, decision feedback e research telemetry in un consumatore quantitativo descrittivo, senza reinterpretare market condition come P&L.
+- Portare paper simulation e cost-model state nel runtime shadow/replay, con persistence/recovery/idempotency e senza ordini.
+- Continuare integrazione verticalmente; evitare audit generali. PC-validation resta l'unica fase in cui eseguire test/runtime.
