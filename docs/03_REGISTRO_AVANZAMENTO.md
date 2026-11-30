@@ -4638,3 +4638,8 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Nuovo auditor read-only `paper_journal_integrity.py` per audit strutturale del journal paper trade esistente: lifecycle event, stato OPEN/CLOSED, campi close, conteggio eventi e orphan.
 - Hash report; fail/block su journal assente o schema/read error. Nessuna mutazione/exec authorization.
 - Regression e documento authored NOT RUN.
+
+
+## 2026-11-30 — A421 Runtime paper journal wiring
+- A420 structural paper-journal integrity report wired into shadow-cycle packet, read-only at `settings.data_dir/paper_trades.sqlite`; absent journal represented `NOT_CONFIGURED`, no DB creation.
+- Packet/hash integration and contract regression/document added. Tests/runtime NOT RUN; execution disabled.
