@@ -66,6 +66,20 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
                 qctx=ev.get("quantitative_context")
                 if isinstance(qctx,dict): regime_classifier=qctx.get("quantitative_regime_classification")
         regime=regime_classifier.get("regime") if isinstance(regime_classifier,dict) else None
+        # Multi-factor alignment from the candidate's causal quantitative snapshot.
+        qctx=None
+        for ev in evidence:
+            if isinstance(ev,dict) and isinstance(ev.get("quantitative_context"),dict):
+                qctx=ev.get("quantitative_context")
+        factor_keys=("ema20_distance","ema50_distance","macd_histogram","rolling_vwap_distance")
+        factor_values=[]
+        for key in factor_keys:
+            value=_num(qctx.get(key)) if isinstance(qctx,dict) else None
+            if value is not None and sign:
+                factor_values.append(sign*value)
+        factor_support=sum(1 for v in factor_values if v>0)
+        factor_opposition=sum(1 for v in factor_values if v<0)
+        factor_component=max(-6,min(6,2*(factor_support-factor_opposition))) if factor_values else 0
         regime_component=0
         regime_reason="REGIME_UNAVAILABLE"
         if regime in {"TRENDING"} and sign and direction in {"BULLISH","BEARISH"}:
@@ -84,11 +98,11 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
         tf_score_component=10*tf_alignment if tf_alignment is not None else 0
         tf_conflict_penalty=-10 if tf_alignment is not None and tf_alignment < -0.25 else 0
         neutral_penalty=0 if sign else 5
-        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty+regime_component-neutral_penalty))
+        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty+regime_component+factor_component-neutral_penalty))
         details={"structural_definition":structural,"invalidation_completeness":invalidation,
           "evidence_quality":causal_quality,"quantitative_alignment":quant_score,
           "timeframe_alignment":tf_score_component,"timeframe_conflict_penalty":tf_conflict_penalty,
-          "neutral_scenario_adjustment":neutral_penalty,"regime_alignment_adjustment":regime_component,"regime_adjustment_reason":regime_reason,"regime":regime}
+          "neutral_scenario_adjustment":neutral_penalty,"regime_alignment_adjustment":regime_component,"regime_adjustment_reason":regime_reason,"regime":regime,"quantitative_factor_alignment":factor_component,"quantitative_factor_support_count":factor_support,"quantitative_factor_opposition_count":factor_opposition,"quantitative_factor_coverage":len(factor_values)}
         scored.append({"scenario_id":candidate.get("scenario_id"),"direction":direction,
           "timeframe":tf,"scenario_type":candidate.get("scenario_type"),
           "ranking_score":round(total,4),"ranking_components":details,
