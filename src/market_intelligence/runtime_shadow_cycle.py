@@ -48,6 +48,7 @@ from .cross_domain_relationships import build_cross_domain_relations
 from .macro_evidence_graph import build_macro_evidence_graph
 from .decision_research_runtime import build_decision_research_telemetry
 from .paper_journal_integrity import audit_paper_journal
+from .paper_state_snapshot import build_paper_state_snapshot
 
 
 def _persist(root, payload, key):
@@ -757,11 +758,12 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
         except (ValueError,TypeError,KeyError,OSError) as exc:
             local_reasoner_result={"status":"LOCAL_REASONER_INTEGRATION_FAILED","role":"ADVISORY_ONLY","error_type":type(exc).__name__,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     paper_path=settings.data_dir/"paper_trades.sqlite"
+    paper_state_snapshot=build_paper_state_snapshot(paper_path)
     paper_journal_integrity=audit_paper_journal(paper_path) if paper_path.exists() else {"schema_version":"paper-journal-audit/0.1.0","status":"NOT_CONFIGURED","reason":"JOURNAL_NOT_PRESENT","read_only":True,"execution_authorized":False,"trading_authorized":False}
     packet={"schema_version":"runtime-shadow-cycle/0.5.0","instrument":symbol,"as_of":cutoff,
         "runtime_input_preflight":preflight,"context":context,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"market_decision_assessment":market_decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_ledger":forecast_ledger_bridge,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"decision_ledger_feedback":decision_ledger_feedback,"research_telemetry":research_telemetry,"quality_veto":veto,"review":review,"local_agent_perception":perception,"local_reasoner_request":local_reasoner_request,"local_reasoner_result":local_reasoner_result,"knowledge_retrieval":knowledge_result,
-        "paper_journal_integrity":paper_journal_integrity,"cycle_gate_summary":gate_summary,"status":gate_summary["status"],
+        "paper_journal_integrity":paper_journal_integrity,"paper_state_snapshot":paper_state_snapshot,"cycle_gate_summary":gate_summary,"status":gate_summary["status"],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
         "limitations":["Forecasts are deterministic ATR-based conditional projections, not probabilities or targets.",
         "Independent candidate risk review requires explicit validated snapshot/policy/proposal inputs; absent inputs fail closed.",
