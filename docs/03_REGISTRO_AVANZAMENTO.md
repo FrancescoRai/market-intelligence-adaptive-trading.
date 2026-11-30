@@ -4707,3 +4707,9 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - Spostata la reconciliation Opportunity ↔ Decision nel runtime shadow dopo `apply_shadow_abstention_guard`: il bridge confronta ora la decisione guardata/abstained, non solo il pre-guard candidate.
 - Questo resta diagnostico read-only e non altera risk gate, disposition o execution.
 - Commit: `84fbe325c11910e95b02501b3ae6d57b61e7a0a8`. Nessun test/runtime eseguito.
+
+
+## A431 — Opportunity lifecycle foundation
+- Added deterministic lifecycle state graph with controlled transitions, timezone-aware cutoff, optional linked previous-transition hash, hash integrity validation, chain continuity diagnostics, and future-transition rejection in historical reconstruction.
+- Append-only-ready contract but no storage/runtime integration yet. Test suite authored NOT RUN.
+- Commit: `2b73ef0822923a8f3e83057ec3dc98c26ec4227c`; integrity hardening commit `b0dec42c647c1fdac87499499be3f8a84e180870`.
