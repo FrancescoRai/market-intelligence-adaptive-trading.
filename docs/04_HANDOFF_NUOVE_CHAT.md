@@ -4147,3 +4147,7 @@ A418 aggiunge manifest cronologico esplicito per research splits con periodi ord
 
 # Handoff A419
 A419 wired optional split-manifest assignment into Replay Lab and corrected malformed escaped newline serialization in replay source. Each setup entry time must map to exactly one period; manifest packet retained. Scope still does not partition candle streams or assert OOS validity. Regression authored NOT RUN. Continue with broader paper/research workflow integration; PC-validation constraint remains.
+
+
+# Handoff A420
+A420 aggiunge auditor strutturale read-only del journal paper (trade/event reconciliation, status/close fields, unexpected events/orphan) e hash. Nessuna modifica journal o autorizzazione trading. Test authored NOT RUN. Continuare con reconciliation operational wiring, paper-state snapshots and idempotent event contract, without tests/runtime until PC phase.
