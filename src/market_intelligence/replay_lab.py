@@ -26,7 +26,7 @@ def _utc_sort_key(timestamp: str):
     return parsed.astimezone(timezone.utc)
 
 
-def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, preflight_frames=None, preflight_timeframe=None, preflight_now=None, preflight_max_age_seconds=None):
+def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, preflight_frames=None, preflight_timeframe=None, preflight_now=None, preflight_max_age_seconds=None, split_manifest=None):
     if not isinstance(setups, list) or not setups:
         raise ReplayLabError("setups list required")
     if not isinstance(candle_map, dict):
@@ -135,7 +135,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         "setups_count": len(outputs),
         "closed_count": len(closed),
         "open_count": len(outputs) - len(closed),
-        "results": outputs,\n        "research_diagnostics": research_diagnostics,
+        "results": outputs,\n        "research_diagnostics": research_diagnostics,\n        "split_manifest": split_manifest,
         "metrics": {
             "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
             "breakeven": metrics.breakeven,
