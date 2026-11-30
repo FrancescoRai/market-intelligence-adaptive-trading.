@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import pandas as pd
 
-FEATURE_VERSION = "quant-features/0.3.0"
+FEATURE_VERSION = "quant-features/0.4.0"
 
 def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, swing_right: int = 2, atr_period: int = 14, volatility_period: int = 20) -> tuple[pd.DataFrame, pd.DataFrame]:
     required = {"time", "open", "high", "low", "close"}
@@ -27,9 +27,33 @@ def compute_quantitative_features(frame: pd.DataFrame, *, swing_left: int = 2, s
     previous_close = data["close"].shift(1)
     data["true_range"] = pd.concat([data["high"]-data["low"], (data["high"]-previous_close).abs(), (data["low"]-previous_close).abs()], axis=1).max(axis=1)
     data[f"atr_{atr_period}"] = data["true_range"].rolling(atr_period, min_periods=atr_period).mean()
+    data[f"atr_percent_{atr_period}"] = data[f"atr_{atr_period}"].div(data["close"].where(data["close"]>0))*100
+    # Directional movement / ADX-style trend strength, causal rolling computation.
+    up_move=data["high"].diff()
+    down_move=-data["low"].diff()
+    plus_dm=up_move.where((up_move>down_move)&(up_move>0),0.0)
+    minus_dm=down_move.where((down_move>up_move)&(down_move>0),0.0)
+    smooth_tr=data["true_range"].rolling(atr_period,min_periods=atr_period).sum()
+    plus_di=100*plus_dm.rolling(atr_period,min_periods=atr_period).sum().div(smooth_tr.where(smooth_tr>0))
+    minus_di=100*minus_dm.rolling(atr_period,min_periods=atr_period).sum().div(smooth_tr.where(smooth_tr>0))
+    dx=100*(plus_di-minus_di).abs().div((plus_di+minus_di).where((plus_di+minus_di)>0))
+    data[f"plus_di_{atr_period}"]=plus_di
+    data[f"minus_di_{atr_period}"]=minus_di
+    data[f"adx_{atr_period}"]=dx.rolling(atr_period,min_periods=atr_period).mean()
+
     log_returns = data["close"].map(math.log).diff()
     data["log_return_1"] = log_returns
     data["return_1"] = data["close"].pct_change()
+    for period in (5,10,20):
+        data[f"return_{period}"] = data["close"].pct_change(period)
+    # Previous-window channel avoids using the current candle in breakout reference.
+    for period in (20,50):
+        data[f"donchian_high_{period}"] = data["high"].shift(1).rolling(period,min_periods=period).max()
+        data[f"donchian_low_{period}"] = data["low"].shift(1).rolling(period,min_periods=period).min()
+        data[f"donchian_mid_{period}"] = (data[f"donchian_high_{period}"]+data[f"donchian_low_{period}"])/2
+        data[f"distance_to_donchian_high_{period}"] = data["close"].div(data[f"donchian_high_{period}"].where(data[f"donchian_high_{period}"]>0))-1
+        data[f"distance_to_donchian_low_{period}"] = data["close"].div(data[f"donchian_low_{period}"].where(data[f"donchian_low_{period}"]>0))-1
+
     # Trend/momentum and volatility measures: descriptive features, not trade signals.
     for period in (9, 20, 50):
         data[f"ema_{period}"] = data["close"].ewm(span=period, adjust=False, min_periods=period).mean()
