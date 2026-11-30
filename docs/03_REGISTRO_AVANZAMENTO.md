@@ -4608,3 +4608,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Hardening causale: outcome visibility richiede sia observed_at sia evaluated_at (se presente) entro cutoff. Un dato osservato in passato ma valutato/registrato dopo il cutoff non entra nella ricostruzione storica.
 - Issue diagnostico `OUTCOME_EVALUATION_AFTER_CUTOFF`; regressione aggiunta, non eseguita.
 - Commit: b0d9570 (compiler), 527fc59 (test).
+
+
+## 2026-11-30 — A416: fail-closed feedback compilation
+- Bridge A413 ora contiene eccezioni ValueError/TypeError/KeyError/OverflowError del compilatore, restituendo `COMPILATION_BLOCKED` senza propagare il guasto al ciclo orchestratore.
+- Regresione statica aggiunta, non eseguita; doc `docs/416_FEEDBACK_BRIDGE_FAIL_CLOSED.md`.
+- Commit: fc5ea0f (bridge), 51d0a02 (test), b2ceb95 (doc).
