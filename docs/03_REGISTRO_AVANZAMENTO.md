@@ -4586,3 +4586,11 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Limite: tranche read-only, non ancora wiring automatico nel canonical shadow packet; integration follow-up rimane. Nessun test/runtime eseguito.
 - Commit: 4b8b1f8 (modulo), 3744474 (regressioni), 234d9a0 (nota).
 - Live/order/execution flags restano false.
+
+
+## 2026-11-30 — A413: integrazione feedback ledger nel runtime shadow
+- Bridge `decision_ledger_feedback_bridge.py` consuma i forecast/outcome dall'immutabile Forecast Ledger, filtrando instrument e cutoff e delegando causal linkage esplicito al compilatore A412.
+- `runtime_shadow_cycle.py` ora assembla `decision_ledger_feedback` e lo espone nel packet runtime e nella perception locale. Il report è diagnostico/read-only: non alimenta tuning, ranking, risk o execution.
+- Regressione statica aggiunta: `tests/test_decision_ledger_feedback_bridge.py` (non eseguita). Documentazione: `docs/413_DECISION_LEDGER_FEEDBACK_INTEGRATION.md`.
+- Non sono stati eseguiti test/runtime. Flag execution/live restano false.
+- Commit bridge: 91086f4; test: 48c682e; doc: 550f4e2; runtime wiring: 690194a.
