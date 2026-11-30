@@ -44,7 +44,10 @@ def build_ledger_feedback_packet(*, decisions, instrument, as_of, ledger_root):
         if stamp<=cutoff: visible_decisions.append(d)
     # Forecast records are supplied as canonical payloads; the helper performs
     # a second cutoff/linkage check and explicit forecast_refs matching.
-    report=compile_decision_feedback_cycle(decisions=visible_decisions,forecasts=visible_forecasts,outcomes=outcomes,as_of=cutoff.isoformat())
+    try:
+        report=compile_decision_feedback_cycle(decisions=visible_decisions,forecasts=visible_forecasts,outcomes=outcomes,as_of=cutoff.isoformat())
+    except (ValueError,TypeError,KeyError,OverflowError) as exc:
+        return {"schema_version":"decision-ledger-feedback-packet/0.1.0","status":"COMPILATION_BLOCKED","reason":"FEEDBACK_COMPILATION_FAILED","error_type":type(exc).__name__,"as_of":cutoff.isoformat(),"instrument":str(instrument).upper(),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,"learning_enabled":False}
     report["issues"]=sorted(set(report.get("issues",[])+issues))
     report["schema_version"]="decision-ledger-feedback-packet/0.1.0"
     report["source"]="IMMUTABLE_FORECAST_LEDGER_AND_DECISION_MEMORY"
