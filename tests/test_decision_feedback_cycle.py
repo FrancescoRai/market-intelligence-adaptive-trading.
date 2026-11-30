@@ -32,3 +32,11 @@ def test_future_decisions_not_visible_and_execution_disabled():
     assert result["decision_count"]==0
     assert result["execution_authorized"] is False
     assert result["live_trading_enabled"] is False
+
+
+def test_outcome_evaluation_after_cutoff_is_not_visible():
+    d,f,o=fixture()
+    o[0]["evaluated_at"]="2026-01-01T12:00:00Z"
+    result=compile_decision_feedback_cycle(decisions=d,forecasts=f,outcomes=o,as_of="2026-01-01T11:30:00Z")
+    assert result["linked_outcome_count"]==0
+    assert "OUTCOME_EVALUATION_AFTER_CUTOFF" in result["issues"]
