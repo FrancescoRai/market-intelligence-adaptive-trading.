@@ -4187,3 +4187,9 @@ A426 collegato classifier quantitative regime al scenario ranking: adjustments r
 
 ## Handoff A428
 A428 introdotto `opportunity_engine.py` assessment integrato a livello di contract over conditional scenario bundle: score descrittivo e bounded, component breakdown, source conflicts, coverage/classification, lifecycle blockers, cutoff checks, optional forecast/thesis/evidence/risk status, candidate shortlist per independent risk review. Probabilità ed expected return restano null. Test authored NOT RUN; no runtime/backtest. Proseguire con integrazione del packet Opportunity nel Decision/Shadow pipeline e con risk/portfolio gates in blocco funzionale consolidato, senza duplicare engine esistenti. No live/order submission.
+
+
+## A429 — Opportunity assessment shadow-cycle wiring
+- `runtime_shadow_cycle.py` ora assembla A428 assessment dopo scenario ranking/lifecycle e prima della decision assessment, con bundle causali già composti: scenario, evidence, forecast, thesis e lifecycle.
+- Opportunity assessment aggiunto al canonical runtime packet e local-agent perception. Advisory/diagnostic output: non modifica Decision Engine o Risk admission e non autorizza execution.
+- Wiring commit: `66213d3b82070f1eaa4d1696e0f3cc59441ae582`. Test/runtime NOT RUN.
