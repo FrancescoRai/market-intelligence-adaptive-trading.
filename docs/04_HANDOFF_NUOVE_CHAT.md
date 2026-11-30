@@ -4167,3 +4167,7 @@ A423 integra reconciliation paper-state nel runtime packet. Riprendere con lifec
 
 ## Handoff A424
 Paper portfolio summary A424 cablato al runtime packet. Proseguire con idempotent journal lifecycle/recovery policy controllata e portfolio risk aggregation distinta dal mero journal summary. Test/runtime non eseguiti. Live/order submission/execution false.
+
+
+## Handoff A425
+A425 sposta sviluppo su capacità quantitative: classifier regime incorporato negli evidence candidate; features 0.4.0 include DI/ADX, ATR%, multi-period return e Donchian channel causali (prior window shift). Continuare su quant/decision/risk capability, evitare proliferazione audit paper-state. Nessun test/runtime eseguito; validazione PC rinviata.
