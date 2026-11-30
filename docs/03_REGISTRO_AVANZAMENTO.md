@@ -4681,3 +4681,9 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 - Output probability/expected_return null; no execution/live authorization. Heuristics uncalibrated.
 - Contract tests and technical doc authored; NOT RUN. Nessun test/runtime/backtest effettuato.
 - Commit: `27468c9de234c6651aa0530fa4f23d6d73d4e2d9`.
+
+
+## A429 — Opportunity assessment shadow-cycle wiring
+- `runtime_shadow_cycle.py` ora assembla A428 assessment dopo scenario ranking/lifecycle e prima della decision assessment, con bundle causali già composti: scenario, evidence, forecast, thesis e lifecycle.
+- Opportunity assessment aggiunto al canonical runtime packet e local-agent perception. Advisory/diagnostic output: non modifica Decision Engine o Risk admission e non autorizza execution.
+- Wiring commit: `66213d3b82070f1eaa4d1696e0f3cc59441ae582`. Test/runtime NOT RUN.
