@@ -4135,3 +4135,7 @@ A415 hardens temporal visibility: a market outcome must have observed_at and, wh
 
 # Handoff A416
 A416 aggiunge containment fail-closed per errori di compilazione del feedback bridge: `COMPILATION_BLOCKED` diagnostico con autorizzazioni false. Regressione scritta non eseguita. Continuare sviluppo verticalmente; tests/runtime rimangono vietati fino PC-validation.
+
+
+# Handoff A417
+Replay Lab integra il packet A417 `research_diagnostics`: cohort descriptive stratification esclusivamente sui tag espliciti, cost source counts e dataset provenance gap/hash. Nessuna inferenza dei tag mancanti; cohort aggregate non sono validazione/edge. Tests authored NOT RUN. Continuare sviluppo verticalmente su replay/paper reconciliation e causal split manifests; test/runtime vietati fino PC-validation; live/order false.
