@@ -4095,3 +4095,15 @@ Volume-aware features expanded: volume z-score, OBV and rolling VWAP 20 / relati
 6. Build a single Windows PC-validation runbook (compile/import, CLI help, offline fixture cycle, tests, MT5 read-only, local Ollama, replay, sustained shadow/paper); wait for actual PC-run evidence before marking validation.
 
 Do not ask the user to repeat known constraints. Continue coding from the live branch and update this handoff only after a substantive implementation tranche.
+
+
+# Handoff A412 — 30 novembre 2026
+
+A412 aggiunge `decision_feedback_cycle.py` e test statici non eseguiti. Funzione: consolidare record decisione/forecast/outcome tramite ID espliciti, cutoff visibility, verifica temporale emissione→decisione e emissione→outcome, stratificazione descrittiva per timeframe/orizzonte/label e hash canonico. Non interpreta le label come P&L, non modifica ranking, gate, risk, learning o execution.
+
+## Ripresa immediata
+- Continuare dal commit live A412, non rifare audit generale.
+- Integrare il consolidatore con lettori archivio esistenti e packet shadow/research, evitando nuovi ledgers concorrenti; creare report diagnostico consumato e persistito dal flusso canonico solo dopo validazione statica dei contratti.
+- Estendere riconciliazione decision/scenario/forecast/outcome a tutte le classificazioni di astensione e candidato e per più orizzonti; gestire IDs espliciti, forecast non maturi, outcome indeterminati e duplicati.
+- Consolidare ciclo runtime/recovery/paper/report e data lineage in blocchi consistenti.
+- Test e runtime non eseguire fino alla PC-validation. Live, order submission ed execution restano disabled.
