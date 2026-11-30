@@ -4139,3 +4139,7 @@ A416 aggiunge containment fail-closed per errori di compilazione del feedback br
 
 # Handoff A417
 Replay Lab integra il packet A417 `research_diagnostics`: cohort descriptive stratification esclusivamente sui tag espliciti, cost source counts e dataset provenance gap/hash. Nessuna inferenza dei tag mancanti; cohort aggregate non sono validazione/edge. Tests authored NOT RUN. Continuare sviluppo verticalmente su replay/paper reconciliation e causal split manifests; test/runtime vietati fino PC-validation; live/order false.
+
+
+# Handoff A418
+A418 aggiunge manifest cronologico esplicito per research splits con periodi ordinati/non sovrapposti, timezone-aware e embargo-gap opzionale; hash e status MANIFEST_ONLY. Non applica dati e non dichiara validazione. Test authored NOT RUN. Continuare con integration orchestration di manifests nel replay workflow e report lineage; PC-validation only for tests/runtime.
