@@ -4151,3 +4151,7 @@ A419 wired optional split-manifest assignment into Replay Lab and corrected malf
 
 # Handoff A420
 A420 aggiunge auditor strutturale read-only del journal paper (trade/event reconciliation, status/close fields, unexpected events/orphan) e hash. Nessuna modifica journal o autorizzazione trading. Test authored NOT RUN. Continuare con reconciliation operational wiring, paper-state snapshots and idempotent event contract, without tests/runtime until PC phase.
+
+
+# Handoff A421
+A421 collega il paper-journal integrity diagnostic al packet canonico `runtime_shadow_cycle`: lettura del journal convenzionale `settings.data_dir/paper_trades.sqlite` solo se presente; in assenza status NOT_CONFIGURED. Report read-only e incluso nel packet hash. Regression authored NOT RUN. Continuare con state reconciliation/recovery e paper simulation lifecycle, in blocchi integrati; PC-validation resta l'unica fase per test/runtime. No live/order submission.
