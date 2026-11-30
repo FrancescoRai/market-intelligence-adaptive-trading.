@@ -4665,3 +4665,11 @@ A425 realizza capacità quantitative operative: `quantitative_regime_classifier.
 
 ## A426 — Regime-aware Scenario Ranking
 Scenario ranking engine riceve la classificazione quantitativa embedded nelle evidenze e applica adjustments trasparenti e limitati: support/conflict nel TRENDING, contestualizzazione breakout in COMPRESSION, cautela breakout in RANGE. Componenti e motivazioni esplicitate. Non probabilità o segnali; soglie non calibrate. Test authored NOT RUN.
+
+
+## A427 — Quantitative Forecast Factor Fusion
+- Forecast envelope outputs enriched with four-factor directional consensus, coverage and bounded score decomposition.
+- Scenario ranking incorporates factor alignment bounded to +/-6 points, alongside existing transparent components.
+- Regression contract `tests/test_a427_quantitative_factor_fusion_contract.py` added; not executed.
+- No runtime, test, backtest or trading validation performed. Execution remains disabled.
+- Commit sequence: forecast engine `5408049c7a74e8dce3c3410de78d6edfb7e605c`; ranking `b2bb491171280931f2b6f93059d8191c69263af8`; test `98daac490ac46aeb15ee4d3bfd78dd4806fe47d3`; technical doc `27d11f592709ca6bfed2edf18c082ff0fd7f76b9`.
