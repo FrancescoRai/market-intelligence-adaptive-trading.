@@ -4155,3 +4155,7 @@ A420 aggiunge auditor strutturale read-only del journal paper (trade/event recon
 
 # Handoff A421
 A421 collega il paper-journal integrity diagnostic al packet canonico `runtime_shadow_cycle`: lettura del journal convenzionale `settings.data_dir/paper_trades.sqlite` solo se presente; in assenza status NOT_CONFIGURED. Report read-only e incluso nel packet hash. Regression authored NOT RUN. Continuare con state reconciliation/recovery e paper simulation lifecycle, in blocchi integrati; PC-validation resta l'unica fase per test/runtime. No live/order submission.
+
+
+# Handoff A422
+A422 aggiunge snapshot read-only dello stato paper (trade/event rows, conteggi OPEN/CLOSED, hash) e lo integra nel packet shadow runtime. No mutation/recovery repair, no live. Tests authored NOT RUN. Continuare con reconciliation causale e idempotenza event/state recovery, in blocchi operativi integrati.
