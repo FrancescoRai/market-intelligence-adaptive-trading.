@@ -4602,3 +4602,9 @@ Missing economic event-calendar input is now NOT_RUN (not PASS), and gate aggreg
 - Test statici: `tests/test_decision_feedback_coverage.py` (non eseguito); documento `docs/414_FEEDBACK_COVERAGE_AND_MATURITY_METRICS.md`.
 - Commit: 3bfd5e2 (module), 3dd6b74 (tests), 42d52cf (doc), 1a6da47 (runtime wiring).
 - Nessun test/runtime eseguito; live/execution flags false.
+
+
+## 2026-11-30 — A415: outcome evaluation availability cutoff
+- Hardening causale: outcome visibility richiede sia observed_at sia evaluated_at (se presente) entro cutoff. Un dato osservato in passato ma valutato/registrato dopo il cutoff non entra nella ricostruzione storica.
+- Issue diagnostico `OUTCOME_EVALUATION_AFTER_CUTOFF`; regressione aggiunta, non eseguita.
+- Commit: b0d9570 (compiler), 527fc59 (test).
