@@ -1,0 +1,3 @@
+# Systemwide Operational Brief
+
+Compiles local-agent perception, operational consciousness, decision/historical/opportunity/portfolio/knowledge context and administrative order intents into one cutoff-consistent briefing artifact. It validates perception/consciousness instrument and cutoff consistency; side-context cutoff drift or unsafe authorization flags block the compiled posture. It supplies a whole-system analytical mandate and structured output contract for a local model but does not invoke the model. Execution, order submission, broker connection, autonomous control changes and live trading remain disabled. Tests written, not executed (remote-only work).
