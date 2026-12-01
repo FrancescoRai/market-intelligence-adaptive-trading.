@@ -22,3 +22,12 @@ def test_monitor_rejects_future_observation():
 def test_monitor_fail_closed_quality():
     result=monitor_opportunity(opportunity={"opportunity_id":"x","state":"DEVELOPING"},observation={"as_of":"2026-01-01T00:00:00Z","data_quality":"UNKNOWN"},as_of="2026-01-01T00:01:00Z",max_age_seconds=120)
     assert result["monitor_status"]=="DATA_QUALITY_BLOCKED"
+
+from src.market_intelligence.opportunity_monitor import monitor_opportunity_batch
+
+def test_batch_monitor_isolates_errors_and_duplicate_ids():
+    row={"opportunity":{"opportunity_id":"a","state":"DEVELOPING"},"observation":{"as_of":"2026-01-01T00:00:00Z","data_quality":"VALID"}}
+    result=monitor_opportunity_batch(rows=[row,row,{"opportunity":{"opportunity_id":"b"},"observation":{"as_of":"bad"}}],as_of="2026-01-01T00:01:00Z",max_age_seconds=120)
+    assert result["monitored_count"]==1
+    assert result["error_count"]==2
+    assert result["execution_authorized"] is False

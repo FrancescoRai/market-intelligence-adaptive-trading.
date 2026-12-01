@@ -53,3 +53,28 @@ def monitor_opportunity(*, opportunity, observation, as_of, max_age_seconds, cur
       "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     result["monitor_hash"]=_hash(result)
     return result
+
+def monitor_opportunity_batch(*, rows, as_of, max_age_seconds):
+    """Monitor a batch; isolate row errors and reject duplicate opportunity IDs."""
+    if not isinstance(rows,list): raise ValueError("rows must be list")
+    results=[]; errors=[]; seen=set()
+    for index,row in enumerate(rows):
+        if not isinstance(row,dict):
+            errors.append({"index":index,"error_code":"ROW_NOT_OBJECT"}); continue
+        opportunity=row.get("opportunity"); observation=row.get("observation")
+        oid=opportunity.get("opportunity_id") if isinstance(opportunity,dict) else None
+        if not isinstance(oid,str) or not oid.strip():
+            errors.append({"index":index,"error_code":"IDENTITY_INVALID"}); continue
+        if oid in seen:
+            errors.append({"index":index,"opportunity_id":oid,"error_code":"DUPLICATE_ID"}); continue
+        seen.add(oid)
+        try:
+            results.append(monitor_opportunity(opportunity=opportunity,observation=observation,as_of=as_of,
+                max_age_seconds=max_age_seconds,current_price=row.get("current_price")))
+        except (ValueError,TypeError) as exc:
+            errors.append({"index":index,"opportunity_id":oid,"error_type":type(exc).__name__})
+    summary={"schema_version":"opportunity-monitor-batch/0.1.0","as_of":_dt(as_of).isoformat(),
+      "input_count":len(rows),"monitored_count":len(results),"error_count":len(errors),
+      "results":results,"errors":errors,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    summary["batch_hash"]=_hash(summary)
+    return summary
