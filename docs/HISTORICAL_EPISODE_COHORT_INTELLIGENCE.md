@@ -1,7 +1,5 @@
-# Historical Episode Cohort Intelligence
+# Historical Episode Cohort Intelligence (0.2)
 
-Aggregates episode forward-path review metrics into an overall cohort and categorical cohorts using explicitly recorded context fields (regime, trend, volatility, session, bias, direction and market phase).
+Aggregation now produces overall, single-dimension slices for every recorded context field, and joint-context cohorts when multiple categorical labels are available. Cohorts must meet a configurable minimum sample size for metric disclosure. Duplicate episode IDs in either input are rejected. Only matching reviewed episodes with mature horizon metrics contribute.
 
-Outputs mean/median return, positive-path fraction, mean excursion and range only for cohorts meeting a configurable minimum sample. Smaller cohorts are suppressed. Descriptive association analysis only, not strategy performance, causality or predictive calibration.
-
-Tests added but not executed in the remote-only workflow.
+Descriptive summaries include mean/median return, positive-path fraction and excursions. No inference, calibration, strategy profitability, execution or trade simulation is produced. Tests written; not executed.
