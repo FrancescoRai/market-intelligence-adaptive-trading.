@@ -1,0 +1,3 @@
+# Local Agent Supervisory Brief
+
+The brief combines frozen local-agent perception with the deterministic operational-consciousness packet and optional cutoff-safe learning context, order-intent records and portfolio context. It gives the local AI a system-wide mandate across analysis, scenarios, forecasts, candidate/order administration, portfolio context, learning and operational awareness. Its operational 'conscience' is implemented as explicit constraints, disclosure obligations and prioritization policy—not as sentience or autonomous authority. No broker action, execution or control-setting modification is possible. Tests written; not executed.
