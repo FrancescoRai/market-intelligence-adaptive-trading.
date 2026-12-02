@@ -7,7 +7,7 @@ def test_missing_risk_input_fails_closed():
  assert r["risk_review_results"][0]["status"]=="BLOCKED"
 def test_budget_pass_remains_non_authorizing():
  t="2026-11-30T12:00:00Z"
- inputs={"XAUUSD":{"as_of":t,"equity":1000,"open_risk":10,"proposed_risk":5,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
+ inputs={"XAUUSD":{"as_of":t,"portfolio_snapshot_id":"account-1","account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,"equity":1000,"open_risk":10,"proposed_risk":5,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
  r=apply_portfolio_risk_budget_review(portfolio_review=review(),risk_inputs=inputs,as_of=t)
  row=r["risk_review_results"][0]
  assert row["status"]=="PASS_FOR_RISK_REVIEW"
@@ -15,6 +15,50 @@ def test_budget_pass_remains_non_authorizing():
  assert r["live_trading_enabled"] is False
 def test_budget_overrun_blocks():
  t="2026-11-30T12:00:00Z"
- inputs={"XAUUSD":{"as_of":t,"equity":1000,"open_risk":40,"proposed_risk":20,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
+ inputs={"XAUUSD":{"as_of":t,"portfolio_snapshot_id":"account-1","account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,"equity":1000,"open_risk":40,"proposed_risk":20,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
  r=apply_portfolio_risk_budget_review(portfolio_review=review(),risk_inputs=inputs,as_of=t)
  assert r["risk_review_results"][0]["status"]=="BLOCKED"
+
+
+def test_shortlist_reserves_risk_between_candidates_in_rank_order():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"portfolio_snapshot_id":"snapshot-1","account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,
+  "equity":1000,"open_risk":0,"max_risk_fraction":.03,"max_total_risk_fraction":.03}
+ inputs={"A":{**common,"proposed_risk":20},"B":{**common,"proposed_risk":15}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs=inputs,as_of=t)
+ assert [row["status"] for row in result["risk_review_results"]]==["PASS_FOR_RISK_REVIEW","BLOCKED"]
+ assert result["risk_review_results"][1]["risk_gate"]["errors"]==["combined risk exceeds portfolio budget"]
+ assert result["risk_review_results"][1]["reserved_risk_before"]=="20"
+
+
+def test_mixed_account_snapshots_block_the_whole_shortlist():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,"equity":1000,"open_risk":0,
+  "proposed_risk":5,"max_risk_fraction":.03,"max_total_risk_fraction":.05}
+ inputs={"A":{**common,"portfolio_snapshot_id":"snapshot-1"},"B":{**common,"portfolio_snapshot_id":"snapshot-2"}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs=inputs,as_of=t)
+ assert result["portfolio_snapshot_consistency"]=="BLOCKED"
+ assert {row["status"] for row in result["risk_review_results"]}=={"BLOCKED"}
+ assert {code for row in result["risk_review_results"] for code in row["reason_codes"]}=={"PORTFOLIO_RISK_SNAPSHOT_INCONSISTENT"}
+
+
+def test_stale_account_risk_snapshot_is_rejected():
+ t="2026-11-30T12:00:00Z"
+ inputs={"XAUUSD":{"as_of":t,"portfolio_snapshot_id":"snapshot-1","account_scope":"broker/server/account-1",
+  "source":"account-source","observed_at":"2026-11-30T11:00:00Z","max_snapshot_age_seconds":120,
+  "equity":1000,"open_risk":0,"proposed_risk":5,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=review(),risk_inputs=inputs,as_of=t)
+ assert result["risk_review_results"][0]["status"]=="BLOCKED"
+ assert "PORTFOLIO_SNAPSHOT_IDENTITY_OR_TIME_INVALID" in result["risk_review_results"][0]["reason_codes"]
+
+
+def test_invalid_shared_snapshot_numbers_do_not_claim_snapshot_consistency():
+ t="2026-11-30T12:00:00Z"
+ inputs={"XAUUSD":{"as_of":t,"portfolio_snapshot_id":"snapshot-1","account_scope":"broker/server/account-1",
+  "source":"account-source","observed_at":t,"max_snapshot_age_seconds":120,"equity":"NaN","open_risk":0,
+  "proposed_risk":5,"max_risk_fraction":.02,"max_total_risk_fraction":.05}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=review(),risk_inputs=inputs,as_of=t)
+ assert result["portfolio_snapshot_consistency"]=="BLOCKED"
+ assert result["risk_review_results"][0]["status"]=="BLOCKED"

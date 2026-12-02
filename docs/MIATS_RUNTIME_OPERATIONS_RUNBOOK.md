@@ -39,6 +39,7 @@ Resume rejects a checkpoint with an invalid hash, altered completed packet, or d
 - Exit code `2`: one or more symbols failed. The checkpoint remains available; resolve the input/runtime issue and resume with the same request identity.
 - Exit code `1`: request, checkpoint, lock, or persistence error. Do not edit the checkpoint to bypass verification; inspect the error and either restore a verified copy or begin a new run.
 - The cross-asset report is descriptive and review-only. Insufficient aligned bars, fewer than two risk-passed candidates, or changed/tampered evidence defers the shortlist.
+- Optional `--portfolio-risk-input-json <file>` attaches a cutoff/account-bound stop-risk budget and, when included, complete contract exposure evidence. Risk amounts must match each runtime candidate's computed stop-loss; sequential candidates reserve budget in score order. See [RUNTIME_PORTFOLIO_RISK_REVIEW_INPUT.md](RUNTIME_PORTFOLIO_RISK_REVIEW_INPUT.md). Missing account exposure remains `REVIEW_ONLY`; mismatched/stale inputs block.
 - Final batch JSON is immutable and named by its verified content hash. Checkpoint JSON is mutable progress state and is not the final accepted report.
 - Live trading, broker order submission and automatic sizing remain disabled.
 

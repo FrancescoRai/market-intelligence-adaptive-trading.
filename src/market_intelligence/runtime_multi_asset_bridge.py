@@ -76,7 +76,8 @@ def build_runtime_return_evidence(*, frames, as_of, max_bars=513):
 
 
 def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observations=30,
-                                   correlation_threshold="0.85", max_review_candidates=3):
+                                   correlation_threshold="0.85", max_review_candidates=3,
+                                   portfolio_risk_review_inputs=None):
     """Build correlation review from matched runtime packets and accepted candidate stop-risk."""
     cutoff = _utc(as_of)
     cutoff_text = cutoff.isoformat().replace("+00:00", "Z")
@@ -86,6 +87,7 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
     rejected = []
     close_series = {}
     stop_risk = {}
+    portfolio_packets = []
     seen = set()
     tf = str(timeframe).strip().upper()
     for item in results:
@@ -165,6 +167,7 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
         assessment = {"instrument": symbol, "as_of": cutoff_text,
             "opportunities": opportunity.get("opportunities", [])}
         candidates.append(assessment)
+        portfolio_packets.append(packet)
         stop_risk[symbol] = risk_amount
         close_series[symbol] = times
 
@@ -186,16 +189,83 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
     if _utc(return_cutoff) > cutoff:
         raise ValueError("aligned return evidence exceeds decision cutoff")
     from .multi_asset_intelligence import build_multi_asset_intelligence
+    portfolio_input=portfolio_risk_review_inputs
+    portfolio_input_error=None
+    if portfolio_input is not None:
+        if (not isinstance(portfolio_input,dict)
+                or portfolio_input.get("schema_version")!="runtime-portfolio-risk-review-input/0.1.0"
+                or not isinstance(portfolio_input.get("risk_inputs"),dict)
+                or not isinstance(portfolio_input.get("portfolio_snapshot_id"),str)
+                or not portfolio_input.get("portfolio_snapshot_id","").strip()
+                or not isinstance(portfolio_input.get("account_scope"),str)
+                or not portfolio_input.get("account_scope","").strip()
+                or not isinstance(portfolio_input.get("account_currency"),str)
+                or len(portfolio_input.get("account_currency",""))!=3):
+            portfolio_input_error="PORTFOLIO_RISK_INPUT_SCHEMA_INVALID"
+        else:
+            try:
+                if _utc(portfolio_input.get("as_of"))!=cutoff:
+                    portfolio_input_error="PORTFOLIO_RISK_INPUT_CUTOFF_MISMATCH"
+            except (TypeError,ValueError):
+                portfolio_input_error="PORTFOLIO_RISK_INPUT_CUTOFF_INVALID"
+            if portfolio_input.get("portfolio_contract_inputs") is not None and not isinstance(portfolio_input.get("portfolio_contract_inputs"),dict):
+                portfolio_input_error="PORTFOLIO_CONTRACT_INPUT_SCHEMA_INVALID"
+            for risk_input in portfolio_input["risk_inputs"].values():
+                if (not isinstance(risk_input,dict)
+                        or risk_input.get("portfolio_snapshot_id")!=portfolio_input["portfolio_snapshot_id"]
+                        or risk_input.get("account_scope")!=portfolio_input["account_scope"]):
+                    portfolio_input_error="PORTFOLIO_RISK_INPUT_ACCOUNT_SNAPSHOT_MISMATCH"
+                    break
+            if portfolio_input_error is None:
+                for candidate,packet in zip(candidates,portfolio_packets):
+                    symbol=candidate["instrument"]
+                    supplied=portfolio_input["risk_inputs"].get(symbol)
+                    risk_detail=packet.get("risk_review",{}).get("risk_review",{})
+                    sizing=risk_detail.get("sizing") if isinstance(risk_detail,dict) else None
+                    if (not isinstance(supplied,dict) or not isinstance(sizing,dict)
+                            or _decimal(supplied.get("proposed_risk"))!=stop_risk[symbol]
+                            or sizing.get("account_currency")!=portfolio_input["account_currency"]
+                            or sizing.get("account_snapshot_id")!=portfolio_input["portfolio_snapshot_id"]
+                            or sizing.get("policy_account_scope")!=portfolio_input["account_scope"]):
+                        portfolio_input_error="PORTFOLIO_RISK_INPUT_NOT_BOUND_TO_CANDIDATE_RISK_REVIEW"
+                        break
+            contract_input=portfolio_input.get("portfolio_contract_inputs")
+            if contract_input is not None and (
+                    contract_input.get("portfolio_snapshot_id")!=portfolio_input["portfolio_snapshot_id"]
+                    or contract_input.get("account_scope")!=portfolio_input["account_scope"]
+                    or str(contract_input.get("account_currency","")).upper()!=portfolio_input["account_currency"].upper()):
+                portfolio_input_error="PORTFOLIO_CONTRACT_ACCOUNT_SNAPSHOT_MISMATCH"
     result = build_multi_asset_intelligence(assessments=candidates, as_of=cutoff_text,
         stop_risk_by_symbol=stop_risk, returns_by_symbol=aligned_returns,
         return_observation_cutoff=return_cutoff, correlation_threshold=correlation_threshold,
-        min_observations=min_observations, max_review_candidates=max_review_candidates)
+        min_observations=min_observations, max_review_candidates=max_review_candidates,
+        portfolio_contract_inputs=portfolio_input.get("portfolio_contract_inputs") if portfolio_input_error is None and isinstance(portfolio_input,dict) else None)
+    portfolio_risk_admission={"status":"NOT_CONFIGURED","reason_codes":["PORTFOLIO_RISK_REVIEW_INPUTS_NOT_SUPPLIED"],
+        "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+    if portfolio_input is not None:
+        if portfolio_input_error:
+            portfolio_risk_admission={"status":"BLOCKED","reason_codes":[portfolio_input_error],
+                "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+        elif not result.get("correlation_evidence_complete") or not result.get("portfolio_exposure_complete"):
+            portfolio_risk_admission={"status":"DEFERRED_INCOMPLETE_CORRELATION_OR_ACCOUNT_EXPOSURE",
+                "reason_codes":["CROSS_ASSET_OR_ACCOUNT_EXPOSURE_GATE_INCOMPLETE"],
+                "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+        else:
+            from .portfolio_shadow_pipeline import run_portfolio_shadow_pipeline
+            portfolio_risk_admission=run_portfolio_shadow_pipeline(
+                shadow_packets=portfolio_packets,as_of=cutoff_text,risk_inputs=portfolio_input["risk_inputs"],
+                correlation_matrix=result.get("correlation_matrix"),
+                max_candidates=portfolio_input.get("max_candidates",max_review_candidates),
+                max_per_instrument=portfolio_input.get("max_per_instrument",1),
+                defer_unknown_correlation=True,correlation_threshold=float(correlation_threshold),
+                account_exposure_gate=result.get("portfolio_contract_exposure"))
     review = {"schema_version": "runtime-batch-multi-asset-review/0.1.0",
         "status": "AVAILABLE" if result.get("correlation_evidence_complete") else "DEFERRED_INSUFFICIENT_EVIDENCE",
         "as_of": cutoff_text, "timeframe": tf, "return_observation_cutoff": return_cutoff,
         "candidate_count": len(candidates), "aligned_return_observations": len(aligned_returns.get(candidates[0]["instrument"], [])),
         "candidate_risk_by_instrument": {key: str(value) for key, value in sorted(stop_risk.items())},
         "correlation_evidence": result, "selected_for_review": result.get("opportunity_universe", {}).get("selected_for_review", []),
+        "portfolio_risk_admission": portfolio_risk_admission,
         "rejected_candidates": rejected, "execution_authorized": False, "order_submission_allowed": False,
         "live_trading_enabled": False}
     review["review_hash"] = _hash(review)
@@ -203,7 +273,8 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
 
 
 def attach_batch_multi_asset_review(batch, *, as_of, timeframe="H1", min_observations=30,
-                                    correlation_threshold="0.85", max_review_candidates=3):
+                                    correlation_threshold="0.85", max_review_candidates=3,
+                                    portfolio_risk_review_inputs=None):
     """Verify and enrich a batch envelope, then reseal its immutable content hash."""
     if not isinstance(batch, dict) or batch.get("schema_version") != "multi-symbol-shadow-batch/0.1.0":
         raise ValueError("unsupported batch schema")
@@ -213,7 +284,7 @@ def attach_batch_multi_asset_review(batch, *, as_of, timeframe="H1", min_observa
     output = dict(batch)
     output["multi_asset_review"] = build_batch_multi_asset_review(results=batch.get("results", []), as_of=as_of,
         timeframe=timeframe, min_observations=min_observations, correlation_threshold=correlation_threshold,
-        max_review_candidates=max_review_candidates)
+        max_review_candidates=max_review_candidates,portfolio_risk_review_inputs=portfolio_risk_review_inputs)
     output.pop("batch_hash", None)
     output["batch_hash"] = _hash(output)
     return output

@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **54.40%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **58.00%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -31,7 +31,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
 | Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
 | Paper position and exit lifecycle | TESTED | Entry/exit events, stop/target, partial exits, native realized PnL, recovery and normalized exposure subtraction; focused paper/exposure suite passes | Native price×quantity only; no contract-value or account-currency PnL; no manual/trailing exits |
-| Portfolio-level stress and limits | PARTIAL | Exposure and correlation review primitives | Not one gate combining confirmed/potential/reserved exposures, aggregate stop risk, margin, stress and loss budgets |
+| Portfolio-level stress and limits | INTEGRATED | Runtime batch connects multi-asset shortlist, candidate stop-risk exact-linking, sequential stop-risk reservation, and optional account contract-exposure veto | Aggregate projected margin/daily-loss reservations across a candidate basket and source-authenticated account snapshots remain incomplete; not execution admission |
 | Performance/research/learning | PARTIAL | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; optional PIT monetary/R valuation is preserved | Outcome feedback is not appended to durable decision memory; source/cost validation and representative paper cycles remain; learning disabled |
 | End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcome linkage is now explicit at intent level, but durable outcome-to-memory feedback, representative paper cycles and validated portfolio admission remain open |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
@@ -60,6 +60,10 @@ This section records the earlier checkpoint and is superseded where its counts c
 ## Runtime cross-asset integration update (2 December 2026)
 
 The batch shadow path now carries bounded OHLC close evidence at each instrument's exact cycle cutoff and calculates shared-timestamp close-to-close returns. Only risk-passed trade candidates with matching instrument/cutoff and valid opportunity evidence are considered. Missing or altered return data, insufficient candidate count, and cutoff mismatches fail closed. CLI controls select the common timeframe and minimum observations. Test evidence: **1760 passed, 0 failed, 0 errors** (two existing pandas fixture warnings). The weighted score remains **54.40%** because this adds a connected review workflow but does not complete the broader deterministic portfolio risk/admission acceptance boundary or provide representative market-data runs.
+
+## Runtime portfolio risk-budget integration update (2 December 2026)
+
+`runtime-shadow-batch --portfolio-risk-input-json` now connects candidate packets to the deterministic portfolio budget pipeline. Supplied stop-risk is bound to the packet's exact candidate sizing result; portfolio snapshot ID, scope and currency are checked. Candidate stop-risk is reserved sequentially, and optional complete contract-exposure evidence gates open and pending exposure. Missing account exposure remains review-only. The portfolio gate advances to INTEGRATED; weighted progress is **58.00%**. Focused portfolio/runtime group: **29 passed**; full suite **1775 passed, 0 failed, 0 errors**, with two existing pandas fixture warnings. Aggregate projected margin/daily-loss across proposed candidates, source authentication and representative source-backed runs remain open.
 
 The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% provisional evidence-weighted progress at this checkpoint. The full suite remains red, so this is not readiness certification. The 70% goal requires further integrated capability evidence and passing release acceptance.
 

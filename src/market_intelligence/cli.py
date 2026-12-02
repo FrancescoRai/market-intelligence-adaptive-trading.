@@ -17,6 +17,29 @@ def _cursor_advance_allowed(fetch_meta: dict) -> bool:
     return not bool(fetch_meta.get("cursor_lag_may_be_truncated", False))
 
 
+def _strict_json_object_pairs(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:raise ValueError("duplicate JSON key: "+str(key))
+        result[key]=value
+    return result
+
+
+def _load_portfolio_risk_review_inputs(input_path):
+    if not input_path:return None
+    path=Path(input_path).expanduser().resolve()
+    payload=json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=_strict_json_object_pairs,
+        parse_constant=lambda value:(_ for _ in ()).throw(ValueError("nonfinite JSON value: "+value)))
+    if not isinstance(payload,dict):raise ValueError("portfolio risk input must be a JSON object")
+    contract=payload.get("portfolio_contract_inputs")
+    if isinstance(contract,dict):
+        for key in ("order_intent_store_path","paper_execution_journal_path"):
+            value=contract.get(key)
+            if isinstance(value,str) and value.strip() and not Path(value).expanduser().is_absolute():
+                contract[key]=str((path.parent/Path(value)).resolve())
+    return payload
+
+
 def _sync_failure_metadata(frame, output_paths: list, phase: str, exc: Exception) -> tuple:
     """Preserve the furthest confirmed sync phase and all data observed before failure."""
     received_bars = len(frame) if frame is not None else 0
@@ -2324,6 +2347,7 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
             safe_symbol="".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in symbol)
             return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,market_data_root=data_root/safe_symbol)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
+        portfolio_risk_inputs=_load_portfolio_risk_review_inputs(args.portfolio_risk_input_json)
         lock=nullcontext()
         if args.checkpoint:
             from .pipeline_run_lock import run_lock
@@ -2333,9 +2357,10 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
                 checkpoint_path=args.checkpoint,resume_from=args.checkpoint if args.resume else None)
             from .runtime_multi_asset_bridge import attach_batch_multi_asset_review
             batch=attach_batch_multi_asset_review(batch,as_of=batch["as_of"],timeframe=args.cross_asset_timeframe,
-                min_observations=args.min_correlation_observations)
+                min_observations=args.min_correlation_observations,
+                portfolio_risk_review_inputs=portfolio_risk_inputs)
             persisted=persist_batch(batch,target_dir)
-        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
+        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"portfolio_risk_admission_status":batch["multi_asset_review"]["portfolio_risk_admission"]["status"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
         return 0 if batch["summary"]["failed"]==0 else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False),file=sys.stderr)
@@ -2404,6 +2429,7 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--min-correlation-observations", type=int, default=30, help="Numero minimo di return comuni per correlazione; almeno 2")
     shadow_batch.add_argument("--checkpoint", default=None, help="File checkpoint atomico aggiornato dopo ogni simbolo")
     shadow_batch.add_argument("--resume", action="store_true", help="Riprende solo un checkpoint hash-valid con stesso cutoff, simboli e timeframe; richiede --as-of")
+    shadow_batch.add_argument("--portfolio-risk-input-json", default=None, help="Envelope cutoff-bound con risk_inputs e opzionale portfolio_contract_inputs per shortlist/budget portfolio")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
