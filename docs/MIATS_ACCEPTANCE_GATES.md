@@ -46,6 +46,12 @@ The score is intentionally conservative and provisional: weights are derived fro
 - The focused paper execution/performance/feedback group passes **41 tests**, covering PIT valuation, FX/currency separation, R completeness, exact decision/scenario linkage, hash/source binding, tampering, duplicate intents and cutoff exclusions. Full suite: **1782 passed, 0 failed, 0 errors**, two pandas fixture warnings.
 - Performance advances from INTEGRATED to TESTED (75%). Weighted progress is **59.00%**. Source-verified broker costs and representative paper/replay outcomes remain necessary for OPERATIONAL acceptance; this score change does not claim edge or readiness to trade.
 
+## Runtime batch incident lifecycle integration (2 December 2026)
+
+- `runtime-shadow-batch --incident-ledger` now records hash-chained per-symbol cycle failures and resolves them after a later successful cycle. Repeating the same batch is idempotent; portfolio risk vetoes are not treated as infrastructure incidents. `runtime-incidents verify` reports ledger integrity and active incidents.
+- Added failure→retry recovery, duplicate reconciliation, ledger tampering, batch tampering and CLI coverage. Focused ops group: **11 passed**. Full suite: **1786 passed, 0 failed, 0 errors**, two existing pandas fixture warnings.
+- Runtime Operations remains **PARTIAL** and score remains **59.00%**: persistent incident/recovery handling is now integrated, but an installed schedule/periodic runner and external alert delivery have not been implemented or exercised. No scheduler was installed on the user's machine.
+
 ## Evidence update — 2 December 2026
 
 The original Windows/Python 3.11 checkpoint passed **1700 tests**; later tranche results below supersede its score and count. Two pandas fixture `FutureWarning`s remain and do not affect results. No realistic MT5/feed run, imported source-PDF corpus, representative historical market replay, or live trading was performed.

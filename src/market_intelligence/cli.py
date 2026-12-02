@@ -2352,6 +2352,7 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         if args.checkpoint:
             from .pipeline_run_lock import run_lock
             lock=run_lock(str(Path(args.checkpoint).expanduser())+".run.lock")
+        incident_summary={"status":"NOT_CONFIGURED","active_count":0}
         with lock:
             batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of,
                 checkpoint_path=args.checkpoint,resume_from=args.checkpoint if args.resume else None)
@@ -2360,11 +2361,26 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
                 min_observations=args.min_correlation_observations,
                 portfolio_risk_review_inputs=portfolio_risk_inputs)
             persisted=persist_batch(batch,target_dir)
-        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"portfolio_risk_admission_status":batch["multi_asset_review"]["portfolio_risk_admission"]["status"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
+        if args.incident_ledger:
+            from .runtime_incident_ledger import reconcile_shadow_batch_incidents
+            incident_summary=reconcile_shadow_batch_incidents(Path(args.incident_ledger).expanduser(),batch)
+        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"portfolio_risk_admission_status":batch["multi_asset_review"]["portfolio_risk_admission"]["status"],"incident_summary":incident_summary,"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
         return 0 if batch["summary"]["failed"]==0 else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False),file=sys.stderr)
         return 1
+
+
+def cmd_runtime_incidents(args: argparse.Namespace) -> int:
+    from .runtime_incident_ledger import audit_runtime_incidents
+    try:
+        report=audit_runtime_incidents(Path(args.ledger_dir).expanduser())
+        print(json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False))
+        return 0
+    except (ValueError,OSError) as exc:
+        print(json.dumps({"status":"BLOCKED","error":f"{type(exc).__name__}: {exc}",
+            "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2),file=sys.stderr)
+        return 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2430,7 +2446,12 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--checkpoint", default=None, help="File checkpoint atomico aggiornato dopo ogni simbolo")
     shadow_batch.add_argument("--resume", action="store_true", help="Riprende solo un checkpoint hash-valid con stesso cutoff, simboli e timeframe; richiede --as-of")
     shadow_batch.add_argument("--portfolio-risk-input-json", default=None, help="Envelope cutoff-bound con risk_inputs e opzionale portfolio_contract_inputs per shortlist/budget portfolio")
+    shadow_batch.add_argument("--incident-ledger", default=None, help="Ledger append-only opzionale per aprire gli incidenti dei cicli falliti e chiuderli dopo un retry riuscito")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
+    runtime_incidents=sub.add_parser("runtime-incidents",help="Verifica il ledger append-only degli incidenti shadow")
+    runtime_incidents.add_argument("operation",choices=("verify",))
+    runtime_incidents.add_argument("--ledger-dir",required=True)
+    runtime_incidents.set_defaults(func=cmd_runtime_incidents)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)

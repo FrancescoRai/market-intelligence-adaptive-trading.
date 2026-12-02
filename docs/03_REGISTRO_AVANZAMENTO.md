@@ -4963,3 +4963,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Verificato che la soglia pubblicata `TESTED` richiede contract e negative-path test passati; il run source-backed rappresentativo appartiene alla soglia `OPERATIONAL`. Il gate Performance aveva erroneamente richiesto quel run per superare `INTEGRATED`.
 - Focused paper execution/performance/feedback: 41 PASS per PIT valuation, FX/currency separation, R completeness, link decision/scenario, hash/tamper/duplicate/cutoff. Full suite: 1782 PASS, 0 FAIL, 0 ERROR; due warning pandas fixture.
 - Performance passa a TESTED (75%), totale ponderato **59,00%**. Nessun credito OPERATIONAL, nessuna affermazione di edge o readiness a trading; mancano paper run source-backed e validazione costi/spec indipendente.
+
+## 2026-12-02 — Incident lifecycle del runtime batch
+
+- Integrato `runtime_incident_ledger` nel `runtime-shadow-batch`: cicli simbolo falliti aprono incidenti persistenti hash-chained; resume dello stesso batch è idempotente; un successivo ciclo completato risolve l'incidente. Veto di rischio non è classificato come incidente di infrastruttura.
+- Aggiunto `runtime-incidents verify` per hash-chain e active incidents; runbook aggiornato. Focused ops/CLI: 11 PASS; full suite Windows/Python 3.11: 1786 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas fixture.
+- Runtime Operations resta PARTIAL, score 59,00%: mancano scheduling/runner periodico e alert delivery esterna; nessun task scheduler installato o lanciato.

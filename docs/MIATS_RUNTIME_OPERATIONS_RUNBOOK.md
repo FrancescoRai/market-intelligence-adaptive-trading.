@@ -12,10 +12,13 @@ python -m market_intelligence runtime-shadow-batch `
   --timeframes M15,H1,H4,D1 `
   --as-of 2026-12-02T10:00:00Z `
   --checkpoint .\state\shadow-batch-checkpoint.json `
+  --incident-ledger .\state\runtime-incidents `
   --output .\reports\shadow-batches
 ```
 
 The checkpoint is atomically replaced after each symbol. It contains the request identity, completed packets, captured failures, and a SHA-256 integrity hash. A persistent OS run lock prevents two CLI processes from writing the same checkpoint concurrently.
+
+When `--incident-ledger` is provided, a failed symbol cycle opens a HIGH-severity incident with its symbol, error type, batch hash and cutoff. Re-running the same batch is idempotent. A later successful cycle for that symbol appends a RESOLVED transition. Portfolio risk vetoes are review outcomes and do not create operational incidents. The ledger is append-only, hash-chained, locked during reconciliation and fails closed on tampering. Review active incidents with `python -m market_intelligence runtime-incidents verify --ledger-dir .\state\runtime-incidents`.
 
 ## Resume after interruption or isolated failure
 
@@ -38,6 +41,7 @@ Resume rejects a checkpoint with an invalid hash, altered completed packet, or d
 - Exit code `0`: every symbol cycle completed without a runner exception. Inspect each cycle status and cross-asset review status before relying on the report.
 - Exit code `2`: one or more symbols failed. The checkpoint remains available; resolve the input/runtime issue and resume with the same request identity.
 - Exit code `1`: request, checkpoint, lock, or persistence error. Do not edit the checkpoint to bypass verification; inspect the error and either restore a verified copy or begin a new run.
+- After a retry, verify incident state with `runtime-incidents verify`; resolution means the symbol cycle completed, not that its market review passed acceptance.
 - The cross-asset report is descriptive and review-only. Insufficient aligned bars, fewer than two risk-passed candidates, or changed/tampered evidence defers the shortlist.
 - Optional `--portfolio-risk-input-json <file>` attaches a cutoff/account-bound stop-risk budget and, when included, complete contract exposure evidence. Risk amounts must match each runtime candidate's computed stop-loss; sequential candidates reserve budget in score order. See [RUNTIME_PORTFOLIO_RISK_REVIEW_INPUT.md](RUNTIME_PORTFOLIO_RISK_REVIEW_INPUT.md). Missing account exposure remains `REVIEW_ONLY`; mismatched/stale inputs block.
 - Final batch JSON is immutable and named by its verified content hash. Checkpoint JSON is mutable progress state and is not the final accepted report.

@@ -38,6 +38,18 @@ def test_runtime_shadow_batch_accepts_portfolio_risk_input():
     assert args.portfolio_risk_input_json=="portfolio.json"
 
 
+def test_runtime_shadow_batch_accepts_incident_ledger():
+    args=build_parser().parse_args(["runtime-shadow-batch","--symbols","EURUSD",
+        "--incident-ledger","state/incidents"])
+    assert args.incident_ledger=="state/incidents"
+
+
+def test_runtime_incidents_verify_command_is_registered():
+    args=build_parser().parse_args(["runtime-incidents","verify","--ledger-dir","state/incidents"])
+    assert args.func.__name__=="cmd_runtime_incidents"
+    assert args.operation=="verify"
+
+
 def test_portfolio_risk_json_loader_rejects_duplicate_keys_and_resolves_local_paths(tmp_path):
     duplicate=tmp_path/"duplicate.json"
     duplicate.write_text('{"as_of":"2026-12-02T10:00:00Z","as_of":"2026-12-02T11:00:00Z"}',encoding="utf-8")
@@ -85,7 +97,8 @@ def test_runtime_shadow_batch_cli_runs_and_resumes_checkpoint_end_to_end(tmp_pat
         "account_scope":"broker/server/account-1","account_currency":"USD",
         "risk_inputs":{"EURUSD":risk_common,"GBPUSD":risk_common}}),encoding="utf-8")
     common=["runtime-shadow-batch","--symbols","EURUSD,GBPUSD","--as-of",cutoff,
-        "--checkpoint",str(tmp_path/"checkpoint.json"),"--output",str(tmp_path/"reports")]
+        "--checkpoint",str(tmp_path/"checkpoint.json"),"--output",str(tmp_path/"reports"),
+        "--incident-ledger",str(tmp_path/"incidents")]
     common.extend(["--portfolio-risk-input-json",str(portfolio_input)])
     args=build_parser().parse_args(common)
     assert args.func(args)==0
@@ -93,6 +106,7 @@ def test_runtime_shadow_batch_cli_runs_and_resumes_checkpoint_end_to_end(tmp_pat
     assert first["cross_asset_review_status"]=="AVAILABLE"
     assert first["cross_asset_candidates"]==2
     assert first["portfolio_risk_admission_status"]=="REVIEW_ONLY"
+    assert first["incident_summary"]["status"]=="NO_TRANSITIONS"
     monkeypatch.setattr(runtime_shadow_cycle,"run_runtime_shadow_cycle",lambda **kwargs:(_ for _ in ()).throw(AssertionError("completed cycles must be reused")))
     args=build_parser().parse_args(common+["--resume"])
     assert args.func(args)==0

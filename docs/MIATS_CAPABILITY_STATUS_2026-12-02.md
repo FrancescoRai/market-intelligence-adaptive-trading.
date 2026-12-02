@@ -35,6 +35,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Performance/research/learning | TESTED | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; a separate hash-chained paper journal persists outcomes; optional PIT monetary/R valuation is preserved; descriptive per-instrument feedback enters the runtime packet; focused positive/negative contract group passes | Outcome context is not copied into the separate Decision Memory; source/cost validation and representative paper cycles remain; learning disabled |
 | NO-TRADE and missed-opportunity review | INTEGRATED | Closed-session and episode records use immutable hash-chained journals, cutoff-aware reconstruction, and an explicitly retrospective review schema | Reviews do not derive counterfactual opportunities from OHLC or external event/news evidence automatically; source-backed learning remains open |
 | End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcomes are durable in the paper journal but not yet projected into Decision Memory as learning context; representative paper cycles and validated portfolio admission remain open |
+| Runtime operations, monitoring and recovery | PARTIAL | Batch checkpoint/resume, OS run lock, append-only per-symbol failure/recovery incident ledger, verify CLI and runbook; full suite passes | No installed periodic scheduler or external alert delivery; no user-machine schedule or source-backed recovery run performed |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
@@ -83,6 +84,10 @@ The no-trade episode validator and alternative-methodology matrix now reject any
 ## Performance gate evidence-based state correction (2 December 2026)
 
 The published scale reserves `TESTED` for passing contract and negative-path tests, and `OPERATIONAL` for representative source-backed runs. Performance's gate row met its stated coded boundary and its focused paper execution/performance/feedback contract group passes **41 tests** (PIT monetary valuation, currency/R completeness, exact-link and cutoff/hash failure cases). It advances from INTEGRATED to TESTED, moving the weighted score to **59.00%**. Full-suite evidence remains **1782 passed, 0 failed, 0 errors**, two pandas fixture warnings. No source-backed operational paper run or strategy edge is claimed.
+
+## Runtime incident lifecycle integration (2 December 2026)
+
+The batch CLI can optionally persist per-symbol failures in a hash-chained incident ledger and resolve them after a successful retry; duplicate batch reconciliation is idempotent and a verify CLI reports active incidents and tampering. Focused ops group: **11 passed**; full Windows/Python 3.11 suite: **1786 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. The Runtime Operations gate remains PARTIAL and weighted progress remains **59.00%** because scheduling/periodic execution and external alert delivery remain absent. No scheduler was installed or run on this machine.
 
 ## Follow-up — paper analytics and SQLite lifecycle hardening
 
