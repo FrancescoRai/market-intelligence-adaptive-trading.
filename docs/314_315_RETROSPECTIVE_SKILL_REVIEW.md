@@ -9,4 +9,4 @@ Two additive primitives implement the learning-context concept without pretendin
 ## Intended next integration
 Populate journals from frozen Forecast Ledger evaluations and closed no-trade sessions, linking episode/session IDs, evidence IDs and data lineage. For each missed opportunity, compare CRT/Wyckoff/PA/SMC hypotheses only when their rule cards and data requirements are frozen; missing data => NOT_TESTABLE. Keep the original forecast immutable.
 
-Tests authored: future evaluation exclusion, empty denominator, closed cutoff, and completed retrospective session. Runtime execution NOT verified.
+The repository regression suite covers future-evaluation exclusion, empty denominators, closed cutoffs and completed retrospective sessions. The NO-TRADE episode journal now adds hash-chain verification, as-of reconstruction and CLI access; this is still retrospective record keeping, not learned strategy performance.

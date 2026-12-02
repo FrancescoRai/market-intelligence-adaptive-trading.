@@ -54,6 +54,8 @@ The risk runtime now also requires a complete, fresh, identity-matched broker pe
 
 Final completion auditing now recomputes packet hashes and detects content changes; the packet-to-risk-review workflow reseals its enriched output before audit. A complete workflow and tampering regression were added. Latest full suite: **1720 passed, 0 failed, 0 errors**. The weighted score remains **51.75%** because this improves evidence integrity, not a new product capability or representative operational validation.
 
+NO-TRADE episode recording is now a verifiable append-only hash-chain journal with strict episode/review validation, cutoff-aware reconstruction, duplicate suppression and a local CLI. Closed-period counterfactual reviews must match the session and finish by the review timestamp; labels remain descriptive and cannot create hypothetical trades or update strategy rules. Tests cover tampering, temporal visibility and CLI use. Full suite: **1724 passed, 0 failed, 0 errors**. Weighted progress remains **51.75%**; actual paper/fill outcome linkage and retrospective research evidence are still absent.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

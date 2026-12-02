@@ -41,6 +41,7 @@ miat-operational-review = "market_intelligence.operational_review_cli:main"
 miat-multi-review = "market_intelligence.multi_instrument_review_cli:main"
 miat-order-intents = "market_intelligence.order_intent_cli:main"
 miat-paper-execution = "market_intelligence.paper_execution_cli:main"
+miat-no-trade-episodes = "market_intelligence.no_trade_episode_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

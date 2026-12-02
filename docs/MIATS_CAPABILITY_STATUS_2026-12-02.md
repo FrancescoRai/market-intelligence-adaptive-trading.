@@ -115,5 +115,11 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Added tamper detection and a complete shadow-review workflow regression that reaches archive verification with a valid resealed packet.
 - Full Windows/Python 3.11 suite: **1720 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas test-fixture `FutureWarning`s remain. Progress remains **51.75%**; this strengthens audit integrity without claiming real market or operational evidence.
 
+## Follow-on — NO-TRADE and missed-opportunity journal (2 December 2026)
+
+- Replaced the identity-only append record with schema validation, closed-window retrospective review validation, session linkage, append sequence and a hash chain. Reads verify integrity and can reconstruct only episodes both observed and persisted by a specified cutoff.
+- Added `miat-no-trade-episodes` record/list/verify commands. Unknown/duplicate JSON keys, nonfinite constants, tampered rows, duplicate IDs and regressive ledger timestamps are rejected.
+- Full suite: **1724 passed, 0 failed, 0 errors**. The ledger supports retrospective no-trade review without inferring trades, calculating hypothetical P&L or changing methodology rules. Progress remains **51.75%** because the system still lacks empirical counterfactual data and verified linkage to paper outcomes.
+
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.
