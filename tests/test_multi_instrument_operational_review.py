@@ -12,3 +12,15 @@ def test_duplicate_symbols_and_naive_cutoff_rejected():
   run_multi_instrument_operational_review(cycles=[spec("EURUSD"),spec("eurusd")],as_of="2026-12-02T10:00:00Z")
  with pytest.raises(ValueError,match="timezone-aware"):
   run_multi_instrument_operational_review(cycles=[spec("EURUSD")],as_of="2026-12-02T10:00:00")
+
+def test_batch_integrates_cross_asset_correlation_and_defers_unknown():
+ base=[-0.03,-0.01,0.02,0.04,0.01,-0.02,0.03,0.05,-0.04,0.02,0.01,-0.01,0.04,-0.03,0.02,0.01,-0.02,0.03,0.04,-0.01,0.02,-0.04,0.01,0.03,-0.02,0.04,0.01,-0.03,0.02,0.05]
+ assessments=[{"instrument":s,"as_of":"2026-12-02T10:00:00Z","opportunities":[{"instrument":s,"opportunity_id":"op-"+s,"scenario_id":"sc-"+s,"classification":"HIGH_QUALITY","score":80,"blockers":[],"conflicts":[]}]} for s in ("EURUSD","XAUUSD")]
+ inputs={"assessments":assessments,"stop_risk_by_symbol":{"EURUSD":10,"XAUUSD":12},"returns_by_symbol":{"EURUSD":base,"XAUUSD":[x*.99 for x in base]},"return_observation_cutoff":"2026-12-02T09:00:00Z","min_observations":30}
+ r=run_multi_instrument_operational_review(cycles=[spec("EURUSD"),spec("XAUUSD")],as_of="2026-12-02T10:00:00Z",multi_asset_inputs=inputs)
+ assert r["multi_asset_intelligence"]["correlation_evidence_complete"] is True
+ assert r["multi_asset_intelligence"]["opportunity_universe"]["selected_for_review"]
+ inputs["min_observations"]=40
+ r=run_multi_instrument_operational_review(cycles=[spec("EURUSD"),spec("XAUUSD")],as_of="2026-12-02T10:00:00Z",multi_asset_inputs=inputs)
+ assert r["multi_asset_intelligence"]["opportunity_universe"]["selected_for_review"]==[]
+ assert r["status"]=="LIMITED"
