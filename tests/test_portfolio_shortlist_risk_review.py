@@ -62,3 +62,31 @@ def test_invalid_shared_snapshot_numbers_do_not_claim_snapshot_consistency():
  result=apply_portfolio_risk_budget_review(portfolio_review=review(),risk_inputs=inputs,as_of=t)
  assert result["portfolio_snapshot_consistency"]=="BLOCKED"
  assert result["risk_review_results"][0]["status"]=="BLOCKED"
+
+
+def test_shortlist_reserves_projected_margin_across_candidates():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"portfolio_snapshot_id":"snapshot-1","account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,
+  "equity":1000,"open_risk":0,"proposed_risk":5,"max_risk_fraction":.03,"max_total_risk_fraction":.05,"account_currency":"USD"}
+ inputs={"A":dict(common),"B":dict(common)}
+ policy={"minimum_free_margin_after":"30","minimum_margin_level_percent_after":None}
+ def margin(symbol):
+  return {"policy":policy,"review":{"status":"PASS_FOR_RISK_REVIEW","current_margin":"100","candidate_margin_requirement":"40","projected_margin_used":"140","free_margin_before":"100","projected_free_margin":"60","projected_margin_level_percent":"714.2857142857142857142857143","calculation_basis":"broker-estimate-v1","evidence_snapshot_id":"snapshot-1","evidence_source":"broker-margin-api"}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs=inputs,as_of=t,margin_reviews={"A":margin("A"),"B":margin("B")})
+ rows=result["risk_review_results"]
+ assert [row["status"] for row in rows]==["PASS_FOR_RISK_REVIEW","BLOCKED"]
+ assert rows[1]["aggregate_margin_review"]["projected_free_margin"]=="20"
+ assert rows[1]["aggregate_margin_review"]["reason_codes"]==["AGGREGATE_PROJECTED_MARGIN_POLICY_BREACH"]
+ assert result["portfolio_margin_consistency"]=="PASS"
+
+
+def test_configured_margin_review_fails_closed_on_missing_candidate_evidence():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"portfolio_snapshot_id":"snapshot-1","account_scope":"broker/server/account-1","source":"broker-account-snapshot","observed_at":t,"max_snapshot_age_seconds":120,
+  "equity":1000,"open_risk":0,"proposed_risk":5,"max_risk_fraction":.03,"max_total_risk_fraction":.05,"account_currency":"USD"}
+ evidence={"policy":{"minimum_free_margin_after":"0","minimum_margin_level_percent_after":None},"review":{"status":"PASS_FOR_RISK_REVIEW","current_margin":"100","candidate_margin_requirement":"10","projected_margin_used":"110","free_margin_before":"100","projected_free_margin":"90","projected_margin_level_percent":"909.0909090909090909090909091","calculation_basis":"basis","evidence_snapshot_id":"snapshot-1","evidence_source":"source"}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs={"A":dict(common),"B":dict(common)},as_of=t,margin_reviews={"A":evidence,"B":None})
+ assert result["portfolio_margin_consistency"]=="BLOCKED"
+ assert {r["status"] for r in result["risk_review_results"]}=={"BLOCKED"}

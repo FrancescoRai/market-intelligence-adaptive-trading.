@@ -9,7 +9,8 @@ def _hash(v):
 
 def run_portfolio_shadow_pipeline(*, shadow_packets, as_of, risk_inputs, correlation_matrix=None,
     max_candidates=3, max_per_instrument=1, instrument_exposure=None, exposure_limits=None,
-    defer_unknown_correlation=False, correlation_threshold=.85, account_exposure_gate=None):
+    defer_unknown_correlation=False, correlation_threshold=.85, account_exposure_gate=None,
+    margin_reviews=None):
     """Compose portfolio selection and deterministic budget review.
 
     Optional account_exposure_gate is a caller-provided serialized gate result;
@@ -21,7 +22,8 @@ def run_portfolio_shadow_pipeline(*, shadow_packets, as_of, risk_inputs, correla
         max_per_instrument=max_per_instrument, instrument_exposure=instrument_exposure,
         exposure_limits=exposure_limits, defer_unknown_correlation=defer_unknown_correlation,
         correlation_threshold=correlation_threshold)
-    budget = apply_portfolio_risk_budget_review(portfolio_review=review, risk_inputs=risk_inputs, as_of=review["as_of"])
+    budget = apply_portfolio_risk_budget_review(portfolio_review=review, risk_inputs=risk_inputs,
+        as_of=review["as_of"], margin_reviews=margin_reviews)
     account_gate = account_exposure_gate
     gate_pass = isinstance(account_gate, dict) and account_gate.get("status") in {"PASS", "PASS_FOR_REVIEW", "CLEAR"}
     rows=[]
@@ -36,6 +38,7 @@ def run_portfolio_shadow_pipeline(*, shadow_packets, as_of, risk_inputs, correla
     summary={"selected":review.get("selected",[]),"risk_review_results":rows,
         "account_exposure_gate_supplied":account_gate is not None,
         "account_exposure_gate_passed":gate_pass,
+        "portfolio_margin_consistency":budget.get("portfolio_margin_consistency","NOT_CONFIGURED"),
         "status":"BLOCKED" if any(r.get("status")=="BLOCKED" for r in rows) else ("REVIEW_ONLY" if rows else "NO_CANDIDATES"),
         "as_of":review["as_of"],"selection":review,"budget_review":budget,
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,

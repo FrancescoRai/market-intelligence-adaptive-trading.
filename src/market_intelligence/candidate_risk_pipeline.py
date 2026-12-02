@@ -137,7 +137,9 @@ def assess_candidate_risk(
       "daily_loss_review":asdict(daily_loss) if daily_loss is not None else None,
       "drawdown_review":asdict(drawdown) if drawdown is not None else None,
       "transaction_cost_review":asdict(transaction_cost) if transaction_cost is not None else None,
-      "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,"risk_configuration_profile_review":risk_profile_review,"currency_exposure_review":fx_review,"broker_metadata_review":broker_review,"circuit_breaker_review":asdict(circuit_breaker),"circuit_breaker_store_state":circuit_breaker_store_state,"risk_reference_store_errors":reference_store_errors,
+      "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,
+      "projected_margin_policy":({"minimum_free_margin_after":str(projected_margin_policy.minimum_free_margin_after),"minimum_margin_level_percent_after":str(projected_margin_policy.minimum_margin_level_percent_after) if projected_margin_policy.minimum_margin_level_percent_after is not None else None} if projected_margin_policy is not None else None),
+      "risk_configuration_profile_review":risk_profile_review,"currency_exposure_review":fx_review,"broker_metadata_review":broker_review,"circuit_breaker_review":asdict(circuit_breaker),"circuit_breaker_store_state":circuit_breaker_store_state,"risk_reference_store_errors":reference_store_errors,
       "execution_authorized":False,"limitations":["Review-only; never authorizes or places orders.","Current account-state is not projected candidate margin.","UTC reference day is not broker-session rollover.","Spread is quote-based; slippage allowance is not a forecast.","Correlation review requires externally validated, aligned, point-in-time return snapshots; pairwise results are not portfolio VaR or hedge analysis."]}
     component_statuses={
       "sizing":sizing.status,

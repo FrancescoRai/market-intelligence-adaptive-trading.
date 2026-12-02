@@ -67,6 +67,10 @@ The batch shadow path now carries bounded OHLC close evidence at each instrument
 
 The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% provisional evidence-weighted progress at this checkpoint. The full suite remains red, so this is not readiness certification. The 70% goal requires further integrated capability evidence and passing release acceptance.
 
+## Runtime aggregate projected-margin reservation (2 December 2026)
+
+Candidate risk packets now retain the configured projected-margin policy. The portfolio bridge validates estimate arithmetic, evidence provenance and shared account baseline, then reserves candidate margin sequentially alongside stop-risk. A candidate that breaches the cumulative free-margin or margin-level threshold is blocked and consumes neither reservation. Missing or inconsistent evidence blocks aggregate margin review. Focused portfolio/runtime group: **31 passed**; full Windows/Python 3.11 suite: **1777 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. The weighted score remains **58.00%**: evidence is still caller-supplied and unauthenticated, daily-loss is not reserved across candidate baskets, and there is no representative source-backed operational run. This does not certify readiness to trade.
+
 ## Follow-up — paper analytics and SQLite lifecycle hardening
 
 - Added as-of paper performance projection over the order-intent and execution journals, grouped by instrument/side and explicitly denominated in native price-times-quantity (not cash PnL or R).

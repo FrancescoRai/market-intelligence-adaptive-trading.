@@ -229,6 +229,17 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
                             or sizing.get("policy_account_scope")!=portfolio_input["account_scope"]):
                         portfolio_input_error="PORTFOLIO_RISK_INPUT_NOT_BOUND_TO_CANDIDATE_RISK_REVIEW"
                         break
+            margin_reviews={}
+            margin_configured=False
+            for candidate,packet in zip(candidates,portfolio_packets):
+                symbol=candidate["instrument"]
+                risk_detail=packet.get("risk_review",{}).get("risk_review",{})
+                if isinstance(risk_detail,dict) and risk_detail.get("projected_margin_policy") is not None:
+                    margin_configured=True
+                    margin_reviews[symbol]={"review":risk_detail.get("projected_margin_review"),
+                        "policy":risk_detail.get("projected_margin_policy")}
+                else:
+                    margin_reviews[symbol]=None
             contract_input=portfolio_input.get("portfolio_contract_inputs")
             if contract_input is not None and (
                     contract_input.get("portfolio_snapshot_id")!=portfolio_input["portfolio_snapshot_id"]
@@ -253,12 +264,15 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
         else:
             from .portfolio_shadow_pipeline import run_portfolio_shadow_pipeline
             portfolio_risk_admission=run_portfolio_shadow_pipeline(
-                shadow_packets=portfolio_packets,as_of=cutoff_text,risk_inputs=portfolio_input["risk_inputs"],
+                shadow_packets=portfolio_packets,as_of=cutoff_text,
+                risk_inputs={symbol:{**values,"account_currency":portfolio_input["account_currency"]}
+                    for symbol,values in portfolio_input["risk_inputs"].items()},
                 correlation_matrix=result.get("correlation_matrix"),
                 max_candidates=portfolio_input.get("max_candidates",max_review_candidates),
                 max_per_instrument=portfolio_input.get("max_per_instrument",1),
                 defer_unknown_correlation=True,correlation_threshold=float(correlation_threshold),
-                account_exposure_gate=result.get("portfolio_contract_exposure"))
+                account_exposure_gate=result.get("portfolio_contract_exposure"),
+                margin_reviews=margin_reviews if margin_configured else None)
     review = {"schema_version": "runtime-batch-multi-asset-review/0.1.0",
         "status": "AVAILABLE" if result.get("correlation_evidence_complete") else "DEFERRED_INSUFFICIENT_EVIDENCE",
         "as_of": cutoff_text, "timeframe": tf, "return_observation_cutoff": return_cutoff,

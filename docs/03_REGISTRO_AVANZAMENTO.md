@@ -4937,3 +4937,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - La revisione del gate Performance ha verificato che esiti chiusi sono già persistiti nel journal paper append-only hash-chain, separato dalla Decision Memory immutabile.
 - Il runtime ora verifica report/valuation, cutoff e lineage ID esatti e produce analytics per strumento senza aggregare valute o R incompleti. Il gate passa da PARTIAL a INTEGRATED (55%); score totale aggiornato a **54,40%**.
 - La mancanza di paper runs source-backed rappresentativi impedisce il livello TESTED/OPERATIONAL. Nessun risultato finanziario o validazione strategica viene inferito dalla copertura dei test.
+
+## 2026-12-02 — Riserva sequenziale del margine proiettato
+
+- Integrato il projected margin nel risk review della shortlist runtime. Le policy di margine vengono conservate nei packet candidati; il ponte aggrega le stime solo quando identità snapshot, valuta, baseline di margine, source, calculation basis, arithmetic e soglie coincidono.
+- Le stime sono riservate in ordine shortlist insieme allo stop-risk. Se il margine cumulativo viola il minimo free-margin o il minimum margin level, il candidato viene bloccato e non riserva stop-risk né margine. Evidenza incompleta/incoerente fallisce chiusa. Nessun ordine o autorizzazione live.
+- Test mirati portfolio/runtime: 31 PASS. Full suite Windows/Python 3.11: 1777 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
+- Punteggio ponderato invariato a 58,00%: l'evidenza è caller-supplied e non autenticata, daily-loss non riservata sull'intero paniere e assente un run source-backed rappresentativo. Rimangono altri gate parziali e l'accettazione operativa.
