@@ -4775,3 +4775,14 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Aggiunta regressione per manipolazione della colonna intent_id; test authored NOT RUN.
 - Commit: `38c615750e16d54de3b8b0135565c72b482cc977`.
 - HEAD: `38c615750e16d54de3b8b0135565c72b482cc977`.
+
+
+## A407 — Deterministic Paper Entry Execution Engine (2 dicembre 2026)
+- Creato paper_execution_engine.py, collegato al journal OrderIntentEventStore: il simulatore consuma soltanto ordini visibili al cutoff di apertura barra e impedisce look-ahead da ordini accodati dentro la barra.
+- Modelli entry MARKET/LIMIT/STOP/STOP-LIMIT, gestione dei gap, vincolo limite, rifiuto dei casi stop-limit con percorso intrabar non identificabile, spread, slippage bps e commissione per unità.
+- Capacità eseguibile esplicita per barra: niente conversione di tick_volume in liquidità. Allocazione deterministica per created_at/intent_id, partial fill e completamento su barre successive.
+- Nuovo journal SQLite append-only con hash chain, trigger anti UPDATE/DELETE, idempotenza per intent/bar/evento, fingerprint OHLC/liquidità e recovery journal-first per riallineare il lifecycle dopo un'interruzione.
+- CLI registrata: miat-paper-execution process-bar e verify.
+- Test authored: market costs/idempotency, multi-bar partial fill, limit/stop gap, stop-limit ambiguous path, as-of cutoff, expiry, malformed OHLC/liquidity, interrupted transition recovery e journal tampering. NOT RUN.
+- Limiti: entry simulation only; non ancora gestione stop/target delle posizioni, uscite parziali, PnL, conversione valuta, margine, sizing o risk approval; nessun MT5/broker/live.
+- Commit A407: registrato dopo pubblicazione. Runtime Windows e pytest non disponibili in questa sessione.

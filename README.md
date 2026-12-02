@@ -555,3 +555,10 @@ non è ancora un feed multi-asset autonomo. La selezione resta review-only.
 Nessuna execution, broker order o live trading è abilitata.
 
 - A406: il journal ordini lega ora anche l'identificativo della riga DB allo snapshot e alla sequenza eventi; mismatch dell'identità persistita viene segnalato come INVALID. Test authored NOT RUN.
+
+
+## A407 — Deterministic Paper Execution Simulation
+
+A local OHLC paper-entry simulator is available as miat-paper-execution. It replays only orders already queued at bar open, applies explicit spread/slippage/commission assumptions, requires caller-supplied executable quantity, supports partial fills, and records append-only hash-chained execution events.
+
+See docs/PAPER_EXECUTION_ENGINE.md. This is simulation only: no broker API, MT5 order routing, protective-exit management, PnL or live trading is connected. Tests are authored but not executed.

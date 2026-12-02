@@ -4267,3 +4267,16 @@ Non creare altri wrapper isolati. Proseguire integrando le nuove capability con 
 HEAD corrente: `38c615750e16d54de3b8b0135565c72b482cc977`.
 L'Order Intent Event Store ora verifica anche l'identità della riga DB contro snapshot ed event ID; una modifica isolata alla colonna intent_id rende la proiezione INVALID. Test aggiunto, NOT RUN.
 Riprendere dal multi-asset integration, durable order-intent journal e Decision-to-Order coordinator. Priorità: wiring delle serie PIT direttamente dal runtime shadow; completamento portfolio exposure con currency/contract normalization e pending intent exposure; paper fill simulation/reconciliation controllata. Nessun test/runtime è stato eseguito: prima validazione richiesta su Windows con pytest e replay. No broker submission/live.
+
+
+## Handoff A407 — Paper Entry Execution Simulation
+HEAD aggiornato dopo pubblicazione A407. Nuovo motore paper_execution_engine.py collegato al journal ordini, con fill model OHLC deterministico, spread/slippage/commissioni, liquidità esplicita, partial fill e journal append-only hash-chained. CLI: miat-paper-execution.
+
+Ripresa tecnica obbligatoria:
+1. Collegare quantità residua e fill simulati a un position lifecycle, con stop/target protettivi, uscite parziali, gap, costi e PnL; mantenere ambiguità intrabar fail-closed.
+2. Normalizzare esposizione per contratto, valuta base/quote, tick size/value, contract size e account currency; collegare pending intents e filled positions senza double count.
+3. Integrare feed di liquidità realistici o calibrazione esplicita; non inferire fills dal solo tick_volume.
+4. Validare journal recovery cross-store, collisioni idempotenti e replay con barre sovrapposte/non cronologiche.
+5. Sul PC Windows: installazione editable, pytest completo, CLI end-to-end con fixture, replay storico e riconciliazione. Solo dopo si potrà misurare il completamento funzionale.
+
+Limiti: la simulazione produce entry fills paper, non fill broker; PAPER_FILLED non prova esecuzione reale. Nessuna gestione di exit/posizioni è stata ancora collegata a questo motore. No MT5 order routing, no live trading, Risk Engine invariato e non aggirabile. Test authored NOT RUN.
