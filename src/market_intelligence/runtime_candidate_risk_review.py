@@ -5,6 +5,8 @@ def run_candidate_risk_review(*,decision,inputs=None):
  base={"schema_version":"runtime-risk-review/0.2.0","decision_id":decision.get("decision_id"),"execution_authorized":False,"order_submission_allowed":False}
  if decision.get("classification")!="TRADE_CANDIDATE":
   return {**base,"status":"NOT_APPLICABLE","reason_codes":["DECISION_NOT_TRADE_CANDIDATE"]}
+ if isinstance(inputs,dict) and inputs.get("_loader_error"):
+  return {**base,"status":"BLOCKED","reason_codes":["RISK_INPUT_PACKAGE_LOAD_FAILED"],"input_error":str(inputs["_loader_error"])}
  from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
  validation=validate_candidate_risk_input_bundle(inputs,as_of=decision.get("as_of"),instrument=decision.get("instrument") or decision.get("symbol"))
  if validation["status"]!="STRUCTURAL_PASS":

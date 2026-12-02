@@ -4332,3 +4332,11 @@ Nuovo blocco: `miat-paper-execution performance --valuation-input-json <file>` a
 Test mirati 8 PASS, test CLI incluso. Restano da fare: source broker validation delle spec; commission currency separata; PnL monetario con real FX feed; denominatori R; aggancio agli outcomes di forecast/decision con reconciliation. Nessun feed live, broker routing o live trading.
 
 Follow-up R: se è presente `metadata.protective_stop_price`, il report costruisce il rischio lordo al fill d'ingresso e converte il denominatore usando FX cutoff/freshness-valid al timestamp d'entry. Expectancy R separata per strumento/lato è disponibile solo se tutte le operazioni in quel gruppo hanno stop geometrico valido e conversione entry/exit. Altrimenti la PnL monetaria resta disponibile e le metriche R sono BLOCKED. Suite attuale 1704 PASS, 0 FAIL, 0 ERROR; paper performance 9 PASS. Lo score resta 51,75%.
+
+## Handoff aggiornato — integrazione JSON del candidate risk gate (2 dicembre 2026)
+
+Suite completa: **1708 PASS, 0 FAIL, 0 ERROR**; progress ponderato **51,75%**. L'utente ha indicato di proseguire senza importare per ora gli 86 PDF collegati alle chat del progetto ChatGPT TRADING.
+
+La CLI `--candidate-risk-inputs-json` ora legge wrapper `runtime-candidate-risk-input/0.1.0` con path relativi al file JSON per un pacchetto snapshot hash-verificato e un controls file `miat-explicit-risk-controls/1.0.0`. Il loader ricostruisce oggetti tipizzati, verifica account scope/symbol/cutoff e mantiene blocked il gate se input non passano. I load failures compaiono nel runtime packet invece di terminare l'intero ciclo.
+
+Limite intenzionale: non vengono accettati `optional_controls` finché i relativi typed loaders non esistono. Anche con snapshots validi, l'admission bridge richiede controlli account-state, daily loss, drawdown, transaction cost, aggregate stop-risk, projected margin, risk profile, circuit breaker e risk reference store; non allentare la fail-closed gate per alzare il progresso. Spec e esempio in `docs/RUNTIME_CANDIDATE_RISK_INPUT.md`.

@@ -4871,3 +4871,12 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Il report conserva i price-risk legs di ogni entry fill quando il journal Order Intent dichiara un `metadata.protective_stop_price` esplicito, poi calcola il denominatore rischio in valuta conto usando i tassi FX validi al timestamp di ingresso. Le metriche R sono aggregate separatamente per strumento/lato; nessun mixing cross-instrument.
 - Stop mancante/geometria invalida o FX d'ingresso non valido blocca la sola metrica R, non la PnL monetaria; le metriche restano descrittive. Il denominatore è gross stop-distance risk, mentre il numeratore netto include costi in unità native convertiti tramite multiplier: non sostituisce un risk model completo né prova edge.
 - Suite completa: **1704 PASS, 0 FAIL, 0 ERROR**; test paper performance 9 PASS. Weighted progress resta 51,75% in attesa di riconciliazione outcomes e validazione delle fonti di spec/FX.
+
+## Tranche — candidate risk runtime JSON integration (2 dicembre 2026)
+
+- Risolto un mismatch end-to-end: la CLI passava JSON mapping al `run_candidate_risk_review`, che richiede snapshot/policy typed; quindi un bundle CLI non poteva essere ammesso dal validator. Aggiunto schema wrapper `runtime-candidate-risk-input/0.1.0` con riferimenti relativi a snapshot package hash-verificato e risk controls espliciti.
+- Il loader ricostruisce AccountSnapshot, InstrumentRiskSnapshot, OpenPositionExposureSnapshot, RiskPolicy, TradeProposal e PortfolioExposurePolicy; ripete le validazioni account scope, instrument e cutoff. JSON duplicato/non standard, snapshot invalidi/futuri e optional controls non supportati sono rifiutati.
+- Errore di load ora rimane nel runtime packet come gate candidate-risk BLOCKED invece di interrompere l'intera review shadow.
+- Test loader/ciclo: 45 PASS. Suite completa: **1708 PASS, 0 FAIL, 0 ERROR**; due FutureWarning fixture.
+- Weighted score invariato a 51,75%: il gate risk resta PARTIAL perché mancano typed loader per controlli opzionali e input/policy operatore; il risk bridge richiede account-state, daily loss, drawdown, transaction cost, aggregate stop risk, projected margin, risk profile, circuit breaker e reference store. Requisiti esplicitati in `docs/RUNTIME_CANDIDATE_RISK_INPUT.md`; nessuna guardia allentata.
+- L'utente ha scelto di proseguire senza i PDF del corpus per ora. Nessun feed live, broker routing o live trading.

@@ -87,5 +87,12 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Added closed-trade direct/inverse FX, missing-conversion fail-closed, R denominator, missing-stop and CLI integration coverage. Focused paper report tests: **9 passed**; full suite: **1704 passed, 0 failed, 0 errors**.
 - Weighted progress remains **51.75%** because monetary valuation is still an optional operator-supplied artifact and the gate also requires R denominator integrity and reconciled outcome feedback.
 
+## Follow-on — runtime candidate-risk JSON loader (2 December 2026)
+
+- The runtime candidate-risk CLI previously passed raw JSON mappings into code requiring typed snapshot/policy dataclasses, so its documented JSON input could never validate. Added `runtime-candidate-risk-input/0.1.0`: a strict wrapper resolves a hash-verified snapshot package plus an explicit controls file, reconstructs the typed core bundle, and validates identity/cutoff before the Risk Engine receives it.
+- Loader failures now appear as a blocked candidate-risk gate in the runtime packet instead of aborting the whole review cycle. Unknown keys, duplicate JSON keys, future/stale/invalid snapshots and unsupported non-empty optional controls are rejected.
+- Dedicated loader/runtime tests: **45 passed** with cycle tests; full suite **1708 passed, 0 failed, 0 errors**.
+- The risk gate remains PARTIAL. The adapter still requires configured account-state, daily-loss, drawdown, transaction-cost, aggregate stop-risk, projected-margin, risk-profile, circuit-breaker and reference-store controls; this tranche does not invent those policies or loosen the fail-closed requirements. Wrapper schema and limitations are in `RUNTIME_CANDIDATE_RISK_INPUT.md`.
+
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

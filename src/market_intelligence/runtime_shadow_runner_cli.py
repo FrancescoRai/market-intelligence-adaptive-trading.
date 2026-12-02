@@ -55,7 +55,7 @@ def main(argv=None):
     p.add_argument("--event-price-rows-json",default=None,help="Local event-aligned OHLC observations JSON array")
     p.add_argument("--portfolio-snapshot-json",default=None,help="Local JSON object: observed_at, max_age_seconds, account_equity, positions, limits")
     p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, max_age_seconds, exposures, scenarios")
-    p.add_argument("--candidate-risk-inputs-json",default=None,help="Local validated deterministic risk-input bundle JSON object")
+    p.add_argument("--candidate-risk-inputs-json",default=None,help="Local JSON wrapper referencing a hashed snapshot package and explicit risk-control file")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
     p.add_argument("--invoke-local-model",action="store_true",help="Opt-in local-only Ollama reasoner; output remains advisory and cannot alter risk/decision gates")
@@ -72,7 +72,16 @@ def main(argv=None):
         event_price_rows=_load_runtime_json(a.event_price_rows_json,label="event price rows",expected="list")
         portfolio_snapshot=_load_runtime_json(a.portfolio_snapshot_json,label="portfolio snapshot",expected="mapping")
         portfolio_stress=_load_runtime_json(a.portfolio_stress_json,label="portfolio stress",expected="mapping")
-        candidate_risk_inputs=_load_runtime_json(a.candidate_risk_inputs_json,label="candidate risk inputs",expected="mapping")
+        if a.candidate_risk_inputs_json:
+            from .runtime_candidate_risk_input_loader import load_runtime_candidate_risk_inputs
+            try:
+                candidate_risk_inputs=load_runtime_candidate_risk_inputs(
+                    a.candidate_risk_inputs_json,as_of=cutoff,instrument=a.symbol)
+            except (OSError,ValueError,TypeError,KeyError) as exc:
+                # Preserve the review cycle but fail the candidate-risk gate closed.
+                candidate_risk_inputs={"_loader_error":f"{type(exc).__name__}: {exc}"}
+        else:
+            candidate_risk_inputs=None
         methodology_evidence=_load_runtime_json(a.methodology_evidence_json,label="methodology evidence",expected="list")
         forecast_templates=_load_runtime_json(a.forecast_templates_json,label="forecast templates",expected="list")
 
