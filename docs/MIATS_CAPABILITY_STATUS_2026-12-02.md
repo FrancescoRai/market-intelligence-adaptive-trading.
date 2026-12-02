@@ -155,6 +155,11 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - Focused bridge/performance/runtime tests: **62 passed**; full suite **1749 passed, 0 failed, 0 errors**, two pandas fixture warnings. No adaptive learning or durable decision-memory mutation occurs.
 - The performance gate remains PARTIAL. The 52.90% weighted score also corrects the former arithmetic inconsistency where PARTIAL performance had been credited at 50% despite the published state rule of 25%.
 
+## Follow-on — PDF manifest integrity audit (2 December 2026)
+
+- `pdf-corpus-audit` now validates the canonical manifest digest, duplicate JSON keys, document IDs/content hashes, document/page counts, extraction/OCR status consistency and the planned corpus count. Altered or malformed manifests return BLOCKED; valid but incomplete coverage remains an explicit report.
+- The CLI can save a machine-readable audit report. Focused PDF/CLI tests: **77 passed**; full suite **1752 passed, 0 failed, 0 errors**, two pandas fixture warnings. No PDF documents were present or ingested; the knowledge gate and score remain unchanged.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

@@ -4913,3 +4913,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Separati PnL nativo, PnL conto e R; niente match nearest-time, apprendimento, mutazione delle decisioni o cambi policy. CLI shadow accetta `--paper-valuation-input-json` e packet/perception espongono il bridge.
 - Scoring ricalcolato secondo le regole pubblicate: replay INTEGRATED 4.40; performance PARTIAL 1.25 (la precedente tabella usava erroneamente 2.50); totale corretto **52,90%**.
 - Revisione finale ha rilevato e corretto il mancato inserimento del bridge nel packet persistito. Aggiunto riepilogo per strumento, senza pooling tra valute e senza media R se il gruppo è incompleto. Test mirati aggiornati: **62 PASS**; suite completa: **1749 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas. Nessuna prova rappresentativa di cicli paper o fonte broker.
+
+## Tranche — audit integrità manifest corpus PDF (2 dicembre 2026)
+
+- `pdf_corpus_coverage_audit` ora valida digest canonico SHA-256, JSON stretto senza chiavi duplicate/non-finite, status counts, hash/ID documenti e coerenza dei conteggi pagine con le righe page-level.
+- Aggiunto comando `miat pdf-corpus-audit` con report JSON opzionale su file. Test mirati PDF/CLI: **77 PASS**; suite completa **1752 PASS, 0 FAIL, 0 ERROR**, due FutureWarning fixture.
+- Nessun documento PDF è presente o è stato ingerito; il gate Knowledge rimane PARTIAL e il progresso ponderato resta **52,90%**.
