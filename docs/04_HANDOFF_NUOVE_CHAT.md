@@ -4322,3 +4322,11 @@ Checkpoint dopo la tranche di fix: suite completa Windows/Python 3.11 **1700 PAS
 Fix verificati: cutoff/contratti di forecast e decision review, riferimenti di memoria, lifecycle ranking/trigger, macro revision timestamps e dependency graph BLS; idempotenza delle observation opportunità; runtime candidate gate e replay episode contracts. I test ora riflettono le API versionate correnti e i limiti semantici, senza rilassare le guardie fail-closed.
 
 Restano necessari: importare in locale gli 86 PDF allegati nelle chat del progetto ChatGPT TRADING; feed e smoke test MT5 read-only; replay storico walk-forward con dataset lineage; risk portfolio comprensivo di stop risk/margine/budget; PnL paper con contract/tick values e conversione FX PIT. Nessun broker routing o live trading.
+
+## Handoff aggiornato — valorizzazione monetaria paper (2 dicembre 2026)
+
+Gate ponderati: **51,75%**. La suite completa passa (**1703 PASS, 0 FAIL, 0 ERROR**; due pandas fixture FutureWarning).
+
+Nuovo blocco: `miat-paper-execution performance --valuation-input-json <file>` aggiunge una valuation account-currency separata dal report nativo. Il JSON richiede valuta conto, spec per simbolo con moltiplicatore PnL/valuta/timestamp/source/ID e snapshots FX timestamped. La conversione avviene a ogni EXIT_FILL, supportando conversione diretta/inversa attraverso `currency_exposure_contract`. Se uno dei closed trade non è valutabile, gli aggregati monetari vengono omessi e la sezione restituisce BLOCKED. Non si presume alcun contratto dal nome dello strumento.
+
+Test mirati 8 PASS, test CLI incluso. Restano da fare: source broker validation delle spec; commission currency separata; PnL monetario con real FX feed; denominatori R; aggancio agli outcomes di forecast/decision con reconciliation. Nessun feed live, broker routing o live trading.

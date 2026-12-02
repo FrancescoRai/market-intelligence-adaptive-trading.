@@ -7,7 +7,7 @@ from market_intelligence.offline_order_intent import create_intent
 from market_intelligence.order_intent_store import OrderIntentEventStore
 from market_intelligence.paper_execution_cli import main
 from market_intelligence.paper_execution_engine import PaperExecutionEngine, PaperExecutionJournal
-from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance
+from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance, value_paper_performance
 
 
 def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1"):
@@ -100,3 +100,54 @@ def test_paper_execution_cli_exposes_read_only_performance_report(tmp_path, caps
     assert code == 0
     assert result["status"] == "REPORT_READY"
     assert result["execution_authorized"] is False
+
+
+def test_paper_monetary_valuation_uses_explicit_multiplier_and_cutoff_fx(tmp_path):
+    orders, journal_path = _setup(tmp_path)
+    report = build_paper_execution_performance(
+        order_store=orders, journal=PaperExecutionJournal(journal_path), as_of="2026-12-01T10:31:00Z",
+    )
+    bundle = {
+        "account_currency":"EUR",
+        "instrument_specs":{"XAUUSD":{"spec_id":"spec-1","source":"reviewed-fixture",
+            "observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
+            "pnl_multiplier":"100","quality_status":"VALID"}},
+        "fx_snapshots":[{"base_currency":"EUR","quote_currency":"USD","rate":"1.1",
+            "observed_at":"2026-12-01T10:29:00Z","source":"reviewed-fixture","snapshot_id":"fx-1",
+            "quality_status":"VALID","freshness_status":"FRESH"}],
+    }
+    result = value_paper_performance(report, valuation_input=bundle)
+    assert result["status"] == "AVAILABLE"
+    assert Decimal(result["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal(100) / Decimal("1.1")
+    assert result["by_instrument_and_side"][0]["currency"] == "EUR"
+    assert result["execution_authorized"] is False
+
+
+def test_paper_monetary_valuation_blocks_missing_or_future_fx_without_partial_total(tmp_path):
+    orders, journal_path = _setup(tmp_path)
+    report = build_paper_execution_performance(
+        order_store=orders, journal=PaperExecutionJournal(journal_path), as_of="2026-12-01T10:31:00Z",
+    )
+    bundle = {"account_currency":"EUR","instrument_specs":{"XAUUSD":{"spec_id":"spec-1",
+        "source":"reviewed-fixture","observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
+        "pnl_multiplier":"100","quality_status":"VALID"}},"fx_snapshots":[]}
+    result = value_paper_performance(report, valuation_input=bundle)
+    assert result["status"] == "BLOCKED"
+    assert result["trade_results"][0]["net_realized_pnl_account_currency"] is None
+    assert result["by_instrument_and_side"] == []
+
+
+def test_paper_performance_cli_attaches_explicit_monetary_valuation(tmp_path, capsys):
+    _, journal_path = _setup(tmp_path)
+    bundle = {"account_currency":"USD","instrument_specs":{"XAUUSD":{"spec_id":"spec-1",
+        "source":"reviewed-fixture","observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
+        "pnl_multiplier":"100","quality_status":"VALID"}},"fx_snapshots":[]}
+    input_path = tmp_path / "valuation.json"
+    input_path.write_text(json.dumps(bundle), encoding="utf-8")
+    code = main(["performance","--orders-db",str(tmp_path / "orders.sqlite"),
+        "--journal-db",str(journal_path),"--as-of","2026-12-01T10:31:00Z",
+        "--valuation-input-json",str(input_path)])
+    result = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert result["monetary_valuation"]["status"] == "AVAILABLE"
+    assert Decimal(result["monetary_valuation"]["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal("100")

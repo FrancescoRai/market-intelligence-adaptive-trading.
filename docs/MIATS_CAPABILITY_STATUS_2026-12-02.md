@@ -71,13 +71,20 @@ The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% 
 
 - Regression tranche repaired causal cutoff/contract mismatches in forecast timeframe attribution, decision review and memory references, lifecycle ranking/trigger evaluation, macro revision timestamps, and risk audit canonicalization. Fixed opportunity history retries that collided with same-cutoff immutable events, and macro evidence graph dependency validation for monthly changes.
 - Updated stale test fixtures/assertions to the current explicit contracts, including closed-bar availability, replay episode cutoff semantics, forecast schema, runtime selected-scenario admission and decision feedback statuses.
-- Full suite: **1700 passed, 0 failed, 0 errors** on Windows/Python 3.11 with `PYTHONPATH=src`. Two pandas fixture `FutureWarning`s remain.
+- Regression checkpoint: **1700 passed, 0 failed, 0 errors** on Windows/Python 3.11 with `PYTHONPATH=src`; see follow-on valuation update for latest count. Two pandas fixture `FutureWarning`s remain.
 - Weighted progress: **51.75%**. Data/PIT, core market intelligence, and scenario/forecast/decision gates moved from INTEGRATED to TESTED based on full-suite evidence. This does not claim operational evidence or profitability.
 - No market feed, MT5 terminal, historical data replay, source PDF corpus, or live trading was used. The PDF attachments in ChatGPT's TRADING project remain unavailable in the local repository environment.
 
 ## Remaining coherent blocks
 
-Add monetary valuation of paper outcomes using versioned contract specifications, explicit commission currency and point-in-time FX; connect accepted outcomes to forecast/decision feedback. Continue integrating risk admission and canonical runtime evidence. Keep the release gate blocked until full-suite regressions are resolved or explicitly classified.
+Remaining: verify valuation specs against broker source metadata, model commissions in their own currency, add R denominators from accepted risk, and reconcile paper/forecast/decision feedback end-to-end. Continue integrating risk admission and canonical runtime evidence. No live routing.
+
+## Follow-on — account-currency paper valuation (2 December 2026)
+
+- `miat-paper-execution performance` now accepts optional `--valuation-input-json` with explicit instrument P&L currency/multiplier specs and FX snapshots. Every realized exit leg is converted at its own event timestamp using the existing cutoff/freshness/quality-aware FX contract.
+- Invalid, missing, stale, future, or non-finite valuation inputs block monetary totals; native-unit reporting remains available. The feature makes no symbol-based contract inference and does not claim R expectancy.
+- Added closed-trade direct/inverse FX, missing-conversion fail-closed, and CLI integration coverage. Focused paper report tests: **8 passed**; full suite: **1703 passed, 0 failed, 0 errors**.
+- Weighted progress remains **51.75%** because monetary valuation is still an optional operator-supplied artifact and the gate also requires R denominator integrity and reconciled outcome feedback.
 
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

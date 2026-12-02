@@ -4857,3 +4857,12 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Suite completa Windows/Python 3.11 (`PYTHONPATH=src python -m pytest -q`): **1700 PASS, 0 FAIL, 0 ERROR**; due FutureWarning pandas provengono da fixture test.
 - Gate aggiornati in `docs/MIATS_ACCEPTANCE_GATES.md`: 51,75% (da 43,95%) perché i gate data/PIT, core Market Intelligence e scenario/forecast/decision soddisfano ora i criteri TESTED. Restano necessari replay storico rappresentativo, feed/MT5, PDF di metodologia localmente importati, risk portfolio end-to-end e PnL normalizzato.
 - Nessun feed live, broker, replay storico o trading reale utilizzato. Nessun routing live.
+
+## Tranche — valutazione paper in valuta conto (2 dicembre 2026)
+
+- Esteso il report paper con `realized_legs` separati per ciascun EXIT_FILL, mantenendo timestamp e hash di provenienza per convertire PnL parziali al relativo momento.
+- Aggiunta `value_paper_performance`: richiede spec strumento esplicite (spec_id, source, timestamp, currency, PnL multiplier e qualità) e snapshot FX con base/quote/rate/timestamp/source/id. Ogni leg passa attraverso il contratto FX già esistente con cutoff e max age.
+- Il CLI `miat-paper-execution performance` accetta facoltativamente `--valuation-input-json`, `--max-fx-age-seconds` e `--max-spec-age-seconds`. Se una trade non è valutabile il pacchetto monetario è BLOCKED e non pubblica aggregati account-currency parziali; il report nativo resta disponibile.
+- Limiti: input spec e FX sono forniti dall'operatore e non verificati automaticamente contro il broker; commissioni sono considerate nella stessa unità PnL nativa e il modulo dichiara che commissioni in valuta diversa richiedono un ledger costi separato; nessun denominatore R.
+- Test report mirati: **8 PASS**. Suite completa: **1703 PASS, 0 FAIL, 0 ERROR**; due FutureWarning pandas nelle fixture preflight. Weighted progress resta 51,75% perché mancano R verificato, feedback outcomes riconciliato e validazione della fonte degli input.
+- No live/broker.

@@ -44,11 +44,13 @@ The score is intentionally conservative and provisional: weights are derived fro
 
 The full Windows/Python 3.11 suite now passes: **1700 passed, 0 failed, 0 errors** (`PYTHONPATH=src python -m pytest -q`). Three integrated gates moved from INTEGRATED (55%) to TESTED (75%) because their contracts and negative-path coverage pass in the available environment. This yields 51.75%. Two pandas `FutureWarning`s remain in test fixture assignments; they do not affect results. No realistic MT5/feed run, imported source-PDF corpus, historical market replay, monetary paper valuation, or live trading was performed. These gaps keep operational evidence and the 70% target open.
 
+Follow-on paper valuation adds 3 tests and the suite is now **1703 passed, 0 failed, 0 errors**. Account-currency valuation remains an optional, explicitly supplied review artifact; it does not change the weighted score because the performance/feedback gate also requires R denominators and reconciled outcome feedback.
+
 ## Current evidence and limitations
 
-- Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. Focused Windows checks passed, but no historical market replay, broker-calibrated liquidity, contract-value PnL or account-currency conversion has passed.
-- The new paper performance report reconstructs open and closed outcomes as of a cutoff and summarizes them by instrument/side in `native_price_times_quantity`. It does not merge symbols or claim account-currency PnL, R expectancy, or edge.
-- The full test suite is still a system release blocker: see the current verified run recorded in `docs/03_REGISTRO_AVANZAMENTO.md`.
+- Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.
+- Paper performance reconstructs as-of outcomes in `native_price_times_quantity`. An optional CLI section accepts explicit P&L currency/multiplier specs and FX snapshots, values each exit leg at its own timestamp, and withholds account-currency aggregates when any required conversion is missing/stale. It still does not claim R expectancy or edge.
+- The full test suite passes in this environment; this is contract regression evidence, not a representative live-data or strategy acceptance run.
 - The 86 source PDFs are indexed by filename only until their bytes can be imported into the local ingestion path; ChatGPT project attachments are not automatically accessible to repository code.
 - No live trading or broker order submission contributes to completion credit in the current project phase.
 

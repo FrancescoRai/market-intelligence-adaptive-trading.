@@ -123,6 +123,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
             raise PaperPerformanceError("PAPER_OPEN lifecycle contains fills: " + intent_id)
         exit_quantity = Decimal("0")
         realized = Decimal("0")
+        realized_legs: list[dict[str, str]] = []
         exit_reasons: dict[str, int] = {}
         last_exit_at = None
         for event in exits:
@@ -136,7 +137,9 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
             remaining = _number(payload.get("remaining_position_quantity"), "remaining position quantity", nonnegative=True)
             if remaining != entry_quantity - exit_quantity:
                 raise PaperPerformanceError("exit quantity projection mismatch: " + intent_id)
-            realized += _number(payload.get("net_realized_pnl"), "net realized PnL")
+            native_leg = _number(payload.get("net_realized_pnl"), "net realized PnL")
+            realized += native_leg
+            realized_legs.append({"event_at":event["event_at"],"net_realized_pnl_native":str(native_leg),"event_hash":event["event_hash"]})
             reason = payload.get("reason")
             if reason not in {"STOP_GAP", "STOP_TOUCHED", "TARGET_GAP", "TARGET_TOUCHED"}:
                 raise PaperPerformanceError("exit reason is not recognized: " + intent_id)
@@ -156,6 +159,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                 "closed_at": last_exit_at, "entry_quantity": str(entry_quantity),
                 "exit_fill_count": len(exits), "exit_reasons": exit_reasons,
                 "net_realized_pnl_native": str(realized),
+                "realized_legs": realized_legs,
                 "pnl_unit": "native_price_times_quantity",
             })
         elif open_quantity > 0:
@@ -168,6 +172,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                 "unfilled_residual_quantity": str(max(Decimal("0"), requested_quantity - entry_quantity))
                     if state == "PAPER_PARTIAL" else "0",
                 "realized_pnl_to_date_native": str(realized), "exit_fill_count": len(exits),
+                "realized_legs": realized_legs,
             })
         elif entry_quantity > 0:
             raise PaperPerformanceError("position is fully exited but lifecycle is not PAPER_CLOSED: " + intent_id)
@@ -198,4 +203,146 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
         ],
     }
     packet["report_hash"] = _hash(packet)
+    return packet
+
+
+def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str, Any],
+                            max_fx_age_seconds: int = 300,
+                            max_spec_age_seconds: int = 86400) -> dict[str, Any]:
+    """Value closed paper trades in account currency using explicit PIT inputs.
+
+    Each realized exit leg is converted at its own event time. Contract/PnL
+    multipliers and currency are caller-supplied, versioned metadata; no symbol
+    parsing or implicit FX route is permitted. If any trade cannot be valued,
+    the packet withholds aggregate account-currency metrics.
+    """
+    from .currency_exposure_contract import FxConversionSnapshot, convert_currency_exposure
+
+    if not isinstance(report, dict) or not isinstance(report.get("closed_trades"), list):
+        raise PaperPerformanceError("performance report is invalid")
+    if not isinstance(valuation_input, dict):
+        raise PaperPerformanceError("valuation input must be an object")
+    account = valuation_input.get("account_currency")
+    if not isinstance(account, str) or len(account.strip()) != 3 or not account.strip().isalpha():
+        raise PaperPerformanceError("account_currency must be an explicit three-letter code")
+    account = account.strip().upper()
+    specs = valuation_input.get("instrument_specs")
+    fx_rows = valuation_input.get("fx_snapshots", [])
+    if not isinstance(specs, dict) or not isinstance(fx_rows, list):
+        raise PaperPerformanceError("instrument_specs map and fx_snapshots list are required")
+    if (isinstance(max_fx_age_seconds, bool) or not isinstance(max_fx_age_seconds, int)
+            or max_fx_age_seconds < 0 or isinstance(max_spec_age_seconds, bool)
+            or not isinstance(max_spec_age_seconds, int) or max_spec_age_seconds < 0):
+        raise PaperPerformanceError("valuation age policies must be nonnegative integer seconds")
+    cutoff = _instant(report.get("as_of"))
+    fx_snapshots = []
+    for row in fx_rows:
+        if not isinstance(row, dict):
+            raise PaperPerformanceError("FX snapshots must contain objects")
+        try:
+            fx_snapshots.append(FxConversionSnapshot(
+                base_currency=row["base_currency"], quote_currency=row["quote_currency"],
+                rate=Decimal(str(row["rate"])), observed_at=row["observed_at"],
+                source=row["source"], snapshot_id=row["snapshot_id"],
+                quality_status=row.get("quality_status", "VALID"),
+                freshness_status=row.get("freshness_status", "FRESH"),
+            ))
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise PaperPerformanceError("FX snapshot schema or decimal invalid") from exc
+
+    trade_results = []
+    for trade in report["closed_trades"]:
+        if not isinstance(trade, dict):
+            raise PaperPerformanceError("closed trade record is malformed")
+        instrument = str(trade.get("instrument", "")).upper()
+        spec = specs.get(instrument)
+        reasons = []
+        if not isinstance(spec, dict):
+            reasons.append("INSTRUMENT_VALUATION_SPEC_MISSING")
+        else:
+            try:
+                spec_at = _instant(spec.get("observed_at"))
+                multiplier = _number(spec.get("pnl_multiplier"), "P&L multiplier", nonnegative=True)
+                currency = spec.get("pnl_currency")
+                if spec_at > cutoff:
+                    reasons.append("INSTRUMENT_SPEC_AFTER_CUTOFF")
+                elif (cutoff - spec_at).total_seconds() > max_spec_age_seconds:
+                    reasons.append("INSTRUMENT_SPEC_STALE")
+                if multiplier <= 0:
+                    reasons.append("P&L_MULTIPLIER_INVALID")
+                if (not isinstance(currency, str) or len(currency) != 3 or not currency.isalpha()
+                        or not isinstance(spec.get("spec_id"), str) or not spec["spec_id"].strip()
+                        or not isinstance(spec.get("source"), str) or not spec["source"].strip()
+                        or spec.get("quality_status") != "VALID"):
+                    reasons.append("INSTRUMENT_SPEC_INVALID")
+            except (TypeError, ValueError, PaperPerformanceError):
+                reasons.append("INSTRUMENT_SPEC_INVALID")
+        converted_total = Decimal("0")
+        used_fx_ids = set()
+        if not reasons:
+            currency = currency.upper()
+            legs = trade.get("realized_legs")
+            if not isinstance(legs, list) or not legs:
+                reasons.append("REALIZED_PNL_LEGS_MISSING")
+            else:
+                for leg in legs:
+                    if not isinstance(leg, dict):
+                        reasons.append("REALIZED_PNL_LEG_INVALID"); break
+                    try:
+                        event_at = _instant(leg.get("event_at"))
+                        if event_at > cutoff:
+                            reasons.append("REALIZED_PNL_LEG_AFTER_CUTOFF"); break
+                        native_amount = _number(leg.get("net_realized_pnl_native"), "realized PnL") * multiplier
+                        converted = convert_currency_exposure(
+                            {currency: native_amount}, account, tuple(fx_snapshots),
+                            event_at.isoformat(), max_age_seconds=max_fx_age_seconds,
+                        )
+                        if converted.status != "PASS_FOR_RISK_REVIEW":
+                            reasons.extend(converted.reason_codes); break
+                        converted_total += converted.converted_account_exposure
+                        used_fx_ids.update(converted.used_fx_snapshot_ids)
+                    except (TypeError, ValueError, PaperPerformanceError):
+                        reasons.append("REALIZED_PNL_LEG_INVALID"); break
+        trade_results.append({
+            "intent_id":trade.get("intent_id"),"instrument":instrument,
+            "side":trade.get("side"),"closed_at":trade.get("closed_at"),
+            "status":"AVAILABLE" if not reasons else "BLOCKED",
+            "net_realized_pnl_account_currency":str(converted_total) if not reasons else None,
+            "pnl_currency":account if not reasons else None,
+            "instrument_spec_id":spec.get("spec_id") if isinstance(spec, dict) and not reasons else None,
+            "fx_snapshot_ids":sorted(used_fx_ids),"reason_codes":sorted(set(reasons)),
+        })
+
+    blocked = [row for row in trade_results if row["status"] != "AVAILABLE"]
+    groups = []
+    if not blocked:
+        grouped: dict[tuple[str, str], list[Decimal]] = {}
+        for row in trade_results:
+            grouped.setdefault((row["instrument"], row["side"]), []).append(
+                Decimal(row["net_realized_pnl_account_currency"]))
+        for (instrument, side), values in sorted(grouped.items()):
+            profits = sum((x for x in values if x > 0), Decimal("0"))
+            losses = abs(sum((x for x in values if x < 0), Decimal("0")))
+            groups.append({"instrument":instrument,"side":side,"currency":account,
+                "closed_trade_count":len(values),"wins":sum(x > 0 for x in values),
+                "losses":sum(x < 0 for x in values),"breakeven":sum(x == 0 for x in values),
+                "expectancy":str(sum(values, Decimal("0"))/len(values)) if values else None,
+                "gross_profit":str(profits),"gross_loss":str(losses),
+                "profit_factor":str(profits/losses) if losses else None})
+    packet = {
+        "schema_version":"paper-monetary-valuation/0.1.0",
+        "status":"AVAILABLE" if not blocked else "BLOCKED",
+        "as_of":report.get("as_of"),"account_currency":account,
+        "trade_count":len(trade_results),"blocked_trade_count":len(blocked),
+        "trade_results":trade_results,"by_instrument_and_side":groups,
+        "input_hash":_hash(valuation_input),"source_report_hash":report.get("report_hash"),
+        "max_fx_age_seconds":max_fx_age_seconds,"max_spec_age_seconds":max_spec_age_seconds,
+        "limitations":[
+            "Valuation applies the explicit supplied P&L multiplier and currency; it does not infer a contract model from the symbol.",
+            "Paper execution costs are assumed to share the native P&L unit before the supplied multiplier; commissions in another currency require a separate cost ledger.",
+            "Account-currency valuation is descriptive and is not a broker statement, R expectancy, or evidence of edge.",
+        ],
+        "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
+    }
+    packet["valuation_hash"] = _hash(packet)
     return packet
