@@ -4969,3 +4969,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Integrato `runtime_incident_ledger` nel `runtime-shadow-batch`: cicli simbolo falliti aprono incidenti persistenti hash-chained; resume dello stesso batch è idempotente; un successivo ciclo completato risolve l'incidente. Veto di rischio non è classificato come incidente di infrastruttura.
 - Aggiunto `runtime-incidents verify` per hash-chain e active incidents; runbook aggiornato. Focused ops/CLI: 11 PASS; full suite Windows/Python 3.11: 1786 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas fixture.
 - Runtime Operations resta PARTIAL, score 59,00%: mancano scheduling/runner periodico e alert delivery esterna; nessun task scheduler installato o lanciato.
+
+## 2026-12-02 — Gate Risk e Replay avanzati a TESTED
+
+- Eseguito il gruppo mirato congiunto risk/replay: **102 PASS**. Copre snapshot e provenance cutoff-bound, stop-risk candidato/portfolio, pending LIMIT, prenotazioni cumulative di margine e daily-loss, veto fail-closed, replay PIT, fingerprint dataset, costi, split cronologici, freshness preflight, report immutabili e diagnostica held-out.
+- Applicando la scala già pubblicata, contratti e test negativi passati corrispondono a TESTED; l'assenza di fonti/dataset reali resta il requisito OPERATIONAL. Risk e Replay avanzano da INTEGRATED a TESTED: score **63,00%**.
+- Non sono stati verificati indipendentemente i dati del conto o i costi broker, non sono supportati pending non-LIMIT e non è stato eseguito un replay storico rappresentativo. La suite completa più recente sul codice invariato: **1786 PASS, 0 FAIL, 0 ERROR**; la tranche odierna aggiorna solo stato e documentazione.

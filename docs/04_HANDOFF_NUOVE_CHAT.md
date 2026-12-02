@@ -4416,3 +4416,9 @@ Verificata una discrepanza nello scoring: la scala definisce `TESTED` come contr
 ## Handoff aggiornato — runtime incident lifecycle (2 dicembre 2026)
 
 `runtime-shadow-batch --incident-ledger <dir>` ora apre un incidente hash-chained per simbolo se un cycle runner fallisce, deduplica i retry dello stesso batch e registra RESOLVED dopo un successivo cycle completato. `runtime-incidents verify --ledger-dir <dir>` verifica catena e incidenti attivi. Portfolio risk vetoes non diventano incidenti operativi. Focused ops/CLI group **11 PASS**; full suite **1786 PASS, 0 FAIL, 0 ERROR**, due pandas warning. Il gate Operations resta PARTIAL, score resta **59,00%**: manca runner periodico/scheduler e delivery alert esterna, non installati sul computer. Nessun trading live.
+
+## Handoff aggiornato — Risk e Replay TESTED (2 dicembre 2026)
+
+Eseguito un gruppo mirato congiunto risk/replay: **102 PASS**. I test coprono cutoff e provenienza degli input, stop-risk candidato e portfolio, pending LIMIT, prenotazioni cumulative di margine e daily-loss, veto fail-closed, replay PIT, fingerprint dataset, integrazione costi, split cronologici, freshness preflight, report immutabili e confini dei report held-out. Per coerenza con la scala di accettazione, Risk e Replay passano da INTEGRATED a TESTED; weighted score **63,00%**.
+
+Questa soglia non è OPERATIONAL: mancano autenticazione indipendente dell'input conto, handling supportato di pending non-LIMIT, costi calibrati col broker, dataset storico rappresentativo e review robustezza held-out. Full suite sul codice invariato: **1786 PASS, 0 FAIL, 0 ERROR**; la tranche aggiorna solo stato e documenti. PDF esclusi per richiesta dell'utente; trading live disabilitato.

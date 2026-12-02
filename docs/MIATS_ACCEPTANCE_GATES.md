@@ -28,17 +28,23 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 | Knowledge source ingestion and evidence grounding | 10 | Source identity/hash, page coverage/OCR, reviewed knowledge records with page citations and retrieval | PARTIAL | 2.50 |
 | Methodology coverage and pre-adapter governance | 10 | Source-backed formal definitions, dependency/overlap control, transferability and causal evidence before adapters | PARTIAL | 2.50 |
 | Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | TESTED | 9.00 |
-| Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | INTEGRATED | 6.60 |
+| Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | TESTED | 9.00 |
 | Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
-| Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | INTEGRATED | 4.40 |
+| Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | TESTED | 6.00 |
 | Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | TESTED | 3.75 |
 | Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **59.00%** |
+| **Total** | **100** |  |  | **63.00%** |
 
 Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; that arithmetic was first corrected to 52.90%. The paper outcome journal, exact immutable-decision linkage, cutoff/hash reconciliation and per-instrument analytics moved the performance gate to INTEGRATED (55%). The focused paper execution/performance/feedback contract group now passes positive and negative-path tests, so it advances to TESTED (75%), adding 1 weighted point. No representative source-backed paper run is available, so OPERATIONAL credit is not claimed. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
 
 The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
+
+## Scoring update — Risk and replay contract suites (2 December 2026)
+
+- The risk acceptance contracts now cover cutoff-coherent candidate and account inputs, supported pending LIMIT-order stop-risk, exact candidate stop-risk binding, cumulative portfolio stop-risk, projected-margin and daily-loss reservations, portfolio vetoes, and fail-closed handling for unsupported or inconsistent evidence. The combined focused risk/replay regression run passed **102 tests**.
+- Replay contracts cover as-of evidence exclusion, deterministic content identity, immutable report writes, dataset fingerprint binding, cost integration, chronological partition isolation, freshness preflight and held-out diagnostic boundaries. The same focused run passed; full-suite release evidence remains **1786 passed, 0 failed, 0 errors** from the preceding code checkpoint.
+- Risk and Replay advance from INTEGRATED to TESTED, moving the weighted score from **59.00% to 63.00%**. TESTED is contract evidence only: non-LIMIT pending orders still fail closed, account evidence is not independently authenticated, and no representative historical dataset or broker-calibrated held-out robustness result was produced. Those operational gaps remain open.
 
 ## Scoring update — Performance contract tests (2 December 2026)
 
