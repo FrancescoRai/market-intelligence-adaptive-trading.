@@ -8,7 +8,7 @@ calculated cross-asset exposure measure. The aggregator never submits orders,
 connects to brokers or enables live trading. Model invocation is opt-in.
 
 ## Batch CLI
-`python -m src.market_intelligence.multi_instrument_review_cli batch.json --output batch-report.json`
+`miat-multi-review batch.json --output batch-report.json`
 Input JSON contains a common `as_of` and a `cycles` array. Use
 `--invoke-model --model <name>` only for deliberate local-model analysis.
 The model adapter accepts loopback HTTP endpoints only.
