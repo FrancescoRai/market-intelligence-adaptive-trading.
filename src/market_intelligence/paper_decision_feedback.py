@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 
@@ -24,6 +25,40 @@ def _verified_hash(packet,field):
     body={key:value for key,value in packet.items() if key!=field}
     try:return _hash(body)==packet[field]
     except (TypeError,ValueError):return False
+
+
+def _decimal(value):
+    if isinstance(value,bool) or value is None:return None
+    try:number=Decimal(str(value))
+    except (InvalidOperation,ValueError,TypeError):return None
+    return number if number.is_finite() else None
+
+
+def _summarize_by_instrument(linked,unlinked):
+    instruments=sorted({str(row.get("instrument","")).upper() for row in linked+unlinked if row.get("instrument")})
+    summaries=[]
+    for instrument in instruments:
+        rows=[row for row in linked if str(row.get("instrument","")).upper()==instrument]
+        rejected=[row for row in unlinked if str(row.get("instrument","")).upper()==instrument]
+        native={};currency={}
+        for row in rows:
+            unit=row.get("native_pnl_unit")
+            pnl=_decimal(row.get("native_pnl"))
+            if isinstance(unit,str) and unit and pnl is not None:
+                native.setdefault(unit,[Decimal(0),0]);native[unit][0]+=pnl;native[unit][1]+=1
+            account_currency=row.get("account_currency")
+            account_pnl=_decimal(row.get("pnl_account_currency"))
+            if row.get("monetary_valuation_status")=="AVAILABLE" and isinstance(account_currency,str) and account_currency and account_pnl is not None:
+                currency.setdefault(account_currency.upper(),[Decimal(0),0]);currency[account_currency.upper()][0]+=account_pnl;currency[account_currency.upper()][1]+=1
+        r_values=[_decimal(row.get("net_realized_r_multiple")) if row.get("monetary_valuation_status")=="AVAILABLE" and row.get("r_status")=="AVAILABLE" else None for row in rows]
+        valid_r=[value for value in r_values if value is not None]
+        r_complete=bool(rows) and len(valid_r)==len(rows)
+        summaries.append({"instrument":instrument,"linked_trade_count":len(rows),"unlinked_trade_count":len(rejected),
+            "native_pnl_groups":[{"unit":unit,"net_pnl":str(values[0]),"trade_count":values[1]} for unit,values in sorted(native.items())],
+            "account_currency_groups":[{"currency":ccy,"net_pnl":str(values[0]),"trade_count":values[1]} for ccy,values in sorted(currency.items())],
+            "r_summary":{"status":"AVAILABLE" if r_complete else "INCOMPLETE","trade_count":len(valid_r),
+                "unvalued_trade_count":len(rows)-len(valid_r),"mean_r":str(sum(valid_r,Decimal(0))/len(valid_r)) if r_complete else None}})
+    return summaries
 
 
 def build_paper_decision_feedback(*,decisions,paper_performance,as_of,paper_valuation=None):
@@ -107,7 +142,7 @@ def build_paper_decision_feedback(*,decisions,paper_performance,as_of,paper_valu
     result={**base,"status":"AVAILABLE_WITH_ISSUES" if issues or unlinked else "AVAILABLE",
         "source_report_hash":paper_performance.get("report_hash"),"valuation_linked":valuation_valid,
         "linked_trade_count":len(linked),"unlinked_trade_count":len(unlinked),
-        "linked_trades":linked,"unlinked_trades":unlinked,"issues":sorted(set(issues)),
+        "linked_trades":linked,"unlinked_trades":unlinked,"analytics_by_instrument":_summarize_by_instrument(linked,unlinked),"issues":sorted(set(issues)),
         "interpretation":"Descriptive paper outcome linkage; no feedback changes decisions, risk policy, methodology or learning.",
         "limitations":["Exact decision and scenario IDs are required; no timestamp-nearest matching is used.",
             "Native PnL is never treated as account-currency PnL.","Paper fills do not establish live execution or strategy edge."]}

@@ -68,6 +68,21 @@ def test_paper_feedback_does_not_link_post_cutoff_trade():
     assert result["linked_trade_count"]==0 and result["unlinked_trade_count"]==0
 
 
+def test_paper_feedback_analytics_keep_native_currencies_and_incomplete_r_separate():
+    report=_performance();trade=dict(report["closed_trades"][0]);trade.update({"intent_id":"i2","decision_id":"d2","scenario_id":"s2",
+        "net_realized_pnl_native":"5","closed_at":"2026-12-02T09:45:00Z"});report["closed_trades"].append(trade);_seal(report,"report_hash")
+    decisions=[{"decision_id":"d1","decision_at":"2026-12-02T09:00:00Z","instrument":"XAUUSD","decision_type":"TRADE_CANDIDATE","scenario_refs":[{"scenario_id":"s1"}]},
+        {"decision_id":"d2","decision_at":"2026-12-02T09:10:00Z","instrument":"XAUUSD","decision_type":"TRADE_CANDIDATE","scenario_refs":[{"scenario_id":"s2"}]}]
+    valuation=_seal({"status":"AVAILABLE","source_report_hash":report["report_hash"],"trade_results":[
+        {"intent_id":"i1","status":"AVAILABLE","net_realized_pnl_account_currency":"10","pnl_currency":"USD","r_status":"AVAILABLE","net_realized_r_multiple":"0.5"},
+        {"intent_id":"i2","status":"AVAILABLE","net_realized_pnl_account_currency":"7","pnl_currency":"EUR","r_status":"BLOCKED","net_realized_r_multiple":None}]},"valuation_hash")
+    result=build_paper_decision_feedback(decisions=decisions,paper_performance=report,as_of="2026-12-02T10:00:00Z",paper_valuation=valuation)
+    summary=result["analytics_by_instrument"][0]
+    assert summary["linked_trade_count"]==2
+    assert {row["currency"] for row in summary["account_currency_groups"]}=={"USD","EUR"}
+    assert summary["r_summary"]=={"status":"INCOMPLETE","trade_count":1,"unvalued_trade_count":1,"mean_r":None}
+
+
 def test_shadow_runner_passes_explicit_paper_valuation_input(tmp_path,monkeypatch,capsys):
     from market_intelligence import runtime_shadow_runner_cli
     valuation={"account_currency":"USD","instrument_specs":{},"fx_snapshots":[]}
