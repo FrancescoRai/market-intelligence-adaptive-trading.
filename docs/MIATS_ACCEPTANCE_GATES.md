@@ -31,12 +31,12 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 | Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | PARTIAL | 3.00 |
 | Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
 | Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | INTEGRATED | 4.40 |
-| Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | PARTIAL | 1.25 |
+| Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | INTEGRATED | 2.75 |
 | Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **52.90%** |
+| **Total** | **100** |  |  | **54.40%** |
 
-Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; this audit corrects that row to 1.25 points and the total to 52.90%. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
+Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; that arithmetic was first corrected to 52.90%. The paper outcome journal, exact immutable-decision linkage, cutoff/hash reconciliation and per-instrument analytics are now connected in the runtime; the performance gate therefore moves from PARTIAL to INTEGRATED (55%), bringing the score to 54.40%. No representative source-backed paper run is available, so no TESTED/OPERATIONAL credit is claimed. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
 
 The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
 
@@ -103,6 +103,11 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Native price×quantity, account-currency PnL and R remain separate fields. Missing IDs, scenario/instrument conflicts, duplicate decisions, after-cutoff trades or tampered reports are not silently joined. The output is embedded in the shadow packet and advisory perception; no memory records, methodology, risk settings or learning are mutated.
 - Added exact-link, conflict, duplicate-intent, tamper, cutoff and runner-input tests. Focused suite: **24 passed**. Full suite: **1746 passed, 0 failed, 0 errors**; two pandas fixture warnings remain. Performance gate remains PARTIAL because this does not append outcome feedback into durable immutable memory or demonstrate representative paper cycles.
 - Scoring audit: PARTIAL performance credit corrected from 2.50 to 1.25 per the documented 25% state rule; weighted total is **52.90%** after the replay gate moved to INTEGRATED.
+
+## Scoring update — paper outcomes integrated in runtime (2 December 2026)
+
+- Source inspection confirms the reconciled paper outcomes are already stored in the separate append-only, hash-chained paper execution journal. They now link to immutable decision/scenario IDs and feed per-instrument analytics in the runtime packet.
+- Performance is INTEGRATED (55%); representative source-backed paper runs are still required for TESTED/OPERATIONAL. Weighted total: **54.40%**.
 
 ## Current evidence and limitations
 

@@ -4930,4 +4930,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 
 - Aggiunto `miat-search-pdf-corpus` che usa direttamente `chunks.jsonl` prodotto da `miat-ingest-pdf-corpus`; i risultati riportano SHA-256 e pagine e mantengono lo stato `UNREVIEWED`.
 - Verificato end-to-end su reader sintetico: ingestione → chunk → ricerca → citation. Test mirati PDF/retrieval **9 PASS**; full suite **1754 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas.
-- Nessun avanzamento gate/score: i PDF reali, OCR e revisione delle fonti non sono ancora disponibili; knowledge resta PARTIAL (**52,90%** totale).
+- PDF reali, OCR e revisione delle fonti non sono ancora disponibili; knowledge resta PARTIAL.
+
+## Audit scoring — integrazione outcome paper (2 dicembre 2026)
+
+- La revisione del gate Performance ha verificato che esiti chiusi sono già persistiti nel journal paper append-only hash-chain, separato dalla Decision Memory immutabile.
+- Il runtime ora verifica report/valuation, cutoff e lineage ID esatti e produce analytics per strumento senza aggregare valute o R incompleti. Il gate passa da PARTIAL a INTEGRATED (55%); score totale aggiornato a **54,40%**.
+- La mancanza di paper runs source-backed rappresentativi impedisce il livello TESTED/OPERATIONAL. Nessun risultato finanziario o validazione strategica viene inferito dalla copertura dei test.

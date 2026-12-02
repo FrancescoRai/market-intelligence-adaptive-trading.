@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **52.90%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **54.40%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -153,7 +153,7 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 
 - Runtime packet and advisory perception include exact-ID paper-to-decision outcome linkage. Report and optional valuation hashes, source-report linkage, timestamps, instrument and required exact scenario ID are checked; native, monetary and R measures remain separate. Per-instrument analytics keep account currencies separate and suppress mean R when any linked trade is unvalued. The packet omission found in final integration review was fixed before publication.
 - Focused bridge/performance/runtime tests: **62 passed**; full suite **1749 passed, 0 failed, 0 errors**, two pandas fixture warnings. No adaptive learning or durable decision-memory mutation occurs.
-- The performance gate remains PARTIAL. The 52.90% weighted score also corrects the former arithmetic inconsistency where PARTIAL performance had been credited at 50% despite the published state rule of 25%.
+- At the pre-linkage checkpoint, the performance gate was PARTIAL. The then-current 52.90% score also corrected the former arithmetic inconsistency where PARTIAL performance had been credited at 50% despite the published state rule of 25%; the later score update below supersedes it.
 
 ## Follow-on — PDF manifest integrity audit (2 December 2026)
 
@@ -169,6 +169,11 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 
 - Added `miat-search-pdf-corpus` over the exact `chunks.jsonl` output from batch ingestion. Results preserve page range, document hash and `UNREVIEWED` status; lexical matches are not interpreted as reviewed knowledge or signals.
 - Tested the synthetic corpus end-to-end from ingestion through search and citation. Focused PDF/retrieval tests: **9 passed**; full suite **1754 passed, 0 failed, 0 errors**, two pandas fixture warnings. Real PDF/OCR/review remains unverified; weighted progress remains **52.90%**.
+
+## Scoring update — paper performance gate (2 December 2026)
+
+- Re-read the execution and order-intent event stores, performance reconstruction and runtime call sites. Closed paper outcomes already reside in immutable hash-chain journals; exact decision/scenario linkage, cutoff/hash reconciliation and per-instrument feedback analytics now connect that record to the shadow runtime.
+- Performance advances from PARTIAL to INTEGRATED (55%). The 5-point gate adds 1.50 weighted points; total is **54.40%**. No representative source-backed paper run exists, so the gate does not receive TESTED or OPERATIONAL credit.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
 
