@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from typing import Any
 
 from .order_intent_store import OrderIntentEventStore
@@ -219,6 +222,32 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
     }
     packet["report_hash"] = _hash(packet)
     return packet
+
+
+def load_runtime_paper_performance(*, orders_db: str | None, journal_db: str | None, as_of: str) -> dict[str, Any]:
+    """Produce a read-only runtime projection from explicitly selected journals."""
+    base = {"schema_version": SCHEMA, "as_of": as_of, "execution_authorized": False,
+            "live_trading_enabled": False, "read_only": True}
+    if orders_db is None and journal_db is None:
+        return {**base, "status": "NOT_CONFIGURED", "reason_codes": ["PAPER_PERFORMANCE_DATABASES_NOT_CONFIGURED"]}
+    if not orders_db or not journal_db:
+        return {**base, "status": "BLOCKED", "reason_codes": ["PAPER_PERFORMANCE_DATABASE_PAIR_REQUIRED"]}
+    order_path, journal_path = Path(orders_db).expanduser().resolve(), Path(journal_db).expanduser().resolve()
+    if not order_path.is_file() or not journal_path.is_file():
+        return {**base, "status": "BLOCKED", "reason_codes": ["PAPER_PERFORMANCE_DATABASE_MISSING"]}
+    try:
+        for path, required_table in ((order_path, "order_intent_events"), (journal_path, "paper_execution_events")):
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as connection:
+                names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if required_table not in names:
+                    raise PaperPerformanceError("required journal table missing: " + required_table)
+        report = build_paper_execution_performance(
+            order_store=OrderIntentEventStore(order_path, initialize=False, readonly=True),
+            journal=PaperExecutionJournal(journal_path, initialize=False, readonly=True), as_of=as_of)
+        return report
+    except Exception as exc:
+        return {**base, "status": "BLOCKED", "reason_codes": ["PAPER_PERFORMANCE_RECONSTRUCTION_FAILED"],
+                "error_type": type(exc).__name__}
 
 
 def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str, Any],

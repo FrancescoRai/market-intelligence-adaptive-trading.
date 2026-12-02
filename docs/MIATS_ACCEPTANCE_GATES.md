@@ -56,6 +56,8 @@ Final completion auditing now recomputes packet hashes and detects content chang
 
 NO-TRADE episode recording is now a verifiable append-only hash-chain journal with strict episode/review validation, cutoff-aware reconstruction, duplicate suppression and a local CLI. Closed-period counterfactual reviews must match the session and finish by the review timestamp; labels remain descriptive and cannot create hypothetical trades or update strategy rules. Tests cover tampering, temporal visibility and CLI use. Full suite: **1724 passed, 0 failed, 0 errors**. Weighted progress remains **51.75%**; actual paper/fill outcome linkage and retrospective research evidence are still absent.
 
+Paper performance can now be supplied to the shadow runtime through explicit order-store and execution-journal paths. Both files are opened read-only/query-only, reconstructed at the cycle cutoff, and included in the packet and advisory context; missing, one-sided or inconsistent inputs are surfaced as NOT_CONFIGURED/BLOCKED. Full suite: **1725 passed, 0 failed, 0 errors**. The score remains **51.75%** because empirical paper replay, broker-calibrated costs and integration of paper outcomes into immutable decision feedback still require evidence.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

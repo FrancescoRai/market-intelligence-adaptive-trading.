@@ -116,28 +116,34 @@ class PaperExecutionPolicy:
 class PaperExecutionJournal:
     """Append-only, hash-chained simulation event journal."""
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, initialize: bool = True, readonly: bool = False):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self._db() as connection:
-            connection.execute(
+        self.readonly = readonly
+        if initialize:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self._db() as connection:
+                connection.execute(
                 """CREATE TABLE IF NOT EXISTS paper_execution_events(
                     event_id TEXT PRIMARY KEY, intent_id TEXT NOT NULL, version INTEGER NOT NULL,
                     bar_id TEXT NOT NULL, event_type TEXT NOT NULL, event_at TEXT NOT NULL,
                     payload TEXT NOT NULL, prev_hash TEXT NOT NULL, event_hash TEXT NOT NULL,
                     UNIQUE(intent_id, version), UNIQUE(intent_id, bar_id, event_type))"""
-            )
-            connection.execute("CREATE INDEX IF NOT EXISTS idx_paper_exec_bar ON paper_execution_events(bar_id)")
-            connection.execute("""CREATE TRIGGER IF NOT EXISTS paper_execution_no_update
+                )
+                connection.execute("CREATE INDEX IF NOT EXISTS idx_paper_exec_bar ON paper_execution_events(bar_id)")
+                connection.execute("""CREATE TRIGGER IF NOT EXISTS paper_execution_no_update
                 BEFORE UPDATE ON paper_execution_events
                 BEGIN SELECT RAISE(ABORT, 'append-only paper execution journal'); END""")
-            connection.execute("""CREATE TRIGGER IF NOT EXISTS paper_execution_no_delete
+                connection.execute("""CREATE TRIGGER IF NOT EXISTS paper_execution_no_delete
                 BEFORE DELETE ON paper_execution_events
                 BEGIN SELECT RAISE(ABORT, 'append-only paper execution journal'); END""")
 
     @contextmanager
     def _db(self):
-        connection = sqlite3.connect(self.path, timeout=15)
+        if self.readonly:
+            connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=15)
+            connection.execute("PRAGMA query_only=ON")
+        else:
+            connection = sqlite3.connect(self.path, timeout=15)
         try:
             yield connection
             connection.commit()

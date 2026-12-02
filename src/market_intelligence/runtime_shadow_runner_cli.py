@@ -56,6 +56,8 @@ def main(argv=None):
     p.add_argument("--portfolio-snapshot-json",default=None,help="Local JSON object: observed_at, max_age_seconds, account_equity, positions, limits")
     p.add_argument("--portfolio-stress-json",default=None,help="Local JSON object: observed_at, max_age_seconds, exposures, scenarios")
     p.add_argument("--candidate-risk-inputs-json",default=None,help="Local JSON wrapper referencing a hashed snapshot package and explicit risk-control file")
+    p.add_argument("--paper-orders-db",default=None,help="Optional read-only order-intent SQLite journal for paper performance in the runtime packet")
+    p.add_argument("--paper-execution-journal-db",default=None,help="Optional read-only paper execution event journal paired with --paper-orders-db")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
     p.add_argument("--invoke-local-model",action="store_true",help="Opt-in local-only Ollama reasoner; output remains advisory and cannot alter risk/decision gates")
@@ -112,6 +114,8 @@ def main(argv=None):
             portfolio_stress_observed_at=portfolio_stress.get("observed_at") if portfolio_stress else None,
             portfolio_stress_max_age_seconds=portfolio_stress.get("max_age_seconds") if portfolio_stress else None,
             candidate_risk_inputs=candidate_risk_inputs,
+            paper_orders_db=a.paper_orders_db,
+            paper_execution_journal_db=a.paper_execution_journal_db,
             invoke_local_model=a.invoke_local_model,local_model=a.local_model,
             local_reasoner_endpoint=a.local_reasoner_endpoint,
             local_reasoner_timeout_seconds=a.local_reasoner_timeout_seconds,

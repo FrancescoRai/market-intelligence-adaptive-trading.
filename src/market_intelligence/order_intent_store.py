@@ -19,16 +19,21 @@ def _time(v):
  if d.tzinfo is None or d.utcoffset() is None:raise OrderIntentStoreError("timezone-aware timestamp required")
  return d.astimezone(timezone.utc)
 class OrderIntentEventStore:
- def __init__(self,path):
-  self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
-  with self._db() as c:
-   c.execute("CREATE TABLE IF NOT EXISTS order_intent_events(event_id TEXT PRIMARY KEY,intent_id TEXT NOT NULL,version INTEGER NOT NULL,status TEXT NOT NULL,event_at TEXT NOT NULL,reason TEXT NOT NULL,snapshot TEXT NOT NULL,prev_hash TEXT NOT NULL,event_hash TEXT NOT NULL,UNIQUE(intent_id,version))")
-   c.execute("CREATE INDEX IF NOT EXISTS idx_order_intent_events_intent ON order_intent_events(intent_id,version)")
-   c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_update BEFORE UPDATE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
-   c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_delete BEFORE DELETE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
+ def __init__(self,path,*,initialize=True,readonly=False):
+  self.path=Path(path);self.readonly=readonly
+  if initialize:self.path.parent.mkdir(parents=True,exist_ok=True)
+  if initialize:
+   with self._db() as c:
+    c.execute("CREATE TABLE IF NOT EXISTS order_intent_events(event_id TEXT PRIMARY KEY,intent_id TEXT NOT NULL,version INTEGER NOT NULL,status TEXT NOT NULL,event_at TEXT NOT NULL,reason TEXT NOT NULL,snapshot TEXT NOT NULL,prev_hash TEXT NOT NULL,event_hash TEXT NOT NULL,UNIQUE(intent_id,version))")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_order_intent_events_intent ON order_intent_events(intent_id,version)")
+    c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_update BEFORE UPDATE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
+    c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_delete BEFORE DELETE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
  @contextmanager
  def _db(self):
-  c=sqlite3.connect(self.path,timeout=15)
+  if self.readonly:
+   c=sqlite3.connect(self.path.as_uri()+"?mode=ro",uri=True,timeout=15)
+   c.execute("PRAGMA query_only=ON")
+  else:c=sqlite3.connect(self.path,timeout=15)
   try:
    yield c
    c.commit()

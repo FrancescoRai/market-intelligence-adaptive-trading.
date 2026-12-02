@@ -7,7 +7,7 @@ from market_intelligence.offline_order_intent import create_intent
 from market_intelligence.order_intent_store import OrderIntentEventStore
 from market_intelligence.paper_execution_cli import main
 from market_intelligence.paper_execution_engine import PaperExecutionEngine, PaperExecutionJournal
-from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance, value_paper_performance
+from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance, load_runtime_paper_performance, value_paper_performance
 
 
 def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1", protective_stop=True):
@@ -77,6 +77,13 @@ def test_performance_report_blocks_closed_state_without_exit_evidence(tmp_path):
         build_paper_execution_performance(
             order_store=orders, journal=PaperExecutionJournal(journal_path), as_of="2026-12-01T10:32:00Z",
         )
+
+def test_runtime_paper_performance_is_optional_read_only_and_cutoff_bound(tmp_path):
+    assert load_runtime_paper_performance(orders_db=None,journal_db=None,as_of="2026-12-01T11:00:00Z")["status"]=="NOT_CONFIGURED"
+    orders,journal_path=_setup(tmp_path)
+    report=load_runtime_paper_performance(orders_db=str(orders.path),journal_db=str(journal_path),as_of="2026-12-01T10:31:00Z")
+    assert report["status"]=="REPORT_READY" and report["closed_trade_count"]==1
+    assert report["read_only"] is True and report["execution_authorized"] is False
 
 
 def test_performance_report_recognizes_closed_partial_fill_after_residual_cancel(tmp_path):

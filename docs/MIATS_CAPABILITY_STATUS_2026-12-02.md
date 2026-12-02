@@ -121,5 +121,11 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Added `miat-no-trade-episodes` record/list/verify commands. Unknown/duplicate JSON keys, nonfinite constants, tampered rows, duplicate IDs and regressive ledger timestamps are rejected.
 - Full suite: **1724 passed, 0 failed, 0 errors**. The ledger supports retrospective no-trade review without inferring trades, calculating hypothetical P&L or changing methodology rules. Progress remains **51.75%** because the system still lacks empirical counterfactual data and verified linkage to paper outcomes.
 
+## Follow-on — paper performance in the shadow runtime (2 December 2026)
+
+- Added optional `--paper-orders-db` and `--paper-execution-journal-db` inputs to the shadow runner. The existing paper performance builder now reconstructs at the cycle cutoff using existing SQLite files in read-only/query-only mode and places the result in the runtime packet and local advisory evidence.
+- Missing databases, half-configured pairs, absent tables and reconstruction/reconciliation errors are visible as BLOCKED or NOT_CONFIGURED; partial metrics are never presented as a completed report.
+- Focused runtime/paper integration tests passed (**77**, then **52** across overlapping groups). Full suite: **1725 passed, 0 failed, 0 errors**. Progress remains **51.75%**: this wires paper results into runtime review, but no real historical paper replay, broker-calibrated simulation or feedback-driven learning has passed acceptance.
+
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.
