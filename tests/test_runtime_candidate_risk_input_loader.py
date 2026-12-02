@@ -39,11 +39,6 @@ def _snapshot_package():
 
 
 def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
-    controls=_controls()
-    if optional_controls is not None:
-        controls["optional_controls"]=optional_controls
-    controls_path=tmp_path/"controls.json"
-    controls_path.write_text(json.dumps(controls),encoding="utf-8")
     snapshot=_snapshot_package()
     for component in (snapshot["account"],snapshot["instruments"][0],snapshot["exposure"]):
         component["envelope"]["freshness_status"]=freshness
@@ -52,6 +47,44 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
     snapshot["snapshot_hash"]=hashlib.sha256(canonical.encode()).hexdigest()
     snapshot_path=tmp_path/"snapshot.json"
     snapshot_path.write_text(json.dumps(snapshot),encoding="utf-8")
+    controls=_controls()
+    if optional_controls is True:
+        from market_intelligence.risk_snapshot_package_loader import load_verified_risk_snapshot
+        from market_intelligence.risk_reference_store import RiskReferenceStore
+        from market_intelligence.circuit_breaker_store import CircuitBreakerStore
+        loaded=load_verified_risk_snapshot(snapshot_path,expected_account_scope="demo",expected_symbol="EURUSD")
+        reference=tmp_path/"references.jsonl"
+        references=RiskReferenceStore(reference)
+        references.capture_daily_baseline(loaded["account"],recorded_at="2026-12-01T09:30:01Z")
+        references.update_high_water(loaded["account"],recorded_at="2026-12-01T09:30:01Z")
+        breaker=tmp_path/"breaker.jsonl"
+        breaker_store=CircuitBreakerStore(breaker)
+        breaker_store.append(state="OPEN",reason_codes=["OPERATOR_REVIEW"],recorded_at="2026-12-01T09:00:00Z")
+        breaker_store.append(state="CLOSED",reason_codes=[],recorded_at="2026-12-01T09:05:00Z",operator_reference="APP-1")
+        required_controls=["sizing","portfolio_exposure","account_state","daily_loss","drawdown",
+            "transaction_cost","aggregate_stop_risk","projected_margin","circuit_breaker","risk_reference_store"]
+        base={"schema_version":1,"snapshot_id":"quote-1","source":"MT5 read adapter","source_api":"symbol_info_tick",
+            "broker":"demo-broker","server":"demo-server","account_scope":"demo","observed_at":"2026-12-01T09:30:00Z",
+            "received_at":"2026-12-01T09:30:01Z","source_time":"2026-12-01T09:30:00Z","freshness_status":"FRESH",
+            "quality_status":"VALID","missing_fields":[],"warnings":[],"normalizer_version":"1"}
+        controls["optional_controls"]={
+            "risk_profile":{"profile_id":"profile-1","version":"1","required_controls":required_controls,
+                "optional_controls":[],"maximum_missing_controls":0,"approval_reference":"APP-1","account_scope":"demo"},
+            "account_state_policy":{"max_margin_used_fraction_of_equity":"0.9","min_free_margin":"100"},
+            "daily_loss_policy":{"max_loss_fraction":"0.1"},
+            "drawdown_policy":{"max_drawdown_fraction":"0.2"},
+            "transaction_cost_policy":{"max_spread_price":"0.001","max_slippage_price":"0.0001","require_fresh_quote":True},
+            "quote_snapshot":{"envelope":{"schema_name":"QuoteSnapshot",**base},"spread_price":"0.0001"},
+            "aggregate_risk_limit":"1000",
+            "projected_margin_policy":{"minimum_free_margin_after":"1000","minimum_margin_level_percent_after":"100"},
+            "candidate_margin_requirement":"100","margin_calculation_basis":"explicit reviewed broker estimate",
+            "quote_max_age_seconds":3600,
+            "risk_reference_store_path":"references.jsonl","circuit_breaker_store_path":"breaker.jsonl",
+            "capture_daily_baseline_if_missing":False}
+    elif optional_controls is not None:
+        controls["optional_controls"]=optional_controls
+    controls_path=tmp_path/"controls.json"
+    controls_path.write_text(json.dumps(controls),encoding="utf-8")
     wrapper=tmp_path/"runtime-risk.json"
     wrapper.write_text(json.dumps({"schema":SCHEMA,"snapshot_package_path":"snapshot.json",
         "risk_controls_path":"controls.json","expected_account_scope":"demo"}),encoding="utf-8")
@@ -73,10 +106,20 @@ def test_runtime_bundle_blocks_unvalidated_snapshots(tmp_path):
         load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
 
 
-def test_runtime_bundle_rejects_unreconstructed_optional_controls(tmp_path):
+def test_runtime_bundle_rejects_incomplete_optional_controls(tmp_path):
     wrapper=_write_bundle(tmp_path,optional_controls={"aggregate_risk_limit":"100"})
-    with pytest.raises(ValueError,match="does not yet reconstruct optional controls"):
+    with pytest.raises(ValueError,match="complete typed control set"):
         load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+
+
+def test_candidate_risk_review_passes_only_with_complete_typed_controls(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    inputs=load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+    from market_intelligence.runtime_candidate_risk_review import run_candidate_risk_review
+    result=run_candidate_risk_review(decision={"classification":"TRADE_CANDIDATE","decision_id":"d1",
+        "instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z"},inputs=inputs)
+    assert result["status"] == "PASS_FOR_SHADOW_REVIEW", result
+    assert result["execution_authorized"] is False
 
 
 def test_runtime_candidate_risk_failure_is_a_gate_block_not_a_crashed_cycle():
@@ -86,3 +129,14 @@ def test_runtime_candidate_risk_failure_is_a_gate_block_not_a_crashed_cycle():
     assert result["status"] == "BLOCKED"
     assert result["reason_codes"] == ["RISK_INPUT_PACKAGE_LOAD_FAILED"]
     assert result["execution_authorized"] is False
+
+@pytest.mark.parametrize("observed,received",[("2026-12-01T10:01:00Z","2026-12-01T10:01:01Z"),("2026-12-01T08:00:00Z","2026-12-01T08:00:01Z")])
+def test_optional_controls_reject_future_or_stale_quote(tmp_path, observed, received):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    controls_path=tmp_path/"controls.json"
+    controls=json.loads(controls_path.read_text())
+    envelope=controls["optional_controls"]["quote_snapshot"]["envelope"]
+    envelope["observed_at"]=observed; envelope["received_at"]=received
+    controls_path.write_text(json.dumps(controls))
+    with pytest.raises(ValueError,match="quote snapshot"):
+        load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")

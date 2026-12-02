@@ -40,3 +40,12 @@ def test_tampering_is_detected(tmp_path):
     path.write_text(raw)
     with pytest.raises(RiskReferenceStoreError):
         store.get_daily_baseline(snap(Decimal("950"),"2026-11-26T12:00:00Z"))
+
+def test_reference_reads_are_cutoff_bound(tmp_path):
+    store=RiskReferenceStore(tmp_path/"risk.jsonl")
+    later=snap(Decimal("1200"),"2026-11-26T12:00:00Z")
+    store.capture_daily_baseline(later,recorded_at="2026-11-26T12:00:01Z")
+    store.update_high_water(later,recorded_at="2026-11-26T12:00:01Z")
+    current=snap(Decimal("1000"),"2026-11-26T13:00:00Z")
+    assert store.get_daily_baseline(current,as_of="2026-11-26T11:00:00Z") is None
+    assert store.get_high_water(current,as_of="2026-11-26T11:00:00Z") is None

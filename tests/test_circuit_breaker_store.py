@@ -21,3 +21,9 @@ def test_open_to_closed_with_ref(tmp_path):
  s.append(state="OPEN",reason_codes=["x"],recorded_at="2026-11-26T10:00:00Z")
  r=s.append(state="CLOSED",reason_codes=[],recorded_at="2026-11-26T10:01:00Z",operator_reference="ticket-1")
  assert r["state"]=="CLOSED" and s.read_latest()["state"]=="CLOSED"
+
+def test_read_at_ignores_state_recorded_after_cutoff(tmp_path):
+ s=CircuitBreakerStore(tmp_path/"ledger")
+ s.append(state="OPEN",reason_codes=["halt"],recorded_at="2026-11-26T10:00:00Z")
+ s.append(state="CLOSED",reason_codes=[],recorded_at="2026-11-26T12:00:00Z",operator_reference="ticket-1")
+ assert s.read_at("2026-11-26T11:00:00Z")["state"]=="OPEN"

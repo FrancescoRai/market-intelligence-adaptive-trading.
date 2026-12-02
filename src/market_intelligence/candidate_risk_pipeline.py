@@ -1,6 +1,7 @@
 """Composable review-only risk pipeline; no execution authorization."""
 from __future__ import annotations
 from dataclasses import asdict
+from datetime import datetime
 from typing import Any
 from .risk_engine import calculate_candidate_position_size, RiskPolicy, TradeProposal
 from .risk_portfolio_guard import PortfolioExposurePolicy, assess_portfolio_exposure
@@ -34,11 +35,13 @@ def assess_candidate_risk(
         store=RiskReferenceStore(risk_reference_store_path)
         try:
             if daily_loss_policy is not None and daily_loss_baseline is None:
-                daily_loss_baseline=store.get_daily_baseline(account)
+                daily_loss_baseline=store.get_daily_baseline(account, as_of=recorded_at)
                 if daily_loss_baseline is None and capture_daily_baseline_if_missing:
+                    if recorded_at is not None and datetime.fromisoformat(account.envelope.received_at.replace("Z", "+00:00")) > datetime.fromisoformat(recorded_at.replace("Z", "+00:00")):
+                        raise RiskReferenceStoreError("daily baseline input was received after decision cutoff")
                     daily_loss_baseline=store.capture_daily_baseline(account,recorded_at=recorded_at)
             if drawdown_policy is not None and high_water_snapshot is None:
-                store.update_high_water(account,recorded_at=recorded_at);high_water_snapshot=store.get_high_water(account)
+                store.update_high_water(account,recorded_at=recorded_at,as_of=recorded_at);high_water_snapshot=store.get_high_water(account,as_of=recorded_at)
         except RiskReferenceStoreError as exc:
             reference_store_errors.append(str(exc));store_error_block=True
     sizing=calculate_candidate_position_size(account,instrument,policy,proposal)
@@ -56,7 +59,8 @@ def assess_candidate_risk(
     circuit_breaker_store_state=None
     if circuit_breaker_store_path is not None:
         from .circuit_breaker_store import CircuitBreakerStore
-        circuit_breaker_store_state=CircuitBreakerStore(circuit_breaker_store_path).read_latest()
+        circuit_breaker_store_state=(CircuitBreakerStore(circuit_breaker_store_path).read_at(recorded_at)
+                                     if recorded_at is not None else CircuitBreakerStore(circuit_breaker_store_path).read_latest())
         circuit_breaker_previous_state=circuit_breaker_store_state.get("state","OPEN")
         if circuit_breaker_store_state.get("fail_safe"):
             circuit_breaker_events=tuple(circuit_breaker_events)+tuple(circuit_breaker_store_state.get("reason_codes",("BREAKER_STORE_FAIL_SAFE",)))
@@ -122,7 +126,7 @@ def assess_candidate_risk(
       or (risk_profile_review is not None and risk_profile_review["status"]!="PASS_PROFILE_REVIEW")
       or (fx_review is not None and fx_review["status"]!="PASS_FOR_RISK_REVIEW")
       or (broker_review is not None and broker_review["status"]!="PASS_FOR_RISK_REVIEW"))
-    result={"schema_version":"candidate-risk-review/0.3.0","classification":"BLOCKED" if blocked else "PASS_FOR_RISK_REVIEW",
+    result={"schema_version":"candidate-risk-review/0.3.0","as_of":recorded_at,"classification":"BLOCKED" if blocked else "PASS_FOR_RISK_REVIEW",
       "sizing":asdict(sizing),"portfolio_exposure":asdict(portfolio),
       "account_state_review":asdict(account_state) if account_state is not None else None,
       "daily_loss_review":asdict(daily_loss) if daily_loss is not None else None,

@@ -3,9 +3,17 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime, timezone
+from decimal import Decimal
 
 def _canonical(x):
-    return json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    def encode(value):
+        if isinstance(value, Decimal):
+            if not value.is_finite():
+                raise ValueError("non-finite Decimal cannot be hashed")
+            return str(value)
+        raise TypeError("unsupported canonical JSON value: " + type(value).__name__)
+    return json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False, default=encode)
 
 def _parse_utc(value):
     if not isinstance(value, str):

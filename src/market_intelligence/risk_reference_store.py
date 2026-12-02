@@ -157,20 +157,27 @@ class RiskReferenceStore:
         self._append("DAILY_BASELINE", snapshot, recorded_at=recorded_at)
         return snapshot
 
-    def get_daily_baseline(self, snapshot: AccountSnapshot) -> AccountSnapshot | None:
+    def get_daily_baseline(self, snapshot: AccountSnapshot, *, as_of: str | None = None) -> AccountSnapshot | None:
         day = _parse_utc(snapshot.envelope.observed_at).date().isoformat()
         key = _account_key(snapshot)
+        cutoff = _parse_utc(as_of) if as_of is not None else None
         matches = [r for r in self._read() if r["kind"] == "DAILY_BASELINE"
                    and tuple(r["account_key"]) == key
+                   and (cutoff is None or _parse_utc(r["recorded_at"]) <= cutoff)
                    and _parse_utc(r["snapshot"]["envelope"]["observed_at"]).date().isoformat() == day]
         if len(matches) > 1:
             raise RiskReferenceStoreError("duplicate daily baseline records detected")
         return _restore(matches[0]["snapshot"]) if matches else None
 
-    def update_high_water(self, snapshot: AccountSnapshot, *, recorded_at: str | None = None) -> AccountSnapshot:
+    def update_high_water(self, snapshot: AccountSnapshot, *, recorded_at: str | None = None, as_of: str | None = None) -> AccountSnapshot:
         """Append snapshot only if it raises (or initializes) the account HWM."""
         equity = _validate_snapshot(snapshot); key = _account_key(snapshot)
         records = self._read()
+        cutoff = _parse_utc(as_of) if as_of is not None else None
+        if cutoff is not None and _parse_utc(snapshot.envelope.received_at) > cutoff:
+            raise RiskReferenceStoreError("high-water input was received after decision cutoff")
+        if cutoff is not None:
+            records = [r for r in records if _parse_utc(r["recorded_at"]) <= cutoff]
         previous = [r for r in records if r["kind"] == "HIGH_WATER" and tuple(r["account_key"]) == key]
         if previous:
             last = previous[-1]
@@ -182,9 +189,11 @@ class RiskReferenceStore:
         self._append("HIGH_WATER", snapshot, recorded_at=recorded_at)
         return snapshot
 
-    def get_high_water(self, snapshot: AccountSnapshot) -> AccountSnapshot | None:
+    def get_high_water(self, snapshot: AccountSnapshot, *, as_of: str | None = None) -> AccountSnapshot | None:
         key = _account_key(snapshot)
-        records = [r for r in self._read() if r["kind"] == "HIGH_WATER" and tuple(r["account_key"]) == key]
+        cutoff = _parse_utc(as_of) if as_of is not None else None
+        records = [r for r in self._read() if r["kind"] == "HIGH_WATER" and tuple(r["account_key"]) == key
+                   and (cutoff is None or _parse_utc(r["recorded_at"]) <= cutoff)]
         if not records:
             return None
         return _restore(records[-1]["snapshot"])

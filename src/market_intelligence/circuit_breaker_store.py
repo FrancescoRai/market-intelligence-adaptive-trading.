@@ -38,6 +38,27 @@ class CircuitBreakerStore:
    return last
   except Exception:
    return {"state":"OPEN","reason_codes":["LEDGER_CORRUPT"],"fail_safe":True,"sequence":0}
+ def read_at(self,as_of):
+  """Return the latest verified state available at an aware UTC cutoff."""
+  try:
+   cutoff=datetime.fromisoformat(as_of.replace("Z","+00:00"))
+   if cutoff.tzinfo is None: raise ValueError("cutoff must be aware")
+   cutoff=cutoff.astimezone(timezone.utc)
+   if not self.path.exists(): return {"state":"OPEN","reason_codes":["LEDGER_MISSING"],"fail_safe":True,"sequence":0}
+   lines=self.path.read_text(encoding="utf-8").splitlines(); expected=1; eligible=[]
+   if not lines: raise ValueError("empty ledger")
+   for line in lines:
+    record=json.loads(line); checksum=record.pop("checksum",None)
+    if checksum!=_hash(record) or record.get("sequence")!=expected: raise ValueError("checksum/sequence")
+    if record.get("schema_version")!=1 or record.get("state") not in {"OPEN","CLOSED"} or not isinstance(record.get("reason_codes"),list): raise ValueError("schema/state")
+    stamp=datetime.fromisoformat(_utc(record.get("recorded_at")))
+    record["checksum"]=checksum
+    if stamp<=cutoff: eligible.append(record)
+    expected+=1
+   if eligible: return eligible[-1]
+   return {"state":"OPEN","reason_codes":["NO_STATE_AT_CUTOFF"],"fail_safe":True,"sequence":0}
+  except Exception:
+   return {"state":"OPEN","reason_codes":["LEDGER_CORRUPT"],"fail_safe":True,"sequence":0}
  def append(self,*,state,reason_codes,recorded_at,operator_reference=None):
   if state not in {"OPEN","CLOSED"}:raise CircuitBreakerStoreError("invalid state")
   stamp=_utc(recorded_at)

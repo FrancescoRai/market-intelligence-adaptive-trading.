@@ -94,5 +94,12 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Dedicated loader/runtime tests: **45 passed** with cycle tests; full suite **1708 passed, 0 failed, 0 errors**.
 - The risk gate remains PARTIAL. The adapter still requires configured account-state, daily-loss, drawdown, transaction-cost, aggregate stop-risk, projected-margin, risk-profile, circuit-breaker and reference-store controls; this tranche does not invent those policies or loosen the fail-closed requirements. Wrapper schema and limitations are in `RUNTIME_CANDIDATE_RISK_INPUT.md`.
 
+## Follow-on — cutoff-bound candidate risk controls (2 December 2026)
+
+- Typed runtime controls now require the quote snapshot to be valid/fresh, identity-matched and within an explicit maximum age at the decision cutoff.
+- Circuit-breaker state can be reconstructed at an as-of cutoff after ledger integrity checks. Daily-loss baselines and drawdown high-water references filter out records written after the cutoff; initializing references also rejects account inputs received after the cutoff.
+- Added negative tests for future/stale quotes and post-cutoff breaker/reference records. Focused risk/runtime suite: **24 passed**. Full Windows/Python 3.11 suite: **1713 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas test-fixture `FutureWarning`s remain.
+- Weighted progress remains **51.75%**. Pending-order stop-risk and verified broker-calibrated margin remain material gaps; no operational or readiness claim is made. The 86 PDFs remain unavailable in this environment, per the user's instruction to continue without them for now.
+
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

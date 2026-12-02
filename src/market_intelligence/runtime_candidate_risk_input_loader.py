@@ -2,10 +2,142 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 SCHEMA = "runtime-candidate-risk-input/0.1.0"
+
+
+@dataclass(frozen=True)
+class RuntimeQuoteSnapshot:
+    envelope: Any
+    spread_price: Decimal
+
+
+def _decimal(value: Any, label: str, *, optional: bool = False):
+    if value is None and optional:
+        return None
+    if isinstance(value, bool) or value is None:
+        raise ValueError(label + " must be a finite decimal")
+    try:
+        number = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(label + " must be a finite decimal") from exc
+    if not number.is_finite():
+        raise ValueError(label + " must be a finite decimal")
+    return number
+
+
+def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: dict[str, Any], as_of: str):
+    required = {"risk_profile", "account_state_policy", "daily_loss_policy", "drawdown_policy",
+        "transaction_cost_policy", "quote_snapshot", "aggregate_risk_limit", "projected_margin_policy",
+        "candidate_margin_requirement", "margin_calculation_basis", "quote_max_age_seconds", "risk_reference_store_path",
+        "circuit_breaker_store_path", "capture_daily_baseline_if_missing"}
+    if set(raw) - required or required - set(raw):
+        raise ValueError("runtime optional risk controls require the complete typed control set")
+    from .account_state_risk_guard import AccountStateRiskPolicy
+    from .daily_loss_risk_guard import DailyLossPolicy
+    from .drawdown_risk_guard import DrawdownPolicy
+    from .projected_margin_review import ProjectedMarginPolicy
+    from .risk_configuration_profile import RiskConfigurationProfile
+    from .transaction_cost_risk_guard import TransactionCostPolicy
+
+    profile = raw["risk_profile"]
+    profile_keys = {"profile_id", "version", "required_controls", "optional_controls",
+                    "maximum_missing_controls", "approval_reference", "account_scope"}
+    if not isinstance(profile, dict) or set(profile) != profile_keys:
+        raise ValueError("risk_profile keys are invalid")
+    for key in ("required_controls", "optional_controls"):
+        if not isinstance(profile[key], list) or not all(isinstance(item, str) for item in profile[key]):
+            raise ValueError("risk_profile control lists are invalid")
+    max_missing = profile["maximum_missing_controls"]
+    if isinstance(max_missing, bool) or not isinstance(max_missing, int) or max_missing < 0:
+        raise ValueError("risk_profile maximum_missing_controls is invalid")
+    typed_profile = RiskConfigurationProfile(profile["profile_id"], profile["version"],
+        tuple(profile["required_controls"]), tuple(profile["optional_controls"]), max_missing,
+        profile["approval_reference"], profile["account_scope"])
+
+    def policy_values(name: str, required_keys: set[str], optional_keys: set[str] = ()):
+        value = raw[name]
+        if not isinstance(value, dict) or set(value) - required_keys - optional_keys or required_keys - set(value):
+            raise ValueError(name + " keys are invalid")
+        return value
+
+    account_policy = policy_values("account_state_policy", {"max_margin_used_fraction_of_equity", "min_free_margin"}, {"min_margin_level_percent"})
+    daily_policy = policy_values("daily_loss_policy", {"max_loss_fraction"}, {"max_loss_amount"})
+    drawdown_policy = policy_values("drawdown_policy", {"max_drawdown_fraction"}, {"max_drawdown_amount"})
+    cost_policy = policy_values("transaction_cost_policy", {"max_spread_price"}, {"max_slippage_price", "require_fresh_quote"})
+    margin_policy = policy_values("projected_margin_policy", {"minimum_free_margin_after"}, {"minimum_margin_level_percent_after"})
+    quote_raw = raw["quote_snapshot"]
+    if not isinstance(quote_raw, dict) or set(quote_raw) != {"envelope", "spread_price"}:
+        raise ValueError("quote_snapshot must contain envelope and spread_price")
+    from .risk_snapshot_package_loader import _envelope
+    quote_envelope = _envelope(quote_raw["envelope"])
+    if quote_envelope.schema_name != "QuoteSnapshot":
+        raise ValueError("quote snapshot schema mismatch")
+    age = raw["quote_max_age_seconds"]
+    if isinstance(age, bool) or not isinstance(age, int) or age <= 0:
+        raise ValueError("quote_max_age_seconds must be a positive integer")
+    from datetime import datetime, timezone
+    def stamp(value):
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None: raise ValueError("quote timestamps must be timezone-aware")
+        return parsed.astimezone(timezone.utc)
+    cutoff = stamp(as_of)
+    observed, received = stamp(quote_envelope.observed_at), stamp(quote_envelope.received_at)
+    account_env = snapshots["account"].envelope
+    if (quote_envelope.quality_status != "VALID" or quote_envelope.freshness_status != "FRESH"
+        or received < observed or received > cutoff or observed > cutoff
+        or (cutoff-observed).total_seconds() > age
+        or any(getattr(quote_envelope, key) != getattr(account_env, key) for key in ("account_scope", "broker", "server"))):
+        raise ValueError("quote snapshot is invalid, stale, future-dated, or identity-mismatched at decision cutoff")
+    quote = RuntimeQuoteSnapshot(quote_envelope, _decimal(quote_raw["spread_price"], "spread_price"))
+
+    def local_path(key: str) -> Path:
+        value = raw[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(key + " must be an explicit path")
+        candidate = Path(value).expanduser()
+        resolved = candidate.resolve() if candidate.is_absolute() else (controls_path.parent / candidate).resolve()
+        if not resolved.is_file():
+            raise ValueError(key + " must reference an existing reviewed ledger")
+        return resolved
+
+    if not isinstance(raw["capture_daily_baseline_if_missing"], bool):
+        raise ValueError("capture_daily_baseline_if_missing must be boolean")
+    if not isinstance(raw["margin_calculation_basis"], str) or not raw["margin_calculation_basis"].strip():
+        raise ValueError("margin_calculation_basis is required")
+    return {
+        "account_state_policy": AccountStateRiskPolicy(
+            _decimal(account_policy["max_margin_used_fraction_of_equity"], "max margin fraction"),
+            _decimal(account_policy["min_free_margin"], "minimum free margin"),
+            _decimal(account_policy.get("min_margin_level_percent"), "minimum margin level", optional=True)),
+        "daily_loss_policy": DailyLossPolicy(_decimal(daily_policy["max_loss_fraction"], "max daily loss fraction"),
+            _decimal(daily_policy.get("max_loss_amount"), "max daily loss amount", optional=True)),
+        "drawdown_policy": DrawdownPolicy(_decimal(drawdown_policy["max_drawdown_fraction"], "max drawdown fraction"),
+            _decimal(drawdown_policy.get("max_drawdown_amount"), "max drawdown amount", optional=True)),
+        "transaction_cost_policy": TransactionCostPolicy(
+            _decimal(cost_policy["max_spread_price"], "maximum spread"),
+            _decimal(cost_policy.get("max_slippage_price", "0"), "maximum slippage"),
+            cost_policy.get("require_fresh_quote", True)),
+        "quote_snapshot": quote,
+        "aggregate_risk_instruments": {item.symbol: item for item in snapshots["instruments"]},
+        "aggregate_risk_limit": _decimal(raw["aggregate_risk_limit"], "aggregate stop-risk limit"),
+        "projected_margin_policy": ProjectedMarginPolicy(
+            _decimal(margin_policy["minimum_free_margin_after"], "minimum projected free margin"),
+            _decimal(margin_policy.get("minimum_margin_level_percent_after"), "minimum projected margin level", optional=True)),
+        "candidate_margin_requirement": _decimal(raw["candidate_margin_requirement"], "candidate margin requirement"),
+        "margin_calculation_basis": raw["margin_calculation_basis"],
+        "risk_profile": typed_profile,
+        "risk_profile_approval_reference": typed_profile.approval_reference,
+        "risk_profile_account_scope": typed_profile.account_scope,
+        "risk_reference_store_path": str(local_path("risk_reference_store_path")),
+        "circuit_breaker_store_path": str(local_path("circuit_breaker_store_path")),
+        "capture_daily_baseline_if_missing": raw["capture_daily_baseline_if_missing"],
+        "recorded_at": as_of,
+    }
 
 
 def _reject_constant(value: str):
@@ -25,9 +157,8 @@ def load_runtime_candidate_risk_inputs(path: str | Path, *, as_of: str, instrume
     """Load hashed broker snapshots plus explicitly approved core risk controls.
 
     The wrapper JSON contains only paths and an account scope. Relative paths
-    resolve beside the wrapper. Optional control reconstruction is rejected
-    until each control has a typed loader, so no supplied policy is silently
-    ignored.
+    resolve beside the wrapper. Complete typed risk control bundles are
+    reconstructed; unknown or incomplete controls are rejected.
     """
     wrapper = Path(path).expanduser().resolve()
     try:
@@ -55,9 +186,6 @@ def load_runtime_candidate_risk_inputs(path: str | Path, *, as_of: str, instrume
     from .explicit_risk_controls_loader import load_explicit_risk_controls
     controls = load_explicit_risk_controls(
         controls_path, expected_account_scope=data.get("expected_account_scope"))
-    if controls.get("optional_controls"):
-        raise ValueError("runtime candidate risk wrapper does not yet reconstruct optional controls")
-
     snapshot_path = resolve(data["snapshot_package_path"])
     from .risk_snapshot_package_loader import load_verified_risk_snapshot
     snapshots = load_verified_risk_snapshot(
@@ -78,6 +206,10 @@ def load_runtime_candidate_risk_inputs(path: str | Path, *, as_of: str, instrume
         "exposure_snapshot": snapshots["exposure_snapshot"],
         "exposure_policy": controls["exposure_policy"],
     }
+    optional = controls.get("optional_controls") or {}
+    if optional:
+        inputs.update(_pipeline_options(optional, controls_path=controls_path,
+            snapshots=snapshots, as_of=as_of))
     from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
     validation = validate_candidate_risk_input_bundle(inputs, as_of=as_of, instrument=instrument)
     if validation.get("status") != "STRUCTURAL_PASS":

@@ -42,11 +42,13 @@ The score is intentionally conservative and provisional: weights are derived fro
 
 ## Evidence update — 2 December 2026
 
-The full Windows/Python 3.11 suite now passes: **1700 passed, 0 failed, 0 errors** (`PYTHONPATH=src python -m pytest -q`). Three integrated gates moved from INTEGRATED (55%) to TESTED (75%) because their contracts and negative-path coverage pass in the available environment. This yields 51.75%. Two pandas `FutureWarning`s remain in test fixture assignments; they do not affect results. No realistic MT5/feed run, imported source-PDF corpus, historical market replay, monetary paper valuation, or live trading was performed. These gaps keep operational evidence and the 70% target open.
+The full Windows/Python 3.11 suite passed at this checkpoint: **1700 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Three integrated gates moved from INTEGRATED (55%) to TESTED (75%) because their contracts and negative-path coverage pass in the available environment. This yields 51.75%. Two pandas `FutureWarning`s remain in test fixture assignments; they do not affect results. No realistic MT5/feed run, imported source-PDF corpus, historical market replay, monetary paper valuation, or live trading was performed. These gaps keep operational evidence and the 70% target open.
 
 Follow-on paper valuation adds 3 tests and the suite was **1703 passed, 0 failed, 0 errors**. An additional tested extension computes per-instrument/side net R only when explicit protective-stop risk and cutoff-valid FX are available. Valuation remains an optional, operator-supplied review artifact; it does not change the weighted score because the performance/feedback gate also requires reconciled outcome feedback and independently verified inputs.
 
 Runtime candidate-risk JSON now reconstructs typed snapshots and controls through the existing hash-verifying loaders, rather than passing plain mappings to a typed validator. Four contract tests were added. Unsupported optional controls and incomplete risk components remain fail-closed; risk capability score is unchanged. Current full suite: **1708 passed, 0 failed, 0 errors**.
+
+Candidate risk runtime now binds quote freshness and identity to the decision cutoff, reads breaker state as of that cutoff, and excludes later daily-baseline/high-water records after verifying the persistent ledger. Added regression tests for future/stale quotes and post-cutoff ledger entries. Full suite: **1713 passed, 0 failed, 0 errors**. The risk gate remains PARTIAL because stop-risk admission still requires verified handling of pending-order risk, among other broker-operational evidence; no score increase is warranted.
 
 ## Current evidence and limitations
 
