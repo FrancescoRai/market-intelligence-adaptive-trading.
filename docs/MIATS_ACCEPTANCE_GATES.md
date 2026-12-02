@@ -146,6 +146,12 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Added cumulative daily-loss and mixed-baseline regressions; full suite evidence is recorded in the capability status and handoff.
 - Weighted progress remains **58.00%**. These controls still depend on caller-provided, unauthenticated account evidence; no representative source-backed paper/replay operation is available. Other partial gates remain. No live trading or order submission.
 
+## NO-TRADE retrospective grounding hardening (2 December 2026)
+
+- Aligned the no-trade episode validator and alternative-methodology matrix with the documented rule that a descriptive positive/mixed conclusion needs a frozen rule card, unique evidence references and observations. Without these, only `NOT_TESTABLE` can be recorded.
+- Added negative tests for unsupported positive outcomes and a positive test for a properly grounded closed review. Focused no-trade/methodology group: **15 passed**.
+- Weighted progress remains **58.00%**: identifiers and observations are still caller-supplied, the cited source content is not authenticated, and no market-data-derived counterfactual review was run. No hypothetical P&L or strategy learning is inferred.
+
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.
 - Paper performance reconstructs as-of outcomes in `native_price_times_quantity`. An optional CLI section accepts explicit P&L currency/multiplier specs and FX snapshots, values each exit leg at its own timestamp, and withholds account-currency aggregates when any required conversion is missing/stale. Optional per-instrument/side net R uses gross protective-stop distance as its denominator and is blocked when stop risk or entry-time FX is missing. It is not edge evidence.
 - The full test suite passes in this environment; this is contract regression evidence, not a representative live-data or strategy acceptance run.

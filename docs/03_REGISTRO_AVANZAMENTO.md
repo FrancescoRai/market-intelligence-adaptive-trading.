@@ -4951,3 +4951,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Ricostruita la perdita corrente da baseline e current equity; lo stop-risk collegato allo sizing viene prenotato in sequenza contro il limite minore tra fraction e importo assoluto. Una proposta bloccata non consuma il budget daily-loss, stop-risk o margine.
 - Test mirati portfolio/runtime: 33 PASS. Full suite Windows/Python 3.11: 1779 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
 - Score ponderato invariato a 58,00%: l'input rimane non autenticato e non esiste ancora un run source-backed rappresentativo. Nessuna autorizzazione o esecuzione live.
+
+## 2026-12-02 — Hardening grounding retrospettivo NO-TRADE
+
+- Allineati il journal counterfactual e la matrice multi-metodologia: outcome diversi da `NOT_TESTABLE` richiedono rule-card ID, evidence refs univoci e observations non vuote. L'assenza di prove non può essere etichettata `SUPPORTED`/`MIXED`/`INVALIDATED`.
+- Test mirati NO-TRADE/methodology: 15 PASS. Full suite Windows/Python 3.11: 1782 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
+- La modifica corregge un'incoerenza contrattuale, non autentica i riferimenti né deduce automaticamente missed opportunity da dati di mercato. Score invariato 58,00%; nessuna modifica alle regole o al trading live.

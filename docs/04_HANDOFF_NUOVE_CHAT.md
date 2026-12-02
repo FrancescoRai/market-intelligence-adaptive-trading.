@@ -4402,3 +4402,9 @@ Test mirati portfolio/runtime **31 PASS**; suite completa **1777 PASS, 0 FAIL, 0
 La pipeline ora conserva e trasferisce anche la policy daily-loss del candidate risk packet. Il gate unisce solo review con stesso baseline snapshot UTC, current snapshot, sessione, account currency, equity e policy; controlla la perdita corrente con la stessa aritmetica del guard e aggiunge sequenzialmente lo stop-risk esatto del candidato al limite residuo (minimo tra limite percentuale e importo assoluto). Ogni candidato che eccede il limite viene bloccato e non riserva stop-risk, margine o budget daily-loss. `portfolio_daily_loss_consistency` espone l'esito aggregato.
 
 Nuovi test coprono superamento cumulativo e baseline misti. Test mirati portfolio/runtime **33 PASS**; suite completa **1779 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti. Score invariato **58,00%**: la fonte dei dati non è autenticata e mancano run source-backed rappresentativi. No live trading. PDF ancora esclusi come richiesto.
+
+## Handoff aggiornato — NO-TRADE review grounding (2 dicembre 2026)
+
+Allineati `counterfactual_methodology_review` e `alternative_methodology_matrix` alla regola documentata: un outcome diverso da `NOT_TESTABLE` deve avere rule-card ID congelato, riferimenti evidenza univoci e osservazioni. Aggiunti test di rigetto per label `SUPPORTED` senza grounding e di accettazione per review chiusa grounded. Test mirati: **15 PASS**; full suite **1782 PASS, 0 FAIL, 0 ERROR**, due warning pandas fixture.
+
+Limite esplicito: i riferimenti sono ancora caller-supplied e non autenticati; non è stata eseguita una review automatica derivata da OHLC, news o positioning. Non generare P&L controfattuale né modificare regole/strategy da questo journal. Punteggio resta **58,00%**; PDF esclusi per indicazione dell'utente; trading live disabilitato.

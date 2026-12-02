@@ -11,3 +11,8 @@ def test_multiple_method_comparison_and_not_testable():
 def test_future_window_blocked():
  with pytest.raises(ValueError):
   build_alternative_methodology_matrix(session_id="s",instrument="EURUSD",information_cutoff="2026-11-25T10:00:00Z",evaluation_end="2026-11-28T18:00:00Z",as_of="2026-11-26T00:00:00Z",methods=[])
+
+def test_positive_retrospective_outcome_requires_grounded_inputs():
+ with pytest.raises(ValueError,match="testable outcomes require"):
+  build_alternative_methodology_matrix(session_id="s",instrument="EURUSD",information_cutoff="2026-11-25T10:00:00Z",evaluation_end="2026-11-25T18:00:00Z",as_of="2026-11-26T00:00:00Z",methods=[
+   {"methodology":"Wyckoff","outcome":"SUPPORTED","observations":["possible spring"]}])
