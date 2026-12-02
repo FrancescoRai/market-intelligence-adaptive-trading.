@@ -16,6 +16,17 @@ class ReplayLabError(ValueError):
     pass
 
 
+def fingerprint_replay_dataset(*, setups, candle_map, dataset_metadata=None):
+    """Fingerprint replay inputs independently of any split manifest."""
+    try:
+        canonical=json.dumps({"setups":setups,"candle_map":candle_map,
+            "dataset_metadata":dataset_metadata or {}},sort_keys=True,separators=(",",":"),
+            ensure_ascii=False,default=str,allow_nan=False)
+    except (TypeError,ValueError) as exc:
+        raise ReplayLabError("replay dataset cannot be fingerprinted as valid JSON") from exc
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def _utc_sort_key(timestamp: str):
     try:
         parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
@@ -46,6 +57,17 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
     if split_manifest is not None:
         if not isinstance(split_manifest, dict) or split_manifest.get("status") != "MANIFEST_ONLY":
             raise ReplayLabError("split_manifest must be a chronological manifest")
+        claimed_hash=split_manifest.get("manifest_hash")
+        manifest_body={key:value for key,value in split_manifest.items() if key!="manifest_hash"}
+        try:
+            actual_hash=hashlib.sha256(json.dumps(manifest_body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")).hexdigest()
+        except (TypeError,ValueError) as exc:
+            raise ReplayLabError("split manifest is not strict JSON") from exc
+        if not isinstance(claimed_hash,str) or claimed_hash!=actual_hash:
+            raise ReplayLabError("split manifest hash mismatch")
+        source_fingerprint=fingerprint_replay_dataset(setups=setups,candle_map=candle_map,dataset_metadata=dataset_metadata)
+        if split_manifest.get("dataset_fingerprint")!=source_fingerprint:
+            raise ReplayLabError("split manifest dataset fingerprint mismatch")
         periods = split_manifest.get("periods")
         if not isinstance(periods, list) or not periods:
             raise ReplayLabError("split manifest periods missing")
@@ -54,6 +76,11 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
             period_bounds = [(_dt(p["start"]), _dt(p["end"]), p.get("label"), p.get("role")) for p in periods]
         except (KeyError, TypeError, ValueError) as exc:
             raise ReplayLabError("split manifest periods invalid") from exc
+        if any(end<=start for start,end,_,_ in period_bounds) or any(period_bounds[i][0]<=period_bounds[i-1][1] for i in range(1,len(period_bounds))):
+            raise ReplayLabError("split manifest periods overlap or are unordered")
+        roles={period[3] for period in period_bounds}
+        if not {"TRAIN","TEST"}.issubset(roles) or roles-{"TRAIN","VALIDATION","TEST"}:
+            raise ReplayLabError("split manifest must declare TRAIN and TEST roles only, with optional VALIDATION")
 
     outputs = []
     seen_ids = set()
@@ -79,6 +106,31 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
             raise ReplayLabError("candles missing for setup")
         if "cost_spec" in setup and "costs_r" in setup:
             raise ReplayLabError("provide cost_spec OR costs_r, not both")
+
+        assigned_period=None
+        replay_candles=candles
+        if split_manifest is not None:
+            try:
+                entry_time=_utc_sort_key(setup.get("entry_at"))
+            except ReplayLabError as exc:
+                raise ReplayLabError(f"{ident}: invalid entry timestamp for split assignment") from exc
+            assigned=[p for p in period_bounds if p[0]<=entry_time<=p[1]]
+            if len(assigned)!=1:
+                raise ReplayLabError(f"{ident}: entry time does not belong to exactly one split period")
+            assigned_period=assigned[0]
+            # A position is observable only through its assigned period end.
+            # Later-period bars must never close or improve an earlier split.
+            replay_candles=[]
+            for candle in candles:
+                if not isinstance(candle,dict):
+                    replay_candles.append(candle);continue
+                try:
+                    candle_time=_utc_sort_key(candle.get("time"))
+                except ReplayLabError as exc:
+                    raise ReplayLabError(f"{ident}: invalid candle timestamp in split replay") from exc
+                if candle_time<=assigned_period[1]:replay_candles.append(candle)
+            if not replay_candles:
+                raise ReplayLabError(f"{ident}: no candles remain inside assigned split period")
 
         costs_r = setup.get("costs_r", 0)
         estimate = None
@@ -115,21 +167,14 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
             result = replay_trade(
                 side=setup.get("side"), entry=setup.get("entry"),
                 stop=setup.get("stop"), target=setup.get("target"),
-                candles=candles, entry_at=setup.get("entry_at"), costs_r=costs_r,
+                candles=replay_candles, entry_at=setup.get("entry_at"), costs_r=costs_r,
             )
         except ReplayError as exc:
             raise ReplayLabError(f"{ident}: {exc}") from exc
 
         if split_manifest is not None:
-            try:
-                entry_time = _utc_sort_key(setup.get("entry_at"))
-            except ReplayLabError as exc:
-                raise ReplayLabError(f"{ident}: invalid entry timestamp for split assignment") from exc
-            assigned = [p for p in period_bounds if p[0] <= entry_time <= p[1]]
-            if len(assigned) != 1:
-                raise ReplayLabError(f"{ident}: entry time does not belong to exactly one split period")
-            result["research_split_label"] = assigned[0][2]
-            result["research_split_role"] = assigned[0][3]
+            result["research_split_label"] = assigned_period[2]
+            result["research_split_role"] = assigned_period[3]
         result["setup_id"] = ident
         result["cost_source"] = (
             "EXPLICIT_ASSUMPTIONS_ESTIMATE" if estimate is not None
@@ -145,6 +190,19 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
     ]
     closed.sort(key=lambda row: _utc_sort_key(row["closed_at"]))
     metrics = evaluate_closed_paper_results(closed)
+    split_metrics=[]
+    if split_manifest is not None:
+        role_rows={}
+        for role in sorted({period[3] for period in period_bounds}):
+            role_closed=[{"status":"CLOSED","closed_at":row["exit_time"],"outcome_r":row["net_r"]}
+                         for row in outputs if row.get("research_split_role")==role and row.get("status")=="CLOSED"]
+            role_metric=evaluate_closed_paper_results(role_closed)
+            split_metrics.append({"role":role,"closed_count":role_metric.total,
+                "wins":role_metric.wins,"losses":role_metric.losses,"breakeven":role_metric.breakeven,
+                "expectancy_r":str(role_metric.expectancy_r) if role_metric.expectancy_r is not None else None,
+                "profit_factor":str(role_metric.profit_factor) if role_metric.profit_factor is not None else None,
+                "max_drawdown_r":str(role_metric.max_drawdown_r) if role_metric.max_drawdown_r is not None else None,
+                "interpretation":"Descriptive metrics for entries assigned to this declared split role; not validation evidence."})
     try:
         canonical = json.dumps(
             {"setups": setups, "candles": candle_map, "preflight_timeframe": preflight_timeframe,
@@ -157,8 +215,9 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
     research_diagnostics = build_replay_research_diagnostics(results=outputs, dataset_fingerprint=dataset_fingerprint, dataset_metadata=dataset_metadata or {})
 
     return {
-        "schema": "replay-lab/0.4",
+        "schema": "replay-lab/0.5",
         "dataset_fingerprint": dataset_fingerprint,
+        "source_dataset_fingerprint": fingerprint_replay_dataset(setups=setups,candle_map=candle_map,dataset_metadata=dataset_metadata),
         "dataset_metadata": dataset_metadata or {
             "status": "UNSPECIFIED",
             "limitations": ["Source identity and coverage were not supplied."],
@@ -169,6 +228,7 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         "results": outputs,
         "research_diagnostics": research_diagnostics,
         "split_manifest": split_manifest,
+        "split_metrics": split_metrics,
         "metrics": {
             "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
             "breakeven": metrics.breakeven,

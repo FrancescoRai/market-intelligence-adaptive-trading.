@@ -4894,3 +4894,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - A353 è ora collegato al runner shadow con input locale `--indicator-evidence-json`; runtime packet conserva osservazioni raw e validation hash, con cutoff, symbol, timeframe e barra chiusa.
 - La copertura è solo REVIEW_ONLY/INCOMPLETE/BLOCKED. Nessuna interpretazione proprietaria o influenza su scenario, decisione, risk o execution. `docs/17` §32.4 resta bloccante per adapter e parity.
 - Test dedicati wrapper e CLI: **6 pass**; gruppo indicatore/CLI: **79 pass**; full Windows/Python 3.11 suite: **1736 PASS, 0 FAIL, 0 ERROR**. Due FutureWarning pandas nelle fixture preflight. Weighted progress resta 51,75%; nessuna evidenza reale TradingView/importata è stata usata.
+
+## Tranche — replay cronologico isolato per split (2 dicembre 2026)
+
+- Replay Lab 0.5 verifica hash del manifest e binding esatto a fingerprint dataset di setups/candele/metadata. Ruoli ammessi: TRAIN e TEST obbligatori, VALIDATION opzionale.
+- La simulazione di ogni setup termina al confine del periodo assegnato; le candele successive sono escluse. Metriche per ruolo restano separate e `validation_claim` è NOT_ESTABLISHED.
+- Regressioni leakage e tamper/mismatch manifest aggiunte. Focused: **15 PASS**; full Windows/Python 3.11: **1738 PASS, 0 FAIL, 0 ERROR**, due FutureWarning fixture. Progress ponderato invariato a 51,75%; nessun dataset storico rappresentativo/OOS è stato eseguito.

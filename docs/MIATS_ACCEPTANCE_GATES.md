@@ -85,6 +85,12 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Output remains evidence-only and does not flow into proprietary predicates, scenario ranking, candidate decisions, risk or execution. This is infrastructure permitted while the methodology pre-adapter gate remains closed.
 - Indicator wrapper/contract and CLI tests: **79 passed** across the focused group. Full suite: **1736 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture warnings remain. Progress remains **51.75%**: no real TradingView exports or parity evidence were available.
 
+## Follow-on — chronological replay split isolation (2 December 2026)
+
+- Replay Lab 0.5 now requires a hash-valid split manifest bound to an exact fingerprint of setups, candles and dataset metadata; roles must include TRAIN and TEST, with optional VALIDATION, and periods must remain ordered and disjoint.
+- Replay candles are truncated at the assigned split end. An earlier-period position can no longer consume future-period bars to close. Metrics are reported separately by split role; the report continues to state `validation_claim=NOT_ESTABLISHED`.
+- Added leakage regression and manifest tamper/dataset mismatch checks. Focused replay suite: **15 passed**. Full suite: **1738 passed, 0 failed, 0 errors**. Score remains **51.75%** because no representative historical data, cost calibration or reviewed out-of-sample result was run.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

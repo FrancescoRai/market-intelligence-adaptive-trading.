@@ -136,6 +136,12 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - No proprietary output interpretation, adapter, scenario vote or decision/risk influence was introduced. Tests cover record validation, duplicate handling, rejected-payload preservation and runner JSON-to-runtime wiring. Focused group: **79 passed**; full suite: **1736 passed, 0 failed, 0 errors**.
 - Weighted progress remains **51.75%**. Real exports, Pine/Python parity, and approval required by docs/17 §32.4 remain outstanding.
 
+## Follow-on — chronological replay split isolation (2 December 2026)
+
+- Replay Lab 0.5 validates manifest integrity and exact dataset binding, isolates each trade's replay to its assigned period end, and publishes metrics by declared TRAIN/VALIDATION/TEST role rather than one mixed metric.
+- Tests demonstrate that a later-period target touch cannot close a TRAIN position and that tampered/mismatched split manifests are rejected. Focused suite: **15 passed**; full suite: **1738 passed, 0 failed, 0 errors**.
+- Score remains **51.75%**; data-derived held-out validation and reviewed robustness evidence are still absent.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

@@ -8,6 +8,13 @@ Date: 2026-11-25
 - If metadata is omitted, the report explicitly marks source identity/coverage as UNSPECIFIED.
 - Schema advances to replay-lab/0.4.
 
+## Replay Lab 0.5 — split isolation (2 December 2026)
+
+- `fingerprint_replay_dataset` fingerprints setups, candles and metadata before split assignment; a split manifest must bind to that exact fingerprint and its canonical hash must verify.
+- Split evaluation requires ordered, non-overlapping TRAIN and TEST periods (VALIDATION optional). Each trade's candles are truncated at its assigned period end, so later bars cannot close a prior-period position.
+- The report returns descriptive metrics per split role and retains `validation_claim=NOT_ESTABLISHED`; separate metrics do not establish OOS evidence.
+- Replay Lab output schema: `replay-lab/0.5`.
+
 ## Limits
 - Fingerprint proves payload identity, not authenticity, correctness, completeness, broker quality, or causal validity.
 - Metadata is user-supplied and is not independently verified.

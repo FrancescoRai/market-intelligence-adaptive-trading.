@@ -25,7 +25,7 @@ def test_replay_lab_preflight_optional_gate_passes():
          "low": 102., "close": 103.}
     ]},
         preflight_frames={"preflight": _frame()}, preflight_timeframe="M15")
-    assert result["schema"] == "replay-lab/0.4"
+    assert result["schema"] == "replay-lab/0.5"
 
 
 def test_replay_lab_preflight_blocks_invalid_dataset():
