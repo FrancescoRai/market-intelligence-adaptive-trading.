@@ -128,7 +128,14 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
         realized = Decimal("0")
         realized_legs: list[dict[str, str]] = []
         metadata = intent.get("metadata") if isinstance(intent.get("metadata"), dict) else {}
+        # The decision-to-intent bridge keeps operator metadata nested so it
+        # cannot overwrite bridge provenance. Read the explicit stop from
+        # either supported representation; never infer it from stop_price,
+        # which may be an entry trigger rather than protective risk.
+        operator_metadata = metadata.get("operator_supplied_metadata")
         stop_raw = metadata.get("protective_stop_price")
+        if stop_raw is None and isinstance(operator_metadata, dict):
+            stop_raw = operator_metadata.get("protective_stop_price")
         risk_legs: list[dict[str, Any]] = []
         if stop_raw is not None:
             stop_value = _number(stop_raw, "protective stop", nonnegative=True)
@@ -171,6 +178,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                 raise PaperPerformanceError("closed lifecycle is missing exit timestamp: " + intent_id)
             closed.append({
                 "intent_id": intent_id, "instrument": intent["instrument"], "side": intent["side"],
+                "decision_id": intent.get("decision_id"), "scenario_id": intent.get("scenario_id"),
                 "lifecycle_status": state,
                 "closed_at": last_exit_at, "entry_quantity": str(entry_quantity),
                 "exit_fill_count": len(exits), "exit_reasons": exit_reasons,
@@ -184,6 +192,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                 raise PaperPerformanceError("open position is inconsistent with order lifecycle: " + intent_id)
             open_rows.append({
                 "intent_id": intent_id, "instrument": intent["instrument"], "side": intent["side"],
+                "decision_id": intent.get("decision_id"), "scenario_id": intent.get("scenario_id"),
                 "order_status": state, "entry_quantity": str(entry_quantity),
                 "exit_quantity": str(exit_quantity), "open_quantity": str(open_quantity),
                 "unfilled_residual_quantity": str(max(Decimal("0"), requested_quantity - entry_quantity))
@@ -380,7 +389,8 @@ def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str
         r_multiple = (converted_total / account_risk
                      if not reasons and not risk_reasons and account_risk > 0 else None)
         trade_results.append({
-            "intent_id":trade.get("intent_id"),"instrument":instrument,
+            "intent_id":trade.get("intent_id"),"decision_id":trade.get("decision_id"),
+            "scenario_id":trade.get("scenario_id"),"instrument":instrument,
             "side":trade.get("side"),"closed_at":trade.get("closed_at"),
             "status":"AVAILABLE" if not reasons else "BLOCKED",
             "net_realized_pnl_account_currency":str(converted_total) if not reasons else None,

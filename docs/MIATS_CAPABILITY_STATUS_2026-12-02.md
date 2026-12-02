@@ -24,15 +24,15 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
 | Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
-| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards, cutoff-bound controls and fail-closed pending-order evidence; full test suite passes | Review remains incomplete for non-empty pending orders and broker-verified projected margin; not operational admission |
+| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards, cutoff-bound controls and supported LIMIT pending-order stop-risk; full test suite passes | Non-limit pending orders, broker-verified projected margin, and representative operations remain open; not operational admission |
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
 | Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
 | Paper position and exit lifecycle | TESTED | Entry/exit events, stop/target, partial exits, native realized PnL, recovery and normalized exposure subtraction; focused paper/exposure suite passes | Native price×quantity only; no contract-value or account-currency PnL; no manual/trailing exits |
 | Portfolio-level stress and limits | PARTIAL | Exposure and correlation review primitives | Not one gate combining confirmed/potential/reserved exposures, aggregate stop risk, margin, stress and loss budgets |
-| Performance/research/learning | PARTIAL | Cutoff-aware paper journal report summarizes closed outcomes by instrument/side; forecast outcomes, replay lab and feedback modules exist | Descriptive native price×quantity only; no account-money/R normalization or end-to-end walk-forward acceptance |
-| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, entry/exit CLI, exposure reconciliation and cutoff-aware paper report are present | Outcomes are not yet wired to immutable decision/forecast memory or verified portfolio admission |
+| Performance/research/learning | PARTIAL | Cutoff-aware paper report and optional PIT monetary/R valuation retain explicit decision/scenario lineage; forecast outcomes and replay lab exist | Requires source-verified contract/cost inputs, representative replay, reconciled denominators and reviewed out-of-sample evidence; learning remains disabled |
+| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcome linkage is now explicit at intent level, but durable outcome-to-memory feedback, representative paper cycles and validated portfolio admission remain open |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
@@ -79,6 +79,8 @@ The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% 
 
 Remaining: verify valuation specs against broker source metadata, model commissions in their own currency, add R denominators from accepted risk, and reconcile paper/forecast/decision feedback end-to-end. Continue integrating risk admission and canonical runtime evidence. No live routing.
 
+The latest follow-on verifies R reconstruction when `protective_stop_price` travels through the decision bridge's nested operator metadata and preserves `decision_id`/`scenario_id` through paper valuation. This repairs a path gap only; source-verified contract specifications and operational feedback evidence are still required.
+
 ## Follow-on — account-currency paper valuation (2 December 2026)
 
 - `miat-paper-execution performance` now accepts optional `--valuation-input-json` with explicit instrument P&L currency/multiplier specs and FX snapshots. Every realized exit leg is converted at its own event timestamp using the existing cutoff/freshness/quality-aware FX contract.
@@ -115,6 +117,12 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Market, stop, stop-limit, and other pending types remain blocked. Numeric maximum age and cross-snapshot observation skew are enforced across core risk snapshots, quote and pending-order evidence.
 - Added tests for active LIMIT-order admission, unsupported pending types, and excessive observation skew. Focused risk/runtime tests: **26 passed**; full Windows/Python 3.11 suite: **1727 passed, 0 failed, 0 errors**. Two pandas fixture warnings remain.
 - Weighted score remains **51.75%**: verified broker-calibrated margin, non-limit pending risk, and representative broker/replay evidence remain unresolved.
+
+## Follow-on — paper outcome lineage through decision bridge (2 December 2026)
+
+- Paper performance and optional monetary valuation now preserve the source intent's `decision_id` and `scenario_id`. Explicit protective stop metadata is read from the nested operator metadata emitted by the review bridge, while ambiguous entry-trigger fields remain excluded.
+- End-to-end bridge-shaped metadata → paper lifecycle → closed trade → monetary/R report tests: **17 passed**. Full suite: **1728 passed, 0 failed, 0 errors**; two pandas fixture warnings remain.
+- The score remains **51.75%**. The tranche makes decision attribution possible in a read-only report but does not enable learning or claim source-verified valuation, representative paper operations, or out-of-sample evidence.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
 

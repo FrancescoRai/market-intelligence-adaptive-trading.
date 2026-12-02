@@ -10,12 +10,17 @@ from market_intelligence.paper_execution_engine import PaperExecutionEngine, Pap
 from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance, load_runtime_paper_performance, value_paper_performance
 
 
-def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1", protective_stop=True):
+def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1", protective_stop=True,
+           bridge_nested_metadata=False):
     orders = OrderIntentEventStore(tmp_path / "orders.sqlite")
     intent = create_intent(
         intent_id="perf-1", instrument="XAUUSD", side="BUY", created_at="2026-12-01T09:00:00Z",
         decision_id="decision-1", scenario_id="scenario-1", order_type="MARKET_REVIEW",
-        quantity="1", target_price="101", metadata={"protective_stop_price":"99"} if protective_stop else {},
+        quantity="1", target_price="101", metadata=(
+            {"bridge_schema":"review-to-order-intent-bridge/0.1.0",
+             "operator_supplied_metadata":{"protective_stop_price":"99"}}
+            if protective_stop and bridge_nested_metadata else
+            {"protective_stop_price":"99"} if protective_stop else {}),
     )
     orders.initialize(intent)
     reviewed = orders.transition("perf-1", to_status="REVIEWED", at="2026-12-01T09:01:00Z",
@@ -54,6 +59,8 @@ def test_performance_report_reconstructs_closed_position_and_native_metrics(tmp_
     assert group["pnl_unit"] == "native_price_times_quantity"
     assert Decimal(group["expectancy_native"]) == Decimal("1")
     assert group["wins"] == 1 and group["losses"] == 0
+    assert report["closed_trades"][0]["decision_id"] == "decision-1"
+    assert report["closed_trades"][0]["scenario_id"] == "scenario-1"
     assert report["live_trading_enabled"] is False
 
 
@@ -179,3 +186,19 @@ def test_missing_explicit_protective_stop_withholds_r_but_keeps_monetary_pnl(tmp
     assert Decimal(result["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal("100")
     assert result["r_status"] == "BLOCKED"
     assert result["r_metrics_by_instrument_and_side"][0]["expectancy_r"] is None
+
+
+def test_bridge_nested_protective_stop_and_decision_lineage_reach_valuation(tmp_path):
+    orders, journal_path = _setup(tmp_path, bridge_nested_metadata=True)
+    report = build_paper_execution_performance(
+        order_store=orders, journal=PaperExecutionJournal(journal_path), as_of="2026-12-01T10:31:00Z",
+    )
+    bundle = {"account_currency":"USD","instrument_specs":{"XAUUSD":{"spec_id":"spec-1",
+        "source":"reviewed-fixture","observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
+        "pnl_multiplier":"100","quality_status":"VALID"}},"fx_snapshots":[]}
+    valued = value_paper_performance(report, valuation_input=bundle)
+    trade = valued["trade_results"][0]
+    assert trade["decision_id"] == "decision-1"
+    assert trade["scenario_id"] == "scenario-1"
+    assert trade["r_status"] == "AVAILABLE"
+    assert Decimal(trade["net_realized_r_multiple"]) == Decimal("1")

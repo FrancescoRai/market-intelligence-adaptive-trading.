@@ -65,6 +65,13 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Added negative coverage for unsupported order types and incoherent point-in-time snapshots. Focused risk/runtime tests: **26 passed**. Full Windows/Python 3.11 suite: **1727 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture `FutureWarning`s remain.
 - Weighted progress remains **51.75%**. The deterministic risk gate is still PARTIAL: non-limit pending orders, verified broker-calibrated margin behavior, and representative operational evidence remain open. No execution authorization or live trading was added.
 
+## Follow-on — paper outcome lineage through decision bridge (2 December 2026)
+
+- Paper performance now preserves the immutable intent's `decision_id` and `scenario_id` on open/closed trade rows and monetary valuation results, enabling explicit downstream attribution without nearest-time inference.
+- Protective-stop risk reads either the direct explicit `protective_stop_price` metadata or that same field inside the decision bridge's `operator_supplied_metadata`. It does not interpret `stop_price`/entry triggers as protective risk.
+- Added end-to-end coverage from bridge-shaped nested metadata through paper fills, closed outcome reconstruction, monetary valuation and R, including exact decision/scenario lineage. Focused integration tests: **17 passed**. Full suite: **1728 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture `FutureWarning`s remain.
+- Weighted progress remains **51.75%**: this repairs a traceability/data-path gap but does not yet constitute representative paper cycles, source-verified contract valuation, independent reconciliation, or feedback-driven learning.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.
