@@ -35,3 +35,24 @@ def test_ingestion_cli_creates_auditable_manifest_and_ocr_queue(tmp_path,monkeyp
     from src.market_intelligence.pdf_corpus_coverage_audit import audit_pdf_manifest
     audit=audit_pdf_manifest(output/"manifest.json",expected_documents=1)
     assert audit["status"]=="INCOMPLETE" and "OCR_QUEUE_NONEMPTY" in audit["issues"]
+
+def test_ingestion_chunks_are_searchable_with_page_and_hash_citations(tmp_path,monkeypatch,capsys):
+    import sys
+    from types import SimpleNamespace
+    from src.market_intelligence.pdf_corpus_ingestion_cli import main as ingest
+    from src.market_intelligence.pdf_corpus_search_cli import main as search
+    source=tmp_path/"source";source.mkdir();(source/"fixture.pdf").write_bytes(b"synthetic-pdf")
+    class Page:
+        def extract_text(self):return "Wyckoff accumulation evidence"
+    class Reader:
+        def __init__(self,path):self.pages=[Page()]
+    monkeypatch.setitem(sys.modules,"pypdf",SimpleNamespace(PdfReader=Reader))
+    output=tmp_path/"corpus"
+    assert ingest(["--directory",str(source),"--output",str(output)])==0
+    capsys.readouterr()
+    assert search(["Wyckoff", "--index",str(output)])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result["count"]==1
+    citation=result["results"][0]["citation"]
+    assert citation["page_start"]==1 and len(citation["document_sha256"])==64
+    assert result["results"][0]["review_status"]=="UNREVIEWED"
