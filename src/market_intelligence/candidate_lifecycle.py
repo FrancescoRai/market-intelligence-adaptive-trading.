@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
+from contextlib import contextmanager
 
 _ALLOWED={"CREATED":{"ASSESSED","REJECTED","EXPIRED"},"ASSESSED":{"RISK_REVIEW","REJECTED","EXPIRED"},"RISK_REVIEW":{"READY_FOR_PAPER","BLOCKED","REJECTED","EXPIRED"},"READY_FOR_PAPER":{"PAPER_ACTIVE","REJECTED","EXPIRED"},"PAPER_ACTIVE":{"PAPER_CLOSED","CANCELLED"},"PAPER_CLOSED":set(),"BLOCKED":set(),"REJECTED":set(),"EXPIRED":set(),"CANCELLED":set()}
 class CandidateLifecycleError(ValueError): pass
@@ -18,7 +19,17 @@ class CandidateStore:
  def __init__(self,path):
   self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
   with self._db() as c:c.execute("CREATE TABLE IF NOT EXISTS candidates(candidate_id TEXT PRIMARY KEY,instrument TEXT NOT NULL,created_at TEXT NOT NULL,status TEXT NOT NULL,version INTEGER NOT NULL,payload TEXT NOT NULL,history TEXT NOT NULL)")
- def _db(self): return sqlite3.connect(self.path,timeout=10)
+ @contextmanager
+ def _db(self):
+  connection=sqlite3.connect(self.path,timeout=10)
+  try:
+   yield connection
+   connection.commit()
+  except Exception:
+   connection.rollback()
+   raise
+  finally:
+   connection.close()
  def create(self,*,candidate_id,instrument,created_at,payload):
   if not isinstance(candidate_id,str) or not candidate_id.strip() or not isinstance(instrument,str) or not instrument.strip():raise CandidateLifecycleError("identity required")
   dt=_timestamp(created_at)

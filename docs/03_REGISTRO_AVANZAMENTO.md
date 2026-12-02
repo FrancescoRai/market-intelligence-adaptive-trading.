@@ -4824,3 +4824,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Ruff non disponibile (`No module named ruff`). Nessun MT5, feed, backtest storico o live utilizzato.
 - Stato finale: A407/A408 già presenti e integrati in parte; il paper lifecycle non include ancora uscite/posizioni/PnL completi. Percentuale complessiva non assegnata: mancano pesi e acceptance gates e la suite completa fallisce.
 - Prossima azione: integrare fill → position → exit → PnL → reconciliation; classificare e risolvere i regressions completi prima di dichiarare una percentuale verificabile.
+
+### Follow-up — Stabilità SQLite/Windows e CLI provenance
+- Corretto `CandidateStore` per chiudere ogni connessione SQLite anche dopo eccezioni; il context manager built-in della connessione effettua commit/rollback ma non garantisce il close.
+- Corretto il lock Windows per inizializzare il byte lock senza leggere il byte mentre è già bloccato; implementato l'handler `cmd_verify_pipeline_provenance` già registrato dalla CLI.
+- Serializzati i path del report sync in forma POSIX stabile; aggiornati due source-contract test macro non allineati alla chiamata as-of e ai nomi correnti.
+- Test candidate/lock/provenance/CLI: 77 PASS. Full suite aggiornata: 1577 PASS, 111 FAIL, 4 ERROR. Restano gate globali non superati.

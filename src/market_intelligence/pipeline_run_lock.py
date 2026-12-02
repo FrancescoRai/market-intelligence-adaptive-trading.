@@ -15,8 +15,9 @@ from contextlib import contextmanager
 def _try_lock(stream) -> bool:
     if os.name == "nt":
         import msvcrt
-        stream.seek(0)
-        if stream.read(1) == b"":
+        # A Windows byte-range lock can deny reads of the locked byte, so
+        # inspect the file length rather than reading that byte on every try.
+        if os.fstat(stream.fileno()).st_size == 0:
             stream.seek(0)
             stream.write(b"\0")
             stream.flush()

@@ -199,7 +199,7 @@ def test_analyze_macro_wires_verified_treasury_snapshots_to_curve_features():
     source_path = Path(__file__).parents[1] / "src" / "market_intelligence" / "cli.py"
     source = source_path.read_text(encoding="utf-8")
     assert '"analyze-macro"' in source
-    assert "load_treasury_snapshots(source_root)" in source
+    assert "load_treasury_snapshots(source_root, as_of=as_of)" in source
     assert "build_treasury_curve_features(records, as_of=as_of)" in source
     assert 'target = settings.data_dir / "macro" / "macro_context.json"' in source
 
@@ -225,8 +225,8 @@ def test_analyze_macro_builds_and_persists_macro_evidence_graph():
     source = source_path.read_text(encoding="utf-8")
     assert "from .macro_evidence_graph import build_macro_evidence_graph" in source
     assert 'context["evidence_graph"] = build_macro_evidence_graph(context)' in source
-    assert '"evidence_graph_nodes": context["evidence_graph"]["node_count"]' in source
-    assert '"evidence_graph_edges": context["evidence_graph"]["edge_count"]' in source
+    assert '"macro_evidence_graph_nodes": context["evidence_graph"]["node_count"]' in source
+    assert '"macro_evidence_graph_edges": context["evidence_graph"]["edge_count"]' in source
 
 
 

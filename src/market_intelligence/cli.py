@@ -23,7 +23,7 @@ def _sync_failure_metadata(frame, output_paths: list, phase: str, exc: Exception
     if received_bars:
         first_timestamp = frame["time"].iloc[0].isoformat()
         last_timestamp = frame["time"].iloc[-1].isoformat()
-    output_path = ";".join(str(path) for path in output_paths) or None
+    output_path = ";".join(Path(path).as_posix() for path in output_paths) or None
     error = f"phase={phase}; {type(exc).__name__}: {exc}"
     return received_bars, first_timestamp, last_timestamp, output_path, error
 
@@ -2717,6 +2717,20 @@ def cmd_market_review_snapshot(args: argparse.Namespace) -> int:
         "fingerprint": report["input_fingerprint"], "output_path": str(target),
     }, indent=2, ensure_ascii=False))
     return 0
+
+
+def cmd_verify_pipeline_provenance(args: argparse.Namespace) -> int:
+    """Verify a provenance manifest and, unless skipped, its referenced files."""
+    from .pipeline_provenance import verify_manifest
+
+    try:
+        manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        result = verify_manifest(manifest, verify_files=not args.skip_files)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        result = {"valid": False, "error": f"{type(exc).__name__}: {exc}"}
+    output = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)
+    print(output)
+    return 0 if result.get("valid") and result.get("files_valid", True) else 2
 
 
 

@@ -42,9 +42,12 @@ Statuses are assigned by capability, not file count. Limitations remain part of 
 - Separated missing from duplicate durable acceptance evidence during exposure reconciliation.
 - Corrected one paper-recovery assertion to match the event-store `event_at` contract.
 - Fixed causal replay's named decimal validation, moved duplicate setup detection before replay work, and corrected inconsistent replay fixtures/expectations.
+- Closed SQLite connections in `CandidateStore`; avoided a Windows lock-byte read that is denied while another process owns the byte lock; implemented the registered provenance-verification CLI handler.
+- Normalized sync failure path serialization and updated two macro source-contract assertions to the current as-of-aware call and output keys.
 - AST parsing of all `src/` and `tests/` Python files: **0 syntax errors**.
 - Focused regression group covering paper/exposure/multi-asset/order-intent, replay, forecast, macro parsing and runtime-packet audit: **110 passed**.
-- Full suite on Windows/Python 3.11 with `PYTHONPATH=src`: **1555 passed, 133 failed, 4 errors**. Failures span CLI, risk, features, forecasts, persistence and Windows lock/temp-file behavior; release gate is not green.
+- Focused Windows stability/CLI group covering candidate lifecycle, run locks, provenance and CLI: **77 passed**.
+- Full suite on Windows/Python 3.11 with `PYTHONPATH=src`: **1577 passed, 111 failed, 4 errors**. Failures remain in risk, features, forecasts, persistence and runtime shadow; release gate is not green.
 - Ruff unavailable (`No module named ruff`). No MT5 terminal, market feed or historical replay was used.
 
 ## Progress measurement
