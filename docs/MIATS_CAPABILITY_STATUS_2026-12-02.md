@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **58.00%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **59.00%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -32,9 +32,9 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
 | Paper position and exit lifecycle | TESTED | Entry/exit events, stop/target, partial exits, native realized PnL, recovery and normalized exposure subtraction; optional PIT contract-value/account-currency valuation exists | Valuation depends on operator-supplied instrument/FX evidence; no manual/trailing exits or broker-calibrated fills |
 | Portfolio-level stress and limits | INTEGRATED | Runtime batch connects multi-asset shortlist, candidate stop-risk exact-linking, sequential stop-risk, projected-margin and daily-loss reservations, and optional account contract-exposure veto | Account evidence is operator-supplied and not independently authenticated; no representative source-backed admission run; not execution admission |
-| Performance/research/learning | INTEGRATED | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; optional PIT monetary/R valuation is preserved; descriptive per-instrument feedback enters the runtime packet | Outcome feedback is not appended to durable decision memory; source/cost validation and representative paper cycles remain; learning disabled |
+| Performance/research/learning | TESTED | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; a separate hash-chained paper journal persists outcomes; optional PIT monetary/R valuation is preserved; descriptive per-instrument feedback enters the runtime packet; focused positive/negative contract group passes | Outcome context is not copied into the separate Decision Memory; source/cost validation and representative paper cycles remain; learning disabled |
 | NO-TRADE and missed-opportunity review | INTEGRATED | Closed-session and episode records use immutable hash-chained journals, cutoff-aware reconstruction, and an explicitly retrospective review schema | Reviews do not derive counterfactual opportunities from OHLC or external event/news evidence automatically; source-backed learning remains open |
-| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcome linkage is now explicit at intent level, but durable outcome-to-memory feedback, representative paper cycles and validated portfolio admission remain open |
+| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcomes are durable in the paper journal but not yet projected into Decision Memory as learning context; representative paper cycles and validated portfolio admission remain open |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
@@ -66,7 +66,7 @@ The batch shadow path now carries bounded OHLC close evidence at each instrument
 
 `runtime-shadow-batch --portfolio-risk-input-json` now connects candidate packets to the deterministic portfolio budget pipeline. Supplied stop-risk is bound to the packet's exact candidate sizing result; portfolio snapshot ID, scope and currency are checked. Candidate stop-risk is reserved sequentially, and optional complete contract-exposure evidence gates open and pending exposure. Missing account exposure remains review-only. The portfolio gate advances to INTEGRATED; weighted progress is **58.00%**. Focused portfolio/runtime group: **29 passed**; full suite **1775 passed, 0 failed, 0 errors**, with two existing pandas fixture warnings. Aggregate projected margin/daily-loss across proposed candidates, source authentication and representative source-backed runs remain open.
 
-The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints and are superseded by later entries; the current provisional score is 58.00%, with the latest full suite green. This is still not readiness certification. The 70% goal requires further integrated capability evidence and representative release acceptance.
+The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints. At the point of the portfolio integrations the score was 58.00%; the later Performance scoring correction below brings the current provisional score to **59.00%**, with the latest full suite green. This is still not readiness certification. The 70% goal requires further integrated capability evidence and representative release acceptance.
 
 ## Runtime aggregate projected-margin reservation (2 December 2026)
 
@@ -79,6 +79,10 @@ The candidate risk pipeline now retains the daily-loss policy. When configured o
 ## NO-TRADE retrospective grounding hardening (2 December 2026)
 
 The no-trade episode validator and alternative-methodology matrix now reject any positive/mixed retrospective label without a frozen rule-card ID, unique evidence references and observations. `NOT_TESTABLE` remains available for insufficiently grounded cases. This closes a contract inconsistency in which arbitrary free-text observations could previously be labeled `SUPPORTED` without referenced evidence. Focused no-trade/methodology group: **15 passed**; full Windows/Python 3.11 suite: **1782 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. Weighted score stays **58.00%** because references remain caller-supplied and unauthenticated, and no market-data-derived retrospective analysis ran.
+
+## Performance gate evidence-based state correction (2 December 2026)
+
+The published scale reserves `TESTED` for passing contract and negative-path tests, and `OPERATIONAL` for representative source-backed runs. Performance's gate row met its stated coded boundary and its focused paper execution/performance/feedback contract group passes **41 tests** (PIT monetary valuation, currency/R completeness, exact-link and cutoff/hash failure cases). It advances from INTEGRATED to TESTED, moving the weighted score to **59.00%**. Full-suite evidence remains **1782 passed, 0 failed, 0 errors**, two pandas fixture warnings. No source-backed operational paper run or strategy edge is claimed.
 
 ## Follow-up — paper analytics and SQLite lifecycle hardening
 

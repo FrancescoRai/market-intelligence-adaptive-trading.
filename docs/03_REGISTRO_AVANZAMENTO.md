@@ -4957,3 +4957,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Allineati il journal counterfactual e la matrice multi-metodologia: outcome diversi da `NOT_TESTABLE` richiedono rule-card ID, evidence refs univoci e observations non vuote. L'assenza di prove non può essere etichettata `SUPPORTED`/`MIXED`/`INVALIDATED`.
 - Test mirati NO-TRADE/methodology: 15 PASS. Full suite Windows/Python 3.11: 1782 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
 - La modifica corregge un'incoerenza contrattuale, non autentica i riferimenti né deduce automaticamente missed opportunity da dati di mercato. Score invariato 58,00%; nessuna modifica alle regole o al trading live.
+
+## 2026-12-02 — Correzione scoring Performance su evidenza test
+
+- Verificato che la soglia pubblicata `TESTED` richiede contract e negative-path test passati; il run source-backed rappresentativo appartiene alla soglia `OPERATIONAL`. Il gate Performance aveva erroneamente richiesto quel run per superare `INTEGRATED`.
+- Focused paper execution/performance/feedback: 41 PASS per PIT valuation, FX/currency separation, R completeness, link decision/scenario, hash/tamper/duplicate/cutoff. Full suite: 1782 PASS, 0 FAIL, 0 ERROR; due warning pandas fixture.
+- Performance passa a TESTED (75%), totale ponderato **59,00%**. Nessun credito OPERATIONAL, nessuna affermazione di edge o readiness a trading; mancano paper run source-backed e validazione costi/spec indipendente.
