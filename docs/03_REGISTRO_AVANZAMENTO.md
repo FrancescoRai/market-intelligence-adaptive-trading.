@@ -4906,3 +4906,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Aggiunto `miat-replay-lab`, con input strict JSON per setup, candele, metadata dataset e manifest split opzionale; report scritto atomicamente e hashato.
 - Il workflow CLI è testato end-to-end su fixture train/test e rifiuta JSON con chiavi duplicate. Focused replay/CLI: **17 PASS**; full suite **1740 PASS, 0 FAIL, 0 ERROR**; due FutureWarning fixture.
 - Gate replay passa da PARTIAL a INTEGRATED secondo le soglie documentate; progress ponderato **54,15%**. Nessun dataset storico rappresentativo o cost model broker-verified disponibile; live resta disabilitato.
+
+## Tranche — feedback degli esiti paper collegato a Decision Memory (2 dicembre 2026)
+
+- Nuovo bridge read-only nel runtime packet persistito e nella perception advisory: collega paper fill → `decision_id`/`scenario_id` immutabili, con cutoff, hash report, identità strumento e scenario esatti obbligatori. Valuation è un input opzionale con hash e source report hash corrispondenti.
+- Separati PnL nativo, PnL conto e R; niente match nearest-time, apprendimento, mutazione delle decisioni o cambi policy. CLI shadow accetta `--paper-valuation-input-json` e packet/perception espongono il bridge.
+- Scoring ricalcolato secondo le regole pubblicate: replay INTEGRATED 4.40; performance PARTIAL 1.25 (la precedente tabella usava erroneamente 2.50); totale corretto **52,90%**.
+- Revisione finale ha rilevato e corretto il mancato inserimento del bridge nel packet persistito; test mirati aggiornati: **61 PASS**; suite completa: **1748 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas. Nessuna prova rappresentativa di cicli paper o fonte broker.

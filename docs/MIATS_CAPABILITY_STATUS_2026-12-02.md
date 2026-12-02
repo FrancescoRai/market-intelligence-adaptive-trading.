@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **54.15%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **52.90%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -32,7 +32,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
 | Paper position and exit lifecycle | TESTED | Entry/exit events, stop/target, partial exits, native realized PnL, recovery and normalized exposure subtraction; focused paper/exposure suite passes | Native price×quantity only; no contract-value or account-currency PnL; no manual/trailing exits |
 | Portfolio-level stress and limits | PARTIAL | Exposure and correlation review primitives | Not one gate combining confirmed/potential/reserved exposures, aggregate stop risk, margin, stress and loss budgets |
-| Performance/research/learning | PARTIAL | Cutoff-aware paper report and optional PIT monetary/R valuation retain explicit decision/scenario lineage; forecast outcomes and replay lab exist | Requires source-verified contract/cost inputs, representative replay, reconciled denominators and reviewed out-of-sample evidence; learning remains disabled |
+| Performance/research/learning | PARTIAL | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; optional PIT monetary/R valuation is preserved | Outcome feedback is not appended to durable decision memory; source/cost validation and representative paper cycles remain; learning disabled |
 | End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcome linkage is now explicit at intent level, but durable outcome-to-memory feedback, representative paper cycles and validated portfolio admission remain open |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
@@ -148,6 +148,12 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - `miat-replay-lab` executes the complete local JSON workflow for versioned setups, candles, dataset metadata and optional bound split manifest; report writes atomically with a verifiable hash.
 - CLI fixture runs a TRAIN/TEST report end-to-end and rejects duplicate-key JSON. Focused replay/CLI tests: **17 passed**; full suite **1740 passed, 0 failed, 0 errors**.
 - Replay capability is now INTEGRATED. Updated weighted score: **54.15%**. No representative historical dataset or cost/research review was supplied, so the gate does not earn TESTED/OPERATIONAL credit.
+
+## Follow-on — paper trade to immutable decision feedback (2 December 2026)
+
+- Runtime packet and advisory perception include exact-ID paper-to-decision outcome linkage. Report and optional valuation hashes, source-report linkage, timestamps, instrument and required exact scenario ID are checked; native, monetary and R measures remain separate. The packet omission found in final integration review was fixed before publication.
+- Focused bridge/performance/runtime tests: **61 passed**; full suite **1748 passed, 0 failed, 0 errors**, two pandas fixture warnings. No adaptive learning or durable decision-memory mutation occurs.
+- The performance gate remains PARTIAL. The 52.90% weighted score also corrects the former arithmetic inconsistency where PARTIAL performance had been credited at 50% despite the published state rule of 25%.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
 

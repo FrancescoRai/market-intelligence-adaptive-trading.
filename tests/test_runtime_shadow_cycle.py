@@ -468,3 +468,12 @@ def test_research_telemetry_is_not_an_authoritative_gate_input():
     helper=Path("src/market_intelligence/decision_research_runtime.py").read_text(encoding="utf-8")
     assert '"execution_authorized": False' in helper
     assert '"learning_enabled": True' not in helper
+
+
+def test_paper_decision_feedback_and_valuation_are_in_the_persisted_runtime_packet():
+    from pathlib import Path
+    source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
+    packet=source[source.index('packet={"schema_version":"runtime-shadow-cycle/') :]
+    assert '"paper_execution_performance":paper_execution_performance' in packet
+    assert '"paper_monetary_valuation":paper_monetary_valuation' in packet
+    assert '"paper_decision_feedback":paper_decision_feedback' in packet

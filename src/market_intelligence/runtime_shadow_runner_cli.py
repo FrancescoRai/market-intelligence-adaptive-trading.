@@ -58,6 +58,7 @@ def main(argv=None):
     p.add_argument("--candidate-risk-inputs-json",default=None,help="Local JSON wrapper referencing a hashed snapshot package and explicit risk-control file")
     p.add_argument("--paper-orders-db",default=None,help="Optional read-only order-intent SQLite journal for paper performance in the runtime packet")
     p.add_argument("--paper-execution-journal-db",default=None,help="Optional read-only paper execution event journal paired with --paper-orders-db")
+    p.add_argument("--paper-valuation-input-json",default=None,help="Optional explicit PIT instrument/FX valuation evidence for paper outcomes")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
     p.add_argument("--indicator-evidence-json",default=None,help="Local observed TradingView indicator outputs; preserved as evidence only, never interpreted as votes/signals")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
@@ -88,6 +89,7 @@ def main(argv=None):
         methodology_evidence=_load_runtime_json(a.methodology_evidence_json,label="methodology evidence",expected="list")
         indicator_evidence_records=_load_runtime_json(a.indicator_evidence_json,label="indicator evidence",expected="list")
         forecast_templates=_load_runtime_json(a.forecast_templates_json,label="forecast templates",expected="list")
+        paper_valuation_input=_load_runtime_json(a.paper_valuation_input_json,label="paper valuation input",expected="mapping")
 
         if portfolio_snapshot is not None:
             required={"observed_at","max_age_seconds","account_equity","positions","limits"}
@@ -119,6 +121,7 @@ def main(argv=None):
             candidate_risk_inputs=candidate_risk_inputs,
             paper_orders_db=a.paper_orders_db,
             paper_execution_journal_db=a.paper_execution_journal_db,
+            paper_valuation_input=paper_valuation_input,
             invoke_local_model=a.invoke_local_model,local_model=a.local_model,
             local_reasoner_endpoint=a.local_reasoner_endpoint,
             local_reasoner_timeout_seconds=a.local_reasoner_timeout_seconds,
