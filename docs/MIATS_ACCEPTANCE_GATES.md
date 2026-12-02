@@ -122,7 +122,7 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 ## Restartable shadow batch operations (2 December 2026)
 
 - `runtime-shadow-batch --checkpoint <file>` now writes an atomic hash-verified checkpoint after each instrument. `--resume` requires the same explicit cutoff, ordered symbol list and timeframe list; completed packet content is hash-checked and reused, failed symbols are retried, and the CLI holds a persistent OS lock for that checkpoint.
-- Added recovery and tamper/request-mismatch tests plus a local operations runbook. Focused batch/CLI/review suite: **14 passed**. Full suite: **1763 passed, 0 failed, 0 errors**, two existing pandas fixture warnings.
+- Added recovery, tamper/request-mismatch and end-to-end CLI resume tests plus a local operations runbook. The CLI test confirms completed cycles are reused and the final content hash remains identical. Focused batch/CLI/review suite: **15 passed**. Full suite: **1764 passed, 0 failed, 0 errors**, two existing pandas fixture warnings.
 - Runtime operations remains **PARTIAL** and the weighted total **54.40%**: this establishes restartable batch execution, but automated scheduling and an integrated incident/alert lifecycle have not yet passed acceptance. A crash between a symbol cycle and checkpoint replacement can cause that shadow cycle to run again; the checkpoint is progress state, not the immutable final report.
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.
