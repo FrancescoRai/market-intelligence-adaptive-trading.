@@ -23,3 +23,12 @@ def test_time_regression_and_naive_time_rejected(tmp_path):
   store.transition("ord-1",to_status="REVIEWED",at="2026-12-01T09:00:00Z",reason="review",expected_version=1)
  with pytest.raises(OrderIntentStoreError,match="timezone-aware"):
   store.reconcile(as_of="2026-12-01T10:00:00")
+
+def test_store_rejects_timestamp_mismatch_between_journal_and_snapshot(tmp_path):
+    store = OrderIntentEventStore(tmp_path / "orders.db")
+    store.initialize(draft())
+    with store._db() as connection:
+        connection.execute("DROP TRIGGER order_intent_events_no_update")
+        connection.execute("UPDATE order_intent_events SET event_at=? WHERE intent_id=?",
+                           ("2026-12-01T10:01:00Z", "ord-1"))
+    assert store.verify("ord-1")["status"] == "INVALID"

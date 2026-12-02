@@ -41,6 +41,7 @@ class OrderIntentEventStore:
    if snapshot.get("schema_version")!=SCHEMA or snapshot.get("version")!=v or snapshot.get("status")!=status or eid!=str(snapshot.get("intent_id"))+"-evt-"+str(v).zfill(6):raise OrderIntentStoreError("snapshot projection mismatch")
    integrity=validate_intent_snapshot(snapshot,as_of=at)
    if not integrity.get("valid"):raise OrderIntentStoreError("snapshot integrity invalid: "+",".join(integrity.get("errors",[])))
+   if not isinstance(snapshot.get("history"),list) or not snapshot["history"] or _time(snapshot["history"][-1].get("at"))!=_time(at):raise OrderIntentStoreError("event timestamp and snapshot history mismatch")
    if events and _time(at)<_time(events[-1]["event_at"]):raise OrderIntentStoreError("event time regression")
    events.append({"event_id":eid,"version":v,"status":status,"event_at":at,"reason":reason,"event_hash":event_hash})
    previous=event_hash;version=v
