@@ -2263,6 +2263,21 @@ def cmd_local_validation(args: argparse.Namespace) -> int:
     return run()
 
 
+def cmd_pdf_corpus_audit(args: argparse.Namespace) -> int:
+    """Verify the integrity and extraction coverage of a local PDF manifest."""
+    from .pdf_corpus_coverage_audit import audit_pdf_manifest
+    report = audit_pdf_manifest(args.manifest, expected_documents=args.expected_documents)
+    if args.output:
+        target = Path(args.output)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        report["output_path"] = str(target)
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+        temporary.replace(target)
+    print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0 if report.get("status") in {"COVERAGE_REPORTED", "INCOMPLETE"} else 2
+
+
 def cmd_runtime_shadow_cycle(args: argparse.Namespace) -> int:
     """Delegate to the canonical read-only runner with explicit local snapshots."""
     from .runtime_shadow_runner_cli import main as shadow_runner_main
@@ -2340,6 +2355,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     local_validate = sub.add_parser("local-validate", help="Esegue verifiche esclusivamente locali: compile, import, pytest, Ruff")
     local_validate.set_defaults(func=cmd_local_validation)
+
+    pdf_audit = sub.add_parser("pdf-corpus-audit", help="Verifica hash e copertura estrazione del manifest PDF locale")
+    pdf_audit.add_argument("--manifest", required=True, help="Percorso al manifest.json prodotto dall'ingestion locale")
+    pdf_audit.add_argument("--expected-documents", type=int, default=86)
+    pdf_audit.add_argument("--output", default=None, help="Salva il report JSON, oltre a stamparlo")
+    pdf_audit.set_defaults(func=cmd_pdf_corpus_audit)
 
     shadow = sub.add_parser("runtime-shadow-cycle", help="Esegue il ciclo multi-timeframe locale read-only/shadow")
     shadow.add_argument("--symbol", required=True)
