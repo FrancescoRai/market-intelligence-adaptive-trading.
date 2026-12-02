@@ -151,8 +151,8 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 
 ## Follow-on — paper trade to immutable decision feedback (2 December 2026)
 
-- Runtime packet and advisory perception include exact-ID paper-to-decision outcome linkage. Report and optional valuation hashes, source-report linkage, timestamps, instrument and required exact scenario ID are checked; native, monetary and R measures remain separate. The packet omission found in final integration review was fixed before publication.
-- Focused bridge/performance/runtime tests: **61 passed**; full suite **1748 passed, 0 failed, 0 errors**, two pandas fixture warnings. No adaptive learning or durable decision-memory mutation occurs.
+- Runtime packet and advisory perception include exact-ID paper-to-decision outcome linkage. Report and optional valuation hashes, source-report linkage, timestamps, instrument and required exact scenario ID are checked; native, monetary and R measures remain separate. Per-instrument analytics keep account currencies separate and suppress mean R when any linked trade is unvalued. The packet omission found in final integration review was fixed before publication.
+- Focused bridge/performance/runtime tests: **62 passed**; full suite **1749 passed, 0 failed, 0 errors**, two pandas fixture warnings. No adaptive learning or durable decision-memory mutation occurs.
 - The performance gate remains PARTIAL. The 52.90% weighted score also corrects the former arithmetic inconsistency where PARTIAL performance had been credited at 50% despite the published state rule of 25%.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
