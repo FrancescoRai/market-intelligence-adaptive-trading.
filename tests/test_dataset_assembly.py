@@ -32,5 +32,5 @@ def test_duplicate_overlap_rejected():
 def test_chunk_symbol_mismatch_rejected():
     data=frame(["2026-01-01T00:00:00Z"])
     data.loc[0,"symbol"]="US100"
-    with pytest.raises(DatasetAssemblyError,match="quality rejected"):
+    with pytest.raises(DatasetAssemblyError,match="instrument/timeframe mismatch"):
         assemble_ohlc_chunks([data],symbol="XAUUSD",timeframe="M15")

@@ -164,6 +164,9 @@ def test_actual_ledger_cutoff_excludes_values_not_yet_transcribed(tmp_path):
 
 def test_actual_ledger_accepts_fingerprinted_exact_table_extraction():
     record = validate_macro_actual_observation(actual_record(
+        first_seen_at="2026-10-29T12:31:00Z",
+        available_at="2026-10-29T12:31:00Z",
+        availability_basis="FIRST_OBSERVED_BY_SYSTEM",
         value="0.5",
         extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
         extractor_version="macro-release-tables/0.1.0",
@@ -181,7 +184,7 @@ def test_actual_ledger_accepts_fingerprinted_exact_table_extraction():
         numeric_suffix="",
     ))
     assert record["extraction_method"] == "PUBLISHER_HTML_TABLE_EXACT_CELL"
-    assert record["value"] == "0.3"
+    assert record["value"] == "0.5"
     assert record["table_fingerprint"] == "a" * 64
 
 
@@ -232,6 +235,9 @@ def test_actual_ledger_rejects_table_id_not_bound_to_fingerprint():
 def test_actual_ledger_accepts_supplementary_id_for_exact_cell_extraction():
     record = validate_macro_actual_observation(actual_record(
         schema_version="macro-actual-observation/0.2.0",
+        first_seen_at="2026-10-29T12:31:00Z",
+        available_at="2026-10-29T12:31:00Z",
+        availability_basis="FIRST_OBSERVED_BY_SYSTEM",
         value="0.5",
         extraction_method="PUBLISHER_HTML_TABLE_EXACT_CELL",
         extractor_version="macro-release-tables/0.1.0",

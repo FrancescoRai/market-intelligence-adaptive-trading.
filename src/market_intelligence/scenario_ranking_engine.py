@@ -23,7 +23,8 @@ def _num(v):
     except (TypeError,ValueError):return None
     return n if math.isfinite(n) else None
 
-def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
+def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None,
+                               lifecycle_by_scenario=None):
     """Rank candidates, with optional timeframe evidence keyed by timeframe.
 
     Evidence values can be score in [-1,1] plus optional available_at. Future
@@ -35,6 +36,7 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
         raise ValueError("unsupported scenario bundle")
     if _utc(bundle.get("as_of"))>cutoff: raise ValueError("bundle exceeds cutoff")
     evidence_by_timeframe=evidence_by_timeframe or {}
+    lifecycle_by_scenario=lifecycle_by_scenario or {}
     causal={}
     for tf,item in evidence_by_timeframe.items():
         if not isinstance(item,dict):continue
@@ -98,16 +100,29 @@ def rank_conditional_scenarios(bundle, *, as_of, evidence_by_timeframe=None):
         tf_score_component=10*tf_alignment if tf_alignment is not None else 0
         tf_conflict_penalty=-10 if tf_alignment is not None and tf_alignment < -0.25 else 0
         neutral_penalty=0 if sign else 5
-        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty+regime_component+factor_component-neutral_penalty))
+        lifecycle=lifecycle_by_scenario.get(candidate.get("scenario_id"))
+        lifecycle_status=None
+        if isinstance(lifecycle,dict):
+            lifecycle_at=lifecycle.get("as_of") or lifecycle.get("evaluated_at")
+            visible=True
+            if lifecycle_at is not None:
+                try: visible=_utc(lifecycle_at)<=cutoff
+                except (TypeError,ValueError): visible=False
+            outcome=lifecycle.get("outcome") if isinstance(lifecycle.get("outcome"),dict) else lifecycle
+            if visible and isinstance(outcome,dict) and isinstance(outcome.get("status"),str):
+                lifecycle_status=outcome["status"]
+        lifecycle_adjustment=10 if lifecycle_status=="CONDITION_MET" else -100 if lifecycle_status in {"INVALIDATED","EXPIRED"} else 0
+        total=max(0,min(100,structural+invalidation+causal_quality+quant_score+tf_score_component+tf_conflict_penalty+regime_component+factor_component-neutral_penalty+lifecycle_adjustment))
         details={"structural_definition":structural,"invalidation_completeness":invalidation,
           "evidence_quality":causal_quality,"quantitative_alignment":quant_score,
           "timeframe_alignment":tf_score_component,"timeframe_conflict_penalty":tf_conflict_penalty,
-          "neutral_scenario_adjustment":neutral_penalty,"regime_alignment_adjustment":regime_component,"regime_adjustment_reason":regime_reason,"regime":regime,"quantitative_factor_alignment":factor_component,"quantitative_factor_support_count":factor_support,"quantitative_factor_opposition_count":factor_opposition,"quantitative_factor_coverage":len(factor_values)}
+          "neutral_scenario_adjustment":neutral_penalty,"regime_alignment_adjustment":regime_component,"regime_adjustment_reason":regime_reason,"regime":regime,"quantitative_factor_alignment":factor_component,"quantitative_factor_support_count":factor_support,"quantitative_factor_opposition_count":factor_opposition,"quantitative_factor_coverage":len(factor_values),"lifecycle_adjustment":lifecycle_adjustment}
         scored.append({"scenario_id":candidate.get("scenario_id"),"direction":direction,
           "timeframe":tf,"scenario_type":candidate.get("scenario_type"),
           "ranking_score":round(total,4),"ranking_components":details,
           "quantitative_alignment":alignment_label,"timeframe_evidence_score":tf_score,
           "timeframe_alignment":tf_alignment,"status":candidate.get("status"),
+          "lifecycle_status":lifecycle_status,"lifecycle_adjustment":lifecycle_adjustment,
           "invalidation_present":bool(candidate.get("invalidation")),
           "probability":None,"candidate":candidate})
     scored.sort(key=lambda x:(-x["ranking_score"],str(x["scenario_id"])))

@@ -55,7 +55,8 @@ def test_engine_chooses_latest_causal_feature_not_array_last():
     result=evaluate_market_evidence(data,as_of="2026-11-27T12:00:00Z")
     row=next(x for x in result["timeframes"] if x["timeframe"]=="H1")
     assert row["status"]=="AVAILABLE"
-    assert row["evidence"][0]["factor"]=="TREND_DIRECTION"
+    assert row["evidence"][0]["factor"]=="CLOSE_LOCATION"
+    assert row["evidence"][0]["normalized"]==0.8
 
 
 def test_short_momentum_uses_causal_features_only():

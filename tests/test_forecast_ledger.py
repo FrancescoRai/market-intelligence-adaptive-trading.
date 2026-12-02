@@ -111,7 +111,7 @@ def test_conflicting_duplicate_id_is_rejected(tmp_path):
 
 def test_outcome_is_separate_and_only_recorded_after_horizon(tmp_path):
     record_forecast(tmp_path, forecast_record())
-    early = outcome_record(evaluated_at="2026-11-24T15:59:59Z")
+    early = outcome_record(observed_at="2026-11-24T15:59:59Z", evaluated_at="2026-11-24T15:59:59Z")
     with pytest.raises(ForecastLedgerError, match="horizon ends"):
         record_outcome(tmp_path, early)
 

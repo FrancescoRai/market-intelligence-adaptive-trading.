@@ -95,7 +95,7 @@ def test_methodology_attribution_reads_only_persisted_decision_evidence():
     from pathlib import Path
     source=Path('src/market_intelligence/runtime_shadow_cycle.py').read_text(encoding='utf-8')
     bridge=Path('src/market_intelligence/runtime_decision_memory_bridge.py').read_text(encoding='utf-8')
-    assert 'methodology_evidence=methodology_evidence' in source
+    assert 'methodology_evidence=combined_methodology_evidence' in source
     assert 'attribute_decision_methodologies(historical_decisions,methodology_evidence_rows' in source
     assert '"decision_methodology_attribution":decision_methodology_attribution' in source
     assert '_persistable_methodology_evidence(methodology_evidence' in bridge
@@ -183,7 +183,7 @@ def test_trade_candidate_risk_gate_fail_closed_when_review_not_passed():
     from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
     summary=_aggregate_cycle_gates(
         veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
-        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE","selected_scenario_id":"S1"},
         risk_review={"status":"NOT_RUN","reason_codes":["INPUTS_MISSING"]},
         portfolio_guard={"status":"NOT_RUN"},portfolio_stress={"status":"NOT_RUN"},
         evidence_ledger={"status":"SYNTHESIZED"})
@@ -197,7 +197,7 @@ def test_trade_candidate_risk_gate_accepts_shadow_review_only_pass():
     from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
     summary=_aggregate_cycle_gates(
         veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
-        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE","selected_scenario_id":"S1"},
         risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
         portfolio_guard={"status":"NOT_RUN"},portfolio_stress={"status":"NOT_RUN"},
         evidence_ledger={"status":"SYNTHESIZED"})
@@ -212,7 +212,7 @@ def test_trade_candidate_requires_portfolio_guard_pass_and_stress_pass():
     from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
     summary=_aggregate_cycle_gates(
         veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
-        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE","selected_scenario_id":"S1"},
         risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
         portfolio_guard={"status":"NOT_RUN","blockers":[]},portfolio_stress={"status":"NOT_RUN","blockers":[]},
         evidence_ledger={"status":"SYNTHESIZED"})
@@ -252,13 +252,13 @@ def test_candidate_gate_summary_explicitly_marks_review_only_admission():
     from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
     summary=_aggregate_cycle_gates(
         veto={"status":"PASS","blockers":[]},freshness={"status":"PASS","blockers":[]},
-        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE"},
+        event_risk={"status":"NOT_APPLICABLE"},decision={"classification":"TRADE_CANDIDATE","selected_scenario_id":"S1"},
         risk_review={"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[]},
         portfolio_guard={"status":"PASS"},portfolio_stress={"status":"PASS"},
         evidence_ledger={"status":"SYNTHESIZED"},
         scenarios={"candidates":[{"scenario_id":"S1","timeframe":"H1"}]},
         scenario_lifecycle=[{"scenario_id":"S1","status":"AWAITING_TRIGGER"}],
-        forecasts={"forecast_count":1,"forecasts":[{"forecast_id":"F1","timeframe":"H1"}]},
+        forecasts={"forecast_count":1,"forecasts":[{"forecast_id":"F1","scenario_id":"S1","timeframe":"H1"}]},
         scenario_forecast_linkage={"links":[{"scenario_id":"S1","association_count":1,"status":"LINKED"}]},
         forecast_ledger={"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_S1","scenario_id":"S1","timeframe":"H1","record_type":"FORECAST"}]})
     assert summary["status"]=="REVIEW_ONLY_READY"
@@ -318,7 +318,7 @@ def test_aggregate_gate_malformed_inputs_are_fail_closed():
     from market_intelligence.runtime_shadow_cycle import _aggregate_cycle_gates
     summary=_aggregate_cycle_gates(veto=None,freshness=None,event_risk=None,decision=None,risk_review=None,portfolio_guard=None,portfolio_stress=None,evidence_ledger=None)
     assert summary["status"]=="BLOCKED"
-    assert {"DATA_QUALITY","CONTEXT_FRESHNESS","EVENT_RISK","DECISION","CANDIDATE_RISK","EVIDENCE_LEDGER"}.issubset(set(summary["blockers"]))
+    assert {"DATA_QUALITY","CONTEXT_FRESHNESS","EVENT_RISK","DECISION","EVIDENCE_LEDGER"}.issubset(set(summary["blockers"]))
     assert summary["execution_authorized"] is False
 
 

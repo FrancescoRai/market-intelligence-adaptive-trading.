@@ -4314,3 +4314,11 @@ Tranche appena implementata: report as-of `miat-paper-execution performance`; li
 Verifiche: suite mirata paper 61 PASS, cost/runtime/audit 27 PASS; full suite 1613 PASS, 87 FAIL, 0 ERROR. Risolti 9 test legacy paper/runtime con connessioni SQLite che restavano aperte, 9 regressioni del cost model, 4 fixture su `Settings` frozen e 5 bug/errori di integrità nel ledger risk audit; la somma non corrisponde necessariamente al delta pieno della suite perché alcune correzioni aggiornano fixture e gruppi sovrapposti. Prima di aumentare i gate, classificare i restanti 87 regressions per contratto e correggere quelli reali. I PDF nelle chat ChatGPT del progetto TRADING non sono disponibili localmente tramite l'API di lettura chat: per ingestione reale servono file esportati/copiati nel repository o in una cartella locale accessibile. Lavorare nel frattempo su data/replay/risk e lasciare esplicito il limite del corpus.
 
 Divieti invariati: niente broker routing o live trading. Non dichiarare 70% finché i gate e la release acceptance non lo giustificano.
+
+## Handoff aggiornato — regressioni risolte (2 dicembre 2026)
+
+Checkpoint dopo la tranche di fix: suite completa Windows/Python 3.11 **1700 PASS, 0 FAIL, 0 ERROR**; weighted gates **51,75%**. Consultare `docs/MIATS_ACCEPTANCE_GATES.md` e l'ultimo aggiornamento di `docs/MIATS_CAPABILITY_STATUS_2026-12-02.md`; i vecchi valori 43,95% e 1613/87/0 nelle note precedenti sono storici e superati.
+
+Fix verificati: cutoff/contratti di forecast e decision review, riferimenti di memoria, lifecycle ranking/trigger, macro revision timestamps e dependency graph BLS; idempotenza delle observation opportunità; runtime candidate gate e replay episode contracts. I test ora riflettono le API versionate correnti e i limiti semantici, senza rilassare le guardie fail-closed.
+
+Restano necessari: importare in locale gli 86 PDF allegati nelle chat del progetto ChatGPT TRADING; feed e smoke test MT5 read-only; replay storico walk-forward con dataset lineage; risk portfolio comprensivo di stop risk/margine/budget; PnL paper con contract/tick values e conversione FX PIT. Nessun broker routing o live trading.

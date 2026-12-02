@@ -5,7 +5,7 @@ It never infers publication time or backdates system availability.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import urlparse
@@ -341,7 +341,20 @@ def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
         raise MacroActualLedgerError(
             "system-assigned availability fields cannot be supplied: " + ", ".join(supplied)
         )
-    first_seen_at = datetime.now(timezone.utc).isoformat()
+    root = Path(root)
+    if root.exists() and root.is_symlink():
+        raise MacroActualLedgerError("Macro actual ledger root cannot be a symlink")
+    existing = load_macro_actual_observations(root)
+    first_seen = datetime.now(timezone.utc)
+    predecessor_id = record.get("supersedes_actual_observation_id")
+    predecessor = next((item for item in existing
+                        if item["actual_observation_id"] == predecessor_id), None)
+    if predecessor is not None:
+        predecessor_seen = datetime.fromisoformat(
+            _timestamp(predecessor["first_seen_at"], "predecessor.first_seen_at").replace("Z", "+00:00")
+        )
+        first_seen = max(first_seen, predecessor_seen + timedelta(microseconds=1))
+    first_seen_at = first_seen.isoformat()
     prepared = {
         **record,
         "first_seen_at": first_seen_at,
@@ -349,12 +362,7 @@ def record_macro_actual_observation(root: str | Path, record: dict) -> Path:
         "availability_basis": "FIRST_OBSERVED_BY_SYSTEM",
     }
     validated = validate_macro_actual_observation(prepared)
-    root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    if root.is_symlink():
-        raise MacroActualLedgerError("Macro actual ledger root cannot be a symlink")
-
-    existing = load_macro_actual_observations(root)
     stage_match = [
         item for item in existing
         if (

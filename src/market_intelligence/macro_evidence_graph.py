@@ -974,11 +974,14 @@ def build_macro_evidence_graph(context: dict[str, Any]) -> dict[str, Any]:
                 dependency = stable_candidates[0] if stable_candidates else None
             if dependency is None:
                 raise ValueError(f"macro feature references missing observation: {dependency_id}")
-            if dependency["event_time"] != observation_date.isoformat():
-                raise ValueError("macro feature and dependency observation dates must match")
+            dependency_date = date.fromisoformat(dependency["event_time"])
+            if dependency_date > observation_date:
+                raise ValueError("macro feature dependency observation date is in the future")
             if _timestamp(dependency["available_at"], "dependency available_at") > available_at:
                 raise ValueError("macro feature available_at precedes a dependency")
             dependency_nodes.append(dependency)
+        if max(date.fromisoformat(item["event_time"]) for item in dependency_nodes) != observation_date:
+            raise ValueError("macro feature dependencies do not include its observation date")
         dependency_sources = {item["payload"]["source_id"] for item in dependency_nodes}
         if set(source_ids) != dependency_sources:
             raise ValueError("macro feature source_ids do not match dependency sources")

@@ -130,7 +130,10 @@ def build_scenario_ledger_records(
                 record_type="FORECAST" if status == "ACTIVE" else "NO_TRADE",
             ),
             "instrument": instrument,
-            "timeframe": result.get("timeframe", "MULTI"),
+            # The ledger timeframe is the executable outcome-measurement
+            # timeframe. Preserve the broader analysis scope separately.
+            "timeframe": evaluation.get("timeframe"),
+            "scenario_timeframe": result.get("timeframe", "MULTI"),
             "issued_at": issued.isoformat().replace("+00:00", "Z"),
             "information_cutoff": information_cutoff.isoformat().replace("+00:00", "Z"),
             "horizon_start_at": issued.isoformat().replace("+00:00", "Z"),

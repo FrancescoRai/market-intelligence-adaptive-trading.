@@ -122,15 +122,17 @@ def mtf_node(node_id, timeframe, payload, collection="structure_events"):
 
 
 def mtf_graph(nodes, timeframes=("D1", "M15"), coverage=None):
+    if coverage is None:
+        coverage = {}
+        for timeframe in timeframes:
+            count = sum(node.get("timeframe") == timeframe for node in nodes)
+            coverage[timeframe] = {"structure_events": {"eligible_rows": count, "included_nodes": count}}
     return {
         "instrument": "XAUUSD",
         "timeframe": "MULTI",
         "timeframes": list(timeframes),
         "as_of": "2026-11-24T10:00:00+00:00",
-        "source_coverage_by_timeframe": coverage if coverage is not None else {
-            timeframe: {"structure_events": {"eligible_rows": 0, "included_nodes": 0}}
-            for timeframe in timeframes
-        },
+        "source_coverage_by_timeframe": coverage,
         "nodes": nodes,
     }
 

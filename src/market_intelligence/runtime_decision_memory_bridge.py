@@ -6,7 +6,10 @@ import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from .decision_memory import record_decision, load_decision, DecisionMemoryConflict
+from .decision_memory import (
+    record_decision, record_decision_revision, load_decision, validate_decision,
+    DecisionMemoryConflict,
+)
 
 
 
@@ -355,7 +358,7 @@ def persist_shadow_assessment(
                 except (TypeError, ValueError, OverflowError):
                     continue
             if candidates:
-                available, _, price, selected_row = max(candidates, key=lambda item: (item[0], item[1]))
+                available, bar_time, price, selected_row = max(candidates, key=lambda item: (item[0], item[1]))
                 reference_price = price
                 reference_available_at = available.isoformat().replace("+00:00", "Z")
                 reference_bar_time = bar_time.isoformat().replace("+00:00", "Z")

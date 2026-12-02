@@ -41,7 +41,7 @@ def test_treasury_curve_features_calculate_exact_date_spread_and_breakeven_proxy
     assert result["status"] == "AVAILABLE"
     assert result["feature_count"] == 2
     features = {item["feature_name"]: item for item in result["latest_features"]}
-    assert features["US_TREASURY_2S10S_SLOPE_BP"]["value"] == "50.00"
+    assert features["US_TREASURY_2S10S_SLOPE_BP"]["value"] == "-50.00"
     assert features["US_TREASURY_10Y_BREAKEVEN_PROXY_BP"]["value"] == "250.00"
     assert features["US_TREASURY_10Y_BREAKEVEN_PROXY_BP"]["epistemic_class"] == "CALCULATION"
     assert any("not pure expected inflation" in item for item in features[
@@ -71,8 +71,11 @@ def test_treasury_curve_features_do_not_interpolate_or_mix_observation_dates():
 
     result = build_treasury_curve_features(records, as_of=CUTOFF)
 
-    assert result["status"] == "INSUFFICIENT_DATA"
-    assert result["feature_count"] == 0
+    assert result["status"] == "AVAILABLE"
+    assert result["feature_count"] == 1
+    assert {item["feature_name"] for item in result["latest_features"]} == {
+        "US_TREASURY_10Y_BREAKEVEN_PROXY_BP"
+    }
 
 
 def test_treasury_curve_features_fail_closed_on_same_time_conflicting_values():

@@ -60,7 +60,7 @@ def test_guard_rejects_duplicate_position_tickets():
     a=pos("EURUSD","0.1"); b=pos("GBPUSD","0.1")
     a.ticket="same"; b.ticket="same"
     r=assess_portfolio_exposure(snapshot([a,b]),sizing(),policy(),symbol="EURUSD")
-    assert "DUPLICATE_POSITION_TICKETS" in r.reason_codes
+    assert "DUPLICATE_POSITION_TICKETS_OR_UNHASHABLE_TICKET" in r.reason_codes
 
 def test_guard_blocks_non_decimal_or_nonfinite_candidate():
     malformed=SimpleNamespace(candidate_volume=float("nan"),status="SIZED_CANDIDATE")

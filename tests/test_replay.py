@@ -49,7 +49,7 @@ def graph():
             "timeframe": "M15",
             "source_collection": "structure_events",
             "available_at": "2026-11-24T13:15:00Z",
-            "structure_event": "BOS_UP",
+            "payload": {"structure_event": "BOS_UP"},
         }],
         "edges": [],
     }
@@ -88,15 +88,16 @@ def test_replay_excludes_future_evidence_then_includes_it_when_available():
     )
     assert report["snapshot_count"] == 3
     assert report["snapshots"][0]["evidence_graph"]["node_count"] == 0
-    assert report["snapshots"][0]["scenarios"][0]["status"] == "WAITING"
+    assert report["snapshots"][0]["scenarios"][0]["status"] == "INSUFFICIENT_DATA"
     assert report["snapshots"][1]["evidence_graph"]["node_count"] == 1
     assert report["snapshots"][1]["scenarios"][0]["status"] == "ACTIVE"
     assert report["episode_count"] == 2
     waiting, active = report["episodes"]
-    assert waiting["scenario_status"] == "WAITING"
+    assert waiting["scenario_status"] == "INSUFFICIENT_DATA"
     assert active["scenario_status"] == "ACTIVE"
     assert waiting["replay_cutoff_interval"]["start_at"] == "2026-11-24T13:00:00+00:00"
-    assert active["valid_time"]["start_at"] == "2026-11-24T13:15:00+00:00"
+    assert active["replay_cutoff_interval"]["start_at"] == "2026-11-24T13:15:00+00:00"
+    assert "not inferred market-event timestamps" in active["valid_time_semantics"]
     assert active["decision"]["status"] == "NOT_RECORDED"
     assert active["outcome"]["status"] == "NOT_EVALUATED"
     assert active["source_replay_id"] == report["replay_id"]

@@ -6,4 +6,4 @@ def test_future_data_excluded_and_event_after_cutoff():
  r=study_event_windows(events,prices,as_of="2026-01-01T11:00:00Z",windows_minutes=(15,60))
  assert len(r["events"])==1
  assert r["excluded"][0]["reason"]=="EVENT_AFTER_AS_OF"
- assert r["events"][0]["windows"]["60"]["return_from_anchor"]==0.03
+ assert abs(r["events"][0]["windows"]["60"]["return_from_anchor"]-0.03)<1e-12

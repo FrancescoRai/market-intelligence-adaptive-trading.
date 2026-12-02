@@ -13,7 +13,8 @@ def forecast(fid, hypothesis="BULLISH"):
                      "trigger":{"field":"close","operator":"gt","value":1},
                      "invalidation":{"field":"close","operator":"lt","value":0}},
         "evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold",
-                      "timeframe":"M15","field":"close","operator":"gt","threshold":1},
+                      "timeframe":"M15","field":"close","operator":"gt","threshold":1,
+                      "observation_policy":"last_closed_bar_available_by_horizon_end"},
         "evidence_refs":[],
     }
 
@@ -22,7 +23,8 @@ def outcome(fid, oid, status):
     return {"outcome_id":oid,"forecast_id":fid,"outcome_status":status,
             "observed_at":"2026-11-20T11:00:00Z","evaluated_at":"2026-11-20T11:01:00Z",
             "result":{"evaluation":{"schema_version":"forecast-evaluation/0.1.0",
-             "metric":"closed_bar_threshold","timeframe":"M15","field":"close","operator":"gt","threshold":1}},
+             "metric":"closed_bar_threshold","timeframe":"M15","field":"close","operator":"gt","threshold":1,
+             "observation_policy":"last_closed_bar_available_by_horizon_end"}},
             "evidence_refs":[]}
 
 

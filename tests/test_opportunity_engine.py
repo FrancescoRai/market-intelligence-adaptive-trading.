@@ -9,7 +9,8 @@ def _scenario_bundle():
 def test_opportunity_score_is_descriptive_and_causal():
     out=assess_opportunities(instrument="XAUUSD",scenarios=_scenario_bundle(),as_of="2026-11-30T12:00:00Z",
       evidence={"schema_version":"market-evidence/0.1.0","as_of":"2026-11-30T12:00:00Z","directional_bias":"BULLISH",
-        "directional_evidence_score":0.4,"timeframes":[{"status":"AVAILABLE","score":0.7}]})
+        "directional_evidence_score":0.4,"timeframes":[{"status":"AVAILABLE","score":0.7}]},
+      thesis={"as_of":"2026-11-30T12:00:00Z","market_directional_bias":"BULLISH"})
     row=out["opportunities"][0]
     assert row["score"]>=0 and row["score"]<=100
     assert row["probability"] is None and row["expected_return"] is None

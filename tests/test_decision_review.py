@@ -27,7 +27,7 @@ def test_decision_review_blocks_when_no_scenario_active():
  args=base();args["scenario_definitions"][0]["triggers"][0]["value"]="OTHER"
  result=build_decision_review(**args,risk_approved=True)
  assert result["review_status"]=="NO_TRADE"
- assert "no ACTIVE scenario in evaluated set" in result["gate"]["blockers"]
+ assert "additional: no ACTIVE scenario in evaluated set" in result["gate"]["blockers"]
 
 def test_decision_review_rejects_conflicting_risk_inputs():
     with pytest.raises(ValueError,match="not both"):
@@ -76,7 +76,7 @@ def test_decision_review_blocks_multiple_active_without_selection():
     args["scenario_definitions"].append(second)
     result=build_decision_review(**args,risk_approved=True)
     assert result["review_status"]=="NO_TRADE"
-    assert "multiple ACTIVE scenarios require explicit selection" in result["gate"]["blockers"]
+    assert "additional: multiple ACTIVE scenarios require explicit selection" in result["gate"]["blockers"]
     assert result["selected_scenario"] is None
 
 
@@ -92,7 +92,7 @@ def test_decision_review_allows_explicit_selection_between_active_scenarios():
 def test_decision_review_rejects_selection_not_active():
     result=build_decision_review(**base(),risk_approved=True,selected_scenario_id="missing")
     assert result["review_status"]=="NO_TRADE"
-    assert "selected scenario is not ACTIVE in evaluated set" in result["gate"]["blockers"]
+    assert "additional: selected scenario is not ACTIVE in evaluated set" in result["gate"]["blockers"]
 
 
 def test_decision_review_blocks_opposing_active_directional_scenarios():
@@ -102,4 +102,4 @@ def test_decision_review_blocks_opposing_active_directional_scenarios():
     result=build_decision_review(**args,risk_approved=True,selected_scenario_id="s")
     assert result["directional_conflict"] is True
     assert result["review_status"]=="NO_TRADE"
-    assert "opposing BULLISH and BEARISH scenarios are simultaneously ACTIVE" in result["gate"]["blockers"]
+    assert "additional: opposing BULLISH and BEARISH scenarios are simultaneously ACTIVE" in result["gate"]["blockers"]

@@ -93,7 +93,7 @@ def test_complete_nonempty_calendar_envelope_can_pass_when_no_event_is_in_window
 def test_event_scope_matches_explicit_fx_base_or_quote_currency():
  event={"event_id":"eur-event","scheduled_at":"2026-11-27T13:00:00Z","impact":"HIGH","currencies":["EUR"],"source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600}
  envelope={"source":"p","source_as_of":"2026-11-27T12:00:00Z","max_source_age_seconds":3600,"complete":True,"events":[event]}
- result=evaluate_event_risk(envelope,as_of="2026-11-27T12:00:00Z",instrument="EURUSD")
+ result=evaluate_event_risk(envelope,as_of="2026-11-27T12:00:00Z",instrument="EURUSD",pre_event_minutes=60)
  assert result["status"]=="BLOCKED"
  assert result["blockers"]==["EVENT_WINDOW:eur-event"]
 

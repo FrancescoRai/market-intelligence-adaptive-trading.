@@ -157,7 +157,7 @@ def evaluate_forecast_outcomes(forecast_bundle,bars_by_timeframe,*,as_of):
         "limitations":[
             "A bar close is observable only at the next bar open; no fixed-duration close is assumed across sessions.",
             "Reference bar, source availability, forecast issuance and forecast availability must be timezone-aware and ordered.",
-            "Outcome bars must open at or after forecast available_at; bars formed before publication are never credited to the forecast."
+            "Outcome bars must open at or after forecast available_at; bars formed before publication are never credited to the forecast.",
             "Outcome matching is descriptive and does not establish predictive skill or profitability.",
             "No fills, costs, spreads, slippage or probability calibration are modeled.",
         ],

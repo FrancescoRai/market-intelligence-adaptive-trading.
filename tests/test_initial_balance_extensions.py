@@ -34,7 +34,9 @@ def test_extensions_detect_range_multiple_reached_using_completed_bars():
 def test_extensions_exclude_unclosed_last_bar():
     result = measure_ib_extensions(ib(), bars(), as_of="2026-01-05T10:45:00Z")
     half = result.loc[result.extension_multiple == 0.5].iloc[0]
-    assert half.post_ib_observed_bar_count == 2
+    # A bar stamped 10:30 is complete at the 10:45 cutoff; only the 10:45
+    # bar remains unclosed.
+    assert half.post_ib_observed_bar_count == 3
     assert half.up_reached
 
 

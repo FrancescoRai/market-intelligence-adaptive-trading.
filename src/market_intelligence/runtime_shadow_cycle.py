@@ -355,14 +355,14 @@ def _validate_runtime_snapshot_timestamp(value, *, as_of, label, max_age_seconds
 
 
 def _aggregate_cycle_gates(*, veto, freshness, event_risk, decision, risk_review, portfolio_guard, portfolio_stress, evidence_ledger, methodology_coverage=None, scenarios=None, scenario_lifecycle=None, forecasts=None, decision_memory=None, scenario_forecast_linkage=None, forecast_ledger=None, global_market_context=None, cross_domain_context=None, macro_context_status=None):
-    veto=veto if isinstance(veto,dict) else {"status":"NOT_RUN","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
-    freshness=freshness if isinstance(freshness,dict) else {"status":"NOT_RUN","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
-    event_risk=event_risk if isinstance(event_risk,dict) else {"status":"NOT_RUN","blockers":["EVENT_RISK_INPUT_NOT_OBJECT"]}
+    veto=veto if isinstance(veto,dict) else {"status":"BLOCKED","blockers":["QUALITY_INPUT_NOT_OBJECT"]}
+    freshness=freshness if isinstance(freshness,dict) else {"status":"BLOCKED","blockers":["FRESHNESS_INPUT_NOT_OBJECT"]}
+    event_risk=event_risk if isinstance(event_risk,dict) else {"status":"BLOCKED","blockers":["EVENT_RISK_INPUT_NOT_OBJECT"]}
     decision=decision if isinstance(decision,dict) else {"classification":"INVALID"}
-    risk_review=risk_review if isinstance(risk_review,dict) else {"status":"NOT_RUN","reason_codes":["RISK_REVIEW_INPUT_NOT_OBJECT"]}
-    portfolio_guard=portfolio_guard if isinstance(portfolio_guard,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_INPUT_NOT_OBJECT"]}
-    portfolio_stress=portfolio_stress if isinstance(portfolio_stress,dict) else {"status":"NOT_RUN","blockers":["PORTFOLIO_STRESS_INPUT_NOT_OBJECT"]}
-    evidence_ledger=evidence_ledger if isinstance(evidence_ledger,dict) else {"status":"NOT_RUN","reason_codes":["EVIDENCE_LEDGER_INPUT_NOT_OBJECT"]}
+    risk_review=risk_review if isinstance(risk_review,dict) else {"status":"BLOCKED","reason_codes":["RISK_REVIEW_INPUT_NOT_OBJECT"]}
+    portfolio_guard=portfolio_guard if isinstance(portfolio_guard,dict) else {"status":"BLOCKED","blockers":["PORTFOLIO_INPUT_NOT_OBJECT"]}
+    portfolio_stress=portfolio_stress if isinstance(portfolio_stress,dict) else {"status":"BLOCKED","blockers":["PORTFOLIO_STRESS_INPUT_NOT_OBJECT"]}
+    evidence_ledger=evidence_ledger if isinstance(evidence_ledger,dict) else {"status":"BLOCKED","reason_codes":["EVIDENCE_LEDGER_INPUT_NOT_OBJECT"]}
     if methodology_coverage is not None and not isinstance(methodology_coverage,dict):
         methodology_coverage={"summary":{"conflicted":1},"input_error":"METHODOLOGY_COVERAGE_NOT_OBJECT"}
     if forecasts is not None and not isinstance(forecasts,dict):

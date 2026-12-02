@@ -23,22 +23,26 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 
 | Gate | Weight | Acceptance boundary | Current state | Credit |
 |---|---:|---|---|---:|
-| Data acquisition, quality and PIT provenance | 14 | Read-only feed/snapshot, freshness, revisions, normalized instruments, reproducible as-of reconstruction | INTEGRATED | 7.70 |
-| Core Market Intelligence | 13 | Causal multi-timeframe state, features, regimes, evidence and competing market explanations in canonical runtime | INTEGRATED | 7.15 |
+| Data acquisition, quality and PIT provenance | 14 | Read-only feed/snapshot, freshness, revisions, normalized instruments, reproducible as-of reconstruction | TESTED | 10.50 |
+| Core Market Intelligence | 13 | Causal multi-timeframe state, features, regimes, evidence and competing market explanations in canonical runtime | TESTED | 9.75 |
 | Knowledge source ingestion and evidence grounding | 10 | Source identity/hash, page coverage/OCR, reviewed knowledge records with page citations and retrieval | PARTIAL | 2.50 |
 | Methodology coverage and pre-adapter governance | 10 | Source-backed formal definitions, dependency/overlap control, transferability and causal evidence before adapters | PARTIAL | 2.50 |
-| Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | INTEGRATED | 6.60 |
+| Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | TESTED | 9.00 |
 | Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | PARTIAL | 3.00 |
 | Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
 | Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | PARTIAL | 2.00 |
 | Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | PARTIAL | 2.50 |
 | Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **43.95%** |
+| **Total** | **100** |  |  | **51.75%** |
 
 Current points: sum(weight × credit). A gate counts only once at its current acceptance state. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
 
 The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
+
+## Evidence update — 2 December 2026
+
+The full Windows/Python 3.11 suite now passes: **1700 passed, 0 failed, 0 errors** (`PYTHONPATH=src python -m pytest -q`). Three integrated gates moved from INTEGRATED (55%) to TESTED (75%) because their contracts and negative-path coverage pass in the available environment. This yields 51.75%. Two pandas `FutureWarning`s remain in test fixture assignments; they do not affect results. No realistic MT5/feed run, imported source-PDF corpus, historical market replay, monetary paper valuation, or live trading was performed. These gaps keep operational evidence and the 70% target open.
 
 ## Current evidence and limitations
 

@@ -5,7 +5,7 @@ def _inputs():
     cutoff = "2026-11-26T12:00:00Z"
     graph = {
         "instrument": "XAUUSD", "timeframe": "M15", "as_of": cutoff,
-        "source_coverage": {"structure": {"included_nodes": 1}},
+        "source_coverage": {"structure": {"eligible_rows": 1}},
         "nodes": [{
             "node_id": "n1", "source_collection": "structure",
             "available_at": cutoff, "timeframe": "M15",

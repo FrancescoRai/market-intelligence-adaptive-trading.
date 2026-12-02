@@ -5,13 +5,13 @@ from market_intelligence.features import compute_quantitative_features
 
 
 def bars(highs, lows=None):
-    lows = lows or [value - 2 for value in highs]
+    lows = lows or [max(value - 2, 0.5) for value in highs]
     return pd.DataFrame({
         "time": pd.date_range("2026-01-01", periods=len(highs), freq="15min", tz="UTC"),
-        "open": [value - 1 for value in highs],
+        "open": [max(value - 1, 0.75) for value in highs],
         "high": highs,
         "low": lows,
-        "close": [value - 0.5 for value in highs],
+        "close": [max(value - 0.5, 0.8) for value in highs],
     })
 
 
@@ -74,7 +74,7 @@ def test_added_candle_features_are_bounded_or_causal():
     assert features["close_location_in_range"].dropna().between(0, 1).all()
     assert features["body_to_range"].dropna().between(0, 1).all()
     assert features["directional_efficiency_2"].dropna().between(0, 1).all()
-    assert features["feature_version"].eq("quant-features/0.2.0").all()
+    assert features["feature_version"].eq("quant-features/0.4.0").all()
 
 
 def test_feature_engine_rejects_non_finite_and_non_positive_prices():
@@ -84,6 +84,7 @@ def test_feature_engine_rejects_non_finite_and_non_positive_prices():
         compute_quantitative_features(frame)
     frame = bars([1, 2, 3, 4])
     frame.loc[2, "close"] = 0
+    frame.loc[2, "low"] = 0
     with pytest.raises(ValueError, match="positive"):
         compute_quantitative_features(frame)
 
@@ -103,7 +104,7 @@ def test_trend_momentum_features_are_exposed_and_bounded():
     assert {"ema_9","ema_20","ema_50","rsi_14","macd_12_26","macd_signal_9","macd_histogram","bollinger_width_20","bollinger_percent_b_20","close_zscore_20"}.issubset(features.columns)
     assert features["rsi_14"].dropna().between(0,100).all()
     assert features["close_vs_ema_20"].dropna().map(lambda x: __import__("math").isfinite(x)).all()
-    assert features["feature_version"].eq("quant-features/0.3.0").all()
+    assert features["feature_version"].eq("quant-features/0.4.0").all()
 
 def test_rsi_flat_market_is_neutral_after_warmup():
     frame=bars([10]*40)

@@ -60,6 +60,8 @@ def test_active_scenario_becomes_conditional_forecast():
     assert records[0]["record_type"] == "FORECAST"
     assert records[0]["scenario"]["scenario_id"] == "breakout"
     assert records[0]["evaluation"] == definitions[0]["evaluation"]
+    assert records[0]["timeframe"] == definitions[0]["evaluation"]["timeframe"]
+    assert records[0]["scenario_timeframe"] == "MULTI"
 
 
 def test_non_active_scenario_becomes_explicit_no_trade():

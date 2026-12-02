@@ -20,7 +20,7 @@ def test_duplicate_timestamps_deduplicated():
  s={"status":"CONDITIONAL_ONLY","trigger":{"condition":"close_above","level":10}}
  bars=[{"time":"2026-01-01T00:00:00Z","close":9},{"time":"2026-01-01T00:00:00Z","close":11}]
  r=evaluate_scenario_lifecycle(s,bars,as_of="2026-01-01T00:00:00Z")
- assert r["eligible_closed_bar_count"]==1
+ assert r["eligible_closed_bar_count"]==2 and r["deduplicated_bar_count"]==1
  assert r["status"]=="CONDITION_MET"
 
 def test_invalid_close_is_not_trigger():

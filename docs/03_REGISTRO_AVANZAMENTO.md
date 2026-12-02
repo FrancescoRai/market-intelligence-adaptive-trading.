@@ -4847,3 +4847,13 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Corretti anche `cost_model` (conversione valori chiamava `_d` senza nome richiesto), fixture runtime che mutavano direttamente `Settings` frozen e il ledger risk review che scriveva `\\n` letterale anziché newline. Il ledger ora rifiuta anche `bool` come sequence e valida il timestamp ricostruito.
 - Suite mirata Windows paper/order-intent/exposure/metrics: 61 PASS; regressioni cost-model/runtime/audit: 27 PASS. Full suite: 1613 PASS, 87 FAIL, 0 ERROR (baseline di questa sessione 1589/111/4). I regressions restanti sono distribuiti e in gran parte richiedono classificazione per contratto/fixture.
 - Nessun feed live, broker, backtest storico o trading reale coinvolto. Prossimo lavoro: cluster di fallimenti full-suite con root cause e integrazione outcomes/rischio solo quando input contract è completo.
+
+## Tranche — regressioni MIATS e suite completa verde (2 dicembre 2026)
+
+- Corretti errori di contratto e cutoff in forecast/decision review, riferimenti di memoria decisionale, ranking lifecycle, trigger monitor, macro revision ledger e canonicalizzazione del risk audit.
+- Corretto un bug reale nel replay idempotente della history opportunità: retry allo stesso cutoff usa il predecessor strettamente precedente, così observation e transizione immutabili sono ripetibili senza collisioni.
+- Corretto il grafo macro BLS per consentire dipendenze su mesi precedenti, garantendo che nessuna dipendenza sia futura e che il mese della feature sia presente tra le dipendenze.
+- Riallineati i test legacy ai contratti esistenti: OHLC bar completate al cutoff, replay evidence payload e semantica dei confini episode, schemi versionati e gate che richiede lo scenario selezionato. Nessuna guardia di sicurezza è stata allentata.
+- Suite completa Windows/Python 3.11 (`PYTHONPATH=src python -m pytest -q`): **1700 PASS, 0 FAIL, 0 ERROR**; due FutureWarning pandas provengono da fixture test.
+- Gate aggiornati in `docs/MIATS_ACCEPTANCE_GATES.md`: 51,75% (da 43,95%) perché i gate data/PIT, core Market Intelligence e scenario/forecast/decision soddisfano ora i criteri TESTED. Restano necessari replay storico rappresentativo, feed/MT5, PDF di metodologia localmente importati, risk portfolio end-to-end e PnL normalizzato.
+- Nessun feed live, broker, replay storico o trading reale utilizzato. Nessun routing live.

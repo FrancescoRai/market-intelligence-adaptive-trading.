@@ -9,7 +9,7 @@ def test_selection_audit_retains_selected_and_excluded_and_hashes():
     assert a["candidate_count"]==2
     assert a["records"][0]["scenario_id"]=="s1"
     assert a["records"][0]["decision_selected"]
-    assert a["records"][1]["exclusion_reason_codes"]==["LIFECYCLE_INVALIDATED","DECISION_NOT_SELECTING_CANDIDATE"]
+    assert a["records"][1]["exclusion_reason_codes"]==["DECISION_NOT_SELECTING_CANDIDATE","LIFECYCLE_INVALIDATED"]
     assert a["audit_hash"]
 
 def test_selection_audit_rejects_naive_cutoff():

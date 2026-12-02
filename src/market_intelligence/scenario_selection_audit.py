@@ -55,7 +55,7 @@ def audit_scenario_selection(bundle,ranking,decision,lifecycle_by_scenario=None,
             reasons.append("NOT_PRESENT_IN_RANKING")
         if lifecycle_status in {"INVALIDATED","EXPIRED","ERROR"}:
             reasons.append("LIFECYCLE_"+str(lifecycle_status))
-        if classification in {"NO_TRADE","WATCH","REVIEW","DEFER","BLOCKED"} and not chosen:
+        if classification in {"TRADE_CANDIDATE","NO_TRADE","WATCH","REVIEW","DEFER","BLOCKED"} and not chosen:
             reasons.append("DECISION_NOT_SELECTING_CANDIDATE")
         if chosen and guard.get("abstained"):
             reasons.extend("ABSTENTION_GUARD:"+reason for reason in guard_reasons)

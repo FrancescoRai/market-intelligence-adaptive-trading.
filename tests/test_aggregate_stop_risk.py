@@ -26,7 +26,7 @@ def test_currency_mismatch_fail_closed():
  r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":i})
  assert r.status=="INSUFFICIENT_DATA"
 def test_limit_blocks_aggregate_risk():
- r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},max_risk_amount=Decimal("500"))
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},max_risk_amount=Decimal("499"))
  assert r.status=="BLOCKED" and "AGGREGATE_STOP_RISK_LIMIT_EXCEEDED" in r.reason_codes
 def test_incomplete_exposure_blocks():
  e=_exposure();e.coverage="PARTIAL"

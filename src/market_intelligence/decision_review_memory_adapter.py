@@ -53,7 +53,13 @@ def build_memory_record(review: dict, *, recorded_at: str, actor_id: str="decisi
     nodes=graph.get("nodes",[]) if isinstance(graph,dict) else []
     matched=set()
     # Memory attribution is scoped to the chosen scenario when one exists.
-    scoped=[selected] if isinstance(selected,dict) else scenarios
+    selected_id = selected.get("scenario_id") if isinstance(selected,dict) else None
+    selected_evaluation = next(
+        (scenario for scenario in scenarios
+         if isinstance(scenario,dict) and scenario.get("scenario_id") == selected_id),
+        None,
+    )
+    scoped=([selected_evaluation] if selected_evaluation is not None else [selected]) if selected_id else scenarios
     for s in scoped:
         if not isinstance(s,dict): continue
         for group in ("trigger_evaluations","invalidation_evaluations"):

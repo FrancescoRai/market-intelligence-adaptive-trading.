@@ -1,6 +1,6 @@
 # MIATS — Capability status (2 December 2026)
 
-Checkpoint based on `main` at `4c8117dbe28a74cb2b723e9c5d58befafa474c04`, static inspection and Windows/Python 3.11 verification. This is an engineering status, not a trading-readiness certificate.
+Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranche. The earlier `4c8117d...` figures below are historical and superseded by the verification update at the end of this file. This is an engineering status, not a trading-readiness certificate.
 
 ## Status scale
 
@@ -13,16 +13,16 @@ Checkpoint based on `main` at `4c8117dbe28a74cb2b723e9c5d58befafa474c04`, static
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). The latest provisional score is **43.95%**, not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **51.75%**. This is not readiness to trade.
 
 ## Capability matrix
 
 | Area | Status | Evidence | Limitation / acceptance still needed |
 |---|---|---|---|
-| Read-only market data, storage and data quality | INTEGRATED | MT5 read adapter, OHLC sync/storage, quality and batch-preflight modules/CLI | Broker-specific Windows smoke run, real feed provenance and interrupted-sync recovery not demonstrated |
-| Causal market features, structure, sessions and regime | INTEGRATED | Feature, structure, liquidity, session, MTF and quantitative regime modules; runtime consumers exist | Some features/thresholds are heuristic; full suite has failures in these modules; replay acceptance is outstanding |
-| Evidence, market state, scenarios and opportunity review | INTEGRATED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring | Probabilities are not calibrated; runtime failures and realistic multi-symbol replay remain |
-| Forecast, decision/no-trade and memory | INTEGRATED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components | Broad forecast/decision test failures; no accepted end-to-end outcome/revision replay |
+| Read-only market data, storage and data quality | TESTED | MT5 read adapter, OHLC sync/storage, quality, provenance and batch-preflight modules; full contract suite passes | Broker-specific Windows smoke run, real feed provenance and interrupted-sync recovery not demonstrated |
+| Causal market features, structure, sessions and regime | TESTED | Feature, structure, liquidity, session, MTF and quantitative regime modules; runtime consumers and full suite pass | Some features/thresholds are heuristic; realistic multi-symbol replay remains |
+| Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
+| Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
 | Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards and risk review | Some risk tests fail; review is not a validated portfolio-wide loss/margin model |
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
@@ -36,6 +36,8 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
+
+This section records the earlier checkpoint and is superseded where its counts conflict with the latest verification below.
 
 - Verified local `main` and `origin/main` at `4c8117dbe28a74cb2b723e9c5d58befafa474c04`; checkout initially clean.
 - Confirmed A407 paper-entry simulation and A408 normalized exposure already exist. The supplied A394–A406 handoff was historical.
@@ -64,6 +66,14 @@ The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% 
 - Corrected a chronology test fixture: its prior offset timestamps were already ordered in UTC and therefore did not exercise rejection.
 - Focused Windows paper/order-intent/exposure/metrics run: **61 passed**. Additional cost model, runtime forecast persistence and risk audit integrity regressions: **27 passed**. Full suite: **1613 passed, 87 failed, 0 errors**.
 - Weighted progress remains **43.95%**; this tranche hardens existing gates but does not yet satisfy the account-currency valuation and representative replay evidence needed for a score increase.
+
+## Latest verification update — 2 December 2026
+
+- Regression tranche repaired causal cutoff/contract mismatches in forecast timeframe attribution, decision review and memory references, lifecycle ranking/trigger evaluation, macro revision timestamps, and risk audit canonicalization. Fixed opportunity history retries that collided with same-cutoff immutable events, and macro evidence graph dependency validation for monthly changes.
+- Updated stale test fixtures/assertions to the current explicit contracts, including closed-bar availability, replay episode cutoff semantics, forecast schema, runtime selected-scenario admission and decision feedback statuses.
+- Full suite: **1700 passed, 0 failed, 0 errors** on Windows/Python 3.11 with `PYTHONPATH=src`. Two pandas fixture `FutureWarning`s remain.
+- Weighted progress: **51.75%**. Data/PIT, core market intelligence, and scenario/forecast/decision gates moved from INTEGRATED to TESTED based on full-suite evidence. This does not claim operational evidence or profitability.
+- No market feed, MT5 terminal, historical data replay, source PDF corpus, or live trading was used. The PDF attachments in ChatGPT's TRADING project remain unavailable in the local repository environment.
 
 ## Remaining coherent blocks
 

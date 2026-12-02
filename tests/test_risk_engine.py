@@ -157,7 +157,7 @@ def test_account_and_instrument_identity_must_match():
         account, foreign_instrument, policy(), proposal()
     )
 
-    assert result.status == "INSUFFICIENT_DATA"
+    assert result.status == "REJECTED"
     assert "SNAPSHOT_IDENTITY_MISMATCH" in result.reason_codes
 
 

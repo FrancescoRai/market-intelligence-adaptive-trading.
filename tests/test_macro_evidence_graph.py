@@ -353,6 +353,7 @@ def test_macro_graph_links_consensus_and_release_verification_to_exact_schedule_
     schedule_node = next(
         node for node in graph["nodes"]
         if node["node_type"] == "MACRO_RELEASE_SCHEDULE_VERSION"
+        and node["payload"]["event_version_id"] == "bls-version-nov-2026"
     )
     consensus_node = next(
         node for node in graph["nodes"]
@@ -474,7 +475,7 @@ def test_macro_graph_rejects_actual_not_available_at_cutoff():
         available_at="2026-11-24T12:01:00Z",
     )]
 
-    with pytest.raises(ValueError, match="available_at must equal first_seen_at and be <= as_of"):
+    with pytest.raises(ValueError, match="macro actual availability must equal first_seen_at and be <= as_of"):
         build_macro_evidence_graph(context)
 
 

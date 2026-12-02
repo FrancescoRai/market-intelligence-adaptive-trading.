@@ -7,7 +7,7 @@ def test_limits_block_overexposure():
  assert "OPEN_RISK_LIMIT" in r["blockers"]
 
 def test_within_limits_pass():
- r=evaluate_portfolio_risk(positions=[{"symbol":"A","signed_notional_account_currency":500,"risk_amount_account_currency":10}],account_equity=10000,as_of="x",limits={"max_gross_notional_equity_multiple":1,"max_open_risk_equity_fraction":.02})
+ r=evaluate_portfolio_risk(positions=[{"symbol":"A","signed_notional_account_currency":500,"risk_amount_account_currency":10}],account_equity=10000,as_of="2026-01-01T00:00:00Z",limits={"max_gross_notional_equity_multiple":1,"max_net_notional_equity_multiple":1,"max_open_risk_equity_fraction":.02,"max_symbol_gross_equity_multiple":1})
  assert r["status"]=="PASS"
 
 

@@ -102,7 +102,7 @@ def build_market_briefing(context: dict) -> dict:
         "evidence": {"node_count": graph.get("node_count", 0),
                      "edge_count": graph.get("edge_count", 0)},
         "scenarios": {"evaluation_status": context.get("scenario_evaluation_status", "UNKNOWN"),
-                      "items": scenario_statuses},
+                      "items": scenario_statuses, "portfolio_review": scenario_review},
         "methodologies": {"evaluation_status": context.get("methodology_evaluation_status", "UNKNOWN"),
                           "items": method_statuses},
         "limitations": [

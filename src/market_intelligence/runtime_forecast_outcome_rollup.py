@@ -29,7 +29,7 @@ def _stats(rows):
  errors=[float(x["absolute_error"]) for x in rows if isinstance(x.get("absolute_error"),(int,float))]
  directional=[]
  for x in rows:
-  bias=x.get("directional_bias")
+  bias=x.get("directional_bias",x.get("bias"))
   delta=x.get("signed_change")
   if bias in {"BULLISH","BEARISH"} and isinstance(delta,(int,float)):
    directional.append((bias=="BULLISH" and delta>0) or (bias=="BEARISH" and delta<0))

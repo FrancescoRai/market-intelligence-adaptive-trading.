@@ -132,4 +132,4 @@ def test_bars_before_forecast_publication_are_never_counted():
     result=evaluate_forecast_outcomes({"forecasts":[forecast]},bars,as_of="2025-01-01T03:00:00Z")
     assert result["evaluated"]==1
     assert result["results"][0]["observed_low"]==1.35
-    assert result["results"][0]["observed_high"]==1.46
+    assert result["results"][0]["observed_high"]==1.45

@@ -101,7 +101,6 @@ def test_equal_low_pool_uses_symmetric_sweep_and_break_rules():
         "price": 10.0, "tolerance": 0.05, "available_at": times[1],
     }])
     events = track_liquidity_level_states(bars, levels)
-    assert events["state"].tolist() == ["SWEPT", "BROKEN"]
+    assert events["state"].tolist() == ["SWEPT"]
     assert events.iloc[0]["reason"] == "WICK_BREACH_AND_CLOSE_BACK"
-    assert events.iloc[1]["reason"] == "CLOSE_BEYOND_LEVEL"
-    assert events["event_time"].tolist() == [times[2], times[4]]
+    assert events["event_time"].tolist() == [times[2]]

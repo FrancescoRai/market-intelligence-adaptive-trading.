@@ -20,7 +20,7 @@ def record(record_type, forecast_id, status=None):
         "forecast_id": forecast_id,
         "record_type": record_type,
         "instrument": "NAS100",
-        "timeframe": "MULTI",
+        "timeframe": "M15",
         "issued_at": "2026-11-24T13:00:00Z",
         "information_cutoff": "2026-11-24T12:59:00Z",
         "horizon_start_at": "2026-11-24T13:00:00Z",
@@ -103,11 +103,12 @@ def test_report_does_not_mix_instruments_or_forecast_timeframes(tmp_path):
     record_forecast(tmp_path, other_market)
     other_tf = record("FORECAST", "forecast-c")
     other_tf["timeframe"] = "H1"
+    other_tf["evaluation"]["timeframe"] = "H1"
     record_forecast(tmp_path, other_tf)
     report = build_forecast_quality_report(tmp_path)
     assert len(report["groups"]) == 3
     assert {(g["instrument"], g["timeframe"]) for g in report["groups"]} == {
-        ("NAS100", "MULTI"), ("XAUUSD", "MULTI"), ("NAS100", "H1")
+        ("NAS100", "M15"), ("XAUUSD", "M15"), ("NAS100", "H1")
     }
 
 
@@ -137,17 +138,20 @@ def test_rollups_aggregate_by_instrument_and_timeframe_without_pooling(tmp_path)
     record_forecast(tmp_path, second)
     third = record("FORECAST", "rollup-c")
     third["timeframe"] = "H1"
+    third["evaluation"]["timeframe"] = "H1"
     record_forecast(tmp_path, third)
     record_outcome(tmp_path, outcome("rollup-a", "CONDITION_MET", "rollup-out-a"))
-    record_outcome(tmp_path, outcome("rollup-c", "INDETERMINATE", "rollup-out-c"))
+    h1_outcome = outcome("rollup-c", "INDETERMINATE", "rollup-out-c")
+    h1_outcome["result"]["evaluation"]["timeframe"] = "H1"
+    record_outcome(tmp_path, h1_outcome)
 
     report = build_forecast_quality_report(tmp_path)
     rollups = {(item["instrument"], item["timeframe"]): item
                for item in report["instrument_timeframe_rollups"]}
     assert len(rollups) == 3
-    assert rollups[("NAS100", "MULTI")]["outcome_coverage_fraction"] == 1.0
-    assert rollups[("NAS100", "MULTI")]["observed_condition_match_fraction"] == 1.0
-    assert rollups[("XAUUSD", "MULTI")]["outcome_coverage_fraction"] == 0.0
+    assert rollups[("NAS100", "M15")]["outcome_coverage_fraction"] == 1.0
+    assert rollups[("NAS100", "M15")]["observed_condition_match_fraction"] == 1.0
+    assert rollups[("XAUUSD", "M15")]["outcome_coverage_fraction"] == 0.0
     assert rollups[("NAS100", "H1")]["indeterminate_count"] == 1
     assert rollups[("NAS100", "H1")]["observed_condition_match_fraction"] is None
 

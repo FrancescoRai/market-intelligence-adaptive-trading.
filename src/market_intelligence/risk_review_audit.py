@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any
 
 SCHEMA_VERSION = "risk-review-audit/0.1.0"
@@ -15,7 +16,14 @@ GENESIS = "0" * 64
 
 
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    def encode(item):
+        if isinstance(item, Decimal):
+            if not item.is_finite():
+                raise ValueError("nonfinite Decimal is not valid audit data")
+            return str(item)
+        raise TypeError(f"unsupported audit value: {type(item).__name__}")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False, default=encode)
 
 
 def _hash(value: str) -> str:

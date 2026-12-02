@@ -23,6 +23,7 @@ BASELINE_STATUS={
 def _review(component_statuses):
     return {
         "classification":"PASS_FOR_RISK_REVIEW",
+        "as_of":"2026-01-01T11:00:00Z",
         "execution_authorized":False,
         "envelope_validation":{"status":"VALID_REVIEW_ENVELOPE"},
         "risk_review_summary":{

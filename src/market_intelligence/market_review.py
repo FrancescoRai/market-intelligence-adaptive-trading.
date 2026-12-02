@@ -139,16 +139,31 @@ def build_market_review(evidence_graph: dict, scenario_definitions: list[dict],
     if context_snapshot.get("instrument") != instrument or context_snapshot.get("as_of") != as_of:
         raise ValueError("context snapshot instrument/as_of must match evidence graph")
 
-    scenarios = evaluate_scenarios(evidence_graph, scenario_definitions)
+    coverage_report = _review_coverage(evidence_graph, context_snapshot)
+    # Do not feed known duplicate/future/invalid evidence into the scenario
+    # evaluator. Return a blocked review packet with its integrity findings.
+    scenarios = ([] if coverage_report["status"] == "BLOCKED"
+                 else evaluate_scenarios(evidence_graph, scenario_definitions))
     hypothesis_report = (compare_hypotheses(evidence_graph, hypothesis_definitions, as_of=as_of)
                         if hypothesis_definitions else None)
-    bundles = build_directional_evidence_bundles(evidence_graph)
+    bundles = ([] if coverage_report["status"] == "BLOCKED"
+               else build_directional_evidence_bundles(evidence_graph))
+    definitions_by_id = {
+        definition.get("scenario_id"): definition for definition in scenario_definitions
+        if isinstance(definition, dict)
+    }
+    for scenario in scenarios:
+        # Decision assessment consumes a source-neutral definition envelope;
+        # the evaluator returns matched trigger/invalidation evaluations.
+        scenario.setdefault("trigger_definitions", scenario.get("trigger_evaluations", []))
+        scenario.setdefault("invalidation_definitions", scenario.get("invalidation_evaluations", []))
+        definition = definitions_by_id.get(scenario.get("scenario_id"), {})
+        scenario["horizon_minutes"] = definition.get("horizon_minutes")
     briefing_context = dict(context_snapshot)
     briefing_context["evidence_graph"] = evidence_graph
     briefing_context["scenarios"] = scenarios
     briefing_context["scenario_evaluation_status"] = "CONFIGURED" if scenario_definitions else "NOT_CONFIGURED"
     briefing = build_market_briefing(briefing_context)
-    coverage_report = _review_coverage(evidence_graph, context_snapshot)
     briefing["review_gates"].append({
         "id": "EVIDENCE_INTEGRITY",
         "status": "NO_REVIEW_FLAGS" if coverage_report["status"] == "COVERAGE_REPORTED" else "REVIEW_REQUIRED",

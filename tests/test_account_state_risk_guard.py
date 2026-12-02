@@ -27,4 +27,4 @@ def test_account_state_fail_closed_for_stale_or_missing_values():
     a.envelope.freshness_status="STALE"
     r=assess_account_state(a,policy())
     assert "ACCOUNT_SNAPSHOT_NOT_FRESH" in r.reason_codes
-    assert "ACCOUNT_FREE_MARGIN_INVALID" in r.reason_codes
+    assert "ACCOUNT_MARGIN_FREE_INVALID" in r.reason_codes

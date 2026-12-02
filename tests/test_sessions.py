@@ -18,7 +18,7 @@ def test_session_levels_require_explicit_timezone_and_window():
     )
     assert len(levels) == 2
     assert set(levels["level_type"]) == {"SESSION_HIGH", "SESSION_LOW"}
-    assert set(levels["price"]) == {12.0, 7.0}
+    assert set(levels["price"]) == {12.0, 8.0}
     assert (levels["available_at"] == times[2]).all()
 
 

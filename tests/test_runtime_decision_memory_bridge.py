@@ -113,7 +113,7 @@ def test_replay_does_not_overwrite_prior_immutable_decision_when_risk_changes():
         assert len(revisions)==1
         assert revisions[0]["decision_id"]=="DEC-immutable-risk-1"
         assert revisions[0]["proposed_snapshot"]["risk_assessment"]["status"]=="BLOCKED"
-        assert changed["record"]["risk_assessment"]["status"]=="NOT_ASSESSED"
+        assert changed["record"]["risk_assessment"]["status"]=="BLOCKED"
 
 
 def test_selected_scenario_persists_point_in_time_market_reference():

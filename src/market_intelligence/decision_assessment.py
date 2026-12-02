@@ -132,10 +132,9 @@ def assess_decision_context(context: dict) -> dict:
     # review; otherwise any failed context check blocks even when no setup is active.
     if len(active) > 1 or malformed:
         classification = REVIEW
-    elif not active and reasons:
-        classification = BLOCKED
-    elif not active:
-        classification = NO_ACTION
+    # The no-active branch above already distinguished a clean NO_ACTION from
+    # a failed upstream context. Do not reclassify the explanatory
+    # "No ACTIVE configured scenario" reason as a context failure here.
 
     payload = {
         "schema_version": ASSESSMENT_SCHEMA,
