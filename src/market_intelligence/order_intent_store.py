@@ -27,18 +27,18 @@ class OrderIntentEventStore:
    c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_delete BEFORE DELETE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
  def _db(self):return sqlite3.connect(self.path,timeout=15)
  def _rows(self,c,intent_id):
-  return c.execute("SELECT event_id,version,status,event_at,reason,snapshot,prev_hash,event_hash FROM order_intent_events WHERE intent_id=? ORDER BY version",(intent_id,)).fetchall()
+  return c.execute("SELECT event_id,intent_id,version,status,event_at,reason,snapshot,prev_hash,event_hash FROM order_intent_events WHERE intent_id=? ORDER BY version",(intent_id,)).fetchall()
  def _project(self,rows):
   if not rows:return None
   previous="GENESIS";version=0;events=[];snapshot=None
   for row in rows:
-   eid,v,status,at,reason,raw,prev,event_hash=row
+   eid,row_intent_id,v,status,at,reason,raw,prev,event_hash=row
    try:snapshot=json.loads(raw)
    except ValueError as e:raise OrderIntentStoreError("stored snapshot JSON invalid") from e
    body={"event_id":eid,"intent_id":snapshot.get("intent_id"),"version":v,"status":status,"event_at":at,"reason":reason,"snapshot":snapshot,"prev_hash":prev}
    if v!=version+1 or prev!=previous:raise OrderIntentStoreError("event sequence or hash link invalid")
    if _hash(body)!=event_hash:raise OrderIntentStoreError("event hash mismatch")
-   if snapshot.get("schema_version")!=SCHEMA or snapshot.get("version")!=v or snapshot.get("status")!=status or eid!=str(snapshot.get("intent_id"))+"-evt-"+str(v).zfill(6):raise OrderIntentStoreError("snapshot projection mismatch")
+   if snapshot.get("schema_version")!=SCHEMA or snapshot.get("version")!=v or snapshot.get("status")!=status or row_intent_id!=snapshot.get("intent_id") or eid!=str(snapshot.get("intent_id"))+"-evt-"+str(v).zfill(6):raise OrderIntentStoreError("snapshot projection mismatch")
    integrity=validate_intent_snapshot(snapshot,as_of=at)
    if not integrity.get("valid"):raise OrderIntentStoreError("snapshot integrity invalid: "+",".join(integrity.get("errors",[])))
    if not isinstance(snapshot.get("history"),list) or not snapshot["history"] or not isinstance(snapshot["history"][-1],dict) or _time(snapshot["history"][-1].get("at"))!=_time(at):raise OrderIntentStoreError("event timestamp and snapshot history mismatch")

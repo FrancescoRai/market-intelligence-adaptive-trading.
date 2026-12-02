@@ -32,3 +32,13 @@ def test_store_rejects_timestamp_mismatch_between_journal_and_snapshot(tmp_path)
         connection.execute("UPDATE order_intent_events SET event_at=? WHERE intent_id=?",
                            ("2026-12-01T10:01:00Z", "ord-1"))
     assert store.verify("ord-1")["status"] == "INVALID"
+
+def test_store_detects_database_intent_id_column_tampering(tmp_path):
+    store = OrderIntentEventStore(tmp_path / "orders.db")
+    store.initialize(draft())
+    with store._db() as connection:
+        connection.execute("DROP TRIGGER order_intent_events_no_update")
+        connection.execute("UPDATE order_intent_events SET intent_id=? WHERE intent_id=?",
+                           ("other-id", "ord-1"))
+    result = store.verify("other-id")
+    assert result["status"] == "INVALID"
