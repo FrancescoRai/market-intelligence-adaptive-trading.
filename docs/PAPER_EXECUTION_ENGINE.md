@@ -49,3 +49,13 @@ miat-paper-execution verify --journal-db .\data\paper_execution.sqlite --intent-
 ## Verifiche previste
 
 Test su idempotenza, replay parziale, gap limit/stop, stop-limit ambiguo, cutoff causale, scadenza, liquidità esplicita, hash-chain, recovery dopo interruzione e manipolazione del journal.
+
+
+## Recovery dei confini di scrittura
+
+Il simulatore recupera tre punti di interruzione:
+1. journal ORDER_ACCEPTED scritto, Order Intent ancora PAPER_QUEUED: il retry riusa l'evento e completa PAPER_OPEN;
+2. PAPER_OPEN persistito, ENTRY_FILL non ancora scritto: il retry riprende dalla versione già committata;
+3. ENTRY_FILL scritto, lifecycle PAPER_FILLED/PAPER_PARTIAL non ancora aggiornato: il retry riconcilia la quantità dal journal e non duplica il fill.
+
+L'evento di accettazione conserva il suo timestamp originale anche quando il recovery viene eseguito alla barra successiva. Un replay che rileva un evento lifecycle futuro o una policy costi diversa rispetto all'accettazione originale viene bloccato.

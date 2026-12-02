@@ -128,3 +128,91 @@ def test_paper_execution_journal_hash_chain_detects_tampering(tmp_path):
         connection.execute("DROP TRIGGER paper_execution_no_update")
         connection.execute("UPDATE paper_execution_events SET payload='{}' WHERE intent_id='paper-1'")
     assert journal.verify("paper-1")["status"]=="INVALID"
+
+
+def test_acceptance_journal_recovers_if_order_transition_interrupted(tmp_path):
+    store = queued_order(tmp_path)
+    sim = engine(tmp_path, store)
+    original = store.transition
+
+    def interrupt_acceptance(intent_id, *, to_status, **kwargs):
+        if to_status == "PAPER_OPEN":
+            raise RuntimeError("simulated crash after acceptance event append")
+        return original(intent_id, to_status=to_status, **kwargs)
+
+    store.transition = interrupt_acceptance
+    with pytest.raises(RuntimeError):
+        sim.process_bar(bar())
+    store.transition = original
+    retry = sim.process_bar(bar())
+    assert retry["fill_count"] == 1
+    assert store.get("paper-1")["status"] == "PAPER_FILLED"
+    events = PaperExecutionJournal(tmp_path / "execution.sqlite").events_for("paper-1")
+    assert [event["event_type"] for event in events].count("ORDER_ACCEPTED") == 1
+    assert [event["event_type"] for event in events].count("ENTRY_FILL") == 1
+
+
+def test_order_open_state_recovers_if_fill_append_was_interrupted(tmp_path):
+    store = queued_order(tmp_path)
+    sim = engine(tmp_path, store)
+    original = sim.journal.append
+
+    def interrupt_fill(**kwargs):
+        if kwargs["event_type"] == "ENTRY_FILL":
+            raise RuntimeError("simulated crash after PAPER_OPEN transition")
+        return original(**kwargs)
+
+    sim.journal.append = interrupt_fill
+    with pytest.raises(RuntimeError):
+        sim.process_bar(bar())
+    sim.journal.append = original
+    retry = sim.process_bar(bar())
+    assert retry["fill_count"] == 1
+    assert store.get("paper-1")["status"] == "PAPER_FILLED"
+    events = PaperExecutionJournal(tmp_path / "execution.sqlite").events_for("paper-1")
+    assert [event["event_type"] for event in events].count("ORDER_ACCEPTED") == 1
+    assert [event["event_type"] for event in events].count("ENTRY_FILL") == 1
+
+
+def test_acceptance_recovery_on_next_bar_does_not_duplicate_acceptance(tmp_path):
+    store = queued_order(tmp_path)
+    sim = engine(tmp_path, store)
+    original = store.transition
+
+    def interrupt_acceptance(intent_id, *, to_status, **kwargs):
+        if to_status == "PAPER_OPEN":
+            raise RuntimeError("interrupted acceptance")
+        return original(intent_id, to_status=to_status, **kwargs)
+
+    store.transition = interrupt_acceptance
+    with pytest.raises(RuntimeError):
+        sim.process_bar(bar())
+    store.transition = original
+    next_bar = bar(
+        open_time="2026-12-01T10:15:00Z", close_time="2026-12-01T10:30:00Z",
+        bar_id="bar-2",
+    )
+    result = sim.process_bar(next_bar)
+    assert result["fill_count"] == 1
+    current = store.get("paper-1")
+    assert current["status"] == "PAPER_FILLED"
+    opened = next(event for event in current["events"] if event["status"] == "PAPER_OPEN")
+    assert opened["at"] == "2026-12-01T10:15:00Z"
+    events = PaperExecutionJournal(tmp_path / "execution.sqlite").events_for("paper-1")
+    assert [event["event_type"] for event in events].count("ORDER_ACCEPTED") == 1
+    assert [event["event_type"] for event in events].count("ENTRY_FILL") == 1
+
+
+def test_replay_blocks_when_paper_cost_policy_changes_mid_intent(tmp_path):
+    store = queued_order(tmp_path)
+    first = engine(tmp_path, store)
+    first.process_bar(bar(capacity="0"))
+    second = PaperExecutionEngine(
+        order_store=store, journal_path=tmp_path / "execution.sqlite",
+        policy=PaperExecutionPolicy(spread="0.2"),
+    )
+    with pytest.raises(PaperExecutionError):
+        second.process_bar(bar(
+            open_time="2026-12-01T10:15:00Z", close_time="2026-12-01T10:30:00Z",
+            bar_id="bar-2",
+        ))

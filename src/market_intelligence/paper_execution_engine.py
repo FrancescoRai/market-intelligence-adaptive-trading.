@@ -381,16 +381,36 @@ class PaperExecutionEngine:
                 continue
 
             current = item
-            accepted_event = next((event for event in same_bar if event["event_type"] == "ORDER_ACCEPTED"), None)
+            accepted_event = next((event for event in events if event["event_type"] == "ORDER_ACCEPTED"), None)
             if status == "PAPER_QUEUED":
-                accept_payload = {"bar_fingerprint": fingerprint, "instrument": bar["instrument"],
-                                  "model_version": SCHEMA, "policy_hash": self.policy.policy_hash,
-                                  "liquidity_source": bar["available_quantity_source"]}
-                self.journal.append(intent_id=intent_id, bar_id=bar["bar_id"], event_type="ORDER_ACCEPTED",
-                                    event_at=closed_at, payload=accept_payload)
-                current = self.order_store.transition(intent_id, to_status="PAPER_OPEN", at=closed_at,
-                    reason="Accepted by deterministic local paper simulator",
-                    expected_version=item["version"], reference=accept_payload)
+                accept_payload = accepted_event["payload"] if accepted_event is not None else {
+                    "bar_fingerprint": fingerprint, "instrument": bar["instrument"],
+                    "model_version": SCHEMA, "policy_hash": self.policy.policy_hash,
+                    "liquidity_source": bar["available_quantity_source"]}
+                if accepted_event is None:
+                    self.journal.append(intent_id=intent_id, bar_id=bar["bar_id"], event_type="ORDER_ACCEPTED",
+                                        event_at=closed_at, payload=accept_payload)
+                elif (accept_payload.get("instrument") != bar["instrument"]
+                      or accept_payload.get("model_version") != SCHEMA
+                      or accept_payload.get("policy_hash") != self.policy.policy_hash):
+                    raise PaperExecutionError("durable paper acceptance conflicts with current instrument, model or cost policy")
+                # Reconcile the cross-store boundary after the durable journal write:
+                # a retry may find either QUEUED (transition not committed) or OPEN
+                # (transition committed before a process interruption).
+                latest = self.order_store.get(intent_id)
+                if latest is None:
+                    raise PaperExecutionError("accepted order disappeared from lifecycle store")
+                if latest["events"] and _instant(latest["events"][-1]["event_at"], "latest order event") > closed:
+                    raise PaperExecutionError("cannot recover an acceptance across a future order lifecycle event")
+                acceptance_at = accepted_event["event_at"] if accepted_event is not None else closed_at
+                if latest["status"] == "PAPER_QUEUED":
+                    current = self.order_store.transition(intent_id, to_status="PAPER_OPEN", at=acceptance_at,
+                        reason="Accepted by deterministic local paper simulator",
+                        expected_version=latest["version"], reference=accept_payload)
+                elif latest["status"] in {"PAPER_OPEN", "PAPER_PARTIAL"}:
+                    current = latest
+                else:
+                    raise PaperExecutionError("order lifecycle conflicts with durable paper acceptance")
                 accepted += 1
             elif accepted_event is None and not events:
                 accept_payload = {"bar_fingerprint": fingerprint, "instrument": bar["instrument"],

@@ -4806,3 +4806,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Integrato in multi_asset_intelligence.py e multi_instrument_operational_review.py tramite multi_asset_inputs.portfolio_contract_inputs. Correlation completeness e portfolio completeness restano separate; se una manca la shortlist cross-asset viene deferita e il batch passa a LIMITED.
 - Test authored: 18 test unitari + 2 di integrazione. NOT RUN. Non è stato eseguito un runtime Windows in questa sessione.
 - Limiti: non è stop-risk, margin, VaR, PnL o sizing. Supporta solo FOREX e LINEAR_CFD; no FX triangulation, inverse/quanto, options/futures Greeks, margin models, MT5 routing o live trading.
+
+
+### A407 follow-up — Recovery end-to-end degli acceptance boundary
+- Il recovery ora cerca ORDER_ACCEPTED nell'intero journal dell'intent, non solo nella barra corrente: un crash dopo l'append non produce una seconda accettazione anche se il retry parte dalla barra successiva.
+- Il timestamp di PAPER_OPEN recuperato resta quello originario dell'evento ORDER_ACCEPTED, non viene spostato alla barra di recovery.
+- Gestiti anche i confini ORDER_ACCEPTED→PAPER_OPEN e PAPER_OPEN→ENTRY_FILL; cambio di policy costi a metà intent o eventi lifecycle successivi al cutoff bloccano il replay.
+- Suite paper execution: 15 test authored, NOT RUN.

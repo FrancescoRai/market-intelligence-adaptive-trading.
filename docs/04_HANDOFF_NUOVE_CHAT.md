@@ -4286,3 +4286,7 @@ Limiti: la simulazione produce entry fills paper, non fill broker; PAPER_FILLED 
 È presente il modulo portfolio_contract_exposure.py e il collegamento opzionale da multi_asset_intelligence fino a multi_instrument_operational_review. Il blocco JSON è multi_asset_inputs.portfolio_contract_inputs. Coperture richieste: open_positions_snapshot completo o open_positions_verified_absent; order_intent_store_path e paper_execution_journal_path quando esistono ordini paper, oppure pending_orders_verified_absent; broker_pending_orders_snapshot completo con orders_count oppure broker_pending_orders_verified_absent. Le specifiche, marks e FX devono avere source, snapshot_id e qualità/freschezza esplicite.
 
 Test authored: 18 unit + 2 integrazione, NOT RUN. No claim di completamento >50% verificato. Il prossimo blocco è position lifecycle con exit ledger (partial close, SL/TP, PnL, recovery) e collegamento ai feed MT5 esclusivamente read-only.
+
+
+### A407 follow-up — Recovery multi-bar e policy immutabile
+Il retry cerca l'evento ORDER_ACCEPTED sull'intero journal dell'intent, preserva il timestamp effettivo di accettazione e non duplica l'evento su una barra successiva. Il simulatore blocca replay con eventi lifecycle futuri o policy costi cambiata a metà intent. La suite paper execution contiene 15 test authored NOT RUN.
