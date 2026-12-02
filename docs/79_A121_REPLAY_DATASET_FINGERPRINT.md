@@ -15,6 +15,12 @@ Date: 2026-11-25
 - The report returns descriptive metrics per split role and retains `validation_claim=NOT_ESTABLISHED`; separate metrics do not establish OOS evidence.
 - Replay Lab output schema: `replay-lab/0.5`.
 
+## Replay Lab CLI — offline execution (2 December 2026)
+
+Run with `miat-replay-lab --setups-json setups.json --candles-json candles.json --dataset-metadata-json dataset.json --split-manifest-json split.json --output report.json`. `--split-manifest-json` is optional, but when supplied its integrity and data binding are enforced. Costs belong to each setup as explicit `costs_r` or a complete `cost_spec`.
+
+The CLI rejects duplicate JSON keys and nonstandard numeric constants, writes the report by temp-file replacement, and includes a SHA-256 report hash. Reports preserve `validation_claim=NOT_ESTABLISHED`; this interface is offline/research-only and never authorizes trading.
+
 ## Limits
 - Fingerprint proves payload identity, not authenticity, correctness, completeness, broker quality, or causal validity.
 - Metadata is user-supplied and is not independently verified.

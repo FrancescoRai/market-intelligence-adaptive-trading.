@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **51.75%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **54.15%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -23,6 +23,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Causal market features, structure, sessions and regime | TESTED | Feature, structure, liquidity, session, MTF and quantitative regime modules; runtime consumers and full suite pass | Some features/thresholds are heuristic; realistic multi-symbol replay remains |
 | Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
 | Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
+| Causal replay and out-of-sample research | INTEGRATED | Replay Lab 0.5 and `miat-replay-lab` CLI bind manifests to exact dataset fingerprints and isolate chronological split outcomes | No representative historical dataset, broker-calibrated costs or reviewed held-out robustness report |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
 | Deterministic trade risk | INTEGRATED | Candidate risk pipeline, supported LIMIT pending-order stop-risk, cutoff-coherent snapshots and candidate-bound margin evidence; full test suite passes | Non-limit pending orders, independent broker-source/formula verification, and representative operations remain open; not operational admission |
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
@@ -141,6 +142,12 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - Replay Lab 0.5 validates manifest integrity and exact dataset binding, isolates each trade's replay to its assigned period end, and publishes metrics by declared TRAIN/VALIDATION/TEST role rather than one mixed metric.
 - Tests demonstrate that a later-period target touch cannot close a TRAIN position and that tampered/mismatched split manifests are rejected. Focused suite: **15 passed**; full suite: **1738 passed, 0 failed, 0 errors**.
 - Score remains **51.75%**; data-derived held-out validation and reviewed robustness evidence are still absent.
+
+## Follow-on — reproducible Replay Lab CLI (2 December 2026)
+
+- `miat-replay-lab` executes the complete local JSON workflow for versioned setups, candles, dataset metadata and optional bound split manifest; report writes atomically with a verifiable hash.
+- CLI fixture runs a TRAIN/TEST report end-to-end and rejects duplicate-key JSON. Focused replay/CLI tests: **17 passed**; full suite **1740 passed, 0 failed, 0 errors**.
+- Replay capability is now INTEGRATED. Updated weighted score: **54.15%**. No representative historical dataset or cost/research review was supplied, so the gate does not earn TESTED/OPERATIONAL credit.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
 

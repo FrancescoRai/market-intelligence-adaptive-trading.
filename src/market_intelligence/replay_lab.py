@@ -213,6 +213,21 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         raise ReplayLabError("replay input cannot be fingerprinted as valid JSON") from exc
     dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     research_diagnostics = build_replay_research_diagnostics(results=outputs, dataset_fingerprint=dataset_fingerprint, dataset_metadata=dataset_metadata or {})
+    pooled_metrics={
+        "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
+        "breakeven": metrics.breakeven,
+        "win_rate": str(metrics.win_rate) if metrics.win_rate is not None else None,
+        "expectancy_r": str(metrics.expectancy_r) if metrics.expectancy_r is not None else None,
+        "profit_factor": str(metrics.profit_factor) if metrics.profit_factor is not None else None,
+        "max_drawdown_r": str(metrics.max_drawdown_r) if metrics.max_drawdown_r is not None else None,
+        "gross_profit_r": str(metrics.gross_profit_r), "gross_loss_r": str(metrics.gross_loss_r),
+        "average_win_r": str(metrics.average_win_r) if metrics.average_win_r is not None else None,
+        "average_loss_r": str(metrics.average_loss_r) if metrics.average_loss_r is not None else None,
+        "largest_win_r": str(metrics.largest_win_r) if metrics.largest_win_r is not None else None,
+        "largest_loss_r": str(metrics.largest_loss_r) if metrics.largest_loss_r is not None else None,
+        "consecutive_losses_max": metrics.consecutive_losses_max,
+        "consecutive_wins_max": metrics.consecutive_wins_max,
+    }
 
     return {
         "schema": "replay-lab/0.5",
@@ -229,21 +244,8 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         "research_diagnostics": research_diagnostics,
         "split_manifest": split_manifest,
         "split_metrics": split_metrics,
-        "metrics": {
-            "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
-            "breakeven": metrics.breakeven,
-            "win_rate": str(metrics.win_rate) if metrics.win_rate is not None else None,
-            "expectancy_r": str(metrics.expectancy_r) if metrics.expectancy_r is not None else None,
-            "profit_factor": str(metrics.profit_factor) if metrics.profit_factor is not None else None,
-            "max_drawdown_r": str(metrics.max_drawdown_r) if metrics.max_drawdown_r is not None else None,
-            "gross_profit_r": str(metrics.gross_profit_r), "gross_loss_r": str(metrics.gross_loss_r),
-            "average_win_r": str(metrics.average_win_r) if metrics.average_win_r is not None else None,
-            "average_loss_r": str(metrics.average_loss_r) if metrics.average_loss_r is not None else None,
-            "largest_win_r": str(metrics.largest_win_r) if metrics.largest_win_r is not None else None,
-            "largest_loss_r": str(metrics.largest_loss_r) if metrics.largest_loss_r is not None else None,
-            "consecutive_losses_max": metrics.consecutive_losses_max,
-            "consecutive_wins_max": metrics.consecutive_wins_max,
-        },
+        "metrics": None if split_manifest is not None else pooled_metrics,
+        "metrics_scope": "BY_SPLIT_ROLE" if split_manifest is not None else "UNSPLIT_BATCH",
         "trading_authorized": False,
         "validation_claim": "NOT_ESTABLISHED",
     }

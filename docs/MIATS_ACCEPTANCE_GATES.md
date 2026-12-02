@@ -30,11 +30,11 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 | Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | TESTED | 9.00 |
 | Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | PARTIAL | 3.00 |
 | Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
-| Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | PARTIAL | 2.00 |
+| Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | INTEGRATED | 4.40 |
 | Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | PARTIAL | 2.50 |
 | Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **51.75%** |
+| **Total** | **100** |  |  | **54.15%** |
 
 Current points: sum(weight × credit). A gate counts only once at its current acceptance state. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
 
@@ -42,7 +42,7 @@ The score is intentionally conservative and provisional: weights are derived fro
 
 ## Evidence update — 2 December 2026
 
-The full Windows/Python 3.11 suite passed at this checkpoint: **1700 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Three integrated gates moved from INTEGRATED (55%) to TESTED (75%) because their contracts and negative-path coverage pass in the available environment. This yields 51.75%. Two pandas `FutureWarning`s remain in test fixture assignments; they do not affect results. No realistic MT5/feed run, imported source-PDF corpus, historical market replay, monetary paper valuation, or live trading was performed. These gaps keep operational evidence and the 70% target open.
+The original Windows/Python 3.11 checkpoint passed **1700 tests**; later tranche results below supersede its score and count. Two pandas fixture `FutureWarning`s remain and do not affect results. No realistic MT5/feed run, imported source-PDF corpus, representative historical market replay, or live trading was performed.
 
 Follow-on paper valuation adds 3 tests and the suite was **1703 passed, 0 failed, 0 errors**. An additional tested extension computes per-instrument/side net R only when explicit protective-stop risk and cutoff-valid FX are available. Valuation remains an optional, operator-supplied review artifact; it does not change the weighted score because the performance/feedback gate also requires reconciled outcome feedback and independently verified inputs.
 
@@ -90,6 +90,12 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Replay Lab 0.5 now requires a hash-valid split manifest bound to an exact fingerprint of setups, candles and dataset metadata; roles must include TRAIN and TEST, with optional VALIDATION, and periods must remain ordered and disjoint.
 - Replay candles are truncated at the assigned split end. An earlier-period position can no longer consume future-period bars to close. Metrics are reported separately by split role; the report continues to state `validation_claim=NOT_ESTABLISHED`.
 - Added leakage regression and manifest tamper/dataset mismatch checks. Focused replay suite: **15 passed**. Full suite: **1738 passed, 0 failed, 0 errors**. Score remains **51.75%** because no representative historical data, cost calibration or reviewed out-of-sample result was run.
+
+## Follow-on — reproducible Replay Lab CLI (2 December 2026)
+
+- Added `miat-replay-lab` for strict local setup/candle/metadata inputs, optional split manifest, atomic report output and report hash. The command invokes Replay Lab 0.5, including dataset binding and split-period candle truncation.
+- CLI fixture executes an end-to-end train/test report; duplicate JSON keys are rejected and report hash is independently checked. Focused replay/CLI tests: **17 passed**. Full suite: **1740 passed, 0 failed, 0 errors**; two pandas fixture warnings remain.
+- Replay gate moves from PARTIAL to INTEGRATED (55%) because the repeatable CLI workflow now connects dataset, cost, split, and report capabilities. Weighted progress is **54.15%**. It remains short of TESTED/OPERATIONAL acceptance: no representative historical dataset, broker-calibrated costs, or reviewed held-out robustness result has been supplied.
 
 ## Current evidence and limitations
 

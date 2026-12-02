@@ -4900,3 +4900,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Replay Lab 0.5 verifica hash del manifest e binding esatto a fingerprint dataset di setups/candele/metadata. Ruoli ammessi: TRAIN e TEST obbligatori, VALIDATION opzionale.
 - La simulazione di ogni setup termina al confine del periodo assegnato; le candele successive sono escluse. Metriche per ruolo restano separate e `validation_claim` è NOT_ESTABLISHED.
 - Regressioni leakage e tamper/mismatch manifest aggiunte. Focused: **15 PASS**; full Windows/Python 3.11: **1738 PASS, 0 FAIL, 0 ERROR**, due FutureWarning fixture. Progress ponderato invariato a 51,75%; nessun dataset storico rappresentativo/OOS è stato eseguito.
+
+## Tranche — CLI riproducibile per Replay Lab (2 dicembre 2026)
+
+- Aggiunto `miat-replay-lab`, con input strict JSON per setup, candele, metadata dataset e manifest split opzionale; report scritto atomicamente e hashato.
+- Il workflow CLI è testato end-to-end su fixture train/test e rifiuta JSON con chiavi duplicate. Focused replay/CLI: **17 PASS**; full suite **1740 PASS, 0 FAIL, 0 ERROR**; due FutureWarning fixture.
+- Gate replay passa da PARTIAL a INTEGRATED secondo le soglie documentate; progress ponderato **54,15%**. Nessun dataset storico rappresentativo o cost model broker-verified disponibile; live resta disabilitato.

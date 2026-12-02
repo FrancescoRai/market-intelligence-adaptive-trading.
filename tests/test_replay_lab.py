@@ -74,6 +74,8 @@ class LabTests(unittest.TestCase):
         role_metrics={row["role"]:row for row in result["split_metrics"]}
         assert role_metrics["TRAIN"]["closed_count"]==0
         assert role_metrics["TEST"]["closed_count"]==1
+        assert result["metrics"] is None
+        assert result["metrics_scope"]=="BY_SPLIT_ROLE"
 
     def test_split_manifest_integrity_and_dataset_binding_are_required(self):
         setup={"setup_id":"x","side":"LONG","entry":100,"stop":95,"target":110,"entry_at":"2026-11-25T09:00:00Z"}
