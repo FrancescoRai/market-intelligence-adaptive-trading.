@@ -322,6 +322,15 @@ class PaperExecutionEngine:
             if status not in {"PAPER_QUEUED", "PAPER_OPEN", "PAPER_PARTIAL"}:
                 continue
             events = self.journal.events_for(intent_id)
+            accepted_event = next((event for event in events if event["event_type"] == "ORDER_ACCEPTED"), None)
+            if accepted_event is not None:
+                acceptance_payload = accepted_event["payload"]
+                if (acceptance_payload.get("instrument") != bar["instrument"]
+                        or acceptance_payload.get("model_version") != SCHEMA
+                        or acceptance_payload.get("policy_hash") != self.policy.policy_hash):
+                    raise PaperExecutionError(
+                        "durable paper acceptance conflicts with current instrument, model or cost policy"
+                    )
             same_bar = [event for event in events if event["bar_id"] == bar["bar_id"]]
             if any(event["event_type"] in _FINAL_BAR_EVENTS for event in same_bar):
                 latest = self.order_store.get(intent_id)
@@ -381,7 +390,6 @@ class PaperExecutionEngine:
                 continue
 
             current = item
-            accepted_event = next((event for event in events if event["event_type"] == "ORDER_ACCEPTED"), None)
             if status == "PAPER_QUEUED":
                 accept_payload = accepted_event["payload"] if accepted_event is not None else {
                     "bar_fingerprint": fingerprint, "instrument": bar["instrument"],
@@ -390,10 +398,6 @@ class PaperExecutionEngine:
                 if accepted_event is None:
                     self.journal.append(intent_id=intent_id, bar_id=bar["bar_id"], event_type="ORDER_ACCEPTED",
                                         event_at=closed_at, payload=accept_payload)
-                elif (accept_payload.get("instrument") != bar["instrument"]
-                      or accept_payload.get("model_version") != SCHEMA
-                      or accept_payload.get("policy_hash") != self.policy.policy_hash):
-                    raise PaperExecutionError("durable paper acceptance conflicts with current instrument, model or cost policy")
                 # Reconcile the cross-store boundary after the durable journal write:
                 # a retry may find either QUEUED (transition not committed) or OPEN
                 # (transition committed before a process interruption).

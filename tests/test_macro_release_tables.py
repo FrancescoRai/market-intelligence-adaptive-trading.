@@ -83,18 +83,18 @@ def test_exact_cell_extraction_rejects_column_header_mismatch():
 
 
 def test_exact_cell_extraction_rejects_non_numeric_or_missing_values():
-    html = HTML.replace(b"<td>0.5</td>", b"<td>—</td>")
+    html = HTML.replace(b"<td>0.5</td>", "<td>—</td>".encode("utf-8"))
     with pytest.raises(MacroReleaseTableError, match="not a numeric value"):
         extract_exact_numeric_cell(html, selector_for(html))
 
 
 def test_numeric_cell_parser_preserves_sign_and_currency_or_percent_affixes():
-    html = b"""
+    html = """
     <table><tr><th>Metric</th><th>Value</th></tr>
     <tr><th>Negative</th><td>(1.25)</td></tr>
     <tr><th>Wages</th><td>$36.85</td></tr>
     <tr><th>Rate</th><td>4.2%</td></tr></table>
-    """
+    """.encode("utf-8")
     inspection = inspect_publisher_tables(html)["tables"][0]
 
     def select(row, expected, column_header="Value"):

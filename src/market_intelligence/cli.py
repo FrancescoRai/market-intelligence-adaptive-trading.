@@ -2161,8 +2161,7 @@ def cmd_forecast_report(args: argparse.Namespace) -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             temporary = target.with_suffix(target.suffix + ".tmp")
             temporary.write_text(
-                json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "
-",
+                json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
                 encoding="utf-8",
             )
             temporary.replace(target)

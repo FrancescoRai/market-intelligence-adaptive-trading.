@@ -4813,3 +4813,14 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Il timestamp di PAPER_OPEN recuperato resta quello originario dell'evento ORDER_ACCEPTED, non viene spostato alla barra di recovery.
 - Gestiti anche i confini ORDER_ACCEPTED→PAPER_OPEN e PAPER_OPEN→ENTRY_FILL; cambio di policy costi a metà intent o eventi lifecycle successivi al cutoff bloccano il replay.
 - Suite paper execution: 15 test authored, NOT RUN.
+
+## 2026-12-02 — Verifica integrità repository e regressioni A407/A408
+- Obiettivo: riprendere dal prompt storico, verificare `main`, controllare le capacità A407/A408 ed eseguire verifiche Windows.
+- Stato iniziale: clone pulito di `main`; HEAD `4c8117dbe28a74cb2b723e9c5d58befafa474c04` (A407 recovery hardening), con A408 e paper entry commits nella storia immediata.
+- Attività: riparate sequenze `\\n` letterali e stringhe invalide che impedivano il parsing di 11 file Python; corretto il controllo della cost policy accettata sulle barre successive; distinto nel portfolio reconciliation acceptance assente/duplicata; corretto replay causale per validazione decimale e duplicate setup; allineati fixture/assertion ai contratti.
+- Documentazione: aggiunta `docs/MIATS_CAPABILITY_STATUS_2026-12-02.md` con matrice, limiti e prossima tranche.
+- Verifiche: parsing AST di `src/` e `tests/` senza errori; suite focalizzata paper/exposure/multi-asset/order intent/replay/forecast/macro/runtime audit: 110 PASS.
+- Suite completa: `PYTHONPATH=src python -m pytest -q` su Windows/Python 3.11: 1555 PASS, 133 FAIL, 4 ERROR. I fallimenti sono distribuiti su CLI, rischio, data/features, forecast, persistence e lock/temp file Windows; gate di rilascio non superato.
+- Ruff non disponibile (`No module named ruff`). Nessun MT5, feed, backtest storico o live utilizzato.
+- Stato finale: A407/A408 già presenti e integrati in parte; il paper lifecycle non include ancora uscite/posizioni/PnL completi. Percentuale complessiva non assegnata: mancano pesi e acceptance gates e la suite completa fallisce.
+- Prossima azione: integrare fill → position → exit → PnL → reconciliation; classificare e risolvere i regressions completi prima di dichiarare una percentuale verificabile.

@@ -26,7 +26,9 @@ def test_methodology_grouping_and_unresolved_inventory(tmp_path):
  record_forecast(tmp_path,record("f1",{"wyckoff":"v1","structure":"v2"}))
  record_forecast(tmp_path,record("f2",{"wyckoff":"v1"}))
  result=build_forecast_intelligence_report(tmp_path)
- assert result["forecast_count"]==2\n assert result["no_trade_count"]==0\n assert result["context_cohorts"]
+ assert result["forecast_count"]==2
+ assert result["no_trade_count"]==0
+ assert result["context_cohorts"]
  assert result["summary"]["resolved_count"]==0
  assert result["summary"]["resolution_coverage"]==0.0
  assert result["unresolved_count"]==2

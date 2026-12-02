@@ -25,7 +25,10 @@ def _time(v):
 def replay_trade(*, side, entry, stop, target, candles, entry_at, costs_r=0):
     side=str(side).upper()
     if side not in {"LONG","SHORT"}: raise ReplayError("side must LONG/SHORT")
-    entry,stop,target,costs_r=map(_decimal,(entry,stop,target,costs_r))
+    entry=_decimal(entry,"entry")
+    stop=_decimal(stop,"stop")
+    target=_decimal(target,"target")
+    costs_r=_decimal(costs_r,"costs_r")
     if entry<=0 or stop<=0 or target<=0 or costs_r<0: raise ReplayError("invalid price/cost")
     if side=="LONG" and not (stop<entry<target): raise ReplayError("long levels invalid")
     if side=="SHORT" and not (target<entry<stop): raise ReplayError("short levels invalid")

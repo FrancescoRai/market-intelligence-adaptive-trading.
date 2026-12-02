@@ -4290,3 +4290,11 @@ Test authored: 18 unit + 2 integrazione, NOT RUN. No claim di completamento >50%
 
 ### A407 follow-up — Recovery multi-bar e policy immutabile
 Il retry cerca l'evento ORDER_ACCEPTED sull'intero journal dell'intent, preserva il timestamp effettivo di accettazione e non duplica l'evento su una barra successiva. Il simulatore blocca replay con eventi lifecycle futuri o policy costi cambiata a metà intent. La suite paper execution contiene 15 test authored NOT RUN.
+
+## Handoff — checkpoint verificato 2 dicembre 2026
+
+HEAD di partenza: `4c8117dbe28a74cb2b723e9c5d58befafa474c04` (`main`). Leggere `docs/MIATS_CAPABILITY_STATUS_2026-12-02.md` per la matrice delle capacità aggiornata.
+
+Nel checkout locale è stata riparata sintassi corrotta in 11 file Python e corretto il replay causale. La verifica AST è pulita e 110 test mirati passano. La suite completa resta non verde: 1555 pass, 133 fail, 4 error su Windows/Python 3.11. Non dichiarare una percentuale di completamento finché i gate per capacità non sono ponderati e i fallimenti non sono classificati.
+
+Prossima tranche tecnica: lifecycle paper end-to-end da ENTRY_FILL a posizione persistita, stop/target e chiusure parziali, exit journal append-only, PnL con FX esplicito e riconciliazione nell'exposure engine. Nessun routing broker o trading live. Risolvere inoltre i regressions emersi nella full suite prima di qualificare MIATS come verificato.

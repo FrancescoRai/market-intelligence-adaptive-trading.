@@ -23,7 +23,8 @@ def build_portfolio_opportunity_review(*,shadow_packets,as_of,correlation_matrix
   if not isinstance(assessment,dict):excluded.append({"instrument":p.get("instrument"),"reason":"OPPORTUNITY_ASSESSMENT_MISSING"});continue
   if _utc(assessment.get("as_of"))>cutoff:excluded.append({"instrument":p.get("instrument"),"reason":"ASSESSMENT_FUTURE_CUTOFF"});continue
   # Only the assessment itself is compared; packets with different cutoffs are rejected by selector.
-  if _utc(assessment.get("as_of"))!=cutoff:excluded.append({"instrument":p.get("instrument"),"reason":"ASSESSMENT_CUTOFF_NOT_EXACT"});continue\n  assessment=dict(assessment);assessment["as_of"]=cutoff_s
+  if _utc(assessment.get("as_of"))!=cutoff:excluded.append({"instrument":p.get("instrument"),"reason":"ASSESSMENT_CUTOFF_NOT_EXACT"});continue
+  assessment=dict(assessment);assessment["as_of"]=cutoff_s
   rows.append(assessment)
  selection=select_portfolio_opportunities(assessments=rows,as_of=cutoff_s,correlation_matrix=correlation_matrix,max_candidates=max_candidates,max_per_instrument=max_per_instrument,instrument_exposure=instrument_exposure,exposure_limits=exposure_limits,defer_unknown_correlation=defer_unknown_correlation,correlation_threshold=correlation_threshold)
  selection["deferred"]=excluded+selection.get("deferred",[])

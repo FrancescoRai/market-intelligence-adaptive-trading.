@@ -7,7 +7,7 @@ class ReplayTests(unittest.TestCase):
         r = replay_trade(side="LONG", entry=100, stop=95, target=110, costs_r=".1",
                          entry_at="2026-11-25T10:00:00Z",
                          candles=[{"time":"2026-11-25T10:01:00Z","open":100,"high":111,"low":99,"close":108}])
-        self.assertEqual(r["net_r"], "0.9")
+        self.assertEqual(r["net_r"], "1.9")
 
     def test_both_hits_stop_first(self):
         r = replay_trade(side="LONG", entry=100, stop=95, target=110,
@@ -37,7 +37,7 @@ class ReplayTests(unittest.TestCase):
                          candles=[{"time":"2026-11-25T10:01:00Z","open":88,"high":91,"low":87,"close":89}])
         self.assertEqual(r["exit_reason"], "TARGET_GAP")
         self.assertEqual(r["exit"], "88")
-        self.assertEqual(r["gross_r"], "2")
+        self.assertEqual(r["gross_r"], "2.4")
 
     def test_pre_cutoff_candle_ignored_but_input_order_checked(self):
         r = replay_trade(side="LONG",entry=100,stop=95,target=110,entry_at="2026-11-25T10:00:00Z",

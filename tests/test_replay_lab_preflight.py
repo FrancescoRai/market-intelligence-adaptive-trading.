@@ -20,7 +20,10 @@ def _frame():
 
 
 def test_replay_lab_preflight_optional_gate_passes():
-    result = evaluate_replay_batch(setups=[_setup()], candle_map={"preflight": []},
+    result = evaluate_replay_batch(setups=[_setup()], candle_map={"preflight": [
+        {"time": "2026-11-25T10:15:00Z", "open": 103., "high": 104.,
+         "low": 102., "close": 103.}
+    ]},
         preflight_frames={"preflight": _frame()}, preflight_timeframe="M15")
     assert result["schema"] == "replay-lab/0.4"
 

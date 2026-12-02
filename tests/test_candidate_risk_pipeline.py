@@ -61,7 +61,7 @@ def test_pipeline_corrupt_reference_ledger_fail_closes(tmp_path):
     policy=RiskPolicy("p","1",Decimal("0.01"),"acct","2026-11-24T06:00:00Z","2026-11-24T08:00:00Z","operator-ref")
     proposal=TradeProposal("p1","XAUUSD","LONG",Decimal("2000"),Decimal("1990"),Decimal("0"),"explicit","2026-11-24T07:00:02Z")
     exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
-    corrupt=tmp_path/"risk.jsonl"; corrupt.write_text("{\\"broken\\":true}\\n",encoding="utf-8")
+    corrupt=tmp_path/"risk.jsonl"; corrupt.write_text('{"broken":true}\n',encoding="utf-8")
     result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),daily_loss_policy=DailyLossPolicy(Decimal(".05")),risk_reference_store_path=str(corrupt))
     assert result["classification"]=="BLOCKED"
     assert result["risk_reference_store_errors"]

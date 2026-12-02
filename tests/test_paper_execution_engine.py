@@ -197,7 +197,7 @@ def test_acceptance_recovery_on_next_bar_does_not_duplicate_acceptance(tmp_path)
     current = store.get("paper-1")
     assert current["status"] == "PAPER_FILLED"
     opened = next(event for event in current["events"] if event["status"] == "PAPER_OPEN")
-    assert opened["at"] == "2026-12-01T10:15:00Z"
+    assert opened["event_at"] == "2026-12-01T10:15:00Z"
     events = PaperExecutionJournal(tmp_path / "execution.sqlite").events_for("paper-1")
     assert [event["event_type"] for event in events].count("ORDER_ACCEPTED") == 1
     assert [event["event_type"] for event in events].count("ENTRY_FILL") == 1

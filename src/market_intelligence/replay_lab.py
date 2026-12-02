@@ -57,6 +57,13 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
 
     outputs = []
     seen_ids = set()
+    # Reject duplicate identities before evaluating the first setup so input
+    # defects are deterministic and never masked by that setup's replay data.
+    setup_ids = [setup.get("setup_id") for setup in setups
+                 if isinstance(setup, dict) and isinstance(setup.get("setup_id"), str)]
+    if len(setup_ids) != len(set(setup_ids)):
+        duplicate = next(value for index, value in enumerate(setup_ids) if value in setup_ids[:index])
+        raise ReplayLabError(f"duplicate setup_id: {duplicate}")
     for setup in setups:
         if not isinstance(setup, dict):
             raise ReplayLabError("setup invalid")
@@ -146,7 +153,8 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         )
     except (TypeError, ValueError) as exc:
         raise ReplayLabError("replay input cannot be fingerprinted as valid JSON") from exc
-    dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()\n    research_diagnostics = build_replay_research_diagnostics(results=outputs, dataset_fingerprint=dataset_fingerprint, dataset_metadata=dataset_metadata or {})
+    dataset_fingerprint = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    research_diagnostics = build_replay_research_diagnostics(results=outputs, dataset_fingerprint=dataset_fingerprint, dataset_metadata=dataset_metadata or {})
 
     return {
         "schema": "replay-lab/0.4",
@@ -158,7 +166,9 @@ def evaluate_replay_batch(*, setups, candle_map, dataset_metadata=None, prefligh
         "setups_count": len(outputs),
         "closed_count": len(closed),
         "open_count": len(outputs) - len(closed),
-        "results": outputs,\n        "research_diagnostics": research_diagnostics,\n        "split_manifest": split_manifest,
+        "results": outputs,
+        "research_diagnostics": research_diagnostics,
+        "split_manifest": split_manifest,
         "metrics": {
             "total": metrics.total, "wins": metrics.wins, "losses": metrics.losses,
             "breakeven": metrics.breakeven,

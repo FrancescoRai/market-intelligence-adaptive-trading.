@@ -359,7 +359,9 @@ def build_portfolio_contract_exposure(
                             issues.append("PAPER_QUEUED_HAS_EXECUTION_JOURNAL_EVENTS:" + str(intent_id))
                             continue
                         if state in {"PAPER_OPEN", "PAPER_PARTIAL", "PAPER_FILLED"} and len(accepted_events) != 1:
-                            issues.append("PAPER_STATE_WITHOUT_UNIQUE_DURABLE_ACCEPTANCE:" + str(intent_id))
+                            reason = ("PAPER_STATE_WITHOUT_DURABLE_ACCEPTANCE" if not accepted_events
+                                      else "PAPER_STATE_WITH_DUPLICATE_DURABLE_ACCEPTANCE")
+                            issues.append(reason + ":" + str(intent_id))
                             continue
                         if fills and state in {"CANCELLED", "EXPIRED"} and len(accepted_events) != 1:
                             issues.append("TERMINAL_PAPER_FILL_WITHOUT_UNIQUE_ACCEPTANCE:" + str(intent_id))
