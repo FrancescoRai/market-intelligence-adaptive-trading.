@@ -130,6 +130,12 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - Runtime wrapper is `runtime-candidate-risk-input/0.2.0`; stale, future, mismatched, or differently sized estimates fail closed. Focused risk/runtime tests: **30 passed**; full suite: **1730 passed, 0 failed, 0 errors**.
 - Score remains **51.75%**: this validates structural binding but cannot independently authenticate broker origin or margin methodology. Broker/read-only operational evidence remains necessary.
 
+## Follow-on — provider-neutral indicator evidence in shadow packet (2 December 2026)
+
+- The canonical shadow CLI now accepts externally observed indicator evidence and preserves validated raw observations in the runtime packet. Cutoff, closed-bar, symbol and requested-timeframe mismatches fail closed; absent source coverage is INCOMPLETE.
+- No proprietary output interpretation, adapter, scenario vote or decision/risk influence was introduced. Tests cover record validation, duplicate handling, rejected-payload preservation and runner JSON-to-runtime wiring. Focused group: **79 passed**; full suite: **1736 passed, 0 failed, 0 errors**.
+- Weighted progress remains **51.75%**. Real exports, Pine/Python parity, and approval required by docs/17 §32.4 remain outstanding.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

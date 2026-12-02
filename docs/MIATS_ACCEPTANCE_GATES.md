@@ -79,6 +79,12 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Focused risk/runtime regressions: **30 passed**. Full suite: **1730 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture `FutureWarning`s remain.
 - Weighted progress remains **51.75%**: the evidence contract and binding are tested, but the system cannot independently authenticate a broker source or validate its margin formula without representative broker evidence. Non-limit pending orders and operational acceptance also remain open.
 
+## Follow-on — provider-neutral indicator evidence in shadow packet (2 December 2026)
+
+- Added `--indicator-evidence-json` to the canonical shadow runner and attached validated, raw-preserving observations to the runtime packet. The gate checks closed-bar status, availability cutoff, symbol and requested timeframe; missing sources show INCOMPLETE, invalid records BLOCKED.
+- Output remains evidence-only and does not flow into proprietary predicates, scenario ranking, candidate decisions, risk or execution. This is infrastructure permitted while the methodology pre-adapter gate remains closed.
+- Indicator wrapper/contract and CLI tests: **79 passed** across the focused group. Full suite: **1736 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture warnings remain. Progress remains **51.75%**: no real TradingView exports or parity evidence were available.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

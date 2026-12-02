@@ -4880,3 +4880,17 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Test loader/ciclo: 45 PASS. Suite completa: **1708 PASS, 0 FAIL, 0 ERROR**; due FutureWarning fixture.
 - Weighted score invariato a 51,75%: il gate risk resta PARTIAL perché mancano typed loader per controlli opzionali e input/policy operatore; il risk bridge richiede account-state, daily loss, drawdown, transaction cost, aggregate stop risk, projected margin, risk profile, circuit breaker e reference store. Requisiti esplicitati in `docs/RUNTIME_CANDIDATE_RISK_INPUT.md`; nessuna guardia allentata.
 - L'utente ha scelto di proseguire senza i PDF del corpus per ora. Nessun feed live, broker routing o live trading.
+
+## Tranche — risk, paper lineage e candidate margin evidence (2 dicembre 2026)
+
+- Commit `0eeb0a76`: aggregate stop-risk include BUY/SELL LIMIT pendenti con entry, stop protettivo, quantità residua e tick-loss. Coerenza temporale numerica su snapshot; tipi non supportati bloccati.
+- Commit `45e6f88d`: outcome paper mantiene decision_id/scenario_id; stop protettivo annidato nei metadati standard del bridge contribuisce al denominatore R, senza inferire stop da trigger d'ingresso.
+- Commit `a9421665`: margin estimate versionata, provenance/cutoff/identità/quantità candidata vincolati; wrapper runtime 0.2.0. Fonte broker e formula restano da verificare indipendentemente.
+- Test full-suite Windows/Python 3.11: **1730 PASS, 0 FAIL, 0 ERROR**; due FutureWarning pandas nelle fixture. Gate ponderato resta **51,75%** perché nessuna di queste tranche produce fonte/replay operativa rappresentativa.
+- Nessun live, broker routing o PDF importato. Prossima dipendenza: integrare evidenze osservabili dei tre indicatori nel packet senza chiudere/bypassare il gate metodologico pre-adapter.
+
+## Tranche — wiring provider-neutral delle evidenze indicatori (2 dicembre 2026)
+
+- A353 è ora collegato al runner shadow con input locale `--indicator-evidence-json`; runtime packet conserva osservazioni raw e validation hash, con cutoff, symbol, timeframe e barra chiusa.
+- La copertura è solo REVIEW_ONLY/INCOMPLETE/BLOCKED. Nessuna interpretazione proprietaria o influenza su scenario, decisione, risk o execution. `docs/17` §32.4 resta bloccante per adapter e parity.
+- Test dedicati wrapper e CLI: **6 pass**; gruppo indicatore/CLI: **79 pass**; full Windows/Python 3.11 suite: **1736 PASS, 0 FAIL, 0 ERROR**. Due FutureWarning pandas nelle fixture preflight. Weighted progress resta 51,75%; nessuna evidenza reale TradingView/importata è stata usata.

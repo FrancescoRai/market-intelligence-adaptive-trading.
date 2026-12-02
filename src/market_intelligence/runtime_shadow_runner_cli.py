@@ -59,6 +59,7 @@ def main(argv=None):
     p.add_argument("--paper-orders-db",default=None,help="Optional read-only order-intent SQLite journal for paper performance in the runtime packet")
     p.add_argument("--paper-execution-journal-db",default=None,help="Optional read-only paper execution event journal paired with --paper-orders-db")
     p.add_argument("--methodology-evidence-json",default=None,help="Local source-backed methodology evidence JSON array")
+    p.add_argument("--indicator-evidence-json",default=None,help="Local observed TradingView indicator outputs; preserved as evidence only, never interpreted as votes/signals")
     p.add_argument("--forecast-templates-json",default=None,help="Explicit forecast-template/0.1.0 records with frozen horizon and measurable evaluation rule")
     p.add_argument("--invoke-local-model",action="store_true",help="Opt-in local-only Ollama reasoner; output remains advisory and cannot alter risk/decision gates")
     p.add_argument("--local-model",default=None,help="Installed Ollama model tag, e.g. a locally available Qwen or DeepSeek tag")
@@ -85,6 +86,7 @@ def main(argv=None):
         else:
             candidate_risk_inputs=None
         methodology_evidence=_load_runtime_json(a.methodology_evidence_json,label="methodology evidence",expected="list")
+        indicator_evidence_records=_load_runtime_json(a.indicator_evidence_json,label="indicator evidence",expected="list")
         forecast_templates=_load_runtime_json(a.forecast_templates_json,label="forecast templates",expected="list")
 
         if portfolio_snapshot is not None:
@@ -103,6 +105,7 @@ def main(argv=None):
             symbol=a.symbol,timeframes=tfs,as_of=cutoff,market_data_root=data_root,
             event_calendar=event_calendar,event_price_rows=event_price_rows,
             methodology_evidence=methodology_evidence,
+            indicator_evidence_records=indicator_evidence_records,
             forecast_templates=forecast_templates,
             portfolio_positions=portfolio_snapshot.get("positions") if portfolio_snapshot else None,
             portfolio_equity=portfolio_snapshot.get("account_equity") if portfolio_snapshot else None,

@@ -14,4 +14,6 @@ Preparare il punto d'integrazione degli output osservabili di Trend Surfer Pro 8
 - Non implementa parity Pine/Python; fixtures devono essere basate su export/documentazione reale, non dati inventati.
 
 ## Stato
-A353 source/test authored, static review only, not executed. Wiring to evidence graph / packet remains subsequent work; gate pre-adapter still applies.
+Il contratto è collegato alla CLI shadow con `--indicator-evidence-json` e al runtime packet come `indicator_evidence`. Il runtime controlla cutoff, barra chiusa, symbol, timeframe richiesto e duplicati, preservando payload validi e rifiutati per audit. Copertura assente è INCOMPLETE; record invalidi/duplicati sono BLOCKED. L'evidenza non entra nei predicati degli scenari, nel decision gate, nel risk engine o nell'execution.
+
+Test del contratto e del wiring runtime: **8 pass**. Non sono stati forniti export TradingView reali in questo ambiente; quindi non è stata dimostrata parity Pine/Python e non si chiude il gate pre-adapter di docs/17 §32.4. Il wiring è provider-neutral e review-only.

@@ -4340,3 +4340,11 @@ Suite completa: **1708 PASS, 0 FAIL, 0 ERROR**; progress ponderato **51,75%**. L
 La CLI `--candidate-risk-inputs-json` ora legge wrapper `runtime-candidate-risk-input/0.1.0` con path relativi al file JSON per un pacchetto snapshot hash-verificato e un controls file `miat-explicit-risk-controls/1.0.0`. Il loader ricostruisce oggetti tipizzati, verifica account scope/symbol/cutoff e mantiene blocked il gate se input non passano. I load failures compaiono nel runtime packet invece di terminare l'intero ciclo.
 
 Limite intenzionale: non vengono accettati `optional_controls` finché i relativi typed loaders non esistono. Anche con snapshots validi, l'admission bridge richiede controlli account-state, daily loss, drawdown, transaction cost, aggregate stop-risk, projected margin, risk profile, circuit breaker e risk reference store; non allentare la fail-closed gate per alzare il progresso. Spec e esempio in `docs/RUNTIME_CANDIDATE_RISK_INPUT.md`.
+
+## Handoff aggiornato — checkpoint MIATS 2 dicembre 2026
+
+HEAD: `a9421665` su `main` prima del wiring indicator evidence; la tranche attuale è in corso. Gate ponderato documentato 51,75%; suite precedente 1730 PASS.
+
+Tranche già pubblicate: `0eeb0a76` quantifica rischio degli ordini pendenti LIMIT e applica age/skew agli snapshot; `45e6f88d` preserva decision/scenario lineage e stop protettivo annidato nel paper R; `a9421665` introduce evidence object margin legato al candidato e aggiorna wrapper runtime a 0.2.0. Nessuna fonte broker è autenticata dal solo schema.
+
+Tranche corrente completata: A353 wiring provider-neutral nel runtime shadow tramite `--indicator-evidence-json`, conservando output grezzo e rifiutati nel packet; duplicati per indicatore bloccati. Test mirati: 79 PASS nel gruppo; suite completa **1736 PASS, 0 FAIL, 0 ERROR**. Restano assenti export reali TradingView, perciò niente parity e nessun adapter proprietario. Prossimi workstream: P2 evidence/testing su export quando disponibili, poi P5 replay/shadow rappresentativo. PDF 86 non disponibili; utente autorizza a continuare senza. Niente broker routing/live.
