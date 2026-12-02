@@ -2321,9 +2321,12 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
             safe_symbol="".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in symbol)
             return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,market_data_root=data_root/safe_symbol)
         batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of)
+        from .runtime_multi_asset_bridge import attach_batch_multi_asset_review
+        batch=attach_batch_multi_asset_review(batch,as_of=batch["as_of"],timeframe=args.cross_asset_timeframe,
+            min_observations=args.min_correlation_observations)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
         persisted=persist_batch(batch,target_dir)
-        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
+        print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
         return 0 if batch["summary"]["failed"]==0 else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False),file=sys.stderr)
@@ -2388,6 +2391,8 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per report content-addressed")
     shadow_batch.add_argument("--preflight-only", action="store_true", help="Controlla partizioni Parquet senza eseguire cicli")
     shadow_batch.add_argument("--deep-scan", action="store_true", help="Legge e valida payload Parquet (solo preflight)")
+    shadow_batch.add_argument("--cross-asset-timeframe", default="H1", help="Timeframe comune per il cross-asset return review; richiede dati di quel timeframe")
+    shadow_batch.add_argument("--min-correlation-observations", type=int, default=30, help="Numero minimo di return comuni per correlazione; almeno 2")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")

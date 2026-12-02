@@ -111,6 +111,14 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 
 ## Current evidence and limitations
 
+## Runtime cross-asset review integration (2 December 2026)
+
+- `runtime-shadow-batch` now retains bounded, cutoff-checked close observations per timeframe in each runtime packet, then builds an aligned-return correlation review across instruments.
+- Only instruments whose market decision is `TRADE_CANDIDATE`, whose candidate risk review is `PASS_FOR_SHADOW_REVIEW`, and whose opportunity/risk evidence matches the exact batch cutoff enter the review universe. Correlation uses exact shared bar timestamps; missing/short/constant or tampered series defer selection.
+- The persisted batch hash is verified before enrichment and resealed after the review is attached. The CLI reports cross-asset review status and eligible candidate count. The output is a review shortlist only; it does not calculate complete portfolio admission, authorize orders, or enable live trading.
+- Added positive and fail-closed tests for aligned return evidence, post-cutoff/invalid closes, risk rejection, cutoff and instrument identity mismatch, series tampering, batch tampering, CLI controls and content-addressed persistence. Focused bridge/batch suite: **8 passed**. Full suite: **1760 passed, 0 failed, 0 errors**, two existing pandas fixture `FutureWarning`s.
+- The cross-asset capability is now runtime-integrated, but the weighted deterministic portfolio risk/admission gate remains **PARTIAL** and the total remains **54.40%**. Verified broker/account exposure, pending/reserved risk aggregation, margin/loss limits and representative operational evidence are still required; this integration is not evidence to raise that gate.
+
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.
 - Paper performance reconstructs as-of outcomes in `native_price_times_quantity`. An optional CLI section accepts explicit P&L currency/multiplier specs and FX snapshots, values each exit leg at its own timestamp, and withholds account-currency aggregates when any required conversion is missing/stale. Optional per-instrument/side net R uses gross protective-stop distance as its denominator and is blocked when stop risk or entry-time FX is missing. It is not edge evidence.
 - The full test suite passes in this environment; this is contract regression evidence, not a representative live-data or strategy acceptance run.

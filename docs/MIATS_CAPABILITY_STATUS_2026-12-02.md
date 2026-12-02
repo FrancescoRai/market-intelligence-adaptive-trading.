@@ -26,7 +26,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Causal replay and out-of-sample research | INTEGRATED | Replay Lab 0.5 and `miat-replay-lab` CLI bind manifests to exact dataset fingerprints and isolate chronological split outcomes | No representative historical dataset, broker-calibrated costs or reviewed held-out robustness report |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
 | Deterministic trade risk | INTEGRATED | Candidate risk pipeline, supported LIMIT pending-order stop-risk, cutoff-coherent snapshots and candidate-bound margin evidence; full test suite passes | Non-limit pending orders, independent broker-source/formula verification, and representative operations remain open; not operational admission |
-| Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
+| Cross-asset shortlist and correlation | INTEGRATED | `runtime-shadow-batch` builds cutoff-checked close-return evidence from each runtime cycle, aligns exact common timestamps, and passes risk-approved candidates into multi-asset review; immutable batch hash is resealed after enrichment | Candidate stop-risk still depends on an independently PASSed candidate risk review; correlation is descriptive, not causality, portfolio admission, sizing or execution authorization |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
 | Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
@@ -56,6 +56,10 @@ This section records the earlier checkpoint and is superseded where its counts c
 - Ruff unavailable (`No module named ruff`). No MT5 terminal, market feed or historical replay was used.
 
 ## Progress measurement
+
+## Runtime cross-asset integration update (2 December 2026)
+
+The batch shadow path now carries bounded OHLC close evidence at each instrument's exact cycle cutoff and calculates shared-timestamp close-to-close returns. Only risk-passed trade candidates with matching instrument/cutoff and valid opportunity evidence are considered. Missing or altered return data, insufficient candidate count, and cutoff mismatches fail closed. CLI controls select the common timeframe and minimum observations. Test evidence: **1760 passed, 0 failed, 0 errors** (two existing pandas fixture warnings). The weighted score remains **54.40%** because this adds a connected review workflow but does not complete the broader deterministic portfolio risk/admission acceptance boundary or provide representative market-data runs.
 
 The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% provisional evidence-weighted progress at this checkpoint. The full suite remains red, so this is not readiness certification. The 70% goal requires further integrated capability evidence and passing release acceptance.
 

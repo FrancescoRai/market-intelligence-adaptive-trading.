@@ -4353,7 +4353,7 @@ Follow-on P5: manifest cronologico hash-verificato e legato al fingerprint dei s
 
 ## Handoff aggiornato — paper outcomes per decisione (2 dicembre 2026)
 
-HEAD pubblicato: `379f3d0d` su `main`. Runtime linka trade chiusi solo per `decision_id` e `scenario_id` esatti, valida hash del report/valuation, cutoff e strumento, e separa unità native, account currency e R. Riepiloghi per strumento tengono separate le valute e bloccano la media R incompleta. Input opzionale `--paper-valuation-input-json`; risultati sono read-only nel runtime packet persistito/advisory, nessun learning o mutazione di decisione.
+HEAD pubblicato: `9c34192d` su `main`. Runtime linka trade chiusi solo per `decision_id` e `scenario_id` esatti, valida hash del report/valuation, cutoff e strumento, e separa unità native, account currency e R. Riepiloghi per strumento tengono separate le valute e bloccano la media R incompleta. Input opzionale `--paper-valuation-input-json`; risultati sono read-only nel runtime packet persistito/advisory, nessun learning o mutazione di decisione.
 
 Test mirati feedback: **62 PASS**; test PDF/retrieval: **9 PASS**; suite completa **1754 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas. Totale corrente **54,40%**: Performance INTEGRATED al 55% perché journal immutable e outcome collegati e aggregati nel runtime; la mancanza di cicli rappresentativi blocca il livello TESTED. Restano source-verified specs/costi, dataset storici e PDF (utente ha autorizzato temporaneamente a procedere senza gli 86 PDF). Niente live.
 
@@ -4370,3 +4370,9 @@ Test mirati feedback: **62 PASS**; test PDF/retrieval: **9 PASS**; suite complet
 ## Audit scoring — gate Performance (2 dicembre 2026)
 
 La persistenza outcome richiesta dal gate è soddisfatta dal paper execution event journal hash-chain (separato e immutabile rispetto alla Decision Memory); il runtime ricostruisce e riconcilia gli eventi, collega decision/scenario per ID esatti e produce analytics per strumento. Performance INTEGRATED; weighted total **54,40%**. Mancano paper runs source-backed rappresentativi per TESTED/OPERATIONAL.
+
+## Handoff aggiornato — batch cross-asset runtime (2 dicembre 2026)
+
+`runtime-shadow-batch` ora allega al packet di ogni strumento le chiusure OHLC bounded e verificate al cutoff, poi allinea gli orari comuni per la review correlazioni. Entrano nel confronto solo candidati `TRADE_CANDIDATE` con candidate risk review `PASS_FOR_SHADOW_REVIEW`, assessment opportunità coerente, identità strumento e cutoff validi. `--cross-asset-timeframe` e `--min-correlation-observations` controllano la finestra; hash delle serie e batch sono verificati e il batch viene resealato. Se dati/candidati non bastano o i controlli falliscono, shortlist assente/deferred. È una review descrittiva, non portfolio admission, sizing o autorizzazione.
+
+Focused bridge/batch: **8 PASS**. Full suite: **1760 PASS, 0 FAIL, 0 ERROR**, due pandas fixture FutureWarning. Score invariato **54,40%**: il gate Portfolio Risk continua PARTIAL perché exposure/margin/loss admission verificati e run rappresentativi restano incompleti. Nessun PDF reale elaborato; l'utente ha autorizzato di proseguire senza i PDF. Niente trading live.
