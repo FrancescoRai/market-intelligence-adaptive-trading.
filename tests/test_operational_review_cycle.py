@@ -14,3 +14,10 @@ def test_rejects_mismatched_instrument_and_naive_cutoff():
 def test_blocked_domain_blocks_cycle():
  x=data();x["artifacts"]["market_data"]["status"]="FAILED";r=run_operational_review_cycle(**x)
  assert r["status"]=="BLOCKED" and r["model_invocation"]["status"]=="NOT_INVOKED"
+
+def test_equivalent_input_timezone_is_normalized_for_supervisory_brief():
+    x = data()
+    x["as_of"] = "2026-12-02T11:00:00+01:00"
+    result = run_operational_review_cycle(**x)
+    assert result["as_of"] == "2026-12-02T10:00:00+00:00"
+    assert result["systemwide_operational_brief"]["as_of"] == result["as_of"]

@@ -11,7 +11,7 @@ def _cutoff(v):
  if not isinstance(v,str):raise ValueError("timezone-aware as_of required")
  d=datetime.fromisoformat(v.replace("Z","+00:00"))
  if d.tzinfo is None or d.utcoffset() is None:raise ValueError("timezone-aware as_of required")
- return d.astimezone(timezone.utc).isoformat().replace("+00:00","Z")
+ return d.astimezone(timezone.utc).isoformat()
 def _hash(v):
  return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 def run_operational_review_cycle(*,perception,as_of,artifacts,order_intent_directory=None,instrument=None,operating_mode="SHADOW",decision_context=None,historical_context=None,opportunity_context=None,portfolio_context=None,knowledge_context=None,operator_objectives=None,invoke_model=False,model=None,endpoint="http://127.0.0.1:11434/api/generate",timeout_seconds=120):
