@@ -16,7 +16,7 @@ from typing import Any
 from .order_intent_store import OrderIntentEventStore
 
 SCHEMA = "paper-execution-engine/0.1.0"
-_EVENT_TYPES = {"ORDER_ACCEPTED", "ENTRY_FILL", "NO_FILL", "EXPIRED", "REJECTED"}
+_EVENT_TYPES = {"ORDER_ACCEPTED", "ENTRY_FILL", "EXIT_FILL", "NO_FILL", "EXPIRED", "REJECTED"}
 _FINAL_BAR_EVENTS = {"ENTRY_FILL", "NO_FILL", "EXPIRED", "REJECTED"}
 
 
@@ -293,10 +293,123 @@ class PaperExecutionEngine:
         self.journal = PaperExecutionJournal(journal_path)
         self.policy = policy or PaperExecutionPolicy()
 
+    def _process_protective_exits(self, bar: dict[str, Any], fingerprint: str) -> tuple[list[dict[str, Any]], Decimal]:
+        """Close paper positions against a later bar; ambiguous dual touches fail closed."""
+        projection = self.order_store.reconcile(as_of=bar["open_time"], instrument=bar["instrument"])
+        opened, high, low = (Decimal(bar[key]) for key in ("open", "high", "low"))
+        capacity = Decimal(bar["available_quantity"])
+        results: list[dict[str, Any]] = []
+        for item in projection.get("intents", []):
+            if item.get("status") not in {"PAPER_PARTIAL", "PAPER_FILLED"}:
+                continue
+            intent_id, intent = item["intent_id"], item["snapshot"]
+            events = self.journal.events_for(intent_id)
+            accepted = [e for e in events if e["event_type"] == "ORDER_ACCEPTED"]
+            if (len(accepted) != 1 or accepted[0]["payload"].get("instrument") != bar["instrument"]
+                    or accepted[0]["payload"].get("model_version") != SCHEMA
+                    or accepted[0]["payload"].get("policy_hash") != self.policy.policy_hash):
+                raise PaperExecutionError("protective exit lacks matching durable acceptance and cost policy")
+            for existing in events:
+                if existing["bar_id"] == bar["bar_id"] and existing["payload"].get("bar_fingerprint") != fingerprint:
+                    raise PaperExecutionError("bar_id reused with different OHLC/liquidity content")
+            recovered_exit = next((e for e in events if e["bar_id"] == bar["bar_id"] and e["event_type"] == "EXIT_FILL"), None)
+            if recovered_exit is not None:
+                entry_total = sum((_decimal(e["payload"].get("quantity"), "entry quantity", minimum=Decimal("0"))
+                                   for e in events if e["event_type"] == "ENTRY_FILL"), Decimal("0"))
+                exit_total = sum((_decimal(e["payload"].get("quantity"), "exit quantity", minimum=Decimal("0"))
+                                  for e in events if e["event_type"] == "EXIT_FILL"), Decimal("0"))
+                current = self.order_store.get(intent_id)
+                if (entry_total > 0 and entry_total == exit_total and current is not None
+                        and current["status"] == "PAPER_FILLED"
+                        and not any(_instant(e["event_at"], "order lifecycle event") > _instant(bar["close_time"], "bar close")
+                                    for e in current["events"])):
+                    self.order_store.transition(intent_id, to_status="PAPER_CLOSED", at=recovered_exit["event_at"],
+                        reason="Recovered durable protective exit after interrupted lifecycle update",
+                        expected_version=current["version"],
+                        reference={"recovered_from_journal": True, "exit_event_id": recovered_exit["event_id"]})
+                continue
+            entries = [e for e in events if e["event_type"] == "ENTRY_FILL"
+                       and _instant(e["event_at"], "entry event time") <= _instant(bar["open_time"], "bar open")]
+            exits = [e for e in events if e["event_type"] == "EXIT_FILL"
+                     and _instant(e["event_at"], "exit event time") <= _instant(bar["open_time"], "bar open")]
+            entry_quantity = sum((_decimal(e["payload"]["quantity"], "entry quantity", minimum=Decimal("0")) for e in entries), Decimal("0"))
+            exit_quantity = sum((_decimal(e["payload"]["quantity"], "exit quantity", minimum=Decimal("0")) for e in exits), Decimal("0"))
+            remaining = entry_quantity - exit_quantity
+            if remaining <= 0 or not entries:
+                continue
+            metadata = intent.get("metadata") if isinstance(intent.get("metadata"), dict) else {}
+            protective_stop = metadata.get("protective_stop_price")
+            stop = _decimal(protective_stop, "protective stop", minimum=Decimal("0")) if protective_stop is not None else None
+            target = _decimal(intent["target_price"], "protective target", minimum=Decimal("0")) if intent.get("target_price") is not None else None
+            side = intent["side"]
+            average_entry = sum((_decimal(e["payload"]["execution_price"], "entry execution", minimum=Decimal("0")) *
+                                 _decimal(e["payload"]["quantity"], "entry quantity", minimum=Decimal("0")) for e in entries), Decimal("0")) / entry_quantity
+            if ((stop is not None and ((side == "BUY" and stop >= average_entry) or (side == "SELL" and stop <= average_entry)))
+                    or (target is not None and ((side == "BUY" and target <= average_entry) or (side == "SELL" and target >= average_entry)))):
+                raise PaperExecutionError("protective stop or target is not on the protective side of the entry")
+            stop_hit = target_hit = False
+            reason = None
+            if side == "BUY":
+                if stop is not None and opened <= stop: stop_hit, reason = True, "STOP_GAP"
+                elif target is not None and opened >= target: target_hit, reason = True, "TARGET_GAP"
+                else:
+                    stop_hit = stop is not None and low <= stop
+                    target_hit = target is not None and high >= target
+            elif side == "SELL":
+                if stop is not None and opened >= stop: stop_hit, reason = True, "STOP_GAP"
+                elif target is not None and opened <= target: target_hit, reason = True, "TARGET_GAP"
+                else:
+                    stop_hit = stop is not None and high >= stop
+                    target_hit = target is not None and low <= target
+            if stop_hit and target_hit:
+                results.append({"intent_id": intent_id, "status": "DEFERRED", "reason": "STOP_TARGET_INTRABAR_PATH_UNKNOWN"})
+                continue
+            if not stop_hit and not target_hit:
+                continue
+            if stop_hit:
+                reference = opened if reason == "STOP_GAP" else stop
+                reason = reason or "STOP_TOUCHED"
+            else:
+                reference = opened if reason == "TARGET_GAP" else target
+                reason = reason or "TARGET_TOUCHED"
+            quantity = min(remaining, capacity)
+            if quantity <= 0:
+                results.append({"intent_id": intent_id, "status": "DEFERRED", "reason": "BAR_LIQUIDITY_CAPACITY_EXHAUSTED"})
+                continue
+            exit_side = "SELL" if side == "BUY" else "BUY"
+            costs = _price_and_costs(reference, side=exit_side, quantity=quantity, policy=self.policy)
+            avg_entry = average_entry
+            entry_costs = sum((sum((_decimal(e["payload"].get(k, "0"), "entry cost", minimum=Decimal("0")) for k in ("spread_cost", "slippage_cost", "commission"))) *
+                                   _decimal(e["payload"]["quantity"], "entry quantity", minimum=Decimal("0")) / entry_quantity for e in entries), Decimal("0"))
+            gross = (Decimal(costs["execution_price"]) - avg_entry) * (Decimal("1") if side == "BUY" else Decimal("-1")) * quantity
+            exit_cost = sum((_decimal(costs[k], "exit cost", minimum=Decimal("0")) for k in ("spread_cost", "slippage_cost", "commission")), Decimal("0"))
+            allocated_entry_cost = entry_costs * quantity / entry_quantity
+            payload = {"bar_fingerprint": fingerprint, "instrument": bar["instrument"], "side": side,
+                       "reason": reason, "stop_price": str(stop) if stop is not None else None,
+                       "target_price": str(target) if target is not None else None,
+                       "policy_hash": self.policy.policy_hash, "liquidity_source": bar["available_quantity_source"],
+                       **costs, "quantity": str(quantity), "remaining_position_quantity": str(remaining - quantity),
+                       "average_entry_price": str(avg_entry), "gross_pnl": str(gross),
+                       "allocated_entry_cost": str(allocated_entry_cost), "exit_cost": str(exit_cost),
+                       "net_realized_pnl": str(gross - allocated_entry_cost - exit_cost)}
+            self.journal.append(intent_id=intent_id, bar_id=bar["bar_id"], event_type="EXIT_FILL",
+                                event_at=bar["close_time"], payload=payload)
+            capacity -= quantity
+            if remaining == quantity and item["status"] == "PAPER_FILLED":
+                self.order_store.transition(intent_id, to_status="PAPER_CLOSED", at=bar["close_time"],
+                    reason="Paper position fully closed by protective exit", expected_version=item["version"],
+                    reference={"exit_event_id": intent_id + "-paper-" + str(len(events) + 1).zfill(8), "reason": reason})
+            results.append({"intent_id": intent_id, **payload, "status": "PAPER_CLOSED" if remaining == quantity else "POSITION_OPEN"})
+        return results, Decimal(bar["available_quantity"]) - capacity
+
     def process_bar(self, raw_bar: dict[str, Any]) -> dict[str, Any]:
         bar = _normalize_bar(raw_bar)
         opened, closed = _instant(bar["open_time"], "open_time"), _instant(bar["close_time"], "close_time")
         fingerprint = _hash({key: value for key, value in bar.items() if key != "bar_id"})
+        for event in self.journal.events_for_bar(bar["bar_id"]):
+            if event["payload"].get("bar_fingerprint") != fingerprint:
+                raise PaperExecutionError("bar_id reused with different OHLC/liquidity content")
+        exit_rows, exit_quantity = self._process_protective_exits(bar, fingerprint)
         # Project the queue at bar OPEN; orders queued later cannot use earlier high/low.
         projection = self.order_store.reconcile(as_of=bar["open_time"], instrument=bar["instrument"])
         intents = sorted(
@@ -308,7 +421,7 @@ class PaperExecutionEngine:
             if event["payload"].get("bar_fingerprint") != fingerprint:
                 raise PaperExecutionError("bar_id reused with different OHLC/liquidity content")
         used = sum((_decimal(event["payload"].get("quantity"), "journal fill quantity", minimum=Decimal("0"))
-                    for event in bar_events if event["event_type"] == "ENTRY_FILL"), Decimal("0"))
+                    for event in bar_events if event["event_type"] in {"ENTRY_FILL", "EXIT_FILL"}), Decimal("0"))
         available = Decimal(bar["available_quantity"])
         if used > available:
             raise PaperExecutionError("existing journal fills exceed the bar's explicit liquidity capacity")
@@ -478,14 +591,14 @@ class PaperExecutionEngine:
 
         used_total = Decimal(bar["available_quantity"]) - capacity
         return {
-            "schema_version": SCHEMA, "status": "PROCESSED" if outcomes else "NO_ELIGIBLE_ORDERS",
+            "schema_version": SCHEMA, "status": "PROCESSED" if outcomes or exit_rows else "NO_ELIGIBLE_ORDERS",
             "instrument": bar["instrument"], "timeframe": bar["timeframe"], "bar_id": bar["bar_id"],
             "open_time": bar["open_time"], "close_time": bar["close_time"],
             "queue_as_of": bar["open_time"], "eligible_order_count": len(intents),
-            "accepted_count": accepted, "fill_count": len(fill_rows), "expired_count": expired,
+            "accepted_count": accepted, "fill_count": len(fill_rows), "exit_fill_count": sum(1 for item in exit_rows if item.get("execution_price") is not None), "expired_count": expired,
             "rejected_count": rejected, "idempotent_skip_count": skipped,
             "available_quantity": bar["available_quantity"], "filled_quantity": str(used_total),
-            "remaining_quantity_capacity": str(capacity), "fills": fill_rows, "outcomes": outcomes,
+            "remaining_quantity_capacity": str(capacity), "fills": fill_rows, "exit_fills": exit_rows, "outcomes": outcomes,
             "policy_hash": self.policy.policy_hash, "journal_status": "APPEND_ONLY_HASH_CHAIN",
             "execution_authorized": False, "broker_submission_allowed": False, "live_trading_enabled": False,
             "limitations": [
@@ -493,7 +606,8 @@ class PaperExecutionEngine:
                 "OHLC prices are treated as midpoint prices; spread is a fixed price-unit input.",
                 "Available quantity must be explicit and is not inferred from tick volume.",
                 "OHLC cannot reveal intrabar path; ambiguous stop-limit fills are not simulated.",
-                "Only entry fills are modelled; protective exits, partial exits and realized PnL are not yet simulated.",
+                "Protective stop/target exits are simulated only when explicit stop-loss metadata or target_price exists; ambiguous dual touches are deferred.",
+                "Realized PnL is recorded in quote-price units; contract multipliers, account-currency conversion and margin are not applied here.",
                 "No sizing, risk approval or broker submission is performed.",
             ],
         }

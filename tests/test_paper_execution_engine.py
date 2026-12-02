@@ -7,12 +7,12 @@ from market_intelligence.paper_execution_engine import PaperExecutionEngine, Pap
 
 def queued_order(tmp_path, *, order_type="MARKET_REVIEW", quantity="1", side="BUY",
                  limit_price=None, stop_price=None, created_at="2026-12-01T09:00:00Z",
-                 queued_at="2026-12-01T09:02:00Z", expiry=None, intent_id="paper-1"):
+                 queued_at="2026-12-01T09:02:00Z", expiry=None, intent_id="paper-1", target_price=None, metadata=None):
     store = OrderIntentEventStore(tmp_path / "orders.sqlite")
     intent = create_intent(intent_id=intent_id, instrument="XAUUSD", side=side,
         created_at=created_at, decision_id="decision-1", scenario_id="scenario-1",
         order_type=order_type, quantity=quantity, limit_price=limit_price,
-        stop_price=stop_price, expiry=expiry)
+        stop_price=stop_price, target_price=target_price, expiry=expiry, metadata=metadata)
     store.initialize(intent)
     current = store.transition(intent_id, to_status="REVIEWED", at="2026-12-01T09:01:00Z",
         reason="operator reviewed", expected_version=1)
@@ -59,6 +59,60 @@ def test_partial_fill_completes_across_bars_without_overfilling(tmp_path):
     fills=[e for e in PaperExecutionJournal(tmp_path/"execution.sqlite").events_for("paper-1")
         if e["event_type"]=="ENTRY_FILL"]
     assert sum(Decimal(e["payload"]["quantity"]) for e in fills)==Decimal("1")
+
+def test_protective_target_closes_position_and_records_net_pnl(tmp_path):
+    store=queued_order(tmp_path, target_price="101", metadata={"protective_stop_price":"99"})
+    sim=engine(tmp_path,store)
+    sim.process_bar(bar())
+    result=sim.process_bar(bar(open_time="2026-12-01T10:15:00Z",close_time="2026-12-01T10:30:00Z",
+        opened="100.5",low="100",high="102",close="101.5",bar_id="bar-2"))
+    assert len(result["exit_fills"]) == 1
+    exit_fill=result["exit_fills"][0]
+    assert exit_fill["reason"] == "TARGET_TOUCHED"
+    assert Decimal(exit_fill["net_realized_pnl"]) == Decimal("1")
+    assert store.get("paper-1")["status"] == "PAPER_CLOSED"
+    events=PaperExecutionJournal(tmp_path/"execution.sqlite").events_for("paper-1")
+    assert [event["event_type"] for event in events].count("EXIT_FILL") == 1
+
+def test_stop_and_target_same_bar_defer_exit_for_unknown_intrabar_path(tmp_path):
+    store=queued_order(tmp_path, target_price="101", metadata={"protective_stop_price":"99"})
+    sim=engine(tmp_path,store)
+    sim.process_bar(bar())
+    result=sim.process_bar(bar(open_time="2026-12-01T10:15:00Z",close_time="2026-12-01T10:30:00Z",
+        opened="100",low="98",high="102",close="100",bar_id="bar-2"))
+    assert result["exit_fills"][0]["reason"] == "STOP_TARGET_INTRABAR_PATH_UNKNOWN"
+    assert store.get("paper-1")["status"] == "PAPER_FILLED"
+
+def test_target_exit_partially_closes_position_across_bars(tmp_path):
+    store=queued_order(tmp_path, quantity="1", target_price="101")
+    sim=engine(tmp_path,store)
+    sim.process_bar(bar())
+    first=sim.process_bar(bar(open_time="2026-12-01T10:15:00Z",close_time="2026-12-01T10:30:00Z",
+        opened="100.5",low="100",high="102",close="101.5",capacity="0.4",bar_id="bar-2"))
+    assert Decimal(first["exit_fills"][0]["quantity"]) == Decimal("0.4")
+    assert store.get("paper-1")["status"] == "PAPER_FILLED"
+    second=sim.process_bar(bar(open_time="2026-12-01T10:30:00Z",close_time="2026-12-01T10:45:00Z",
+        opened="101.2",low="101",high="101.4",close="101.1",capacity="0.6",bar_id="bar-3"))
+    assert Decimal(second["exit_fills"][0]["quantity"]) == Decimal("0.6")
+    assert store.get("paper-1")["status"] == "PAPER_CLOSED"
+
+def test_exit_journal_recovers_interrupted_closed_transition(tmp_path):
+    store=queued_order(tmp_path, target_price="101")
+    sim=engine(tmp_path,store)
+    sim.process_bar(bar())
+    exit_bar=bar(open_time="2026-12-01T10:15:00Z",close_time="2026-12-01T10:30:00Z",
+        opened="100.5",low="100",high="102",close="101.5",bar_id="bar-2")
+    original=store.transition
+    def interrupt(intent_id, *, to_status, **kwargs):
+        if to_status == "PAPER_CLOSED": raise RuntimeError("simulated crash after exit append")
+        return original(intent_id,to_status=to_status,**kwargs)
+    store.transition=interrupt
+    with pytest.raises(RuntimeError): sim.process_bar(exit_bar)
+    store.transition=original
+    sim.process_bar(exit_bar)
+    events=PaperExecutionJournal(tmp_path/"execution.sqlite").events_for("paper-1")
+    assert sum(event["event_type"] == "EXIT_FILL" for event in events) == 1
+    assert store.get("paper-1")["status"] == "PAPER_CLOSED"
 
 def test_limit_order_gap_and_touch_logic(tmp_path):
     store=queued_order(tmp_path,order_type="LIMIT_REVIEW",limit_price="99.5")

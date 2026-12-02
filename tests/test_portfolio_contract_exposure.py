@@ -45,13 +45,13 @@ def position_snapshot(rows, *, observed_at=AS_OF):
     }
 
 
-def queued_intent(tmp_path, *, quantity="2"):
+def queued_intent(tmp_path, *, quantity="2", target_price=None):
     db = tmp_path / "orders.sqlite"
     store = OrderIntentEventStore(db)
     intent = create_intent(
         intent_id="paper-eurusd-1", instrument="EURUSD", side="BUY",
         created_at="2026-12-02T09:00:00Z", decision_id="decision-1",
-        scenario_id="scenario-1", order_type="MARKET_REVIEW", quantity=quantity,
+        scenario_id="scenario-1", order_type="MARKET_REVIEW", quantity=quantity, target_price=target_price,
     )
     store.initialize(intent)
     reviewed = store.transition("paper-eurusd-1", to_status="REVIEWED",
@@ -220,6 +220,39 @@ def test_paper_closed_state_without_exit_reconciliation_blocks(tmp_path):
     )
     assert result["status"] == "BLOCKED"
     assert any("PAPER_CLOSED_POSITION_EXIT_NOT_RECONCILED" in x for x in result["reason_codes"])
+
+
+def test_paper_closed_position_with_exit_journal_reconciles_to_zero_exposure(tmp_path):
+    orders_db, store = queued_intent(tmp_path, quantity="1", target_price="1.101")
+    journal_path = tmp_path / "paper-execution.sqlite"
+    sim = PaperExecutionEngine(order_store=store, journal_path=journal_path, policy=PaperExecutionPolicy())
+    sim.process_bar({
+        "instrument": "EURUSD", "timeframe": "M15", "source": "fixture",
+        "available_quantity_source": "explicit-depth-fixture", "bar_id": "eurusd-open-1",
+        "open_time": "2026-12-02T10:00:00Z", "close_time": AS_OF,
+        "open": "1.1", "high": "1.101", "low": "1.099", "close": "1.1005",
+        "available_quantity": "1",
+    })
+    sim.process_bar({
+        "instrument": "EURUSD", "timeframe": "M15", "source": "fixture",
+        "available_quantity_source": "explicit-depth-fixture", "bar_id": "eurusd-exit-1",
+        "open_time": AS_OF, "close_time": "2026-12-02T10:30:00Z",
+        "open": "1.1005", "high": "1.102", "low": "1.1", "close": "1.1015",
+        "available_quantity": "1",
+    })
+    inputs = forex_inputs()
+    for evidence in (inputs["instrument_specs"]["EURUSD"], inputs["marks"]["EURUSD"], inputs["fx_snapshots"][0]):
+        evidence["observed_at"] = "2026-12-02T10:31:00Z"
+    result = build_portfolio_contract_exposure(
+        as_of="2026-12-02T10:31:00Z", account_currency="USD",
+        instrument_specs=inputs["instrument_specs"], marks=inputs["marks"], fx_snapshots=inputs["fx_snapshots"],
+        order_intent_store_path=orders_db, paper_execution_journal_path=journal_path,
+        open_positions_verified_absent=True, broker_pending_orders_verified_absent=True,
+    )
+    assert result["status"] == "PASS_FOR_REVIEW"
+    assert result["filled_paper_order_count"] == 0
+    assert all(Decimal(item["open_net"]) == 0 for item in result["native_exposure_by_currency"].values())
+    assert store.get("paper-eurusd-1")["status"] == "PAPER_CLOSED"
 
 
 def test_broker_pending_order_is_included_in_currency_exposure():

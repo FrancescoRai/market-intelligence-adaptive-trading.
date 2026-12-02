@@ -340,16 +340,14 @@ def build_portfolio_contract_exposure(
                         intent_id = item.get("intent_id")
                         state = item.get("status")
                         symbol = str(intent.get("instrument") or "").strip().upper()
-                        if state == "PAPER_CLOSED":
-                            issues.append("PAPER_CLOSED_POSITION_EXIT_NOT_RECONCILED:" + str(intent_id))
-                            continue
-                        if state not in _PAPER_ACTIVE | _PAPER_FILL_STATES:
+                        if state not in _PAPER_ACTIVE | _PAPER_FILL_STATES | {"PAPER_CLOSED"}:
                             continue
                         events = journal.events_for(intent_id) if journal is not None else []
                         cutoff_events = [event for event in events
                                          if _instant(event["event_at"], "paper event timestamp") <= cutoff]
                         accepted_events = [event for event in cutoff_events if event["event_type"] == "ORDER_ACCEPTED"]
                         fills = [event for event in cutoff_events if event["event_type"] == "ENTRY_FILL"]
+                        exits = [event for event in cutoff_events if event["event_type"] == "EXIT_FILL"]
                         requested = _decimal(intent.get("quantity"), "intent.quantity", positive=True)
                         intent_side = intent.get("side")
                         if intent_side not in {"BUY", "SELL"}:
@@ -416,6 +414,43 @@ def build_portfolio_contract_exposure(
                         if filled > requested:
                             issues.append("PAPER_FILLED_QUANTITY_EXCEEDS_INTENT:" + str(intent_id))
                             continue
+                        exited = Decimal("0")
+                        exit_invalid = False
+                        for exit_event in exits:
+                            payload = exit_event["payload"]
+                            quantity = _decimal(payload.get("quantity"), "paper exit quantity", positive=True)
+                            if payload.get("instrument") != symbol or payload.get("side") != intent_side:
+                                issues.append("PAPER_EXIT_INSTRUMENT_OR_SIDE_MISMATCH:" + str(intent_id))
+                                exit_invalid = True
+                                break
+                            if (not re.fullmatch(r"[0-9a-f]{64}", str(payload.get("policy_hash", "")))
+                                    or not re.fullmatch(r"[0-9a-f]{64}", str(payload.get("bar_fingerprint", "")))
+                                    or not isinstance(payload.get("liquidity_source"), str)
+                                    or not payload["liquidity_source"].strip()
+                                    or payload.get("reason") not in {"STOP_GAP", "STOP_TOUCHED", "TARGET_GAP", "TARGET_TOUCHED"}):
+                                issues.append("PAPER_EXIT_PROVENANCE_INVALID:" + str(intent_id))
+                                exit_invalid = True
+                                break
+                            for name in ("execution_price", "gross_pnl", "allocated_entry_cost", "exit_cost", "net_realized_pnl"):
+                                _decimal(payload.get(name), "paper exit " + name, positive=name == "execution_price", nonnegative=name in {"allocated_entry_cost", "exit_cost"})
+                            exited += quantity
+                            if exited > filled:
+                                issues.append("PAPER_EXIT_QUANTITY_EXCEEDS_ENTRY_FILLS:" + str(intent_id))
+                                exit_invalid = True
+                                break
+                            if _decimal(payload.get("remaining_position_quantity"), "paper exit remaining", nonnegative=True) != filled - exited:
+                                issues.append("PAPER_EXIT_REMAINING_QUANTITY_MISMATCH:" + str(intent_id))
+                                exit_invalid = True
+                                break
+                        if exit_invalid:
+                            continue
+                        open_filled = filled - exited
+                        if state == "PAPER_CLOSED" and (open_filled != 0 or filled == 0):
+                            issues.append("PAPER_CLOSED_POSITION_EXIT_NOT_RECONCILED:" + str(intent_id))
+                            continue
+                        if state != "PAPER_CLOSED" and open_filled == 0 and filled > 0:
+                            issues.append("PAPER_OPEN_STATE_WITHOUT_REMAINING_POSITION:" + str(intent_id))
+                            continue
                         if state in {"PAPER_QUEUED", "PAPER_OPEN"} and filled != 0:
                             issues.append("PAPER_ORDER_STATE_FILL_MISMATCH:" + str(intent_id))
                             continue
@@ -425,18 +460,18 @@ def build_portfolio_contract_exposure(
                         if state == "PAPER_FILLED" and filled != requested:
                             issues.append("PAPER_FILLED_QUANTITY_MISMATCH:" + str(intent_id))
                             continue
-                        if filled > 0 and state in _PAPER_FILL_STATES:
+                        if open_filled > 0 and state in _PAPER_FILL_STATES:
                             spec, mark = specs.get(symbol), normalized_marks.get(symbol)
                             if spec is None or mark is None:
                                 issues.append("PAPER_POSITION_SPEC_OR_MARK_MISSING:" + symbol)
                                 continue
                             side = "BUY" if intent.get("side") == "BUY" else "SELL"
-                            components = _components(spec, side=side, quantity=filled, price=mark["price"])
+                            components = _components(spec, side=side, quantity=open_filled, price=mark["price"])
                             _add(open_net, open_gross, components)
                             filled_order_count += 1
                             records.append({
                                 "position_id": "paper-fill:" + str(intent_id), "instrument": symbol,
-                                "side": side, "quantity": str(filled), "mark_price": str(mark["price"]),
+                                "side": side, "quantity": str(open_filled), "mark_price": str(mark["price"]),
                                 "source": "PAPER_EXECUTION_JOURNAL", "snapshot_id": fills[-1]["event_hash"] if fills else None,
                                 "mark_snapshot_id": mark["snapshot_id"], "contract_spec_snapshot_id": spec["snapshot_id"],
                                 "kind": "PAPER_FILLED_POSITION",

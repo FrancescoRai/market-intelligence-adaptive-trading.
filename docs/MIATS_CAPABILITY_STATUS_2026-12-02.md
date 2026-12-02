@@ -57,3 +57,6 @@ No defensible single completion percentage is assigned. The architecture lacks w
 ## Next coherent block
 
 Complete the paper position lifecycle around the existing entry journal: reconcile entry fills into positions exactly once; model stop/target and operator exits with explicit OHLC ambiguity rules; persist exit fills and costs append-only; calculate PnL only when currency conversion inputs are verified; then feed positions to normalized exposure and performance reports. Keep the integrated release gate blocked until targeted and full-suite regressions are resolved or explicitly classified.
+
+## Aggiornamento paper exit lifecycle — 2 dicembre 2026
+HEAD base locale verificato: `6c5472f588cd241f9f0ed2c3740f16ba97a240c7`. Aggiunte uscite protettive hash-chained, partial exits, net realized PnL nativo, recovery della transizione di chiusura, e sottrazione exit quantity da portfolio paper exposure. Test focalizzati Windows: 38 PASS; full suite 1582 PASS, 111 FAIL, 4 ERROR. Stato della capability paper position/exits: **TESTED** per i contratti mirati, non OPERATIONAL; manca validazione replay realistica, PnL con moltiplicatori FX e collegamento ai report performance. No broker/live.

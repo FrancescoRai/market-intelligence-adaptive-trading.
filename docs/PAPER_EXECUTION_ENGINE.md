@@ -11,8 +11,11 @@ Il motore simula localmente i fill di ingresso degli Order Intent persistiti nel
 3. Applica un modello esplicito per MARKET_REVIEW, LIMIT_REVIEW, STOP_REVIEW e STOP_LIMIT_REVIEW.
 4. Applica spread fisso in unità di prezzo, slippage in basis point sul prezzo di riferimento e commissione per unità.
 5. Limita la quantità eseguita alla liquidità esplicita fornita nella barra. Non usa tick_volume come proxy di quantità eseguibile.
-6. Registra accettazione, fill, no-fill, scadenza e rifiuto in un journal SQLite append-only con versionamento e hash chain.
+6. Registra accettazione, fill d'ingresso, fill d'uscita, no-fill, scadenza e rifiuto in un journal SQLite append-only con versionamento e hash chain.
 7. Registra prima il fill in modo durevole e poi aggiorna il lifecycle ordini. Se il processo si interrompe tra le due operazioni, il replay dello stesso evento riallinea il lifecycle senza creare un secondo fill.
+8. Dalla barra successiva all'ingresso, controlla `metadata.protective_stop_price` e `target_price`; i due campi hanno semantiche distinte dai prezzi trigger dell'ordine.
+9. Un gap oltre stop/target usa l'apertura; un solo livello toccato usa quel livello. Se stop e target sono entrambi toccati nella stessa barra senza gap iniziale risolutivo, l'uscita viene differita perché il percorso intrabar è ignoto.
+10. Le uscite parziali rispettano la capacità esplicita residua della barra. Il journal registra quantità residua, costi allocati e PnL realizzato in unità di prezzo quota; la posizione passa a `PAPER_CLOSED` solo quando tutti i fill d'ingresso risultano chiusi.
 
 ## Contratto input barra
 
@@ -41,14 +44,15 @@ miat-paper-execution verify --journal-db .\data\paper_execution.sqlite --intent-
 ## Limiti deliberati
 
 - PAPER_FILLED significa che il simulatore ha completato la quantità dell'intent, non che un broker abbia eseguito l'ordine.
-- Sono modellati solo i fill d'ingresso. Gestione delle posizioni aperte, stop-loss/target, uscite parziali, PnL, conversione valuta dei costi e margin impact non sono ancora collegati a questo motore.
+- Le uscite protettive sono disponibili solo con `metadata.protective_stop_price` e/o `target_price` espliciti. Un `stop_price` dell'intent resta il trigger d'ingresso e non viene interpretato come stop-loss.
+- Il PnL registrato è in unità di prezzo quota con costi d'ingresso/uscita allocati; non applica contract size, tick value, conversione in account currency o margin impact.
 - Il modello OHLC non ricostruisce il percorso intrabar; i casi stop-limit ambigui vengono esclusi.
 - Non sono implementati sizing, risk approval, MT5, invio ordini o live trading.
 - Le suite sono state scritte ma non eseguite nel runtime Windows dell'utente.
 
 ## Verifiche previste
 
-Test su idempotenza, replay parziale, gap limit/stop, stop-limit ambiguo, cutoff causale, scadenza, liquidità esplicita, hash-chain, recovery dopo interruzione e manipolazione del journal.
+Test su idempotenza, replay parziale d'ingresso/uscita, gap limit/stop/target, stop-limit e stop-target ambigui, cutoff causale, scadenza, liquidità esplicita, hash-chain, recovery dopo interruzione e manipolazione del journal.
 
 
 ## Recovery dei confini di scrittura
@@ -57,5 +61,6 @@ Il simulatore recupera tre punti di interruzione:
 1. journal ORDER_ACCEPTED scritto, Order Intent ancora PAPER_QUEUED: il retry riusa l'evento e completa PAPER_OPEN;
 2. PAPER_OPEN persistito, ENTRY_FILL non ancora scritto: il retry riprende dalla versione già committata;
 3. ENTRY_FILL scritto, lifecycle PAPER_FILLED/PAPER_PARTIAL non ancora aggiornato: il retry riconcilia la quantità dal journal e non duplica il fill.
+4. EXIT_FILL scritto, lifecycle PAPER_CLOSED non ancora aggiornato: il retry riconcilia le quantità cumulative e completa la transizione senza duplicare l'uscita.
 
 L'evento di accettazione conserva il suo timestamp originale anche quando il recovery viene eseguito alla barra successiva. Un replay che rileva un evento lifecycle futuro o una policy costi diversa rispetto all'accettazione originale viene bloccato.

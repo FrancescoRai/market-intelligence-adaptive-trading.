@@ -4300,3 +4300,8 @@ Nel checkout locale è stata riparata sintassi corrotta in 11 file Python e corr
 Follow-up stabilità: `CandidateStore` ora chiude SQLite; il run lock Windows non legge il byte già locked; è stato aggiunto l'handler CLI provenance mancante. I test candidate/lock/provenance/CLI passano (77). Stato suite dopo queste correzioni: 1577 pass, 111 fail, 4 error.
 
 Prossima tranche tecnica: lifecycle paper end-to-end da ENTRY_FILL a posizione persistita, stop/target e chiusure parziali, exit journal append-only, PnL con FX esplicito e riconciliazione nell'exposure engine. Nessun routing broker o trading live. Risolvere inoltre i regressions emersi nella full suite prima di qualificare MIATS come verificato.
+
+## Paper position lifecycle follow-up
+Il paper engine ora ha uscite protettive `EXIT_FILL`, parziali e totali, PnL nativo con costi allocati, gap rules, defer intrabar ambiguo, recovery exit journal→Order Intent e reconciliation dei fill aperti nel portfolio exposure. Test mirati: 38 PASS; full suite 1582 PASS, 111 FAIL, 4 ERROR.
+
+Ripresa: collegare realized PnL a paper performance/outcome analytics con contract spec/tick value espliciti e FX PIT; aggiungere test recovery exit e short-side/gap/partial coverage; eseguire suite completa e classificare i regressions già noti. Lo stop loss si dichiara solo con `metadata.protective_stop_price`; `stop_price` resta trigger ingresso. Nessun live/broker.

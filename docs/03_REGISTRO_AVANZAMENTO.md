@@ -4830,3 +4830,11 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Corretto il lock Windows per inizializzare il byte lock senza leggere il byte mentre è già bloccato; implementato l'handler `cmd_verify_pipeline_provenance` già registrato dalla CLI.
 - Serializzati i path del report sync in forma POSIX stabile; aggiornati due source-contract test macro non allineati alla chiamata as-of e ai nomi correnti.
 - Test candidate/lock/provenance/CLI: 77 PASS. Full suite aggiornata: 1577 PASS, 111 FAIL, 4 ERROR. Restano gate globali non superati.
+
+## Paper exit lifecycle — protective exits, partial close e exposure reconciliation (2 dicembre 2026)
+- Esteso il journal paper hash-chained con `EXIT_FILL`; il simulatore processa posizioni solo da barre successive ai fill d'ingresso, applica spread/slippage/commissioni e capacità esplicita, supporta chiusure parziali e registra PnL netto nativo (prezzo × quantità, senza contract multiplier/FX).
+- Stop-loss esplicito in `metadata.protective_stop_price`, distinto dal `stop_price` usato come trigger dell'ordine; `target_price` resta il target. Gap eseguito all'apertura; doppio touch intrabar stop/target differito come percorso non identificabile.
+- Transizione a `PAPER_CLOSED` al completamento della chiusura e recupero journal-first dell'interruzione tra `EXIT_FILL` e aggiornamento Order Intent.
+- `portfolio_contract_exposure` sottrae i fill d'uscita dai fill d'ingresso, valida quantità/provenienza e ammette `PAPER_CLOSED` solo se il journal prova chiusura integrale. L'esposizione aperta residua è calcolata sui fill ancora aperti.
+- Test Windows mirati paper execution + portfolio exposure: 37 PASS. Full suite: 1582 passed, 111 failed, 4 errors; nessun test paper/exposure della tranche fallisce.
+- Limiti: niente PnL con contract size/tick value o conversione account currency, nessuna uscita manuale/market, nessuna gestione trailing/modify, e nessun collegamento ancora dai realized outcomes ai report di performance. Nessun broker/live.
