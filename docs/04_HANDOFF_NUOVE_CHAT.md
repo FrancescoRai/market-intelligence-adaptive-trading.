@@ -4353,9 +4353,9 @@ Follow-on P5: manifest cronologico hash-verificato e legato al fingerprint dei s
 
 ## Handoff aggiornato — paper outcomes per decisione (2 dicembre 2026)
 
-HEAD pubblicato: `f2ddd946` su `main`. Runtime linka trade chiusi solo per `decision_id` e `scenario_id` esatti, valida hash del report/valuation, cutoff e strumento, e separa unità native, account currency e R. Riepiloghi per strumento tengono separate le valute e bloccano la media R incompleta. Input opzionale `--paper-valuation-input-json`; risultati sono read-only nel runtime packet persistito/advisory, nessun learning o mutazione di decisione.
+HEAD pubblicato: `b727bcce` su `main`. Runtime linka trade chiusi solo per `decision_id` e `scenario_id` esatti, valida hash del report/valuation, cutoff e strumento, e separa unità native, account currency e R. Riepiloghi per strumento tengono separate le valute e bloccano la media R incompleta. Input opzionale `--paper-valuation-input-json`; risultati sono read-only nel runtime packet persistito/advisory, nessun learning o mutazione di decisione.
 
-Test mirati feedback: **62 PASS**; test PDF/CLI: **77 PASS**; suite completa **1752 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas. Scoring audit ha corretto l'incoerenza: PARTIAL performance credit torna a 25% (1.25 punti), totale attuale **52,90%**. Restano outcome consolidati nella memoria append-only, cicli paper rappresentativi, source-verified specs/costi, dataset storici e PDF (utente ha autorizzato temporaneamente a procedere senza gli 86 PDF). Niente live.
+Test mirati feedback: **62 PASS**; test PDF/retrieval: **9 PASS**; suite completa **1754 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas. Scoring audit ha corretto l'incoerenza: PARTIAL performance credit torna a 25% (1.25 punti), totale attuale **52,90%**. Restano outcome consolidati nella memoria append-only, cicli paper rappresentativi, source-verified specs/costi, dataset storici e PDF (utente ha autorizzato temporaneamente a procedere senza gli 86 PDF). Niente live.
 
 ## Handoff aggiornato — audit manifest PDF (2 dicembre 2026)
 
@@ -4364,3 +4364,5 @@ Test mirati feedback: **62 PASS**; test PDF/CLI: **77 PASS**; suite completa **1
 ## Handoff aggiornato — ingestione batch PDF offline (2 dicembre 2026)
 
 `miat-ingest-pdf-corpus --directory <pdf-folder> --output <index-folder>` ora collega il corpus locale al manifest, ai chunks e alla OCR queue. `pypdf` è un extra installabile con `pip install -e '.[pdf]'`; non è presente in questo ambiente. Test CLI end-to-end usa un reader sintetico; nessun PDF reale importato. Commit `f2ddd946`; suite **1753 PASS**, score invariato **52,90%**.
+
+`miat-search-pdf-corpus <query> --index <index-folder>` cerca direttamente i chunks di quella ingestion, ritornando SHA-256 e pagina e lasciando `review_status=UNREVIEWED`. Commit `b727bcce`; suite **1754 PASS**. Rimane bloccata la verifica di contenuto reale/OCR e revisione fonti.

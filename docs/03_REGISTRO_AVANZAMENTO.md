@@ -4925,3 +4925,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Aggiunto `miat-ingest-pdf-corpus` per collegare directory PDF al pipeline offline manifest/chunks/OCR queue; batch vuoti o con pagine OCR/unreadable vengono segnalati come incompleti con exit code distinto.
 - Test CLI end-to-end con `PdfReader` simulato e verifica successiva del manifest: test PDF mirati **11 PASS**; full suite **1753 PASS, 0 FAIL, 0 ERROR**. Due FutureWarning pandas nelle fixture preflight.
 - Il pacchetto opzionale `pypdf` non è installato e i PDF non sono disponibili; non è stata verificata l’estrazione reale. Gate Knowledge e score restano invariati a **52,90%**.
+
+## Tranche — ricerca citata su chunks PDF ingestiti (2 dicembre 2026)
+
+- Aggiunto `miat-search-pdf-corpus` che usa direttamente `chunks.jsonl` prodotto da `miat-ingest-pdf-corpus`; i risultati riportano SHA-256 e pagine e mantengono lo stato `UNREVIEWED`.
+- Verificato end-to-end su reader sintetico: ingestione → chunk → ricerca → citation. Test mirati PDF/retrieval **9 PASS**; full suite **1754 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas.
+- Nessun avanzamento gate/score: i PDF reali, OCR e revisione delle fonti non sono ancora disponibili; knowledge resta PARTIAL (**52,90%** totale).

@@ -165,6 +165,11 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - Added `miat-ingest-pdf-corpus` as the supported entry point for the existing offline extractor. It produces the manifest, page chunks and explicit OCR queue, and exits nonzero when the batch has gaps.
 - A synthetic PDF reader test covers CLI-to-ingestion-to-audit wiring. Focused PDF tests: **11 passed**; full suite **1753 passed, 0 failed, 0 errors**, two pandas fixture warnings. The optional `pypdf` package and real 86-document corpus are absent; no real extraction is claimed and the knowledge gate remains PARTIAL.
 
+## Follow-on — page-cited search over ingested PDF chunks (2 December 2026)
+
+- Added `miat-search-pdf-corpus` over the exact `chunks.jsonl` output from batch ingestion. Results preserve page range, document hash and `UNREVIEWED` status; lexical matches are not interpreted as reviewed knowledge or signals.
+- Tested the synthetic corpus end-to-end from ingestion through search and citation. Focused PDF/retrieval tests: **9 passed**; full suite **1754 passed, 0 failed, 0 errors**, two pandas fixture warnings. Real PDF/OCR/review remains unverified; weighted progress remains **52.90%**.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

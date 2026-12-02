@@ -7,4 +7,5 @@
 - Outputs: manifest.json, chunks.jsonl, ocr_queue.jsonl.
 - Install the optional PDF dependency with `pip install -e '.[pdf]'` when the corpus is available.
 - Ingest with `miat-ingest-pdf-corpus --directory <pdf-folder> --output <index-folder>`; audit with `miat pdf-corpus-audit --manifest <index-folder>/manifest.json --expected-documents 86`.
+- Search the generated page-grounded chunks with `miat-search-pdf-corpus <query> --index <index-folder>`; result citations include document SHA-256 and page range, and retain `UNREVIEWED` status.
 - Ingestion returns a nonzero status when no documents are found or any file needs OCR/unreadable extraction. `pypdf` and the real PDF corpus are not available in the current environment; the end-to-end CLI path is verified with a mocked synthetic PDF reader only.
