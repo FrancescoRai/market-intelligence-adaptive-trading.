@@ -553,3 +553,5 @@ Queste capacità sono in sviluppo e hanno test contrattuali scritti ma non
 eseguiti. La correlazione usa soltanto serie esplicite fornite dal chiamante;
 non è ancora un feed multi-asset autonomo. La selezione resta review-only.
 Nessuna execution, broker order o live trading è abilitata.
+
+- A406: il journal ordini lega ora anche l'identificativo della riga DB allo snapshot e alla sequenza eventi; mismatch dell'identità persistita viene segnalato come INVALID. Test authored NOT RUN.

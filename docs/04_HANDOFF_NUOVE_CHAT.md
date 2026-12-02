@@ -4261,3 +4261,9 @@ HEAD verificato: `b754edc3d7a459c2b4ddcb4a261bf7c17d40f545`.
 
 ## Ripresa immediata
 Non creare altri wrapper isolati. Proseguire integrando le nuove capability con il runtime shadow reale: derivare assessment e return observations dai packet canonici, conservare provenance/time alignment, alimentare portfolio risk con contract/currency normalized exposure e pending intents, e completare paper fill simulation/reconciliation. Prima di dichiarare il sistema oltre il 50% reale, definire acceptance gates per i dieci domini architetturali e verificarli su Windows con pytest e replay.
+
+
+## Handoff A406 — Order Journal Identity Binding
+HEAD corrente: `38c615750e16d54de3b8b0135565c72b482cc977`.
+L'Order Intent Event Store ora verifica anche l'identità della riga DB contro snapshot ed event ID; una modifica isolata alla colonna intent_id rende la proiezione INVALID. Test aggiunto, NOT RUN.
+Riprendere dal multi-asset integration, durable order-intent journal e Decision-to-Order coordinator. Priorità: wiring delle serie PIT direttamente dal runtime shadow; completamento portfolio exposure con currency/contract normalization e pending intent exposure; paper fill simulation/reconciliation controllata. Nessun test/runtime è stato eseguito: prima validazione richiesta su Windows con pytest e replay. No broker submission/live.

@@ -4768,3 +4768,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 3. Collegare decision lifecycle, forecast outcome e decision memory alla revisione/invalidazione delle opportunità.
 4. Implementare simulazione paper end-to-end con fill model esplicito, costi, partial fills, rejection e recovery; nessun broker live.
 5. Validare in locale installazione CLI, migrazioni SQLite, test e replay causali prima di dichiarare avanzamento percentuale verificato.
+
+
+## A406 — Order Journal Identity Binding
+- Rafforzato `order_intent_store.py`: la proiezione verifica che la chiave intent_id della riga SQLite coincida con l'identità nello snapshot e nell'event ID, oltre a sequence/version/status/hash.
+- Aggiunta regressione per manipolazione della colonna intent_id; test authored NOT RUN.
+- Commit: `38c615750e16d54de3b8b0135565c72b482cc977`.
+- HEAD: `38c615750e16d54de3b8b0135565c72b482cc977`.
