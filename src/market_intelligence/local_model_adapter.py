@@ -1,11 +1,15 @@
 """Opt-in local-only model invocation adapter for Ollama-compatible endpoints."""
 from __future__ import annotations
 import json,urllib.request,urllib.error
+from urllib.parse import urlparse
 from .local_agent_analysis_pipeline import prepare_local_agent_request,validate_local_agent_response
 
 def invoke_local_model(perception,*,model,endpoint="http://127.0.0.1:11434/api/generate",timeout_seconds=120):
  if not isinstance(model,str) or not model.strip():return {"status":"BLOCKED","reason":"MODEL_NAME_REQUIRED","execution_authorized":False}
  req=prepare_local_agent_request(perception)
+ parsed=urlparse(endpoint)
+ if parsed.scheme!="http" or parsed.hostname not in {"localhost","127.0.0.1","::1"} or parsed.username or parsed.password:
+  return {"schema_version":"local-model-invocation/0.1.0","model":model,"status":"BLOCKED","reason":"LOCAL_LOOPBACK_ENDPOINT_REQUIRED","execution_authorized":False,"order_submission_allowed":False}
  body={"model":model,"prompt":req["system_brief"],"stream":False,"format":"json","options":{"temperature":0.2}}
  result={"schema_version":"local-model-invocation/0.1.0","model":model,"status":"BLOCKED","execution_authorized":False,"order_submission_allowed":False}
  try:
