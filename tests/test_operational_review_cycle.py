@@ -21,3 +21,16 @@ def test_equivalent_input_timezone_is_normalized_for_supervisory_brief():
     result = run_operational_review_cycle(**x)
     assert result["as_of"] == "2026-12-02T10:00:00+00:00"
     assert result["systemwide_operational_brief"]["as_of"] == result["as_of"]
+
+def test_integrated_cycle_reads_append_only_order_store(tmp_path):
+    from src.market_intelligence.offline_order_intent import create_intent
+    from src.market_intelligence.order_intent_store import OrderIntentEventStore
+    data = globals()["data"]()
+    store = OrderIntentEventStore(tmp_path / "orders.db")
+    intent = create_intent(intent_id="cycle-order", instrument="EURUSD", side="BUY",
+        created_at="2026-12-02T09:00:00Z", decision_id="d1", scenario_id="s1",
+        order_type="MARKET_REVIEW", quantity=0.1)
+    store.initialize(intent)
+    result = run_operational_review_cycle(**data, order_intent_store_path=str(tmp_path / "orders.db"))
+    assert result["order_intent_book"]["source"] == "APPEND_ONLY_SQLITE_EVENT_STORE"
+    assert result["order_intent_book"]["counts"]["visible"] == 1

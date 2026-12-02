@@ -38,7 +38,7 @@ class OrderIntentEventStore:
    body={"event_id":eid,"intent_id":snapshot.get("intent_id"),"version":v,"status":status,"event_at":at,"reason":reason,"snapshot":snapshot,"prev_hash":prev}
    if v!=version+1 or prev!=previous:raise OrderIntentStoreError("event sequence or hash link invalid")
    if _hash(body)!=event_hash:raise OrderIntentStoreError("event hash mismatch")
-   if snapshot.get("schema_version")!=SCHEMA or snapshot.get("version")!=v or snapshot.get("status")!=status:raise OrderIntentStoreError("snapshot projection mismatch")
+   if snapshot.get("schema_version")!=SCHEMA or snapshot.get("version")!=v or snapshot.get("status")!=status or eid!=str(snapshot.get("intent_id"))+"-evt-"+str(v).zfill(6):raise OrderIntentStoreError("snapshot projection mismatch")
    integrity=validate_intent_snapshot(snapshot,as_of=at)
    if not integrity.get("valid"):raise OrderIntentStoreError("snapshot integrity invalid: "+",".join(integrity.get("errors",[])))
    if events and _time(at)<_time(events[-1]["event_at"]):raise OrderIntentStoreError("event time regression")
@@ -107,3 +107,18 @@ class OrderIntentEventStore:
    item=self.get(intent_id)
    return {"intent_id":intent_id,"status":"VALID" if item else "NOT_FOUND","version":item["version"] if item else 0,"event_hash":item["event_hash"] if item else None}
   except OrderIntentStoreError as e:return {"intent_id":intent_id,"status":"INVALID","reason":str(e)}
+
+ def review_book(self,*,as_of,instrument=None):
+  projection=self.reconcile(as_of=as_of,instrument=instrument)
+  rows=[];actions=[]
+  for item in projection["intents"]:
+   snap=item["snapshot"];expiry=snap.get("expiry");expired=False
+   if expiry and snap.get("status") in {"DRAFT","REVIEWED","PAPER_QUEUED"}:expired=_time(expiry)<=_time(as_of)
+   rows.append({"intent_id":item["intent_id"],"instrument":snap.get("instrument"),"side":snap.get("side"),"status":item["status"],"version":item["version"],"created_at":snap.get("created_at"),"decision_id":snap.get("decision_id"),"scenario_id":snap.get("scenario_id"),"quantity":snap.get("quantity"),"order_type":snap.get("order_type"),"expiry":expiry,"expired_pending_review":expired,"integrity_valid":True,"integrity_errors":[],"integrity_hash":snap.get("intent_hash"),"event_hash":item.get("event_hash"),"history_event_count":len(item.get("events",[]))})
+  queue=[x for x in rows if x["status"] in {"DRAFT","REVIEWED","PAPER_QUEUED","PAPER_OPEN","PAPER_PARTIAL"}]
+  counts={"total":len(rows)+projection["future_count"],"visible":len(rows),"future":projection["future_count"],"invalid":0,"draft":sum(x["status"]=="DRAFT" for x in rows),"reviewed":sum(x["status"]=="REVIEWED" for x in rows),"paper_queued":sum(x["status"]=="PAPER_QUEUED" for x in rows),"paper_open":sum(x["status"]=="PAPER_OPEN" for x in rows),"paper_partial":sum(x["status"]=="PAPER_PARTIAL" for x in rows),"terminal":sum(x["status"] in {"PAPER_CLOSED","REJECTED","CANCELLED","EXPIRED"} for x in rows),"expired_pending_review":sum(x["expired_pending_review"] for x in rows)}
+  if counts["draft"]:actions.append({"priority":"P1","action":"REVIEW_DRAFT_INTENTS","count":counts["draft"]})
+  if counts["expired_pending_review"]:actions.append({"priority":"P1","action":"CANCEL_OR_REASSESS_EXPIRED_INTENTS","count":counts["expired_pending_review"]})
+  if counts["paper_open"] or counts["paper_partial"]:actions.append({"priority":"P1","action":"RECONCILE_OPEN_PAPER_INTENTS","count":counts["paper_open"]+counts["paper_partial"]})
+  result={"schema_version":"offline-order-intent-book/0.1.0","as_of":projection["as_of"],"instrument_filter":str(instrument).upper() if instrument else None,"status":"BOOK_READY" if rows else "EMPTY","read_only":True,"intents":rows,"queue":queue,"counts":counts,"issues":[],"next_actions":actions,"execution_authorized":False,"broker_submission_allowed":False,"live_trading_enabled":False,"source":"APPEND_ONLY_SQLITE_EVENT_STORE"}
+  result["book_hash"]=_hash(result);return result
