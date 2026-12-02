@@ -32,11 +32,11 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 | Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
 | Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | TESTED | 6.00 |
 | Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | TESTED | 3.75 |
-| Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
+| Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | TESTED | 3.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **68.00%** |
+| **Total** | **100** |  |  | **70.00%** |
 
-Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; that arithmetic was first corrected to 52.90%. The paper outcome journal, exact immutable-decision linkage, cutoff/hash reconciliation and per-instrument analytics moved the performance gate to INTEGRATED (55%). The focused paper execution/performance/feedback contract group now passes positive and negative-path tests, so it advances to TESTED (75%), adding 1 weighted point. No representative source-backed paper run is available, so OPERATIONAL credit is not claimed. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
+Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; that arithmetic was first corrected to 52.90%. The paper outcome journal, exact immutable-decision linkage, cutoff/hash reconciliation and per-instrument analytics moved the performance gate to INTEGRATED (55%). The focused paper execution/performance/feedback contract group now passes positive and negative-path tests, so it advances to TESTED (75%), adding 1 weighted point. No representative source-backed paper run is available, so OPERATIONAL credit is not claimed. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% capability target is now met at the TESTED-contract level; source-backed operational acceptance remains open and this is not trading readiness.
 
 The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
 
@@ -44,6 +44,12 @@ The score is intentionally conservative and provisional: weights are derived fro
 
 - The PDF registry/ingestion, coverage audit, OCR queue, local page index, citation-bearing search, and cutoff-aware retrieval contracts pass **28 focused tests**. End-to-end synthetic PDF fixtures exercise extraction through page/hash citation and preserve `UNREVIEWED` state; negative paths cover OCR gaps, incomplete/altered manifests, duplicate hashes, missing provenance, missing availability and future evidence.
 - Knowledge ingestion advances from PARTIAL to TESTED, moving the weighted score from **63.00% to 68.00%**. This verifies the pipeline contract on synthetic fixtures only. The user's 86 PDFs were not available to this workspace and have not been ingested, OCR-processed, or reviewed; methodology content remains PARTIAL and no source claim is treated as an operational rule.
+
+## Scoring update — Restartable runtime scheduler contracts (2 December 2026)
+
+- Added `runtime-scheduler run` to launch periodic review-only batches, with a durable hash-chained cycle journal, scheduler lock, same-cutoff checkpoint resume after process interruption, per-cycle immutable reports, incident reconciliation and a local alert journal. `runtime-scheduler verify` audits journal integrity and pending cycles. No task was installed on the user's machine and no external alert channel was configured.
+- Tests cover interruption/restart, cutoff and cycle identity reuse, failed-cycle alert persistence, journal tampering, CLI wiring and read-only safety flags. Focused operations group: **20 passed**; full Windows/Python 3.11 suite: **1791 passed, 0 failed, 0 errors**, two existing pandas fixture warnings.
+- Runtime Operations advances from PARTIAL to TESTED (75%), moving the total from **68.00% to 70.00%**. No OPERATIONAL credit is claimed: a representative feed-backed scheduled run, external alert delivery and service installation remain unverified.
 
 ## Scoring update — Risk and replay contract suites (2 December 2026)
 

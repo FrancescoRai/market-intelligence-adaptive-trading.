@@ -2383,6 +2383,49 @@ def cmd_runtime_incidents(args: argparse.Namespace) -> int:
         return 2
 
 
+def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
+    from .runtime_shadow_scheduler import run_periodic_shadow_scheduler
+    import subprocess
+    try:
+        root=Path(args.state_dir).expanduser().resolve()
+        def run_cycle(cycle_id, cutoff, resume):
+            cycle_root=root/"cycles"/cycle_id
+            checkpoint=cycle_root/"checkpoint.json"
+            command=[sys.executable,"-m","market_intelligence","runtime-shadow-batch",
+                "--symbols",args.symbols,"--timeframes",args.timeframes,"--as-of",cutoff,
+                "--checkpoint",str(checkpoint),"--incident-ledger",str(root/"incidents"),
+                "--output",str(root/"reports")]
+            if resume and checkpoint.exists(): command.append("--resume")
+            result=subprocess.run(command,capture_output=True,text=True,check=False)
+            try:
+                payload=json.loads(result.stdout)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError("shadow batch returned invalid JSON: "+result.stderr[-500:]) from exc
+            if result.returncode not in {0,2}:
+                raise RuntimeError(str(payload.get("error") or result.stderr[-500:]))
+            return {"status":"COMPLETED" if result.returncode==0 else "COMPLETED_WITH_FAILURES",
+                "batch_hash":payload.get("batch_hash"),"failed":payload.get("summary",{}).get("failed",0)}
+        report=run_periodic_shadow_scheduler(run_cycle=run_cycle,state_dir=root,
+            interval_seconds=args.interval_seconds,max_cycles=args.max_cycles)
+        print(json.dumps(report,indent=2,ensure_ascii=False))
+        return 0 if report["cycles_failed"]==0 else 2
+    except (ValueError,OSError,RuntimeError) as exc:
+        print(json.dumps({"status":"BLOCKED","error":f"{type(exc).__name__}: {exc}",
+            "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2),file=sys.stderr)
+        return 2
+
+
+def cmd_runtime_scheduler_audit(args: argparse.Namespace) -> int:
+    from .runtime_shadow_scheduler import audit_shadow_scheduler
+    try:
+        print(json.dumps(audit_shadow_scheduler(Path(args.state_dir).expanduser()),indent=2,ensure_ascii=False))
+        return 0
+    except (ValueError,OSError) as exc:
+        print(json.dumps({"status":"BLOCKED","error":f"{type(exc).__name__}: {exc}",
+            "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2),file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2452,6 +2495,18 @@ def build_parser() -> argparse.ArgumentParser:
     runtime_incidents.add_argument("operation",choices=("verify",))
     runtime_incidents.add_argument("--ledger-dir",required=True)
     runtime_incidents.set_defaults(func=cmd_runtime_incidents)
+    runtime_scheduler=sub.add_parser("runtime-scheduler",help="Esegue cicli shadow periodici con recovery e alert locali")
+    scheduler_ops=runtime_scheduler.add_subparsers(dest="operation",required=True)
+    scheduler_run=scheduler_ops.add_parser("run",help="Avvia il supervisor review-only")
+    scheduler_run.add_argument("--symbols",required=True)
+    scheduler_run.add_argument("--timeframes",default="M15,H1,H4,D1")
+    scheduler_run.add_argument("--interval-seconds",type=float,required=True)
+    scheduler_run.add_argument("--max-cycles",type=int,default=None,help="Limite opzionale per run controllati")
+    scheduler_run.add_argument("--state-dir",required=True)
+    scheduler_run.set_defaults(func=cmd_runtime_scheduler)
+    scheduler_audit=scheduler_ops.add_parser("verify",help="Verifica il journal append-only del supervisor")
+    scheduler_audit.add_argument("--state-dir",required=True)
+    scheduler_audit.set_defaults(func=cmd_runtime_scheduler_audit)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)

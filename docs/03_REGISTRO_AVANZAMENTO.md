@@ -4981,3 +4981,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Eseguito il gruppo PDF/knowledge: **28 PASS**. Copre registry, ingestione, OCR queue, copertura e integrità del manifest, indicizzazione locale per pagina, citazioni con hash documento e retrieval cutoff-aware.
 - Un fixture PDF sintetico percorre estrazione → manifest/chunk → ricerca → citazione pagina/hash; contenuti non revisionati restano `UNREVIEWED`. Negative path include pagine OCR mancanti, manifest alterati/incompleti, hash duplicati, provenienza mancante e contenuto futuro/non disponibile al cutoff.
 - Knowledge source ingestion passa da PARTIAL a TESTED e il punteggio da **63,00% a 68,00%**. I PDF reali dell'utente non sono stati accessibili né processati; nessuna conclusione metodologica o regola è stata derivata dal fixture. Methodology resta PARTIAL.
+
+## 2026-12-02 — Supervisor periodico shadow e gate Operations TESTED
+
+- Implementato `runtime-scheduler run`: cicli periodici review-only, processo separato per `runtime-shadow-batch`, un checkpoint/report per ciclo, lock globale, journal hash-chained STARTED/COMPLETED/FAILED, resume con stesso cycle ID e cutoff dopo interruzione, alert locale durevole e riuso del ledger incidenti per errori per simbolo. `runtime-scheduler verify` controlla la catena e i cicli pendenti.
+- Runbook aggiornato con avvio esplicito, prova one-cycle, stop/restart e audit. Non è stato installato un task/servizio Windows e non sono state configurate notifiche esterne.
+- Focused operations: **20 PASS**. Full Windows/Python 3.11: **1791 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture. Operations passa da PARTIAL a TESTED: weighted score **70,00%**.
+- OPERATIONAL resta aperto: nessun run periodico rappresentativo con feed/broker e recovery su macchina reale; tutti i path mantengono disabilitato il trading live e l'invio ordini.

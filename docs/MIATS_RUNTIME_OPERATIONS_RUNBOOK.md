@@ -20,6 +20,22 @@ The checkpoint is atomically replaced after each symbol. It contains the request
 
 When `--incident-ledger` is provided, a failed symbol cycle opens a HIGH-severity incident with its symbol, error type, batch hash and cutoff. Re-running the same batch is idempotent. A later successful cycle for that symbol appends a RESOLVED transition. Portfolio risk vetoes are review outcomes and do not create operational incidents. The ledger is append-only, hash-chained, locked during reconciliation and fails closed on tampering. Review active incidents with `python -m market_intelligence runtime-incidents verify --ledger-dir .\state\runtime-incidents`.
 
+## Periodic local supervisor
+
+Start a periodic review-only supervisor explicitly:
+
+```powershell
+python -m market_intelligence runtime-scheduler run `
+  --symbols EURUSD,GBPUSD `
+  --timeframes M15,H1,H4,D1 `
+  --interval-seconds 300 `
+  --state-dir .\state\runtime-scheduler
+```
+
+Use `--max-cycles 1` for one bounded cycle. The supervisor uses a separate checkpoint per cycle and records STARTED/COMPLETED/FAILED transitions in a hash-chained journal. If the process is interrupted after STARTED, restart the same command: it resumes that cycle with the original cutoff and checkpoint when available. Stop it with Ctrl+C; an interrupted child batch is left for checkpoint recovery. Verify its state with `python -m market_intelligence runtime-scheduler verify --state-dir .\state\runtime-scheduler`.
+
+Failed batches create durable local alerts in `scheduler_alerts.jsonl` and per-symbol incidents in the incident ledger. This is local recording only; it does not install a Windows service/task or send external notifications. Every output remains review-only and order submission stays disabled.
+
 ## Resume after interruption or isolated failure
 
 Reissue the same request and add `--resume`:

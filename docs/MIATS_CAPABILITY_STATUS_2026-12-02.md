@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **68.00%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **70.00%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -35,7 +35,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Performance/research/learning | TESTED | Cutoff-aware paper report links outcomes to immutable decisions by explicit IDs; a separate hash-chained paper journal persists outcomes; optional PIT monetary/R valuation is preserved; descriptive per-instrument feedback enters the runtime packet; focused positive/negative contract group passes | Outcome context is not copied into the separate Decision Memory; source/cost validation and representative paper cycles remain; learning disabled |
 | NO-TRADE and missed-opportunity review | INTEGRATED | Closed-session and episode records use immutable hash-chained journals, cutoff-aware reconstruction, and an explicitly retrospective review schema | Reviews do not derive counterfactual opportunities from OHLC or external event/news evidence automatically; source-backed learning remains open |
 | End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper lifecycle, reconciliation and decision/scenario-linked outcome reports are present | Outcomes are durable in the paper journal but not yet projected into Decision Memory as learning context; representative paper cycles and validated portfolio admission remain open |
-| Runtime operations, monitoring and recovery | PARTIAL | Batch checkpoint/resume, OS run lock, append-only per-symbol failure/recovery incident ledger, verify CLI and runbook; full suite passes | No installed periodic scheduler or external alert delivery; no user-machine schedule or source-backed recovery run performed |
+| Runtime operations, monitoring and recovery | TESTED | Periodic review-only scheduler CLI; hash-chained cycle journal; same-cutoff checkpoint recovery; OS locks; per-symbol incident ledger; durable local alerts; audit CLI and runbook. Focused and full suites pass | Scheduler process is not installed as a Windows service/task; no external alert delivery or representative feed-backed scheduled run |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
@@ -67,7 +67,7 @@ The batch shadow path now carries bounded OHLC close evidence at each instrument
 
 `runtime-shadow-batch --portfolio-risk-input-json` now connects candidate packets to the deterministic portfolio budget pipeline. Supplied stop-risk is bound to the packet's exact candidate sizing result; portfolio snapshot ID, scope and currency are checked. Candidate stop-risk is reserved sequentially, and optional complete contract-exposure evidence gates open and pending exposure. Missing account exposure remains review-only. The portfolio gate advances to INTEGRATED; weighted progress is **58.00%**. Focused portfolio/runtime group: **29 passed**; full suite **1775 passed, 0 failed, 0 errors**, with two existing pandas fixture warnings. Aggregate projected margin/daily-loss across proposed candidates, source authentication and representative source-backed runs remain open.
 
-The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints. At the point of the portfolio integrations the score was 58.00%; subsequent Performance, Risk/Replay, and Knowledge contract evidence-state corrections bring the current provisional score to **68.00%**. The latest full suite on unchanged code is green. This is not readiness certification; representative source-backed acceptance remains necessary.
+The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints. At the point of the portfolio integrations the score was 58.00%; subsequent Performance, Risk/Replay, Knowledge, and Runtime Operations contract evidence-state corrections bring the current provisional score to **70.00%**. The latest full suite on current code is green. This is not readiness certification; representative source-backed acceptance remains necessary.
 
 ## Runtime aggregate projected-margin reservation (2 December 2026)
 
@@ -237,3 +237,10 @@ HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932f
 - Ran the focused PDF/knowledge group: **28 passed** across registry, ingestion, OCR queue, manifest coverage/hash audit, local page indexing, cited retrieval and cutoff-aware knowledge filtering. A synthetic PDF fixture is exercised end-to-end from extraction to page/document-hash citation; unreviewed content remains explicitly labeled `UNREVIEWED`.
 - The Knowledge source ingestion and evidence grounding gate advances from PARTIAL to TESTED, moving the score to **68.00%**. The wider Local AI supervision and knowledge capability remains PARTIAL because these tests do not establish semantic citation quality or content coverage of the actual corpus.
 - The user's 86 PDFs were not accessible in this workspace and were not processed. No source claim, methodology definition, or strategy rule was inferred from fixtures. Methodology coverage remains PARTIAL.
+
+## Runtime scheduler and operations evidence-state update (2 December 2026)
+
+- Added `runtime-scheduler run` to launch periodic shadow batches with a minimum interval, scheduler-wide process lock, append-only hash-chained cycle journal, per-cycle checkpoint/report directories and `runtime-scheduler verify`. If the supervisor process is interrupted after a cycle starts, its next launch reuses the same cycle ID and cutoff and resumes the same batch checkpoint when present.
+- Cycle failures write a durable local alert and flow through the existing per-symbol incident ledger. The scheduler calls `runtime-shadow-batch` via a separate Python process; all emitted artifacts preserve `execution_authorized=false`, `order_submission_allowed=false`, and `live_trading_enabled=false`.
+- Focused operations group: **20 passed**. Full Windows/Python 3.11 suite: **1791 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. Operations advances to TESTED, bringing weighted progress to **70.00%**.
+- This validates contract behavior, not an installed service or external notification. No Windows task was installed; no representative broker/feed-backed periodic run occurred. The user can start it explicitly with the runbook command and stop/restart it to exercise recovery.
