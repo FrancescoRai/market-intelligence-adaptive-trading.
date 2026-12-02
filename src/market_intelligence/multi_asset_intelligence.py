@@ -33,8 +33,11 @@ def build_multi_asset_intelligence(*,assessments,as_of,stop_risk_by_symbol,retur
  for key,value in cr.correlations.items():
   a,b=key.split("|",1);v=float(value);matrix.setdefault(a,{})[b]=v;matrix.setdefault(b,{})[a]=v
  for symbol in risks:matrix.setdefault(symbol,{})
- eligible=[x for x in assessments if isinstance(x,dict) and x.get("as_of") and _instant(x["as_of"])==cutoff]
- comparison=compare_opportunity_universe(assessments=eligible,as_of=eligible[0]["as_of"] if eligible else cutoff.isoformat(),correlation_matrix=matrix,max_review_candidates=max_review_candidates)
+ eligible=[]
+ for packet in assessments:
+  if isinstance(packet,dict) and packet.get("as_of") and _instant(packet["as_of"])==cutoff:
+   normalized=dict(packet);normalized["as_of"]=cutoff.isoformat();eligible.append(normalized)
+ comparison=compare_opportunity_universe(assessments=eligible,as_of=cutoff.isoformat(),correlation_matrix=matrix,max_review_candidates=max_review_candidates)
  complete=cr.status!="INSUFFICIENT_DATA" and not rejected
  if not complete:
   deferred=list(comparison.get("selected_for_review",[]));comparison["selected_for_review"]=[]
