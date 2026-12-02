@@ -71,6 +71,10 @@ The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% 
 
 Candidate risk packets now retain the configured projected-margin policy. The portfolio bridge validates estimate arithmetic, evidence provenance and shared account baseline, then reserves candidate margin sequentially alongside stop-risk. A candidate that breaches the cumulative free-margin or margin-level threshold is blocked and consumes neither reservation. Missing or inconsistent evidence blocks aggregate margin review. Focused portfolio/runtime group: **31 passed**; full Windows/Python 3.11 suite: **1777 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. The weighted score remains **58.00%**: evidence is still caller-supplied and unauthenticated, daily-loss is not reserved across candidate baskets, and there is no representative source-backed operational run. This does not certify readiness to trade.
 
+## Runtime daily-loss reservation across the shortlist (2 December 2026)
+
+The candidate risk pipeline now retains the daily-loss policy. When configured on any selected candidate, all shortlisted candidates must have passing reviews tied to one current account snapshot and one session baseline. The bridge verifies the loss arithmetic and common policy, then reserves each candidate's bound stop-risk against the remaining daily cap together with portfolio stop-risk and projected margin. Failed candidates reserve nothing. Tests cover cumulative cap breach and mixed session baselines; portfolio/runtime focused group: **33 passed**. Full Windows/Python 3.11 suite: **1779 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. Weighted score remains **58.00%** because source authentication and representative operational evidence remain absent. No live trading.
+
 ## Follow-up — paper analytics and SQLite lifecycle hardening
 
 - Added as-of paper performance projection over the order-intent and execution journals, grouped by instrument/side and explicitly denominated in native price-times-quantity (not cash PnL or R).

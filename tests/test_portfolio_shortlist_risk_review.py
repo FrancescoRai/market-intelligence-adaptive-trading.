@@ -90,3 +90,34 @@ def test_configured_margin_review_fails_closed_on_missing_candidate_evidence():
  result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs={"A":dict(common),"B":dict(common)},as_of=t,margin_reviews={"A":evidence,"B":None})
  assert result["portfolio_margin_consistency"]=="BLOCKED"
  assert {r["status"] for r in result["risk_review_results"]}=={"BLOCKED"}
+
+
+def test_shortlist_reserves_candidate_stop_risk_against_daily_loss_cap():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"portfolio_snapshot_id":"current-1","account_scope":"broker/server/account-1","source":"account-source","observed_at":t,"max_snapshot_age_seconds":120,
+  "equity":950,"open_risk":0,"proposed_risk":30,"max_risk_fraction":.10,"max_total_risk_fraction":.20,"account_currency":"USD"}
+ risk={"A":dict(common),"B":dict(common)}
+ policy={"max_loss_fraction":"0.10","max_loss_amount":None}
+ def daily():
+  return {"policy":policy,"review":{"status":"PASS_DAILY_LOSS_REVIEW","baseline_equity":"1000","current_equity":"950","loss_amount":"50","loss_fraction":"0.05","baseline_snapshot_id":"session-open-1","current_snapshot_id":"current-1","session_date_utc":"2026-11-30"}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs=risk,as_of=t,daily_loss_reviews={"A":daily(),"B":daily()})
+ rows=result["risk_review_results"]
+ assert [row["status"] for row in rows]==["PASS_FOR_RISK_REVIEW","BLOCKED"]
+ assert rows[0]["aggregate_daily_loss_review"]["projected_daily_loss"]=="80"
+ assert rows[1]["aggregate_daily_loss_review"]["projected_daily_loss"]=="110"
+ assert rows[1]["reason_codes"]==["AGGREGATE_DAILY_LOSS_POLICY_BREACH"]
+ assert result["portfolio_daily_loss_consistency"]=="PASS"
+
+
+def test_configured_daily_loss_review_fails_closed_on_mixed_baselines():
+ t="2026-11-30T12:00:00Z"
+ portfolio={"as_of":t,"selected":[{"instrument":"A","opportunity_id":"a"},{"instrument":"B","opportunity_id":"b"}]}
+ common={"as_of":t,"portfolio_snapshot_id":"current-1","account_scope":"broker/server/account-1","source":"account-source","observed_at":t,"max_snapshot_age_seconds":120,
+  "equity":950,"open_risk":0,"proposed_risk":5,"max_risk_fraction":.10,"max_total_risk_fraction":.20,"account_currency":"USD"}
+ policy={"max_loss_fraction":"0.10","max_loss_amount":None}
+ def daily(baseline_id):
+  return {"policy":policy,"review":{"status":"PASS_DAILY_LOSS_REVIEW","baseline_equity":"1000","current_equity":"950","loss_amount":"50","loss_fraction":"0.05","baseline_snapshot_id":baseline_id,"current_snapshot_id":"current-1","session_date_utc":"2026-11-30"}}
+ result=apply_portfolio_risk_budget_review(portfolio_review=portfolio,risk_inputs={"A":dict(common),"B":dict(common)},as_of=t,daily_loss_reviews={"A":daily("open-1"),"B":daily("open-2")})
+ assert result["portfolio_daily_loss_consistency"]=="BLOCKED"
+ assert {r["status"] for r in result["risk_review_results"]}=={"BLOCKED"}

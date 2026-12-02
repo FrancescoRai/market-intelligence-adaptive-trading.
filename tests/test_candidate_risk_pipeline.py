@@ -41,6 +41,7 @@ def test_pipeline_configured_daily_loss_without_baseline_blocks():
     exposure=build_open_position_snapshot(None,buy_type=0,sell_type=1,**COMMON)
     result=assess_candidate_risk(account,instrument,policy,proposal,exposure,PortfolioExposurePolicy(3,2,Decimal("2")),daily_loss_policy=DailyLossPolicy(Decimal(".05")))
     assert result["daily_loss_review"]["reason_codes"]==("DAILY_BASELINE_REQUIRED",)
+    assert result["daily_loss_policy"]=={"max_loss_fraction":"0.05","max_loss_amount":None}
     assert result["classification"]=="BLOCKED" and result["execution_authorized"] is False
 
 def test_pipeline_configured_drawdown_without_high_water_blocks():

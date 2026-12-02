@@ -137,6 +137,7 @@ def assess_candidate_risk(
       "daily_loss_review":asdict(daily_loss) if daily_loss is not None else None,
       "drawdown_review":asdict(drawdown) if drawdown is not None else None,
       "transaction_cost_review":asdict(transaction_cost) if transaction_cost is not None else None,
+      "daily_loss_policy":({"max_loss_fraction":str(daily_loss_policy.max_loss_fraction),"max_loss_amount":str(daily_loss_policy.max_loss_amount) if daily_loss_policy.max_loss_amount is not None else None} if daily_loss_policy is not None else None),
       "correlation_review":correlation,"aggregate_stop_risk_review":asdict(aggregate_risk) if aggregate_risk is not None else None,"projected_margin_review":asdict(projected_margin) if projected_margin is not None else None,
       "projected_margin_policy":({"minimum_free_margin_after":str(projected_margin_policy.minimum_free_margin_after),"minimum_margin_level_percent_after":str(projected_margin_policy.minimum_margin_level_percent_after) if projected_margin_policy.minimum_margin_level_percent_after is not None else None} if projected_margin_policy is not None else None),
       "risk_configuration_profile_review":risk_profile_review,"currency_exposure_review":fx_review,"broker_metadata_review":broker_review,"circuit_breaker_review":asdict(circuit_breaker),"circuit_breaker_store_state":circuit_breaker_store_state,"risk_reference_store_errors":reference_store_errors,

@@ -4944,3 +4944,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Le stime sono riservate in ordine shortlist insieme allo stop-risk. Se il margine cumulativo viola il minimo free-margin o il minimum margin level, il candidato viene bloccato e non riserva stop-risk né margine. Evidenza incompleta/incoerente fallisce chiusa. Nessun ordine o autorizzazione live.
 - Test mirati portfolio/runtime: 31 PASS. Full suite Windows/Python 3.11: 1777 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
 - Punteggio ponderato invariato a 58,00%: l'evidenza è caller-supplied e non autenticata, daily-loss non riservata sull'intero paniere e assente un run source-backed rappresentativo. Rimangono altri gate parziali e l'accettazione operativa.
+
+## 2026-12-02 — Riserva sequenziale daily-loss
+
+- Conservata la policy daily-loss nei packet candidate risk e integrato il review nel runtime shortlist. Se configurato per almeno un candidato selezionato, ogni candidato selezionato deve presentare review pass e stessa sessione UTC, baseline/current snapshot, equity, valuta e policy.
+- Ricostruita la perdita corrente da baseline e current equity; lo stop-risk collegato allo sizing viene prenotato in sequenza contro il limite minore tra fraction e importo assoluto. Una proposta bloccata non consuma il budget daily-loss, stop-risk o margine.
+- Test mirati portfolio/runtime: 33 PASS. Full suite Windows/Python 3.11: 1779 PASS, 0 FAIL, 0 ERROR; due FutureWarning pandas nelle fixture.
+- Score ponderato invariato a 58,00%: l'input rimane non autenticato e non esiste ancora un run source-backed rappresentativo. Nessuna autorizzazione o esecuzione live.
