@@ -72,6 +72,13 @@ Paper performance can now be supplied to the shadow runtime through explicit ord
 - Added end-to-end coverage from bridge-shaped nested metadata through paper fills, closed outcome reconstruction, monetary valuation and R, including exact decision/scenario lineage. Focused integration tests: **17 passed**. Full suite: **1728 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture `FutureWarning`s remain.
 - Weighted progress remains **51.75%**: this repairs a traceability/data-path gap but does not yet constitute representative paper cycles, source-verified contract valuation, independent reconciliation, or feedback-driven learning.
 
+## Follow-on — candidate margin evidence binding (2 December 2026)
+
+- Runtime candidate margin input now uses versioned `broker-margin-estimate/0.1.0` evidence rather than a free-standing number. It binds amount/currency, instrument, side, quantity, account/broker/server identity, provenance, quality/freshness and observation/receipt timestamps to the candidate and decision cutoff.
+- The estimate quantity must equal deterministically sized candidate volume. Runtime output retains the source and snapshot ID; stale, future, mismatched, invalid or differently sized estimates fail closed. Wrapper contract advanced to `runtime-candidate-risk-input/0.2.0`.
+- Focused risk/runtime regressions: **30 passed**. Full suite: **1730 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas fixture `FutureWarning`s remain.
+- Weighted progress remains **51.75%**: the evidence contract and binding are tested, but the system cannot independently authenticate a broker source or validate its margin formula without representative broker evidence. Non-limit pending orders and operational acceptance also remain open.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

@@ -24,7 +24,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
 | Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
-| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards, cutoff-bound controls and supported LIMIT pending-order stop-risk; full test suite passes | Non-limit pending orders, broker-verified projected margin, and representative operations remain open; not operational admission |
+| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, supported LIMIT pending-order stop-risk, cutoff-coherent snapshots and candidate-bound margin evidence; full test suite passes | Non-limit pending orders, independent broker-source/formula verification, and representative operations remain open; not operational admission |
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
@@ -123,6 +123,12 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - Paper performance and optional monetary valuation now preserve the source intent's `decision_id` and `scenario_id`. Explicit protective stop metadata is read from the nested operator metadata emitted by the review bridge, while ambiguous entry-trigger fields remain excluded.
 - End-to-end bridge-shaped metadata → paper lifecycle → closed trade → monetary/R report tests: **17 passed**. Full suite: **1728 passed, 0 failed, 0 errors**; two pandas fixture warnings remain.
 - The score remains **51.75%**. The tranche makes decision attribution possible in a read-only report but does not enable learning or claim source-verified valuation, representative paper operations, or out-of-sample evidence.
+
+## Follow-on — candidate margin evidence binding (2 December 2026)
+
+- Candidate margin input is now a versioned evidence object bound to instrument, side, account identity, currency, cutoff, source/snapshot ID and the sized candidate quantity. The shadow risk result carries evidence source and snapshot identifiers.
+- Runtime wrapper is `runtime-candidate-risk-input/0.2.0`; stale, future, mismatched, or differently sized estimates fail closed. Focused risk/runtime tests: **30 passed**; full suite: **1730 passed, 0 failed, 0 errors**.
+- Score remains **51.75%**: this validates structural binding but cannot independently authenticate broker origin or margin methodology. Broker/read-only operational evidence remains necessary.
 
 ## Follow-on — final packet integrity verification (2 December 2026)
 

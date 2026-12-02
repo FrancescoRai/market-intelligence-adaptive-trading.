@@ -26,6 +26,7 @@ def assess_candidate_risk(
     pending_orders_verified_absent: bool=False,
     pending_orders: tuple=(),pending_order_max_age_seconds: int|None=None,
     projected_margin_policy: Any=None,candidate_margin_requirement: Any=None,margin_calculation_basis: str="unknown",
+    margin_estimate_max_age_seconds: int|None=None,
     audit_path: str|None=None,recorded_at: str|None=None,
     risk_profile: Any=None,risk_profile_approval_reference: str|None=None,risk_profile_account_scope: str|None=None,
     currency_exposure_native: dict|None=None,fx_conversion_snapshots: tuple|None=None,currency_exposure_decision_at: str|None=None,currency_exposure_account_currency: str|None=None,
@@ -74,7 +75,9 @@ def assess_candidate_risk(
     projected_margin=None
     if projected_margin_policy is not None:
         from .projected_margin_review import assess_projected_margin
-        projected_margin=assess_projected_margin(account,candidate_margin_requirement,projected_margin_policy,calculation_basis=margin_calculation_basis)
+        projected_margin=assess_projected_margin(account,candidate_margin_requirement,projected_margin_policy,
+            calculation_basis=margin_calculation_basis,candidate_sizing=sizing,proposal=proposal,as_of=recorded_at,
+            evidence_max_age_seconds=margin_estimate_max_age_seconds)
     fx_review=None
     if currency_exposure_native is not None or fx_conversion_snapshots is not None:
         from .currency_exposure_contract import convert_currency_exposure

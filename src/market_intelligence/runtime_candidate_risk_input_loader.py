@@ -4,10 +4,11 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "runtime-candidate-risk-input/0.1.0"
+SCHEMA = "runtime-candidate-risk-input/0.2.0"
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,7 @@ def _decimal(value: Any, label: str, *, optional: bool = False):
     return number
 
 
-def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: dict[str, Any], as_of: str):
+def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: dict[str, Any], as_of: str, proposal: Any):
     required = {"risk_profile", "account_state_policy", "daily_loss_policy", "drawdown_policy",
         "transaction_cost_policy", "quote_snapshot", "aggregate_risk_limit", "projected_margin_policy",
         "candidate_margin_requirement", "margin_calculation_basis", "quote_max_age_seconds", "pending_order_snapshot",
@@ -41,7 +42,7 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
     from .account_state_risk_guard import AccountStateRiskPolicy
     from .daily_loss_risk_guard import DailyLossPolicy
     from .drawdown_risk_guard import DrawdownPolicy
-    from .projected_margin_review import ProjectedMarginPolicy
+    from .projected_margin_review import BrokerMarginEstimate, ProjectedMarginPolicy
     from .risk_configuration_profile import RiskConfigurationProfile
     from .transaction_cost_risk_guard import TransactionCostPolicy
 
@@ -132,7 +133,7 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         or any(pending[key] != getattr(account_env, key) for key in ("account_scope", "broker", "server"))):
         raise ValueError("pending-order snapshot is stale, future-dated, or identity-mismatched")
     observed_set=core_observed+[observed, pending_observed]
-    if (cutoff-pending_observed).total_seconds()>risk_age or max(observed_set)-min(observed_set)>__import__("datetime").timedelta(seconds=risk_skew):
+    if (cutoff-pending_observed).total_seconds()>risk_age or max(observed_set)-min(observed_set)>timedelta(seconds=risk_skew):
         raise ValueError("risk input snapshots exceed configured point-in-time skew")
     from .aggregate_stop_risk import PendingOrderStopRiskInput
     typed_pending_orders=[]
@@ -167,6 +168,29 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         raise ValueError("capture_daily_baseline_if_missing must be boolean")
     if not isinstance(raw["margin_calculation_basis"], str) or not raw["margin_calculation_basis"].strip():
         raise ValueError("margin_calculation_basis is required")
+    margin=raw["candidate_margin_requirement"]
+    margin_keys={"schema_version","amount","currency","instrument","side","quantity","account_scope","broker","server",
+        "observed_at","received_at","source","snapshot_id","calculation_basis","quality_status","freshness_status"}
+    if not isinstance(margin,dict) or set(margin)!=margin_keys or margin.get("schema_version")!="broker-margin-estimate/0.1.0":
+        raise ValueError("candidate_margin_requirement must be a complete broker margin evidence object")
+    margin_observed,margin_received=stamp(margin["observed_at"]),stamp(margin["received_at"])
+    if (margin_observed>margin_received or margin_received>cutoff or (cutoff-margin_observed).total_seconds()>risk_age
+        or max(observed_set+[margin_observed])-min(observed_set+[margin_observed])>timedelta(seconds=risk_skew)):
+        raise ValueError("broker margin estimate is stale, future-dated, or outside risk snapshot skew")
+    if (margin["currency"]!=snapshots["account"].account_currency
+        or margin["instrument"]!=proposal.symbol
+        or margin["side"]!={"LONG":"BUY","SHORT":"SELL"}.get(proposal.side)
+        or any(margin[key]!=getattr(account_env,key) for key in ("account_scope","broker","server"))):
+        raise ValueError("broker margin estimate currency, candidate, or account identity mismatch")
+    for key in ("source","snapshot_id","calculation_basis"):
+        if not isinstance(margin[key],str) or not margin[key].strip():raise ValueError("broker margin estimate provenance is missing")
+    typed_margin=BrokerMarginEstimate(amount=_decimal(margin["amount"],"candidate margin amount"),currency=margin["currency"],
+        instrument=margin["instrument"],side=margin["side"],quantity=_decimal(margin["quantity"],"margin estimate quantity"),
+        account_scope=margin["account_scope"],broker=margin["broker"],server=margin["server"],observed_at=margin["observed_at"],
+        received_at=margin["received_at"],source=margin["source"],snapshot_id=margin["snapshot_id"],
+        calculation_basis=margin["calculation_basis"],quality_status=margin["quality_status"],freshness_status=margin["freshness_status"])
+    if typed_margin.amount<0 or typed_margin.quantity<=0 or typed_margin.calculation_basis!=raw["margin_calculation_basis"]:
+        raise ValueError("broker margin estimate amount, quantity, or calculation basis is invalid")
     return {
         "account_state_policy": AccountStateRiskPolicy(
             _decimal(account_policy["max_margin_used_fraction_of_equity"], "max margin fraction"),
@@ -189,8 +213,9 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         "projected_margin_policy": ProjectedMarginPolicy(
             _decimal(margin_policy["minimum_free_margin_after"], "minimum projected free margin"),
             _decimal(margin_policy.get("minimum_margin_level_percent_after"), "minimum projected margin level", optional=True)),
-        "candidate_margin_requirement": _decimal(raw["candidate_margin_requirement"], "candidate margin requirement"),
+        "candidate_margin_requirement": typed_margin,
         "margin_calculation_basis": raw["margin_calculation_basis"],
+        "margin_estimate_max_age_seconds": risk_age,
         "risk_profile": typed_profile,
         "risk_profile_approval_reference": typed_profile.approval_reference,
         "risk_profile_account_scope": typed_profile.account_scope,
@@ -270,7 +295,7 @@ def load_runtime_candidate_risk_inputs(path: str | Path, *, as_of: str, instrume
     optional = controls.get("optional_controls") or {}
     if optional:
         inputs.update(_pipeline_options(optional, controls_path=controls_path,
-            snapshots=snapshots, as_of=as_of))
+            snapshots=snapshots, as_of=as_of, proposal=controls["proposal"]))
     from .risk_input_bundle_validator import validate_candidate_risk_input_bundle
     validation = validate_candidate_risk_input_bundle(inputs, as_of=as_of, instrument=instrument)
     if validation.get("status") != "STRUCTURAL_PASS":

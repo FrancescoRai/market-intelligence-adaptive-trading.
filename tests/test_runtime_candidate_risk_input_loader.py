@@ -83,7 +83,12 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
             "risk_snapshot_max_age_seconds":120,"risk_snapshot_max_skew_seconds":60,
             "aggregate_risk_limit":"1000",
             "projected_margin_policy":{"minimum_free_margin_after":"1000","minimum_margin_level_percent_after":"100"},
-            "candidate_margin_requirement":"100","margin_calculation_basis":"explicit reviewed broker estimate",
+            "candidate_margin_requirement":{"schema_version":"broker-margin-estimate/0.1.0","amount":"100","currency":"USD",
+                "instrument":"EURUSD","side":"BUY","quantity":"0.09","account_scope":"demo","broker":"demo-broker",
+                "server":"demo-server","observed_at":"2026-12-01T09:59:30Z","received_at":"2026-12-01T09:59:31Z",
+                "source":"reviewed MT5 margin estimate","snapshot_id":"margin-1",
+                "calculation_basis":"explicit reviewed broker estimate","quality_status":"VALID","freshness_status":"FRESH"},
+            "margin_calculation_basis":"explicit reviewed broker estimate",
             "quote_max_age_seconds":3600,
             "risk_reference_store_path":"references.jsonl","circuit_breaker_store_path":"breaker.jsonl",
             "capture_daily_baseline_if_missing":False}
@@ -126,6 +131,9 @@ def test_candidate_risk_review_passes_only_with_complete_typed_controls(tmp_path
         "instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z"},inputs=inputs)
     assert result["status"] == "PASS_FOR_SHADOW_REVIEW", result
     assert result["execution_authorized"] is False
+    margin=result["risk_review"]["projected_margin_review"]
+    assert margin["evidence_snapshot_id"] == "margin-1"
+    assert margin["evidence_source"] == "reviewed MT5 margin estimate"
 
 
 def test_runtime_candidate_risk_failure_is_a_gate_block_not_a_crashed_cycle():
@@ -192,3 +200,30 @@ def test_optional_controls_reject_risk_snapshots_outside_configured_skew(tmp_pat
     snapshot_path.write_text(json.dumps(snapshot),encoding="utf-8")
     with pytest.raises(ValueError,match="point-in-time skew"):
         load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+
+
+def test_optional_controls_reject_stale_broker_margin_estimate(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    controls_path=tmp_path/"controls.json"
+    controls=json.loads(controls_path.read_text())
+    margin=controls["optional_controls"]["candidate_margin_requirement"]
+    margin["observed_at"]="2026-12-01T09:00:00Z"
+    margin["received_at"]="2026-12-01T09:00:01Z"
+    controls_path.write_text(json.dumps(controls))
+    with pytest.raises(ValueError,match="broker margin estimate is stale"):
+        load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+
+
+def test_candidate_risk_blocks_margin_estimate_for_different_sized_quantity(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    controls_path=tmp_path/"controls.json"
+    controls=json.loads(controls_path.read_text())
+    controls["optional_controls"]["candidate_margin_requirement"]["quantity"]="0.08"
+    controls_path.write_text(json.dumps(controls))
+    inputs=load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+    from market_intelligence.runtime_candidate_risk_review import run_candidate_risk_review
+    result=run_candidate_risk_review(decision={"classification":"TRADE_CANDIDATE","decision_id":"d1",
+        "instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z"},inputs=inputs)
+    assert result["status"] == "BLOCKED"
+    reasons=result["risk_review"]["projected_margin_review"]["reason_codes"]
+    assert "MARGIN_ESTIMATE_QUANTITY_MISMATCH" in reasons
