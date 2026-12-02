@@ -12,3 +12,8 @@ connects to brokers or enables live trading. Model invocation is opt-in.
 Input JSON contains a common `as_of` and a `cycles` array. Use
 `--invoke-model --model <name>` only for deliberate local-model analysis.
 The model adapter accepts loopback HTTP endpoints only.
+
+
+## Portfolio exposure completeness
+
+When multi_asset_inputs includes portfolio_contract_inputs, the batch also requires complete evidence for open positions, MIATS paper orders/fills and broker pending orders. A blocked portfolio exposure defers shortlist selection and increments the batch LIMITED count; correlation completeness remains separately observable. The detailed contract is in PORTFOLIO_CONTRACT_EXPOSURE.md.

@@ -4786,3 +4786,23 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Test authored: market costs/idempotency, multi-bar partial fill, limit/stop gap, stop-limit ambiguous path, as-of cutoff, expiry, malformed OHLC/liquidity, interrupted transition recovery e journal tampering. NOT RUN.
 - Limiti: entry simulation only; non ancora gestione stop/target delle posizioni, uscite parziali, PnL, conversione valuta, margine, sizing o risk approval; nessun MT5/broker/live.
 - Commit A407: registrato dopo pubblicazione. Runtime Windows e pytest non disponibili in questa sessione.
+
+
+### A408 — Chiusura tecnica e copertura dati
+- Resa obbligatoria la qualità/freschezza esplicita per specifiche contratto, mark, snapshot posizioni e snapshot pending broker; una mancata dichiarazione non viene convertita in VALID/FRESH.
+- Verificato orders_count del broker pending snapshot contro la lunghezza effettiva della lista.
+- Ogni record di esposizione include lineage del mark e della contract spec; i record paper includono gli hash degli eventi ENTRY_FILL.
+- Ordini review-only DRAFT/REVIEWED non richiedono inutilmente un fill journal; il journal è richiesto quando esistono stati paper che possono avere acceptance/fill.
+- Test negativi aggiuntivi per portafoglio vuoto senza copertura, snapshot parziali, conteggi broker incoerenti, qualità non esplicita e modelli non supportati.
+
+
+## A408 — Contract- and Currency-Normalized Portfolio Exposure (2 dicembre 2026)
+- Nuovo modulo portfolio_contract_exposure.py: aggregazione quantitativa read-only delle esposizioni aperte, dei fill paper e dei residui pending, con modelli espliciti FOREX (base/quote) e LINEAR_CFD (quote notional). Non viene dedotto il contract model dal nome del simbolo.
+- Le esposizioni sono firmate e lorde per valuta; conversione in account currency soltanto con FX snapshots diretti/inversi freschi, validi e provenienti da source/snapshot ID espliciti. Coppie ambigue, valute invalide, tassi mancanti/stale e modelli non supportati bloccano.
+- Open positions: richiede snapshot SUCCESS/COMPLETE, conteggio coerente, qualità/freschezza esplicite, timestamp, source e snapshot ID; in alternativa open_positions_verified_absent esplicito. La lista vuota non prova assenza.
+- MIATS paper orders: OrderIntentEventStore reconcile al cutoff più PaperExecutionJournal hash-chain. I fill ENTRY_FILL validati sono contabilizzati come posizione aperta; solo il residuo non eseguito è pending. PAPER_PARTIAL non viene contato due volte. Stati PAPER_OPEN/PARTIAL/FILLED richiedono acceptance durevole e fill coerenti per lato, strumento, quantità residua e costi. PAPER_CLOSED blocca finché manca il ledger delle exit.
+- Gli ordini in DRAFT/REVIEWED non richiedono un fill journal non ancora necessario. Gli stati paper lo richiedono. I pending broker sono un evidence source separato: snapshot completo/fresco con orders_count coerente e remaining_quantity/provenance oppure attestazione esplicita di assenza.
+- Ogni record mantiene mark_snapshot_id e contract_spec_snapshot_id; i record paper mantengono gli hash dei singoli eventi ENTRY_FILL. Output include open/pending/combined net e gross e evidence_coverage per posizioni, ordini paper e pending broker.
+- Integrato in multi_asset_intelligence.py e multi_instrument_operational_review.py tramite multi_asset_inputs.portfolio_contract_inputs. Correlation completeness e portfolio completeness restano separate; se una manca la shortlist cross-asset viene deferita e il batch passa a LIMITED.
+- Test authored: 18 test unitari + 2 di integrazione. NOT RUN. Non è stato eseguito un runtime Windows in questa sessione.
+- Limiti: non è stop-risk, margin, VaR, PnL o sizing. Supporta solo FOREX e LINEAR_CFD; no FX triangulation, inverse/quanto, options/futures Greeks, margin models, MT5 routing o live trading.

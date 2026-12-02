@@ -562,3 +562,12 @@ Nessuna execution, broker order o live trading è abilitata.
 A local OHLC paper-entry simulator is available as miat-paper-execution. It replays only orders already queued at bar open, applies explicit spread/slippage/commission assumptions, requires caller-supplied executable quantity, supports partial fills, and records append-only hash-chained execution events.
 
 See docs/PAPER_EXECUTION_ENGINE.md. This is simulation only: no broker API, MT5 order routing, protective-exit management, PnL or live trading is connected. Tests are authored but not executed.
+
+
+## A408 — Contract- and Currency-Normalized Portfolio Exposure
+
+A read-only portfolio exposure engine now supports explicit FOREX and LINEAR_CFD contract models. It aggregates open positions, filled paper quantities, residual paper orders and broker-pending orders into signed and gross exposure by currency, with account-currency conversion only from fresh, provenance-tagged FX snapshots.
+
+The exposure result requires explicit position coverage (complete snapshot or verified absence), paper-order coverage (order store plus fill journal for paper lifecycle states, or verified absence), and broker pending-order coverage (complete snapshot with matching order count, or verified absence). It rejects stale or incomplete evidence, ambiguous FX pairs, unsupported contract modes and cross-store inconsistencies.
+
+The engine is connected to the multi-asset intelligence pipeline. Missing portfolio evidence defers the cross-asset shortlist and marks the multi-instrument batch LIMITED. It does not calculate stop-risk, margin, VaR, PnL or trading permission. No broker connection, MT5 order routing or live trading is enabled. See docs/PORTFOLIO_CONTRACT_EXPOSURE.md. Tests authored: 18 unit cases plus 2 integration cases; NOT RUN in this session.

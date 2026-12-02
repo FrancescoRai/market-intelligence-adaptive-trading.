@@ -33,8 +33,8 @@ def run_multi_instrument_operational_review(*,cycles,as_of,shared_portfolio_cont
  multi_asset=None
  if multi_asset_inputs is not None:
   if not isinstance(multi_asset_inputs,dict):raise ValueError("multi_asset_inputs must be an object")
-  multi_asset=build_multi_asset_intelligence(assessments=multi_asset_inputs["assessments"],as_of=cutoff_text,stop_risk_by_symbol=multi_asset_inputs["stop_risk_by_symbol"],returns_by_symbol=multi_asset_inputs["returns_by_symbol"],return_observation_cutoff=multi_asset_inputs["return_observation_cutoff"],correlation_threshold=multi_asset_inputs.get("correlation_threshold","0.85"),min_observations=multi_asset_inputs.get("min_observations",30),max_review_candidates=multi_asset_inputs.get("max_review_candidates",3))
-  if not multi_asset["correlation_evidence_complete"]:counts["limited"]+=1
+  multi_asset=build_multi_asset_intelligence(assessments=multi_asset_inputs["assessments"],as_of=cutoff_text,stop_risk_by_symbol=multi_asset_inputs["stop_risk_by_symbol"],returns_by_symbol=multi_asset_inputs["returns_by_symbol"],return_observation_cutoff=multi_asset_inputs["return_observation_cutoff"],correlation_threshold=multi_asset_inputs.get("correlation_threshold","0.85"),min_observations=multi_asset_inputs.get("min_observations",30),max_review_candidates=multi_asset_inputs.get("max_review_candidates",3),portfolio_contract_inputs=multi_asset_inputs.get("portfolio_contract_inputs"))
+  if not multi_asset.get("review_evidence_complete",multi_asset["correlation_evidence_complete"]):counts["limited"]+=1
  status="BLOCKED" if counts["blocked"] else "LIMITED" if counts["limited"] else "READY_FOR_REVIEW"
  actions=[]
  for result in results:
