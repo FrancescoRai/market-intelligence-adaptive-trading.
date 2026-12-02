@@ -27,3 +27,10 @@ def test_read_at_ignores_state_recorded_after_cutoff(tmp_path):
  s.append(state="OPEN",reason_codes=["halt"],recorded_at="2026-11-26T10:00:00Z")
  s.append(state="CLOSED",reason_codes=[],recorded_at="2026-11-26T12:00:00Z",operator_reference="ticket-1")
  assert s.read_at("2026-11-26T11:00:00Z")["state"]=="OPEN"
+
+def test_append_rejects_out_of_order_timestamp(tmp_path):
+ s=CircuitBreakerStore(tmp_path/"ledger")
+ s.append(state="OPEN",reason_codes=[],recorded_at="2026-11-26T12:00:00Z")
+ try:s.append(state="OPEN",reason_codes=[],recorded_at="2026-11-26T11:00:00Z")
+ except Exception as exc:assert "older than latest" in str(exc)
+ else:assert False

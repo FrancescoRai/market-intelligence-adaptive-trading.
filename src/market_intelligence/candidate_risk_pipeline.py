@@ -23,6 +23,8 @@ def assess_candidate_risk(
     correlation_decision_at: str|None=None,
     circuit_breaker_events: tuple[str,...]=(),circuit_breaker_previous_state: str="CLOSED",circuit_breaker_manual_reset: bool=False,circuit_breaker_store_path: str|None=None,
     aggregate_risk_instruments: dict|None=None,aggregate_risk_limit: Any=None,
+    pending_orders_verified_absent: bool=False,
+    pending_orders_present: bool=False,
     projected_margin_policy: Any=None,candidate_margin_requirement: Any=None,margin_calculation_basis: str="unknown",
     audit_path: str|None=None,recorded_at: str|None=None,
     risk_profile: Any=None,risk_profile_approval_reference: str|None=None,risk_profile_account_scope: str|None=None,
@@ -68,7 +70,7 @@ def assess_candidate_risk(
     aggregate_risk=None
     if aggregate_risk_instruments is not None:
         from .aggregate_stop_risk import assess_aggregate_stop_risk
-        aggregate_risk=assess_aggregate_stop_risk(account,exposure_snapshot,aggregate_risk_instruments,sizing,max_risk_amount=aggregate_risk_limit)
+        aggregate_risk=assess_aggregate_stop_risk(account,exposure_snapshot,aggregate_risk_instruments,sizing,max_risk_amount=aggregate_risk_limit,pending_orders_verified_absent=pending_orders_verified_absent,pending_orders_present=pending_orders_present)
     projected_margin=None
     if projected_margin_policy is not None:
         from .projected_margin_review import assess_projected_margin

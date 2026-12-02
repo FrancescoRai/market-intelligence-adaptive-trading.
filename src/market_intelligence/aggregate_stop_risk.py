@@ -2,6 +2,8 @@
 
 Requires trusted instrument tick-loss values in the account currency. Positions without
 valid stops or instrument metadata produce INSUFFICIENT_DATA; floating P/L is not risk.
+Candidate admission also requires verified pending-order absence. Non-empty pending
+orders are not quantified by this calculator and must remain blocked upstream.
 """
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -24,13 +26,15 @@ def _d(x):
     except (InvalidOperation,TypeError,ValueError):return None
     return v if v.is_finite() else None
 
-def assess_aggregate_stop_risk(account:Any, exposure:Any, instruments:Mapping[str,Any], candidate_sizing:Any=None, *, max_risk_amount:Decimal|None=None)->AggregateRiskResult:
+def assess_aggregate_stop_risk(account:Any, exposure:Any, instruments:Mapping[str,Any], candidate_sizing:Any=None, *, max_risk_amount:Decimal|None=None, pending_orders_verified_absent:bool=False, pending_orders_present:bool=False)->AggregateRiskResult:
     reasons=[]
     currency=getattr(account,"account_currency",None)
     env=getattr(exposure,"envelope",None)
     if not currency or not isinstance(currency,str): reasons.append("ACCOUNT_CURRENCY_REQUIRED")
     if env is None or getattr(env,"quality_status",None)!="VALID" or getattr(env,"freshness_status",None)!="FRESH": reasons.append("EXPOSURE_SNAPSHOT_NOT_VALID_AND_FRESH")
     if getattr(exposure,"query_status",None)!="SUCCESS" or getattr(exposure,"coverage",None)!="COMPLETE": reasons.append("EXPOSURE_COVERAGE_INCOMPLETE")
+    if pending_orders_present is True: reasons.append("PENDING_ORDER_STOP_RISK_UNSUPPORTED")
+    elif pending_orders_verified_absent is not True: reasons.append("PENDING_ORDER_RISK_NOT_VERIFIED")
     positions=tuple(getattr(exposure,"positions",()) or ())
     existing=Decimal("0");count=0
     for p in positions:

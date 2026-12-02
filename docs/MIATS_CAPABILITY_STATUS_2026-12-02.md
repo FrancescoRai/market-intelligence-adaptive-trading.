@@ -101,5 +101,13 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Added negative tests for future/stale quotes and post-cutoff breaker/reference records. Focused risk/runtime suite: **24 passed**. Full Windows/Python 3.11 suite: **1713 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas test-fixture `FutureWarning`s remain.
 - Weighted progress remains **51.75%**. Pending-order stop-risk and verified broker-calibrated margin remain material gaps; no operational or readiness claim is made. The 86 PDFs remain unavailable in this environment, per the user's instruction to continue without them for now.
 
+## Follow-on — pending-order evidence at candidate admission (2 December 2026)
+
+- The complete candidate-risk input now requires a point-in-time broker pending-order snapshot with completeness, freshness, age, provenance and account/broker/server identity checks.
+- Aggregate stop-risk admission is fail-closed when pending-order evidence is missing. A complete empty snapshot can pass; any non-empty snapshot returns `PENDING_ORDER_STOP_RISK_UNSUPPORTED` because calculating risk from active pending orders is not implemented. This avoids inferring either order absence or a safe risk value.
+- Both persistent reference ledgers now reject out-of-order append timestamps so historical reviews cannot silently append older state into the current ledger.
+- Focused risk/runtime regressions: **38 passed** before the final reason-code assertion; latest full-suite verification recorded in acceptance gates.
+- Weighted progress remains **51.75%**; the risk gate is still PARTIAL, with active-order stop-risk and broker-verified margin unresolved.
+
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

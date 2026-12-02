@@ -49,3 +49,9 @@ def test_reference_reads_are_cutoff_bound(tmp_path):
     current=snap(Decimal("1000"),"2026-11-26T13:00:00Z")
     assert store.get_daily_baseline(current,as_of="2026-11-26T11:00:00Z") is None
     assert store.get_high_water(current,as_of="2026-11-26T11:00:00Z") is None
+
+def test_reference_ledger_rejects_out_of_order_append(tmp_path):
+    store=RiskReferenceStore(tmp_path/"risk.jsonl")
+    store.update_high_water(snap(Decimal("1000"),"2026-11-26T12:00:00Z"),recorded_at="2026-11-26T12:00:01Z")
+    with pytest.raises(RiskReferenceStoreError,match="older than the latest"):
+        store.capture_daily_baseline(snap(Decimal("1000"),"2026-11-26T10:00:00Z"),recorded_at="2026-11-26T10:00:01Z")

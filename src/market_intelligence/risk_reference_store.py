@@ -132,6 +132,8 @@ class RiskReferenceStore:
         timestamp = recorded_at or _utc_now()
         _parse_utc(timestamp)
         records = self._read()
+        if records and _parse_utc(timestamp) < _parse_utc(records[-1]["recorded_at"]):
+            raise RiskReferenceStoreError("append timestamp is older than the latest ledger record")
         record = {
             "schema": SCHEMA, "sequence": len(records) + 1,
             "previous_hash": records[-1]["record_hash"] if records else "GENESIS",

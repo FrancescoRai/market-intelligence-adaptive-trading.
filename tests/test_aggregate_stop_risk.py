@@ -14,21 +14,29 @@ def _exposure():
 def _account():
  return SimpleNamespace(account_currency="USD")
 def test_calculates_stop_risk_with_verified_metadata():
- r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()})
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},pending_orders_verified_absent=True)
  assert r.status=="PASS_FOR_RISK_REVIEW" and r.existing_stop_risk==Decimal("500")
 def test_missing_stop_fail_closed():
  p=_position();p.stop_loss_status="MISSING"
  e=_exposure();e.positions=(p,)
- r=assess_aggregate_stop_risk(_account(),e,{"EURUSD":_instrument()})
+ r=assess_aggregate_stop_risk(_account(),e,{"EURUSD":_instrument()},pending_orders_verified_absent=True)
  assert r.status=="INSUFFICIENT_DATA" and "POSITION_STOP_MISSING_OR_INVALID" in r.reason_codes
 def test_currency_mismatch_fail_closed():
  i=_instrument();i.tick_value_currency="EUR"
- r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":i})
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":i},pending_orders_verified_absent=True)
  assert r.status=="INSUFFICIENT_DATA"
 def test_limit_blocks_aggregate_risk():
- r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},max_risk_amount=Decimal("499"))
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},max_risk_amount=Decimal("499"),pending_orders_verified_absent=True)
  assert r.status=="BLOCKED" and "AGGREGATE_STOP_RISK_LIMIT_EXCEEDED" in r.reason_codes
 def test_incomplete_exposure_blocks():
  e=_exposure();e.coverage="PARTIAL"
  r=assess_aggregate_stop_risk(_account(),e,{"EURUSD":_instrument()})
  assert r.status=="INSUFFICIENT_DATA"
+
+def test_missing_pending_order_evidence_fails_closed():
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()})
+ assert r.status=="INSUFFICIENT_DATA" and "PENDING_ORDER_RISK_NOT_VERIFIED" in r.reason_codes
+
+def test_nonempty_pending_order_risk_fails_closed():
+ r=assess_aggregate_stop_risk(_account(),_exposure(),{"EURUSD":_instrument()},pending_orders_present=True)
+ assert r.status=="INSUFFICIENT_DATA" and "PENDING_ORDER_STOP_RISK_UNSUPPORTED" in r.reason_codes

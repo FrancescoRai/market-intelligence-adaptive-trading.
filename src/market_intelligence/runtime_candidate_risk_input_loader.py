@@ -33,7 +33,8 @@ def _decimal(value: Any, label: str, *, optional: bool = False):
 def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: dict[str, Any], as_of: str):
     required = {"risk_profile", "account_state_policy", "daily_loss_policy", "drawdown_policy",
         "transaction_cost_policy", "quote_snapshot", "aggregate_risk_limit", "projected_margin_policy",
-        "candidate_margin_requirement", "margin_calculation_basis", "quote_max_age_seconds", "risk_reference_store_path",
+        "candidate_margin_requirement", "margin_calculation_basis", "quote_max_age_seconds", "pending_order_snapshot",
+        "pending_order_max_age_seconds", "risk_reference_store_path",
         "circuit_breaker_store_path", "capture_daily_baseline_if_missing"}
     if set(raw) - required or required - set(raw):
         raise ValueError("runtime optional risk controls require the complete typed control set")
@@ -95,6 +96,30 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         raise ValueError("quote snapshot is invalid, stale, future-dated, or identity-mismatched at decision cutoff")
     quote = RuntimeQuoteSnapshot(quote_envelope, _decimal(quote_raw["spread_price"], "spread_price"))
 
+    pending = raw["pending_order_snapshot"]
+    pending_keys = {"status", "complete", "quality_status", "freshness_status", "snapshot_id",
+        "source", "broker", "server", "account_scope", "observed_at", "received_at", "orders_count", "orders"}
+    if not isinstance(pending, dict) or set(pending) != pending_keys:
+        raise ValueError("pending_order_snapshot keys are invalid")
+    pending_age = raw["pending_order_max_age_seconds"]
+    if isinstance(pending_age, bool) or not isinstance(pending_age, int) or pending_age <= 0:
+        raise ValueError("pending_order_max_age_seconds must be a positive integer")
+    pending_observed, pending_received = stamp(pending["observed_at"]), stamp(pending["received_at"])
+    orders = pending["orders"]
+    if not isinstance(orders, list):
+        raise ValueError("pending-order snapshot orders must be a list")
+    if (pending["status"] != "VALID" or pending["complete"] is not True
+        or pending["quality_status"] != "VALID" or pending["freshness_status"] != "FRESH"
+        or not isinstance(pending["snapshot_id"], str) or not pending["snapshot_id"].strip()
+        or not isinstance(pending["source"], str) or not pending["source"].strip()
+        or not isinstance(pending["orders_count"], int) or isinstance(pending["orders_count"], bool)
+        or pending["orders_count"] != len(orders)):
+        raise ValueError("pending-order snapshot is incomplete or invalid")
+    if (pending_observed > pending_received or pending_received > cutoff
+        or (cutoff-pending_observed).total_seconds() > pending_age
+        or any(pending[key] != getattr(account_env, key) for key in ("account_scope", "broker", "server"))):
+        raise ValueError("pending-order snapshot is stale, future-dated, or identity-mismatched")
+
     def local_path(key: str) -> Path:
         value = raw[key]
         if not isinstance(value, str) or not value.strip():
@@ -125,6 +150,8 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         "quote_snapshot": quote,
         "aggregate_risk_instruments": {item.symbol: item for item in snapshots["instruments"]},
         "aggregate_risk_limit": _decimal(raw["aggregate_risk_limit"], "aggregate stop-risk limit"),
+        "pending_orders_verified_absent": len(orders) == 0,
+        "pending_orders_present": len(orders) > 0,
         "projected_margin_policy": ProjectedMarginPolicy(
             _decimal(margin_policy["minimum_free_margin_after"], "minimum projected free margin"),
             _decimal(margin_policy.get("minimum_margin_level_percent_after"), "minimum projected margin level", optional=True)),

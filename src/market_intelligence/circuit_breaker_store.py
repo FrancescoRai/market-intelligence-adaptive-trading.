@@ -45,13 +45,15 @@ class CircuitBreakerStore:
    if cutoff.tzinfo is None: raise ValueError("cutoff must be aware")
    cutoff=cutoff.astimezone(timezone.utc)
    if not self.path.exists(): return {"state":"OPEN","reason_codes":["LEDGER_MISSING"],"fail_safe":True,"sequence":0}
-   lines=self.path.read_text(encoding="utf-8").splitlines(); expected=1; eligible=[]
+   lines=self.path.read_text(encoding="utf-8").splitlines(); expected=1; eligible=[]; previous_stamp=None
    if not lines: raise ValueError("empty ledger")
    for line in lines:
     record=json.loads(line); checksum=record.pop("checksum",None)
     if checksum!=_hash(record) or record.get("sequence")!=expected: raise ValueError("checksum/sequence")
     if record.get("schema_version")!=1 or record.get("state") not in {"OPEN","CLOSED"} or not isinstance(record.get("reason_codes"),list): raise ValueError("schema/state")
     stamp=datetime.fromisoformat(_utc(record.get("recorded_at")))
+    if previous_stamp is not None and stamp<previous_stamp: raise ValueError("chronology")
+    previous_stamp=stamp
     record["checksum"]=checksum
     if stamp<=cutoff: eligible.append(record)
     expected+=1
@@ -64,6 +66,7 @@ class CircuitBreakerStore:
   stamp=_utc(recorded_at)
   if state=="CLOSED" and not isinstance(operator_reference,str) or state=="CLOSED" and not operator_reference.strip():raise CircuitBreakerStoreError("manual reset reference required")
   latest=self.read_latest()
+  if latest.get("sequence",0)>0 and datetime.fromisoformat(stamp)<datetime.fromisoformat(_utc(latest.get("recorded_at"))):raise CircuitBreakerStoreError("append timestamp is older than latest ledger record")
   if latest.get("fail_safe") and state=="CLOSED":raise CircuitBreakerStoreError("cannot reset fail-safe ledger without recovery procedure")
   sequence=int(latest.get("sequence",0))+1
   payload={"schema_version":1,"sequence":sequence,"state":state,"reason_codes":sorted(set(reason_codes)),"recorded_at":stamp,"operator_reference":operator_reference}

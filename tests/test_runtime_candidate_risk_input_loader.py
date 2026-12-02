@@ -75,6 +75,11 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
             "drawdown_policy":{"max_drawdown_fraction":"0.2"},
             "transaction_cost_policy":{"max_spread_price":"0.001","max_slippage_price":"0.0001","require_fresh_quote":True},
             "quote_snapshot":{"envelope":{"schema_name":"QuoteSnapshot",**base},"spread_price":"0.0001"},
+            "pending_order_snapshot":{"status":"VALID","complete":True,"quality_status":"VALID","freshness_status":"FRESH",
+                "snapshot_id":"pending-1","source":"MT5 read adapter","broker":"demo-broker","server":"demo-server",
+                "account_scope":"demo","observed_at":"2026-12-01T09:59:30Z","received_at":"2026-12-01T09:59:31Z",
+                "orders_count":0,"orders":[]},
+            "pending_order_max_age_seconds":120,
             "aggregate_risk_limit":"1000",
             "projected_margin_policy":{"minimum_free_margin_after":"1000","minimum_margin_level_percent_after":"100"},
             "candidate_margin_requirement":"100","margin_calculation_basis":"explicit reviewed broker estimate",
@@ -140,3 +145,18 @@ def test_optional_controls_reject_future_or_stale_quote(tmp_path, observed, rece
     controls_path.write_text(json.dumps(controls))
     with pytest.raises(ValueError,match="quote snapshot"):
         load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+
+def test_nonempty_broker_pending_snapshot_blocks_aggregate_risk(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    controls_path=tmp_path/"controls.json"
+    controls=json.loads(controls_path.read_text())
+    snapshot=controls["optional_controls"]["pending_order_snapshot"]
+    snapshot["orders"]=[{"order_id":"pending-1"}]; snapshot["orders_count"]=1
+    controls_path.write_text(json.dumps(controls))
+    inputs=load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+    from market_intelligence.runtime_candidate_risk_review import run_candidate_risk_review
+    result=run_candidate_risk_review(decision={"classification":"TRADE_CANDIDATE","decision_id":"d1",
+        "instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z"},inputs=inputs)
+    assert result["status"] == "BLOCKED"
+    assert result["risk_review"]["aggregate_stop_risk_review"]["status"] == "INSUFFICIENT_DATA"
+    assert "PENDING_ORDER_STOP_RISK_UNSUPPORTED" in result["risk_review"]["aggregate_stop_risk_review"]["reason_codes"]
