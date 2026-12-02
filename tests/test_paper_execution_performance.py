@@ -10,12 +10,12 @@ from market_intelligence.paper_execution_engine import PaperExecutionEngine, Pap
 from market_intelligence.paper_execution_performance import PaperPerformanceError, build_paper_execution_performance, value_paper_performance
 
 
-def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1"):
+def _setup(tmp_path, *, close=True, entry_capacity="1", exit_capacity="1", protective_stop=True):
     orders = OrderIntentEventStore(tmp_path / "orders.sqlite")
     intent = create_intent(
         intent_id="perf-1", instrument="XAUUSD", side="BUY", created_at="2026-12-01T09:00:00Z",
         decision_id="decision-1", scenario_id="scenario-1", order_type="MARKET_REVIEW",
-        quantity="1", target_price="101",
+        quantity="1", target_price="101", metadata={"protective_stop_price":"99"} if protective_stop else {},
     )
     orders.initialize(intent)
     reviewed = orders.transition("perf-1", to_status="REVIEWED", at="2026-12-01T09:01:00Z",
@@ -113,13 +113,18 @@ def test_paper_monetary_valuation_uses_explicit_multiplier_and_cutoff_fx(tmp_pat
             "observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
             "pnl_multiplier":"100","quality_status":"VALID"}},
         "fx_snapshots":[{"base_currency":"EUR","quote_currency":"USD","rate":"1.1",
-            "observed_at":"2026-12-01T10:29:00Z","source":"reviewed-fixture","snapshot_id":"fx-1",
+            "observed_at":"2026-12-01T10:14:00Z","source":"reviewed-fixture","snapshot_id":"fx-entry",
+            "quality_status":"VALID","freshness_status":"FRESH"},
+            {"base_currency":"EUR","quote_currency":"USD","rate":"1.1",
+            "observed_at":"2026-12-01T10:29:00Z","source":"reviewed-fixture","snapshot_id":"fx-exit",
             "quality_status":"VALID","freshness_status":"FRESH"}],
     }
     result = value_paper_performance(report, valuation_input=bundle)
     assert result["status"] == "AVAILABLE"
     assert Decimal(result["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal(100) / Decimal("1.1")
     assert result["by_instrument_and_side"][0]["currency"] == "EUR"
+    assert result["r_status"] == "AVAILABLE"
+    assert Decimal(result["r_metrics_by_instrument_and_side"][0]["expectancy_r"]) == Decimal("1")
     assert result["execution_authorized"] is False
 
 
@@ -135,6 +140,7 @@ def test_paper_monetary_valuation_blocks_missing_or_future_fx_without_partial_to
     assert result["status"] == "BLOCKED"
     assert result["trade_results"][0]["net_realized_pnl_account_currency"] is None
     assert result["by_instrument_and_side"] == []
+    assert result["r_status"] == "BLOCKED"
 
 
 def test_paper_performance_cli_attaches_explicit_monetary_valuation(tmp_path, capsys):
@@ -151,3 +157,18 @@ def test_paper_performance_cli_attaches_explicit_monetary_valuation(tmp_path, ca
     assert code == 0
     assert result["monetary_valuation"]["status"] == "AVAILABLE"
     assert Decimal(result["monetary_valuation"]["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal("100")
+
+
+def test_missing_explicit_protective_stop_withholds_r_but_keeps_monetary_pnl(tmp_path):
+    orders, journal_path = _setup(tmp_path, protective_stop=False)
+    report = build_paper_execution_performance(
+        order_store=orders, journal=PaperExecutionJournal(journal_path), as_of="2026-12-01T10:31:00Z",
+    )
+    bundle = {"account_currency":"USD","instrument_specs":{"XAUUSD":{"spec_id":"spec-1",
+        "source":"reviewed-fixture","observed_at":"2026-12-01T09:00:00Z","pnl_currency":"USD",
+        "pnl_multiplier":"100","quality_status":"VALID"}},"fx_snapshots":[]}
+    result = value_paper_performance(report, valuation_input=bundle)
+    assert result["status"] == "AVAILABLE"
+    assert Decimal(result["trade_results"][0]["net_realized_pnl_account_currency"]) == Decimal("100")
+    assert result["r_status"] == "BLOCKED"
+    assert result["r_metrics_by_instrument_and_side"][0]["expectancy_r"] is None

@@ -4866,3 +4866,8 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Limiti: input spec e FX sono forniti dall'operatore e non verificati automaticamente contro il broker; commissioni sono considerate nella stessa unità PnL nativa e il modulo dichiara che commissioni in valuta diversa richiedono un ledger costi separato; nessun denominatore R.
 - Test report mirati: **8 PASS**. Suite completa: **1703 PASS, 0 FAIL, 0 ERROR**; due FutureWarning pandas nelle fixture preflight. Weighted progress resta 51,75% perché mancano R verificato, feedback outcomes riconciliato e validazione della fonte degli input.
 - No live/broker.
+
+### Follow-up — R paper per trade (2 dicembre 2026)
+- Il report conserva i price-risk legs di ogni entry fill quando il journal Order Intent dichiara un `metadata.protective_stop_price` esplicito, poi calcola il denominatore rischio in valuta conto usando i tassi FX validi al timestamp di ingresso. Le metriche R sono aggregate separatamente per strumento/lato; nessun mixing cross-instrument.
+- Stop mancante/geometria invalida o FX d'ingresso non valido blocca la sola metrica R, non la PnL monetaria; le metriche restano descrittive. Il denominatore è gross stop-distance risk, mentre il numeratore netto include costi in unità native convertiti tramite multiplier: non sostituisce un risk model completo né prova edge.
+- Suite completa: **1704 PASS, 0 FAIL, 0 ERROR**; test paper performance 9 PASS. Weighted progress resta 51,75% in attesa di riconciliazione outcomes e validazione delle fonti di spec/FX.

@@ -124,6 +124,19 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
         exit_quantity = Decimal("0")
         realized = Decimal("0")
         realized_legs: list[dict[str, str]] = []
+        metadata = intent.get("metadata") if isinstance(intent.get("metadata"), dict) else {}
+        stop_raw = metadata.get("protective_stop_price")
+        risk_legs: list[dict[str, Any]] = []
+        if stop_raw is not None:
+            stop_value = _number(stop_raw, "protective stop", nonnegative=True)
+            for entry in entries:
+                entry_price = _number(entry["payload"].get("execution_price"), "entry price", nonnegative=True)
+                quantity = _number(entry["payload"].get("quantity"), "entry quantity", nonnegative=True)
+                protective_side_valid = (stop_value < entry_price if intent.get("side") == "BUY"
+                                         else stop_value > entry_price if intent.get("side") == "SELL" else False)
+                risk_legs.append({"event_at":entry["event_at"],
+                    "planned_price_risk_native":str(abs(entry_price-stop_value)*quantity),
+                    "event_hash":entry["event_hash"],"protective_side_valid":protective_side_valid})
         exit_reasons: dict[str, int] = {}
         last_exit_at = None
         for event in exits:
@@ -160,6 +173,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                 "exit_fill_count": len(exits), "exit_reasons": exit_reasons,
                 "net_realized_pnl_native": str(realized),
                 "realized_legs": realized_legs,
+                "planned_risk_legs": risk_legs,
                 "pnl_unit": "native_price_times_quantity",
             })
         elif open_quantity > 0:
@@ -173,6 +187,7 @@ def build_paper_execution_performance(*, order_store: OrderIntentEventStore,
                     if state == "PAPER_PARTIAL" else "0",
                 "realized_pnl_to_date_native": str(realized), "exit_fill_count": len(exits),
                 "realized_legs": realized_legs,
+                "planned_risk_legs": risk_legs,
             })
         elif entry_quantity > 0:
             raise PaperPerformanceError("position is fully exited but lifecycle is not PAPER_CLOSED: " + intent_id)
@@ -249,6 +264,8 @@ def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str
             ))
         except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
             raise PaperPerformanceError("FX snapshot schema or decimal invalid") from exc
+    fx_snapshots.sort(key=lambda item: (_instant(item.observed_at), item.base_currency.upper(),
+                                        item.quote_currency.upper(), item.snapshot_id))
 
     trade_results = []
     for trade in report["closed_trades"]:
@@ -303,6 +320,36 @@ def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str
                         used_fx_ids.update(converted.used_fx_snapshot_ids)
                     except (TypeError, ValueError, PaperPerformanceError):
                         reasons.append("REALIZED_PNL_LEG_INVALID"); break
+        risk_reasons = []
+        account_risk = Decimal("0")
+        risk_legs = trade.get("planned_risk_legs")
+        if reasons:
+            risk_reasons.append("MONETARY_PNL_UNAVAILABLE")
+        elif not isinstance(risk_legs, list) or not risk_legs:
+            risk_reasons.append("PROTECTIVE_STOP_RISK_NOT_RECORDED")
+        else:
+            for leg in risk_legs:
+                if not isinstance(leg, dict) or leg.get("protective_side_valid") is not True:
+                    risk_reasons.append("PROTECTIVE_STOP_GEOMETRY_INVALID"); break
+                try:
+                    risk_at = _instant(leg.get("event_at"))
+                    if risk_at > cutoff:
+                        risk_reasons.append("ENTRY_RISK_LEG_AFTER_CUTOFF"); break
+                    amount = _number(leg.get("planned_price_risk_native"), "planned price risk", nonnegative=True) * multiplier
+                    converted_risk = convert_currency_exposure(
+                        {currency:amount}, account, tuple(fx_snapshots), risk_at.isoformat(),
+                        max_age_seconds=max_fx_age_seconds,
+                    )
+                    if converted_risk.status != "PASS_FOR_RISK_REVIEW":
+                        risk_reasons.extend(converted_risk.reason_codes); break
+                    account_risk += converted_risk.converted_account_exposure
+                    used_fx_ids.update(converted_risk.used_fx_snapshot_ids)
+                except (TypeError, ValueError, PaperPerformanceError):
+                    risk_reasons.append("PLANNED_RISK_LEG_INVALID"); break
+            if not risk_reasons and account_risk <= 0:
+                risk_reasons.append("PLANNED_RISK_DENOMINATOR_NOT_POSITIVE")
+        r_multiple = (converted_total / account_risk
+                     if not reasons and not risk_reasons and account_risk > 0 else None)
         trade_results.append({
             "intent_id":trade.get("intent_id"),"instrument":instrument,
             "side":trade.get("side"),"closed_at":trade.get("closed_at"),
@@ -311,9 +358,14 @@ def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str
             "pnl_currency":account if not reasons else None,
             "instrument_spec_id":spec.get("spec_id") if isinstance(spec, dict) and not reasons else None,
             "fx_snapshot_ids":sorted(used_fx_ids),"reason_codes":sorted(set(reasons)),
+            "planned_price_risk_account_currency":str(account_risk) if not risk_reasons else None,
+            "net_realized_r_multiple":str(r_multiple) if r_multiple is not None else None,
+            "r_status":"AVAILABLE" if r_multiple is not None else "BLOCKED",
+            "r_reason_codes":sorted(set(risk_reasons)),
         })
 
     blocked = [row for row in trade_results if row["status"] != "AVAILABLE"]
+    r_blocked = [row for row in trade_results if row["r_status"] != "AVAILABLE"]
     groups = []
     if not blocked:
         grouped: dict[tuple[str, str], list[Decimal]] = {}
@@ -329,18 +381,34 @@ def value_paper_performance(report: dict[str, Any], *, valuation_input: dict[str
                 "expectancy":str(sum(values, Decimal("0"))/len(values)) if values else None,
                 "gross_profit":str(profits),"gross_loss":str(losses),
                 "profit_factor":str(profits/losses) if losses else None})
+    r_groups = []
+    r_group_keys = sorted({(row["instrument"], row["side"]) for row in trade_results})
+    for instrument, side in r_group_keys:
+        rows = [row for row in trade_results if row["instrument"] == instrument and row["side"] == side]
+        if any(row["r_status"] != "AVAILABLE" for row in rows):
+            r_groups.append({"instrument":instrument,"side":side,"status":"BLOCKED",
+                "closed_trade_count":len(rows),"expectancy_r":None})
+            continue
+        values = [Decimal(row["net_realized_r_multiple"]) for row in rows]
+        r_groups.append({"instrument":instrument,"side":side,"status":"AVAILABLE",
+            "closed_trade_count":len(values),"expectancy_r":str(sum(values, Decimal("0"))/len(values)),
+            "wins":sum(value > 0 for value in values),"losses":sum(value < 0 for value in values),
+            "breakeven":sum(value == 0 for value in values)})
     packet = {
         "schema_version":"paper-monetary-valuation/0.1.0",
         "status":"AVAILABLE" if not blocked else "BLOCKED",
         "as_of":report.get("as_of"),"account_currency":account,
         "trade_count":len(trade_results),"blocked_trade_count":len(blocked),
         "trade_results":trade_results,"by_instrument_and_side":groups,
+        "r_status":"AVAILABLE" if trade_results and not r_blocked else "BLOCKED" if trade_results else "NOT_APPLICABLE",
+        "r_blocked_trade_count":len(r_blocked),"r_metrics_by_instrument_and_side":r_groups,
         "input_hash":_hash(valuation_input),"source_report_hash":report.get("report_hash"),
         "max_fx_age_seconds":max_fx_age_seconds,"max_spec_age_seconds":max_spec_age_seconds,
         "limitations":[
             "Valuation applies the explicit supplied P&L multiplier and currency; it does not infer a contract model from the symbol.",
             "Paper execution costs are assumed to share the native P&L unit before the supplied multiplier; commissions in another currency require a separate cost ledger.",
-            "Account-currency valuation is descriptive and is not a broker statement, R expectancy, or evidence of edge.",
+            "R uses gross planned stop-distance price risk as its denominator; fees and funding are included only in the net outcome numerator.",
+            "Account-currency valuation is descriptive and is not a broker statement or evidence of edge.",
         ],
         "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False,
     }

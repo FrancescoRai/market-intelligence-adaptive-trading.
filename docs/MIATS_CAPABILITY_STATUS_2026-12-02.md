@@ -82,8 +82,9 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 ## Follow-on — account-currency paper valuation (2 December 2026)
 
 - `miat-paper-execution performance` now accepts optional `--valuation-input-json` with explicit instrument P&L currency/multiplier specs and FX snapshots. Every realized exit leg is converted at its own event timestamp using the existing cutoff/freshness/quality-aware FX contract.
+- When the order intent includes `metadata.protective_stop_price`, entry-fill legs produce a gross planned price-risk denominator; R is computed by instrument/side only when all required stop-risk and entry-time FX inputs are valid. Missing stop evidence blocks R while preserving monetary PnL.
 - Invalid, missing, stale, future, or non-finite valuation inputs block monetary totals; native-unit reporting remains available. The feature makes no symbol-based contract inference and does not claim R expectancy.
-- Added closed-trade direct/inverse FX, missing-conversion fail-closed, and CLI integration coverage. Focused paper report tests: **8 passed**; full suite: **1703 passed, 0 failed, 0 errors**.
+- Added closed-trade direct/inverse FX, missing-conversion fail-closed, R denominator, missing-stop and CLI integration coverage. Focused paper report tests: **9 passed**; full suite: **1704 passed, 0 failed, 0 errors**.
 - Weighted progress remains **51.75%** because monetary valuation is still an optional operator-supplied artifact and the gate also requires R denominator integrity and reconciled outcome feedback.
 
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
