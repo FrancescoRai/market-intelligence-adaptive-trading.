@@ -1,5 +1,16 @@
 """Explicit runtime completion/readiness audit; missing or weak states never PASS."""
 from __future__ import annotations
+import hashlib
+import json
+
+def _packet_hash_valid(packet):
+    claimed=packet.get("packet_hash")
+    if not isinstance(claimed,str) or len(claimed)!=64:return False
+    core={key:value for key,value in packet.items() if key!="packet_hash"}
+    try:
+        actual=hashlib.sha256(json.dumps(core,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    except (TypeError,ValueError):return False
+    return actual==claimed
 
 def _checks(packet, *, include_risk_review=True, include_packet_hash=True):
     checks={
@@ -16,7 +27,7 @@ def _checks(packet, *, include_risk_review=True, include_packet_hash=True):
       "execution_disabled":packet.get("execution_authorized") is False and packet.get("order_submission_allowed") is False and packet.get("live_trading_enabled") is False,
     }
     if include_risk_review: checks["risk_review"]=packet.get("risk_review",{}).get("status")=="PASS_FOR_SHADOW_REVIEW"
-    if include_packet_hash: checks["packet_hash"]=isinstance(packet.get("packet_hash"),str) and len(packet.get("packet_hash"))==64
+    if include_packet_hash: checks["packet_hash"]=_packet_hash_valid(packet)
     return checks
 
 def _report(checks, *, status, schema):

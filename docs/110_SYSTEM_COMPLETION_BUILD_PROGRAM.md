@@ -27,7 +27,7 @@ Il repository ha molti componenti e documenti, ma l'avanzamento rischia di riman
 - Registry planning-only; non autorizza operatività.
 
 ## Test
-Test di struttura, dependency validation e duplicate ID authored, non eseguiti.
+Test for structure, dependency validation and duplicate IDs run in the full repository regression suite; they are code-contract evidence only and do not verify real-world completion of registered work packages.
 
 ## Commit
 Module: `src/market_intelligence/build_program.py` — `f4ba37b8ae235c8283be41fbadf5b627b2f0b246`

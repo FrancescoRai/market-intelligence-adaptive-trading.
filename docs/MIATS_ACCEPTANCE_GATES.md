@@ -52,6 +52,8 @@ Candidate risk runtime now binds quote freshness and identity to the decision cu
 
 The risk runtime now also requires a complete, fresh, identity-matched broker pending-order snapshot. Aggregate candidate stop-risk passes only on a zero-order snapshot; any open pending orders explicitly block because their stop-risk is not yet computed. Persistent risk ledgers also reject out-of-order appends to prevent historical reviews from contaminating current state. Regression coverage confirms missing evidence and non-empty pending snapshots fail closed. Latest full suite: **1718 passed, 0 failed, 0 errors**. The risk gate remains PARTIAL at the existing score because pending-order stop-risk and verified projected margin for active orders are still open.
 
+Final completion auditing now recomputes packet hashes and detects content changes; the packet-to-risk-review workflow reseals its enriched output before audit. A complete workflow and tampering regression were added. Latest full suite: **1720 passed, 0 failed, 0 errors**. The weighted score remains **51.75%** because this improves evidence integrity, not a new product capability or representative operational validation.
+
 ## Current evidence and limitations
 
 - Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. No historical market replay or broker-calibrated liquidity test has passed.

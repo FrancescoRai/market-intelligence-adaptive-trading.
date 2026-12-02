@@ -26,8 +26,10 @@ def run_packet_risk_completion(*, packet_path, snapshot_path, controls_path, arc
     review={**review,**base}
     final_packet=dict(packet)
     final_packet["risk_review"]={"status":review.get("status"),"reason_codes":review.get("reason_codes",[]),"snapshot_hash":review.get("snapshot_hash"),"config_hash":review.get("config_hash")}
+    sealed_core={k:v for k,v in final_packet.items() if k!="packet_hash"}
+    final_packet["packet_hash"]=hashlib.sha256(json.dumps(sealed_core,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode("utf-8")).hexdigest()
     final_audit=audit_runtime_packet(final_packet)
-    review["packet_hash"]=claimed
+    review["packet_hash"]=final_packet["packet_hash"]
     review["pre_risk_readiness"]=readiness
     review["final_completion_audit"]=final_audit
     review["packet_completion_status"]=final_audit.get("status")

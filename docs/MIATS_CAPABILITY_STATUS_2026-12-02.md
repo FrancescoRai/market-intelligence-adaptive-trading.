@@ -24,7 +24,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
 | Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
 | Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
-| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards and risk review | Some risk tests fail; review is not a validated portfolio-wide loss/margin model |
+| Deterministic trade risk | INTEGRATED | Candidate risk pipeline, account/position snapshots, guards, cutoff-bound controls and fail-closed pending-order evidence; full test suite passes | Review remains incomplete for non-empty pending orders and broker-verified projected margin; not operational admission |
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
@@ -108,6 +108,12 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Both persistent reference ledgers now reject out-of-order append timestamps so historical reviews cannot silently append older state into the current ledger.
 - Focused risk/runtime regressions: **38 passed** before the final reason-code assertion; latest full-suite verification recorded in acceptance gates.
 - Weighted progress remains **51.75%**; the risk gate is still PARTIAL, with active-order stop-risk and broker-verified margin unresolved.
+
+## Follow-on — final packet integrity verification (2 December 2026)
+
+- Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.
+- Added tamper detection and a complete shadow-review workflow regression that reaches archive verification with a valid resealed packet.
+- Full Windows/Python 3.11 suite: **1720 passed, 0 failed, 0 errors** (`PYTHONPATH=.;src pytest -q`). Two pandas test-fixture `FutureWarning`s remain. Progress remains **51.75%**; this strengthens audit integrity without claiming real market or operational evidence.
 
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
 HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

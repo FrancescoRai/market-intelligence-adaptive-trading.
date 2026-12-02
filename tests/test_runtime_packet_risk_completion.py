@@ -25,6 +25,23 @@ def test_bad_hash_blocked(tmp_path):
  r=run_packet_risk_completion(packet_path=p,snapshot_path="missing",controls_path="missing",archive_dir=tmp_path/"a")
  assert r["reason_codes"]==["PACKET_HASH_MISMATCH"]
 
+def test_complete_workflow_reseals_risk_enriched_packet(monkeypatch, tmp_path):
+ import market_intelligence.runtime_packet_risk_completion as module
+ monkeypatch.setattr(module, "review_snapshot_with_explicit_config", lambda **kwargs: {"status":"PASS_FOR_SHADOW_REVIEW","reason_codes":[],"snapshot_hash":"s"*64,"config_hash":"c"*64})
+ monkeypatch.setattr(module, "persist_review_artifact", lambda *args, **kwargs: {"status":"PERSISTED_IMMUTABLE","path":"fake"})
+ monkeypatch.setattr(module, "verify_review_artifact", lambda path: {"status":"VALID"})
+ payload={"schema_version":"runtime-shadow-cycle/0.5.0","instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z",
+  "runtime_input_preflight":{"status":"PASS"},"quality_veto":{"status":"PASS"},"context_freshness":{"status":"PASS"},
+  "scenarios":{"candidates":[{"id":"s"}]},"decision_assessment":{"classification":"TRADE_CANDIDATE","decision_id":"d1"},
+  "conditional_forecasts":{"status":"OK"},"decision_memory":{"status":"RECORDED_AND_READ_BACK"},
+  "methodology_coverage":{"methodologies":[{"status":"INSUFFICIENT"}]},"portfolio_risk_guard":{"status":"PASS"},
+  "portfolio_stress":{"scenarios":[{"coverage_status":"COMPLETE"}],"invalid_inputs":[]},
+  "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+ p=tmp_path/"packet.json";p.write_text(json.dumps(seal(payload)))
+ result=run_packet_risk_completion(packet_path=p,snapshot_path="snapshot",controls_path="controls",archive_dir=tmp_path/"archive")
+ assert result["workflow_status"]=="REVIEW_ARCHIVED_AND_VERIFIED"
+ assert result["final_completion_audit"]["checks"]["packet_hash"] is True
+
 
 def test_archive_verification_failure_returns_blocked(monkeypatch, tmp_path):
     import market_intelligence.runtime_packet_risk_completion as module
