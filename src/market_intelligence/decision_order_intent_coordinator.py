@@ -33,7 +33,10 @@ def coordinate_decision_to_order_intent(*,opportunity_assessment,decision,consis
   payload=current.get("latest_payload",{})
   if payload.get("instrument") and decision.get("instrument") and payload["instrument"]!=decision["instrument"]:return {"schema_version":SCHEMA,"status":"BLOCKED","reason":"DECISION_INSTRUMENT_MISMATCH","decision_id":decision_id,"order_intent":None,"execution_authorized":False,"order_submission_allowed":False}
   if payload.get("scenario_id") and decision.get("selected_scenario_id") and payload["scenario_id"]!=decision["selected_scenario_id"]:return {"schema_version":SCHEMA,"status":"BLOCKED","reason":"DECISION_SCENARIO_MISMATCH","decision_id":decision_id,"order_intent":None,"execution_authorized":False,"order_submission_allowed":False}
- bridge=bridge_review_to_order_intent(opportunity_assessment=opportunity_assessment,decision=decision,bridge=consistency_bridge,as_of=cutoff.isoformat(),intent_id=intent_id,quantity=quantity,order_type=order_type,limit_price=limit_price,stop_price=stop_price,target_price=target_price,expiry=expiry,metadata=metadata)
+ normalized_opportunity=dict(opportunity_assessment);normalized_decision=dict(decision);normalized_bridge=dict(consistency_bridge)
+ for packet in (normalized_opportunity,normalized_decision,normalized_bridge):
+  if packet.get("as_of"):packet["as_of"]=cutoff.isoformat()
+ bridge=bridge_review_to_order_intent(opportunity_assessment=normalized_opportunity,decision=normalized_decision,bridge=normalized_bridge,as_of=cutoff.isoformat(),intent_id=intent_id,quantity=quantity,order_type=order_type,limit_price=limit_price,stop_price=stop_price,target_price=target_price,expiry=expiry,metadata=metadata)
  if bridge.get("status")!="DRAFT_CREATED":
   return {"schema_version":SCHEMA,"status":"BLOCKED","reason":"REVIEW_TO_INTENT_BRIDGE_REJECTED","bridge_result":bridge,"decision_lifecycle":current,"order_intent":None,"execution_authorized":False,"order_submission_allowed":False}
  store=OrderIntentEventStore(order_intent_store_path)
