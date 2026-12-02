@@ -4919,3 +4919,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - `pdf_corpus_coverage_audit` ora valida digest canonico SHA-256, JSON stretto senza chiavi duplicate/non-finite, status counts, hash/ID documenti e coerenza dei conteggi pagine con le righe page-level.
 - Aggiunto comando `miat pdf-corpus-audit` con report JSON opzionale su file. Test mirati PDF/CLI: **77 PASS**; suite completa **1752 PASS, 0 FAIL, 0 ERROR**, due FutureWarning fixture.
 - Nessun documento PDF è presente o è stato ingerito; il gate Knowledge rimane PARTIAL e il progresso ponderato resta **52,90%**.
+
+## Tranche — comando locale batch-ingestion PDF (2 dicembre 2026)
+
+- Aggiunto `miat-ingest-pdf-corpus` per collegare directory PDF al pipeline offline manifest/chunks/OCR queue; batch vuoti o con pagine OCR/unreadable vengono segnalati come incompleti con exit code distinto.
+- Test CLI end-to-end con `PdfReader` simulato e verifica successiva del manifest: test PDF mirati **11 PASS**; full suite **1753 PASS, 0 FAIL, 0 ERROR**. Due FutureWarning pandas nelle fixture preflight.
+- Il pacchetto opzionale `pypdf` non è installato e i PDF non sono disponibili; non è stata verificata l’estrazione reale. Gate Knowledge e score restano invariati a **52,90%**.

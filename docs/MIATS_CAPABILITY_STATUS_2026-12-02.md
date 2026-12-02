@@ -160,6 +160,11 @@ The latest follow-on verifies R reconstruction when `protective_stop_price` trav
 - `pdf-corpus-audit` now validates the canonical manifest digest, duplicate JSON keys, document IDs/content hashes, document/page counts, extraction/OCR status consistency and the planned corpus count. Altered or malformed manifests return BLOCKED; valid but incomplete coverage remains an explicit report.
 - The CLI can save a machine-readable audit report. Focused PDF/CLI tests: **77 passed**; full suite **1752 passed, 0 failed, 0 errors**, two pandas fixture warnings. No PDF documents were present or ingested; the knowledge gate and score remain unchanged.
 
+## Follow-on — offline PDF batch-ingestion CLI (2 December 2026)
+
+- Added `miat-ingest-pdf-corpus` as the supported entry point for the existing offline extractor. It produces the manifest, page chunks and explicit OCR queue, and exits nonzero when the batch has gaps.
+- A synthetic PDF reader test covers CLI-to-ingestion-to-audit wiring. Focused PDF tests: **11 passed**; full suite **1753 passed, 0 failed, 0 errors**, two pandas fixture warnings. The optional `pypdf` package and real 86-document corpus are absent; no real extraction is claimed and the knowledge gate remains PARTIAL.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

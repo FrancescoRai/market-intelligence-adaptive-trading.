@@ -5,5 +5,6 @@
 - Chunks default UNREVIEWED. OCR/semantic processing is not performed.
 - Transparent lexical filtering; not embedding-based retrieval.
 - Outputs: manifest.json, chunks.jsonl, ocr_queue.jsonl.
-- Install pypdf locally; ingestion requires an accessible corpus directory.
-- No PDF corpus was ingested in this development session; module/tests are authored, not runtime executed.
+- Install the optional PDF dependency with `pip install -e '.[pdf]'` when the corpus is available.
+- Ingest with `miat-ingest-pdf-corpus --directory <pdf-folder> --output <index-folder>`; audit with `miat pdf-corpus-audit --manifest <index-folder>/manifest.json --expected-documents 86`.
+- Ingestion returns a nonzero status when no documents are found or any file needs OCR/unreadable extraction. `pypdf` and the real PDF corpus are not available in the current environment; the end-to-end CLI path is verified with a mocked synthetic PDF reader only.
