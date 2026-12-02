@@ -109,6 +109,13 @@ Remaining: verify valuation specs against broker source metadata, model commissi
 - Focused risk/runtime regressions: **38 passed** before the final reason-code assertion; latest full-suite verification recorded in acceptance gates.
 - Weighted progress remains **51.75%**; the risk gate is still PARTIAL, with active-order stop-risk and broker-verified margin unresolved.
 
+## Follow-on — pending LIMIT-order risk and snapshot coherence (2 December 2026)
+
+- Supersedes the preceding limitation for supported order types: candidate-risk admission now quantifies BUY/SELL LIMIT pending orders from explicit entry limit, protective stop, remaining quantity, verified account-currency tick-loss metadata and cutoff-valid provenance. This pending risk is included in aggregate open-position plus candidate risk.
+- Market, stop, stop-limit, and other pending types remain blocked. Numeric maximum age and cross-snapshot observation skew are enforced across core risk snapshots, quote and pending-order evidence.
+- Added tests for active LIMIT-order admission, unsupported pending types, and excessive observation skew. Focused risk/runtime tests: **26 passed**; full Windows/Python 3.11 suite: **1727 passed, 0 failed, 0 errors**. Two pandas fixture warnings remain.
+- Weighted score remains **51.75%**: verified broker-calibrated margin, non-limit pending risk, and representative broker/replay evidence remain unresolved.
+
 ## Follow-on — final packet integrity verification (2 December 2026)
 
 - Final completion audit now recomputes the canonical packet hash and compares it with the claim instead of accepting any 64-character string. The packet-to-risk-review workflow reseals the enriched packet after attaching its risk result.

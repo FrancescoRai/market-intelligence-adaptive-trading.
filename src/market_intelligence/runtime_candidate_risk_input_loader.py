@@ -34,7 +34,7 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
     required = {"risk_profile", "account_state_policy", "daily_loss_policy", "drawdown_policy",
         "transaction_cost_policy", "quote_snapshot", "aggregate_risk_limit", "projected_margin_policy",
         "candidate_margin_requirement", "margin_calculation_basis", "quote_max_age_seconds", "pending_order_snapshot",
-        "pending_order_max_age_seconds", "risk_reference_store_path",
+        "pending_order_max_age_seconds", "risk_snapshot_max_age_seconds", "risk_snapshot_max_skew_seconds", "risk_reference_store_path",
         "circuit_breaker_store_path", "capture_daily_baseline_if_missing"}
     if set(raw) - required or required - set(raw):
         raise ValueError("runtime optional risk controls require the complete typed control set")
@@ -89,6 +89,18 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
     cutoff = stamp(as_of)
     observed, received = stamp(quote_envelope.observed_at), stamp(quote_envelope.received_at)
     account_env = snapshots["account"].envelope
+    risk_age=raw["risk_snapshot_max_age_seconds"];risk_skew=raw["risk_snapshot_max_skew_seconds"]
+    if isinstance(risk_age,bool) or not isinstance(risk_age,int) or risk_age<=0:
+        raise ValueError("risk_snapshot_max_age_seconds must be a positive integer")
+    if isinstance(risk_skew,bool) or not isinstance(risk_skew,int) or risk_skew<0:
+        raise ValueError("risk_snapshot_max_skew_seconds must be a nonnegative integer")
+    core_envelopes=[snapshots["account"].envelope,snapshots["instruments"][0].envelope,snapshots["exposure_snapshot"].envelope]
+    core_observed=[]
+    for envelope in core_envelopes:
+        observed_at,received_at=stamp(envelope.observed_at),stamp(envelope.received_at)
+        if received_at<observed_at or received_at>cutoff or (cutoff-observed_at).total_seconds()>risk_age:
+            raise ValueError("risk snapshot bundle is stale, future-dated, or exceeds maximum age")
+        core_observed.append(observed_at)
     if (quote_envelope.quality_status != "VALID" or quote_envelope.freshness_status != "FRESH"
         or received < observed or received > cutoff or observed > cutoff
         or (cutoff-observed).total_seconds() > age
@@ -119,6 +131,27 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         or (cutoff-pending_observed).total_seconds() > pending_age
         or any(pending[key] != getattr(account_env, key) for key in ("account_scope", "broker", "server"))):
         raise ValueError("pending-order snapshot is stale, future-dated, or identity-mismatched")
+    observed_set=core_observed+[observed, pending_observed]
+    if (cutoff-pending_observed).total_seconds()>risk_age or max(observed_set)-min(observed_set)>__import__("datetime").timedelta(seconds=risk_skew):
+        raise ValueError("risk input snapshots exceed configured point-in-time skew")
+    from .aggregate_stop_risk import PendingOrderStopRiskInput
+    typed_pending_orders=[]
+    order_keys={"order_id","instrument","side","order_type","limit_price","stop_loss","remaining_quantity","observed_at","source","snapshot_id"}
+    for row in orders:
+        if not isinstance(row,dict) or set(row)!=order_keys:
+            raise ValueError("pending order row keys are invalid")
+        order_time=stamp(row["observed_at"])
+        if (order_time>pending_observed or order_time>cutoff or (cutoff-order_time).total_seconds()>pending_age
+            or not isinstance(row["source"],str) or not row["source"].strip()
+            or not isinstance(row["snapshot_id"],str) or not row["snapshot_id"].strip()):
+            raise ValueError("pending order row provenance or cutoff is invalid")
+        if row["side"] not in {"BUY","SELL"} or row["order_type"]!="LIMIT":
+            raise ValueError("only explicit BUY/SELL LIMIT orders are supported for stop-risk review")
+        typed_pending_orders.append(PendingOrderStopRiskInput(
+            order_id=row["order_id"],symbol=row["instrument"],side=row["side"],order_type=row["order_type"],
+            entry_price=_decimal(row["limit_price"],"pending limit price"),stop_loss=_decimal(row["stop_loss"],"pending protective stop"),
+            remaining_quantity=_decimal(row["remaining_quantity"],"pending remaining quantity"),observed_at=row["observed_at"],
+            source=row["source"],snapshot_id=row["snapshot_id"]))
 
     def local_path(key: str) -> Path:
         value = raw[key]
@@ -151,7 +184,8 @@ def _pipeline_options(raw: dict[str, Any], *, controls_path: Path, snapshots: di
         "aggregate_risk_instruments": {item.symbol: item for item in snapshots["instruments"]},
         "aggregate_risk_limit": _decimal(raw["aggregate_risk_limit"], "aggregate stop-risk limit"),
         "pending_orders_verified_absent": len(orders) == 0,
-        "pending_orders_present": len(orders) > 0,
+        "pending_orders": tuple(typed_pending_orders),
+        "pending_order_max_age_seconds": pending_age,
         "projected_margin_policy": ProjectedMarginPolicy(
             _decimal(margin_policy["minimum_free_margin_after"], "minimum projected free margin"),
             _decimal(margin_policy.get("minimum_margin_level_percent_after"), "minimum projected margin level", optional=True)),

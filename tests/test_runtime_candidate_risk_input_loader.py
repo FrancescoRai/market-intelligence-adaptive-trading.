@@ -21,8 +21,8 @@ def _controls():
 
 def _snapshot_package():
     base={"schema_version":1,"snapshot_id":"snap-1","source":"MT5 read adapter","source_api":"account_info",
-        "broker":"demo-broker","server":"demo-server","account_scope":"demo","observed_at":"2026-12-01T09:30:00Z",
-        "received_at":"2026-12-01T09:30:01Z","source_time":"2026-12-01T09:30:00Z","freshness_status":"FRESH",
+        "broker":"demo-broker","server":"demo-server","account_scope":"demo","observed_at":"2026-12-01T09:59:30Z",
+        "received_at":"2026-12-01T09:59:31Z","source_time":"2026-12-01T09:59:30Z","freshness_status":"FRESH",
         "quality_status":"VALID","missing_fields":[],"warnings":[],"normalizer_version":"1"}
     account={"envelope":{"schema_name":"AccountSnapshot",**base},"account_currency":"USD","balance":"10000","equity":"10000",
         "margin_used":"0","margin_free":"10000","margin_level_percent":None,"leverage":100}
@@ -55,8 +55,8 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
         loaded=load_verified_risk_snapshot(snapshot_path,expected_account_scope="demo",expected_symbol="EURUSD")
         reference=tmp_path/"references.jsonl"
         references=RiskReferenceStore(reference)
-        references.capture_daily_baseline(loaded["account"],recorded_at="2026-12-01T09:30:01Z")
-        references.update_high_water(loaded["account"],recorded_at="2026-12-01T09:30:01Z")
+        references.capture_daily_baseline(loaded["account"],recorded_at="2026-12-01T09:59:31Z")
+        references.update_high_water(loaded["account"],recorded_at="2026-12-01T09:59:31Z")
         breaker=tmp_path/"breaker.jsonl"
         breaker_store=CircuitBreakerStore(breaker)
         breaker_store.append(state="OPEN",reason_codes=["OPERATOR_REVIEW"],recorded_at="2026-12-01T09:00:00Z")
@@ -64,8 +64,8 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
         required_controls=["sizing","portfolio_exposure","account_state","daily_loss","drawdown",
             "transaction_cost","aggregate_stop_risk","projected_margin","circuit_breaker","risk_reference_store"]
         base={"schema_version":1,"snapshot_id":"quote-1","source":"MT5 read adapter","source_api":"symbol_info_tick",
-            "broker":"demo-broker","server":"demo-server","account_scope":"demo","observed_at":"2026-12-01T09:30:00Z",
-            "received_at":"2026-12-01T09:30:01Z","source_time":"2026-12-01T09:30:00Z","freshness_status":"FRESH",
+            "broker":"demo-broker","server":"demo-server","account_scope":"demo","observed_at":"2026-12-01T09:59:30Z",
+            "received_at":"2026-12-01T09:59:31Z","source_time":"2026-12-01T09:59:30Z","freshness_status":"FRESH",
             "quality_status":"VALID","missing_fields":[],"warnings":[],"normalizer_version":"1"}
         controls["optional_controls"]={
             "risk_profile":{"profile_id":"profile-1","version":"1","required_controls":required_controls,
@@ -80,6 +80,7 @@ def _write_bundle(tmp_path, *, freshness="FRESH", optional_controls=None):
                 "account_scope":"demo","observed_at":"2026-12-01T09:59:30Z","received_at":"2026-12-01T09:59:31Z",
                 "orders_count":0,"orders":[]},
             "pending_order_max_age_seconds":120,
+            "risk_snapshot_max_age_seconds":120,"risk_snapshot_max_skew_seconds":60,
             "aggregate_risk_limit":"1000",
             "projected_margin_policy":{"minimum_free_margin_after":"1000","minimum_margin_level_percent_after":"100"},
             "candidate_margin_requirement":"100","margin_calculation_basis":"explicit reviewed broker estimate",
@@ -146,17 +147,48 @@ def test_optional_controls_reject_future_or_stale_quote(tmp_path, observed, rece
     with pytest.raises(ValueError,match="quote snapshot"):
         load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
 
-def test_nonempty_broker_pending_snapshot_blocks_aggregate_risk(tmp_path):
+def test_nonempty_limit_pending_snapshot_is_added_to_aggregate_risk(tmp_path):
     wrapper=_write_bundle(tmp_path,optional_controls=True)
     controls_path=tmp_path/"controls.json"
     controls=json.loads(controls_path.read_text())
     snapshot=controls["optional_controls"]["pending_order_snapshot"]
-    snapshot["orders"]=[{"order_id":"pending-1"}]; snapshot["orders_count"]=1
+    snapshot["orders"]=[{"order_id":"pending-1","instrument":"EURUSD","side":"BUY","order_type":"LIMIT",
+        "limit_price":"1.1","stop_loss":"1.09","remaining_quantity":"0.1","observed_at":"2026-12-01T09:59:30Z",
+        "source":"MT5 read adapter","snapshot_id":"pending-1"}]; snapshot["orders_count"]=1
     controls_path.write_text(json.dumps(controls))
     inputs=load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
     from market_intelligence.runtime_candidate_risk_review import run_candidate_risk_review
     result=run_candidate_risk_review(decision={"classification":"TRADE_CANDIDATE","decision_id":"d1",
         "instrument":"EURUSD","as_of":"2026-12-01T10:00:00Z"},inputs=inputs)
-    assert result["status"] == "BLOCKED"
-    assert result["risk_review"]["aggregate_stop_risk_review"]["status"] == "INSUFFICIENT_DATA"
-    assert "PENDING_ORDER_STOP_RISK_UNSUPPORTED" in result["risk_review"]["aggregate_stop_risk_review"]["reason_codes"]
+    assert result["status"] == "PASS_FOR_SHADOW_REVIEW", result
+    aggregate=result["risk_review"]["aggregate_stop_risk_review"]
+    assert aggregate["status"] == "PASS_FOR_RISK_REVIEW"
+    assert aggregate["pending_order_stop_risk"] == 100
+
+
+def test_nonempty_unsupported_pending_order_type_fails_closed(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    controls_path=tmp_path/"controls.json"
+    controls=json.loads(controls_path.read_text())
+    snapshot=controls["optional_controls"]["pending_order_snapshot"]
+    snapshot["orders"]=[{"order_id":"pending-1","instrument":"EURUSD","side":"BUY","order_type":"STOP",
+        "limit_price":"1.1","stop_loss":"1.09","remaining_quantity":"0.1","observed_at":"2026-12-01T09:59:30Z",
+        "source":"MT5 read adapter","snapshot_id":"pending-1"}]
+    snapshot["orders_count"]=1
+    controls_path.write_text(json.dumps(controls))
+    with pytest.raises(ValueError,match="only explicit BUY/SELL LIMIT"):
+        load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
+
+
+def test_optional_controls_reject_risk_snapshots_outside_configured_skew(tmp_path):
+    wrapper=_write_bundle(tmp_path,optional_controls=True)
+    snapshot_path=tmp_path/"snapshot.json"
+    snapshot=json.loads(snapshot_path.read_text())
+    snapshot["instruments"][0]["envelope"]["observed_at"]="2026-12-01T09:58:00Z"
+    snapshot["instruments"][0]["envelope"]["source_time"]="2026-12-01T09:58:00Z"
+    body={key:value for key,value in snapshot.items() if key!="snapshot_hash"}
+    canonical=json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+    snapshot["snapshot_hash"]=hashlib.sha256(canonical.encode()).hexdigest()
+    snapshot_path.write_text(json.dumps(snapshot),encoding="utf-8")
+    with pytest.raises(ValueError,match="point-in-time skew"):
+        load_runtime_candidate_risk_inputs(wrapper,as_of="2026-12-01T10:00:00Z",instrument="EURUSD")
