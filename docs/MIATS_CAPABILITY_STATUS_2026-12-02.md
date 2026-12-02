@@ -13,7 +13,7 @@ Latest checkpoint: **2 December 2026**, after the MIATS regression-repair tranch
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
-Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **63.00%**. This is not readiness to trade.
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). Latest provisional score: **68.00%**. This is not readiness to trade.
 
 ## Capability matrix
 
@@ -24,7 +24,7 @@ Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_
 | Evidence, market state, scenarios and opportunity review | TESTED | Evidence graph/bundles, scenario ranking, opportunity engine and shadow-cycle wiring; full suite passes | Probabilities are not calibrated; realistic multi-symbol replay remains |
 | Forecast, decision/no-trade and memory | TESTED | Forecast lifecycle/ledger, decision lifecycle/memory, feedback and review components; full suite passes | No accepted end-to-end historical outcome/revision replay |
 | Causal replay and out-of-sample research | TESTED | Replay Lab 0.5 and `miat-replay-lab` CLI bind manifests to exact dataset fingerprints and isolate chronological split outcomes; focused replay contract group passes | No representative historical dataset, broker-calibrated costs or reviewed held-out robustness report |
-| Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules | No demonstrated complete 86-document OCR/semantic citation workflow; AI remains advisory |
+| Local AI supervision and knowledge | PARTIAL | Local model adapters, perception/briefing, PDF registry/index and retrieval modules; ingestion/retrieval contracts pass synthetic-fixture tests | The actual 86-document corpus has not been ingested/reviewed; semantic citation quality and source-grounded methodology coverage remain unverified; AI remains advisory |
 | Deterministic trade risk | TESTED | Candidate risk pipeline, supported LIMIT pending-order stop-risk, cutoff-coherent snapshots, candidate-bound margin evidence, portfolio stop-risk and sequential margin/daily-loss reservations; focused risk contract group passes | Non-limit pending orders, independent broker-source/formula verification, and representative operations remain open; not operational admission |
 | Cross-asset shortlist and correlation | INTEGRATED | `runtime-shadow-batch` builds cutoff-checked close-return evidence from each runtime cycle, aligns exact common timestamps, and passes risk-approved candidates into multi-asset review; immutable batch hash is resealed after enrichment | Candidate stop-risk still depends on an independently PASSed candidate risk review; correlation is descriptive, not causality, portfolio admission, sizing or execution authorization |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
@@ -67,7 +67,7 @@ The batch shadow path now carries bounded OHLC close evidence at each instrument
 
 `runtime-shadow-batch --portfolio-risk-input-json` now connects candidate packets to the deterministic portfolio budget pipeline. Supplied stop-risk is bound to the packet's exact candidate sizing result; portfolio snapshot ID, scope and currency are checked. Candidate stop-risk is reserved sequentially, and optional complete contract-exposure evidence gates open and pending exposure. Missing account exposure remains review-only. The portfolio gate advances to INTEGRATED; weighted progress is **58.00%**. Focused portfolio/runtime group: **29 passed**; full suite **1775 passed, 0 failed, 0 errors**, with two existing pandas fixture warnings. Aggregate projected margin/daily-loss across proposed candidates, source authentication and representative source-backed runs remain open.
 
-The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints. At the point of the portfolio integrations the score was 58.00%; subsequent Performance and Risk/Replay evidence-state corrections bring the current provisional score to **63.00%**. The latest full suite on unchanged code is green. This is not readiness certification; representative source-backed acceptance remains necessary.
+The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`. The 43.95% figure and red-suite statement above are historical checkpoints. At the point of the portfolio integrations the score was 58.00%; subsequent Performance, Risk/Replay, and Knowledge contract evidence-state corrections bring the current provisional score to **68.00%**. The latest full suite on unchanged code is green. This is not readiness certification; representative source-backed acceptance remains necessary.
 
 ## Runtime aggregate projected-margin reservation (2 December 2026)
 
@@ -231,3 +231,9 @@ HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932f
 - Ran a combined focused risk/replay regression group: **102 passed**. Risk coverage includes cutoff/evidence binding, candidate and portfolio stop-risk, pending LIMIT orders, cumulative margin and daily-loss reservations, portfolio vetoes, and fail-closed invalid evidence. Replay coverage includes point-in-time exclusion, exact dataset fingerprints, costs, chronological split isolation, preflight freshness, deterministic reports and held-out diagnostic contracts.
 - The documented scoring scale places passing contracts/negative paths at TESTED; source-backed representative operation is OPERATIONAL. Risk and Replay advance from INTEGRATED to TESTED, moving the weighted score to **63.00%**.
 - This does not resolve risk evidence authentication, unsupported non-LIMIT pending orders, broker-cost calibration, or the absence of a representative historical dataset and reviewed robustness report. Latest full-suite evidence from the prior code checkpoint is **1786 passed, 0 failed, 0 errors**; this tranche changed documentation only.
+
+## Knowledge ingestion and retrieval evidence-state update (2 December 2026)
+
+- Ran the focused PDF/knowledge group: **28 passed** across registry, ingestion, OCR queue, manifest coverage/hash audit, local page indexing, cited retrieval and cutoff-aware knowledge filtering. A synthetic PDF fixture is exercised end-to-end from extraction to page/document-hash citation; unreviewed content remains explicitly labeled `UNREVIEWED`.
+- The Knowledge source ingestion and evidence grounding gate advances from PARTIAL to TESTED, moving the score to **68.00%**. The wider Local AI supervision and knowledge capability remains PARTIAL because these tests do not establish semantic citation quality or content coverage of the actual corpus.
+- The user's 86 PDFs were not accessible in this workspace and were not processed. No source claim, methodology definition, or strategy rule was inferred from fixtures. Methodology coverage remains PARTIAL.

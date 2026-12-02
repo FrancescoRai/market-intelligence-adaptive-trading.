@@ -4422,3 +4422,9 @@ Verificata una discrepanza nello scoring: la scala definisce `TESTED` come contr
 Eseguito un gruppo mirato congiunto risk/replay: **102 PASS**. I test coprono cutoff e provenienza degli input, stop-risk candidato e portfolio, pending LIMIT, prenotazioni cumulative di margine e daily-loss, veto fail-closed, replay PIT, fingerprint dataset, integrazione costi, split cronologici, freshness preflight, report immutabili e confini dei report held-out. Per coerenza con la scala di accettazione, Risk e Replay passano da INTEGRATED a TESTED; weighted score **63,00%**.
 
 Questa soglia non è OPERATIONAL: mancano autenticazione indipendente dell'input conto, handling supportato di pending non-LIMIT, costi calibrati col broker, dataset storico rappresentativo e review robustezza held-out. Full suite sul codice invariato: **1786 PASS, 0 FAIL, 0 ERROR**; la tranche aggiorna solo stato e documenti. PDF esclusi per richiesta dell'utente; trading live disabilitato.
+
+## Handoff aggiornato — Knowledge ingestion/retrieval TESTED (2 dicembre 2026)
+
+Il gruppo mirato PDF/knowledge passa **28 test**: registry, estrazione, OCR queue, manifest coverage/hash, indicizzazione per pagina, citazioni con hash sorgente e retrieval cutoff-aware. Un PDF sintetico è seguito end-to-end da estrazione a citazione; materiale non revisionato è marcato `UNREVIEWED`. Il gate Knowledge source ingestion/evidence grounding sale da PARTIAL a TESTED e il punteggio da **63,00% a 68,00%**.
+
+I PDF reali dell'utente non sono disponibili in questo workspace e non sono stati processati. Questa tranche dimostra la pipeline, non la copertura/revisione dei contenuti né la qualità semantica delle citazioni; metodologia resta PARTIAL. Nessuna regola operativa è stata inferita. Full suite più recente sul codice invariato **1786 PASS, 0 FAIL, 0 ERROR**; test PDF mirati **28 PASS**; trading live disabilitato.

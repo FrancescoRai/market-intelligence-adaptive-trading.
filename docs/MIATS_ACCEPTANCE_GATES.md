@@ -25,7 +25,7 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 |---|---:|---|---|---:|
 | Data acquisition, quality and PIT provenance | 14 | Read-only feed/snapshot, freshness, revisions, normalized instruments, reproducible as-of reconstruction | TESTED | 10.50 |
 | Core Market Intelligence | 13 | Causal multi-timeframe state, features, regimes, evidence and competing market explanations in canonical runtime | TESTED | 9.75 |
-| Knowledge source ingestion and evidence grounding | 10 | Source identity/hash, page coverage/OCR, reviewed knowledge records with page citations and retrieval | PARTIAL | 2.50 |
+| Knowledge source ingestion and evidence grounding | 10 | Source identity/hash, page coverage/OCR, reviewed knowledge records with page citations and retrieval | TESTED | 7.50 |
 | Methodology coverage and pre-adapter governance | 10 | Source-backed formal definitions, dependency/overlap control, transferability and causal evidence before adapters | PARTIAL | 2.50 |
 | Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | TESTED | 9.00 |
 | Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | TESTED | 9.00 |
@@ -34,11 +34,16 @@ Unexecuted authored tests do not earn TESTED credit. A failing full suite can st
 | Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | TESTED | 3.75 |
 | Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
 | Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
-| **Total** | **100** |  |  | **63.00%** |
+| **Total** | **100** |  |  | **68.00%** |
 
 Current points: sum(weight × state credit), using the scoring rule above. A gate counts only once at its current acceptance state. The prior 54.15% table assigned 50% credit to a PARTIAL performance gate despite the defined 25% PARTIAL credit; that arithmetic was first corrected to 52.90%. The paper outcome journal, exact immutable-decision linkage, cutoff/hash reconciliation and per-instrument analytics moved the performance gate to INTEGRATED (55%). The focused paper execution/performance/feedback contract group now passes positive and negative-path tests, so it advances to TESTED (75%), adding 1 weighted point. No representative source-backed paper run is available, so OPERATIONAL credit is not claimed. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
 
 The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
+
+## Scoring update — Knowledge ingestion and retrieval contracts (2 December 2026)
+
+- The PDF registry/ingestion, coverage audit, OCR queue, local page index, citation-bearing search, and cutoff-aware retrieval contracts pass **28 focused tests**. End-to-end synthetic PDF fixtures exercise extraction through page/hash citation and preserve `UNREVIEWED` state; negative paths cover OCR gaps, incomplete/altered manifests, duplicate hashes, missing provenance, missing availability and future evidence.
+- Knowledge ingestion advances from PARTIAL to TESTED, moving the weighted score from **63.00% to 68.00%**. This verifies the pipeline contract on synthetic fixtures only. The user's 86 PDFs were not available to this workspace and have not been ingested, OCR-processed, or reviewed; methodology content remains PARTIAL and no source claim is treated as an operational rule.
 
 ## Scoring update — Risk and replay contract suites (2 December 2026)
 

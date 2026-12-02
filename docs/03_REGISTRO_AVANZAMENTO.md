@@ -4975,3 +4975,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Eseguito il gruppo mirato congiunto risk/replay: **102 PASS**. Copre snapshot e provenance cutoff-bound, stop-risk candidato/portfolio, pending LIMIT, prenotazioni cumulative di margine e daily-loss, veto fail-closed, replay PIT, fingerprint dataset, costi, split cronologici, freshness preflight, report immutabili e diagnostica held-out.
 - Applicando la scala già pubblicata, contratti e test negativi passati corrispondono a TESTED; l'assenza di fonti/dataset reali resta il requisito OPERATIONAL. Risk e Replay avanzano da INTEGRATED a TESTED: score **63,00%**.
 - Non sono stati verificati indipendentemente i dati del conto o i costi broker, non sono supportati pending non-LIMIT e non è stato eseguito un replay storico rappresentativo. La suite completa più recente sul codice invariato: **1786 PASS, 0 FAIL, 0 ERROR**; la tranche odierna aggiorna solo stato e documentazione.
+
+## 2026-12-02 — Ingestion e retrieval Knowledge avanzati a TESTED
+
+- Eseguito il gruppo PDF/knowledge: **28 PASS**. Copre registry, ingestione, OCR queue, copertura e integrità del manifest, indicizzazione locale per pagina, citazioni con hash documento e retrieval cutoff-aware.
+- Un fixture PDF sintetico percorre estrazione → manifest/chunk → ricerca → citazione pagina/hash; contenuti non revisionati restano `UNREVIEWED`. Negative path include pagine OCR mancanti, manifest alterati/incompleti, hash duplicati, provenienza mancante e contenuto futuro/non disponibile al cutoff.
+- Knowledge source ingestion passa da PARTIAL a TESTED e il punteggio da **63,00% a 68,00%**. I PDF reali dell'utente non sono stati accessibili né processati; nessuna conclusione metodologica o regola è stata derivata dal fixture. Methodology resta PARTIAL.
