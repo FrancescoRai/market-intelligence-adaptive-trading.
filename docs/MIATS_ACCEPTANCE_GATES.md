@@ -1,0 +1,53 @@
+# MIATS — Capability acceptance gates and weighted progress
+
+Status as of 2 December 2026. This is a product-capability measure, not a financial-performance or trading-readiness claim.
+
+## Scoring rule
+
+MIATS completion is measured against the intended product domains in `docs/00_MASTER_ARCHITECTURE.md`, `docs/110_SYSTEM_COMPLETION_BUILD_PROGRAM.md`, `docs/111_END_TO_END_ACCEPTANCE_AND_RESEARCH_SPRINTS.md`, and `docs/116_SYSTEM_CAPABILITY_COMPLETION_BLUEPRINT.md`. The weights represent product scope and safety-critical importance, not code volume or estimated effort.
+
+For each gate, score only evidence available in the repository and this Windows environment:
+
+| State | Credit | Minimum evidence |
+|---|---:|---|
+| ABSENT | 0% | No usable implementation |
+| PARTIAL | 25% | Some behavior exists; material contract or input is missing |
+| IMPLEMENTED | 40% | Capability has a contract and implementation, but is not in the intended workflow |
+| INTEGRATED | 55% | Connected to the intended runtime/CLI, but representative validation is missing |
+| TESTED | 75% | Contract and negative-path tests pass in the available runtime |
+| OPERATIONAL | 100% | Reproducible, representative, point-in-time run with source lineage, recovery and reviewed acceptance evidence |
+
+Unexecuted authored tests do not earn TESTED credit. A failing full suite can still permit TESTED for an isolated gate only when its focused suite is green and the remaining failures are outside that gate and explicitly documented. A system-wide gate remains open while the full release acceptance suite is red.
+
+## Weighted gates
+
+| Gate | Weight | Acceptance boundary | Current state | Credit |
+|---|---:|---|---|---:|
+| Data acquisition, quality and PIT provenance | 14 | Read-only feed/snapshot, freshness, revisions, normalized instruments, reproducible as-of reconstruction | INTEGRATED | 7.70 |
+| Core Market Intelligence | 13 | Causal multi-timeframe state, features, regimes, evidence and competing market explanations in canonical runtime | INTEGRATED | 7.15 |
+| Knowledge source ingestion and evidence grounding | 10 | Source identity/hash, page coverage/OCR, reviewed knowledge records with page citations and retrieval | PARTIAL | 2.50 |
+| Methodology coverage and pre-adapter governance | 10 | Source-backed formal definitions, dependency/overlap control, transferability and causal evidence before adapters | PARTIAL | 2.50 |
+| Scenario, forecast, decision and no-trade lifecycle | 12 | Frozen alternatives, explicit outcome rules, revisions/invalidations and point-in-time quality results | INTEGRATED | 6.60 |
+| Deterministic portfolio risk and admission | 12 | Complete exposure, pending risk, stop-risk, policy, margin/loss limits and portfolio veto with verified inputs | PARTIAL | 3.00 |
+| Paper execution and position lifecycle | 10 | Intent→fill→position→partial/full exit→costs→recovery→exposure reconciliation in causal replay | TESTED | 7.50 |
+| Causal replay and out-of-sample research | 8 | Versioned datasets, costs, chronological splits, leakage tests, held-out report and robustness review | PARTIAL | 2.00 |
+| Performance, forecast feedback and learning | 5 | Reconciled outcomes feed per-instrument analytics and immutable memory; monetary valuation and R denominators verified | PARTIAL | 2.50 |
+| Runtime operations, monitoring and recovery | 4 | Scheduled/restartable cycles, alerts/incidents, durable state and operational runbook | PARTIAL | 1.00 |
+| Governance and safety boundaries | 2 | AI advisory boundary, deterministic veto, audit lineage, no live routing and explicit future authorization gate | TESTED | 1.50 |
+| **Total** | **100** |  |  | **43.95%** |
+
+Current points: sum(weight × credit). A gate counts only once at its current acceptance state. No points are awarded for duplicate modules, document count, authored-but-unrun tests, or live trading being absent by design. The 70% target requires at least 70 weighted points and system-wide release acceptance; it is not met here.
+
+The score is intentionally conservative and provisional: weights are derived from the accepted architecture/work-package domains, while state assignment can change as new test/runtime evidence is reviewed. Revisions must be explained in this document with evidence and date; never change weights merely to make the percentage cross a target.
+
+## Current evidence and limitations
+
+- Paper lifecycle includes deterministic entry/exit fills, partial exits, explicit OHLC ambiguity behavior, append-only event hashes, recovery and exposure subtraction. Focused Windows checks passed, but no historical market replay, broker-calibrated liquidity, contract-value PnL or account-currency conversion has passed.
+- The new paper performance report reconstructs open and closed outcomes as of a cutoff and summarizes them by instrument/side in `native_price_times_quantity`. It does not merge symbols or claim account-currency PnL, R expectancy, or edge.
+- The full test suite is still a system release blocker: see the current verified run recorded in `docs/03_REGISTRO_AVANZAMENTO.md`.
+- The 86 source PDFs are indexed by filename only until their bytes can be imported into the local ingestion path; ChatGPT project attachments are not automatically accessible to repository code.
+- No live trading or broker order submission contributes to completion credit in the current project phase.
+
+## Review process for future tranches
+
+For each tranche: identify the architectural gate and source contract; inspect existing implementations/call sites; implement integrated behavior; add and execute focused causal/negative tests; run the full suite when practical; inspect the diff; update the affected gate's evidence/state; then commit directly to `main` as the repository workflow requires. Any change to a contract or score must be traceable to code, a passing test, or a reproducible runtime artifact.

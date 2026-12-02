@@ -255,6 +255,39 @@ def test_paper_closed_position_with_exit_journal_reconciles_to_zero_exposure(tmp
     assert store.get("paper-eurusd-1")["status"] == "PAPER_CLOSED"
 
 
+def test_partial_entry_exit_cancels_residual_and_exposure_reconciles_to_zero(tmp_path):
+    orders_db, store = queued_intent(tmp_path, quantity="1", target_price="1.101")
+    journal_path = tmp_path / "paper-execution.sqlite"
+    sim = PaperExecutionEngine(order_store=store, journal_path=journal_path, policy=PaperExecutionPolicy())
+    sim.process_bar({
+        "instrument": "EURUSD", "timeframe": "M15", "source": "fixture",
+        "available_quantity_source": "explicit-depth-fixture", "bar_id": "eurusd-partial-entry",
+        "open_time": "2026-12-02T10:00:00Z", "close_time": AS_OF,
+        "open": "1.1", "high": "1.1005", "low": "1.0995", "close": "1.1002",
+        "available_quantity": "0.4",
+    })
+    sim.process_bar({
+        "instrument": "EURUSD", "timeframe": "M15", "source": "fixture",
+        "available_quantity_source": "explicit-depth-fixture", "bar_id": "eurusd-partial-exit",
+        "open_time": AS_OF, "close_time": "2026-12-02T10:30:00Z",
+        "open": "1.1005", "high": "1.102", "low": "1.1", "close": "1.1015",
+        "available_quantity": "0.4",
+    })
+    assert store.get("paper-eurusd-1")["status"] == "CANCELLED"
+    inputs = forex_inputs()
+    for evidence in (inputs["instrument_specs"]["EURUSD"], inputs["marks"]["EURUSD"], inputs["fx_snapshots"][0]):
+        evidence["observed_at"] = "2026-12-02T10:31:00Z"
+    result = build_portfolio_contract_exposure(
+        as_of="2026-12-02T10:31:00Z", account_currency="USD",
+        instrument_specs=inputs["instrument_specs"], marks=inputs["marks"], fx_snapshots=inputs["fx_snapshots"],
+        order_intent_store_path=orders_db, paper_execution_journal_path=journal_path,
+        open_positions_verified_absent=True, broker_pending_orders_verified_absent=True,
+    )
+    assert result["status"] == "PASS_FOR_REVIEW", result["reason_codes"]
+    assert result["pending_order_count"] == 0
+    assert result["filled_paper_order_count"] == 0
+
+
 def test_broker_pending_order_is_included_in_currency_exposure():
     result = build_portfolio_contract_exposure(
         as_of=AS_OF, account_currency="USD",

@@ -41,11 +41,17 @@ miat-paper-execution process-bar --orders-db .\data\order_intents.sqlite --journ
 Verifica journal:
 miat-paper-execution verify --journal-db .\data\paper_execution.sqlite --intent-id intent-001
 
+Report point-in-time degli esiti paper:
+miat-paper-execution performance --orders-db .\data\order_intents.sqlite --journal-db .\data\paper_execution.sqlite --as-of 2026-12-02T10:30:00Z
+
+Il report ricostruisce le quantità aperte e gli intent completamente chiusi dal journal a `--as-of`; le metriche sono separate per strumento/lato e restano in `native_price_times_quantity`. Non calcola account-currency PnL o R-multiples.
+
 ## Limiti deliberati
 
 - PAPER_FILLED significa che il simulatore ha completato la quantità dell'intent, non che un broker abbia eseguito l'ordine.
 - Le uscite protettive sono disponibili solo con `metadata.protective_stop_price` e/o `target_price` espliciti. Un `stop_price` dell'intent resta il trigger d'ingresso e non viene interpretato come stop-loss.
 - Il PnL registrato è in unità di prezzo quota con costi d'ingresso/uscita allocati; non applica contract size, tick value, conversione in account currency o margin impact.
+- `miat-paper-execution performance` calcola win/loss, expectancy, profit factor e drawdown descrittivi per strumento/lato, ma non unisce simboli né converte il PnL nativo in denaro. Richiede entrambi i journal; mismatch tra quantità, stato chiuso e fill blocca il report.
 - Il modello OHLC non ricostruisce il percorso intrabar; i casi stop-limit ambigui vengono esclusi.
 - Non sono implementati sizing, risk approval, MT5, invio ordini o live trading.
 - Le suite sono state scritte ma non eseguite nel runtime Windows dell'utente.

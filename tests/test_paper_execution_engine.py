@@ -114,6 +114,18 @@ def test_exit_journal_recovers_interrupted_closed_transition(tmp_path):
     assert sum(event["event_type"] == "EXIT_FILL" for event in events) == 1
     assert store.get("paper-1")["status"] == "PAPER_CLOSED"
 
+def test_full_exit_of_partial_entry_cancels_unfilled_order_residual(tmp_path):
+    store=queued_order(tmp_path, quantity="1", target_price="101")
+    sim=engine(tmp_path,store)
+    sim.process_bar(bar(capacity="0.4"))
+    assert store.get("paper-1")["status"] == "PAPER_PARTIAL"
+    sim.process_bar(bar(open_time="2026-12-01T10:15:00Z",close_time="2026-12-01T10:30:00Z",
+        opened="100.5",low="100",high="102",close="101.5",capacity="0.4",bar_id="bar-2"))
+    assert store.get("paper-1")["status"] == "CANCELLED"
+    later=sim.process_bar(bar(open_time="2026-12-01T10:30:00Z",close_time="2026-12-01T10:45:00Z",
+        opened="100",low="99",high="101",close="100.5",capacity="10",bar_id="bar-3"))
+    assert later["fill_count"] == 0
+
 def test_limit_order_gap_and_touch_logic(tmp_path):
     store=queued_order(tmp_path,order_type="LIMIT_REVIEW",limit_price="99.5")
     result=engine(tmp_path,store).process_bar(bar(opened="100",low="99",high="101"))

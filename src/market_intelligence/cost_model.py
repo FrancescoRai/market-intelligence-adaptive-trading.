@@ -11,7 +11,11 @@ def _d(v,n):
  if not x.is_finite():raise CostModelError(f"nonfinite {n}")
  return x
 def estimate_round_trip_cost_r(*,stop_distance,tick_size,tick_value_per_lot,volume,spread_ticks,slippage_ticks,commission_round_trip):
- stop,tick,val,vol,spread,slip,comm=map(_d,(stop_distance,tick_size,tick_value_per_lot,volume,spread_ticks,slippage_ticks,commission_round_trip))
+ stop,tick,val,vol,spread,slip,comm=(_d(value,name) for name,value in (
+  ("stop_distance",stop_distance),("tick_size",tick_size),
+  ("tick_value_per_lot",tick_value_per_lot),("volume",volume),
+  ("spread_ticks",spread_ticks),("slippage_ticks",slippage_ticks),
+  ("commission_round_trip",commission_round_trip)))
  if min(stop,tick,val,vol)<=0 or min(spread,slip,comm)<0:raise CostModelError("positive risk metadata and nonnegative cost inputs required")
  risk_cash=(stop/tick)*val*vol
  cost_cash=(spread+slip)*val*vol+comm

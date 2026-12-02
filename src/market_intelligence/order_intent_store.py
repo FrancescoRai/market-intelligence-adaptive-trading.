@@ -1,6 +1,7 @@
 """Append-only SQLite event journal for offline order-intent lifecycle."""
 from __future__ import annotations
 import hashlib,json,sqlite3
+from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
 from .offline_order_intent import SCHEMA,transition_intent
@@ -25,7 +26,17 @@ class OrderIntentEventStore:
    c.execute("CREATE INDEX IF NOT EXISTS idx_order_intent_events_intent ON order_intent_events(intent_id,version)")
    c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_update BEFORE UPDATE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
    c.execute("CREATE TRIGGER IF NOT EXISTS order_intent_events_no_delete BEFORE DELETE ON order_intent_events BEGIN SELECT RAISE(ABORT,'append-only event journal'); END")
- def _db(self):return sqlite3.connect(self.path,timeout=15)
+ @contextmanager
+ def _db(self):
+  c=sqlite3.connect(self.path,timeout=15)
+  try:
+   yield c
+   c.commit()
+  except Exception:
+   c.rollback()
+   raise
+  finally:
+   c.close()
  def _rows(self,c,intent_id):
   return c.execute("SELECT event_id,intent_id,version,status,event_at,reason,snapshot,prev_hash,event_hash FROM order_intent_events WHERE intent_id=? ORDER BY version",(intent_id,)).fetchall()
  def _project(self,rows):

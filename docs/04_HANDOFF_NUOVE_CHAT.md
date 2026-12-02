@@ -4305,3 +4305,12 @@ Prossima tranche tecnica: lifecycle paper end-to-end da ENTRY_FILL a posizione p
 Il paper engine ora ha uscite protettive `EXIT_FILL`, parziali e totali, PnL nativo con costi allocati, gap rules, defer intrabar ambiguo, recovery exit journal→Order Intent e reconciliation dei fill aperti nel portfolio exposure. Test mirati: 38 PASS; full suite 1582 PASS, 111 FAIL, 4 ERROR.
 
 Ripresa: collegare realized PnL a paper performance/outcome analytics con contract spec/tick value espliciti e FX PIT; aggiungere test recovery exit e short-side/gap/partial coverage; eseguire suite completa e classificare i regressions già noti. Lo stop loss si dichiara solo con `metadata.protective_stop_price`; `stop_price` resta trigger ingresso. Nessun live/broker.
+## Handoff aggiornato — 2 dicembre 2026 — paper outcomes + SQLite
+
+Punto di ripresa: leggere `docs/MIATS_ACCEPTANCE_GATES.md` e `docs/MIATS_CAPABILITY_STATUS_2026-12-02.md`. Gate ponderati attuali: 43.95% provvisorio; il target 70% non è raggiunto e la suite globale è ancora rossa.
+
+Tranche appena implementata: report as-of `miat-paper-execution performance`; lifecycle EXIT_FILL include ora cancellazione del residuo non eseguito dopo uscita totale di un fill parziale e recovery coerente; exposure si riconcilia a zero. Connessioni SQLite paper trade/order-intent/execution e audit vengono chiuse deterministicamente (fix rilevante per Windows). I valori di performance sono prezzo×quantità nativi e non cash PnL, R o evidenza di edge.
+
+Verifiche: suite mirata paper 61 PASS, cost/runtime/audit 27 PASS; full suite 1613 PASS, 87 FAIL, 0 ERROR. Risolti 9 test legacy paper/runtime con connessioni SQLite che restavano aperte, 9 regressioni del cost model, 4 fixture su `Settings` frozen e 5 bug/errori di integrità nel ledger risk audit; la somma non corrisponde necessariamente al delta pieno della suite perché alcune correzioni aggiornano fixture e gruppi sovrapposti. Prima di aumentare i gate, classificare i restanti 87 regressions per contratto e correggere quelli reali. I PDF nelle chat ChatGPT del progetto TRADING non sono disponibili localmente tramite l'API di lettura chat: per ingestione reale servono file esportati/copiati nel repository o in una cartella locale accessibile. Lavorare nel frattempo su data/replay/risk e lasciare esplicito il limite del corpus.
+
+Divieti invariati: niente broker routing o live trading. Non dichiarare 70% finché i gate e la release acceptance non lo giustificano.

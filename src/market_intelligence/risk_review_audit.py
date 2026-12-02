@@ -57,8 +57,16 @@ def _read(path: Path) -> list[dict]:
     for index, record in enumerate(raw):
         if not isinstance(record, dict):
             raise ValueError("ledger record malformed")
-        if record.get("sequence") != index:
+        sequence = record.get("sequence")
+        if not isinstance(sequence, int) or isinstance(sequence, bool) or sequence != index:
             raise ValueError("ledger sequence mismatch")
+        try:
+            recorded_at = record.get("recorded_at")
+            parsed_at = datetime.fromisoformat(recorded_at.replace("Z", "+00:00"))
+            if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+                raise ValueError("recorded_at must be timezone-aware")
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ValueError("ledger recorded_at timestamp invalid") from exc
         if record.get("previous_hash") != previous:
             raise ValueError("ledger chain mismatch")
         record_hash = record.get("record_hash")
@@ -98,7 +106,7 @@ def append_risk_review(path: str | Path, envelope: dict, *, recorded_at: str | N
     records.append(payload)
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = target.with_suffix(target.suffix + ".tmp")
-    temp.write_text(_canonical(records) + "\\n", encoding="utf-8")
+    temp.write_text(_canonical(records) + "\n", encoding="utf-8")
     temp.replace(target)
     return {"status": "RECORDED", "review_id": review_id, "record_hash": payload["record_hash"], "sequence": payload["sequence"]}
 

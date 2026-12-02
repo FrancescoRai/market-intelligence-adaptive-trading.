@@ -12,7 +12,7 @@ def _utc(value, label):
     except ValueError as exc:
         raise ValueError(f"{label} is invalid") from exc
     if dt.tzinfo is None or dt.utcoffset() is None:
-        raise ValueError(f"{label} must include timezone")
+        raise ValueError(f"{label} must be timezone-aware and include timezone")
     return dt.astimezone(timezone.utc)
 
 

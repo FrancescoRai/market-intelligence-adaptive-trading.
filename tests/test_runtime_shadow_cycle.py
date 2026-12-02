@@ -332,9 +332,10 @@ def test_runtime_normalizes_timeframe_names_before_duplicate_check():
 
 def test_macro_context_loader_excludes_future_artifacts(monkeypatch,tmp_path):
     import json
-    from market_intelligence.runtime_shadow_cycle import _load_optional_macro_evidence_graph
-    from market_intelligence.settings import settings
-    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    _load_optional_macro_evidence_graph=runtime._load_optional_macro_evidence_graph
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
     folder=tmp_path/"macro";folder.mkdir()
     (folder/"macro_context.json").write_text(json.dumps({"as_of":"2026-11-28T13:00:00Z","status":"AVAILABLE"}),encoding="utf-8")
     status,graph=_load_optional_macro_evidence_graph(as_of="2026-11-28T12:00:00Z")
@@ -344,18 +345,20 @@ def test_macro_context_loader_excludes_future_artifacts(monkeypatch,tmp_path):
 
 
 def test_macro_context_loader_reports_missing_artifact(monkeypatch,tmp_path):
-    from market_intelligence.runtime_shadow_cycle import _load_optional_macro_evidence_graph
-    from market_intelligence.settings import settings
-    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    _load_optional_macro_evidence_graph=runtime._load_optional_macro_evidence_graph
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
     status,graph=_load_optional_macro_evidence_graph(as_of="2026-11-28T12:00:00Z")
     assert status["status"]=="NOT_AVAILABLE"
     assert graph is None
 
 
 def test_explicit_forecast_template_persists_and_reads_back_append_only_record(monkeypatch,tmp_path):
-    from market_intelligence.runtime_shadow_cycle import _persist_configured_forecast_template
-    from market_intelligence.settings import settings
-    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    _persist_configured_forecast_template=runtime._persist_configured_forecast_template
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
     cutoff="2026-11-28T12:00:00Z"
     scenario={"scenario_id":"S1","timeframe":"H1","trigger":{"field":"close","operator":"gt","value":1.1},"invalidation":{"field":"close","operator":"lt","value":1.0},"evidence":[{"available_at":"2026-11-28T11:59:00Z","close":1.11}]}
     evaluation={"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":1.12,"observation_policy":"last_closed_bar_available_by_horizon_end"}
@@ -367,9 +370,10 @@ def test_explicit_forecast_template_persists_and_reads_back_append_only_record(m
 
 
 def test_forecast_template_mismatch_and_upstream_gate_failure_never_persist(monkeypatch,tmp_path):
-    from market_intelligence.runtime_shadow_cycle import _persist_configured_forecast_template
-    from market_intelligence.settings import settings
-    monkeypatch.setattr(settings,"data_dir",tmp_path)
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    _persist_configured_forecast_template=runtime._persist_configured_forecast_template
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
     cutoff="2026-11-28T12:00:00Z"
     scenario={"scenario_id":"S1","timeframe":"H1","trigger":"break above 1.1","invalidation":"close below 1.0","evidence":[{"available_at":"2026-11-28T11:59:00Z","close":1.11}]}
     template={"schema_version":"forecast-template/0.1.0","scenario_id":"S1","timeframe":"H1","model_version":"v1","hypothesis":"BULLISH","statement":"threshold","trigger":"wrong trigger","invalidation":scenario["invalidation"],"horizon_start_at":cutoff,"horizon_end_at":"2026-11-28T13:00:00Z","evaluation":{"schema_version":"forecast-evaluation/0.1.0","metric":"closed_bar_threshold","timeframe":"H1","field":"close","operator":"gt","threshold":1.12}}

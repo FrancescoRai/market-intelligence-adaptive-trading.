@@ -13,6 +13,8 @@ Checkpoint based on `main` at `4c8117dbe28a74cb2b723e9c5d58befafa474c04`, static
 
 Statuses are assigned by capability, not file count. Limitations remain part of each status.
 
+Current weighted progress and criteria are in [MIATS_ACCEPTANCE_GATES.md](MIATS_ACCEPTANCE_GATES.md). The latest provisional score is **43.95%**, not readiness to trade.
+
 ## Capability matrix
 
 | Area | Status | Evidence | Limitation / acceptance still needed |
@@ -26,11 +28,11 @@ Statuses are assigned by capability, not file count. Limitations remain part of 
 | Cross-asset shortlist and correlation | INTEGRATED | Multi-asset intelligence is wired into multi-instrument review | Return series and stop-risk remain caller-provided; no autonomous PIT return feed; correlation is not causality |
 | Currency/contract normalized exposure | INTEGRATED | A408 handles explicit FOREX/LINEAR_CFD models and paper residuals; wired into multi-asset review | Read-only exposure accounting, not stop-risk, margin, VaR, sizing or full asset-class support; metadata must be explicit |
 | Decision to durable order intent | INTEGRATED | Decision/order coordinator, append-only SQLite intent store, CLI and idempotent DRAFT creation | DRAFT is administrative; no broker routing, automatic sizing or execution authorization |
-| Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; included in a 110-test focused regression group | Entry only; no stop/target exit engine, position ledger integration, realized PnL or calibrated liquidity |
-| Paper position and exit lifecycle | PARTIAL | Existing paper trade store and metrics primitives; entry-fill exposure can be projected | Not a complete fill → position → partial/full exit → PnL/reconciliation flow |
+| Paper entry simulation | TESTED | Deterministic OHLC entry model, explicit capacity, costs, partial fills, hash journal and recovery; focused paper suite passes | No broker-calibrated liquidity; simulated fills remain estimates |
+| Paper position and exit lifecycle | TESTED | Entry/exit events, stop/target, partial exits, native realized PnL, recovery and normalized exposure subtraction; focused paper/exposure suite passes | Native price×quantity only; no contract-value or account-currency PnL; no manual/trailing exits |
 | Portfolio-level stress and limits | PARTIAL | Exposure and correlation review primitives | Not one gate combining confirmed/potential/reserved exposures, aggregate stop risk, margin, stress and loss budgets |
-| Performance/research/learning | PARTIAL | Forecast outcomes, replay lab, analytics and feedback modules | Broad replay/forecast failures; no end-to-end walk-forward acceptance with costs and out-of-sample results |
-| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, paper-entry CLI and memory/analytics are present | No accepted orchestrated flow through exits, portfolio risk and reconciled performance |
+| Performance/research/learning | PARTIAL | Cutoff-aware paper journal report summarizes closed outcomes by instrument/side; forecast outcomes, replay lab and feedback modules exist | Descriptive native price×quantity only; no account-money/R normalization or end-to-end walk-forward acceptance |
+| End-to-end shadow-to-paper-to-learning loop | PARTIAL | Shadow runtime, order-intent coordination, entry/exit CLI, exposure reconciliation and cutoff-aware paper report are present | Outcomes are not yet wired to immutable decision/forecast memory or verified portfolio admission |
 | Live trading | ABSENT by design for this phase | Live authorization is disabled | Must remain disabled; broker order submission is out of scope |
 
 ## Verification performed
@@ -47,16 +49,25 @@ Statuses are assigned by capability, not file count. Limitations remain part of 
 - AST parsing of all `src/` and `tests/` Python files: **0 syntax errors**.
 - Focused regression group covering paper/exposure/multi-asset/order-intent, replay, forecast, macro parsing and runtime-packet audit: **110 passed**.
 - Focused Windows stability/CLI group covering candidate lifecycle, run locks, provenance and CLI: **77 passed**.
-- Full suite on Windows/Python 3.11 with `PYTHONPATH=src`: **1577 passed, 111 failed, 4 errors**. Failures remain in risk, features, forecasts, persistence and runtime shadow; release gate is not green.
+- Full suite on Windows/Python 3.11 with `PYTHONPATH=src`: latest run **1613 passed, 87 failed, 0 errors**. Failures remain in risk, features, forecasts, persistence and runtime shadow; release gate is not green.
 - Ruff unavailable (`No module named ruff`). No MT5 terminal, market feed or historical replay was used.
 
 ## Progress measurement
 
-No defensible single completion percentage is assigned. The architecture lacks weighted acceptance gates and the full suite fails. Define one measurable acceptance criterion per capability above, agree weights, and count only capabilities that pass; otherwise a percentage would be invented.
+The weighted gate method is defined in `docs/MIATS_ACCEPTANCE_GATES.md`: 43.95% provisional evidence-weighted progress at this checkpoint. The full suite remains red, so this is not readiness certification. The 70% goal requires further integrated capability evidence and passing release acceptance.
 
-## Next coherent block
+## Follow-up — paper analytics and SQLite lifecycle hardening
 
-Complete the paper position lifecycle around the existing entry journal: reconcile entry fills into positions exactly once; model stop/target and operator exits with explicit OHLC ambiguity rules; persist exit fills and costs append-only; calculate PnL only when currency conversion inputs are verified; then feed positions to normalized exposure and performance reports. Keep the integrated release gate blocked until targeted and full-suite regressions are resolved or explicitly classified.
+- Added as-of paper performance projection over the order-intent and execution journals, grouped by instrument/side and explicitly denominated in native price-times-quantity (not cash PnL or R).
+- Protective exits that close a partial entry now cancel the unfilled residual, including recovery after an exit event was persisted; exposure reconciliation accepts a cancelled, fully exited intent with zero remaining position.
+- Fixed SQLite connection lifetime in paper trade, order-intent and execution journals. Their contexts now commit/rollback and close deterministically, preventing Windows temp-file locks. The integrity audit now also closes its read connection.
+- Corrected a chronology test fixture: its prior offset timestamps were already ordered in UTC and therefore did not exercise rejection.
+- Focused Windows paper/order-intent/exposure/metrics run: **61 passed**. Additional cost model, runtime forecast persistence and risk audit integrity regressions: **27 passed**. Full suite: **1613 passed, 87 failed, 0 errors**.
+- Weighted progress remains **43.95%**; this tranche hardens existing gates but does not yet satisfy the account-currency valuation and representative replay evidence needed for a score increase.
+
+## Remaining coherent blocks
+
+Add monetary valuation of paper outcomes using versioned contract specifications, explicit commission currency and point-in-time FX; connect accepted outcomes to forecast/decision feedback. Continue integrating risk admission and canonical runtime evidence. Keep the release gate blocked until full-suite regressions are resolved or explicitly classified.
 
 ## Aggiornamento paper exit lifecycle — 2 dicembre 2026
-HEAD base locale verificato: `6c5472f588cd241f9f0ed2c3740f16ba97a240c7`. Aggiunte uscite protettive hash-chained, partial exits, net realized PnL nativo, recovery della transizione di chiusura, e sottrazione exit quantity da portfolio paper exposure. Test focalizzati Windows: 38 PASS; full suite 1582 PASS, 111 FAIL, 4 ERROR. Stato della capability paper position/exits: **TESTED** per i contratti mirati, non OPERATIONAL; manca validazione replay realistica, PnL con moltiplicatori FX e collegamento ai report performance. No broker/live.
+HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932fe`. Paper exits sono hash-chained, parziali/totali, recovery-aware e sottratti dall'exposure. Il report cutoff-aware è stato integrato in `miat-paper-execution performance`; resta denominato in prezzo×quantità nativi. Full suite aggiornata dopo le correzioni di questa tranche: 1613 PASS, 87 FAIL, 0 ERROR. No broker/live.

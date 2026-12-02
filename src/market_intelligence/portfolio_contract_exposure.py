@@ -448,7 +448,7 @@ def build_portfolio_contract_exposure(
                         if state == "PAPER_CLOSED" and (open_filled != 0 or filled == 0):
                             issues.append("PAPER_CLOSED_POSITION_EXIT_NOT_RECONCILED:" + str(intent_id))
                             continue
-                        if state != "PAPER_CLOSED" and open_filled == 0 and filled > 0:
+                        if state in (_PAPER_ACTIVE | {"PAPER_FILLED"}) and open_filled == 0 and filled > 0:
                             issues.append("PAPER_OPEN_STATE_WITHOUT_REMAINING_POSITION:" + str(intent_id))
                             continue
                         if state in {"PAPER_QUEUED", "PAPER_OPEN"} and filled != 0:

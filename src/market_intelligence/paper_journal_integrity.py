@@ -1,6 +1,7 @@
 """A420 read-only paper journal integrity and reconciliation diagnostics."""
 from __future__ import annotations
 import hashlib,json,sqlite3
+from contextlib import closing
 from pathlib import Path
 
 def audit_paper_journal(path):
@@ -8,7 +9,7 @@ def audit_paper_journal(path):
  if not p.exists(): return {"status":"BLOCKED","reason":"JOURNAL_NOT_FOUND","trading_authorized":False}
  findings=[];records=[]
  try:
-  with sqlite3.connect(p) as c:
+  with closing(sqlite3.connect(p)) as c:
    trades=c.execute("SELECT trade_id,candidate_id,instrument,side,status,opened_at,closed_at,entry,exit,stop,size,outcome_r,metadata,version FROM paper_trades ORDER BY trade_id").fetchall()
    events=c.execute("SELECT trade_id,at,event,payload FROM paper_trade_events ORDER BY event_id").fetchall()
  except sqlite3.Error as e:

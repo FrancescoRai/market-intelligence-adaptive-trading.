@@ -1,6 +1,7 @@
 """Durable paper-trade journal with append-only lifecycle events; no broker execution."""
 from __future__ import annotations
 import json,sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime,timezone
 from decimal import Decimal,InvalidOperation
@@ -23,7 +24,17 @@ class PaperTradeStore:
   with self._db() as c:
    c.execute("CREATE TABLE IF NOT EXISTS paper_trades(trade_id TEXT PRIMARY KEY,candidate_id TEXT,instrument TEXT NOT NULL,side TEXT NOT NULL,status TEXT NOT NULL,opened_at TEXT NOT NULL,closed_at TEXT,entry TEXT NOT NULL,exit TEXT,stop TEXT,size TEXT NOT NULL,outcome_r TEXT,metadata TEXT NOT NULL,version INTEGER NOT NULL)")
    c.execute("CREATE TABLE IF NOT EXISTS paper_trade_events(event_id INTEGER PRIMARY KEY AUTOINCREMENT,trade_id TEXT NOT NULL,at TEXT NOT NULL,event TEXT NOT NULL,payload TEXT NOT NULL,FOREIGN KEY(trade_id) REFERENCES paper_trades(trade_id))")
- def _db(self):return sqlite3.connect(self.path,timeout=10)
+ @contextmanager
+ def _db(self):
+  c=sqlite3.connect(self.path,timeout=10)
+  try:
+   yield c
+   c.commit()
+  except Exception:
+   c.rollback()
+   raise
+  finally:
+   c.close()
  def open_trade(self,*,trade_id,candidate_id,instrument,side,opened_at,entry,stop,size,metadata=None):
   if not trade_id or not instrument:raise PaperTradeError("trade identity and instrument required")
   side=str(side).upper()

@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -134,8 +135,17 @@ class PaperExecutionJournal:
                 BEFORE DELETE ON paper_execution_events
                 BEGIN SELECT RAISE(ABORT, 'append-only paper execution journal'); END""")
 
+    @contextmanager
     def _db(self):
-        return sqlite3.connect(self.path, timeout=15)
+        connection = sqlite3.connect(self.path, timeout=15)
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def _rows(self, connection, intent_id: str):
         return connection.execute(
@@ -327,6 +337,17 @@ class PaperExecutionEngine:
                         reason="Recovered durable protective exit after interrupted lifecycle update",
                         expected_version=current["version"],
                         reference={"recovered_from_journal": True, "exit_event_id": recovered_exit["event_id"]})
+                elif (entry_total > 0 and entry_total == exit_total and current is not None
+                        and current["status"] == "PAPER_PARTIAL"
+                        and not any(_instant(e["event_at"], "order lifecycle event") > _instant(bar["close_time"], "bar close")
+                                    for e in current["events"])):
+                    requested = _decimal(current["snapshot"].get("quantity"), "intent quantity", minimum=Decimal("0"))
+                    self.order_store.transition(intent_id, to_status="CANCELLED", at=recovered_exit["event_at"],
+                        reason="Recovered protective exit; cancelled the unfilled residual",
+                        expected_version=current["version"], reference={
+                            "recovered_from_journal": True, "exit_event_id": recovered_exit["event_id"],
+                            "cancelled_unfilled_quantity": str(max(Decimal("0"), requested - entry_total)),
+                        })
                 continue
             entries = [e for e in events if e["event_type"] == "ENTRY_FILL"
                        and _instant(e["event_at"], "entry event time") <= _instant(bar["open_time"], "bar open")]
@@ -399,6 +420,14 @@ class PaperExecutionEngine:
                 self.order_store.transition(intent_id, to_status="PAPER_CLOSED", at=bar["close_time"],
                     reason="Paper position fully closed by protective exit", expected_version=item["version"],
                     reference={"exit_event_id": intent_id + "-paper-" + str(len(events) + 1).zfill(8), "reason": reason})
+            elif remaining == quantity and item["status"] == "PAPER_PARTIAL":
+                requested = _decimal(intent.get("quantity"), "intent quantity", minimum=Decimal("0"))
+                self.order_store.transition(intent_id, to_status="CANCELLED", at=bar["close_time"],
+                    reason="Protective exit closed the filled position; unfilled residual cancelled",
+                    expected_version=item["version"], reference={
+                        "exit_event_id": intent_id + "-paper-" + str(len(events) + 1).zfill(8),
+                        "reason": reason, "cancelled_unfilled_quantity": str(max(Decimal("0"), requested - entry_quantity)),
+                    })
             results.append({"intent_id": intent_id, **payload, "status": "PAPER_CLOSED" if remaining == quantity else "POSITION_OPEN"})
         return results, Decimal(bar["available_quantity"]) - capacity
 
@@ -412,8 +441,15 @@ class PaperExecutionEngine:
         exit_rows, exit_quantity = self._process_protective_exits(bar, fingerprint)
         # Project the queue at bar OPEN; orders queued later cannot use earlier high/low.
         projection = self.order_store.reconcile(as_of=bar["open_time"], instrument=bar["instrument"])
+        closed_or_reviewed_exit_ids = {row["intent_id"] for row in exit_rows}
+        closed_or_reviewed_exit_ids.update(
+            event["intent_id"] for event in self.journal.events_for_bar(bar["bar_id"])
+            if event["event_type"] == "EXIT_FILL"
+        )
         intents = sorted(
-            [row for row in projection["intents"] if row["status"] in {"PAPER_QUEUED", "PAPER_OPEN", "PAPER_PARTIAL"}],
+            [row for row in projection["intents"]
+             if row["status"] in {"PAPER_QUEUED", "PAPER_OPEN", "PAPER_PARTIAL"}
+             and row["intent_id"] not in closed_or_reviewed_exit_ids],
             key=lambda row: (row["snapshot"].get("created_at", ""), row["intent_id"]),
         )
         bar_events = self.journal.events_for_bar(bar["bar_id"])
