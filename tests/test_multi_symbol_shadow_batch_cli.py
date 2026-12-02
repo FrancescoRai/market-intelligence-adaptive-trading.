@@ -17,6 +17,15 @@ def test_runtime_shadow_batch_accepts_cross_asset_review_controls():
     assert args.min_correlation_observations==48
 
 
+def test_runtime_shadow_batch_checkpoint_resume_controls():
+    args=build_parser().parse_args([
+        "runtime-shadow-batch","--symbols","EURUSD","--as-of","2026-12-02T10:00:00Z",
+        "--checkpoint","state.json","--resume",
+    ])
+    assert args.checkpoint=="state.json"
+    assert args.resume is True
+
+
 def test_runtime_shadow_batch_preflight_flag():
     args=build_parser().parse_args(["runtime-shadow-batch","--symbols","EURUSD","--preflight-only"])
     assert args.preflight_only is True

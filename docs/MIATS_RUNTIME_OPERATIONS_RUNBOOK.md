@@ -1,0 +1,47 @@
+# MIATS local shadow runtime runbook
+
+This procedure operates only the local, read-only shadow runtime. It does not submit broker orders or authorize trading.
+
+## Start a multi-symbol review
+
+Use a fixed information cutoff and retain both the checkpoint and final content-addressed output:
+
+```powershell
+python -m market_intelligence runtime-shadow-batch `
+  --symbols EURUSD,GBPUSD `
+  --timeframes M15,H1,H4,D1 `
+  --as-of 2026-12-02T10:00:00Z `
+  --checkpoint .\state\shadow-batch-checkpoint.json `
+  --output .\reports\shadow-batches
+```
+
+The checkpoint is atomically replaced after each symbol. It contains the request identity, completed packets, captured failures, and a SHA-256 integrity hash. A persistent OS run lock prevents two CLI processes from writing the same checkpoint concurrently.
+
+## Resume after interruption or isolated failure
+
+Reissue the same request and add `--resume`:
+
+```powershell
+python -m market_intelligence runtime-shadow-batch `
+  --symbols EURUSD,GBPUSD `
+  --timeframes M15,H1,H4,D1 `
+  --as-of 2026-12-02T10:00:00Z `
+  --checkpoint .\state\shadow-batch-checkpoint.json `
+  --resume `
+  --output .\reports\shadow-batches
+```
+
+Resume rejects a checkpoint with an invalid hash, altered completed packet, or different cutoff, symbol order, or timeframe list. Previously completed symbols are reused; failed symbols are retried. Always preserve the original cutoff when resuming. If the source data or runtime configuration changed, start a new run with a new checkpoint path and cutoff rather than mixing it into a prior run.
+
+## Review the result
+
+- Exit code `0`: every symbol cycle completed without a runner exception. Inspect each cycle status and cross-asset review status before relying on the report.
+- Exit code `2`: one or more symbols failed. The checkpoint remains available; resolve the input/runtime issue and resume with the same request identity.
+- Exit code `1`: request, checkpoint, lock, or persistence error. Do not edit the checkpoint to bypass verification; inspect the error and either restore a verified copy or begin a new run.
+- The cross-asset report is descriptive and review-only. Insufficient aligned bars, fewer than two risk-passed candidates, or changed/tampered evidence defers the shortlist.
+- Final batch JSON is immutable and named by its verified content hash. Checkpoint JSON is mutable progress state and is not the final accepted report.
+- Live trading, broker order submission and automatic sizing remain disabled.
+
+## Recovery boundary
+
+Checkpointing is at-least-once around a process crash: a crash after a cycle writes its own local state but before the batch checkpoint replacement may cause that symbol's shadow cycle to run again. Cycle artifacts must therefore retain their own cutoff/hash/idempotency checks. The batch checkpoint never claims that source feeds are operational or that the report has been reviewed.

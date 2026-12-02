@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import json
 import sys
@@ -2310,6 +2311,8 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         settings.ensure_directories()
         symbols=[item.strip() for item in args.symbols.split(",") if item.strip()]
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
+        if args.resume and (not args.checkpoint or not args.as_of):
+            raise ValueError("--resume requires both --checkpoint and an explicit --as-of cutoff")
         if args.preflight_only:
             from .batch_data_preflight import inspect_batch_data
             report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=(Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"),deep_scan=args.deep_scan)
@@ -2320,12 +2323,18 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         def symbol_runner(*,symbol,timeframes,as_of,**kwargs):
             safe_symbol="".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in symbol)
             return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,market_data_root=data_root/safe_symbol)
-        batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of)
-        from .runtime_multi_asset_bridge import attach_batch_multi_asset_review
-        batch=attach_batch_multi_asset_review(batch,as_of=batch["as_of"],timeframe=args.cross_asset_timeframe,
-            min_observations=args.min_correlation_observations)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
-        persisted=persist_batch(batch,target_dir)
+        lock=nullcontext()
+        if args.checkpoint:
+            from .pipeline_run_lock import run_lock
+            lock=run_lock(str(Path(args.checkpoint).expanduser())+".run.lock")
+        with lock:
+            batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of,
+                checkpoint_path=args.checkpoint,resume_from=args.checkpoint if args.resume else None)
+            from .runtime_multi_asset_bridge import attach_batch_multi_asset_review
+            batch=attach_batch_multi_asset_review(batch,as_of=batch["as_of"],timeframe=args.cross_asset_timeframe,
+                min_observations=args.min_correlation_observations)
+            persisted=persist_batch(batch,target_dir)
         print(json.dumps({"status":"COMPLETED","batch_hash":batch["batch_hash"],"summary":batch["summary"],"cross_asset_review_status":batch["multi_asset_review"]["status"],"cross_asset_candidates":batch["multi_asset_review"]["candidate_count"],"output_path":str(persisted),"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
         return 0 if batch["summary"]["failed"]==0 else 2
     except (ValueError,OSError,KeyError,json.JSONDecodeError) as exc:
@@ -2393,6 +2402,8 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--deep-scan", action="store_true", help="Legge e valida payload Parquet (solo preflight)")
     shadow_batch.add_argument("--cross-asset-timeframe", default="H1", help="Timeframe comune per il cross-asset return review; richiede dati di quel timeframe")
     shadow_batch.add_argument("--min-correlation-observations", type=int, default=30, help="Numero minimo di return comuni per correlazione; almeno 2")
+    shadow_batch.add_argument("--checkpoint", default=None, help="File checkpoint atomico aggiornato dopo ogni simbolo")
+    shadow_batch.add_argument("--resume", action="store_true", help="Riprende solo un checkpoint hash-valid con stesso cutoff, simboli e timeframe; richiede --as-of")
     shadow_batch.set_defaults(func=cmd_multi_symbol_shadow_batch)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
