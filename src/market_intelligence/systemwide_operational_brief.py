@@ -1,13 +1,20 @@
 """Systemwide, cutoff-consistent supervisory context compiler for MIATS local AI."""
 from __future__ import annotations
 import hashlib,json
+from datetime import datetime,timezone
 SCHEMA="systemwide-operational-brief/0.1.0"
+def _same_time(a,b):
+ try:
+  x=datetime.fromisoformat(str(a).replace("Z","+00:00"));y=datetime.fromisoformat(str(b).replace("Z","+00:00"))
+  if x.tzinfo is None or x.utcoffset() is None or y.tzinfo is None or y.utcoffset() is None:return False
+  return x.astimezone(timezone.utc)==y.astimezone(timezone.utc)
+ except (TypeError,ValueError):return False
 def _hash(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 def compile_systemwide_operational_brief(*,perception,consciousness,decision_context=None,historical_context=None,opportunity_context=None,order_intents=None,portfolio_context=None,knowledge_context=None,operator_objectives=None):
  if not isinstance(perception,dict) or not isinstance(consciousness,dict):raise ValueError("perception and consciousness packets required")
  cut_p=perception.get("cutoff") or perception.get("as_of");cut_c=consciousness.get("as_of")
  if not cut_p or not cut_c:raise ValueError("cutoff missing")
- if cut_p!=cut_c:raise ValueError("perception/consciousness cutoff mismatch")
+ if not _same_time(cut_p,cut_c):raise ValueError("perception/consciousness cutoff mismatch")
  inst_p=perception.get("instrument");inst_c=consciousness.get("instrument")
  if inst_p and inst_c and str(inst_p).upper()!=str(inst_c).upper():raise ValueError("instrument mismatch")
  posture=consciousness.get("system_posture","UNKNOWN")
@@ -18,7 +25,7 @@ def compile_systemwide_operational_brief(*,perception,consciousness,decision_con
  for name,b in side.items():
   if not isinstance(b,dict):continue
   t=b.get("as_of",b.get("cutoff"))
-  if t and t!=cut_p:stale.append(name+":CUTOFF_MISMATCH")
+  if t and not _same_time(t,cut_p):stale.append(name+":CUTOFF_MISMATCH")
   if b.get("execution_authorized") is True or b.get("order_submission_allowed") is True: blockers.append(name+":UNSAFE_AUTHORIZATION_FLAG")
  if stale:blockers.extend(stale)
  order_rows=[]
