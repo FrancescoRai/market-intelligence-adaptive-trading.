@@ -4717,3 +4717,54 @@ Scenario ranking engine riceve la classificazione quantitativa embedded nelle ev
 
 ## A432 — Persistent Opportunity History
 Opportunity observations and stable IDs are now persisted append-only in a dedicated local history root and cutoff-projected into the shadow-cycle packet. Runtime writes immutable assessment observations plus state-transition events, idempotent by instrument/scenario/direction/cutoff, with failure telemetry and execution flags false. Tests authored, NOT RUN.
+
+
+## 2026-12-02 — A394 Multi-Asset Intelligence
+- Creato `multi_asset_intelligence.py`: composizione del correlation-risk engine e dell'opportunity-universe comparison su cutoff comune, serie di rendimenti esplicite e stop-risk amounts forniti dal chiamante.
+- Produce matrice simmetrica, coppie concentrate e shortlist review-only. Correlazione sconosciuta/insufficiente o assessment fuori cutoff comportano deferimento della shortlist, non assunzione di correlazione zero.
+- Test e contratto aggiunti; NOT RUN. Nessun feed multi-asset autonomo, sizing o allocazione.
+
+## A395–A396 — Multi-Asset wiring e CLI
+- Collegato il motore multi-asset al batch multi-instrument review; l'output aggregato espone correlazioni, shortlist e stato di completezza.
+- Correlation evidence incompleta aumenta lo stato complessivo a LIMITED. La CLI batch accetta `multi_asset_inputs`.
+- Test di integrazione aggiunti; NOT RUN.
+
+## A397 — Append-only Order Intent Event Store
+- Creato `order_intent_store.py`: journal SQLite append-only, snapshot completi per evento, versionamento ottimistico, hash chain, trigger anti UPDATE/DELETE, transizioni consentite dal lifecycle esistente.
+- Proiezione e riconciliazione storica as-of tramite prefisso eventi; validazione hash e integrità di ogni snapshot.
+- Test authored NOT RUN. Gli stati PAPER sono etichette amministrative, non fill broker verificati.
+
+## A398–A400 — Integrazione e hardening Order Intent
+- Integrato il journal SQLite nel ciclo operativo singolo e nel batch multi-strumento; supporto anche alla lettura del precedente registro JSON.
+- Hardening di sequenza, hash, timestamp evento/snapshot e history malformata.
+- Test di persistenza, version conflict, transizioni, cutoff storico e integrità authored NOT RUN.
+
+## A401 — Normalizzazione cutoff multi-asset
+- Le assessment con rappresentazioni timezone diverse ma stesso istante vengono normalizzate prima della comparazione cross-instrument.
+- Test contract authored NOT RUN.
+
+## A402–A403 — Decision-to-Order Coordination
+- Creato `decision_order_intent_coordinator.py`: collega Decision Lifecycle, consistency bridge Opportunity/Decision e Order Intent Event Store.
+- Ammette solo decision lifecycle OPEN/REVISED; decisioni deferred/cancelled/closed non generano nuove bozze. Verifica continuità strumento/scenario e cutoff.
+- Creazione DRAFT persistita con retry idempotente per intent ID; timestamp normalizzati prima del bridge legacy.
+- Test authored NOT RUN. Nessun sizing automatico o broker execution.
+
+## A404–A405 — Order Management CLI e packaging
+- Aggiunta `order_intent_cli.py` con comandi init, transition, show, verify, reconcile e book.
+- Registrate in `pyproject.toml` le CLI `miat-operational-review`, `miat-multi-review` e `miat-order-intents`; documenti aggiornati con i comandi installabili.
+- Test CLI authored NOT RUN. Nessun test, installazione, runtime o backtest eseguito in questa sessione.
+
+### Stato e limiti della sessione
+- HEAD finale: `b754edc3d7a459c2b4ddcb4a261bf7c17d40f545`.
+- Tutti i commit elencati sono stati pubblicati e verificati su `main`.
+- Codice e test sono stati scritti via repository remoto; non è stato disponibile il runtime Windows locale. Nessuna suite pytest è stata eseguita.
+- Il multi-asset engine consuma rendimenti e stop-risk esplicitamente forniti: non acquisisce autonomamente feed, non calcola esposizione broker completa e non è un portfolio allocator.
+- L'Order Intent Event Store persiste lifecycle amministrativi; PAPER states non provano fill, execution o broker state.
+- Decision-to-Order coordinator crea solo DRAFT. No live trading, broker submission o MT5 order routing.
+
+### Prossime priorità tecniche
+1. Integrare i nuovi flussi multi-asset con output reali del runtime shadow, senza input duplicati/manuali e mantenendo PIT provenance per ogni serie.
+2. Completare il portfolio engine con esposizioni effettive, currency/contract normalization, pending intent exposure e stress multi-asset.
+3. Collegare decision lifecycle, forecast outcome e decision memory alla revisione/invalidazione delle opportunità.
+4. Implementare simulazione paper end-to-end con fill model esplicito, costi, partial fills, rejection e recovery; nessun broker live.
+5. Validare in locale installazione CLI, migrazioni SQLite, test e replay causali prima di dichiarare avanzamento percentuale verificato.

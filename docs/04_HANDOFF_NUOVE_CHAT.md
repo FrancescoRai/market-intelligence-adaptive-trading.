@@ -4223,3 +4223,41 @@ A428 introdotto `opportunity_engine.py` assessment integrato a livello di contra
 
 ## Handoff A432
 A432 adds local append-only opportunity history persistence and cutoff projection, integrated into the canonical shadow cycle packet/perception. Stable opportunity identity across cutoffs; observation events preserve assessment hash, score/components, conflicts/blockers, trigger/invalidation and source refs. Repeated same-cutoff writes are idempotent; historical projections exclude future events. Tests authored NOT RUN. No runtime/backtest/MT5/order validation. Continue portfolio-aware selection and forecast calibration; do not execute tests before PC validation.
+
+
+# Handoff A405 — 2 dicembre 2026
+
+HEAD verificato: `b754edc3d7a459c2b4ddcb4a261bf7c17d40f545`.
+
+## Capacità aggiunte in questa tranche
+- Multi-Asset Intelligence: correlazione da rendimenti allineati espliciti, concentrazione stop-risk e opportunity shortlist; unknown correlation deferisce.
+- Multi-instrument review ora integra opzionalmente il packet multi-asset e lo espone dalla CLI.
+- Order Intent Event Store SQLite append-only: event hash chain, version check, snapshot integrity, as-of replay/reconciliation, review book.
+- Integrated operational cycle legge il journal SQLite; batch multi-instrument passa anche i path dei journal per strumento.
+- Decision-to-Order Intent coordinator: Decision Lifecycle + consistency bridge + persist DRAFT idempotente nel journal.
+- CLI amministrativa ordini: init/transition/show/verify/reconcile/book.
+- CLI registrate in pyproject: `miat-operational-review`, `miat-multi-review`, `miat-order-intents`.
+
+## Commit verificati su main
+- A394 `f7831dcfbab89d19a0699b4abcd8216bfa45e001`
+- A395 `66ada331cb6f3d52b82fca2e59e23d40e8cdf74b`
+- A396 `168c7adf30ef295a6a870bde194063605f1e1bfc`
+- A397 `28426705ed8970381ff935b5f1b08c34ef9b7ab7`
+- A398 `1d2940017808f380a868cf19614959caa7276eb4`
+- A399 `d693811f18ea3d8a66908b259704ae2df91a6866`
+- A400 `2a9f881e6b15e4681e17dc98702eb7aa63523faf`
+- A401 `1bdcd6b22cf47e1cb70d13a05ea4e94d00e8a9d8`
+- A402 `3b4c1dab3245230786c789a4d4ab619f59dc4bda`
+- A403 `4bd50fcd40ff66ca8555b571df3aa3535148dee3`
+- A404 `45510d8487921f433278513161015f9bb8288699`
+- A405 `b754edc3d7a459c2b4ddcb4a261bf7c17d40f545`
+
+## Limiti non negoziabili
+- Tutti i test sono authored ma NOT RUN.
+- Nessun runtime Windows, MT5, replay/backtest o feed esterno verificato.
+- Correlation inputs sono espliciti e forniti dal chiamante; nessuna inferenza su dati mancanti.
+- Order Intent è un ledger amministrativo: PAPER labels non sono fill verificati.
+- Nessun broker submission, live execution o bypass del Risk Engine.
+
+## Ripresa immediata
+Non creare altri wrapper isolati. Proseguire integrando le nuove capability con il runtime shadow reale: derivare assessment e return observations dai packet canonici, conservare provenance/time alignment, alimentare portfolio risk con contract/currency normalized exposure e pending intents, e completare paper fill simulation/reconciliation. Prima di dichiarare il sistema oltre il 50% reale, definire acceptance gates per i dieci domini architetturali e verificarli su Windows con pytest e replay.

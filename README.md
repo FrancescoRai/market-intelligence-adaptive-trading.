@@ -539,3 +539,17 @@ For `TRADE_CANDIDATE`, admission requires explicit passing quality/freshness/eve
 - Duplicate-scenario and event-overlap research utilities are hardened for malformed inputs and timezone-aware intervals.
 - Decision outcome attribution requires cutoff-valid reference availability and excludes duplicate bar timestamps. Forecast outcome tracking uses explicit source/issue/publication ordering, starts outcome windows at forecast publication availability, and treats a bar close as observable only at the next bar open; no fixed-duration close is assumed across sessions.
 - Regression tests authored/updated but NOT EXECUTED. PC Windows, Ollama, MT5, replay and sustained paper operation are not certified. Order submission and live trading remain disabled.
+
+
+## Aggiornamento operativo — 2 dicembre 2026
+
+Il runtime dispone ora di un ciclo di revisione integrato per singolo strumento,
+di una sorveglianza multi-strumento, di un primo livello di intelligence
+multi-asset su rendimenti allineati e correlazioni, e di un journal SQLite
+append-only per gli Order Intent. Sono disponibili le CLI registrate:
+`miat-operational-review`, `miat-multi-review`, `miat-order-intents`.
+
+Queste capacità sono in sviluppo e hanno test contrattuali scritti ma non
+eseguiti. La correlazione usa soltanto serie esplicite fornite dal chiamante;
+non è ancora un feed multi-asset autonomo. La selezione resta review-only.
+Nessuna execution, broker order o live trading è abilitata.
