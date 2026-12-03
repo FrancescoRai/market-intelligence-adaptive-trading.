@@ -528,6 +528,30 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     from .runtime_indicator_evidence import build_runtime_indicator_evidence
     indicator_evidence=build_runtime_indicator_evidence(indicator_evidence_records,symbol=symbol,timeframes=timeframes,as_of=cutoff)
     base=Path(market_data_root) if market_data_root else settings.market_data_dir/"ohlc"/_safe_symbol(symbol)
+    imported_dataset_integrity={"status":"NOT_APPLICABLE","reason":"STANDARD_MARKET_ARCHIVE"}
+    if market_data_root:
+        # Accept both the importer-returned <dataset>/ohlc root and the
+        # symbol-specific root used by lower-level callers.
+        if not any((base/tf).is_dir() for tf in timeframes) and any((base/symbol/tf).is_dir() for tf in timeframes):
+            base=base/symbol
+        dataset_root=base.parent.parent
+        if ("market_imports" in {part.casefold() for part in base.parts}
+                or (dataset_root/"raw.csv").exists()
+                or (dataset_root/"manifest.json").exists()):
+            from .external_ohlc_csv import verify_external_import_dataset
+            verified=[]
+            for tf in timeframes:
+                try:
+                    verified.append(verify_external_import_dataset(dataset_root,symbol=symbol,timeframe=tf))
+                except ValueError as exc:
+                    raise ValueError(f"imported market data integrity check failed for {symbol}/{tf}: {exc}") from exc
+            imported_dataset_integrity={
+                "status":"VERIFIED",
+                "datasets":verified,
+                "execution_authorized":False,
+                "order_submission_allowed":False,
+                "live_trading_enabled":False,
+            }
     frames={}
     for tf in timeframes:
         paths=sorted((base/tf).glob("date=*/bars.parquet"))
@@ -797,7 +821,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     paper_journal_integrity=audit_paper_journal(paper_path) if paper_path.exists() else {"schema_version":"paper-journal-audit/0.1.0","status":"NOT_CONFIGURED","reason":"JOURNAL_NOT_PRESENT","read_only":True,"execution_authorized":False,"trading_authorized":False}
     from .runtime_multi_asset_bridge import build_runtime_return_evidence
     cross_asset_return_evidence=build_runtime_return_evidence(frames=frames,as_of=cutoff)
-    packet={"schema_version":"runtime-shadow-cycle/0.5.0","instrument":symbol,"as_of":cutoff,"indicator_evidence":indicator_evidence,
+    packet={"schema_version":"runtime-shadow-cycle/0.5.0","instrument":symbol,"as_of":cutoff,"market_data_integrity":imported_dataset_integrity,"indicator_evidence":indicator_evidence,
         "runtime_input_preflight":preflight,"context":context,"opportunity_assessment":opportunity_assessment,"opportunity_decision_bridge":opportunity_decision_bridge,"context_freshness":freshness,"event_risk":event_risk,"event_reaction_study":event_reaction,"methodology_coverage":methodology_coverage,"portfolio_risk_guard":portfolio_guard,"portfolio_stress":portfolio_stress,"evidence_ledger":evidence_ledger,"market_vision":vision,"scenarios":scenarios,"scenario_prioritization":scenario_priority,"scenario_ranking":scenario_ranking,"scenario_lifecycle":lifecycle,"scenario_lifecycle_bundle":lifecycle_bundle,"decision_assessment":decision,"market_decision_assessment":market_decision,"thesis":thesis,"market_evidence":evidence,
         "conditional_forecasts":forecasts,"forecast_ledger":forecast_ledger_bridge,"scenario_forecast_linkage":scenario_forecast_linkage,"scenario_outcome_attribution":scenario_outcome_attribution,"scenario_regime_cohorts":scenario_regime_cohorts,"scenario_selection_audit":scenario_selection_audit,"forecast_evaluation":forecast_evaluation,"forecast_outcomes":forecast_outcomes,"decision_analytics":decision_analytics,"risk_review":risk_review,"risk_constrained_disposition":risk_constrained_disposition,"decision_memory":memory_result,"global_market_context":global_market_context,"cross_domain_relationships":cross_domain_relationships,"macro_context_status":macro_context_status,"macro_evidence_graph":macro_evidence_graph,"decision_memory_history":memory_history_summary,"decision_outcome_attribution":decision_outcome_attribution,"multiscale_analysis_memory":multiscale_analysis_memory,"daily_behavior_study":daily_behavior_study,"news_evidence":news_evidence,"options_evidence":options_evidence,"decision_feedback_summary":decision_feedback_summary,"decision_error_taxonomy":decision_error_taxonomy,"decision_methodology_attribution":decision_methodology_attribution,"descriptive_feedback":descriptive_feedback,"decision_feedback":decision_feedback,"decision_ledger_feedback":decision_ledger_feedback,"research_telemetry":research_telemetry,"quality_veto":veto,"review":review,"local_agent_perception":perception,"local_reasoner_request":local_reasoner_request,"local_reasoner_result":local_reasoner_result,"knowledge_retrieval":knowledge_result,
         "paper_journal_integrity":paper_journal_integrity,"paper_state_snapshot":paper_state_snapshot,"paper_state_reconciliation":paper_state_reconciliation,"paper_portfolio_summary":paper_portfolio_summary,"paper_execution_performance":paper_execution_performance,"paper_monetary_valuation":paper_monetary_valuation,"paper_decision_feedback":paper_decision_feedback,"cross_asset_return_evidence":cross_asset_return_evidence,"cycle_gate_summary":gate_summary,"status":gate_summary["status"],

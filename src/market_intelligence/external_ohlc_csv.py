@@ -34,6 +34,68 @@ def _manifest_hash(payload):
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+def verify_external_import_dataset(dataset_root, *, symbol, timeframe):
+    """Verify the raw export and normalized Parquet before shadow consumption."""
+    import pandas as pd
+    from .dataset_pipeline import build_dataset
+
+    root = Path(dataset_root)
+    if root.is_symlink() or root.parent.is_symlink() or not root.is_dir():
+        raise ExternalOHLCImportError("imported dataset root is missing or a symlink")
+    manifest_path = root / "manifest.json"
+    raw_path = root / "raw.csv"
+    if manifest_path.is_symlink() or raw_path.is_symlink():
+        raise ExternalOHLCImportError("imported dataset contains a symlink")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ExternalOHLCImportError("imported dataset manifest is unreadable") from exc
+    if (not isinstance(manifest, dict)
+            or manifest.get("schema_version") != IMPORT_SCHEMA
+            or manifest.get("manifest_sha256") != _manifest_hash(manifest)
+            or manifest.get("instrument") != symbol
+            or manifest.get("timeframe") != timeframe):
+        raise ExternalOHLCImportError("imported dataset manifest integrity or identity check failed")
+    try:
+        if raw_path.stat().st_size <= 0 or raw_path.stat().st_size > MAX_CSV_BYTES:
+            raise ExternalOHLCImportError("imported raw CSV size is outside the accepted bounds")
+        with raw_path.open("rb") as handle:
+            raw_bytes = handle.read(MAX_CSV_BYTES + 1)
+        if len(raw_bytes) > MAX_CSV_BYTES:
+            raise ExternalOHLCImportError("imported raw CSV exceeds the accepted size bound")
+        raw_hash = hashlib.sha256(raw_bytes).hexdigest()
+    except OSError as exc:
+        raise ExternalOHLCImportError("imported raw CSV is unavailable") from exc
+    if raw_hash != manifest.get("raw_sha256"):
+        raise ExternalOHLCImportError("imported raw CSV hash mismatch")
+    data_root = root / "ohlc" / symbol / timeframe
+    if any(path.is_symlink() for path in (root / "ohlc", root / "ohlc" / symbol, data_root)) or not data_root.is_dir():
+        raise ExternalOHLCImportError("imported Parquet dataset path is missing or a symlink")
+    parquet_files = sorted(data_root.glob("date=*/bars.parquet"))
+    if not parquet_files or any(path.is_symlink() or path.parent.is_symlink() for path in parquet_files):
+        raise ExternalOHLCImportError("imported Parquet partitions are missing or contain a symlink")
+    try:
+        frame = pd.concat([pd.read_parquet(path) for path in parquet_files], ignore_index=True)
+        _, pipeline = build_dataset([frame], symbol=symbol, timeframe=timeframe)
+    except Exception as exc:
+        raise ExternalOHLCImportError("imported Parquet dataset failed integrity validation") from exc
+    fingerprint = pipeline["assembly"]["fingerprint_sha256"]
+    if (len(frame) != manifest.get("imported_closed_bar_rows")
+            or fingerprint != manifest.get("dataset_fingerprint_sha256")):
+        raise ExternalOHLCImportError("imported Parquet fingerprint mismatch")
+    return {
+        "status": "VERIFIED",
+        "dataset_id": manifest.get("dataset_id"),
+        "raw_sha256": raw_hash,
+        "dataset_fingerprint_sha256": fingerprint,
+        "partition_count": len(parquet_files),
+        "row_count": len(frame),
+        "execution_authorized": False,
+        "order_submission_allowed": False,
+        "live_trading_enabled": False,
+    }
+
+
 def _column_map(columns):
     aliases = {
         "time": {"time", "timestamp", "datetime", "date"},

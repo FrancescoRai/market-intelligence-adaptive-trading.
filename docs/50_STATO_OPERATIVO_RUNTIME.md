@@ -50,4 +50,5 @@
 - `import-candles-csv` consente un archivio separato per export locale, con hash, provenance e candela finale esclusa. Fixture sintetico import→runtime produce un packet hash, ma il ciclo resta `BLOCKED` senza event/risk/portfolio evidence.
 - La visione continua a non essere pronta: nessun dataset rappresentativo gold/Nasdaq, nessun paper cycle source-backed, BLS calendar HTTP 403 dalla workstation, niente export TradingView né corpus reale degli 86 PDF. Score registrato: 70%; live trading resta disabilitato.
 - Runbook CSV: [MIATS_CSV_CANDLE_IMPORT.md](MIATS_CSV_CANDLE_IMPORT.md). Diagnostica MT5: [MIATS_MT5_CONNECTION_DIAGNOSTICS.md](MIATS_MT5_CONNECTION_DIAGNOSTICS.md).
+- Aggiornamento integrità import: il runner shadow accetta ora direttamente la root `market_data_root` restituita, verifica raw/manifest/Parquet e registra `market_data_integrity=VERIFIED`; Parquet alterato blocca il runtime. Test completi aggiornati: **1849 PASS**, due FutureWarning fixture.
 

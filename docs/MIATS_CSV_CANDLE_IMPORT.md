@@ -2,7 +2,7 @@
 
 ## Scopo e limiti
 
-`import-candles-csv` permette di usare un export locale di un provider quando il feed MT5 non è disponibile. Ogni import crea una generazione separata e immutabile sotto `data/market_imports/<dataset-id>/`; non fonde né sovrascrive `data/market/ohlc` e quindi non altera l'archivio MT5.
+`import-candles-csv` permette di usare un export locale di un provider quando il feed MT5 non è disponibile. Ogni import crea una generazione separata sotto `data/market_imports/<dataset-id>/`; le generazioni esistenti non vengono sovrascritte e le modifiche sono rilevate tramite hash/fingerprint. Non fonde né sovrascrive `data/market/ohlc` e quindi non altera l'archivio MT5.
 
 Il tool non autentica provider, simboli, prezzi, licenze o semantica dei timestamp. Conserva il CSV originale, SHA-256, source ID dichiarato, provider dichiarato, normalizzazione, qualità e lineage. `retrieved_at` registra il momento dell'importazione, non una disponibilità storica del provider. Le revisioni storiche del vendor restano non note.
 
@@ -28,11 +28,11 @@ python -m market_intelligence import-candles-csv `
   --volume-semantics UNKNOWN
 ```
 
-Per timestamp che includono già `Z` o un offset, omettere `--timestamp-timezone`. Leggere il JSON prodotto e conservare il valore `dataset_id`/`market_data_root`. Una reimportazione byte-identica con le stesse impostazioni è idempotente; un file o un'interpretazione modificata crea una generazione distinta. Hash e fingerprint del Parquet sono ricontrollati quando si ripete un import già archiviato.
+Per timestamp che includono già `Z` o un offset, omettere `--timestamp-timezone`. Leggere il JSON prodotto e conservare il valore `dataset_id`/`market_data_root`. Una reimportazione byte-identica con le stesse impostazioni è idempotente; un file o un'interpretazione modificata crea una generazione distinta. Hash e fingerprint del Parquet sono ricontrollati quando si ripete un import già archiviato. Prima di consumare una generazione `market_imports` nel runtime, il loader verifica nuovamente hash CSV, manifest e fingerprint Parquet; un mismatch ferma il ciclo.
 
 ## Esecuzione shadow
 
-Passare la root restituita, non la cartella di un singolo timeframe; il runner aggiunge il simbolo alla root:
+Passare direttamente la root restituita, non la cartella di un singolo timeframe; il runtime seleziona il sottoalbero del simbolo e verifica l'integrità della generazione:
 
 ```powershell
 python -m market_intelligence.runtime_shadow_runner_cli `
@@ -47,4 +47,4 @@ Il ciclo rimane review-only. Event risk, risk inputs, portfolio state, stress e 
 
 ## Tranche verificata
 
-Suite deterministica copre parsing, timezone, qualità, hash, archivio immutabile, volume sconosciuto, idempotenza/tamper detection, CLI, preflight e attraversamento del ciclo shadow. Un fixture OHLC sintetico produce un packet hash valido; il ciclo resta `BLOCKED` in assenza di event/risk/portfolio evidence e mantiene `execution_authorized`, `order_submission_allowed` e `live_trading_enabled` a `false`.
+Suite deterministica copre parsing, timezone, qualità, hash, archivio a generazione separata, volume sconosciuto, idempotenza/tamper detection, CLI, preflight e attraversamento del ciclo shadow. Il runtime verifica hash CSV e fingerprint Parquet e blocca un archivio importato alterato. Un fixture OHLC sintetico produce un packet hash valido; il ciclo resta `BLOCKED` in assenza di event/risk/portfolio evidence e mantiene `execution_authorized`, `order_submission_allowed` e `live_trading_enabled` a `false`.

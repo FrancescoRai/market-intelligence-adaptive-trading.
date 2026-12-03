@@ -4490,3 +4490,9 @@ Nuovo comando `import-candles-csv` archivia export locali in `data/market_import
 Una prova end-to-end con barre **sintetiche** è passata da import a runtime packet. Ha rivelato due bug runtime: previsione condizionale usata prima della costruzione e timestamp UTC equivalenti rifiutati dal journal opportunità. Fix e regressione aggiunti. Il packet ora ha hash, preflight M15 `PASS`, forecast condizionali, ma stato `BLOCKED` per eventi e input risk/portfolio mancanti; flag execution/order/live restano falsi. Questo non verifica feed reale né abilita una decisione.
 
 Suite completa Windows/Python 3.11: **1848 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti. Score resta **70%** perché input sintetico e import route non sostituiscono verifica provider, dataset rappresentativo, risk evidence, corpus PDF e indicator export. MT5 e BLS feed restano non disponibili localmente.
+
+## Handoff aggiornato — integrità dell'import verificata dal runtime (3 dicembre 2026)
+
+Dopo aver visto il wiring completo è emerso che la root restituita dall'import aveva un livello `ohlc/<simbolo>` in più rispetto a ciò che il runtime shadow assumeva, e che il runtime non ricontrollava il fingerprint dopo l'import. Entrambi i gap sono chiusi: il runner ora accetta la root d'import, risolve il simbolo e verifica SHA-256 del raw CSV, manifest e dataset Parquet prima dell'uso. Un archivio alterato viene fermato prima dell'analisi. Packet di un archivio valido include `market_data_integrity=VERIFIED`; feed MT5 usa `NOT_APPLICABLE`.
+
+Test mirati CSV/runtime **59 PASS**; suite completa Windows/Python 3.11 **1849 PASS, 0 FAIL, 0 ERROR**, due FutureWarning fixture. Test di alterazione Parquet verifica il fail-closed. Tutti i flag di esecuzione restano falsi. Il runbook è stato corretto sul percorso root. Score resta **70%**; prove ancora sintetiche e gate attuale resta dataset reale/rappresentativo, input event/risk/portfolio, MT5, BLS, PDF e output TradingView.

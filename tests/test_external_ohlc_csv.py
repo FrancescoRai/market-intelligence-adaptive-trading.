@@ -129,16 +129,46 @@ def test_imported_csv_runs_through_full_shadow_packet_without_enabling_orders(tm
 
     packet = runtime_shadow_cycle.run_runtime_shadow_cycle(
         symbol="XAUUSD", timeframes=("M15",), as_of="2026-01-05T05:00:00Z",
-        market_data_root=Path(imported["market_data_root"]) / "XAUUSD",
+        market_data_root=Path(imported["market_data_root"]),
     )
 
     assert packet["runtime_input_preflight"]["status"] == "PASS"
+    assert packet["market_data_integrity"]["status"] == "VERIFIED"
     assert packet["conditional_forecasts"]["forecast_count"] > 0
     assert len(packet["packet_hash"]) == 64
     assert packet["status"] == "BLOCKED"  # expected: no explicit event/risk/portfolio evidence supplied
     assert packet["execution_authorized"] is False
     assert packet["order_submission_allowed"] is False
     assert packet["live_trading_enabled"] is False
+
+
+def test_shadow_runtime_rejects_tampered_imported_parquet(tmp_path, monkeypatch):
+    import math
+    import types
+    from market_intelligence import runtime_shadow_cycle
+
+    timestamps = pd.date_range("2026-01-01T00:00:00Z", periods=401, freq="15min")
+    closes = [2000 + 5 * math.sin(index / 9) + index * 0.01 for index in range(len(timestamps))]
+    source = tmp_path / "runtime-bars.csv"
+    pd.DataFrame({
+        "time": timestamps.astype(str), "open": closes,
+        "high": [value + 0.5 for value in closes], "low": [value - 0.5 for value in closes],
+        "close": [value + 0.1 for value in closes],
+    }).to_csv(source, index=False)
+    imported = _import(source, tmp_path / "archive", imported_at="2026-01-05T05:00:00Z")
+    monkeypatch.setattr(runtime_shadow_cycle, "settings", types.SimpleNamespace(
+        data_dir=tmp_path / "runtime", market_data_dir=tmp_path / "market"
+    ))
+    partition = next(Path(imported["market_data_root"]).glob("XAUUSD/M15/date=*/bars.parquet"))
+    frame = pd.read_parquet(partition)
+    frame.loc[0, "close"] += 0.01
+    frame.to_parquet(partition, index=False)
+
+    with pytest.raises(ValueError, match="imported market data integrity check failed"):
+        runtime_shadow_cycle.run_runtime_shadow_cycle(
+            symbol="XAUUSD", timeframes=("M15",), as_of="2026-01-05T05:00:00Z",
+            market_data_root=Path(imported["market_data_root"]),
+        )
 
 def test_dataset_identity_includes_interpretation_and_volume_policy(tmp_path):
     source = _csv(tmp_path / "bars.csv")
