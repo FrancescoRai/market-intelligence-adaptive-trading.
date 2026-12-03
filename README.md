@@ -63,6 +63,9 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 - `miat-paper-execution performance --orders-db .\data\order_intents.sqlite --journal-db .\data\paper_execution.sqlite --as-of 2026-12-02T10:30:00Z` produce un report point-in-time degli esiti e delle posizioni aperte, raggruppato per strumento/lato. Il PnL rimane in unità native prezzo×quantità; non è denaro di conto né un risultato di edge validato.
 - [Acceptance gates pesati MIATS](docs/MIATS_ACCEPTANCE_GATES.md): criteri di verifica e calcolo trasparente del progresso verso il 70%.
 
+## AI locale su Windows
+- [Installazione e invocazione MIATS con Ollama](docs/MIATS_LOCAL_AI_SETUP.md): modello Qwen validato localmente, comando runtime, timeout CPU e confini advisory.
+
 
 ## Analisi dettagliata indicatori
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.

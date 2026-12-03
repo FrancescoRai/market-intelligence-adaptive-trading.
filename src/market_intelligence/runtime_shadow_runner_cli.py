@@ -65,7 +65,7 @@ def main(argv=None):
     p.add_argument("--invoke-local-model",action="store_true",help="Opt-in local-only Ollama reasoner; output remains advisory and cannot alter risk/decision gates")
     p.add_argument("--local-model",default=None,help="Installed Ollama model tag, e.g. a locally available Qwen or DeepSeek tag")
     p.add_argument("--local-reasoner-endpoint",default="http://127.0.0.1:11434/api/generate")
-    p.add_argument("--local-reasoner-timeout-seconds",type=float,default=45)
+    p.add_argument("--local-reasoner-timeout-seconds",type=float,default=180)
     a=p.parse_args(argv)
     tfs=tuple(x.strip().upper() for x in a.timeframes.split(",") if x.strip())
     if not tfs:

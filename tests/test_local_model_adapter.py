@@ -17,7 +17,7 @@ def test_blocks_non_loopback_endpoint_without_network_call():
 def _valid_analysis():
  return {"observed_facts":[],"source_evidence":[],"primary_hypothesis":"insufficient evidence",
   "alternative_hypotheses":[],"scenarios":[],"invalidation_conditions":[],"uncertainties":[],
-  "missing_data":[],"no_trade_conditions":[],"what_would_change_view":[]}
+  "missing_data":["market observations"],"no_trade_conditions":["do not trade without evidence"],"what_would_change_view":[]}
 
 
 def test_local_model_uses_proxy_free_transport_and_validates_json_response():

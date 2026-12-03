@@ -430,6 +430,9 @@ def test_runtime_local_reasoner_is_opt_in_advisory_only_and_not_part_of_risk_gat
     risk_start=source.index("risk_review=run_candidate_risk_review(")
     assert risk_start < invocation
     assert 'candidate_admission' in source
+    assert 'local_reasoner_timeout_seconds=180' in source
+    runner=Path("src/market_intelligence/runtime_shadow_runner_cli.py").read_text(encoding="utf-8")
+    assert '"--local-reasoner-timeout-seconds",type=float,default=180' in runner
 
 
 def test_runtime_local_reasoner_call_is_not_an_authorization_or_decision_mutator():
