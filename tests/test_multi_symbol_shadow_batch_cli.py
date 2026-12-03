@@ -12,6 +12,7 @@ def test_runtime_shadow_batch_parser_wires_command():
     assert args.timeframes=="M15,H1,H4,D1"
     assert args.cross_asset_timeframe=="H1"
     assert args.min_correlation_observations==30
+    assert args.invoke_local_model is False
 
 
 def test_runtime_shadow_batch_accepts_cross_asset_review_controls():
@@ -86,7 +87,11 @@ def test_runtime_shadow_batch_cli_runs_and_resumes_checkpoint_end_to_end(tmp_pat
     monkeypatch.setattr(cli,"settings",SimpleNamespace(
         ensure_directories=lambda:None,data_dir=tmp_path,market_data_dir=tmp_path/"market"))
     from market_intelligence import runtime_shadow_cycle
-    monkeypatch.setattr(runtime_shadow_cycle,"run_runtime_shadow_cycle",lambda *,symbol,**kwargs:packets[symbol])
+    cycle_kwargs={}
+    def fake_cycle(*,symbol,**kwargs):
+        cycle_kwargs[symbol]=kwargs
+        return packets[symbol]
+    monkeypatch.setattr(runtime_shadow_cycle,"run_runtime_shadow_cycle",fake_cycle)
     risk_common={"as_of":cutoff,"portfolio_snapshot_id":"account-snapshot-1",
         "account_scope":"broker/server/account-1","source":"validated-account-snapshot",
         "observed_at":cutoff,"max_snapshot_age_seconds":120,"equity":1000,"open_risk":0,
@@ -100,6 +105,7 @@ def test_runtime_shadow_batch_cli_runs_and_resumes_checkpoint_end_to_end(tmp_pat
         "--checkpoint",str(tmp_path/"checkpoint.json"),"--output",str(tmp_path/"reports"),
         "--incident-ledger",str(tmp_path/"incidents")]
     common.extend(["--portfolio-risk-input-json",str(portfolio_input)])
+    common.extend(["--invoke-local-model","--local-model","qwen3:8b"])
     args=build_parser().parse_args(common)
     assert args.func(args)==0
     first=json.loads(capsys.readouterr().out)
@@ -107,6 +113,9 @@ def test_runtime_shadow_batch_cli_runs_and_resumes_checkpoint_end_to_end(tmp_pat
     assert first["cross_asset_candidates"]==2
     assert first["portfolio_risk_admission_status"]=="REVIEW_ONLY"
     assert first["incident_summary"]["status"]=="NO_TRANSITIONS"
+    assert cycle_kwargs["EURUSD"]["invoke_local_model"] is True
+    assert cycle_kwargs["EURUSD"]["local_model"]=="qwen3:8b"
+    assert cycle_kwargs["EURUSD"]["local_reasoner_endpoint"]=="http://127.0.0.1:11434/api/generate"
     monkeypatch.setattr(runtime_shadow_cycle,"run_runtime_shadow_cycle",lambda **kwargs:(_ for _ in ()).throw(AssertionError("completed cycles must be reused")))
     args=build_parser().parse_args(common+["--resume"])
     assert args.func(args)==0

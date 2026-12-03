@@ -6,6 +6,7 @@ from contextlib import nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -2383,6 +2384,15 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         timeframes=[item.strip() for item in args.timeframes.split(",") if item.strip()]
         if args.resume and (not args.checkpoint or not args.as_of):
             raise ValueError("--resume requires both --checkpoint and an explicit --as-of cutoff")
+        if args.invoke_local_model and not (isinstance(args.local_model,str) and args.local_model.strip()):
+            raise ValueError("--invoke-local-model requires --local-model")
+        if args.invoke_local_model:
+            if (isinstance(args.local_reasoner_timeout_seconds,bool)
+                    or not math.isfinite(args.local_reasoner_timeout_seconds)
+                    or args.local_reasoner_timeout_seconds<=0):
+                raise ValueError("local reasoner timeout must be finite and positive")
+            from .ollama_reasoner_adapter import _validate_loopback_endpoint
+            _validate_loopback_endpoint(args.local_reasoner_endpoint)
         if args.preflight_only:
             from .batch_data_preflight import inspect_batch_data
             report=inspect_batch_data(symbols=symbols,timeframes=timeframes,market_data_root=(Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"),deep_scan=args.deep_scan)
@@ -2390,9 +2400,14 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
             return 0 if report["incomplete_symbols"]==0 else 2
         from .runtime_shadow_cycle import run_runtime_shadow_cycle
         data_root=Path(args.market_data_root).expanduser() if args.market_data_root else settings.market_data_dir/"ohlc"
+        reasoner_endpoint=args.local_reasoner_endpoint
+        reasoner_timeout=args.local_reasoner_timeout_seconds
         def symbol_runner(*,symbol,timeframes,as_of,**kwargs):
             safe_symbol="".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in symbol)
-            return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,market_data_root=data_root/safe_symbol)
+            return run_runtime_shadow_cycle(symbol=symbol,timeframes=timeframes,as_of=as_of,
+                market_data_root=data_root/safe_symbol,invoke_local_model=args.invoke_local_model,
+                local_model=args.local_model,local_reasoner_endpoint=reasoner_endpoint,
+                local_reasoner_timeout_seconds=reasoner_timeout)
         target_dir=Path(args.output).expanduser() if args.output else settings.data_dir/"runtime_shadow_batch"
         portfolio_risk_inputs=_load_portfolio_risk_review_inputs(args.portfolio_risk_input_json)
         lock=nullcontext()
@@ -2402,7 +2417,11 @@ def cmd_multi_symbol_shadow_batch(args: argparse.Namespace) -> int:
         incident_summary={"status":"NOT_CONFIGURED","active_count":0}
         with lock:
             batch=run_batch(symbols=symbols,cycle_runner=symbol_runner,timeframes=timeframes,as_of=args.as_of,
-                checkpoint_path=args.checkpoint,resume_from=args.checkpoint if args.resume else None)
+                checkpoint_path=args.checkpoint,resume_from=args.checkpoint if args.resume else None,
+                request_metadata={"market_data_root":str(data_root.resolve()),"local_reasoner":{
+                    "enabled":bool(args.invoke_local_model),"model":args.local_model if args.invoke_local_model else None,
+                    "endpoint":reasoner_endpoint if args.invoke_local_model else None,
+                    "timeout_seconds":reasoner_timeout if args.invoke_local_model else None}})
             from .runtime_multi_asset_bridge import attach_batch_multi_asset_review
             batch=attach_batch_multi_asset_review(batch,as_of=batch["as_of"],timeframe=args.cross_asset_timeframe,
                 min_observations=args.min_correlation_observations,
@@ -2435,6 +2454,15 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
     import subprocess
     try:
         root=Path(args.state_dir).expanduser().resolve()
+        if args.invoke_local_model and not (isinstance(args.local_model,str) and args.local_model.strip()):
+            raise ValueError("--invoke-local-model requires --local-model")
+        if args.invoke_local_model:
+            if (isinstance(args.local_reasoner_timeout_seconds,bool)
+                    or not math.isfinite(args.local_reasoner_timeout_seconds)
+                    or args.local_reasoner_timeout_seconds<=0):
+                raise ValueError("local reasoner timeout must be finite and positive")
+            from .ollama_reasoner_adapter import _validate_loopback_endpoint
+            _validate_loopback_endpoint(args.local_reasoner_endpoint)
         cycle_contexts={}
         def prepare_cycle(cycle_id, resume, prior_context):
             if not args.news_feed_config_json:
@@ -2487,6 +2515,11 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                 "--output",str(root/"reports")]
             if args.market_data_root:
                 command.extend(["--market-data-root",str(Path(args.market_data_root).expanduser())])
+            if args.invoke_local_model:
+                command.append("--invoke-local-model")
+                command.extend(["--local-model",args.local_model,
+                    "--local-reasoner-endpoint",args.local_reasoner_endpoint,
+                    "--local-reasoner-timeout-seconds",str(args.local_reasoner_timeout_seconds)])
             if resume and checkpoint.exists(): command.append("--resume")
             result=subprocess.run(command,capture_output=True,text=True,check=False)
             try:
@@ -2631,6 +2664,10 @@ def build_parser() -> argparse.ArgumentParser:
     shadow_batch.add_argument("--timeframes", default="M15,H1,H4,D1")
     shadow_batch.add_argument("--as-of", default=None, help="Cutoff ISO-8601 timezone-aware")
     shadow_batch.add_argument("--market-data-root", default=None, help="Override directory OHLC per-symbol; usarlo solo per fixture singolo simbolo")
+    shadow_batch.add_argument("--invoke-local-model",action="store_true",help="Invoca il modello Ollama locale per ogni strumento; output consultivo e non autorizzante")
+    shadow_batch.add_argument("--local-model",default=None,help="Tag Ollama locale richiesto con --invoke-local-model")
+    shadow_batch.add_argument("--local-reasoner-endpoint",default="http://127.0.0.1:11434/api/generate")
+    shadow_batch.add_argument("--local-reasoner-timeout-seconds",type=float,default=180)
     shadow_batch.add_argument("--output", default=None, help="Directory destinazione opzionale per report content-addressed")
     shadow_batch.add_argument("--preflight-only", action="store_true", help="Controlla partizioni Parquet senza eseguire cicli")
     shadow_batch.add_argument("--deep-scan", action="store_true", help="Legge e valida payload Parquet (solo preflight)")
@@ -2657,6 +2694,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Root contenente le cartelle OHLC per simbolo; può essere la root restituita dall'import CSV")
     scheduler_run.add_argument("--news-feed-config-json",default=None,
         help="Opt-in: aggiorna feed RSS/Atom HTTPS configurati prima dei cicli; feed incompleti falliscono il ciclo")
+    scheduler_run.add_argument("--invoke-local-model",action="store_true",
+        help="Opt-in: invoca Ollama locale per ogni strumento del ciclo review-only")
+    scheduler_run.add_argument("--local-model",default=None,help="Tag del modello Ollama locale richiesto con --invoke-local-model")
+    scheduler_run.add_argument("--local-reasoner-endpoint",default="http://127.0.0.1:11434/api/generate")
+    scheduler_run.add_argument("--local-reasoner-timeout-seconds",type=float,default=180)
     scheduler_run.set_defaults(func=cmd_runtime_scheduler)
     scheduler_audit=scheduler_ops.add_parser("verify",help="Verifica il journal append-only del supervisor")
     scheduler_audit.add_argument("--state-dir",required=True)

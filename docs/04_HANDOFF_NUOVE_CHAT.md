@@ -4504,3 +4504,9 @@ Nuovi flag opt-in del `runtime-scheduler run`: `--news-feed-config-json` e `--ma
 Se l'acquisizione è parziale/errore, il batch review-only viene comunque prodotto ma il ciclo ritorna `COMPLETED_WITH_FAILURES`, segnala `NEWS_INGESTION_INCOMPLETE` e registra quali feed/hash mancavano; un aggiornamento fallito non viene presentato come copertura completa. La root OHLC CSV può essere passata al batch schedulato. Runbook aggiornati in `MIATS_RUNTIME_OPERATIONS_RUNBOOK.md` e `MIATS_NEWS_CONNECTOR.md`.
 
 Test mirati scheduler/news **15 PASS**; suite Windows/Python 3.11 **1852 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Non è stato lanciato un loop live/continuo o un task Windows. Score resta 70%; rimangono feed coverage, dataset reale, 86 PDF, TradingView exports e validazione paper multi-periodo.
+
+## Handoff aggiornato — local reasoner disponibile nei batch periodici (3 dicembre 2026)
+
+Il batch multi-simbolo ora inoltra il reasoner Ollama locale già presente nel ciclo singolo. `runtime-shadow-batch` e `runtime-scheduler run` accettano `--invoke-local-model --local-model <tag>` opzionali, con timeout/endpoint loopback configurabili. Verifica endpoint sul solo loopback; ogni risposta resta advisory e passa il validator citazioni/schema, senza poter cambiare decisione deterministica o risk gate. LLM chiamato sequenzialmente per strumento, fuori dal percorso tick.
+
+Batch checkpoint include data root e local-reasoner configuration nella request identity; cambio modello/endpoint/timeout/root rende il resume incompatibile invece di riutilizzare report con setup diverso. Runbook operativo aggiornato. Test mirati batch/scheduler **23 PASS**; suite completa **1853 PASS, 0 FAIL, 0 ERROR**, due warning pandas fixture. Il flag è stato testato come wiring e non è stato eseguito un ciclo Ollama multi-strumento tramite il nuovo supervisor. Score invariato 70%.

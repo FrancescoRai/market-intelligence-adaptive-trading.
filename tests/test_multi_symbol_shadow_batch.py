@@ -59,3 +59,14 @@ def test_checkpoint_resume_rejects_request_mismatch_and_tampering(tmp_path):
     with pytest.raises(ValueError,match="hash mismatch"):
         run_batch(symbols=["A"],cycle_runner=lambda **kwargs:{},as_of="2026-12-02T10:00:00Z",
             checkpoint_path=checkpoint,resume_from=checkpoint)
+
+
+def test_checkpoint_resume_rejects_changed_runtime_model_metadata(tmp_path):
+    checkpoint=tmp_path/"runtime-checkpoint.json"
+    run_batch(symbols=["A"],cycle_runner=lambda **kwargs:{"status":"READY"},
+        as_of="2026-12-02T10:00:00Z",checkpoint_path=checkpoint,
+        request_metadata={"model":"qwen3:8b","enabled":True})
+    with pytest.raises(ValueError,match="does not match"):
+        run_batch(symbols=["A"],cycle_runner=lambda **kwargs:{},
+            as_of="2026-12-02T10:00:00Z",checkpoint_path=checkpoint,resume_from=checkpoint,
+            request_metadata={"model":"other:latest","enabled":True})

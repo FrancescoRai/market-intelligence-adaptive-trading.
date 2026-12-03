@@ -88,6 +88,7 @@ def test_runtime_scheduler_cli_commands_are_registered():
     verify = build_parser().parse_args(["runtime-scheduler", "verify", "--state-dir", "state/scheduler"])
     assert run.func.__name__ == "cmd_runtime_scheduler"
     assert run.news_feed_config_json is None
+    assert run.invoke_local_model is False
     assert verify.func.__name__ == "cmd_runtime_scheduler_audit"
 
 
@@ -128,11 +129,13 @@ def test_scheduler_can_refresh_opt_in_news_before_batch_and_journal_source_hashe
     config=tmp_path/"feeds.json"; config.write_text('[{"feed_id":"fed","publisher":"Fed","url":"https://example.com/feed.xml"}]')
     args=cli.build_parser().parse_args(["runtime-scheduler","run","--symbols","XAUUSD",
         "--interval-seconds","5","--state-dir",str(tmp_path/"scheduler"),"--max-cycles","1",
-        "--news-feed-config-json",str(config),"--market-data-root",str(tmp_path/"ohlc-root")])
+        "--news-feed-config-json",str(config),"--market-data-root",str(tmp_path/"ohlc-root"),
+        "--invoke-local-model","--local-model","qwen3:8b"])
 
     assert args.func(args)==0
     assert len(calls)==2 and "news-rss-ingest" in calls[0] and "runtime-shadow-batch" in calls[1]
     assert "--market-data-root" in calls[1] and str(tmp_path/"ohlc-root") in calls[1]
+    assert "--invoke-local-model" in calls[1] and "--local-model" in calls[1] and "qwen3:8b" in calls[1]
     events=[json.loads(line) for line in (tmp_path/"scheduler"/"scheduler_events.jsonl").read_text().splitlines()]
     terminal=events[-1]
     assert terminal["source_sync"]["persisted_feed_ids"]==["fed"]

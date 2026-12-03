@@ -50,7 +50,7 @@ def _load_checkpoint(path: str | Path, request: dict) -> list[dict]:
     return [by_symbol[symbol] for symbol in request["symbols"] if symbol in by_symbol]
 
 def run_batch(*, symbols, cycle_runner: Callable, timeframes=("M15","H1","H4","D1"), as_of=None, runner_kwargs=None,
-              checkpoint_path=None, resume_from=None):
+              checkpoint_path=None, resume_from=None, request_metadata=None):
     """Run isolated cycles, atomically checkpoint each result, and resume exact compatible runs."""
     if not isinstance(symbols,(list,tuple)) or not symbols or any(not isinstance(s,str) or not s.strip() for s in symbols):
         raise ValueError("symbols must be a non-empty list/tuple of non-empty strings")
@@ -71,6 +71,9 @@ def run_batch(*, symbols, cycle_runner: Callable, timeframes=("M15","H1","H4","D
         cutoff=dt.astimezone(timezone.utc).isoformat()
     except (TypeError,ValueError): raise ValueError("as_of must be timezone-aware ISO timestamp") from None
     request={"as_of":cutoff,"symbols":list(symbols),"timeframes":list(timeframes)}
+    if request_metadata is not None:
+        _canonical(request_metadata)
+        request["metadata"]=request_metadata
     if resume_from is not None and checkpoint_path is None:
         raise ValueError("checkpoint_path is required when resuming")
     results=_load_checkpoint(resume_from,request) if resume_from is not None else []

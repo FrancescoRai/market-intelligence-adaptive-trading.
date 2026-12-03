@@ -38,6 +38,8 @@ To opt into refreshing configured RSS/Atom feeds before each new cycle, add `--n
 
 For a single imported OHLC archive, also pass `--market-data-root .\data\market_imports\<dataset-id>\ohlc`. The multi-symbol batch resolves each symbol subdirectory; imported generations are integrity-checked by the runtime. A generation containing data for only one instrument should be scheduled with that instrument only.
 
+To invoke the local Ollama reasoner for each symbol, add `--invoke-local-model --local-model <installed-model-tag>`. Calls use the loopback endpoint only, run sequentially outside any tick path, and are included in each review packet. The model's advisory response is schema/citation validated but cannot alter deterministic scenario, risk or candidate gates. The model name, endpoint, timeout and OHLC root are part of the batch checkpoint identity; changed settings require a new checkpoint rather than resuming packets generated under another configuration. No model is invoked unless the flag and a model tag are supplied.
+
 Failed batches create durable local alerts in `scheduler_alerts.jsonl` and per-symbol incidents in the incident ledger. This is local recording only; it does not install a Windows service/task or send external notifications. Every output remains review-only and order submission stays disabled.
 
 ## Point-in-time RSS/Atom news snapshots
