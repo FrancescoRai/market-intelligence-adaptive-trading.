@@ -33,12 +33,21 @@ def run_operational_review_cycle(*,perception,as_of,artifacts,order_intent_direc
  systemwide=compile_systemwide_operational_brief(perception=p,consciousness=consciousness,decision_context=decision_context,historical_context=historical_context,opportunity_context=opportunity_context,order_intents=orders,portfolio_context=portfolio_context,knowledge_context=knowledge_context,operator_objectives=operator_objectives)
  supervisory=build_supervisory_brief(perception=p,consciousness=consciousness,learning_context=historical_context,order_intents=orders,portfolio_state=portfolio_context,operator_objectives=operator_objectives)
  context=dict(p);context.update(order_intent_book=book,operational_consciousness=consciousness,systemwide_operational_brief=systemwide,supervisory_brief=supervisory,decision_context=decision_context,opportunity_context=opportunity_context,portfolio_context=portfolio_context,knowledge_context=knowledge_context,operator_objectives=operator_objectives or [],review_cycle_policy={"as_of":cutoff,"analysis_only_if_blocked":True,"execution_authorized":False,"order_submission_allowed":False,"broker_connection_allowed":False,"live_trading_enabled":False})
- prompt=render_local_agent_system_brief(context);invocation={"status":"NOT_INVOKED","reason":"EXPLICIT_OPT_IN_REQUIRED","execution_authorized":False,"order_submission_allowed":False}
+ # Do not send the compiled briefs back inside each other: that repeated the
+ # same perception and exposed incompatible historical output-key lists.
+ model_input=dict(p);model_input.update(
+  operational_posture={"system_posture":consciousness.get("system_posture"),"blockers":consciousness.get("blockers",[]),"warnings":consciousness.get("warnings",[]),"capabilities":consciousness.get("capabilities",{})},
+  order_intent_book={"status":book.get("status"),"counts":book.get("counts"),"issues":book.get("issues",[]),"intents":orders,"next_actions":book.get("next_actions",[])},
+  decision_context=decision_context,historical_context=historical_context,
+  opportunity_context=opportunity_context,portfolio_context=portfolio_context,
+  knowledge_context=knowledge_context,operator_objectives=operator_objectives or [],
+  review_cycle_policy={"as_of":cutoff,"analysis_only_if_blocked":True,"execution_authorized":False,"order_submission_allowed":False,"broker_connection_allowed":False,"live_trading_enabled":False})
+ prompt=render_local_agent_system_brief(model_input);invocation={"status":"NOT_INVOKED","reason":"EXPLICIT_OPT_IN_REQUIRED","execution_authorized":False,"order_submission_allowed":False}
  if invoke_model:
   if not isinstance(model,str) or not model.strip():invocation={"status":"BLOCKED","reason":"MODEL_NAME_REQUIRED","execution_authorized":False,"order_submission_allowed":False}
   else:
    from .local_model_adapter import invoke_local_model
-   invocation=invoke_local_model(context,model=model,endpoint=endpoint,timeout_seconds=timeout_seconds)
+   invocation=invoke_local_model(model_input,model=model,endpoint=endpoint,timeout_seconds=timeout_seconds)
  blockers=consciousness.get("blockers",[]);actions=list(book.get("next_actions",[]))
  if blockers:actions.insert(0,{"priority":"P0","action":"RESOLVE_SYSTEM_BLOCKERS","count":len(blockers)})
  result={"schema_version":SCHEMA,"instrument":symbol,"as_of":cutoff,"status":"BLOCKED" if consciousness["system_posture"]=="BLOCKED" else "LIMITED" if consciousness["system_posture"]=="LIMITED" else "READY_FOR_REVIEW","order_intent_book":book,"operational_consciousness":consciousness,"systemwide_operational_brief":systemwide,"supervisory_brief":supervisory,"model_context":context,"model_prompt":prompt,"model_invocation":invocation,"next_actions":actions,"policy":{"execution_authorized":False,"order_submission_allowed":False,"broker_connection_allowed":False,"live_trading_enabled":False,"deterministic_gates_override_model":True}}

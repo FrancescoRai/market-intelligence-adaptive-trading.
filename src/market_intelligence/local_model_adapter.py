@@ -10,6 +10,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from .local_agent_analysis_pipeline import prepare_local_agent_request, validate_local_agent_response
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_SCHEMA_REPAIR_ATTEMPTS = 1
 
 
 class _RejectRedirects(HTTPRedirectHandler):
@@ -68,42 +69,63 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
         return _blocked("LOCAL_LOOPBACK_ENDPOINT_REQUIRED", error_type=type(exc).__name__)
     try:
         req = prepare_local_agent_request(perception)
-        body = {"model": model.strip(), "prompt": req["system_brief"], "stream": False,
-                "format": "json", "options": {"temperature": 0}}
-        encoded = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        prompt = req["system_brief"]
     except (TypeError, ValueError, KeyError) as exc:
         return _blocked("INVALID_LOCAL_MODEL_REQUEST", error_type=type(exc).__name__)
 
-    request = Request(endpoint, data=encoded,
-                      headers={"Content-Type": "application/json", "Accept": "application/json"},
-                      method="POST")
     try:
         opener = build_opener(ProxyHandler({}), _RejectRedirects())
-        with opener.open(request, timeout=float(timeout_seconds)) as response:
-            raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
-        if len(raw_bytes) > MAX_RESPONSE_BYTES:
-            return _blocked("PROVIDER_RESPONSE_TOO_LARGE")
-        envelope = json.loads(raw_bytes.decode("utf-8"), parse_constant=_reject_constant,
-                              object_pairs_hook=_unique_object)
-    except (URLError, HTTPError, TimeoutError, OSError, UnicodeDecodeError) as exc:
-        return _blocked("LOCAL_MODEL_CALL_FAILED", error_type=type(exc).__name__)
-    except (TypeError, ValueError, json.JSONDecodeError) as exc:
-        return _blocked("INVALID_PROVIDER_ENVELOPE", error_type=type(exc).__name__)
-    if not isinstance(envelope, dict) or not isinstance(envelope.get("response"), str):
-        return _blocked("INVALID_PROVIDER_ENVELOPE")
+    except (TypeError, ValueError) as exc:
+        return _blocked("LOCAL_TRANSPORT_SETUP_FAILED", error_type=type(exc).__name__)
 
-    try:
-        output = json.loads(envelope["response"], parse_constant=_reject_constant,
-                            object_pairs_hook=_unique_object)
-    except (TypeError, ValueError, json.JSONDecodeError) as exc:
-        return _blocked("INVALID_REASONER_JSON", error_type=type(exc).__name__)
-    validation = validate_local_agent_response(output, evidence_ids=req.get("evidence_ids"))
-    valid = validation.get("status") == "VALIDATED_REVIEW_ONLY"
-    return {"schema_version": "local-model-invocation/0.2.0",
-            "model": model.strip(), "status": "RESPONSE_RECEIVED" if valid else "RESPONSE_REJECTED",
-            "analysis": output, "validation": validation,
-            "model_response_metadata": {key: envelope[key] for key in
-                ("model", "created_at", "done", "total_duration", "prompt_eval_count", "eval_count")
-                if key in envelope},
-            "execution_authorized": False, "order_submission_allowed": False,
-            "live_trading_enabled": False}
+    for attempt in range(MAX_SCHEMA_REPAIR_ATTEMPTS + 1):
+        try:
+            body = {"model": model.strip(), "prompt": prompt, "stream": False,
+                    "format": "json", "options": {"temperature": 0}}
+            encoded = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
+            request = Request(endpoint, data=encoded,
+                              headers={"Content-Type": "application/json", "Accept": "application/json"},
+                              method="POST")
+            with opener.open(request, timeout=float(timeout_seconds)) as response:
+                raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                return _blocked("PROVIDER_RESPONSE_TOO_LARGE")
+            envelope = json.loads(raw_bytes.decode("utf-8"), parse_constant=_reject_constant,
+                                  object_pairs_hook=_unique_object)
+        except (URLError, HTTPError, TimeoutError, OSError, UnicodeDecodeError) as exc:
+            return _blocked("LOCAL_MODEL_CALL_FAILED", error_type=type(exc).__name__)
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            return _blocked("INVALID_PROVIDER_ENVELOPE", error_type=type(exc).__name__)
+        if not isinstance(envelope, dict) or not isinstance(envelope.get("response"), str):
+            return _blocked("INVALID_PROVIDER_ENVELOPE")
+
+        try:
+            output = json.loads(envelope["response"], parse_constant=_reject_constant,
+                                object_pairs_hook=_unique_object)
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            return _blocked("INVALID_REASONER_JSON", error_type=type(exc).__name__)
+        validation = validate_local_agent_response(output, evidence_ids=req.get("evidence_ids"))
+        metadata = {key: envelope[key] for key in
+            ("model", "created_at", "done", "total_duration", "prompt_eval_count", "eval_count")
+            if key in envelope}
+        if validation.get("status") == "VALIDATED_REVIEW_ONLY":
+            return {"schema_version": "local-model-invocation/0.3.0",
+                    "model": model.strip(), "status": "RESPONSE_RECEIVED",
+                    "analysis": output, "validation": validation,
+                    "model_response_metadata": metadata, "schema_repair_attempts": attempt,
+                    "execution_authorized": False, "order_submission_allowed": False,
+                    "live_trading_enabled": False}
+        if attempt < MAX_SCHEMA_REPAIR_ATTEMPTS:
+            # Echo only validator error codes, never untrusted model text or IDs.
+            error_codes = sorted({str(error).split(":", 1)[0] for error in validation.get("errors", [])})
+            prompt += ("\n\nSCHEMA REPAIR ATTEMPT: The previous response failed validation with these error codes: "
+                       + json.dumps(error_codes) + ". Regenerate the complete response from the original evidence pack. "
+                       "Follow FINAL RESPONSE CONTRACT exactly; do not add fields, omit required fields, invent evidence IDs, "
+                       "or include any authorization/execution instruction. If evidence is insufficient, explicitly say "
+                       "INSUFFICIENT_DATA and list missing data plus a no-trade condition.")
+            continue
+        return {"schema_version": "local-model-invocation/0.3.0",
+                "model": model.strip(), "status": "RESPONSE_REJECTED", "analysis": output,
+                "validation": validation, "model_response_metadata": metadata,
+                "schema_repair_attempts": attempt, "execution_authorized": False,
+                "order_submission_allowed": False, "live_trading_enabled": False}

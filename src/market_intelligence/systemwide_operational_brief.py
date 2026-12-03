@@ -2,7 +2,8 @@
 from __future__ import annotations
 import hashlib,json
 from datetime import datetime,timezone
-SCHEMA="systemwide-operational-brief/0.1.0"
+from .local_agent_output_contract import REQUIRED
+SCHEMA="systemwide-operational-brief/0.2.0"
 def _same_time(a,b):
  try:
   x=datetime.fromisoformat(str(a).replace("Z","+00:00"));y=datetime.fromisoformat(str(b).replace("Z","+00:00"))
@@ -37,7 +38,8 @@ def compile_systemwide_operational_brief(*,perception,consciousness,decision_con
  state="BLOCKED" if blockers else "LIMITED" if posture!="COHERENT" or warnings else "COHERENT"
  mandate=["Analyze the whole market and MIATS state, not just indicator signals.","Separate source-backed facts from interpretation, hypotheses, forecasts and unknowns.","Compare competing scenarios and multi-timeframe, macro, cross-asset, positioning, volatility, liquidity, event and methodology context where supplied.","Review candidate/opportunity and order-intent lifecycle without assuming order submission or fills.","Use historical feedback only when cutoff-consistent; never infer causal efficacy from descriptive cohorts.","Explicitly consider abstention, wait, cancel, invalidate and reassess dispositions.","Identify contradictory evidence, missing sources, stale inputs, data quality and knowledge gaps.","Recommend concrete next analytical or system action and explain why it has higher value.","Do not invent market data, source provenance, order fills, probabilities, portfolio state or model capabilities.","Never change risk controls, settings, methodology rules or execute orders autonomously."]
  output={"schema_version":SCHEMA,"instrument":str(inst_p or inst_c or "").upper(),"as_of":cut_p,"system_posture":state,"underlying_posture":posture,"blockers":sorted(set(blockers)),"warnings":sorted(set(warnings)),"perception":perception,"operational_consciousness":consciousness,"decision_context":decision_context,"historical_context":historical_context,"opportunity_context":opportunity_context,"order_intents":order_rows,"portfolio_context":portfolio_context,"knowledge_context":knowledge_context,"operator_objectives":operator_objectives or [],
- "mandate":mandate,"expected_analysis_sections":["system_state_and_attention","market_facts_and_evidence","multi_timeframe_read","macro_and_intermarket_read","market_structure_and_methodology_evidence","scenario_comparison_and_triggers","forecast_review_and_uncertainty","opportunity_review","order_intent_administrative_review","portfolio_context_and_conflicts","historical_context_and_limits","no_trade_or_abstention_conditions","data_knowledge_gaps","view_invalidation_and_reassessment_triggers","priority_next_actions","human_escalations"],
+ "mandate":mandate,"expected_analysis_sections":list(REQUIRED),
+ "output_contract":"The JSON response must use exactly expected_analysis_sections as top-level keys; cover context topics inside those fields and do not add another output structure.",
  "policy":{"analysis_allowed":state!="BLOCKED","order_submission_allowed":False,"broker_connection_allowed":False,"live_trading_enabled":False,"autonomous_settings_change_allowed":False,"autonomous_methodology_change_allowed":False,"deterministic_gates_override_model":True},
  "limitations":["Context compiler only; does not invoke a local model.","Cutoff consistency is checked for bundles advertising an as_of/cutoff.","Historical cohorts remain descriptive, not predictive.","Order intents are administrative artifacts and are not broker orders."],"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
  output["brief_hash"]=_hash(output);return output

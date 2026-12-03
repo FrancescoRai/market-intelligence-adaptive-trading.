@@ -22,6 +22,21 @@ def test_equivalent_input_timezone_is_normalized_for_supervisory_brief():
     assert result["as_of"] == "2026-12-02T10:00:00+00:00"
     assert result["systemwide_operational_brief"]["as_of"] == result["as_of"]
 
+def test_local_model_receives_deduplicated_context_with_canonical_briefs_not_nested(monkeypatch):
+    from src.market_intelligence import local_model_adapter
+    captured={}
+    def fake_invoke(perception,**kwargs):
+        captured.update(perception)
+        return {"status":"RESPONSE_REJECTED","execution_authorized":False}
+    monkeypatch.setattr(local_model_adapter,"invoke_local_model",fake_invoke)
+    source=data()
+    source["perception"]["market_evidence"]={"items":[{"evidence_id":"market-e1"}]}
+    result=run_operational_review_cycle(**source,invoke_model=True,model="qwen")
+    assert captured["market_evidence"]["items"][0]["evidence_id"]=="market-e1"
+    assert "systemwide_operational_brief" not in captured
+    assert "supervisory_brief" not in captured
+    assert result["model_context"]["systemwide_operational_brief"]
+
 def test_integrated_cycle_reads_append_only_order_store(tmp_path):
     from src.market_intelligence.offline_order_intent import create_intent
     from src.market_intelligence.order_intent_store import OrderIntentEventStore
