@@ -5001,3 +5001,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Il loader deduplica copie immutate dello stesso articolo mantenendo la prima disponibilità osservata; config JSON rifiuta chiavi duplicate/ID malformati. Test mirati news/runtime **15 PASS**.
 - Verifica read-only live: Fed 15 record, BEA 51 record; BLS ha risposto HTTP 403 in questo ambiente. Nessun contenuto è stato persistito dalla verifica live e non è stata aggirata la risposta BLS. Suite completa: **1806 PASS, 0 FAIL, 0 ERROR**, due warning pandas nelle fixture.
 - Il gate ponderato non cambia: i feed live sono verificati in una singola lettura, ma manca la raccolta pianificata con retention/recovery e review editoriale delle notizie. Nessuna notizia viene trattata come segnale o causa.
+
+## 2026-12-03 — Options-chain snapshot provider-supplied
+
+- Aggiunto `options-snapshot-import` con schema provider-neutral, lineage provider/source/venue/product/settlement/multiplier, expiry, strike, CALL/PUT, OI/volume e quote cutoff-bound. Snapshot content-addressed e hash-verified; il runtime carica solo input già ricevuti al cutoff.
+- Output stratifica OI per scadenza/strike, espone copertura dei Greeks e classifica P0 OI-only/P1 Greeks con model dichiarato. Dealer side resta `UNKNOWN`, GEX `NOT_COMPUTED`; nessun gamma flip o hedge flow sintetizzato. AI locale riceve queste caveat.
+- Test mirati options/perception/runtime: **14 PASS**; suite completa **1811 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Nessun provider reale o feed opzioni autenticato è configurato; importatore accetta snapshot locali.

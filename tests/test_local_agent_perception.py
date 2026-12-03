@@ -41,6 +41,14 @@ def test_perception_exposes_cutoff_bound_news_claims():
     bundle=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD","as_of":"2026-12-02T16:00:00Z","news_evidence":news})
     assert bundle["news_evidence"] == news
     assert "unverified publisher claims" in render_local_agent_system_brief(bundle).lower()
+
+
+def test_perception_exposes_options_with_dealer_side_caveat():
+    options={"status":"AVAILABLE","positioning_interpretation":"OPEN_INTEREST_ONLY_DEALER_SIDE_UNKNOWN"}
+    bundle=build_local_agent_perception(runtime_packet={"instrument":"NAS100","as_of":"2026-12-03T15:00:00Z","options_evidence":options})
+    assert bundle["options_evidence"] == options
+    brief=render_local_agent_system_brief(bundle).lower()
+    assert "oi is not dealer positioning" in brief and "no observed gex" in brief
     assert bundle["execution_authorized"] is False
 
 

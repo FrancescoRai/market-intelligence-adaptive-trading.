@@ -2456,6 +2456,30 @@ def cmd_news_rss_ingest(args: argparse.Namespace) -> int:
         return 2
 
 
+def cmd_options_snapshot_import(args: argparse.Namespace) -> int:
+    from .options_chain_snapshot import validate_options_snapshot,persist_options_snapshot
+    try:
+        def unique_pairs(pairs):
+            value={}
+            for key,item in pairs:
+                if key in value: raise ValueError("duplicate JSON key: "+key)
+                value[key]=item
+            return value
+        payload=json.loads(Path(args.input_json).expanduser().read_text(encoding="utf-8"),
+            parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")),object_pairs_hook=unique_pairs)
+        snapshot=validate_options_snapshot(payload)
+        path=persist_options_snapshot(snapshot,args.output_dir)
+        print(json.dumps({"status":"SNAPSHOT_PERSISTED","instrument":snapshot["instrument"],
+            "snapshot_hash":snapshot["snapshot_hash"],"positioning_level":snapshot["positioning_level"],
+            "dealer_side":snapshot["dealer_side"],"gex_status":snapshot["gex_status"],"path":str(path),
+            "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2,ensure_ascii=False))
+        return 0
+    except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"BLOCKED","error":f"{type(exc).__name__}: {exc}",
+            "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2),file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2542,6 +2566,10 @@ def build_parser() -> argparse.ArgumentParser:
     news_ingest.add_argument("--output-dir",required=True)
     news_ingest.add_argument("--timeout-seconds",type=float,default=10)
     news_ingest.set_defaults(func=cmd_news_rss_ingest)
+    options_import=sub.add_parser("options-snapshot-import",help="Importa una chain options provider-supplied; dealer side/GEX restano non osservati")
+    options_import.add_argument("--input-json",required=True)
+    options_import.add_argument("--output-dir",default=str(settings.data_dir/"options"))
+    options_import.set_defaults(func=cmd_options_snapshot_import)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)
