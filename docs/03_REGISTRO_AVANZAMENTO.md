@@ -5007,3 +5007,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Aggiunto `options-snapshot-import` con schema provider-neutral, lineage provider/source/venue/product/settlement/multiplier, expiry, strike, CALL/PUT, OI/volume e quote cutoff-bound. Snapshot content-addressed e hash-verified; il runtime carica solo input già ricevuti al cutoff.
 - Output stratifica OI per scadenza/strike, espone copertura dei Greeks e classifica P0 OI-only/P1 Greeks con model dichiarato. Dealer side resta `UNKNOWN`, GEX `NOT_COMPUTED`; nessun gamma flip o hedge flow sintetizzato. AI locale riceve queste caveat.
 - Test mirati options/perception/runtime: **14 PASS**; suite completa **1811 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Nessun provider reale o feed opzioni autenticato è configurato; importatore accetta snapshot locali.
+
+## 2026-12-03 — Hardening trasporto e output del secondo adapter AI locale
+
+- Uniformato il percorso `operational_review_cycle` ai confini del reasoner locale: endpoint ammessi solo HTTP loopback IPv4/IPv6 su `/api/generate`, proxy ambientali disabilitati, redirect rifiutati, timeout finito/positivo, risposta limitata a 8 MiB e JSON rifiutato in caso di chiavi duplicate o costanti non standard.
+- La validazione rifiuta riferimenti fonte vuoti o non presenti nell'insieme di evidence ID fornito; l'assenza di un registro di prove non rende valide citazioni arbitrarie. Le risposte restano review-only e non possono autorizzare ordini.
+- Test mirati adapter/output/operational cycle: **13 PASS**. Suite Windows/Python 3.11: **1815 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture.
+- Il gate Local AI resta PARTIAL: Ollama non è stato installato/verificato sul PC in questa tranche; il corpus PDF reale non è disponibile e la qualità semantica delle citazioni resta da valutare. Nessun credito operativo aggiunto; score invariato a 70,00%.

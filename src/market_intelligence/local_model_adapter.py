@@ -1,22 +1,109 @@
-"""Opt-in local-only model invocation adapter for Ollama-compatible endpoints."""
+"""Opt-in, loopback-only Ollama invocation with bounded strict JSON handling."""
 from __future__ import annotations
-import json,urllib.request,urllib.error
-from urllib.parse import urlparse
-from .local_agent_analysis_pipeline import prepare_local_agent_request,validate_local_agent_response
 
-def invoke_local_model(perception,*,model,endpoint="http://127.0.0.1:11434/api/generate",timeout_seconds=120):
- if not isinstance(model,str) or not model.strip():return {"status":"BLOCKED","reason":"MODEL_NAME_REQUIRED","execution_authorized":False}
- req=prepare_local_agent_request(perception)
- parsed=urlparse(endpoint)
- if parsed.scheme!="http" or parsed.hostname not in {"localhost","127.0.0.1","::1"} or parsed.username or parsed.password:
-  return {"schema_version":"local-model-invocation/0.1.0","model":model,"status":"BLOCKED","reason":"LOCAL_LOOPBACK_ENDPOINT_REQUIRED","execution_authorized":False,"order_submission_allowed":False}
- body={"model":model,"prompt":req["system_brief"],"stream":False,"format":"json","options":{"temperature":0.2}}
- result={"schema_version":"local-model-invocation/0.1.0","model":model,"status":"BLOCKED","execution_authorized":False,"order_submission_allowed":False}
- try:
-  data=json.dumps(body).encode();request=urllib.request.Request(endpoint,data=data,headers={"Content-Type":"application/json"},method="POST")
-  with urllib.request.urlopen(request,timeout=max(5,int(timeout_seconds))) as response:raw=json.loads(response.read().decode("utf-8"))
-  output=json.loads(raw.get("response","")); validation=validate_local_agent_response(output,evidence_ids=req.get("evidence_ids"))
-  result.update(status="RESPONSE_RECEIVED",analysis=output,validation=validation,model_response_metadata={k:raw.get(k) for k in ("model","created_at","done","total_duration","prompt_eval_count","eval_count") if k in raw})
-  if validation.get("status")!="VALIDATED_REVIEW_ONLY":result["status"]="RESPONSE_REJECTED"
- except Exception as exc:result.update(status="BLOCKED",reason="LOCAL_MODEL_CALL_FAILED",error_type=type(exc).__name__)
- return result
+import json
+import math
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from .local_agent_analysis_pipeline import prepare_local_agent_request, validate_local_agent_response
+
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
+class _RejectRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, "local model redirects are disabled", headers, fp)
+
+
+def _reject_constant(value):
+    raise ValueError(f"non-standard JSON constant is not accepted: {value}")
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key is not accepted: {key}")
+        result[key] = value
+    return result
+
+
+def _validate_endpoint(endpoint):
+    if not isinstance(endpoint, str) or not endpoint.strip():
+        raise ValueError("local model endpoint required")
+    parsed = urlparse(endpoint)
+    if (parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "::1"}
+            or parsed.username or parsed.password or parsed.query or parsed.fragment
+            or parsed.path != "/api/generate"):
+        raise ValueError("local model endpoint must be plain HTTP loopback /api/generate")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("invalid local model endpoint port") from exc
+    if port is not None and not 1 <= port <= 65535:
+        raise ValueError("invalid local model endpoint port")
+
+
+def _blocked(reason, *, error_type=None):
+    result = {"schema_version": "local-model-invocation/0.2.0", "status": "BLOCKED",
+              "reason": reason, "execution_authorized": False,
+              "order_submission_allowed": False, "live_trading_enabled": False}
+    if error_type:
+        result["error_type"] = error_type
+    return result
+
+
+def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/api/generate",
+                       timeout_seconds=120):
+    if not isinstance(model, str) or not model.strip():
+        return _blocked("MODEL_NAME_REQUIRED")
+    if (isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float))
+            or not math.isfinite(float(timeout_seconds)) or timeout_seconds <= 0):
+        return _blocked("INVALID_TIMEOUT")
+    try:
+        _validate_endpoint(endpoint)
+    except ValueError as exc:
+        return _blocked("LOCAL_LOOPBACK_ENDPOINT_REQUIRED", error_type=type(exc).__name__)
+    try:
+        req = prepare_local_agent_request(perception)
+        body = {"model": model.strip(), "prompt": req["system_brief"], "stream": False,
+                "format": "json", "options": {"temperature": 0}}
+        encoded = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, KeyError) as exc:
+        return _blocked("INVALID_LOCAL_MODEL_REQUEST", error_type=type(exc).__name__)
+
+    request = Request(endpoint, data=encoded,
+                      headers={"Content-Type": "application/json", "Accept": "application/json"},
+                      method="POST")
+    try:
+        opener = build_opener(ProxyHandler({}), _RejectRedirects())
+        with opener.open(request, timeout=float(timeout_seconds)) as response:
+            raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(raw_bytes) > MAX_RESPONSE_BYTES:
+            return _blocked("PROVIDER_RESPONSE_TOO_LARGE")
+        envelope = json.loads(raw_bytes.decode("utf-8"), parse_constant=_reject_constant,
+                              object_pairs_hook=_unique_object)
+    except (URLError, HTTPError, TimeoutError, OSError, UnicodeDecodeError) as exc:
+        return _blocked("LOCAL_MODEL_CALL_FAILED", error_type=type(exc).__name__)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        return _blocked("INVALID_PROVIDER_ENVELOPE", error_type=type(exc).__name__)
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("response"), str):
+        return _blocked("INVALID_PROVIDER_ENVELOPE")
+
+    try:
+        output = json.loads(envelope["response"], parse_constant=_reject_constant,
+                            object_pairs_hook=_unique_object)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        return _blocked("INVALID_REASONER_JSON", error_type=type(exc).__name__)
+    validation = validate_local_agent_response(output, evidence_ids=req.get("evidence_ids"))
+    valid = validation.get("status") == "VALIDATED_REVIEW_ONLY"
+    return {"schema_version": "local-model-invocation/0.2.0",
+            "model": model.strip(), "status": "RESPONSE_RECEIVED" if valid else "RESPONSE_REJECTED",
+            "analysis": output, "validation": validation,
+            "model_response_metadata": {key: envelope[key] for key in
+                ("model", "created_at", "done", "total_duration", "prompt_eval_count", "eval_count")
+                if key in envelope},
+            "execution_authorized": False, "order_submission_allowed": False,
+            "live_trading_enabled": False}

@@ -10,10 +10,11 @@ def validate_local_agent_analysis(payload:Any,*,evidence_ids=None):
   if key in payload and not isinstance(payload[key],list):result["errors"].append("FIELD_NOT_LIST:"+key)
  valid=set(evidence_ids or [])
  refs=payload.get("source_evidence",[])
- if isinstance(refs,list) and valid:
+ if isinstance(refs,list):
   for ref in refs:
    rid=ref.get("evidence_id") if isinstance(ref,dict) else ref
-   if rid not in valid:result["errors"].append("UNKNOWN_EVIDENCE_REF:"+str(rid))
+   if not isinstance(rid,str) or not rid.strip():result["errors"].append("INVALID_EVIDENCE_REF")
+   elif rid not in valid:result["errors"].append("UNKNOWN_EVIDENCE_REF:"+rid)
  for forbidden in ("order","order_request","execution","broker_action","authorization_token"):
   if forbidden in payload:result["errors"].append("FORBIDDEN_FIELD:"+forbidden)
  if payload.get("probability") is not None:result["warnings"].append("PROBABILITY_REQUIRES_CALIBRATION_AND_VALIDATION")

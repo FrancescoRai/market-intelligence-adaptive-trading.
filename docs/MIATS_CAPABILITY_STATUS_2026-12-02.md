@@ -244,3 +244,9 @@ HEAD di base per la tranche successiva: `80a463a8da2c299280aa2d97d9b2a5ffff3932f
 - Cycle failures write a durable local alert and flow through the existing per-symbol incident ledger. The scheduler calls `runtime-shadow-batch` via a separate Python process; all emitted artifacts preserve `execution_authorized=false`, `order_submission_allowed=false`, and `live_trading_enabled=false`.
 - Focused operations group: **20 passed**. Full Windows/Python 3.11 suite: **1791 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. Operations advances to TESTED, bringing weighted progress to **70.00%**.
 - This validates contract behavior, not an installed service or external notification. No Windows task was installed; no representative broker/feed-backed periodic run occurred. The user can start it explicitly with the runbook command and stop/restart it to exercise recovery.
+
+## Local AI transport hardening update (3 December 2026)
+
+- The second Ollama-compatible adapter used by `operational_review_cycle` now rejects non-loopback hosts/paths, bypasses environment proxies, disables redirects, enforces finite positive timeouts, caps response reads at 8 MiB, and rejects duplicate-key/non-standard JSON. Evidence references must be present in the request's allowed evidence-ID set.
+- Focused adapter/output/operational review tests: **13 passed**; full Windows/Python 3.11 suite: **1815 passed, 0 failed, 0 errors**, two existing pandas fixture warnings. No weighted credit is added: the Local AI gate remains PARTIAL until a local model and source-grounded corpus are run and citation quality is reviewed.
+- An attempted official `winget` install did not advance beyond a zero-byte download. The release asset's HEAD response reported about 1.95 GB; the attempt was stopped before installation. No local Ollama/model runtime was verified, and the 86 PDFs remain unavailable.
