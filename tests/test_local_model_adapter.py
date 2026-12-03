@@ -81,3 +81,27 @@ def test_local_model_keeps_response_rejected_when_bounded_repair_fails():
  assert result["status"]=="RESPONSE_REJECTED"
  assert result["schema_repair_attempts"]==1
  assert result["validation"]["status"]=="REJECTED"
+
+def test_local_model_retries_then_rejects_missing_news_citation():
+    from copy import deepcopy
+    no_citation = _valid_analysis()
+    with_citation = deepcopy(no_citation)
+    with_citation["source_evidence"] = [{"evidence_id": "NEWS-a", "claim_status": "UNVERIFIED"}]
+    responses = [{"response": json.dumps(no_citation)}, {"response": json.dumps(with_citation)}]
+    perception = {"instrument": "XAUUSD", "news_evidence": {"items": [{"evidence_id": "NEWS-a"}]}}
+
+    class Response:
+        def __init__(self, body): self.body = body
+        def read(self, n): return self.body
+        def __enter__(self): return self
+        def __exit__(self, *args): return None
+
+    def open_request(request, timeout):
+        return Response(json.dumps(responses.pop(0)).encode())
+
+    with patch("market_intelligence.local_model_adapter.build_opener") as opener:
+        opener.return_value.open.side_effect = open_request
+        result = invoke_local_model(perception, model="qwen")
+    assert result["status"] == "RESPONSE_RECEIVED"
+    assert result["schema_repair_attempts"] == 1
+    assert result["analysis"]["source_evidence"][0]["evidence_id"] == "NEWS-a"

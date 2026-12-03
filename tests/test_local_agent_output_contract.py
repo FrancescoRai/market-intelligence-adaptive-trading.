@@ -16,3 +16,18 @@ def test_rejects_unexpected_fields_and_citations_without_registry():
  errors=validate_local_agent_analysis(p,evidence_ids=[])["errors"]
  assert "UNEXPECTED_FIELD:extra" in errors
  assert "UNKNOWN_EVIDENCE_REF:unregistered" in errors
+
+def test_requires_a_valid_news_citation_when_cutoff_visible_news_exists():
+ p={"observed_facts":[],"source_evidence":[],"primary_hypothesis":"INSUFFICIENT_DATA",
+    "alternative_hypotheses":[],"scenarios":[],"invalidation_conditions":[],"uncertainties":[],
+    "missing_data":["closed OHLC"],"no_trade_conditions":["no price-backed review"],"what_would_change_view":[]}
+ result=validate_local_agent_analysis(p,evidence_ids=["NEWS-a","market-b"],required_news_evidence_ids=["NEWS-a"])
+ assert "REQUIRED_NEWS_EVIDENCE_NOT_CITED" in result["errors"]
+ p["source_evidence"]=[{"evidence_id":"market-b"}]
+ assert "REQUIRED_NEWS_EVIDENCE_NOT_CITED" in validate_local_agent_analysis(
+     p,evidence_ids=["NEWS-a","market-b"],required_news_evidence_ids=["NEWS-a"]
+ )["errors"]
+ p["source_evidence"]=[{"evidence_id":"NEWS-a"}]
+ assert validate_local_agent_analysis(
+     p,evidence_ids=["NEWS-a","market-b"],required_news_evidence_ids=["NEWS-a"]
+ )["status"]=="VALIDATED_REVIEW_ONLY"

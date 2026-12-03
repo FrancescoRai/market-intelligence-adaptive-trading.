@@ -37,5 +37,6 @@ Point `--market-data-root` at the MIATS OHLC archive and use the exact instrumen
 - The adapter accepts only `http://127.0.0.1` or `http://[::1]` at `/api/generate`; environment proxies are bypassed and redirects are rejected.
 - Responses are bounded and strictly parsed. Unknown evidence references, extra output fields, missing required fields, and malformed JSON are rejected.
 - The local model is advisory. `execution_authorized`, `order_submission_allowed` and `live_trading_enabled` remain false.
-- The real model has passed one synthetic end-to-end `operational_review_cycle` smoke. No real market snapshot or user PDF corpus was part of that smoke; semantic citation quality and repeated-cycle stability remain unverified.
+- A repeated news-only runtime check found that three schema-valid responses omitted available news citations. The request contract now requires at least one exact cutoff-visible news ID when news evidence is present. A real Qwen retest cited two of three eligible news items and passed without schema repair; the broader run remained BLOCKED for missing OHLC. This is a useful semantic control check, not sufficient evidence of citation accuracy or cross-prompt stability.
+- No real OHLC market snapshot or user PDF corpus was part of these AI checks. The archived news evidence consists of official Fed/BEA snapshots; the local BLS release-calendar fetch returned HTTP 403 and did not write a snapshot.
 

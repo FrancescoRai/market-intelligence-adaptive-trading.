@@ -1195,7 +1195,9 @@ Il grafo separa `OBSERVATION` da `CALCULATION` e usa archi `DERIVED_FROM` esclus
 
 Le feature non sono consensus surprise, non ricostruiscono l'ora ufficiale di release e non producono bias. CPI è basato sulla serie SA selezionata; payroll è differenza di livelli, non una dichiarazione di NFP headline surprise. API v1 continua a usare first-seen retrieval e Source Registry resta DISCOVERED.
 
-**Stato:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+**Stato al 24 novembre 2026:** CORRETTO STATICAMENTE; test scritti ma NON ESEGUITI. Nessun download live, import, lint, CI/Actions, replay, backtest, MT5 o ordine.
+
+**Verifica runtime — 3 dicembre 2026:** suite completa corrente eseguita; fetch CPI effettivo con `sync-bls-release-calendar --source-verified` rifiutato dal trasporto della workstation con HTTP 403. Nessuno snapshot locale; nessun tentativo di aggirare il blocco. Il source registry resta conservativo, ICS non è implementato e BEA schedule non è coperto. Sono state corrette solo le descrizioni storiche che potevano sembrare una verifica runtime mai eseguita.
 
 
 ## A-042 — Treasury snapshot archive metadata poteva esporre snapshot successivi ad as_of

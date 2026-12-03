@@ -104,12 +104,16 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
                                 object_pairs_hook=_unique_object)
         except (TypeError, ValueError, json.JSONDecodeError) as exc:
             return _blocked("INVALID_REASONER_JSON", error_type=type(exc).__name__)
-        validation = validate_local_agent_response(output, evidence_ids=req.get("evidence_ids"))
+        validation = validate_local_agent_response(
+            output,
+            evidence_ids=req.get("evidence_ids"),
+            required_news_evidence_ids=req.get("required_news_evidence_ids"),
+        )
         metadata = {key: envelope[key] for key in
             ("model", "created_at", "done", "total_duration", "prompt_eval_count", "eval_count")
             if key in envelope}
         if validation.get("status") == "VALIDATED_REVIEW_ONLY":
-            return {"schema_version": "local-model-invocation/0.3.0",
+            return {"schema_version": "local-model-invocation/0.4.0",
                     "model": model.strip(), "status": "RESPONSE_RECEIVED",
                     "analysis": output, "validation": validation,
                     "model_response_metadata": metadata, "schema_repair_attempts": attempt,
@@ -124,7 +128,7 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
                        "or include any authorization/execution instruction. If evidence is insufficient, explicitly say "
                        "INSUFFICIENT_DATA and list missing data plus a no-trade condition.")
             continue
-        return {"schema_version": "local-model-invocation/0.3.0",
+        return {"schema_version": "local-model-invocation/0.4.0",
                 "model": model.strip(), "status": "RESPONSE_REJECTED", "analysis": output,
                 "validation": validation, "model_response_metadata": metadata,
                 "schema_repair_attempts": attempt, "execution_authorized": False,

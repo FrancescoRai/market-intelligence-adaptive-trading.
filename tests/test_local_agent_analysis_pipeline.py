@@ -11,3 +11,12 @@ def test_request_registry_collects_only_exact_evidence_ids_and_respects_explicit
              "knowledge_evidence":[{"evidence_id":"pdf-1"}]}
  assert prepare_local_agent_request(perception)["evidence_ids"]==["market-1","pdf-1"]
  assert prepare_local_agent_request(perception,evidence_ids=[])["evidence_ids"]==[]
+
+def test_request_requires_one_cutoff_visible_news_citation():
+ perception={"news_evidence":{"items":[{"evidence_id":"NEWS-a"},{"evidence_id":"NEWS-b"}]}}
+ request=prepare_local_agent_request(perception)
+ assert request["required_news_evidence_ids"]==["NEWS-a","NEWS-b"]
+ assert "at least one relevant item" in request["system_brief"]
+ empty=prepare_local_agent_request(perception,evidence_ids=[])
+ assert empty["required_news_evidence_ids"]==[]
+ assert "at least one relevant item" not in empty["system_brief"]

@@ -5044,3 +5044,11 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - `MT5Adapter.connect()` usa il timeout esplicito di 15 secondi e classifica i codici MetaQuotes senza riflettere il testo vendor. `-10005` è IPC timeout; `-6` è authorization failed, senza inferire la causa. La protezione MT5 che blocca autotrading via Python deve restare attiva.
 - Il controllo nel PC ha restituito prima `-10005` e al retry `-6`. Nessuna funzione account/posizioni chiamata, nessuna barra scaricata. Il feed broker non è verificato e le analisi prezzo-backed non sono operative.
 - Aggiunta guida `MIATS_MT5_CONNECTION_DIAGNOSTICS.md`; suite Windows/Python 3.11: **1828 PASS, 0 FAIL, 0 ERROR**, due FutureWarning preesistenti di fixture. Score invariato **70,00%**, nessun credito operativo attribuito.
+
+## 2026-12-03 — Citazione news obbligatoria nell'output AI e verifica BLS locale
+
+- La ripetizione locale Qwen sullo stesso pacchetto di tre news ufficiali ha mostrato una lacuna concreta: tre output su tre erano schema-validi ma non citavano alcuna news disponibile. Il validator controllava solo che gli ID presenti fossero autorizzati.
+- Aggiornato il contratto local-agent: quando `news_evidence.items` contiene record cutoff-eligible, la risposta deve citare almeno un ID `NEWS-…` esatto. Un ID di altra fonte non soddisfa il requisito; omissione attiva l'unico retry già consentito, poi la risposta è rifiutata. Test deterministici del request builder, validator e trasporto.
+- Retest reale Qwen sul medesimo cutoff/evidence set: `VALIDATED_REVIEW_ONLY`, nessun retry, due ID news esatti citati su tre, tre dati mancanti, una condizione NO-TRADE; sistema `BLOCKED` per assenza OHLC. Tutti i flag authorization/order/live restano falsi. Evidenza singola di miglioramento, non ancora stabilità semantica.
+- Verifica della source ufficiale BLS: pagine CPI ed Employment Situation e termini consultati; il fetch locale CPI ha restituito HTTP 403. Nessun fallback/bypass e nessuno snapshot BLS scritto. Source Registry resta conservativo; ICS non parsato.
+- Suite completa Windows/Python 3.11: **1831 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas preesistenti nelle fixture. Score invariato **70,00%**: nessun run prezzi-backed, feed BLS o corpus PDF reale.
