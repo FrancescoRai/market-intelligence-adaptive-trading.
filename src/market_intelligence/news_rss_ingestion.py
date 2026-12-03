@@ -66,6 +66,8 @@ def parse_feed(raw, *, feed_id, publisher, url, first_seen_at):
         record={"feed_id":feed_id,"publisher":publisher,"guid":guid,"title":title,"summary":summary,
             "url":link,"published_at":published,"first_seen_at":first_seen,"available_at":first_seen,
             "availability_basis":"SYSTEM_FIRST_SEEN","source_url":url}
+        identity={k:record[k] for k in ("feed_id","guid","title","summary","url","published_at")}
+        record["story_id"]=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
         record["content_hash"]=hashlib.sha256(json.dumps(record,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
         records.append(record)
     return records
@@ -133,7 +135,12 @@ def load_news_evidence(root, *, as_of, instrument, limit=100):
                 items.append({**record,"instrument_scope":scope,"topic_scope":snapshot.get("topic_scope",[]),"snapshot_hash":expected})
         except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
             issues.append({"file":path.name,"reason":type(exc).__name__})
-    items.sort(key=lambda x:(x.get("available_at", ""),x.get("content_hash", "")),reverse=True)
+    deduplicated={}
+    for item in items:
+        prior=deduplicated.get(item["story_id"])
+        if prior is None or item["available_at"]<prior["available_at"]: deduplicated[item["story_id"]]=item
+    items=list(deduplicated.values())
+    items.sort(key=lambda x:(x.get("available_at", ""),x.get("story_id", "")),reverse=True)
     return {"schema_version":"news-evidence-view/0.1.0","status":"AVAILABLE" if items else "EMPTY","as_of":as_of,"instrument":instrument.upper(),"items":items[:limit],"item_count":min(len(items),limit),"excluded_future":excluded_future,"issues":issues,"interpretation":"UNVERIFIED_NEWS_CLAIMS_FOR_HUMAN_OR_LOCAL_AI_REVIEW","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
 
 class _SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):

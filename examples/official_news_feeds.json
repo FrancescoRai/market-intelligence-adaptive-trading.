@@ -1,0 +1,20 @@
+[
+  {
+    "feed_id": "federal-reserve-monetary-policy",
+    "publisher": "Federal Reserve Board",
+    "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+    "topics": ["FED", "MONETARY_POLICY", "OFFICIAL_RELEASE"]
+  },
+  {
+    "feed_id": "bls-latest-releases",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/feed/bls_latest.rss",
+    "topics": ["LABOR", "INFLATION", "OFFICIAL_RELEASE"]
+  },
+  {
+    "feed_id": "bea-news-releases",
+    "publisher": "U.S. Bureau of Economic Analysis",
+    "url": "https://apps.bea.gov/rss/rss.xml",
+    "topics": ["GDP", "INFLATION", "OFFICIAL_RELEASE"]
+  }
+]

@@ -37,6 +37,25 @@ def test_fetch_persists_content_addressed_snapshot_and_blocks_private_hosts(tmp_
     with pytest.raises(news.NewsFeedError,match="non-public"):
         news.fetch_feed({"feed_id":"bad","publisher":"Local","url":"https://localhost/feed"})
 
+def test_loader_deduplicates_unchanged_story_across_feed_snapshots(tmp_path,monkeypatch):
+    monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("93.184.216.34",443))])
+    payloads=[RSS,RSS+b" "]
+    class Response:
+        def __init__(self,body): self.body=body
+        def geturl(self): return "https://example.org/rss"
+        def read(self,n): return self.body
+        def __enter__(self): return self
+        def __exit__(self,*a): pass
+    class Opener:
+        def open(self,*a,**k): return Response(payloads.pop(0))
+    monkeypatch.setattr(news.urllib.request,"build_opener",lambda *a:Opener())
+    feed={"feed_id":"test","publisher":"Example","url":"https://example.org/rss"}
+    first=news.fetch_feed(feed,first_seen_at=datetime(2026,12,2,16,tzinfo=timezone.utc));news.persist_snapshot(first,tmp_path)
+    second=news.fetch_feed(feed,first_seen_at=datetime(2026,12,2,17,tzinfo=timezone.utc));news.persist_snapshot(second,tmp_path)
+    result=news.load_news_evidence(tmp_path,as_of="2026-12-02T18:00:00Z",instrument="XAUUSD")
+    assert result["item_count"]==1
+    assert result["items"][0]["available_at"]=="2026-12-02T16:00:00Z"
+
 def test_parser_rejects_dtd_bad_xml_and_unsafe_feed_ids():
     with pytest.raises(news.NewsFeedError,match="DTD"):
         news.parse_feed(b'<!DOCTYPE x [<!ENTITY a "x">]><rss/>',feed_id="x",publisher="x",url="https://example.org",first_seen_at=datetime.now(timezone.utc))
@@ -54,3 +73,10 @@ def test_news_rss_cli_is_registered_and_persists_mocked_feed(tmp_path,monkeypatc
     args=build_parser().parse_args(["news-rss-ingest","--feed-config-json",str(cfg),"--output-dir",str(tmp_path)])
     assert args.func(args)==0
     assert json.loads(capsys.readouterr().out)["feeds"][0]["status"]=="SNAPSHOT_PERSISTED"
+
+def test_news_rss_cli_rejects_duplicate_config_keys(tmp_path,capsys):
+    from market_intelligence.cli import build_parser
+    cfg=tmp_path/"feeds.json";cfg.write_text('[{"feed_id":"a","feed_id":"b","publisher":"p","url":"https://example.org/rss"}]')
+    args=build_parser().parse_args(["news-rss-ingest","--feed-config-json",str(cfg),"--output-dir",str(tmp_path)])
+    assert args.func(args)==2
+    assert "duplicate JSON key" in capsys.readouterr().err

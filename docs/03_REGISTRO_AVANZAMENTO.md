@@ -4994,3 +4994,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Aggiunto `news-rss-ingest`: legge feed RSS/Atom HTTPS configurati dall'utente, conserva SHA-256 del payload e snapshot immutabili, distingue `published_at` dall'`available_at` assegnato al primo fetch e limita i contenuti per dimensione, timeout, DNS pubblico e redirect same-host.
 - Il runtime carica soltanto record disponibili al cutoff e nel perimetro strumento configurato; il packet e l'AI locale ricevono le notizie come claim non verificati, con invito a controllare le fonti primarie. Nessun sentiment, causalità o segnale viene inventato.
 - Test mirati: **13 PASS**; suite completa Windows/Python 3.11: **1804 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Non è stato eseguito un fetch live o configurato un provider reale.
+
+## 2026-12-03 — Registry di feed ufficiali e verifica internet
+
+- Aggiunto `examples/official_news_feeds.json` con Fed Monetary Policy, BLS Latest Releases e BEA News Releases, ricavati dalle directory ufficiali publisher. Aggiornata `MIATS_NEWS_CONNECTOR.md` con provenienza, comando d'uso e limiti.
+- Il loader deduplica copie immutate dello stesso articolo mantenendo la prima disponibilità osservata; config JSON rifiuta chiavi duplicate/ID malformati. Test mirati news/runtime **15 PASS**.
+- Verifica read-only live: Fed 15 record, BEA 51 record; BLS ha risposto HTTP 403 in questo ambiente. Nessun contenuto è stato persistito dalla verifica live e non è stata aggirata la risposta BLS. Suite completa: **1806 PASS, 0 FAIL, 0 ERROR**, due warning pandas nelle fixture.
+- Il gate ponderato non cambia: i feed live sono verificati in una singola lettura, ma manca la raccolta pianificata con retention/recovery e review editoriale delle notizie. Nessuna notizia viene trattata come segnale o causa.

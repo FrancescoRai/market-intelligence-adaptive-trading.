@@ -2430,10 +2430,16 @@ def cmd_news_rss_ingest(args: argparse.Namespace) -> int:
     from .news_rss_ingestion import fetch_feed, persist_snapshot
     try:
         raw=Path(args.feed_config_json).expanduser().read_text(encoding="utf-8")
-        feeds=json.loads(raw,parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")))
+        def unique_pairs(pairs):
+            value={}
+            for key,item in pairs:
+                if key in value: raise ValueError("duplicate JSON key: "+key)
+                value[key]=item
+            return value
+        feeds=json.loads(raw,parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")),object_pairs_hook=unique_pairs)
         if not isinstance(feeds,list): raise ValueError("feed config must be a JSON array")
         ids=[row.get("feed_id") for row in feeds if isinstance(row,dict)]
-        if len(ids)!=len(feeds) or len(set(ids))!=len(ids): raise ValueError("feed config contains invalid or duplicate feed IDs")
+        if len(ids)!=len(feeds) or any(not isinstance(value,str) or not value.strip() for value in ids) or len(set(ids))!=len(ids): raise ValueError("feed config contains invalid or duplicate feed IDs")
         results=[]
         for feed in feeds:
             try:
