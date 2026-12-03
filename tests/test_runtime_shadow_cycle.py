@@ -88,6 +88,10 @@ def test_historical_decision_outcomes_are_wired_to_packet_and_perception():
     assert '"decision_feedback_summary":decision_feedback_summary' in source
     assert '"decision_error_taxonomy":decision_error_taxonomy' in source
     assert '"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution")' in perception
+    assert 'build_multiscale_analysis_memory(' in source
+    assert '"multiscale_analysis_memory":multiscale_analysis_memory' in source
+    assert '"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory")' in perception
+    assert 'daily, weekly and monthly historical analysis memory' in perception
     assert '"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition")' in perception
 
 
