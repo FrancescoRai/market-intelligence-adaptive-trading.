@@ -4988,3 +4988,9 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - Runbook aggiornato con avvio esplicito, prova one-cycle, stop/restart e audit. Non è stato installato un task/servizio Windows e non sono state configurate notifiche esterne.
 - Focused operations: **20 PASS**. Full Windows/Python 3.11: **1791 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture. Operations passa da PARTIAL a TESTED: weighted score **70,00%**.
 - OPERATIONAL resta aperto: nessun run periodico rappresentativo con feed/broker e recovery su macchina reale; tutti i path mantengono disabilitato il trading live e l'invio ordini.
+
+## 2026-12-03 — Snapshot RSS/Atom e news nel runtime shadow
+
+- Aggiunto `news-rss-ingest`: legge feed RSS/Atom HTTPS configurati dall'utente, conserva SHA-256 del payload e snapshot immutabili, distingue `published_at` dall'`available_at` assegnato al primo fetch e limita i contenuti per dimensione, timeout, DNS pubblico e redirect same-host.
+- Il runtime carica soltanto record disponibili al cutoff e nel perimetro strumento configurato; il packet e l'AI locale ricevono le notizie come claim non verificati, con invito a controllare le fonti primarie. Nessun sentiment, causalità o segnale viene inventato.
+- Test mirati: **13 PASS**; suite completa Windows/Python 3.11: **1804 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Non è stato eseguito un fetch live o configurato un provider reale.

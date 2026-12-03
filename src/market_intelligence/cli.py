@@ -2426,6 +2426,30 @@ def cmd_runtime_scheduler_audit(args: argparse.Namespace) -> int:
         return 2
 
 
+def cmd_news_rss_ingest(args: argparse.Namespace) -> int:
+    from .news_rss_ingestion import fetch_feed, persist_snapshot
+    try:
+        raw=Path(args.feed_config_json).expanduser().read_text(encoding="utf-8")
+        feeds=json.loads(raw,parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")))
+        if not isinstance(feeds,list): raise ValueError("feed config must be a JSON array")
+        ids=[row.get("feed_id") for row in feeds if isinstance(row,dict)]
+        if len(ids)!=len(feeds) or len(set(ids))!=len(ids): raise ValueError("feed config contains invalid or duplicate feed IDs")
+        results=[]
+        for feed in feeds:
+            try:
+                snapshot=fetch_feed(feed,timeout=args.timeout_seconds)
+                path=persist_snapshot(snapshot,args.output_dir)
+                results.append({"feed_id":feed["feed_id"],"status":"SNAPSHOT_PERSISTED","record_count":snapshot["record_count"],"raw_payload_sha256":snapshot["raw_payload_sha256"],"path":str(path)})
+            except (ValueError,OSError) as exc:
+                results.append({"feed_id":feed.get("feed_id"),"status":"FAILED","error":f"{type(exc).__name__}: {exc}"})
+        report={"schema_version":"news-feed-ingestion-run/0.1.0","status":"COMPLETED" if all(x["status"]=="SNAPSHOT_PERSISTED" for x in results) else "PARTIAL","feeds":results,"execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
+        print(json.dumps(report,indent=2,ensure_ascii=False))
+        return 0 if report["status"]=="COMPLETED" else 2
+    except (OSError,ValueError,json.JSONDecodeError) as exc:
+        print(json.dumps({"status":"BLOCKED","error":f"{type(exc).__name__}: {exc}","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},indent=2),file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="miat", description="Market Intelligence & Adaptive Trading — local runtime"
@@ -2507,6 +2531,11 @@ def build_parser() -> argparse.ArgumentParser:
     scheduler_audit=scheduler_ops.add_parser("verify",help="Verifica il journal append-only del supervisor")
     scheduler_audit.add_argument("--state-dir",required=True)
     scheduler_audit.set_defaults(func=cmd_runtime_scheduler_audit)
+    news_ingest=sub.add_parser("news-rss-ingest",help="Acquisisce feed RSS/Atom HTTPS in snapshot immutabili, senza interpretazione automatica")
+    news_ingest.add_argument("--feed-config-json",required=True,help="Array locale di feed_id, publisher e URL HTTPS")
+    news_ingest.add_argument("--output-dir",required=True)
+    news_ingest.add_argument("--timeout-seconds",type=float,default=10)
+    news_ingest.set_defaults(func=cmd_news_rss_ingest)
 
     status = sub.add_parser("status", help="Inizializza lo storage locale e mostra lo stato")
     status.set_defaults(func=cmd_status)

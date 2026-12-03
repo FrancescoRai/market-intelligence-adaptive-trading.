@@ -4434,3 +4434,9 @@ I PDF reali dell'utente non sono disponibili in questo workspace e non sono stat
 Nuovi comandi: `runtime-scheduler run` avvia un supervisor periodico review-only; `runtime-scheduler verify` verifica il journal hash-chained e gli eventuali cicli lasciati pendenti. Il supervisor usa un processo Python separato per `runtime-shadow-batch`, checkpoint e report distinti per ciclo, lock globale, stesso cycle ID/cutoff dopo restart, alert locali persistenti e integrazione con il ledger incidenti. Il runbook include avvio, ciclo singolo, Ctrl+C e recovery. Nessun servizio/task Windows è stato installato e nessuna notifica esterna è configurata.
 
 Focused operations: **20 PASS**. Full suite Windows/Python 3.11: **1791 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti nelle fixture. Operations passa a TESTED e il punteggio ponderato raggiunge **70,00%**. È completato il gate contrattuale, non OPERATIONAL: serve un run periodico rappresentativo con feed/broker e verifica di recovery; output resta review-only e ordini/live disabilitati.
+
+## Handoff aggiornato — RSS/Atom news snapshots nel runtime (3 dicembre 2026)
+
+`news-rss-ingest --feed-config-json <file> --output-dir <dir>` acquisisce feed RSS/Atom HTTPS configurati esplicitamente; snapshot per payload con hash, tempi publisher vs first-seen, cutoff e instrument scope. Il runtime legge `settings.data_dir/news_feeds` e include `news_evidence` nel packet e nel bundle AI locale solo se `available_at <= as_of`. I claim restano non verificati e devono essere confrontati con fonti primarie; nessun scraping social, sentiment o causalità automatica.
+
+Focused news/perception/runtime group: **13 PASS**. Full suite: **1804 PASS, 0 FAIL, 0 ERROR**, due warning pandas preesistenti. No fetch live/provider configured. Runbook aggiornato. Il weighted gate resta 70% (nessun credito operativo su sorgenti reali); trading live disabilitato.

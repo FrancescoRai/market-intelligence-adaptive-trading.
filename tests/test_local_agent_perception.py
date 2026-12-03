@@ -34,6 +34,13 @@ def test_perception_preserves_integrated_risk_and_historical_feedback():
     assert bundle["descriptive_feedback"]["learning_enabled"] is False
     assert bundle["multiscale_analysis_memory"] == multiscale
     assert bundle["daily_behavior_study"] == daily_study
+
+
+def test_perception_exposes_cutoff_bound_news_claims():
+    news={"status":"AVAILABLE","as_of":"2026-12-02T16:00:00Z","items":[{"title":"Fed update","available_at":"2026-12-02T15:00:00Z"}]}
+    bundle=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD","as_of":"2026-12-02T16:00:00Z","news_evidence":news})
+    assert bundle["news_evidence"] == news
+    assert "unverified publisher claims" in render_local_agent_system_brief(bundle).lower()
     assert bundle["execution_authorized"] is False
 
 

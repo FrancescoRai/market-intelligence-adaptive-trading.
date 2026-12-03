@@ -1,0 +1,56 @@
+import json
+import socket
+from datetime import datetime, timezone
+import pytest
+from market_intelligence import news_rss_ingestion as news
+
+RSS=b'''<rss version="2.0"><channel><item><guid>n1</guid><title>Fed update</title><link>/story/1</link><pubDate>Wed, 02 Dec 2026 15:00:00 GMT</pubDate><description>Rates outlook</description></item></channel></rss>'''
+ATOM=b'''<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>a1</id><title>Options notice</title><link href="/story/2"/><updated>2026-12-02T15:00:00Z</updated><summary>Expiry context</summary></entry></feed>'''
+
+def test_rss_and_atom_keep_source_time_distinct_from_first_seen():
+    seen=datetime(2026,12,2,16,tzinfo=timezone.utc)
+    rss=news.parse_feed(RSS,feed_id="fed",publisher="Fed",url="https://example.org/rss",first_seen_at=seen)[0]
+    atom=news.parse_feed(ATOM,feed_id="opt",publisher="Exchange",url="https://example.org/feed",first_seen_at=seen)[0]
+    assert rss["url"]=="https://example.org/story/1" and rss["available_at"]=="2026-12-02T16:00:00Z"
+    assert rss["published_at"]=="2026-12-02T15:00:00Z" and len(rss["content_hash"])==64
+    assert atom["url"]=="https://example.org/story/2" and atom["guid"]=="a1"
+
+def test_fetch_persists_content_addressed_snapshot_and_blocks_private_hosts(tmp_path,monkeypatch):
+    monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("93.184.216.34",443))])
+    class Response:
+        def geturl(self): return "https://example.org/rss"
+        def read(self,n): return RSS
+        def __enter__(self): return self
+        def __exit__(self,*a): pass
+    class Opener:
+        def open(self,*a,**k): return Response()
+    monkeypatch.setattr(news.urllib.request,"build_opener",lambda *a:Opener())
+    snap=news.fetch_feed({"feed_id":"test","publisher":"Example","url":"https://example.org/rss"},first_seen_at=datetime(2026,12,2,16,tzinfo=timezone.utc))
+    path=news.persist_snapshot(snap,tmp_path)
+    assert path.exists() and news.persist_snapshot(snap,tmp_path)==path
+    assert json.loads(path.read_text())["records"][0]["availability_basis"]=="SYSTEM_FIRST_SEEN"
+    visible=news.load_news_evidence(tmp_path,as_of="2026-12-02T16:30:00Z",instrument="XAUUSD")
+    future=news.load_news_evidence(tmp_path,as_of="2026-12-02T15:30:00Z",instrument="XAUUSD")
+    assert visible["item_count"]==1 and future["excluded_future"]==1
+    assert visible["items"][0]["published_at"]<visible["items"][0]["available_at"]
+    monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("127.0.0.1",443))])
+    with pytest.raises(news.NewsFeedError,match="non-public"):
+        news.fetch_feed({"feed_id":"bad","publisher":"Local","url":"https://localhost/feed"})
+
+def test_parser_rejects_dtd_bad_xml_and_unsafe_feed_ids():
+    with pytest.raises(news.NewsFeedError,match="DTD"):
+        news.parse_feed(b'<!DOCTYPE x [<!ENTITY a "x">]><rss/>',feed_id="x",publisher="x",url="https://example.org",first_seen_at=datetime.now(timezone.utc))
+    with pytest.raises(news.NewsFeedError,match="XML"):
+        news.parse_feed(b'<rss',feed_id="x",publisher="x",url="https://example.org",first_seen_at=datetime.now(timezone.utc))
+    with pytest.raises(news.NewsFeedError,match="path"):
+        news.fetch_feed({"feed_id":"../escape","publisher":"x","url":"https://example.org/rss"})
+
+def test_news_rss_cli_is_registered_and_persists_mocked_feed(tmp_path,monkeypatch,capsys):
+    from market_intelligence.cli import build_parser
+    cfg=tmp_path/"feeds.json";cfg.write_text(json.dumps([{"feed_id":"fed","publisher":"Fed","url":"https://example.org/rss"}]))
+    snap={"schema_version":news.SCHEMA,"feed_id":"fed","record_count":1,"raw_payload_sha256":"a"*64}
+    monkeypatch.setattr(news,"fetch_feed",lambda *a,**k:snap)
+    monkeypatch.setattr(news,"persist_snapshot",lambda *a:str(tmp_path/"saved.json"))
+    args=build_parser().parse_args(["news-rss-ingest","--feed-config-json",str(cfg),"--output-dir",str(tmp_path)])
+    assert args.func(args)==0
+    assert json.loads(capsys.readouterr().out)["feeds"][0]["status"]=="SNAPSHOT_PERSISTED"

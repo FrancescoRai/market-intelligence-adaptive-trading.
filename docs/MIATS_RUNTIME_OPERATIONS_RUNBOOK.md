@@ -36,6 +36,24 @@ Use `--max-cycles 1` for one bounded cycle. The supervisor uses a separate check
 
 Failed batches create durable local alerts in `scheduler_alerts.jsonl` and per-symbol incidents in the incident ledger. This is local recording only; it does not install a Windows service/task or send external notifications. Every output remains review-only and order submission stays disabled.
 
+## Point-in-time RSS/Atom news snapshots
+
+Configure only publisher feed URLs you have reviewed. Example `feeds.json`:
+
+```json
+[
+  {
+    "feed_id": "publisher-macro",
+    "publisher": "Publisher name",
+    "url": "https://publisher.example/rss.xml",
+    "instruments": ["XAUUSD", "NAS100"],
+    "topics": ["FED", "MACRO"]
+  }
+]
+```
+
+Acquire snapshots with `python -m market_intelligence news-rss-ingest --feed-config-json .\feeds.json --output-dir .\data\news_feeds`. Each raw response is content-addressed by SHA-256; each item records publisher timestamp separately from system first-seen/available time. The runtime exposes only items first seen by its cutoff and matching the feed's optional instrument scope. Review `news_evidence` in the immutable shadow packet and verify linked primary sources before relying on a headline. This connector does not crawl arbitrary sites/social networks, infer sentiment or causal impact, or produce trade signals. DNS targets must be public HTTPS hosts; redirects must remain on the configured host; response size and request time are bounded.
+
 ## Resume after interruption or isolated failure
 
 Reissue the same request and add `--resume`:
