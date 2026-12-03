@@ -10,6 +10,7 @@ def test_perception_bundle_has_guardrails_and_hash():
 
 def test_perception_preserves_integrated_risk_and_historical_feedback():
     multiscale={"periods":{"daily":[{"period_key":"2026-12-01"}]},"learning_enabled":False}
+    daily_study={"transitions":{"BEARISH":{"reversal_rate":0.6,"count":20}},"learning_enabled":False}
     packet={
         "instrument":"EURUSD",
         "as_of":"2026-11-27T12:00:00Z",
@@ -21,6 +22,7 @@ def test_perception_preserves_integrated_risk_and_historical_feedback():
         "decision_memory_history":{"decision_count":3},
         "descriptive_feedback":{"status":"OUTCOMES_AVAILABLE","learning_enabled":False},
         "multiscale_analysis_memory":multiscale,
+        "daily_behavior_study":daily_study,
     }
     bundle=build_local_agent_perception(runtime_packet=packet)
     assert bundle["risk_review"]["status"]=="BLOCKED"
@@ -31,6 +33,7 @@ def test_perception_preserves_integrated_risk_and_historical_feedback():
     assert bundle["decision_memory_history"]["decision_count"]==3
     assert bundle["descriptive_feedback"]["learning_enabled"] is False
     assert bundle["multiscale_analysis_memory"] == multiscale
+    assert bundle["daily_behavior_study"] == daily_study
     assert bundle["execution_authorized"] is False
 
 
