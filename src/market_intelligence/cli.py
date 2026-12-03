@@ -1282,6 +1282,35 @@ def cmd_mt5_check(_: argparse.Namespace) -> int:
         adapter.close()
 
 
+def cmd_import_candles_csv(args: argparse.Namespace) -> int:
+    from .external_ohlc_csv import ExternalOHLCImportError, import_ohlc_csv
+
+    try:
+        report = import_ohlc_csv(
+            args.input,
+            symbol=args.symbol,
+            timeframe=args.timeframe,
+            source_id=args.source_id,
+            provider=args.provider,
+            timestamp_timezone=args.timestamp_timezone,
+            timestamps_are_bar_open=args.timestamps_are_bar_open,
+            volume_semantics=args.volume_semantics,
+            archive_root=args.archive_root or settings.data_dir / "market_imports",
+        )
+    except (ExternalOHLCImportError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "status": "FAILED",
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "execution_authorized": False,
+            "order_submission_allowed": False,
+            "live_trading_enabled": False,
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
 def cmd_sync(args: argparse.Namespace) -> int:
     from .mt5_adapter import MT5Adapter, gap_candidates, save_parquet, utc_now
     from .quality import validate_ohlc
@@ -2592,6 +2621,23 @@ def build_parser() -> argparse.ArgumentParser:
     status.set_defaults(func=cmd_status)
     mt5 = sub.add_parser("mt5-check", help="Verifica la connessione read-only a MetaTrader 5")
     mt5.set_defaults(func=cmd_mt5_check)
+    import_candles = sub.add_parser(
+        "import-candles-csv",
+        help="Importa barre CSV fornite dall'operatore in un archivio immutabile e separato per dataset",
+    )
+    import_candles.add_argument("--input", required=True)
+    import_candles.add_argument("--symbol", required=True)
+    import_candles.add_argument("--timeframe", required=True)
+    import_candles.add_argument("--source-id", required=True, help="Identificativo stabile della fonte dichiarata")
+    import_candles.add_argument("--provider", required=True, help="Nome del provider/exporter dichiarato")
+    import_candles.add_argument("--timestamp-timezone", default=None, help="Fuso IANA richiesto se i timestamp CSV sono naive")
+    import_candles.add_argument("--timestamps-are-bar-open", action="store_true", help="Conferma che i timestamp indicano l'apertura candela")
+    import_candles.add_argument(
+        "--volume-semantics", choices=("UNKNOWN", "TICK_VOLUME", "EXCHANGE_VOLUME", "REAL_VOLUME"),
+        default="UNKNOWN", help="Volume entra nelle feature tick-volume solo se dichiarato TICK_VOLUME",
+    )
+    import_candles.add_argument("--archive-root", default=None, help="Root isolata dataset; default data/market_imports")
+    import_candles.set_defaults(func=cmd_import_candles_csv)
     sync = sub.add_parser("sync-candles", help="Scarica OHLC chiuse da MT5, valida e archivia")
     sync.add_argument("--symbol", required=True)
     sync.add_argument("--timeframe", default="M15")

@@ -29,7 +29,10 @@ def _events(root,oid,cutoff):
  rows.sort(key=lambda r:(r.get("as_of",""),r.get("event_id","")));return rows
 def record_opportunity_observations(root,assessment,*,as_of):
  cutoff=_dt(as_of);cutoff_s=cutoff.isoformat().replace("+00:00","Z")
- if not isinstance(assessment,dict) or assessment.get("as_of")!=cutoff_s:raise ValueError("assessment/cutoff mismatch")
+ if not isinstance(assessment,dict):raise ValueError("assessment/cutoff mismatch")
+ try:assessment_cutoff=_dt(assessment.get("as_of"))
+ except ValueError as exc:raise ValueError("assessment/cutoff mismatch") from exc
+ if assessment_cutoff!=cutoff:raise ValueError("assessment/cutoff mismatch")
  root=Path(root);recorded=[];failures=[]
  for item in assessment.get("opportunities",[]):
   if not isinstance(item,dict):continue

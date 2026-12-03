@@ -1,4 +1,4 @@
-# MIATS — Stato operativo del runtime (26 novembre 2026)
+# MIATS — Stato operativo del runtime (26 novembre 2026; snapshot storico)
 
 > Documento di orientamento operativo, non certificazione. Codice e test non sono stati eseguiti nell'ambiente Windows dell'utente durante questa sessione.
 
@@ -42,4 +42,12 @@
 - **Input/config dependent:** code needs caller snapshots, local archives or explicit config.
 - **Runtime unverified:** tests and execution have not been run in the user's environment.
 - **Not operational:** integrated continuous workflow, validated strategy, paper/live execution.
+
+## Aggiornamento verificato — 3 dicembre 2026
+
+- Suite completa Windows/Python 3.11: **1848 PASS, 0 FAIL, 0 ERROR**, due warning pandas fixture.
+- Connettore MT5 read-only disponibile ma non collegato in questa sessione (`-10005` poi `-6`); feed broker e barre reali non verificati.
+- `import-candles-csv` consente un archivio separato per export locale, con hash, provenance e candela finale esclusa. Fixture sintetico import→runtime produce un packet hash, ma il ciclo resta `BLOCKED` senza event/risk/portfolio evidence.
+- La visione continua a non essere pronta: nessun dataset rappresentativo gold/Nasdaq, nessun paper cycle source-backed, BLS calendar HTTP 403 dalla workstation, niente export TradingView né corpus reale degli 86 PDF. Score registrato: 70%; live trading resta disabilitato.
+- Runbook CSV: [MIATS_CSV_CANDLE_IMPORT.md](MIATS_CSV_CANDLE_IMPORT.md). Diagnostica MT5: [MIATS_MT5_CONNECTION_DIAGNOSTICS.md](MIATS_MT5_CONNECTION_DIAGNOSTICS.md).
 

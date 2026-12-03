@@ -558,6 +558,7 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     scenarios=build_conditional_scenario_candidates(context,as_of=cutoff)
     thesis=synthesize_market_thesis(context,scenarios,as_of=cutoff)
     evidence=evaluate_market_evidence(context,thesis,scenarios,as_of=cutoff)
+    forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     ledger_records=[]
     for tf_row in evidence.get("timeframes",[]):
         if tf_row.get("status")!="AVAILABLE":continue
@@ -613,7 +614,6 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     supplied_methodology_evidence=[item for item in methodology_evidence if isinstance(item,dict)] if isinstance(methodology_evidence,list) else []
     combined_methodology_evidence=supplied_methodology_evidence+local_methodology_evidence
     methodology_coverage=assess_methodology_evidence(combined_methodology_evidence,as_of=cutoff)
-    forecasts=build_conditional_forecasts(context,evidence,scenarios,as_of=cutoff)
     forecast_ledger_bridge=_persist_configured_forecast_template(instrument=symbol,cutoff=cutoff,scenarios=scenarios,decision=decision,lifecycle_by_scenario=lifecycle_by_scenario,templates=forecast_templates,quality_status=veto.get("status"),freshness_status=freshness.get("status"),event_status=event_risk.get("status"))
     forecast_ledger_link_records=[{**item,"issued_at":item.get("issued_at"),"available_at":item.get("available_at"),"directional_bias":"UNKNOWN","horizon":"FROZEN_MEASURABLE_OUTCOME_RULE"} for item in forecast_ledger_bridge.get("records",[]) if isinstance(item,dict)]
     linkage_forecasts={**forecasts,"forecasts":list(forecasts.get("forecasts",[]))+forecast_ledger_link_records,"forecast_count":forecasts.get("forecast_count",0)+len(forecast_ledger_link_records)}

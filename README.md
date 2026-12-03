@@ -66,6 +66,9 @@ The Knowledge & Methodology Engine is designed to process all concepts, rules, m
 ## AI locale su Windows
 - [Installazione e invocazione MIATS con Ollama](docs/MIATS_LOCAL_AI_SETUP.md): modello Qwen validato localmente, comando runtime, timeout CPU e confini advisory.
 
+## Import dati di mercato
+- [Import OHLC CSV isolato](docs/MIATS_CSV_CANDLE_IMPORT.md): acquisizione di export esterni in dataset immutabili, con hash, timezone esplicita, candela finale esclusa e nessuna fusione con l'archivio MT5.
+
 
 ## Analisi dettagliata indicatori
 - [Analisi dettagliata Contrarian Level Strength PRO v20 FIX](docs/15_ANALISI_DETTAGLIATA_CONTRARIAN.md) — prima scomposizione statica, ancora da verificare numericamente e completare.

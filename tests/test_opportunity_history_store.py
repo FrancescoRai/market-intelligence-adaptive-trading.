@@ -10,3 +10,12 @@ def test_blocked_state(tmp_path):
  a=assessment("2026-11-30T12:00:00Z");a["opportunities"][0]["blockers"]=["VETO"]
  record_opportunity_observations(tmp_path,a,as_of=a["as_of"])
  assert project_opportunity_history(tmp_path,as_of=a["as_of"])["opportunities"][0]["state"]=="BLOCKED"
+
+def test_cutoff_accepts_equivalent_utc_serializations_but_not_different_instants(tmp_path):
+ import pytest
+ a=assessment("2026-11-30T12:00:00+00:00")
+ result=record_opportunity_observations(tmp_path,a,as_of="2026-11-30T13:00:00+01:00")
+ assert result["status"]=="PERSISTED"
+ a["as_of"]="2026-11-30T12:00:01Z"
+ with pytest.raises(ValueError,match="assessment/cutoff mismatch"):
+  record_opportunity_observations(tmp_path,a,as_of="2026-11-30T12:00:00Z")
