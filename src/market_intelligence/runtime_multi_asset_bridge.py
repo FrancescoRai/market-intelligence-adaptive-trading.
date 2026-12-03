@@ -175,6 +175,9 @@ def build_batch_multi_asset_review(*, results, as_of, timeframe="H1", min_observ
         review = {"schema_version": "runtime-batch-multi-asset-review/0.1.0", "status": "INSUFFICIENT_CANDIDATE_UNIVERSE",
             "as_of": cutoff_text, "timeframe": tf, "candidate_count": len(candidates),
             "reason_codes": ["FEWER_THAN_TWO_RISK_VALID_CANDIDATES"], "rejected_candidates": rejected,
+            "portfolio_risk_admission":{"status":"NOT_EVALUATED_INSUFFICIENT_CANDIDATES",
+                "reason_codes":["FEWER_THAN_TWO_RISK_VALID_CANDIDATES"],
+                "execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False},
             "correlation_evidence_complete": False, "selected_for_review": [],
             "execution_authorized": False, "order_submission_allowed": False, "live_trading_enabled": False}
         review["review_hash"] = _hash(review)

@@ -91,6 +91,8 @@ def test_blocked_risk_and_cutoff_mismatch_never_enter_cross_asset_universe():
     )["multi_asset_review"]
     assert blocked["candidate_count"] == 1
     assert blocked["status"] == "INSUFFICIENT_CANDIDATE_UNIVERSE"
+    assert blocked["portfolio_risk_admission"]["status"] == "NOT_EVALUATED_INSUFFICIENT_CANDIDATES"
+    assert blocked["portfolio_risk_admission"]["execution_authorized"] is False
     mismatch = attach_batch_multi_asset_review(
         _batch(second=_packet("GBPUSD", cutoff="2026-12-02T09:00:00Z")), as_of=AS_OF,
     )["multi_asset_review"]

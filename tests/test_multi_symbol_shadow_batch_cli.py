@@ -45,6 +45,25 @@ def test_runtime_shadow_batch_accepts_incident_ledger():
     assert args.incident_ledger=="state/incidents"
 
 
+def test_batch_cli_handles_empty_risk_valid_candidate_universe(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli,"settings",SimpleNamespace(
+        ensure_directories=lambda:None,data_dir=tmp_path,market_data_dir=tmp_path/"market"))
+    from market_intelligence import runtime_shadow_cycle
+    monkeypatch.setattr(runtime_shadow_cycle,"run_runtime_shadow_cycle",lambda *,symbol,as_of,**kwargs:{
+        "instrument":symbol,"as_of":as_of,"status":"BLOCKED",
+        "market_decision_assessment":{"classification":"DEFER"},
+    })
+    args=build_parser().parse_args(["runtime-shadow-batch","--symbols","XAUUSD",
+        "--timeframes","M15","--as-of","2026-12-03T10:00:00Z",
+        "--checkpoint",str(tmp_path/"checkpoint.json"),"--output",str(tmp_path/"reports")])
+
+    assert args.func(args)==0
+    report=json.loads(capsys.readouterr().out)
+    assert report["cross_asset_review_status"]=="INSUFFICIENT_CANDIDATE_UNIVERSE"
+    assert report["portfolio_risk_admission_status"]=="NOT_EVALUATED_INSUFFICIENT_CANDIDATES"
+    assert report["live_trading_enabled"] is False
+
+
 def test_runtime_incidents_verify_command_is_registered():
     args=build_parser().parse_args(["runtime-incidents","verify","--ledger-dir","state/incidents"])
     assert args.func.__name__=="cmd_runtime_incidents"

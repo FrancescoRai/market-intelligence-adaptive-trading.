@@ -218,6 +218,18 @@ def import_ohlc_csv(
         raise ExternalOHLCImportError("CSV exceeds the 2,000,000 row limit")
     columns = _column_map(data.columns)
     times, timezone_semantics = _normalize_times(data[columns["time"]].tolist(), timestamp_timezone)
+    imported = imported_at or datetime.now(timezone.utc).isoformat()
+    if not isinstance(imported, str):
+        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text")
+    try:
+        parsed_imported = datetime.fromisoformat(imported.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text") from exc
+    if parsed_imported.tzinfo is None or parsed_imported.utcoffset() is None:
+        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text")
+    imported = parsed_imported.astimezone(timezone.utc).isoformat()
+    if any(pd.Timestamp(stamp) > pd.Timestamp(imported) for stamp in times):
+        raise ExternalOHLCImportError("CSV contains bar-open timestamps after retrieved_at")
     normalized = pd.DataFrame({"time": times})
     for name in ("open", "high", "low", "close"):
         normalized[name] = pd.to_numeric(data[columns[name]], errors="coerce")
@@ -250,17 +262,6 @@ def import_ohlc_csv(
     quality = validate_ohlc(normalized)
     if not quality.accepted:
         raise ExternalOHLCImportError("OHLC validation rejected CSV: " + "; ".join(quality.errors))
-    imported = imported_at or datetime.now(timezone.utc).isoformat()
-    if not isinstance(imported, str):
-        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text")
-    try:
-        parsed_imported = datetime.fromisoformat(imported.replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text") from exc
-    if parsed_imported.tzinfo is None or parsed_imported.utcoffset() is None:
-        raise ExternalOHLCImportError("imported_at must be timezone-aware ISO text")
-    imported = parsed_imported.astimezone(timezone.utc).isoformat()
-
     try:
         frame, pipeline = build_dataset(
             [normalized], symbol=symbol, timeframe=timeframe,

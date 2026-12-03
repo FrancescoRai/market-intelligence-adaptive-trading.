@@ -3,6 +3,195 @@ from __future__ import annotations
 import hashlib,json
 from datetime import datetime,timezone
 
+REASONER_CONTEXT_CHAR_LIMIT=12000
+
+def _encoded_size(value):
+ return len(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str))
+
+def _pick(value,keys):
+ return {key:value[key] for key in keys if isinstance(value,dict) and key in value}
+
+def _compact_feature(value):
+ return _pick(value,("time","available_at","feature_available_at","feature_version","open","high","low","close",
+  "regime","atr_14","atr_percent_14","ema_20","ema_50","macd_histogram","rsi_14","adx_14",
+  "plus_di_14","minus_di_14","directional_efficiency_20","volatility_ratio","volume_ratio","volume_zscore_20"))
+
+def _compact_market_state(value,feature_limit=2,swing_limit=3):
+ if not isinstance(value,dict):return value
+ frames=value.get("timeframes") if isinstance(value.get("timeframes"),dict) else {}
+ compact_frames={}
+ for timeframe,row in sorted(frames.items()):
+  if not isinstance(row,dict):continue
+  features=row.get("features") if isinstance(row.get("features"),list) else []
+  swings=row.get("confirmed_swings") if isinstance(row.get("confirmed_swings"),list) else []
+  compact_frames[timeframe]={"latest_available_at":row.get("latest_available_at"),
+   "latest_available_bar":row.get("latest_available_bar"),"latest_regime":row.get("latest_regime"),
+   "features":[_compact_feature(item) for item in features[-feature_limit:] if isinstance(item,dict)],
+   "confirmed_swings":[_pick(item,("event_type","pivot_time","confirmed_at","available_at","price","feature_version")) for item in swings[-swing_limit:] if isinstance(item,dict)],
+   "omitted_feature_rows":max(0,len(features)-feature_limit),
+   "omitted_confirmed_swings":max(0,len(swings)-swing_limit)}
+ return {**_pick(value,("schema_version","instrument","as_of","status")),
+  "timeframes":compact_frames}
+
+def _compact_news(value,limit=8,summary_chars=280):
+ if not isinstance(value,dict):return value
+ items=value.get("items") if isinstance(value.get("items"),list) else []
+ compact=[]
+ for item in items[:limit]:
+  if not isinstance(item,dict):continue
+  row=_pick(item,("evidence_id","publisher","title","published_at","available_at","availability_basis","url","topic_scope","instrument_scope","source_url"))
+  summary=item.get("summary")
+  if isinstance(summary,str) and summary:
+   row["summary"]=summary[:summary_chars]
+   if len(summary)>summary_chars:row["summary_truncated_chars"]=len(summary)-summary_chars
+  compact.append(row)
+ return {**_pick(value,("schema_version","status","as_of","instrument","item_count","excluded_future")),
+  "items":compact,"omitted_items":max(0,len(items)-len(compact))}
+
+def _compact_scenarios(value,limit=4,evidence_limit=4,text_chars=180):
+ if not isinstance(value,dict):return value
+ source_key="candidates" if isinstance(value.get("candidates"),list) else "items"
+ rows=value.get(source_key) if isinstance(value.get(source_key),list) else []
+ candidates=[]
+ for row in rows[:limit]:
+  if not isinstance(row,dict):continue
+  evidence=row.get("evidence") if isinstance(row.get("evidence"),list) else []
+  evidence_ids=row.get("evidence_ids") if isinstance(row.get("evidence_ids"),list) else []
+  selected={**_pick(row,("scenario_id","direction","scenario_type","status","timeframe","regime","trigger","invalidation","probability","expiry"))}
+  for key,val in list(selected.items()):
+   if isinstance(val,str) and len(val)>text_chars:selected[key]=val[:text_chars]+"…"
+  compact_evidence=[]
+  for item in evidence[:evidence_limit]:
+   if isinstance(item,dict):compact_evidence.append(_pick(item,("evidence_id","type","kind","summary","available_at","source")))
+   elif isinstance(item,str):compact_evidence.append(item)
+  candidates.append({**selected,"evidence":compact_evidence,"evidence_ids":evidence_ids[:evidence_limit],
+   "omitted_evidence_count":max(0,len(evidence)-evidence_limit)+max(0,len(evidence_ids)-evidence_limit)})
+ return {**_pick(value,("schema_version","instrument","as_of","candidate_count","limitations")),
+  "candidates":candidates,"omitted_candidates":max(0,len(rows)-len(candidates))}
+
+def _compact_ranking(value,limit=3):
+ if not isinstance(value,dict):return value
+ rows=value.get("ranked_candidates") if isinstance(value.get("ranked_candidates"),list) else []
+ return {**_pick(value,("schema_version","as_of","candidate_count","ranking_method","interpretation","limitations")),
+  "ranked_candidates":[_pick(row,("scenario_id","scenario_type","direction","timeframe","status","ranking_score","timeframe_alignment","quantitative_alignment","lifecycle_status")) for row in rows[:limit] if isinstance(row,dict)],
+  "omitted_candidates":max(0,len(rows)-limit)}
+
+def _compact_market_evidence(value):
+ if not isinstance(value,dict):return value
+ rows=value.get("timeframes") if isinstance(value.get("timeframes"),list) else []
+ return {**_pick(value,("schema_version","instrument","as_of","directional_bias","directional_evidence_score","timeframe_coverage","timeframe_alignment_count","conflicting_timeframes","blockers","limitations")),
+  "timeframes":[_pick(row,("timeframe","status","score","regime","reference_price","reference_bar_time","available_at","directional_efficiency","factor_conflict")) for row in rows if isinstance(row,dict)]}
+
+def _compact_cycle_gates(value):
+ if not isinstance(value,dict):return value
+ gates=value.get("gates") if isinstance(value.get("gates"),list) else []
+ return {**_pick(value,("schema_version","status","blockers","incomplete","candidate_admission")),
+  "gates":[_pick(row,("gate","status","required")) for row in gates if isinstance(row,dict)]}
+
+def _compact_global_context(value):
+ if not isinstance(value,dict):return value
+ domains=value.get("domains") if isinstance(value.get("domains"),list) else []
+ return {**_pick(value,("schema_version","status","as_of","coverage","limitations")),
+  "domains":[_pick(row,("domain","domain_id","status","evidence_count","available_at","reason")) for row in domains[:8] if isinstance(row,dict)],
+  "omitted_domains":max(0,len(domains)-8)}
+
+def _compact_multiscale(value,period_limit=2):
+ if not isinstance(value,dict):return value
+ periods=value.get("periods") if isinstance(value.get("periods"),dict) else {}
+ selected={}
+ for scale in ("daily","weekly","monthly"):
+  rows=periods.get(scale) if isinstance(periods.get(scale),list) else []
+  out=[]
+  for row in rows[-period_limit:]:
+   if not isinstance(row,dict):continue
+   out.append(_pick(row,("period_key","decision_count","trade_candidate_count","no_trade_count",
+    "decisions_without_outcome_records","pending_outcome_count","horizons","methodology_reviews","review_rule")))
+  selected[scale]={"periods":out,"omitted_periods":max(0,len(rows)-len(out))}
+ return {**_pick(value,("schema_version","instrument","as_of","eligible_decision_count","visible_outcome_count",
+  "excluded_record_count","interpretation","limitations","learning_enabled","parameter_updates_permitted")),"periods":selected}
+
+def _compact_knowledge(rows,limit=6,text_chars=480):
+ output=[]
+ for item in rows[:limit]:
+  if not isinstance(item,dict):continue
+  row={k:item.get(k) for k in ("evidence_id","document_id","title","kind","concept_id","page_start","page_end",
+   "methodology","verified","available_at","source_quote_hash","source","source_group","source_type",
+   "bias","strength","description","extraction_status") if k in item}
+  text=item.get("text")
+  if isinstance(text,str):
+   row["text"]=text[:text_chars]
+   if len(text)>text_chars:row["text_truncated_chars"]=len(text)-text_chars
+  output.append(row)
+ return output
+
+def _collect_visible_evidence_ids(value):
+ found=set()
+ def visit(item):
+  if isinstance(item,dict):
+   for key,val in item.items():
+    if key in {"evidence_id","node_id"} and isinstance(val,str) and val.strip():found.add(val)
+    elif key in {"evidence_ids","source_evidence","counter_evidence_ids"} and isinstance(val,list):
+     found.update(x for x in val if isinstance(x,str) and x.strip())
+    else:visit(val)
+  elif isinstance(item,list):
+   for child in item:visit(child)
+ visit(value)
+ return sorted(found)
+
+def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_LIMIT):
+ """Create a bounded, cutoff-aware model view; the full audit packet stays untouched."""
+ if not isinstance(perception,dict):raise ValueError("perception must be an object")
+ market_state=perception.get("market_state")
+ news=perception.get("news_evidence")
+ knowledge=perception.get("knowledge_evidence") if isinstance(perception.get("knowledge_evidence"),list) else []
+ def build(feature_limit,news_limit,knowledge_limit,scenario_limit=4,evidence_limit=4,summary_chars=280):
+  context={"schema_version":"local-reasoner-context/0.1.0","cutoff":perception.get("cutoff"),
+   "instrument":perception.get("instrument"),"market_state":_compact_market_state(market_state,feature_limit=feature_limit),
+   "market_vision":_pick(perception.get("market_vision"),("schema_version","status","instrument","as_of","bias","directional_bias","summary","timeframes","coverage","contradictions","uncertainties","limitations")),
+   "thesis":_pick(perception.get("thesis"),("schema_version","instrument","as_of","market_directional_bias","evidence_quality_class","timeframe_alignment_ratio","timeframes","supporting_evidence","conflicts","uncertainties","limitations")),
+   "market_evidence":_compact_market_evidence(perception.get("market_evidence")),
+   "evidence_ledger":_pick(perception.get("evidence_ledger"),("schema_version","status","as_of","dominant_direction","cross_group_conflict","record_directional_counts","source_group_directional_support","limitations")),
+   "scenarios":_compact_scenarios(perception.get("scenarios"),limit=scenario_limit,evidence_limit=evidence_limit),"scenario_priority":_pick(perception.get("scenario_priority"),("schema_version","as_of","aggregate_bias","aggregate_score","alignment_count","conflict_count","coverage","limitations")),
+   "scenario_ranking":_compact_ranking(perception.get("scenario_ranking")),"forecast_summary":_pick(perception.get("forecasts"),("schema_version","as_of","forecast_count","status","limitations")),
+   "decision":_pick(perception.get("decision"),("schema_version","classification","direction","status","reason_codes","rationale","selected_scenario_id","as_of")),
+   "market_decision":_pick(perception.get("market_decision"),("schema_version","classification","direction","status","reason_codes","rationale","selected_scenario_id","as_of")),
+   "cycle_gate_summary":_compact_cycle_gates(perception.get("cycle_gate_summary")),
+   "quality_veto":_pick(perception.get("quality_veto"),("status","blockers","warnings","reason_codes")),
+   "context_freshness":_pick(perception.get("context_freshness"),("status","blockers","warnings","timeframes")),
+   "event_risk":_pick(perception.get("event_risk"),("status","events","blockers","warnings","reason_codes","limitations")),
+   "methodology_coverage":_pick(perception.get("methodology_coverage"),("status","coverage","covered_methodologies","missing_methodologies","conflicts","limitations")),
+   "global_market_context":_compact_global_context(perception.get("global_market_context")),
+   "cross_domain_relationships":perception.get("cross_domain_relationships"),
+   "macro_context_status":perception.get("macro_context_status"),
+   "macro_evidence_graph":_pick(perception.get("macro_evidence_graph"),("schema_version","scope","status","as_of","node_count","edge_count","nodes","edges","limitations")),
+   "multiscale_analysis_memory":_compact_multiscale(perception.get("multiscale_analysis_memory")),
+   "daily_behavior_study":_pick(perception.get("daily_behavior_study"),("schema_version","as_of","closed_daily_bars","transitions","skipped_count","limitations")),
+   "news_evidence":_compact_news(news,limit=news_limit,summary_chars=summary_chars),
+   "options_evidence":_pick(perception.get("options_evidence"),("schema_version","status","instrument","as_of","source","venue","product","expiry_coverage","positioning_interpretation","dealer_side","gex_status","summary","limitations")),
+   "decision_feedback_summary":_pick(perception.get("decision_feedback_summary"),("schema_version","status","as_of","record_count","mature_count","immature_count","summary","limitations")),
+   "decision_error_taxonomy":_pick(perception.get("decision_error_taxonomy"),("schema_version","status","as_of","record_count","categories","limitations")),
+   "decision_methodology_attribution":_pick(perception.get("decision_methodology_attribution"),("schema_version","status","as_of","decision_count","group_count","records","limitations")),
+   "research_telemetry_summary":_pick(perception.get("research_telemetry"),("schema_version","status","issue_count","priority_issues","coverage","limitations")),
+   "knowledge_evidence":_compact_knowledge(knowledge,limit=knowledge_limit),
+   "source_digest":perception.get("source_digest"),
+   "compression":{"feature_rows_per_timeframe":feature_limit,"news_items":min(news_limit,len(news.get("items",[]))) if isinstance(news,dict) and isinstance(news.get("items"),list) else 0,
+    "knowledge_items":min(knowledge_limit,len(knowledge)),"full_perception_hash":perception.get("bundle_hash")}}
+  context["evidence_registry"]=_collect_visible_evidence_ids(context)
+  context["context_char_count"]=_encoded_size(context)
+  return context
+ attempts=((3,6,6,4,4,280),(2,5,4,4,3,200),(1,4,2,3,2,120),(1,2,0,2,1,80),(1,1,0,1,0,0))
+ context=None
+ for feature_limit,news_limit,knowledge_limit,scenario_limit,evidence_limit,summary_chars in attempts:
+  context=build(feature_limit,news_limit,knowledge_limit,scenario_limit,evidence_limit,summary_chars)
+  if context["context_char_count"]<=max_chars:return context
+ if context["context_char_count"]>max_chars:
+  for key in ("decision_methodology_attribution","research_telemetry_summary","cross_domain_relationships","macro_evidence_graph","decision_error_taxonomy","decision_feedback_summary","daily_behavior_study","scenario_ranking","scenario_priority","event_risk","global_market_context","market_vision","methodology_coverage","market_evidence","thesis","evidence_ledger","forecast_summary","options_evidence","macro_context_status","multiscale_analysis_memory","cycle_gate_summary","context_freshness","quality_veto","market_decision","decision","source_digest"):
+   context.pop(key,None)
+   context["compression"]["omitted_sections"]=context["compression"].get("omitted_sections",[])+[key]
+   context["context_char_count"]=_encoded_size(context)
+   if context["context_char_count"]<=max_chars:return context
+ raise ValueError("compact reasoner context exceeds configured character limit")
+
 def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source_digest=None,as_of=None):
  cutoff=as_of or runtime_packet.get("as_of") or datetime.now(timezone.utc).isoformat()
  knowledge=knowledge_evidence if isinstance(knowledge_evidence,list) else []

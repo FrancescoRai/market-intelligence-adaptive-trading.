@@ -244,3 +244,9 @@ def test_import_does_not_guess_numeric_epoch_timestamp_units(tmp_path):
     source = _csv(tmp_path / "bars.csv", timestamps=[1700000000, 1700000900, 1700001800])
     with pytest.raises(ExternalOHLCImportError, match="non-empty text"):
         _import(source, tmp_path / "archive")
+
+
+def test_import_rejects_bar_open_after_source_retrieval_cutoff(tmp_path):
+    source = _csv(tmp_path / "bars.csv")
+    with pytest.raises(ExternalOHLCImportError, match="after retrieved_at"):
+        _import(source, tmp_path / "archive", imported_at="2026-01-05T14:29:00Z")

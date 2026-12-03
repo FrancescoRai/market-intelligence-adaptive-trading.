@@ -1,4 +1,4 @@
-from market_intelligence.local_agent_perception import build_local_agent_perception,render_local_agent_system_brief
+from market_intelligence.local_agent_perception import build_local_agent_perception,build_compact_reasoner_context,render_local_agent_system_brief
 
 def test_perception_bundle_has_guardrails_and_hash():
  packet={"instrument":"EURUSD","as_of":"2026-01-01T00:00:00Z","context":{"x":1}}
@@ -108,3 +108,31 @@ def test_local_agent_receives_integrated_decision_research_telemetry():
     assert result["research_telemetry"]==telemetry
     assert result["schema_version"]=="local-agent-perception/0.8.0"
     assert result["execution_authorized"] is False
+
+
+def test_compact_reasoner_context_bounds_history_and_keeps_only_visible_citations():
+    features=[{"time":f"2026-12-01T00:{index%60:02d}:00Z","close":index,
+        "large_detail":"x"*500} for index in range(120)]
+    news_items=[{"evidence_id":f"NEWS-{index}","title":f"headline {index}",
+        "summary":"claim "*100,"available_at":f"2026-12-01T00:{index:02d}:00Z"} for index in reversed(range(30))]
+    knowledge=[{"evidence_id":f"DOC-{index}","text":"source rule "*1000,"verified":True} for index in range(20)]
+    perception=build_local_agent_perception(runtime_packet={
+        "instrument":"XAUUSD","as_of":"2026-12-03T10:00:00Z",
+        "context":{"schema_version":"market-state/0.1.0","as_of":"2026-12-03T10:00:00Z",
+            "timeframes":{"M15":{"features":features,"confirmed_swings":[{"evidence_id":f"SW-{i}"} for i in range(12)]}}},
+        "news_evidence":{"schema_version":"news-evidence-view/0.1.0","status":"AVAILABLE",
+            "as_of":"2026-12-03T10:00:00Z","items":news_items},
+        "scenarios":{"items":[{"scenario_id":"SC-1","evidence_ids":["SC-EVIDENCE-1"]}]},
+        "multiscale_analysis_memory":{"periods":{"daily":[{"period_key":str(i)} for i in range(20)]}},
+    },knowledge_evidence=knowledge)
+
+    compact=build_compact_reasoner_context(perception)
+    visible=set(compact["evidence_registry"])
+    assert compact["context_char_count"]<=12000
+    assert compact["market_state"]["timeframes"]["M15"]["features"][-1]["close"]==119
+    assert compact["market_state"]["timeframes"]["M15"]["omitted_feature_rows"]>=117
+    assert len(compact["news_evidence"]["items"])<=8
+    assert len(compact["knowledge_evidence"])<=6
+    assert "NEWS-0" not in visible and "NEWS-29" in visible
+    assert "DOC-0" in visible and "DOC-19" not in visible
+    assert "SC-EVIDENCE-1" in visible
