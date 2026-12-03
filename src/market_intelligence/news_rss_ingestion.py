@@ -83,6 +83,8 @@ def fetch_feed(feed, *, first_seen_at=None, timeout=10):
             final=urllib.parse.urlparse(response.geturl())
             if final.scheme!="https" or final.hostname!=parsed.hostname: raise NewsFeedError("feed redirect left the configured HTTPS host")
             raw=response.read(MAX_BYTES+1)
+    except urllib.error.HTTPError as exc:
+        raise NewsFeedError(f"feed retrieval failed (HTTP {exc.code})") from exc
     except (OSError,urllib.error.URLError) as exc: raise NewsFeedError("feed retrieval failed") from exc
     if len(raw)>MAX_BYTES: raise NewsFeedError("feed response exceeds size limit")
     first_seen=first_seen_at or datetime.now(timezone.utc)
@@ -132,7 +134,10 @@ def load_news_evidence(root, *, as_of, instrument, limit=100):
                 digest=hashlib.sha256(json.dumps(unsigned,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
                 if record.get("content_hash")!=digest or record.get("available_at")!=record.get("first_seen_at"):
                     raise NewsFeedError("news record integrity/availability mismatch")
-                items.append({**record,"instrument_scope":scope,"topic_scope":snapshot.get("topic_scope",[]),"snapshot_hash":expected})
+                # Stable citation key for local analysts; the story record and
+                # snapshot digest remain the provenance authority.
+                items.append({**record,"evidence_id":"NEWS-"+record["story_id"],
+                    "instrument_scope":scope,"topic_scope":snapshot.get("topic_scope",[]),"snapshot_hash":expected})
         except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
             issues.append({"file":path.name,"reason":type(exc).__name__})
     deduplicated={}

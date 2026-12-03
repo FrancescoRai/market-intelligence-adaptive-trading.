@@ -5023,3 +5023,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - `operational_review_cycle` realmente eseguito con Qwen: `LIMITED` per assenza di mercato; `RESPONSE_RECEIVED`, `VALIDATED_REVIEW_ONLY`; 5 gap dichiarati, 1 condizione NO-TRADE, zero fonti inventate. Execution/order/live sono `false`.
 - Test mirati local AI/perception/output/operational review: **25 PASS**; suite completa Windows/Python 3.11: **1817 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture.
 - Non viene dichiarata qualità su dati reali: i PDF restano inaccessibili, nessuna fonte di mercato reale è stata usata nel prompt di prova, performance locale non ancora misurata su run ripetuti. Score resta **70,00%**; trading live disabilitato.
+
+## 2026-12-03 — News ufficiali archiviate, citabili dal modello locale
+
+- Eseguito `news-rss-ingest` sui feed Fed/BLS/BEA ufficiali: Fed **15** e BEA **51** articoli persistiti in `data/news_feeds` (cartella locale, ignorata da Git); BLS restituisce HTTP 403 e non viene aggirato. Migliorato il report error per conservare il codice HTTP del publisher.
+- `load_news_evidence` aggiunge in sola vista runtime un ID stabile `NEWS-<story_id>` collegato ai content hash del record e dello snapshot; l'evidenza persistita resta immutata. Il registro fonti dell'adapter raccoglie questi ID dal bundle e il validator ne respinge altri.
+- Passato il modello locale un claim BEA reale, con event time e first-seen distinti: Qwen ha citato l'ID esatto, lo ha classificato come claim non verificato, ha dichiarato assenza di dati prezzo e ha prodotto `VALIDATED_REVIEW_ONLY`; nessuna direzione di mercato inferita.
+- Test mirati news/local AI **32 PASS**; suite completa **1818 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture. Nessun incremento del 70%: un'acquisizione singola non dimostra scheduler, copertura stabile o qualità macro/news su cicli rappresentativi. Nessun feed BLS bypassato e live trading disabilitato.

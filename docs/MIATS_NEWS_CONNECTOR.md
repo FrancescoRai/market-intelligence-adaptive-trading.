@@ -27,3 +27,9 @@ The runtime reads from `settings.data_dir/news_feeds`. Configure the ingestion o
 ## Verification state and limitations
 
 Fixture tests cover RSS and Atom parsing, first-seen vs. publication timestamps, SHA-256 integrity, content-addressed writes, deduplication, cutoff filtering, HTTPS/public-host checks, redirect policy, malformed XML/DTD rejection, and CLI wiring. At the 3 December 2026 implementation check, Federal Reserve and BEA endpoints responded in this environment; the BLS endpoint returned HTTP 403. No production provider schedule, automated retry policy, article full-text extraction, quality review, or external news-source reliability scoring has been completed. Do not silently substitute another endpoint when a feed fails.
+
+## Runtime follow-up — 3 December 2026
+
+- `news-rss-ingest` persisted one local snapshot each for Fed (15 articles) and BEA (51 articles) under `data/news_feeds`; those runtime data files are not tracked by Git. BLS again returned HTTP 403 and remains missing. The connector now reports HTTP status codes rather than hiding them behind a generic retrieval error.
+- The loader exposes deterministic `NEWS-<story_id>` evidence IDs, derived from the validated content-addressed records without changing the immutable snapshot. The local model was given one current BEA publisher claim and cited its exact ID while labeling it unverified and declining to infer market direction without price data.
+- This verifies one fetch/parse/persist/load/model pass, not scheduled retention, robust feed coverage, a financial transmission analysis, or predictive value. Continue to treat publisher entries as leads and verify primary-source pages.

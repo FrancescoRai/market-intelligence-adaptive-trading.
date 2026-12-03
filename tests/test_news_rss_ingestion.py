@@ -33,6 +33,7 @@ def test_fetch_persists_content_addressed_snapshot_and_blocks_private_hosts(tmp_
     future=news.load_news_evidence(tmp_path,as_of="2026-12-02T15:30:00Z",instrument="XAUUSD")
     assert visible["item_count"]==1 and future["excluded_future"]==1
     assert visible["items"][0]["published_at"]<visible["items"][0]["available_at"]
+    assert visible["items"][0]["evidence_id"]=="NEWS-"+visible["items"][0]["story_id"]
     monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("127.0.0.1",443))])
     with pytest.raises(news.NewsFeedError,match="non-public"):
         news.fetch_feed({"feed_id":"bad","publisher":"Local","url":"https://localhost/feed"})
@@ -63,6 +64,14 @@ def test_parser_rejects_dtd_bad_xml_and_unsafe_feed_ids():
         news.parse_feed(b'<rss',feed_id="x",publisher="x",url="https://example.org",first_seen_at=datetime.now(timezone.utc))
     with pytest.raises(news.NewsFeedError,match="path"):
         news.fetch_feed({"feed_id":"../escape","publisher":"x","url":"https://example.org/rss"})
+
+def test_http_denial_is_reported_without_hiding_provider_status(monkeypatch):
+    monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("93.184.216.34",443))])
+    class Opener:
+        def open(self,*a,**k): raise news.urllib.error.HTTPError("https://example.org/rss",403,"Forbidden",{},None)
+    monkeypatch.setattr(news.urllib.request,"build_opener",lambda *a:Opener())
+    with pytest.raises(news.NewsFeedError,match="HTTP 403"):
+        news.fetch_feed({"feed_id":"test","publisher":"Example","url":"https://example.org/rss"})
 
 def test_news_rss_cli_is_registered_and_persists_mocked_feed(tmp_path,monkeypatch,capsys):
     from market_intelligence.cli import build_parser
