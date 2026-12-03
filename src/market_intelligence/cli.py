@@ -1255,12 +1255,29 @@ def cmd_status(_: argparse.Namespace) -> int:
 
 
 def cmd_mt5_check(_: argparse.Namespace) -> int:
-    from .mt5_adapter import MT5Adapter
+    from .mt5_adapter import MT5Adapter, MT5Unavailable, classify_mt5_error
     adapter = MT5Adapter(settings.mt5_terminal_path)
     try:
         adapter.connect()
-        print(json.dumps(adapter.account_context(), indent=2, ensure_ascii=False))
+        # Keep this diagnostic free of broker, server, currency, and account data.
+        print(json.dumps({
+            "connected": True,
+            "data_access": "READ_ONLY",
+            "order_submission_allowed": False,
+            "live_trading_enabled": False,
+        }, indent=2, ensure_ascii=False))
         return 0
+    except MT5Unavailable as exc:
+        code, category, _ = classify_mt5_error((exc.error_code, ""))
+        print(json.dumps({
+            "connected": False,
+            "error_code": code,
+            "error_category": category if code is not None else "MT5_UNAVAILABLE",
+            "data_access": "NONE",
+            "order_submission_allowed": False,
+            "live_trading_enabled": False,
+        }, indent=2, ensure_ascii=False))
+        return 2
     finally:
         adapter.close()
 

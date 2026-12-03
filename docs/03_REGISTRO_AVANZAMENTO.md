@@ -5037,3 +5037,10 @@ Opportunity observations and stable IDs are now persisted append-only in a dedic
 - L'adapter permette un solo tentativo di rigenerazione se il primo output fallisce lo schema. La correzione comunica soltanto i codici d'errore validator, mai il testo del modello precedente; il secondo output ripassa lo stesso validator e resta respinto se incompleto.
 - Ripetuto il `operational_review_cycle` reale su tre news ufficiali Fed/BEA: `RESPONSE_RECEIVED`, `VALIDATED_REVIEW_ONLY`, `schema_repair_attempts=0`, cita i tre ID `NEWS-…` esatti, ipotesi `INSUFFICIENT_DATA`, un gap prezzo, una condizione NO-TRADE; tutte le autorizzazioni operative sono false.
 - Test mirati local AI/operational/systemwide: **25 PASS**. Suite completa Windows/Python 3.11: **1821 PASS, 0 FAIL, 0 ERROR**, due FutureWarning pandas nelle fixture. Score resta **70,00%**. Nessuna evidenza prezzi, OCR/PDF, trasmissione macro o decisione finanziaria reale è stata inferita.
+
+## 2026-12-03 — Diagnostica MT5 read-only e timeout bounded
+
+- `mt5-check` non stampa più metadati broker/conto: restituisce JSON sanitizzato, stato connessione, codice e categoria; errore di connessione dà exit code 2.
+- `MT5Adapter.connect()` usa il timeout esplicito di 15 secondi e classifica i codici MetaQuotes senza riflettere il testo vendor. `-10005` è IPC timeout; `-6` è authorization failed, senza inferire la causa. La protezione MT5 che blocca autotrading via Python deve restare attiva.
+- Il controllo nel PC ha restituito prima `-10005` e al retry `-6`. Nessuna funzione account/posizioni chiamata, nessuna barra scaricata. Il feed broker non è verificato e le analisi prezzo-backed non sono operative.
+- Aggiunta guida `MIATS_MT5_CONNECTION_DIAGNOSTICS.md`; suite Windows/Python 3.11: **1828 PASS, 0 FAIL, 0 ERROR**, due FutureWarning preesistenti di fixture. Score invariato **70,00%**, nessun credito operativo attribuito.

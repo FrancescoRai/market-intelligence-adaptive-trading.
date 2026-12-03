@@ -12,10 +12,43 @@ TIMEFRAME_SECONDS = {
 }
 SOURCE = "MT5_BROKER_CFD"
 MAX_INCREMENTAL_BARS = 500_000
+MT5_INITIALIZE_TIMEOUT_MS = 15_000
 
 
 class MT5Unavailable(RuntimeError):
-    pass
+    """Sanitized MT5 connection failure suitable for CLI and UI reporting."""
+
+    def __init__(self, message: str, *, error_code: int | None = None):
+        super().__init__(message)
+        self.error_code = error_code
+
+
+MT5_ERROR_CATEGORIES = {
+    -1: ("GENERIC_FAILURE", "MT5 ha rifiutato la richiesta."),
+    -2: ("INVALID_PARAMETERS", "I parametri di connessione MT5 non sono validi."),
+    -3: ("RESOURCE_FAILURE", "MT5 non dispone delle risorse necessarie."),
+    -4: ("HISTORY_NOT_FOUND", "Lo storico richiesto non è disponibile."),
+    -5: ("VERSION_UNSUPPORTED", "La versione dell'integrazione MT5 non è compatibile."),
+    -6: ("AUTHORIZATION_FAILED", "Autorizzazione MT5 non riuscita; il codice non identifica la causa."),
+    -7: ("METHOD_UNSUPPORTED", "Il terminale MT5 non supporta questa operazione."),
+    -8: ("AUTOTRADING_DISABLED", "Il terminale MT5 segnala l'autotrading disabilitato."),
+    -10000: ("IPC_FAILURE", "Errore IPC interno tra Python e MT5."),
+    -10001: ("IPC_SEND_FAILED", "Invio IPC a MT5 non riuscito."),
+    -10002: ("IPC_RECEIVE_FAILED", "Risposta IPC da MT5 non ricevuta."),
+    -10003: ("IPC_INITIALIZATION_FAILED", "Inizializzazione IPC di MT5 non riuscita."),
+    -10005: ("IPC_TIMEOUT", "Timeout IPC durante la connessione a MT5."),
+}
+
+
+def classify_mt5_error(error: object) -> tuple[int | None, str, str]:
+    """Map vendor last_error output to a stable, non-sensitive diagnostic."""
+    code = error[0] if isinstance(error, (tuple, list)) and error else None
+    if isinstance(code, bool) or not isinstance(code, int):
+        return None, "UNKNOWN_FAILURE", "MT5 non ha fornito un codice errore interpretabile."
+    category, message = MT5_ERROR_CATEGORIES.get(
+        code, ("UNKNOWN_FAILURE", "MT5 non ha completato la connessione.")
+    )
+    return code, category, message
 
 
 class MT5Adapter:
@@ -31,9 +64,13 @@ class MT5Adapter:
         self.connected = False
 
     def connect(self) -> None:
-        ok = self.mt5.initialize(path=self.terminal_path) if self.terminal_path else self.mt5.initialize()
+        options = {"timeout": MT5_INITIALIZE_TIMEOUT_MS}
+        if self.terminal_path:
+            options["path"] = self.terminal_path
+        ok = self.mt5.initialize(**options)
         if not ok:
-            raise MT5Unavailable(f"Connessione MT5 non riuscita: {self.mt5.last_error()}")
+            code, category, message = classify_mt5_error(self.mt5.last_error())
+            raise MT5Unavailable(f"Connessione MT5 non riuscita ({category}): {message}", error_code=code)
         self.connected = True
 
     def close(self) -> None:

@@ -5,7 +5,7 @@ The local application now includes the first Data Foundation and Market Intellig
 ## CLI entry points
 
 - `python -m market_intelligence status`: initializes SQLite metadata storage and reports runtime paths.
-- `python -m market_intelligence mt5-check`: checks a running MT5 terminal/account connection.
+- `python -m market_intelligence mt5-check`: checks the read-only Python-to-MT5 connection and prints sanitized status only.
 - `python -m market_intelligence sync-candles --symbol SYMBOL --timeframe M15 --bars 1000`: downloads closed broker OHLC, validates it, and stores daily Parquet partitions.
 - `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15`: validates archived OHLC, calculates quantitative features, causal swing points, structure breaks, previous UTC day/week/month levels, EQH/EQL liquidity pools and lifecycle events, heuristic regime labels, and a versioned Market State snapshot.\n- `python -m market_intelligence analyze-mtf --symbol SYMBOL --timeframes W1,D1,H4,H1,M15,M5,M1`: builds point-in-time multi-timeframe context from previously calculated feature archives; conflicts are reported, never resolved by majority vote.\n- `python -m market_intelligence analyze-features --symbol SYMBOL --timeframe M15 --sessions-config config/sessions.json`: optionally adds completed session high/low levels using explicit timezone-aware definitions.
 
