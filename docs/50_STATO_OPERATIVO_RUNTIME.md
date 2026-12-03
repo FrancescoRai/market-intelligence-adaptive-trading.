@@ -51,4 +51,5 @@
 - La visione continua a non essere pronta: nessun dataset rappresentativo gold/Nasdaq, nessun paper cycle source-backed, BLS calendar HTTP 403 dalla workstation, niente export TradingView né corpus reale degli 86 PDF. Score registrato: 70%; live trading resta disabilitato.
 - Runbook CSV: [MIATS_CSV_CANDLE_IMPORT.md](MIATS_CSV_CANDLE_IMPORT.md). Diagnostica MT5: [MIATS_MT5_CONNECTION_DIAGNOSTICS.md](MIATS_MT5_CONNECTION_DIAGNOSTICS.md).
 - Aggiornamento integrità import: il runner shadow accetta ora direttamente la root `market_data_root` restituita, verifica raw/manifest/Parquet e registra `market_data_integrity=VERIFIED`; Parquet alterato blocca il runtime. Test completi aggiornati: **1849 PASS**, due FutureWarning fixture.
+- Il supervisor `runtime-scheduler` ora può aggiornare i feed RSS/Atom configurati prima di ogni nuovo cutoff (`--news-feed-config-json`) e passare root OHLC personalizzata (`--market-data-root`). Journal registra config/feed/raw hashes; recovery riusa cutoff e contesto. Ingestione parziale marca il ciclo failed ma conserva il batch review-only e l'alert. Suite completa aggiornata: **1852 PASS**, due warning fixture.
 

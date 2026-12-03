@@ -24,6 +24,8 @@ python -m market_intelligence news-rss-ingest `
 
 The runtime reads from `settings.data_dir/news_feeds`. Configure the ingestion output to that directory, then run `runtime-shadow-cycle` or `runtime-scheduler`. The CLI is read-only and writes only local source snapshots.
 
+`runtime-scheduler run --news-feed-config-json <file>` optionally performs a refresh before each new review cycle and fixes that cycle's `as_of` only after ingestion completes. This preserves first-seen causality and makes newly fetched stories eligible in the same cycle. A partial/failed refresh still permits a review-only market batch on available cutoff-eligible snapshots, but the scheduler marks the cycle failed, records an alert and preserves the exact missing feed IDs; review must account for potentially older eligible snapshots. The hash-chained scheduler journal records the feed-config SHA-256, feed IDs and raw payload hashes without persisting the configured URLs. Resume reuses the already recorded cutoff/source-sync context and does not fetch again.
+
 ## Verification state and limitations
 
 Fixture tests cover RSS and Atom parsing, first-seen vs. publication timestamps, SHA-256 integrity, content-addressed writes, deduplication, cutoff filtering, HTTPS/public-host checks, redirect policy, malformed XML/DTD rejection, and CLI wiring. At the 3 December 2026 implementation check, Federal Reserve and BEA endpoints responded in this environment; the BLS endpoint returned HTTP 403. No production provider schedule, automated retry policy, article full-text extraction, quality review, or external news-source reliability scoring has been completed. Do not silently substitute another endpoint when a feed fails.

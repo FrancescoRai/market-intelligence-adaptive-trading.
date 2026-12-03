@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 from datetime import datetime, timezone
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -2434,13 +2435,58 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
     import subprocess
     try:
         root=Path(args.state_dir).expanduser().resolve()
+        cycle_contexts={}
+        def prepare_cycle(cycle_id, resume, prior_context):
+            if not args.news_feed_config_json:
+                return {}
+            if resume:
+                context=prior_context if isinstance(prior_context,dict) else {
+                    "source_sync":{"status":"UNKNOWN","reason_code":"RESUME_CONTEXT_MISSING"}}
+            else:
+                config_path=Path(args.news_feed_config_json).expanduser()
+                ingest_command=[sys.executable,"-m","market_intelligence","news-rss-ingest",
+                    "--feed-config-json",str(config_path),
+                    "--output-dir",str(settings.data_dir/"news_feeds")]
+                try:
+                    config_hash=hashlib.sha256(config_path.read_bytes()).hexdigest()
+                    ingest_result=subprocess.run(ingest_command,capture_output=True,text=True,check=False)
+                    if hashlib.sha256(config_path.read_bytes()).hexdigest()!=config_hash:
+                        raise ValueError("news feed configuration changed during ingestion")
+                    ingest_payload=json.loads(ingest_result.stdout)
+                    feed_results=ingest_payload.get("feeds") if isinstance(ingest_payload,dict) else None
+                    if not isinstance(feed_results,list) or not feed_results:
+                        raise ValueError("news ingestion report has no configured feed results")
+                    source_sync={"status":ingest_payload.get("status"),"feed_count":len(feed_results),
+                        "feed_config_sha256":config_hash,
+                        "persisted_feed_ids":sorted(item["feed_id"] for item in feed_results
+                            if isinstance(item,dict) and item.get("status")=="SNAPSHOT_PERSISTED"),
+                        "failed_feed_ids":sorted(item["feed_id"] for item in feed_results
+                            if isinstance(item,dict) and item.get("status")=="FAILED"),
+                        "raw_payload_sha256":sorted(item["raw_payload_sha256"] for item in feed_results
+                            if isinstance(item,dict) and item.get("status")=="SNAPSHOT_PERSISTED"
+                            and isinstance(item.get("raw_payload_sha256"),str))}
+                    if ingest_result.returncode!=0 or source_sync["status"]!="COMPLETED":
+                        if source_sync["status"]=="COMPLETED":
+                            source_sync["status"]="PARTIAL"
+                        source_sync["reason_code"]="NEWS_INGESTION_INCOMPLETE"
+                except (OSError,ValueError,json.JSONDecodeError) as exc:
+                    source_sync={"status":"FAILED","reason_code":"NEWS_INGESTION_UNAVAILABLE",
+                        "error_type":type(exc).__name__}
+                context={"source_sync":source_sync}
+            cycle_contexts[cycle_id]=context
+            return context
+
         def run_cycle(cycle_id, cutoff, resume):
             cycle_root=root/"cycles"/cycle_id
             checkpoint=cycle_root/"checkpoint.json"
+            cycle_context=cycle_contexts.get(cycle_id,{})
+            source_sync=cycle_context.get("source_sync")
             command=[sys.executable,"-m","market_intelligence","runtime-shadow-batch",
                 "--symbols",args.symbols,"--timeframes",args.timeframes,"--as-of",cutoff,
                 "--checkpoint",str(checkpoint),"--incident-ledger",str(root/"incidents"),
                 "--output",str(root/"reports")]
+            if args.market_data_root:
+                command.extend(["--market-data-root",str(Path(args.market_data_root).expanduser())])
             if resume and checkpoint.exists(): command.append("--resume")
             result=subprocess.run(command,capture_output=True,text=True,check=False)
             try:
@@ -2449,9 +2495,13 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                 raise RuntimeError("shadow batch returned invalid JSON: "+result.stderr[-500:]) from exc
             if result.returncode not in {0,2}:
                 raise RuntimeError(str(payload.get("error") or result.stderr[-500:]))
-            return {"status":"COMPLETED" if result.returncode==0 else "COMPLETED_WITH_FAILURES",
-                "batch_hash":payload.get("batch_hash"),"failed":payload.get("summary",{}).get("failed",0)}
-        report=run_periodic_shadow_scheduler(run_cycle=run_cycle,state_dir=root,
+            source_sync_incomplete=source_sync is not None and source_sync.get("status")!="COMPLETED"
+            return {"status":"COMPLETED" if result.returncode==0 and not source_sync_incomplete else "COMPLETED_WITH_FAILURES",
+                "batch_hash":payload.get("batch_hash"),"failed":payload.get("summary",{}).get("failed",0),
+                **({"source_sync":source_sync} if source_sync is not None else {}),
+                **({"reason_code":source_sync.get("reason_code","NEWS_INGESTION_INCOMPLETE")}
+                    if source_sync_incomplete else {})}
+        report=run_periodic_shadow_scheduler(run_cycle=run_cycle,prepare_cycle=prepare_cycle,state_dir=root,
             interval_seconds=args.interval_seconds,max_cycles=args.max_cycles)
         print(json.dumps(report,indent=2,ensure_ascii=False))
         return 0 if report["cycles_failed"]==0 else 2
@@ -2603,6 +2653,10 @@ def build_parser() -> argparse.ArgumentParser:
     scheduler_run.add_argument("--interval-seconds",type=float,required=True)
     scheduler_run.add_argument("--max-cycles",type=int,default=None,help="Limite opzionale per run controllati")
     scheduler_run.add_argument("--state-dir",required=True)
+    scheduler_run.add_argument("--market-data-root",default=None,
+        help="Root contenente le cartelle OHLC per simbolo; può essere la root restituita dall'import CSV")
+    scheduler_run.add_argument("--news-feed-config-json",default=None,
+        help="Opt-in: aggiorna feed RSS/Atom HTTPS configurati prima dei cicli; feed incompleti falliscono il ciclo")
     scheduler_run.set_defaults(func=cmd_runtime_scheduler)
     scheduler_audit=scheduler_ops.add_parser("verify",help="Verifica il journal append-only del supervisor")
     scheduler_audit.add_argument("--state-dir",required=True)

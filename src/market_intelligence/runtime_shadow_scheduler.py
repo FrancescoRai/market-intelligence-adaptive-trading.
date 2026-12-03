@@ -76,7 +76,7 @@ def _utc(value):
 
 
 def run_periodic_shadow_scheduler(*, run_cycle, state_dir, interval_seconds,
-        max_cycles=None, stop_requested=lambda: False, sleep_fn=time.sleep,
+        max_cycles=None, prepare_cycle=None, stop_requested=lambda: False, sleep_fn=time.sleep,
         clock_fn=lambda: datetime.now(timezone.utc)):
     """Run and journal review-only cycles; resume an interrupted cycle on restart.
 
@@ -86,6 +86,8 @@ def run_periodic_shadow_scheduler(*, run_cycle, state_dir, interval_seconds,
     """
     if not callable(run_cycle):
         raise RuntimeShadowSchedulerError("run_cycle must be callable")
+    if prepare_cycle is not None and not callable(prepare_cycle):
+        raise RuntimeShadowSchedulerError("prepare_cycle must be callable when supplied")
     if isinstance(interval_seconds, bool) or not isinstance(interval_seconds, (int, float)) or interval_seconds < 5:
         raise RuntimeShadowSchedulerError("interval_seconds must be at least 5")
     if max_cycles is not None and (isinstance(max_cycles, bool) or not isinstance(max_cycles, int) or max_cycles < 1):
@@ -106,13 +108,23 @@ def run_periodic_shadow_scheduler(*, run_cycle, state_dir, interval_seconds,
         while (max_cycles is None or cycle_count < max_cycles) and not stop_requested():
             if pending:
                 cycle_id, cutoff, resume = pending["cycle_id"], pending["cutoff"], True
+                cycle_context = pending.get("cycle_context")
+                if prepare_cycle is not None:
+                    cycle_context = prepare_cycle(cycle_id, True, cycle_context)
+                    _canonical(cycle_context)
                 pending = None
             else:
                 cycle_id = f"cycle-{len(events) + 1:08d}"
+                cycle_context = prepare_cycle(cycle_id, False, None) if prepare_cycle is not None else None
+                if cycle_context is not None:
+                    _canonical(cycle_context)
                 cutoff = _utc(clock_fn().isoformat())
                 resume = False
-                _append(journal, events, {"event_type": "STARTED", "cycle_id": cycle_id,
-                    "cutoff": cutoff, "recorded_at": _utc(clock_fn().isoformat())})
+                start_event={"event_type": "STARTED", "cycle_id": cycle_id,
+                    "cutoff": cutoff, "recorded_at": _utc(clock_fn().isoformat())}
+                if cycle_context is not None:
+                    start_event["cycle_context"] = cycle_context
+                _append(journal, events, start_event)
             started = time.monotonic()
             try:
                 result = run_cycle(cycle_id, cutoff, resume)
@@ -126,11 +138,15 @@ def run_periodic_shadow_scheduler(*, run_cycle, state_dir, interval_seconds,
                 event_type = "FAILED" if is_failure else "COMPLETED"
                 _append(journal, events, {"event_type": event_type, "cycle_id": cycle_id,
                     "cutoff": cutoff, "recorded_at": _utc(clock_fn().isoformat()),
-                    "batch_hash": result.get("batch_hash"), "status": status})
+                    "batch_hash": result.get("batch_hash"), "status": status,
+                    **({"reason_code": result["reason_code"]} if isinstance(result.get("reason_code"),str) else {}),
+                    **({"source_sync": result["source_sync"]} if isinstance(result.get("source_sync"),dict) else {})})
                 if is_failure:
                     alert = {"schema_version": "runtime-shadow-scheduler-alert/0.1.0",
                         "cycle_id": cycle_id, "cutoff": cutoff, "severity": "HIGH",
-                        "reason_code": "SHADOW_BATCH_FAILED", "batch_hash": result.get("batch_hash")}
+                        "reason_code": result.get("reason_code", "SHADOW_BATCH_FAILED"),
+                        "batch_hash": result.get("batch_hash"),
+                        **({"source_sync": result["source_sync"]} if isinstance(result.get("source_sync"),dict) else {})}
                     with alerts.open("a", encoding="utf-8", newline="\n") as handle:
                         handle.write(_canonical(alert) + "\n"); handle.flush(); os.fsync(handle.fileno())
                     failed += 1
