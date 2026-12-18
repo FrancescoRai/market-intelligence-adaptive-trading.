@@ -23,9 +23,12 @@ def test_fetch_persists_content_addressed_snapshot_and_blocks_private_hosts(tmp_
         def __enter__(self): return self
         def __exit__(self,*a): pass
     class Opener:
-        def open(self,*a,**k): return Response()
-    monkeypatch.setattr(news.urllib.request,"build_opener",lambda *a:Opener())
+        request=None
+        def open(self,request,*a,**k): self.request=request; return Response()
+    opener=Opener()
+    monkeypatch.setattr(news.urllib.request,"build_opener",lambda *a:opener)
     snap=news.fetch_feed({"feed_id":"test","publisher":"Example","url":"https://example.org/rss"},first_seen_at=datetime(2026,12,2,16,tzinfo=timezone.utc))
+    assert "application/rss+xml" in opener.request.get_header("Accept")
     path=news.persist_snapshot(snap,tmp_path)
     assert path.exists() and news.persist_snapshot(snap,tmp_path)==path
     assert json.loads(path.read_text())["records"][0]["availability_basis"]=="SYSTEM_FIRST_SEEN"
@@ -37,6 +40,39 @@ def test_fetch_persists_content_addressed_snapshot_and_blocks_private_hosts(tmp_
     monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("127.0.0.1",443))])
     with pytest.raises(news.NewsFeedError,match="non-public"):
         news.fetch_feed({"feed_id":"bad","publisher":"Local","url":"https://localhost/feed"})
+
+def test_persist_identical_feed_payload_is_idempotent_and_preserves_first_seen(tmp_path):
+    first=news.parse_feed(RSS,feed_id="fed",publisher="Fed",url="https://example.org/rss",
+        first_seen_at=datetime(2026,12,2,16,tzinfo=timezone.utc))
+    second=news.parse_feed(RSS,feed_id="fed",publisher="Fed",url="https://example.org/rss",
+        first_seen_at=datetime(2026,12,2,17,tzinfo=timezone.utc))
+    def snapshot(records,retrieved):
+        value={"schema_version":news.SCHEMA,"feed_id":"fed","publisher":"Fed","source_url":"https://example.org/rss",
+            "retrieved_at":retrieved,"raw_payload_sha256":"a"*64,"record_count":len(records),"records":records,
+            "instrument_scope":[],"topic_scope":[],"limitations":[],"execution_authorized":False,
+            "order_submission_allowed":False,"live_trading_enabled":False}
+        value["snapshot_hash"]=news.hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        return value
+    one=snapshot(first,"2026-12-02T16:00:00Z")
+    two=snapshot(second,"2026-12-02T17:00:00Z")
+    path=news.persist_snapshot(one,tmp_path)
+    assert news.persist_snapshot(two,tmp_path)==path
+    saved=json.loads(path.read_text())
+    assert saved["records"][0]["available_at"]=="2026-12-02T16:00:00Z"
+
+def test_persist_identical_bytes_with_changed_scope_remains_a_conflict(tmp_path):
+    records=news.parse_feed(RSS,feed_id="fed",publisher="Fed",url="https://example.org/rss",
+        first_seen_at=datetime(2026,12,2,16,tzinfo=timezone.utc))
+    snapshot={"schema_version":news.SCHEMA,"feed_id":"fed","publisher":"Fed","source_url":"https://example.org/rss",
+        "retrieved_at":"2026-12-02T16:00:00Z","raw_payload_sha256":"b"*64,"record_count":len(records),"records":records,
+        "instrument_scope":[],"topic_scope":[],"limitations":[],"execution_authorized":False,
+        "order_submission_allowed":False,"live_trading_enabled":False}
+    snapshot["snapshot_hash"]=news.hashlib.sha256(json.dumps(snapshot,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    news.persist_snapshot(snapshot,tmp_path)
+    changed={**snapshot,"topic_scope":["different"]}
+    changed["snapshot_hash"]=news.hashlib.sha256(json.dumps({k:v for k,v in changed.items() if k!="snapshot_hash"},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    with pytest.raises(news.NewsFeedError,match="collision"):
+        news.persist_snapshot(changed,tmp_path)
 
 def test_loader_deduplicates_unchanged_story_across_feed_snapshots(tmp_path,monkeypatch):
     monkeypatch.setattr(news.socket,"getaddrinfo",lambda *a,**k:[(None,None,None,None,("93.184.216.34",443))])

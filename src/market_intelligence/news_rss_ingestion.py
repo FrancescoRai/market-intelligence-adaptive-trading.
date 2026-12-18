@@ -76,7 +76,10 @@ def fetch_feed(feed, *, first_seen_at=None, timeout=10):
     if not isinstance(feed,dict) or not all(isinstance(feed.get(k),str) and feed[k].strip() for k in ("feed_id","publisher","url")): raise NewsFeedError("feed config requires feed_id, publisher and url")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}",feed["feed_id"]): raise NewsFeedError("feed_id contains unsafe path characters")
     parsed=_safe_url(feed["url"])
-    request=urllib.request.Request(feed["url"],headers={"User-Agent":"MIATS-research/0.1 (read-only RSS; contact configured operator)"})
+    request=urllib.request.Request(feed["url"],headers={
+        "User-Agent":"MIATS-research/0.1 (read-only RSS; contact configured operator)",
+        "Accept":"application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+    })
     try:
         opener=urllib.request.build_opener(_SameHostRedirectHandler(parsed.hostname))
         with opener.open(request,timeout=timeout) as response:
@@ -97,6 +100,14 @@ def fetch_feed(feed, *, first_seen_at=None, timeout=10):
     snapshot["snapshot_hash"]=hashlib.sha256(json.dumps(snapshot,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
     return snapshot
 
+def _snapshot_content_identity(snapshot):
+    rows=[]
+    for row in snapshot.get("records",[]):
+        rows.append({key:value for key,value in row.items()
+            if key not in {"first_seen_at","available_at","availability_basis","content_hash"}})
+    return {key:snapshot.get(key) for key in
+        ("schema_version","feed_id","publisher","source_url","raw_payload_sha256","instrument_scope","topic_scope")} | {"records":rows}
+
 def persist_snapshot(snapshot, directory):
     if not isinstance(snapshot,dict) or snapshot.get("schema_version")!=SCHEMA: raise NewsFeedError("invalid feed snapshot")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}",str(snapshot.get("feed_id",""))): raise NewsFeedError("feed_id contains unsafe path characters")
@@ -106,7 +117,26 @@ def persist_snapshot(snapshot, directory):
     target=Path(directory).expanduser()/snapshot["feed_id"];target.mkdir(parents=True,exist_ok=True)
     key=snapshot["raw_payload_sha256"];path=target/(key+".json")
     encoded=json.dumps(snapshot,sort_keys=True,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
-    if path.exists() and path.read_text(encoding="utf-8")!=encoded: raise NewsFeedError("immutable news snapshot collision")
+    if path.exists():
+        try:
+            existing=json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(existing,dict):
+                raise NewsFeedError("existing news snapshot is not an object")
+            existing_body={k:v for k,v in existing.items() if k!="snapshot_hash"}
+            existing_digest=hashlib.sha256(json.dumps(existing_body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        except NewsFeedError:
+            raise
+        except (OSError,ValueError,TypeError,json.JSONDecodeError) as exc:
+            raise NewsFeedError("existing news snapshot is unreadable") from exc
+        if (existing.get("schema_version")!=SCHEMA or existing.get("snapshot_hash")!=existing_digest
+                or path.stem!=existing.get("raw_payload_sha256")):
+            raise NewsFeedError("existing news snapshot integrity failure")
+        # Same feed bytes can recur for many polls. Preserve the earliest
+        # validated first-seen snapshot instead of treating its new retrieval
+        # timestamp as a conflicting immutable record.
+        if _snapshot_content_identity(existing)!=_snapshot_content_identity(snapshot):
+            raise NewsFeedError("immutable news snapshot collision")
+        return path
     if not path.exists():
         temp=path.with_suffix(".tmp");temp.write_text(encoded,encoding="utf-8");temp.replace(path)
     return path

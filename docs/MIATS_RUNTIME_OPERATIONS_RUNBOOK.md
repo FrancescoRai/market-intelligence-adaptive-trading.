@@ -98,3 +98,18 @@ Checkpointing is at-least-once around a process crash: a crash after a cycle wri
 Each runtime shadow cycle retrieves up to three prior validated local AI reviews for the same instrument. Retrieval requires a strictly earlier cutoff and a matching packet digest and filename. The compact memory is supplied alongside the separately measured market outcome history. It stores prior analyst claims as claims, not market facts; it does not tune the model or any trading parameter. Corrupt, unvalidated, future, same-cutoff, or other-instrument packets are ignored. The cycle packet persists the resulting memory snapshot for audit.
 
 Prior validated local AI scenarios are now compared with subsequent closed H1 bars at fixed 1/3/5 bar diagnostic horizons. The reference is the latest H1 close known at the review time; each outcome becomes visible only after the next bar open and only if that timestamp is at or before the current cutoff. The report is descriptive direction alignment, not P&L, causality, or a claim that the diagnostic horizon matches the model's free-text scenario horizon. Neutral scenarios are excluded. The bounded AI context receives per-horizon counts and recent examples; the immutable full packet keeps the detailed outcomes.
+## Seed macro RSS profile
+
+The repository includes `config/news_feeds_us_macro.example.json` for official Fed monetary-policy, BEA releases, BLS CPI, Employment Situation and Latest Numbers feeds. It is intentionally opt-in. Run one bounded scheduled refresh with:
+
+```powershell
+python -m market_intelligence runtime-scheduler run `
+  --symbols XAUUSD,NAS100 `
+  --timeframes M15,H1,H4,D1 `
+  --interval-seconds 300 `
+  --max-cycles 1 `
+  --news-feed-config-json .\config\news_feeds_us_macro.example.json `
+  --state-dir .\state\runtime-scheduler
+```
+
+The first source verification imported all five feeds and the runtime loader returned cutoff-eligible, integrity-checked evidence for both symbols. Repeated identical payloads are idempotent and preserve their earliest first-seen timestamp. These are official release/headline feeds; they do not replace point-in-time macro series/calendar revisions, full article retrieval or social-network coverage.

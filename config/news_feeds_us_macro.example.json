@@ -1,0 +1,59 @@
+[
+  {
+    "feed_id": "federal-reserve-monetary-policy",
+    "publisher": "Federal Reserve Board",
+    "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+    "topics": [
+      "central_bank",
+      "monetary_policy",
+      "FOMC",
+      "rates",
+      "balance_sheet"
+    ]
+  },
+  {
+    "feed_id": "bea-news-releases",
+    "publisher": "U.S. Bureau of Economic Analysis",
+    "url": "https://apps.bea.gov/rss/rss.xml",
+    "topics": [
+      "GDP",
+      "PCE",
+      "personal_income",
+      "trade",
+      "macro_release"
+    ]
+  },
+  {
+    "feed_id": "bls-consumer-price-index",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/feed/cpi.rss",
+    "topics": [
+      "inflation",
+      "CPI",
+      "prices",
+      "macro_release"
+    ]
+  },
+  {
+    "feed_id": "bls-employment-situation",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/feed/empsit.rss",
+    "topics": [
+      "employment",
+      "payrolls",
+      "unemployment",
+      "macro_release"
+    ]
+  },
+  {
+    "feed_id": "bls-latest-economic-indicators",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/feed/bls_latest.rss",
+    "topics": [
+      "macro_release",
+      "labor",
+      "inflation",
+      "indicators"
+    ]
+  }
+]
