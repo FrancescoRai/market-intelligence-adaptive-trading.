@@ -142,3 +142,13 @@ def test_compact_reasoner_context_bounds_history_and_keeps_only_visible_citation
     shrunk=build_compact_reasoner_context(oversized)
     assert shrunk["compression"]["omitted_section_count"]>0
     assert "OMITTED-ONLY" not in shrunk["evidence_registry"]
+
+
+def test_local_review_history_and_outcomes_stay_within_reasoner_context_budget():
+    huge="x"*5000
+    reviews={"schema_version":"local-review-history/0.1.0","instrument":"XAUUSD","as_of":"2026-12-01T10:00:00Z","review_count":3,"reviews":[{"as_of":"2026-11-30T10:00:00Z","packet_hash":"a"*64,"status":"VALIDATED_REVIEW_ONLY","primary_hypothesis":huge,"scenarios":[{"label":huge,"direction":"BULLISH","time_horizon":huge,"trigger":huge,"invalidation":huge} for _ in range(3)],"observed_facts":[huge],"alternative_hypotheses":[huge],"uncertainties":[huge],"missing_data":[huge],"no_trade_conditions":[huge]} for _ in range(3)]}
+    probes={"schema_version":"local-review-scenario-outcomes/0.1.0","as_of":"2026-12-01T10:00:00Z","diagnostic_timeframe":"H1","horizon_bars":[1,3,5],"outcomes":[{"review_as_of":"2026-11-30T10:00:00Z","scenario_label":huge,"scenario_direction":"BULLISH","horizon_bars":h,"status":"MATURE","alignment":True,"directional_return":0.01} for h in (1,3,5) for _ in range(20)],"skipped":[]}
+    perception=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD","as_of":"2026-12-01T11:00:00Z","prior_local_review_history":reviews,"local_review_scenario_outcomes":probes})
+    context=build_compact_reasoner_context(perception)
+    assert context["context_char_count"]<=REASONER_CONTEXT_CHAR_LIMIT
+    assert context["local_review_scenario_outcomes"]["summary_by_horizon"]["1"]["mature_count"]==20

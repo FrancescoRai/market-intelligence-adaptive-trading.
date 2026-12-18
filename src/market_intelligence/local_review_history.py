@@ -46,10 +46,12 @@ def load_prior_local_reviews(root, *, instrument, as_of, limit=3):
             validation = result.get("validation") if isinstance(result, dict) else None
             if result.get("status") != "RESPONSE_RECEIVED" or not isinstance(analysis, dict) or not isinstance(validation, dict) or validation.get("status") != "VALIDATED_REVIEW_ONLY":
                 continue
-            rows.append((stamp, {"as_of": packet["as_of"], "status": "VALIDATED_REVIEW_ONLY",
+            rows.append((stamp, {"as_of": packet["as_of"], "packet_hash": digest, "status": "VALIDATED_REVIEW_ONLY",
                 "primary_hypothesis": analysis.get("primary_hypothesis"),
                 "observed_facts": analysis.get("observed_facts", [])[:3],
                 "alternative_hypotheses": analysis.get("alternative_hypotheses", [])[:2],
+                "scenarios": [{key: scenario.get(key) for key in ("label", "direction", "time_horizon", "trigger", "invalidation")}
+                    for scenario in analysis.get("scenarios", [])[:3] if isinstance(scenario, dict)],
                 "uncertainties": analysis.get("uncertainties", [])[:2],
                 "missing_data": analysis.get("missing_data", [])[:2],
                 "no_trade_conditions": analysis.get("no_trade_conditions", [])[:2]}))
