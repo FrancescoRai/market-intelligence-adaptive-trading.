@@ -310,8 +310,6 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "macro_evidence_graph_nodes": context["evidence_graph"]["node_count"],
         "macro_evidence_graph_edges": context["evidence_graph"]["edge_count"],
         "output_file": str(target),
-        "market_briefing_status": context["market_briefing"]["status"],
-        "market_briefing_file": str(briefing_target),
     }, indent=2, ensure_ascii=False))
     return 0
 

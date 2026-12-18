@@ -113,3 +113,16 @@ python -m market_intelligence runtime-scheduler run `
 ```
 
 The first source verification imported all five feeds and the runtime loader returned cutoff-eligible, integrity-checked evidence for both symbols. Repeated identical payloads are idempotent and preserve their earliest first-seen timestamp. These are official release/headline feeds; they do not replace point-in-time macro series/calendar revisions, full article retrieval or social-network coverage.
+
+## Build the point-in-time US macro context
+
+Acquire the allowlisted official inputs before running `analyze-macro`:
+
+```powershell
+python -m market_intelligence sync-bls-series --start-year 2022 --end-year 2026 --source-verified
+python -m market_intelligence sync-treasury-rates --year 2026 --curve nominal --source-verified
+python -m market_intelligence sync-treasury-rates --year 2026 --curve real --source-verified
+python -m market_intelligence analyze-macro
+```
+
+The runtime reads `data/macro/macro_context.json` only when its `as_of` is at or before the cycle cutoff. BLS API v1 values carry retrieval time as first-seen availability and a documented one-day publication lag; do not treat them as immediate event actuals. Treasury snapshots retain retrieval time but no exact publication timestamp. `analyze-macro` summarizes those observations and the separate manual release/consensus/actual ledgers. The BLS release-calendar HTML request may be blocked (HTTP 403); an empty schedule is surfaced as zero upcoming events, not interpreted as no macro risk.
