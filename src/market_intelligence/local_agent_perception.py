@@ -137,6 +137,18 @@ def _compact_daily_behavior(value):
  return {**_pick(value,("schema_version","as_of","closed_daily_bars","skipped_count","learning_enabled","parameter_updates_permitted")),
   "transitions":compact}
 
+def _compact_cftc_positioning(value):
+ if not isinstance(value,dict):return None
+ keys=("schema_version","status","instrument","report_key","report_type",
+       "contract_market_code","contract_market_name","proxy_description","as_of",
+       "record_count","archive_snapshot_count","excluded_future_snapshots",
+       "interpretation","limitations")
+ result={key:value.get(key) for key in keys if key in value}
+ records=value.get("records")
+ if isinstance(records,list):result["records"]=records[-12:]
+ if isinstance(value.get("issues"),list):result["issues"]=value["issues"][:5]
+ return result
+
 def _compact_prior_reviews(value):
  if not isinstance(value,dict):return value
  def short(item,limit):return item[:limit]+"…" if isinstance(item,str) and len(item)>limit else item
@@ -230,6 +242,7 @@ def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_
    "daily_behavior_study":_compact_daily_behavior(perception.get("daily_behavior_study")),
    "news_evidence":_compact_news(news,limit=news_limit,summary_chars=summary_chars),
    "options_evidence":_pick(perception.get("options_evidence"),("schema_version","status","instrument","as_of","source","venue","product","expiry_coverage","positioning_interpretation","dealer_side","gex_status","summary","limitations")),
+   "cftc_positioning":_compact_cftc_positioning(perception.get("cftc_positioning")),
    "decision_feedback_summary":_pick(perception.get("decision_feedback_summary"),("schema_version","status","as_of","record_count","mature_count","immature_count","summary","limitations")),
    "decision_error_taxonomy":_pick(perception.get("decision_error_taxonomy"),("schema_version","status","as_of","record_count","categories","limitations")),
    "decision_methodology_attribution":_pick(perception.get("decision_methodology_attribution"),("schema_version","status","as_of","decision_count","group_count","records","limitations")),
@@ -247,7 +260,7 @@ def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_
   context=build(feature_limit,news_limit,knowledge_limit,scenario_limit,evidence_limit,summary_chars)
   if context["context_char_count"]<=max_chars:return context
  if context["context_char_count"]>max_chars:
-  for key in ("decision_methodology_attribution","research_telemetry_summary","cross_domain_relationships","macro_evidence_graph","decision_error_taxonomy","decision_feedback_summary","daily_behavior_study","scenario_ranking","scenario_priority","event_risk","global_market_context","market_vision","methodology_coverage","market_evidence","thesis","evidence_ledger","forecast_summary","options_evidence","macro_context_status","cycle_gate_summary","quality_veto","context_freshness","market_decision","decision","source_digest","knowledge_evidence"):
+  for key in ("decision_methodology_attribution","research_telemetry_summary","cross_domain_relationships","macro_evidence_graph","decision_error_taxonomy","decision_feedback_summary","daily_behavior_study","scenario_ranking","scenario_priority","event_risk","global_market_context","market_vision","methodology_coverage","market_evidence","thesis","evidence_ledger","forecast_summary","options_evidence","cftc_positioning","macro_context_status","cycle_gate_summary","quality_veto","context_freshness","market_decision","decision","source_digest","knowledge_evidence"):
    context.pop(key,None)
    context["compression"]["omitted_section_count"]=context["compression"].get("omitted_section_count",0)+1
    context["evidence_registry"]=_collect_visible_evidence_ids(context)
@@ -281,7 +294,7 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  "portfolio_stress":runtime_packet.get("portfolio_stress"),"decision_memory":runtime_packet.get("decision_memory"),
  "global_market_context":runtime_packet.get("global_market_context"),"cross_domain_relationships":runtime_packet.get("cross_domain_relationships"),
  "macro_context_status":runtime_packet.get("macro_context_status"),"macro_evidence_graph":runtime_packet.get("macro_evidence_graph"),
- "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory"),"prior_local_review_history":runtime_packet.get("prior_local_review_history"),"local_review_scenario_outcomes":runtime_packet.get("local_review_scenario_outcomes"),"daily_behavior_study":runtime_packet.get("daily_behavior_study"),"news_evidence":runtime_packet.get("news_evidence"),"options_evidence":runtime_packet.get("options_evidence"),
+ "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory"),"prior_local_review_history":runtime_packet.get("prior_local_review_history"),"local_review_scenario_outcomes":runtime_packet.get("local_review_scenario_outcomes"),"daily_behavior_study":runtime_packet.get("daily_behavior_study"),"news_evidence":runtime_packet.get("news_evidence"),"options_evidence":runtime_packet.get("options_evidence"),"cftc_positioning":runtime_packet.get("cftc_positioning"),
  "decision_feedback_summary":runtime_packet.get("decision_feedback_summary"),"decision_error_taxonomy":runtime_packet.get("decision_error_taxonomy"),
  "decision_methodology_attribution":runtime_packet.get("decision_methodology_attribution"),"descriptive_feedback":runtime_packet.get("descriptive_feedback"),
  "decision_feedback":runtime_packet.get("decision_feedback"),"research_telemetry":runtime_packet.get("research_telemetry"),"review":runtime_packet.get("review"),
@@ -294,7 +307,7 @@ def render_local_agent_system_brief(perception):
  return """You are the local Market Intelligence analyst. Analyze the market, not just indicator values.
 Use only the supplied evidence pack. Separate observed facts, source-derived rules, interpretations, hypotheses, forecasts and uncertainty. Do not invent unavailable data, sources, prices, probabilities or citations. Assess competing hypotheses, multi-timeframe structure, macro/intermarket context, methodology conflicts, catalysts, invalidation, risk and no-trade conditions. Explain what evidence would change your view. Prior local reviews are model outputs, not facts; compare their thesis with the independently supplied market outcome memory and say when the prior view was unsupported or wrong.
 
-When daily, weekly and monthly historical analysis memory is supplied, report sample size, horizon, regime and limitations. When prior local scenario outcome probes are supplied, compare prior scenario direction with observed H1 closes and state their sample and fixed diagnostic horizon; these are directional probes, not execution results or proof of model skill. An 80% error alert requests human diagnosis; it never permits automatic methodology replacement or parameter tuning. Daily continuation/reversal frequencies are descriptive only and require sample counts. News items are unverified publisher claims: distinguish event time from first-seen time and disclose missing/stale sources. For options, state venue/product/expiry/coverage; OI is not dealer positioning, Greeks require the declared model, and unknown dealer side means no observed GEX/gamma flip claim. Historical outcomes are market observations, not trades or P&L. Never claim calibrated probabilities without supplied calibration evidence. Review only: never place orders, authorize execution or imply certainty.
+When daily, weekly and monthly historical analysis memory is supplied, report sample size, horizon, regime and limitations. When prior local scenario outcome probes are supplied, compare prior scenario direction with observed H1 closes and state their sample and fixed diagnostic horizon; these are directional probes, not execution results or proof of model skill. An 80% error alert requests human diagnosis; it never permits automatic methodology replacement or parameter tuning. Daily continuation/reversal frequencies are descriptive only and require sample counts. News items are unverified publisher claims: distinguish event time from first-seen time and disclose missing/stale sources. For options, state venue/product/expiry/coverage; OI is not dealer positioning, Greeks require the declared model, and unknown dealer side means no observed GEX/gamma flip claim. CFTC/COT categories are reported aggregate futures positions, not individual intent or spot/CFD positions; keep the futures-market proxy and MIATS first-seen availability visible, and do not infer publication time from report date. Historical outcomes are market observations, not trades or P&L. Never claim calibrated probabilities without supplied calibration evidence. Review only: never place orders, authorize execution or imply certainty.
 
 Return exactly one JSON object with exactly these top-level fields and types. Do not wrap it in Markdown or add an outer `analysis` property:
 {"observed_facts":[],"source_evidence":[],"primary_hypothesis":"","alternative_hypotheses":[],"scenarios":[],"invalidation_conditions":[],"uncertainties":[],"missing_data":[],"no_trade_conditions":[],"what_would_change_view":[]}

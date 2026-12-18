@@ -93,6 +93,9 @@ def test_historical_decision_outcomes_are_wired_to_packet_and_perception():
     assert '"local_review_scenario_outcomes":local_review_scenario_outcomes' in source
     assert '"multiscale_analysis_memory":multiscale_analysis_memory' in source
     assert '"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory")' in perception
+    assert 'load_cftc_cot_evidence(' in source
+    assert '"cftc_positioning":cftc_positioning' in source
+    assert '"cftc_positioning":runtime_packet.get("cftc_positioning")' in perception
     assert 'daily, weekly and monthly historical analysis memory' in perception
     assert '"risk_constrained_disposition":runtime_packet.get("risk_constrained_disposition")' in perception
 

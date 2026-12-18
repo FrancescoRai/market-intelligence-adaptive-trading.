@@ -1238,6 +1238,39 @@ def cmd_sync_treasury_rates(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sync_cftc_cot(args: argparse.Namespace) -> int:
+    """Acquire the allowlisted CFTC gold or Nasdaq Mini futures-only COT series."""
+    from .cftc_cot import CFTCFeedError, fetch_cftc_cot, parse_cftc_cot, write_cftc_cot_snapshot
+    source_id="SRC-CFTC-COT-PUBLIC-API-2026-A"
+    if not args.source_verified:
+        print(json.dumps({"status":"BLOCKED","source_id":source_id,
+            "source_registry_status":"DISCOVERED",
+            "reason":"Review report taxonomy, exact contract mapping, source terms, date/availability semantics and snapshot behavior.",
+            "required_confirmation":"--source-verified"},indent=2,ensure_ascii=False),file=sys.stderr)
+        return 2
+    settings.ensure_directories()
+    try:
+        payload,source_url=fetch_cftc_cot(args.report,timeout=args.timeout)
+        retrieved_at=datetime.now(timezone.utc)
+        rows,metadata=parse_cftc_cot(payload,report_key=args.report,
+            retrieved_at=retrieved_at,source_url=source_url)
+        raw_path,snapshot_path,inserted=write_cftc_cot_snapshot(
+            payload,rows,metadata,settings.data_dir/"positioning"/"cftc")
+    except (CFTCFeedError,OSError,ValueError) as exc:
+        print(json.dumps({"status":"FAILED","source_id":source_id,
+            "report":args.report,"error":f"{type(exc).__name__}: {exc}"},
+            indent=2,ensure_ascii=False),file=sys.stderr)
+        return 1
+    print(json.dumps({"status":"SUCCESS","source_id":source_id,
+        "source_registry_status":"DISCOVERED","report":metadata["report_key"],
+        "report_type":metadata["report_type"],"contract_market_code":metadata["contract_market_code"],
+        "row_count":metadata["row_count"],"retrieved_at":metadata["retrieved_at"],
+        "snapshot_inserted":inserted,"raw_file":str(raw_path),
+        "snapshot_file":str(snapshot_path),"release_timestamp_inferred":False,
+        "execution_authorized":False,"order_submission_allowed":False,
+        "live_trading_enabled":False},indent=2,ensure_ascii=False))
+    return 0
+
 def cmd_status(_: argparse.Namespace) -> int:
     settings.ensure_directories()
     store = SQLiteStore(settings.database_path)
@@ -2481,7 +2514,8 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                 now=datetime.now(timezone.utc)
                 refresh_profile={"schema_version":"structured-macro-refresh-profile/1",
                     "bls_lookback_years":args.macro_lookback_years,
-                    "sources":["BLS_API_CPI_PAYROLL","TREASURY_NOMINAL","TREASURY_REAL"]}
+                    "sources":["BLS_API_CPI_PAYROLL","TREASURY_NOMINAL","TREASURY_REAL",
+                        "CFTC_GOLD_DISAGGREGATED_FUTURES_ONLY","CFTC_NASDAQ_TFF_FUTURES_ONLY"]}
                 due,previous=macro_refresh_due(macro_root,as_of=now.isoformat(),
                     interval_seconds=args.macro_refresh_interval_seconds,
                     retry_seconds=args.macro_refresh_retry_seconds,profile=refresh_profile)
@@ -2492,13 +2526,22 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                 start_year=year-args.macro_lookback_years+1
                 base=[sys.executable,"-m","market_intelligence"]
                 source_status={}
+                previous_sources=(previous.get("source_status",{}) if isinstance(previous,dict)
+                    and previous.get("profile")==refresh_profile
+                    and previous.get("status")=="PARTIAL" else {})
+                macro_inputs_refreshed=False
                 commands=[
                     ("bls_series",base+["sync-bls-series","--start-year",str(start_year),"--end-year",str(year),"--source-verified"],"SUCCESS",("observations_written",)),
                     ("treasury_nominal",base+["sync-treasury-rates","--year",str(year),"--curve","nominal","--source-verified"],"SUCCESS",("observations_written",)),
                     ("treasury_real",base+["sync-treasury-rates","--year",str(year),"--curve","real","--source-verified"],"SUCCESS",("observations_written",)),
-                    ("macro_context",base+["analyze-macro"],"AVAILABLE",("source_observation_count","feature_count","macro_evidence_graph_nodes")),
+                    ("cftc_gold",base+["sync-cftc-cot","--report","GOLD","--source-verified"],"SUCCESS",("row_count",)),
+                    ("cftc_nasdaq",base+["sync-cftc-cot","--report","NASDAQ","--source-verified"],"SUCCESS",("row_count",)),
                 ]
                 for label,command,expected_status,count_fields in commands:
+                    cached=previous_sources.get(label) if isinstance(previous_sources,dict) else None
+                    if isinstance(cached,dict) and cached.get("status")==expected_status:
+                        source_status[label]={**cached,"reused_from_previous_attempt":True}
+                        continue
                     try:
                         result=subprocess.run(command,capture_output=True,text=True,check=False)
                         payload=json.loads(result.stdout)
@@ -2510,10 +2553,32 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                         if result.returncode!=0 or status!=expected_status:
                             row["status"]="FAILED"
                         source_status[label]=row
+                        if label in {"bls_series","treasury_nominal","treasury_real"} and row["status"]==expected_status:
+                            macro_inputs_refreshed=True
                     except (OSError,ValueError,json.JSONDecodeError) as exc:
                         source_status[label]={"status":"FAILED","error_type":type(exc).__name__}
-                expected=("SUCCESS","SUCCESS","SUCCESS","AVAILABLE")
-                complete=all(row.get("status")==status for row,status in zip(source_status.values(),expected))
+                cached_context=previous_sources.get("macro_context") if isinstance(previous_sources,dict) else None
+                if (not macro_inputs_refreshed and isinstance(cached_context,dict)
+                        and cached_context.get("status")=="AVAILABLE"):
+                    source_status["macro_context"]={**cached_context,"reused_from_previous_attempt":True}
+                else:
+                    try:
+                        result=subprocess.run(base+["analyze-macro"],capture_output=True,text=True,check=False)
+                        payload=json.loads(result.stdout)
+                        status=payload.get("status") if isinstance(payload,dict) else None
+                        row={"status":status if isinstance(status,str) else "INVALID_REPORT"}
+                        for field in ("source_observation_count","feature_count","macro_evidence_graph_nodes"):
+                            if isinstance(payload,dict) and isinstance(payload.get(field),int):
+                                row[field]=payload[field]
+                        if result.returncode!=0 or status!="AVAILABLE": row["status"]="FAILED"
+                        source_status["macro_context"]=row
+                    except (OSError,ValueError,json.JSONDecodeError) as exc:
+                        source_status["macro_context"]={"status":"FAILED","error_type":type(exc).__name__}
+                expected={"bls_series":"SUCCESS","treasury_nominal":"SUCCESS",
+                    "treasury_real":"SUCCESS","cftc_gold":"SUCCESS",
+                    "cftc_nasdaq":"SUCCESS","macro_context":"AVAILABLE"}
+                complete=all(source_status.get(label,{}).get("status")==status
+                    for label,status in expected.items())
                 state=record_macro_refresh_attempt(macro_root,
                     attempted_at=datetime.now(timezone.utc).isoformat(),source_status=source_status,
                     status="COMPLETED" if complete else "PARTIAL",profile=refresh_profile)
@@ -2772,7 +2837,7 @@ def build_parser() -> argparse.ArgumentParser:
     scheduler_run.add_argument("--news-feed-config-json",default=None,
         help="Opt-in: aggiorna feed RSS/Atom HTTPS configurati prima dei cicli; feed incompleti falliscono il ciclo")
     scheduler_run.add_argument("--refresh-macro",action="store_true",
-        help="Opt-in: acquisisce BLS API v1 e curve Treasury ufficiali e ricostruisce il contesto macro a intervalli; esclude il calendario HTML")
+        help="Opt-in: acquisisce BLS, Treasury e CFTC COT allowlisted a intervalli e ricostruisce il contesto macro; esclude il calendario HTML")
     scheduler_run.add_argument("--macro-refresh-interval-seconds",type=float,default=86400,
         help="Intervallo minimo fra tentativi di refresh macro; minimo 300 secondi")
     scheduler_run.add_argument("--macro-refresh-retry-seconds",type=float,default=900,
@@ -2957,6 +3022,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di endpoint, serie, termini/limiti e ritardo API",
     )
     bls.set_defaults(func=cmd_sync_bls_series)
+    cftc_cot = sub.add_parser("sync-cftc-cot",
+        help="Acquisisce COT futures-only CFTC per COMEX gold o CME Nasdaq Mini")
+    cftc_cot.add_argument("--report",choices=("GOLD","NASDAQ"),required=True)
+    cftc_cot.add_argument("--timeout",type=float,default=30.0)
+    cftc_cot.add_argument("--source-verified",action="store_true",
+        help="Conferma la review manuale del report, mercato proxy e semantica temporale")
+    cftc_cot.set_defaults(func=cmd_sync_cftc_cot)
     bls_calendar = sub.add_parser(
         "sync-bls-release-calendar",
         help="Acquisisce il calendario ufficiale BLS CPI o Employment Situation",

@@ -51,6 +51,24 @@ def test_perception_exposes_options_with_dealer_side_caveat():
     assert "oi is not dealer positioning" in brief and "no observed gex" in brief
     assert bundle["execution_authorized"] is False
 
+def test_perception_exposes_first_seen_cftc_future_positioning():
+    cot={"schema_version":"cftc-positioning-evidence/0.1.0","status":"AVAILABLE",
+        "instrument":"XAUUSD","report_key":"GOLD","report_type":"DISAGGREGATED_FUTURES_ONLY",
+        "contract_market_code":"088691","contract_market_name":"GOLD",
+        "proxy_description":"COMEX gold futures related proxy","as_of":"2026-12-18T12:00:00Z",
+        "record_count":1,"records":[{"evidence_id":"CFTC:GOLD:2026-12-08:abc123",
+            "report_date":"2026-12-08","available_at":"2026-12-18T12:00:00Z",
+            "contract_groups":{"managed_money":{"long":10,"short":20}}}],
+        "limitations":["report date is not release timestamp"]}
+    bundle=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD",
+        "as_of":"2026-12-18T12:00:00Z","cftc_positioning":cot})
+    assert bundle["cftc_positioning"]==cot
+    compact=build_compact_reasoner_context(bundle)
+    assert compact["cftc_positioning"]["records"][0]["available_at"]=="2026-12-18T12:00:00Z"
+    assert "CFTC:GOLD:2026-12-08:abc123" in compact["evidence_registry"]
+    brief=render_local_agent_system_brief(bundle).lower()
+    assert "do not infer publication time from report date" in brief
+
 
 def test_perception_exposes_historical_methodology_attribution():
     packet={
