@@ -92,3 +92,7 @@ Resume rejects a checkpoint with an invalid hash, altered completed packet, or d
 ## Recovery boundary
 
 Checkpointing is at-least-once around a process crash: a crash after a cycle writes its own local state but before the batch checkpoint replacement may cause that symbol's shadow cycle to run again. Cycle artifacts must therefore retain their own cutoff/hash/idempotency checks. The batch checkpoint never claims that source feeds are operational or that the report has been reviewed.
+
+## Local analyst memory
+
+Each runtime shadow cycle retrieves up to three prior validated local AI reviews for the same instrument. Retrieval requires a strictly earlier cutoff and a matching packet digest and filename. The compact memory is supplied alongside the separately measured market outcome history. It stores prior analyst claims as claims, not market facts; it does not tune the model or any trading parameter. Corrupt, unvalidated, future, same-cutoff, or other-instrument packets are ignored. The cycle packet persists the resulting memory snapshot for audit.

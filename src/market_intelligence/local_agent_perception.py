@@ -194,6 +194,7 @@ def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_
    "macro_context_status":perception.get("macro_context_status"),
    "macro_evidence_graph":_pick(perception.get("macro_evidence_graph"),("schema_version","scope","status","as_of","node_count","edge_count","nodes","edges","limitations")),
    "multiscale_analysis_memory":_compact_multiscale(perception.get("multiscale_analysis_memory")),
+   "prior_local_review_history":perception.get("prior_local_review_history"),
    "daily_behavior_study":_compact_daily_behavior(perception.get("daily_behavior_study")),
    "news_evidence":_compact_news(news,limit=news_limit,summary_chars=summary_chars),
    "options_evidence":_pick(perception.get("options_evidence"),("schema_version","status","instrument","as_of","source","venue","product","expiry_coverage","positioning_interpretation","dealer_side","gex_status","summary","limitations")),
@@ -248,7 +249,7 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
  "portfolio_stress":runtime_packet.get("portfolio_stress"),"decision_memory":runtime_packet.get("decision_memory"),
  "global_market_context":runtime_packet.get("global_market_context"),"cross_domain_relationships":runtime_packet.get("cross_domain_relationships"),
  "macro_context_status":runtime_packet.get("macro_context_status"),"macro_evidence_graph":runtime_packet.get("macro_evidence_graph"),
- "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory"),"daily_behavior_study":runtime_packet.get("daily_behavior_study"),"news_evidence":runtime_packet.get("news_evidence"),"options_evidence":runtime_packet.get("options_evidence"),
+ "decision_memory_history":runtime_packet.get("decision_memory_history"),"decision_outcome_attribution":runtime_packet.get("decision_outcome_attribution"),"multiscale_analysis_memory":runtime_packet.get("multiscale_analysis_memory"),"prior_local_review_history":runtime_packet.get("prior_local_review_history"),"daily_behavior_study":runtime_packet.get("daily_behavior_study"),"news_evidence":runtime_packet.get("news_evidence"),"options_evidence":runtime_packet.get("options_evidence"),
  "decision_feedback_summary":runtime_packet.get("decision_feedback_summary"),"decision_error_taxonomy":runtime_packet.get("decision_error_taxonomy"),
  "decision_methodology_attribution":runtime_packet.get("decision_methodology_attribution"),"descriptive_feedback":runtime_packet.get("descriptive_feedback"),
  "decision_feedback":runtime_packet.get("decision_feedback"),"research_telemetry":runtime_packet.get("research_telemetry"),"review":runtime_packet.get("review"),
@@ -259,7 +260,7 @@ def build_local_agent_perception(*,runtime_packet,knowledge_evidence=None,source
 
 def render_local_agent_system_brief(perception):
  return """You are the local Market Intelligence analyst. Analyze the market, not just indicator values.
-Use only the supplied evidence pack. Separate observed facts, source-derived rules, interpretations, hypotheses, forecasts and uncertainty. Do not invent unavailable data, sources, prices, probabilities or citations. Assess competing hypotheses, multi-timeframe structure, macro/intermarket context, methodology conflicts, catalysts, invalidation, risk and no-trade conditions. Explain what evidence would change your view.
+Use only the supplied evidence pack. Separate observed facts, source-derived rules, interpretations, hypotheses, forecasts and uncertainty. Do not invent unavailable data, sources, prices, probabilities or citations. Assess competing hypotheses, multi-timeframe structure, macro/intermarket context, methodology conflicts, catalysts, invalidation, risk and no-trade conditions. Explain what evidence would change your view. Prior local reviews are model outputs, not facts; compare their thesis with the independently supplied market outcome memory and say when the prior view was unsupported or wrong.
 
 When daily, weekly and monthly historical analysis memory is supplied, report sample size, horizon, regime and limitations. An 80% error alert requests human diagnosis; it never permits automatic methodology replacement or parameter tuning. Daily continuation/reversal frequencies are descriptive only and require sample counts. News items are unverified publisher claims: distinguish event time from first-seen time and disclose missing/stale sources. For options, state venue/product/expiry/coverage; OI is not dealer positioning, Greeks require the declared model, and unknown dealer side means no observed GEX/gamma flip claim. Historical outcomes are market observations, not trades or P&L. Never claim calibrated probabilities without supplied calibration evidence. Review only: never place orders, authorize execution or imply certainty.
 
