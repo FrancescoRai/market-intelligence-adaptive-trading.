@@ -199,6 +199,26 @@ def _load_optional_macro_evidence_graph(*, as_of):
         cutoff=cutoff.astimezone(timezone.utc)
         if macro_as_of>cutoff:
             return {"status":"NOT_AVAILABLE","reason":"MACRO_CONTEXT_CUTOFF_AFTER_RUNTIME_CUTOFF","path":str(path),"macro_as_of":macro_as_of.isoformat(),"runtime_as_of":cutoff.isoformat()},None
+        upcoming_release_events=[]
+        for section in ("release_calendar", "bea_release_calendar"):
+            section_value=macro.get(section)
+            candidates=section_value.get("upcoming_events",[]) if isinstance(section_value,dict) else []
+            if not isinstance(candidates,list):
+                continue
+            for event in candidates:
+                if not isinstance(event,dict) or not isinstance(event.get("scheduled_at"),str):
+                    continue
+                scheduled=datetime.fromisoformat(event["scheduled_at"].replace("Z","+00:00"))
+                available=datetime.fromisoformat(str(event.get("available_at",event.get("retrieved_at",""))).replace("Z","+00:00"))
+                if (scheduled.tzinfo is None or scheduled.utcoffset() is None
+                        or available.tzinfo is None or available.utcoffset() is None):
+                    continue
+                if scheduled.astimezone(timezone.utc)<cutoff or available.astimezone(timezone.utc)>cutoff:
+                    continue
+                upcoming_release_events.append({key:event.get(key) for key in (
+                    "event_id","event_title","provider","scheduled_at","scheduled_timezone",
+                    "available_at","source_id","event_status") if key in event})
+        upcoming_release_events.sort(key=lambda event:(event["scheduled_at"],event.get("event_id","")))
         graph=build_macro_evidence_graph(macro)
         summary={
             "status":"AVAILABLE" if macro.get("status")=="AVAILABLE" and graph.get("node_count",0)>0 else "INSUFFICIENT_DATA",
@@ -208,6 +228,7 @@ def _load_optional_macro_evidence_graph(*, as_of):
             "feature_count":macro.get("feature_count"),
             "node_count":graph.get("node_count",0),"edge_count":graph.get("edge_count",0),
             "source_coverage":graph.get("source_coverage",{}),
+            "upcoming_release_events":upcoming_release_events[:12],
             "scope":graph.get("scope"),"limitations":["Macro context remains a separate US_MACRO_DAILY evidence graph, not an intraday directional vote.","Source availability is point-in-time validated; source-specific freshness policy is not inferred here."],
         }
         return summary,graph

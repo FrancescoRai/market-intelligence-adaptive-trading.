@@ -363,6 +363,57 @@ def test_macro_context_loader_reports_missing_artifact(monkeypatch,tmp_path):
     assert graph is None
 
 
+def test_macro_context_exposes_only_cutoff_known_upcoming_releases(monkeypatch,tmp_path):
+    import json
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    from datetime import datetime, timezone
+    from market_intelligence.bea_calendar import parse_bea_release_schedule
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
+    folder=tmp_path/"macro";folder.mkdir()
+    html=b'''<table><thead><tr><th>Year 2026</th></tr></thead><tbody>
+    <tr><td class="scheduled-date"><div class="release-date">December 23</div><small>8:30 AM</small></td>
+    <td><span>N</span><span>ews</span></td><td class="release-title">Personal Income and Outlays</td></tr>
+    </tbody></table>'''
+    events,_=parse_bea_release_schedule(html,retrieved_at=datetime(2026,12,18,12,tzinfo=timezone.utc))
+    event=events[0]
+    payload={"as_of":"2026-12-18T12:05:00Z","status":"AVAILABLE",
+        "source_observations":[],"features":[],
+        "release_calendar_events":[event],
+        "bea_release_calendar":{"upcoming_events":[event]}}
+    (folder/"macro_context.json").write_text(json.dumps(payload),encoding="utf-8")
+    status,graph=runtime._load_optional_macro_evidence_graph(as_of="2026-12-18T12:10:00Z")
+    assert status["status"]=="AVAILABLE"
+    assert status["upcoming_release_events"]==[{
+        "event_id":event["event_id"],"event_title":event["event_title"],"provider":"BEA",
+        "scheduled_at":event["scheduled_at"],"scheduled_timezone":"America/New_York",
+        "available_at":event["available_at"],"source_id":event["source_id"],"event_status":"SCHEDULED"}]
+    assert graph["node_count"]>=1
+
+
+def test_macro_context_excludes_already_scheduled_releases_from_upcoming_summary(monkeypatch,tmp_path):
+    import json
+    import market_intelligence.runtime_shadow_cycle as runtime
+    from dataclasses import replace
+    from datetime import datetime, timezone
+    from market_intelligence.bea_calendar import parse_bea_release_schedule
+    monkeypatch.setattr(runtime,"settings",replace(runtime.settings,data_dir=tmp_path))
+    folder=tmp_path/"macro";folder.mkdir()
+    html=b'''<table><thead><tr><th>Year 2026</th></tr></thead><tbody>
+    <tr><td class="scheduled-date"><div class="release-date">December 17</div><small>8:30 AM</small></td>
+    <td><span>N</span><span>ews</span></td><td class="release-title">Personal Income and Outlays</td></tr>
+    </tbody></table>'''
+    events,_=parse_bea_release_schedule(html,retrieved_at=datetime(2026,12,18,12,10,tzinfo=timezone.utc))
+    event=events[0]
+    payload={"as_of":"2026-12-18T12:10:00Z","status":"AVAILABLE",
+        "source_observations":[],"features":[],
+        "release_calendar_events":[event],"bea_release_calendar":{"upcoming_events":[event]}}
+    (folder/"macro_context.json").write_text(json.dumps(payload),encoding="utf-8")
+    status,_=runtime._load_optional_macro_evidence_graph(as_of="2026-12-18T12:10:00Z")
+    assert status["status"]=="AVAILABLE"
+    assert status["upcoming_release_events"]==[]
+
+
 def test_explicit_forecast_template_persists_and_reads_back_append_only_record(monkeypatch,tmp_path):
     import market_intelligence.runtime_shadow_cycle as runtime
     from dataclasses import replace

@@ -114,6 +114,17 @@ def test_agent_bundle_includes_macro_and_global_context_domains():
     assert result["schema_version"]=="local-agent-perception/0.8.0"
 
 
+def test_compact_reasoner_context_receives_upcoming_macro_release_calendar():
+    events=[{"event_id":"BEA:2026-12-23:test","event_title":"Personal Income and Outlays",
+        "provider":"BEA","scheduled_at":"2026-12-23T13:30:00Z",
+        "available_at":"2026-12-18T12:00:00Z","source_id":"SRC-BEA-RELEASE-SCHEDULE-HTML-2026-A"}]
+    bundle=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD",
+        "as_of":"2026-12-18T12:05:00Z","macro_context_status":{
+            "status":"AVAILABLE","upcoming_release_events":events}})
+    compact=build_compact_reasoner_context(bundle)
+    assert compact["macro_context_status"]["upcoming_release_events"]==events
+
+
 def test_local_agent_receives_forecast_ledger_status():
  packet={"instrument":"EURUSD","as_of":"2026-11-28T10:00:00Z","forecast_ledger":{"status":"PERSISTED_AND_READ_BACK","records":[{"forecast_id":"fc_123"}]}}
  result=build_local_agent_perception(runtime_packet=packet)
