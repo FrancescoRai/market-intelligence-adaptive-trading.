@@ -460,7 +460,8 @@ def test_analyze_macro_loads_consensus_snapshots_into_evidence_graph():
     source = source_path.read_text(encoding="utf-8")
     assert "load_consensus_observations(" in source
     assert 'context["consensus_observations"] = consensus_observations' in source
-    assert 'context["release_calendar_events"] = release_events' in source
+    assert 'context["release_calendar_events"] = sorted(' in source
+    assert '[*release_events, *bea_release_events]' in source
     assert '"macro_consensus_observation_nodes"' in source
 
 

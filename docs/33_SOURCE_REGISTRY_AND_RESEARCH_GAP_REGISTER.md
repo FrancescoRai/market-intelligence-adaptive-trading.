@@ -250,12 +250,14 @@ Fonti ufficiali:
 - BLS dissemination policy/timezone: https://www.bls.gov/about-bls/dissemination.htm
 - BLS annual calendar and Eastern Time note: https://www.bls.gov/schedule/2026/
 
-Il calendario BEA resta soltanto DISCOVERED: non è stato implementato né acquisito. Nessun provider consensus è stato selezionato.
+Il calendario BEA è ora implementato con parser ufficiale allowlisted, snapshot raw/normalizzato SHA-256, cutoff as-of e caricamento nel macro context/evidence graph. Il primo fetch live del 18 dicembre 2026 ha acquisito quattro eventi, conservando il tempo programmato separato da `available_at` (prima osservazione MIATS); gli eventi non sono marcati come pubblicati e la pagina può mostrare soltanto una finestra mobile. Il source registry resta `DISCOVERED` finché termini/copertura non sono formalmente revisionati e il monitoraggio di stabilità non è completato. Nessun provider consensus è stato selezionato.
+
+CLI: `miat sync-bea-release-calendar --source-verified`; gli snapshot locali vengono letti da `analyze-macro` nella sezione `bea_release_calendar`, e gli eventi confluiscono nel grafo evidenze macro sotto lo stesso schema osservativo delle altre release pianificate.
 
 
 ### Macro publisher expansion — BEA and consensus provider evaluation (24 novembre 2026)
 
-**BEA official schedule and releases — DISCOVERED / implementation pending**
+**BEA official schedule and releases — DISCOVERED / schedule adapter implemented**
 
 The official BEA schedule exposes GDP estimates, Personal Income and Outlays (including PCE), trade and other national-accounts releases. Linked release pages include publisher-declared embargo statements such as `EMBARGOED UNTIL RELEASE AT 8:30 a.m. EDT, Thursday, October 29, 2026`, plus title, release stage and reference period. This supports a publisher-specific verifier that records the embargo-declared time separately from the system's first observation. It does not justify backdating `available_at` to the schedule or embargo time.
 

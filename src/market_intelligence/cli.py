@@ -136,6 +136,7 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
     """Build point-in-time macro context from verified local Treasury and BLS snapshots."""
     from .bls_data import BLSFeedError, load_bls_snapshots
     from .economic_calendar import ReleaseCalendarError, load_bls_release_snapshots
+    from .bea_calendar import load_bea_release_snapshots
     from .bls_features import build_bls_macro_features
     from .macro_features import build_treasury_curve_features
     from .macro_evidence_graph import build_macro_evidence_graph
@@ -162,6 +163,10 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         release_calendar_root = settings.data_dir / "macro" / "release_calendar" / "bls"
         release_events, release_archive_metadata = load_bls_release_snapshots(
             release_calendar_root, as_of=as_of
+        )
+        bea_calendar_root = settings.data_dir / "macro" / "release_calendar" / "bea"
+        bea_release_events, bea_release_archive = load_bea_release_snapshots(
+            bea_calendar_root, as_of=as_of
         )
         release_verification_root = settings.data_dir / "macro" / "release_verifications"
         release_verifications = load_release_verifications(
@@ -211,7 +216,11 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         context["source_observation_count"] = len(context["source_observations"])
         context["release_verifications"] = release_verifications
         context["supplementary_release_evidence"] = supplementary_release_evidence
-        context["release_calendar_events"] = release_events
+        context["release_calendar_events"] = sorted(
+            [*release_events, *bea_release_events],
+            key=lambda item: (item["scheduled_at"], item["event_id"], item["available_at"]),
+        )
+        context["bea_release_calendar_events"] = bea_release_events
         context["consensus_observations"] = consensus_observations
         context["actual_observations"] = actual_observations
         context["actual_observation_archive"] = {
@@ -263,6 +272,23 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
                 "Schedule versions are first-seen snapshots; no actual release timestamp is inferred.",
             ],
         }
+        current_bea_events = bea_release_archive.get("current_schedule_events", [])
+        context["bea_release_calendar"] = {
+            "schema_version": "bea-release-calendar-context/0.1.0",
+            "source_archive": bea_release_archive,
+            "event_version_count": len(bea_release_events),
+            "upcoming_events": sorted(
+                (event for event in current_bea_events
+                 if datetime.fromisoformat(event["scheduled_at"].replace("Z", "+00:00")) >= cutoff),
+                key=lambda item: (item["scheduled_at"], item["event_id"]),
+            ),
+            "limitations": [
+                "Scheduled timestamps are BEA calendar observations, not proof of actual publication.",
+                "Times are interpreted as America/New_York; availability is the system's first retrieval.",
+                "The current official schedule page may show only a rolling subset of releases.",
+                "No actual release timestamp or reference period is inferred from the calendar.",
+            ],
+        }
         temporary = target.with_suffix(target.suffix + ".tmp")
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary.write_text(
@@ -298,6 +324,8 @@ def cmd_analyze_macro(args: argparse.Namespace) -> int:
         "verified_bls_snapshots": bls_archive_metadata["snapshot_count"],
         "verified_bls_release_calendar_snapshots": context["release_calendar"]["source_archive"]["snapshot_count"],
         "upcoming_bls_release_events": context["release_calendar"]["upcoming_events"],
+        "verified_bea_release_calendar_snapshots": context["bea_release_calendar"]["source_archive"]["snapshot_count"],
+        "upcoming_bea_release_events": context["bea_release_calendar"]["upcoming_events"],
         "verified_macro_release_pages": context["release_verification_archive"]["verified_published_count"],
         "macro_release_verification_nodes": context["evidence_graph"]["source_coverage"]["macro_release_verifications"]["included_nodes"],
         "consensus_observation_count": context["consensus_observation_archive"]["record_count"],
@@ -1110,6 +1138,47 @@ def cmd_sync_bls_release_calendar(args: argparse.Namespace) -> int:
         "retrieved_at": metadata["retrieved_at"],
         "raw_file": str(raw_path),
         "snapshot_file": str(snapshot_path),
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+def cmd_sync_bea_release_calendar(args: argparse.Namespace) -> int:
+    """Acquire the official BEA release schedule with explicit source review gate."""
+    from .bea_calendar import (
+        SOURCE_ID, fetch_bea_release_schedule, parse_bea_release_schedule,
+        write_bea_release_snapshot,
+    )
+    from .economic_calendar import ReleaseCalendarError
+
+    if not args.source_verified:
+        print(json.dumps({
+            "status": "BLOCKED", "source_id": SOURCE_ID,
+            "source_registry_status": "DISCOVERED",
+            "reason": "Review BEA schedule coverage, Eastern Time interpretation, terms and snapshot behavior before acquisition.",
+            "required_confirmation": "--source-verified",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 2
+    settings.ensure_directories()
+    retrieved_at = datetime.now(timezone.utc)
+    try:
+        payload, source_url = fetch_bea_release_schedule(timeout=args.timeout)
+        events, metadata = parse_bea_release_schedule(
+            payload, retrieved_at=retrieved_at, source_url=source_url
+        )
+        output_dir = settings.data_dir / "macro" / "release_calendar" / "bea"
+        raw_path, snapshot_path = write_bea_release_snapshot(
+            payload, events, metadata, output_dir
+        )
+    except (ReleaseCalendarError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "status": "FAILED", "source_id": SOURCE_ID,
+            "error": f"{type(exc).__name__}: {exc}",
+        }, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    print(json.dumps({
+        "status": "SUCCESS", "source_id": SOURCE_ID,
+        "source_registry_status": "DISCOVERED", "events_written": len(events),
+        "timezone": metadata["timezone"], "retrieved_at": metadata["retrieved_at"],
+        "raw_file": str(raw_path), "snapshot_file": str(snapshot_path),
     }, indent=2, ensure_ascii=False))
     return 0
 
@@ -3044,6 +3113,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Conferma la review manuale di pagina, fuso orario, termini e snapshot",
     )
     bls_calendar.set_defaults(func=cmd_sync_bls_release_calendar)
+    bea_calendar = sub.add_parser(
+        "sync-bea-release-calendar",
+        help="Acquisisce il calendario ufficiale delle release BEA",
+    )
+    bea_calendar.add_argument("--timeout", type=float, default=30.0)
+    bea_calendar.add_argument(
+        "--source-verified", action="store_true",
+        help="Conferma la review manuale di endpoint, fuso orario, copertura e snapshot",
+    )
+    bea_calendar.set_defaults(func=cmd_sync_bea_release_calendar)
     verify_release = sub.add_parser(
         "verify-macro-release",
         help="Verifica un comunicato macro ufficiale BLS/BEA e conserva la prima osservazione",
@@ -3417,10 +3496,6 @@ def main() -> int:
     return args.func(args)
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-
 def cmd_freeze_review_forecast(args: argparse.Namespace) -> int:
     """Freeze a forecast only from an eligible review and explicit template."""
     from .scenario_forecast_pipeline import freeze_review_forecast
@@ -3464,4 +3539,8 @@ def cmd_market_review_aggregate(args: argparse.Namespace) -> int:
     except (ValueError,OSError,json.JSONDecodeError) as exc:
         print(json.dumps({"status":"FAILED","error":f"{type(exc).__name__}: {exc}"},indent=2),file=sys.stderr)
         return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 

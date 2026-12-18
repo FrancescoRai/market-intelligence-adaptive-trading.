@@ -152,3 +152,6 @@ For a one-time CFTC capture outside the supervisor:
 python -m market_intelligence sync-cftc-cot --report GOLD --source-verified
 python -m market_intelligence sync-cftc-cot --report NASDAQ --source-verified
 ```
+# Calendario ufficiale BEA
+
+Acquisizione manuale dopo verifica della fonte: `miat sync-bea-release-calendar --source-verified`. Il comando scarica esclusivamente `https://www.bea.gov/news/schedule`, salva HTML originale e snapshot derivato in `data/macro/release_calendar/bea/`, e mantiene il Source Registry in `DISCOVERED`. `miat analyze-macro` carica gli eventi secondo `--as-of`; `scheduled_at` è un orario pianificato Eastern Time, mentre `available_at` è il primo retrieval MIATS. Non usare il calendario come timestamp effettivo di pubblicazione o come consensus.
