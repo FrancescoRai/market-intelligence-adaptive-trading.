@@ -30,6 +30,7 @@ def validate_options_snapshot(payload, *, received_at=None):
     if urllib.parse.urlparse(payload["source_url"]).scheme!="https": raise OptionsSnapshotError("source_url must use HTTPS")
     as_of=_time(payload["as_of"],"as_of")
     observed=_time(received_at or datetime.now(timezone.utc).isoformat(),"received_at")
+    if as_of>observed: raise OptionsSnapshotError("snapshot as_of is after received_at")
     multiplier=_number(payload["multiplier"],"multiplier",minimum=0.0000001)
     rows=[];ids=set();expiry_totals={};strike_totals={};greek_rows=0
     for row in payload["contracts"]:
@@ -95,7 +96,9 @@ def load_options_evidence(root,*,instrument,as_of,limit=20):
                 digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
                 if row.get("schema_version")!=SCHEMA or row.get("snapshot_hash")!=digest or path.stem!=digest: raise OptionsSnapshotError("snapshot integrity mismatch")
                 available=_time(row["received_at"],"received_at")
-                if available>cutoff: future+=1;continue
+                snapshot_as_of=_time(row["as_of"],"snapshot as_of")
+                if snapshot_as_of>available: raise OptionsSnapshotError("snapshot as_of is after received_at")
+                if available>cutoff or snapshot_as_of>cutoff: future+=1;continue
                 snapshots.append(row)
             except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc: issues.append({"file":path.name,"reason":type(exc).__name__})
     snapshots.sort(key=lambda x:x["received_at"],reverse=True)

@@ -32,6 +32,23 @@ def test_oi_only_is_p0_and_future_quotes_or_unknown_greeks_are_rejected():
     value=payload();value.pop("greek_model")
     with pytest.raises(OptionsSnapshotError,match="greek_model"):
         validate_options_snapshot(value)
+    value=payload();value["as_of"]="2026-12-03T15:02:00Z"
+    with pytest.raises(OptionsSnapshotError,match="after received_at"):
+        validate_options_snapshot(value,received_at="2026-12-03T15:01:00Z")
+
+def test_options_loader_rejects_future_market_time_with_backdated_receipt(tmp_path):
+    snapshot=validate_options_snapshot(payload(),received_at="2026-12-03T15:01:00Z")
+    snapshot["as_of"]="2026-12-03T15:03:00Z"
+    body={key:value for key,value in snapshot.items() if key!="snapshot_hash"}
+    import hashlib
+    digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),
+        ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+    snapshot["snapshot_hash"]=digest
+    directory=tmp_path/"NAS100";directory.mkdir()
+    (directory/(digest+".json")).write_text(json.dumps(snapshot))
+    result=load_options_evidence(tmp_path,instrument="NAS100",as_of="2026-12-03T15:02:00Z")
+    assert result["snapshot_count"]==0
+    assert result["issues"]==[{"file":digest+".json","reason":"OptionsSnapshotError"}]
 
 def test_options_snapshot_rejects_bad_identity_and_inconsistent_quotes(tmp_path):
     value=payload();value["contracts"].append(dict(value["contracts"][0]))
