@@ -118,11 +118,26 @@ def test_compact_reasoner_context_receives_upcoming_macro_release_calendar():
     events=[{"event_id":"BEA:2026-12-23:test","event_title":"Personal Income and Outlays",
         "provider":"BEA","scheduled_at":"2026-12-23T13:30:00Z",
         "available_at":"2026-12-18T12:00:00Z","source_id":"SRC-BEA-RELEASE-SCHEDULE-HTML-2026-A"}]
+    actuals=[{"evidence_id":"actual_bea_pce","metric_id":"BEA_PCE_PRICE_INDEX_MOM",
+        "value":"0.3","unit":"PERCENT","reference_period":"2026-10",
+        "release_stage":"INITIAL","available_at":"2026-12-18T12:00:00Z"}]
     bundle=build_local_agent_perception(runtime_packet={"instrument":"XAUUSD",
         "as_of":"2026-12-18T12:05:00Z","macro_context_status":{
-            "status":"AVAILABLE","upcoming_release_events":events}})
+            "status":"AVAILABLE","upcoming_release_events":events,
+            "actual_observations":actuals,"source_coverage":{"macro_observations":{
+                "eligible_rows":4696,"included_nodes":4696,"series_counts":{"large":"x"*5000}}},
+            "limitations":["large limitation"*100]},
+        "macro_evidence_graph":{"schema_version":"macro-evidence-graph/0.1.0",
+            "scope":"US_MACRO_DAILY","status":"AVAILABLE","as_of":"2026-12-18T12:00:00Z",
+            "node_count":50,"edge_count":50,"nodes":[{"node_id":str(i),"text":"x"*1200} for i in range(50)],
+            "edges":[{"edge_id":str(i),"text":"y"*1200} for i in range(50)],"limitations":[]}})
     compact=build_compact_reasoner_context(bundle)
     assert compact["macro_context_status"]["upcoming_release_events"]==events
+    assert compact["macro_context_status"]["actual_observations"]==actuals
+    assert compact["macro_context_status"].get("source_coverage") is None
+    assert "macro_evidence_graph" not in compact
+    assert "actual_bea_pce" in compact["evidence_registry"]
+    assert "macro actuals must cite their evidence id" in render_local_agent_system_brief(bundle).lower()
 
 
 def test_local_agent_receives_forecast_ledger_status():

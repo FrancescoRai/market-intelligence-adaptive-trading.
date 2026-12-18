@@ -149,6 +149,23 @@ def _compact_cftc_positioning(value):
  if isinstance(value.get("issues"),list):result["issues"]=value["issues"][:5]
  return result
 
+def _compact_macro_context_status(value):
+ if not isinstance(value,dict):return value
+ result=_pick(value,("status","reason","as_of","age_seconds","node_count","edge_count","scope"))
+ actuals=value.get("actual_observations")
+ if isinstance(actuals,list):
+  result["actual_observation_count"]=len(actuals)
+  result["actual_observations"]=[_pick(row,("evidence_id","node_id","event_id","metric_id","value","unit",
+   "reference_period","release_stage","seasonal_adjustment","rate_basis","available_at",
+   "release_verification_id","source_evidence_sha256","source_reference"))
+   for row in actuals[:4] if isinstance(row,dict)]
+ upcoming=value.get("upcoming_release_events")
+ if isinstance(upcoming,list):
+  result["upcoming_release_events"]=[_pick(row,("event_id","event_title","provider","scheduled_at",
+   "scheduled_timezone","available_at","source_id","event_status"))
+   for row in upcoming[:4] if isinstance(row,dict)]
+ return result
+
 def _compact_prior_reviews(value):
  if not isinstance(value,dict):return value
  def short(item,limit):return item[:limit]+"…" if isinstance(item,str) and len(item)>limit else item
@@ -234,7 +251,7 @@ def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_
    "methodology_coverage":_pick(perception.get("methodology_coverage"),("status","coverage","covered_methodologies","missing_methodologies","conflicts","limitations")),
    "global_market_context":_compact_global_context(perception.get("global_market_context")),
    "cross_domain_relationships":perception.get("cross_domain_relationships"),
-   "macro_context_status":perception.get("macro_context_status"),
+   "macro_context_status":_compact_macro_context_status(perception.get("macro_context_status")),
    "macro_evidence_graph":_pick(perception.get("macro_evidence_graph"),("schema_version","scope","status","as_of","node_count","edge_count","nodes","edges","limitations")),
    "multiscale_analysis_memory":_compact_multiscale(perception.get("multiscale_analysis_memory")),
    "prior_local_review_history":_compact_prior_reviews(perception.get("prior_local_review_history")),
@@ -260,7 +277,7 @@ def build_compact_reasoner_context(perception,*,max_chars=REASONER_CONTEXT_CHAR_
   context=build(feature_limit,news_limit,knowledge_limit,scenario_limit,evidence_limit,summary_chars)
   if context["context_char_count"]<=max_chars:return context
  if context["context_char_count"]>max_chars:
-  for key in ("decision_methodology_attribution","research_telemetry_summary","cross_domain_relationships","macro_evidence_graph","decision_error_taxonomy","decision_feedback_summary","daily_behavior_study","scenario_ranking","scenario_priority","event_risk","global_market_context","market_vision","methodology_coverage","market_evidence","thesis","evidence_ledger","forecast_summary","options_evidence","cftc_positioning","macro_context_status","cycle_gate_summary","quality_veto","context_freshness","market_decision","decision","source_digest","knowledge_evidence"):
+  for key in ("decision_methodology_attribution","research_telemetry_summary","cross_domain_relationships","macro_evidence_graph","decision_error_taxonomy","decision_feedback_summary","daily_behavior_study","scenario_ranking","scenario_priority","event_risk","global_market_context","market_vision","methodology_coverage","market_evidence","thesis","evidence_ledger","forecast_summary","options_evidence","cftc_positioning","cycle_gate_summary","quality_veto","context_freshness","market_decision","decision","source_digest","knowledge_evidence"):
    context.pop(key,None)
    context["compression"]["omitted_section_count"]=context["compression"].get("omitted_section_count",0)+1
    context["evidence_registry"]=_collect_visible_evidence_ids(context)
@@ -307,7 +324,7 @@ def render_local_agent_system_brief(perception):
  return """You are the local Market Intelligence analyst. Analyze the market, not just indicator values.
 Use only the supplied evidence pack. Separate observed facts, source-derived rules, interpretations, hypotheses, forecasts and uncertainty. Do not invent unavailable data, sources, prices, probabilities or citations. Assess competing hypotheses, multi-timeframe structure, macro/intermarket context, methodology conflicts, catalysts, invalidation, risk and no-trade conditions. Explain what evidence would change your view. Prior local reviews are model outputs, not facts; compare their thesis with the independently supplied market outcome memory and say when the prior view was unsupported or wrong.
 
-When daily, weekly and monthly historical analysis memory is supplied, report sample size, horizon, regime and limitations. When prior local scenario outcome probes are supplied, compare prior scenario direction with observed H1 closes and state their sample and fixed diagnostic horizon; these are directional probes, not execution results or proof of model skill. An 80% error alert requests human diagnosis; it never permits automatic methodology replacement or parameter tuning. Daily continuation/reversal frequencies are descriptive only and require sample counts. News items are unverified publisher claims: distinguish event time from first-seen time and disclose missing/stale sources. For options, state venue/product/expiry/coverage; OI is not dealer positioning, Greeks require the declared model, and unknown dealer side means no observed GEX/gamma flip claim. CFTC/COT categories are reported aggregate futures positions, not individual intent or spot/CFD positions; keep the futures-market proxy and MIATS first-seen availability visible, and do not infer publication time from report date. Historical outcomes are market observations, not trades or P&L. Never claim calibrated probabilities without supplied calibration evidence. Review only: never place orders, authorize execution or imply certainty.
+When daily, weekly and monthly historical analysis memory is supplied, report sample size, horizon, regime and limitations. When prior local scenario outcome probes are supplied, compare prior scenario direction with observed H1 closes and state their sample and fixed diagnostic horizon; these are directional probes, not execution results or proof of model skill. An 80% error alert requests human diagnosis; it never permits automatic methodology replacement or parameter tuning. Daily continuation/reversal frequencies are descriptive only and require sample counts. Macro actuals must cite their evidence ID and state metric, period, release stage and MIATS availability; a publisher-declared release time is separate from system first-seen time, and an external/unverified calendar link must be identified. News items are unverified publisher claims: distinguish event time from first-seen time and disclose missing/stale sources. For options, state venue/product/expiry/coverage; OI is not dealer positioning, Greeks require the declared model, and unknown dealer side means no observed GEX/gamma flip claim. CFTC/COT categories are reported aggregate futures positions, not individual intent or spot/CFD positions; keep the futures-market proxy and MIATS first-seen availability visible, and do not infer publication time from report date. Historical outcomes are market observations, not trades or P&L. Never claim calibrated probabilities without supplied calibration evidence. Review only: never place orders, authorize execution or imply certainty.
 
 Return exactly one JSON object with exactly these top-level fields and types. Do not wrap it in Markdown or add an outer `analysis` property:
 {"observed_facts":[],"source_evidence":[],"primary_hypothesis":"","alternative_hypotheses":[],"scenarios":[],"invalidation_conditions":[],"uncertainties":[],"missing_data":[],"no_trade_conditions":[],"what_would_change_view":[]}

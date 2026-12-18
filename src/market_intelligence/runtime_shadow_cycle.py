@@ -182,6 +182,38 @@ def _persist_configured_forecast_template(*, instrument, cutoff, scenarios, deci
         return {"schema_version":"runtime-forecast-ledger-bridge/0.1.0","status":"BLOCKED","records":[],"rejected":[{"scenario_id":selected,"reason":"FORECAST_LEDGER_WRITE_OR_VALIDATION_FAILED","error":f"{type(exc).__name__}: {exc}"}],"execution_authorized":False}
 
 
+def _compact_macro_actual_observations(graph, *, limit=12):
+    """Keep exact, cutoff-validated macro actuals visible when the large graph is compressed."""
+    if not isinstance(graph,dict) or not isinstance(graph.get("nodes"),list):
+        return []
+    rows=[]
+    for node in graph["nodes"]:
+        if not isinstance(node,dict) or node.get("node_type")!="MACRO_ACTUAL_OBSERVATION":
+            continue
+        payload=node.get("payload")
+        if not isinstance(payload,dict):
+            continue
+        rows.append({
+            "evidence_id":node.get("source_identity"),
+            "node_id":node.get("node_id"),
+            "event_id":payload.get("event_id"),
+            "metric_id":payload.get("metric_id"),
+            "measure_definition":payload.get("measure_definition"),
+            "value":payload.get("value"),
+            "unit":payload.get("unit"),
+            "reference_period":payload.get("reference_period"),
+            "release_stage":payload.get("release_stage"),
+            "seasonal_adjustment":payload.get("seasonal_adjustment"),
+            "rate_basis":payload.get("rate_basis"),
+            "available_at":node.get("available_at"),
+            "release_verification_id":payload.get("release_verification_id"),
+            "source_evidence_sha256":payload.get("source_evidence_sha256"),
+            "source_reference":payload.get("source_reference"),
+        })
+    rows.sort(key=lambda row:(row.get("available_at") or "",row.get("evidence_id") or ""),reverse=True)
+    return rows[:limit]
+
+
 def _load_optional_macro_evidence_graph(*, as_of):
     """Load only a macro artifact whose own cutoff does not exceed this cycle."""
     path=settings.data_dir/"macro"/"macro_context.json"
@@ -228,6 +260,7 @@ def _load_optional_macro_evidence_graph(*, as_of):
             "feature_count":macro.get("feature_count"),
             "node_count":graph.get("node_count",0),"edge_count":graph.get("edge_count",0),
             "source_coverage":graph.get("source_coverage",{}),
+            "actual_observations":_compact_macro_actual_observations(graph),
             "upcoming_release_events":upcoming_release_events[:12],
             "scope":graph.get("scope"),"limitations":["Macro context remains a separate US_MACRO_DAILY evidence graph, not an intraday directional vote.","Source availability is point-in-time validated; source-specific freshness policy is not inferred here."],
         }

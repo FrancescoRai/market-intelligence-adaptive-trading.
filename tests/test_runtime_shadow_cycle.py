@@ -414,6 +414,27 @@ def test_macro_context_excludes_already_scheduled_releases_from_upcoming_summary
     assert status["upcoming_release_events"]==[]
 
 
+def test_macro_actual_compactor_preserves_source_fields_and_newest_cutoff_records():
+    import market_intelligence.runtime_shadow_cycle as runtime
+    payload={"event_id":"BEA:PIO:2026-10","metric_id":"BEA_PCE_PRICE_INDEX_MOM",
+        "measure_definition":"PCE index monthly change","value":"0.3","unit":"PERCENT",
+        "reference_period":"2026-10","release_stage":"INITIAL",
+        "seasonal_adjustment":"AS_PUBLISHED_NOT_ASSERTED","rate_basis":"PERCENT_CHANGE_FROM_PRECEDING_MONTH",
+        "release_verification_id":"v"*64,"source_evidence_sha256":"a"*64,
+        "source_reference":"https://www.bea.gov/news/example"}
+    graph={"nodes":[{"node_id":"macro_node_1","node_type":"MACRO_ACTUAL_OBSERVATION",
+        "source_identity":"actual_1","available_at":"2026-12-18T12:00:00Z","payload":payload}]}
+    rows=runtime._compact_macro_actual_observations(graph)
+    assert rows==[{"evidence_id":"actual_1","node_id":"macro_node_1",
+        "event_id":"BEA:PIO:2026-10","metric_id":"BEA_PCE_PRICE_INDEX_MOM",
+        "measure_definition":"PCE index monthly change","value":"0.3","unit":"PERCENT",
+        "reference_period":"2026-10","release_stage":"INITIAL",
+        "seasonal_adjustment":"AS_PUBLISHED_NOT_ASSERTED",
+        "rate_basis":"PERCENT_CHANGE_FROM_PRECEDING_MONTH","available_at":"2026-12-18T12:00:00Z",
+        "release_verification_id":"v"*64,"source_evidence_sha256":"a"*64,
+        "source_reference":"https://www.bea.gov/news/example"}]
+
+
 def test_explicit_forecast_template_persists_and_reads_back_append_only_record(monkeypatch,tmp_path):
     import market_intelligence.runtime_shadow_cycle as runtime
     from dataclasses import replace

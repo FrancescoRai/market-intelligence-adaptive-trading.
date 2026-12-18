@@ -297,6 +297,12 @@ Il repository ora contiene un verifier candidato per pagine ufficiali BLS/BEA (`
 
 Finance Calendar resta `DISCOVERED / EVALUATION_PENDING`; non è stato scelto un provider consensus. Il consensus ledger, le snapshot pre-release, il calcolo surprise e le revisioni comparabili restano aperti. La presenza di una pagina release verificata non fornisce il valore actual né il consenso.
 
+**Esecuzione BEA live — 18 dicembre 2026:** da un record BEA RSS già presente nell’archivio è stato aperto il comunicato primario [Personal Income and Outlays, October 2026](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026). Il verifier ha trovato title/period e la dichiarazione BEA di embargo fino alle 08:30 EST del 25 novembre 2026; il sistema ha acquisito la pagina solo il 18 dicembre e ha conservato `actual_published_at=null`. L’identità del record RSS verso una versione locale del calendario resta `EXTERNAL_REFERENCE_UNVERIFIED`.
+
+La tabella BEA è stata ispezionata e due celle numeriche esatte sono state inserite nell’actual ledger: PCE price index October m/m `0.3 PERCENT` e PCE price index excluding food and energy October m/m `0.3 PERCENT`, release stage `INITIAL`, `available_at` all’estrazione MIATS del 18 dicembre 12:38Z. La pagina corrente riporta una modifica al 9 dicembre e revisioni dei mesi precedenti; questo non ricostruisce un vintage originale al 25 novembre. L’estrazione non asserisce l’aggiustamento stagionale dalla sola cella. Nessun consensus è stato archiviato, dunque nessuna surprise è derivata. I record sono locali sotto `data/macro`; il Source Registry resta `DISCOVERED`.
+
+Il packet completo include entrambi gli actual nel macro graph. Poiché il graph completo è più grande del budget di prompt dell’AI locale, il compattatore ora inoltra i record actual recenti e le prossime release in una sezione point-in-time ridotta ma citabile, mantenendo identificativo, misura, valore, periodo, fase, `available_at` e provenienza. Test del contesto sovradimensionato e prova live hanno verificato che i due PCE actual restano visibili nel limite 4.500 caratteri. Questa verifica attesta solo consegna del dato al prompt, non comprensione corretta o previsione.
+
 
 ## Aggiornamento runtime GAP-D01 — 24 novembre 2026
 
