@@ -2457,6 +2457,10 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                     or not math.isfinite(args.macro_refresh_interval_seconds)
                     or args.macro_refresh_interval_seconds<300):
                 raise ValueError("macro refresh interval must be finite and at least 300 seconds")
+            if (isinstance(args.macro_refresh_retry_seconds,bool)
+                    or not math.isfinite(args.macro_refresh_retry_seconds)
+                    or args.macro_refresh_retry_seconds<300):
+                raise ValueError("macro refresh retry interval must be finite and at least 300 seconds")
             if isinstance(args.macro_lookback_years,bool) or not 1<=args.macro_lookback_years<=10:
                 raise ValueError("macro lookback years must be between 1 and 10")
         if args.invoke_local_model and not (isinstance(args.local_model,str) and args.local_model.strip()):
@@ -2475,7 +2479,12 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
             macro_root=settings.data_dir/"macro"
             with run_lock(str(macro_root/"scheduled_source_refresh.lock")):
                 now=datetime.now(timezone.utc)
-                due,previous=macro_refresh_due(macro_root,as_of=now.isoformat(),interval_seconds=args.macro_refresh_interval_seconds)
+                refresh_profile={"schema_version":"structured-macro-refresh-profile/1",
+                    "bls_lookback_years":args.macro_lookback_years,
+                    "sources":["BLS_API_CPI_PAYROLL","TREASURY_NOMINAL","TREASURY_REAL"]}
+                due,previous=macro_refresh_due(macro_root,as_of=now.isoformat(),
+                    interval_seconds=args.macro_refresh_interval_seconds,
+                    retry_seconds=args.macro_refresh_retry_seconds,profile=refresh_profile)
                 if not due:
                     return ({"status":"SKIPPED_FRESH","last_attempted_at":previous["last_attempted_at"],
                         "refresh_interval_seconds":args.macro_refresh_interval_seconds,"state_hash":previous["state_hash"]},True)
@@ -2505,7 +2514,9 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                         source_status[label]={"status":"FAILED","error_type":type(exc).__name__}
                 expected=("SUCCESS","SUCCESS","SUCCESS","AVAILABLE")
                 complete=all(row.get("status")==status for row,status in zip(source_status.values(),expected))
-                state=record_macro_refresh_attempt(macro_root,attempted_at=datetime.now(timezone.utc).isoformat(),source_status=source_status)
+                state=record_macro_refresh_attempt(macro_root,
+                    attempted_at=datetime.now(timezone.utc).isoformat(),source_status=source_status,
+                    status="COMPLETED" if complete else "PARTIAL",profile=refresh_profile)
                 return ({"status":"COMPLETED" if complete else "PARTIAL",
                     "attempted_at":state["last_attempted_at"],"lookback_years":args.macro_lookback_years,
                     "refresh_interval_seconds":args.macro_refresh_interval_seconds,"sources":source_status,
@@ -2764,6 +2775,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Opt-in: acquisisce BLS API v1 e curve Treasury ufficiali e ricostruisce il contesto macro a intervalli; esclude il calendario HTML")
     scheduler_run.add_argument("--macro-refresh-interval-seconds",type=float,default=86400,
         help="Intervallo minimo fra tentativi di refresh macro; minimo 300 secondi")
+    scheduler_run.add_argument("--macro-refresh-retry-seconds",type=float,default=900,
+        help="Intervallo prima di riprovare un refresh macro incompleto; minimo 300 secondi")
     scheduler_run.add_argument("--macro-lookback-years",type=int,default=5,
         help="Anni BLS da richiedere per CPI/payroll; da 1 a 10")
     scheduler_run.add_argument("--invoke-local-model",action="store_true",

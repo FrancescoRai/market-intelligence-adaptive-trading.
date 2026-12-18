@@ -128,7 +128,7 @@ python -m market_intelligence analyze-macro
 The runtime reads `data/macro/macro_context.json` only when its `as_of` is at or before the cycle cutoff. BLS API v1 values carry retrieval time as first-seen availability and a documented one-day publication lag; do not treat them as immediate event actuals. Treasury snapshots retain retrieval time but no exact publication timestamp. `analyze-macro` summarizes those observations and the separate manual release/consensus/actual ledgers. The BLS release-calendar HTML request may be blocked (HTTP 403); an empty schedule is surfaced as zero upcoming events, not interpreted as no macro risk.
 ## Scheduled structured macro refresh
 
-The runtime supervisor can refresh the reviewed BLS and Treasury sources before a new cycle with `--refresh-macro`. The first run refreshes BLS CPI/payroll history for the latest configured lookback (default five years, BLS maximum ten), both current-year Treasury curves, then rebuilds `data/macro/macro_context.json`. Later cycles reuse the shared source snapshot until `--macro-refresh-interval-seconds` expires (default 24 hours; minimum five minutes), including across supervisor restarts and state directories. The daily default limits immutable re-fetch snapshots for identical payloads; operators can select a shorter interval where the use case justifies additional archival versions. A global lock prevents competing supervisors from updating the shared macro context simultaneously. A failed/partial acquisition is recorded in the scheduler journal and alerts; the market review still runs on available evidence and the scheduler reports `COMPLETED_WITH_FAILURES`.
+The runtime supervisor can refresh the reviewed BLS and Treasury sources before a new cycle with `--refresh-macro`. The first run refreshes BLS CPI/payroll history for the latest configured lookback (default five years, BLS maximum ten), both current-year Treasury curves, then rebuilds `data/macro/macro_context.json`. Later cycles reuse the shared source snapshot until `--macro-refresh-interval-seconds` expires (default 24 hours; minimum five minutes), including across supervisor restarts and state directories. The daily default limits immutable re-fetch snapshots for identical payloads; operators can select a shorter interval where the use case justifies additional archival versions. The refresh profile is stored with its state; changing the BLS lookback forces a new acquisition. Partial failures retry after `--macro-refresh-retry-seconds` (default 15 minutes; minimum five minutes) instead of waiting for the normal interval. A global lock prevents competing supervisors from updating the shared macro context simultaneously. A failed/partial acquisition is recorded in the scheduler journal and alerts; the market review still runs on available evidence and the scheduler reports `COMPLETED_WITH_FAILURES`.
 
 Example opt-in:
 
@@ -139,6 +139,7 @@ python -m market_intelligence runtime-scheduler run `
   --interval-seconds 300 `
   --refresh-macro `
   --macro-refresh-interval-seconds 86400 `
+  --macro-refresh-retry-seconds 900 `
   --macro-lookback-years 5 `
   --state-dir .\state\runtime-scheduler
 ```
