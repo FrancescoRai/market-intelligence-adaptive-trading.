@@ -252,7 +252,7 @@ Fonti ufficiali:
 
 Il calendario BEA è ora implementato con parser ufficiale allowlisted, snapshot raw/normalizzato SHA-256, cutoff as-of e caricamento nel macro context/evidence graph. Il primo fetch live del 18 dicembre 2026 ha acquisito quattro eventi, conservando il tempo programmato separato da `available_at` (prima osservazione MIATS); gli eventi non sono marcati come pubblicati e la pagina può mostrare soltanto una finestra mobile. Il source registry resta `DISCOVERED` finché termini/copertura non sono formalmente revisionati e il monitoraggio di stabilità non è completato. Nessun provider consensus è stato selezionato.
 
-CLI: `miat sync-bea-release-calendar --source-verified`; gli snapshot locali vengono letti da `analyze-macro` nella sezione `bea_release_calendar`, e gli eventi confluiscono nel grafo evidenze macro sotto lo stesso schema osservativo delle altre release pianificate.
+CLI: `miat sync-bea-release-calendar --source-verified`; gli snapshot locali vengono letti da `analyze-macro` nella sezione `bea_release_calendar`, e gli eventi confluiscono nel grafo evidenze macro sotto lo stesso schema osservativo delle altre release pianificate. Il supervisore `runtime-scheduler --refresh-macro` esegue il sync con cooldown e retry selettivo; il ciclo locale riceve fino a 12 release prossime note al cutoff. Lo scheduler esclude ancora le pagine HTML BLS, che in questo ambiente possono rispondere HTTP 403.
 
 
 ### Macro publisher expansion — BEA and consensus provider evaluation (24 novembre 2026)
