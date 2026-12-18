@@ -420,7 +420,7 @@ def test_runtime_snapshot_requires_explicit_positive_source_freshness_policy():
 def test_runtime_local_reasoner_is_opt_in_advisory_only_and_not_part_of_risk_gates():
     from pathlib import Path
     source=Path("src/market_intelligence/runtime_shadow_cycle.py").read_text(encoding="utf-8")
-    invocation=source.index("local_reasoner_result=invoke_local_reasoner(")
+    invocation=source.index("local_reasoner_result=invoke_local_model(")
     packet=source.index('"local_reasoner_result":local_reasoner_result')
     assert invocation < packet
     assert 'role"]="ADVISORY_ONLY"' in source
@@ -431,6 +431,7 @@ def test_runtime_local_reasoner_is_opt_in_advisory_only_and_not_part_of_risk_gat
     assert risk_start < invocation
     assert 'candidate_admission' in source
     assert 'local_reasoner_timeout_seconds=180' in source
+    assert 'prepare_local_agent_request(reasoner_context)' in source
     runner=Path("src/market_intelligence/runtime_shadow_runner_cli.py").read_text(encoding="utf-8")
     assert '"--local-reasoner-timeout-seconds",type=float,default=180' in runner
 

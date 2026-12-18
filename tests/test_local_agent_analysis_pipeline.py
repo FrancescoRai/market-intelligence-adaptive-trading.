@@ -20,3 +20,16 @@ def test_request_requires_one_cutoff_visible_news_citation():
  empty=prepare_local_agent_request(perception,evidence_ids=[])
  assert empty["required_news_evidence_ids"]==[]
  assert "at least one relevant item" not in empty["system_brief"]
+
+def test_explicit_compacted_evidence_registry_is_authoritative():
+ perception={"evidence_registry":["VISIBLE"],"news_evidence":{"items":[{"evidence_id":"VISIBLE"}]},
+             "decision_methodology_attribution":{"records":[{"evidence_id":"OMITTED"}]}}
+ request=prepare_local_agent_request(perception)
+ assert request["evidence_ids"]==["VISIBLE"]
+ assert request["required_news_evidence_ids"]==["VISIBLE"]
+
+def test_request_requires_observation_report_when_price_features_are_present():
+ perception={"market_state":{"timeframes":{"M15":{"features":[{"close":100.0}]}}}}
+ request=prepare_local_agent_request(perception)
+ assert request["observations_available"] is True
+ assert "Report at least one concrete observed fact" in request["system_brief"]

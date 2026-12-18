@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -11,6 +12,8 @@ from .local_agent_analysis_pipeline import prepare_local_agent_request, validate
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_SCHEMA_REPAIR_ATTEMPTS = 1
+DEFAULT_NUM_CTX = 4096
+DEFAULT_NUM_PREDICT = 768
 
 
 class _RejectRedirects(HTTPRedirectHandler):
@@ -48,7 +51,7 @@ def _validate_endpoint(endpoint):
 
 
 def _blocked(reason, *, error_type=None):
-    result = {"schema_version": "local-model-invocation/0.2.0", "status": "BLOCKED",
+    result = {"schema_version": "local-model-invocation/0.5.0", "status": "BLOCKED",
               "reason": reason, "execution_authorized": False,
               "order_submission_allowed": False, "live_trading_enabled": False}
     if error_type:
@@ -78,21 +81,28 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
     except (TypeError, ValueError) as exc:
         return _blocked("LOCAL_TRANSPORT_SETUP_FAILED", error_type=type(exc).__name__)
 
+    deadline = time.monotonic() + float(timeout_seconds)
     for attempt in range(MAX_SCHEMA_REPAIR_ATTEMPTS + 1):
         try:
             body = {"model": model.strip(), "prompt": prompt, "stream": False,
-                    "format": "json", "options": {"temperature": 0}}
+                    "format": "json", "options": {"temperature": 0,
+                    "num_ctx": DEFAULT_NUM_CTX, "num_predict": DEFAULT_NUM_PREDICT}}
             encoded = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
             request = Request(endpoint, data=encoded,
                               headers={"Content-Type": "application/json", "Accept": "application/json"},
                               method="POST")
-            with opener.open(request, timeout=float(timeout_seconds)) as response:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return _blocked("LOCAL_MODEL_CALL_TIMEOUT", error_type="TimeoutError")
+            with opener.open(request, timeout=remaining) as response:
                 raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
             if len(raw_bytes) > MAX_RESPONSE_BYTES:
                 return _blocked("PROVIDER_RESPONSE_TOO_LARGE")
             envelope = json.loads(raw_bytes.decode("utf-8"), parse_constant=_reject_constant,
                                   object_pairs_hook=_unique_object)
-        except (URLError, HTTPError, TimeoutError, OSError, UnicodeDecodeError) as exc:
+        except TimeoutError as exc:
+            return _blocked("LOCAL_MODEL_CALL_TIMEOUT", error_type=type(exc).__name__)
+        except (URLError, HTTPError, OSError, UnicodeDecodeError) as exc:
             return _blocked("LOCAL_MODEL_CALL_FAILED", error_type=type(exc).__name__)
         except (TypeError, ValueError, json.JSONDecodeError) as exc:
             return _blocked("INVALID_PROVIDER_ENVELOPE", error_type=type(exc).__name__)
@@ -103,23 +113,36 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
             output = json.loads(envelope["response"], parse_constant=_reject_constant,
                                 object_pairs_hook=_unique_object)
         except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            if attempt < MAX_SCHEMA_REPAIR_ATTEMPTS and time.monotonic() < deadline:
+                prompt += ("\n\nSCHEMA REPAIR ATTEMPT: The previous response was invalid JSON. "
+                           "Regenerate the complete response as one valid JSON object following FINAL RESPONSE CONTRACT exactly. "
+                           "Keep every field concise, do not add fields, and do not invent evidence IDs.")
+                continue
             return _blocked("INVALID_REASONER_JSON", error_type=type(exc).__name__)
         validation = validate_local_agent_response(
             output,
             evidence_ids=req.get("evidence_ids"),
             required_news_evidence_ids=req.get("required_news_evidence_ids"),
+            observations_available=req.get("observations_available",False),
         )
         metadata = {key: envelope[key] for key in
             ("model", "created_at", "done", "total_duration", "prompt_eval_count", "eval_count")
             if key in envelope}
         if validation.get("status") == "VALIDATED_REVIEW_ONLY":
-            return {"schema_version": "local-model-invocation/0.4.0",
+            return {"schema_version": "local-model-invocation/0.5.0",
                     "model": model.strip(), "status": "RESPONSE_RECEIVED",
                     "analysis": output, "validation": validation,
                     "model_response_metadata": metadata, "schema_repair_attempts": attempt,
                     "execution_authorized": False, "order_submission_allowed": False,
                     "live_trading_enabled": False}
         if attempt < MAX_SCHEMA_REPAIR_ATTEMPTS:
+            if time.monotonic() >= deadline:
+                return {"schema_version": "local-model-invocation/0.5.0",
+                        "model": model.strip(), "status": "RESPONSE_REJECTED", "analysis": output,
+                        "validation": validation, "model_response_metadata": metadata,
+                        "schema_repair_attempts": attempt, "reason": "REPAIR_TIMEOUT_BUDGET_EXHAUSTED",
+                        "execution_authorized": False, "order_submission_allowed": False,
+                        "live_trading_enabled": False}
             # Echo only validator error codes, never untrusted model text or IDs.
             error_codes = sorted({str(error).split(":", 1)[0] for error in validation.get("errors", [])})
             prompt += ("\n\nSCHEMA REPAIR ATTEMPT: The previous response failed validation with these error codes: "
@@ -128,7 +151,7 @@ def invoke_local_model(perception, *, model, endpoint="http://127.0.0.1:11434/ap
                        "or include any authorization/execution instruction. If evidence is insufficient, explicitly say "
                        "INSUFFICIENT_DATA and list missing data plus a no-trade condition.")
             continue
-        return {"schema_version": "local-model-invocation/0.4.0",
+        return {"schema_version": "local-model-invocation/0.5.0",
                 "model": model.strip(), "status": "RESPONSE_REJECTED", "analysis": output,
                 "validation": validation, "model_response_metadata": metadata,
                 "schema_repair_attempts": attempt, "execution_authorized": False,

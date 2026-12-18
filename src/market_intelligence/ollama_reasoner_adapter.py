@@ -9,6 +9,8 @@ from urllib.parse import urlparse
 from .local_reasoner_contract import validate_reasoner_response
 
 DEFAULT_ENDPOINT="http://127.0.0.1:11434/api/generate"
+DEFAULT_NUM_CTX=4096
+DEFAULT_NUM_PREDICT=512
 
 
 class _RejectRedirects(HTTPRedirectHandler):
@@ -60,7 +62,8 @@ def invoke_local_reasoner(request_packet:dict, *, model:str, endpoint:str=DEFAUL
     _validate_loopback_endpoint(endpoint)
     try:
         prompt=json.dumps(request_packet,ensure_ascii=False,sort_keys=True,allow_nan=False)
-        body={"model":model.strip(),"prompt":prompt,"stream":False,"format":"json","options":{"temperature":0}}
+        body={"model":model.strip(),"prompt":prompt,"stream":False,"format":"json",
+              "options":{"temperature":0,"num_ctx":DEFAULT_NUM_CTX,"num_predict":DEFAULT_NUM_PREDICT}}
         encoded=json.dumps(body,ensure_ascii=False,allow_nan=False).encode("utf-8")
     except (TypeError,ValueError) as exc:
         raise ValueError("reasoner request must be finite canonical JSON") from exc

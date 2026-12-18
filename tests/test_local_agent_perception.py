@@ -1,4 +1,4 @@
-from market_intelligence.local_agent_perception import build_local_agent_perception,build_compact_reasoner_context,render_local_agent_system_brief
+from market_intelligence.local_agent_perception import REASONER_CONTEXT_CHAR_LIMIT,_collect_visible_evidence_ids,build_local_agent_perception,build_compact_reasoner_context,render_local_agent_system_brief
 
 def test_perception_bundle_has_guardrails_and_hash():
  packet={"instrument":"EURUSD","as_of":"2026-01-01T00:00:00Z","context":{"x":1}}
@@ -128,7 +128,7 @@ def test_compact_reasoner_context_bounds_history_and_keeps_only_visible_citation
 
     compact=build_compact_reasoner_context(perception)
     visible=set(compact["evidence_registry"])
-    assert compact["context_char_count"]<=12000
+    assert compact["context_char_count"]<=REASONER_CONTEXT_CHAR_LIMIT
     assert compact["market_state"]["timeframes"]["M15"]["features"][-1]["close"]==119
     assert compact["market_state"]["timeframes"]["M15"]["omitted_feature_rows"]>=117
     assert len(compact["news_evidence"]["items"])<=8
@@ -136,3 +136,9 @@ def test_compact_reasoner_context_bounds_history_and_keeps_only_visible_citation
     assert "NEWS-0" not in visible and "NEWS-29" in visible
     assert "DOC-0" in visible and "DOC-19" not in visible
     assert "SC-EVIDENCE-1" in visible
+    assert visible==set(_collect_visible_evidence_ids({k:v for k,v in compact.items() if k not in {"evidence_registry","context_char_count"}}))
+    oversized=dict(perception)
+    oversized["decision_methodology_attribution"]={"records":[{"evidence_id":"OMITTED-ONLY","details":"large "*4000}]}
+    shrunk=build_compact_reasoner_context(oversized)
+    assert shrunk["compression"]["omitted_section_count"]>0
+    assert "OMITTED-ONLY" not in shrunk["evidence_registry"]

@@ -28,6 +28,9 @@ def test_local_model_uses_proxy_free_transport_and_validates_json_response():
  assert result["status"]=="RESPONSE_RECEIVED"
  assert result["execution_authorized"] is False
  assert any(isinstance(handler,ProxyHandler) for handler in opener.call_args.args)
+ request=opener.return_value.open.call_args.args[0]
+ options=json.loads(request.data)["options"]
+ assert options["num_ctx"]==4096 and options["num_predict"]==768
 
 
 def test_local_model_rejects_endpoint_variants_and_bad_timeout():
@@ -82,11 +85,35 @@ def test_local_model_keeps_response_rejected_when_bounded_repair_fails():
  assert result["schema_repair_attempts"]==1
  assert result["validation"]["status"]=="REJECTED"
 
+def test_local_model_repairs_invalid_json_once():
+ responses=[{"response":"{"},{"response":json.dumps(_valid_analysis())}]
+ class Response:
+  def __init__(self,body):self.body=body
+  def read(self,n):return self.body
+  def __enter__(self):return self
+  def __exit__(self,*args):return None
+ def open_request(request,timeout):return Response(json.dumps(responses.pop(0)).encode())
+ with patch("market_intelligence.local_model_adapter.build_opener") as opener:
+  opener.return_value.open.side_effect=open_request
+  result=invoke_local_model({},model="qwen")
+ assert result["status"]=="RESPONSE_RECEIVED"
+ assert result["schema_repair_attempts"]==1
+
+def test_schema_repair_shares_one_total_timeout_budget():
+ invalid=_valid_analysis();invalid.pop("what_would_change_view")
+ with patch("market_intelligence.local_model_adapter.time.monotonic",side_effect=[0,0,2]), \
+      patch("market_intelligence.local_model_adapter.build_opener") as opener:
+  opener.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps({"response":json.dumps(invalid)}).encode()
+  result=invoke_local_model({},model="qwen",timeout_seconds=1)
+ assert result["status"]=="RESPONSE_REJECTED"
+ assert result["reason"]=="REPAIR_TIMEOUT_BUDGET_EXHAUSTED"
+ assert opener.return_value.open.call_count==1
+
 def test_local_model_retries_then_rejects_missing_news_citation():
     from copy import deepcopy
     no_citation = _valid_analysis()
     with_citation = deepcopy(no_citation)
-    with_citation["source_evidence"] = [{"evidence_id": "NEWS-a", "claim_status": "UNVERIFIED"}]
+    with_citation["source_evidence"] = [{"evidence_id": "NEWS-a", "claim_status": "UNVERIFIED", "claim": "example publisher claim"}]
     responses = [{"response": json.dumps(no_citation)}, {"response": json.dumps(with_citation)}]
     perception = {"instrument": "XAUUSD", "news_evidence": {"items": [{"evidence_id": "NEWS-a"}]}}
 

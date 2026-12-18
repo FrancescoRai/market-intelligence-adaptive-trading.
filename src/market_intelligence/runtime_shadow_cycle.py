@@ -789,22 +789,18 @@ def run_runtime_shadow_cycle(*, symbol, timeframes=("M15","H1","H4","D1"), as_of
     local_reasoner_result={"status":"NOT_INVOKED","role":"ADVISORY_ONLY","reason":"LOCAL_MODEL_INVOCATION_DISABLED","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
     if invoke_local_model:
         try:
-            from .local_reasoner_contract import build_reasoner_request
-            from .ollama_reasoner_adapter import invoke_local_reasoner
+            from .local_agent_analysis_pipeline import prepare_local_agent_request
+            from .local_model_adapter import invoke_local_model
             reasoner_context=build_compact_reasoner_context(perception)
-            evidence_ids=set(reasoner_context.get("evidence_registry",[]))
-            local_reasoner_request=build_reasoner_request(
-                instrument=symbol,as_of=cutoff,context_packet=reasoner_context,
-                question="Review the supplied market evidence and competing scenarios across timeframes and domains. Separate observation, interpretation, hypothesis and forecast. State missing evidence, contradictions, triggers, invalidations and what would change the view. Do not assign unsupported probabilities."
-            )
+            local_reasoner_request=prepare_local_agent_request(reasoner_context)
             if not isinstance(local_model,str) or not local_model.strip():
                 local_reasoner_result={"status":"MODEL_NOT_CONFIGURED","role":"ADVISORY_ONLY","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
             elif isinstance(local_reasoner_timeout_seconds,bool) or not isinstance(local_reasoner_timeout_seconds,(int,float)) or local_reasoner_timeout_seconds<=0:
                 local_reasoner_result={"status":"INVALID_TIMEOUT","role":"ADVISORY_ONLY","execution_authorized":False,"order_submission_allowed":False,"live_trading_enabled":False}
             else:
-                local_reasoner_result=invoke_local_reasoner(
-                    local_reasoner_request,model=local_model,endpoint=local_reasoner_endpoint,
-                    timeout_seconds=float(local_reasoner_timeout_seconds),evidence_ids=evidence_ids
+                local_reasoner_result=invoke_local_model(
+                    reasoner_context,model=local_model,endpoint=local_reasoner_endpoint,
+                    timeout_seconds=float(local_reasoner_timeout_seconds)
                 )
                 local_reasoner_result["role"]="ADVISORY_ONLY"
                 local_reasoner_result["execution_authorized"]=False

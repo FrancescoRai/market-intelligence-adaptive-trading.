@@ -63,3 +63,13 @@ def test_local_reasoner_disables_environment_proxy_handler():
   invoke_local_reasoner(packet(),model="qwen")
   args=opener.call_args.args
   assert any(isinstance(handler,ProxyHandler) for handler in args)
+
+
+def test_local_reasoner_bounds_ollama_context_and_generation():
+ with patch("market_intelligence.ollama_reasoner_adapter.build_opener") as opener:
+  opener.return_value.open.return_value.__enter__.return_value.read.return_value=json.dumps({"response":json.dumps({"claims":[],"scenarios":[]})}).encode()
+  invoke_local_reasoner(packet(),model="qwen")
+  request=opener.return_value.open.call_args.args[0]
+  payload=json.loads(request.data)
+  assert payload["options"]["num_ctx"]==4096
+  assert payload["options"]["num_predict"]==512
