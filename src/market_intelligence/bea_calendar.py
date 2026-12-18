@@ -263,7 +263,17 @@ def load_bea_release_snapshots(root: Path, *, as_of: str | datetime | None = Non
         if raw_name != f"raw-{stamp}-{digest[:12]}.html" or path.name != f"snapshot-{stamp}-{digest[:12]}.json":
             raise ReleaseCalendarError(f"BEA snapshot filename does not match retrieval/hash: {path}")
         events, metadata = parse_bea_release_schedule(raw, retrieved_at=retrieved)
-        if metadata != snapshot.get("metadata") or events != snapshot.get("events"):
+        stored_events = snapshot.get("events")
+        if isinstance(stored_events, list):
+            stored_events = [dict(event) if isinstance(event, dict) else event for event in stored_events]
+            # Early 0.1 snapshots joined the two visual BEA type spans with a
+            # space ("N ews"/"D ata"). Accept only those known equivalent
+            # labels while still comparing every other normalized field.
+            legacy_kind_labels = {"N ews": "News", "D ata": "Data"}
+            for event in stored_events:
+                if isinstance(event, dict) and event.get("release_kind") in legacy_kind_labels:
+                    event["release_kind"] = legacy_kind_labels[event["release_kind"]]
+        if metadata != snapshot.get("metadata") or events != stored_events:
             raise ReleaseCalendarError(f"BEA snapshot does not match normalized source: {path}")
         current = events
         files.append(path.name); hashes.append(digest)

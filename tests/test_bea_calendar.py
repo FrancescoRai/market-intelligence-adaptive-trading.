@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 
 import pytest
 
@@ -75,4 +76,15 @@ def test_repeated_schedule_snapshot_keeps_first_event_version(tmp_path):
     assert archive["snapshot_count"] == 2
     assert len(loaded) == len(first)
     assert [event["available_at"] for event in loaded] == [RETRIEVED.isoformat()] * len(first)
+
+
+def test_loader_accepts_known_early_release_kind_normalization(tmp_path):
+    raw = page()
+    events, metadata = parse_bea_release_schedule(raw, retrieved_at=RETRIEVED)
+    _, snapshot_path = write_bea_release_snapshot(raw, events, metadata, tmp_path)
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    snapshot["events"][0]["release_kind"] = "N ews"
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+    loaded, _ = load_bea_release_snapshots(tmp_path)
+    assert loaded[0]["release_kind"] == "News"
 
