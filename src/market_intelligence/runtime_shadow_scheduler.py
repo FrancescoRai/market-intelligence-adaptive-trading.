@@ -165,8 +165,9 @@ def run_periodic_shadow_scheduler(*, run_cycle, state_dir, interval_seconds,
             cycle_count += 1
             if max_cycles is None or cycle_count < max_cycles:
                 sleep_fn(max(0.0, float(interval_seconds) - (time.monotonic() - started)))
+    final_status = "STOPPED" if stop_requested() else "COMPLETED_WITH_FAILURES" if failed else "COMPLETED"
     return {"schema_version": "runtime-shadow-scheduler-summary/0.1.0",
-        "status": "STOPPED" if stop_requested() else "COMPLETED", "cycles_run": cycle_count,
+        "status": final_status, "cycles_run": cycle_count,
         "cycles_completed": completed, "cycles_failed": failed,
         "journal_path": str(journal), "alert_path": str(alerts),
         "execution_authorized": False, "order_submission_allowed": False,

@@ -2452,6 +2452,13 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
     import subprocess
     try:
         root=Path(args.state_dir).expanduser().resolve()
+        if args.refresh_macro:
+            if (isinstance(args.macro_refresh_interval_seconds,bool)
+                    or not math.isfinite(args.macro_refresh_interval_seconds)
+                    or args.macro_refresh_interval_seconds<300):
+                raise ValueError("macro refresh interval must be finite and at least 300 seconds")
+            if isinstance(args.macro_lookback_years,bool) or not 1<=args.macro_lookback_years<=10:
+                raise ValueError("macro lookback years must be between 1 and 10")
         if args.invoke_local_model and not (isinstance(args.local_model,str) and args.local_model.strip()):
             raise ValueError("--invoke-local-model requires --local-model")
         if args.invoke_local_model:
@@ -2462,17 +2469,60 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
             from .ollama_reasoner_adapter import _validate_loopback_endpoint
             _validate_loopback_endpoint(args.local_reasoner_endpoint)
         cycle_contexts={}
+        def refresh_macro_sources():
+            from .macro_source_refresh import macro_refresh_due,record_macro_refresh_attempt
+            from .pipeline_run_lock import run_lock
+            macro_root=settings.data_dir/"macro"
+            with run_lock(str(macro_root/"scheduled_source_refresh.lock")):
+                now=datetime.now(timezone.utc)
+                due,previous=macro_refresh_due(macro_root,as_of=now.isoformat(),interval_seconds=args.macro_refresh_interval_seconds)
+                if not due:
+                    return ({"status":"SKIPPED_FRESH","last_attempted_at":previous["last_attempted_at"],
+                        "refresh_interval_seconds":args.macro_refresh_interval_seconds,"state_hash":previous["state_hash"]},True)
+                year=now.year
+                start_year=year-args.macro_lookback_years+1
+                base=[sys.executable,"-m","market_intelligence"]
+                source_status={}
+                commands=[
+                    ("bls_series",base+["sync-bls-series","--start-year",str(start_year),"--end-year",str(year),"--source-verified"],"SUCCESS",("observations_written",)),
+                    ("treasury_nominal",base+["sync-treasury-rates","--year",str(year),"--curve","nominal","--source-verified"],"SUCCESS",("observations_written",)),
+                    ("treasury_real",base+["sync-treasury-rates","--year",str(year),"--curve","real","--source-verified"],"SUCCESS",("observations_written",)),
+                    ("macro_context",base+["analyze-macro"],"AVAILABLE",("source_observation_count","feature_count","macro_evidence_graph_nodes")),
+                ]
+                for label,command,expected_status,count_fields in commands:
+                    try:
+                        result=subprocess.run(command,capture_output=True,text=True,check=False)
+                        payload=json.loads(result.stdout)
+                        status=payload.get("status") if isinstance(payload,dict) else None
+                        row={"status":status if isinstance(status,str) else "INVALID_REPORT"}
+                        for field in count_fields:
+                            if isinstance(payload,dict) and isinstance(payload.get(field),int):
+                                row[field]=payload[field]
+                        if result.returncode!=0 or status!=expected_status:
+                            row["status"]="FAILED"
+                        source_status[label]=row
+                    except (OSError,ValueError,json.JSONDecodeError) as exc:
+                        source_status[label]={"status":"FAILED","error_type":type(exc).__name__}
+                expected=("SUCCESS","SUCCESS","SUCCESS","AVAILABLE")
+                complete=all(row.get("status")==status for row,status in zip(source_status.values(),expected))
+                state=record_macro_refresh_attempt(macro_root,attempted_at=datetime.now(timezone.utc).isoformat(),source_status=source_status)
+                return ({"status":"COMPLETED" if complete else "PARTIAL",
+                    "attempted_at":state["last_attempted_at"],"lookback_years":args.macro_lookback_years,
+                    "refresh_interval_seconds":args.macro_refresh_interval_seconds,"sources":source_status,
+                    "state_hash":state["state_hash"]},complete)
+
         def prepare_cycle(cycle_id, resume, prior_context):
-            if not args.news_feed_config_json:
-                return {}
             if resume:
                 context=prior_context if isinstance(prior_context,dict) else {
                     "source_sync":{"status":"UNKNOWN","reason_code":"RESUME_CONTEXT_MISSING"}}
-            else:
+                cycle_contexts[cycle_id]=context
+                return context
+            source_sync={}
+            components=[]
+            if args.news_feed_config_json:
                 config_path=Path(args.news_feed_config_json).expanduser()
                 ingest_command=[sys.executable,"-m","market_intelligence","news-rss-ingest",
-                    "--feed-config-json",str(config_path),
-                    "--output-dir",str(settings.data_dir/"news_feeds")]
+                    "--feed-config-json",str(config_path),"--output-dir",str(settings.data_dir/"news_feeds")]
                 try:
                     config_hash=hashlib.sha256(config_path.read_bytes()).hexdigest()
                     ingest_result=subprocess.run(ingest_command,capture_output=True,text=True,check=False)
@@ -2482,23 +2532,41 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                     feed_results=ingest_payload.get("feeds") if isinstance(ingest_payload,dict) else None
                     if not isinstance(feed_results,list) or not feed_results:
                         raise ValueError("news ingestion report has no configured feed results")
-                    source_sync={"status":ingest_payload.get("status"),"feed_count":len(feed_results),
-                        "feed_config_sha256":config_hash,
+                    news_status=ingest_payload.get("status")
+                    source_sync.update({"feed_count":len(feed_results),"feed_config_sha256":config_hash,
                         "persisted_feed_ids":sorted(item["feed_id"] for item in feed_results
                             if isinstance(item,dict) and item.get("status")=="SNAPSHOT_PERSISTED"),
                         "failed_feed_ids":sorted(item["feed_id"] for item in feed_results
                             if isinstance(item,dict) and item.get("status")=="FAILED"),
                         "raw_payload_sha256":sorted(item["raw_payload_sha256"] for item in feed_results
                             if isinstance(item,dict) and item.get("status")=="SNAPSHOT_PERSISTED"
-                            and isinstance(item.get("raw_payload_sha256"),str))}
-                    if ingest_result.returncode!=0 or source_sync["status"]!="COMPLETED":
-                        if source_sync["status"]=="COMPLETED":
-                            source_sync["status"]="PARTIAL"
-                        source_sync["reason_code"]="NEWS_INGESTION_INCOMPLETE"
+                            and isinstance(item.get("raw_payload_sha256"),str))})
+                    if ingest_result.returncode!=0 or news_status!="COMPLETED":
+                        if news_status=="COMPLETED": news_status="PARTIAL"
+                        source_sync["news_status"]=news_status
+                        components.append(False)
+                    else:
+                        source_sync["news_status"]="COMPLETED"
+                        components.append(True)
                 except (OSError,ValueError,json.JSONDecodeError) as exc:
-                    source_sync={"status":"FAILED","reason_code":"NEWS_INGESTION_UNAVAILABLE",
-                        "error_type":type(exc).__name__}
+                    source_sync.update({"news_status":"FAILED","reason_code":"NEWS_INGESTION_UNAVAILABLE",
+                        "news_error_type":type(exc).__name__})
+                    components.append(False)
+
+            if args.refresh_macro:
+                macro_report,macro_complete=refresh_macro_sources()
+                source_sync["macro_refresh"]=macro_report
+                components.append(macro_complete)
+
+            if components:
+                source_sync["status"]="COMPLETED" if all(components) else "PARTIAL"
+                if not all(components):
+                    source_sync["reason_code"]=("MACRO_SOURCE_SYNC_INCOMPLETE" if
+                        source_sync.get("macro_refresh",{}).get("status")=="PARTIAL"
+                        else "NEWS_INGESTION_INCOMPLETE")
                 context={"source_sync":source_sync}
+            else:
+                context={}
             cycle_contexts[cycle_id]=context
             return context
 
@@ -2530,7 +2598,7 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
             return {"status":"COMPLETED" if result.returncode==0 and not source_sync_incomplete else "COMPLETED_WITH_FAILURES",
                 "batch_hash":payload.get("batch_hash"),"failed":payload.get("summary",{}).get("failed",0),
                 **({"source_sync":source_sync} if source_sync is not None else {}),
-                **({"reason_code":source_sync.get("reason_code","NEWS_INGESTION_INCOMPLETE")}
+                **({"reason_code":source_sync.get("reason_code","SOURCE_SYNC_INCOMPLETE")}
                     if source_sync_incomplete else {})}
         report=run_periodic_shadow_scheduler(run_cycle=run_cycle,prepare_cycle=prepare_cycle,state_dir=root,
             interval_seconds=args.interval_seconds,max_cycles=args.max_cycles)
@@ -2692,6 +2760,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Root contenente le cartelle OHLC per simbolo; può essere la root restituita dall'import CSV")
     scheduler_run.add_argument("--news-feed-config-json",default=None,
         help="Opt-in: aggiorna feed RSS/Atom HTTPS configurati prima dei cicli; feed incompleti falliscono il ciclo")
+    scheduler_run.add_argument("--refresh-macro",action="store_true",
+        help="Opt-in: acquisisce BLS API v1 e curve Treasury ufficiali e ricostruisce il contesto macro a intervalli; esclude il calendario HTML")
+    scheduler_run.add_argument("--macro-refresh-interval-seconds",type=float,default=86400,
+        help="Intervallo minimo fra tentativi di refresh macro; minimo 300 secondi")
+    scheduler_run.add_argument("--macro-lookback-years",type=int,default=5,
+        help="Anni BLS da richiedere per CPI/payroll; da 1 a 10")
     scheduler_run.add_argument("--invoke-local-model",action="store_true",
         help="Opt-in: invoca Ollama locale per ogni strumento del ciclo review-only")
     scheduler_run.add_argument("--local-model",default=None,help="Tag del modello Ollama locale richiesto con --invoke-local-model")

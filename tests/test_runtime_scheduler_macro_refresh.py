@@ -1,0 +1,73 @@
+from pathlib import Path
+import json
+import subprocess
+from market_intelligence import cli
+
+def test_scheduler_runs_macro_sync_once_then_respects_cooldown(tmp_path,monkeypatch,capsys):
+    import types
+    monkeypatch.setattr(cli,"settings",types.SimpleNamespace(data_dir=tmp_path/"miats-data"))
+    calls=[]
+    def fake_run(command,**kwargs):
+        calls.append(command)
+        if "sync-bls-series" in command:
+            payload={"status":"SUCCESS","observations_written":117}
+        elif "sync-treasury-rates" in command:
+            payload={"status":"SUCCESS","observations_written":3000}
+        elif "analyze-macro" in command:
+            payload={"status":"AVAILABLE","feature_count":640,"macro_evidence_graph_nodes":5000}
+        else:
+            payload={"status":"COMPLETED","batch_hash":"f"*64,"summary":{"failed":0}}
+        return subprocess.CompletedProcess(command,0,json.dumps(payload),"")
+    monkeypatch.setattr(subprocess,"run",fake_run)
+    state_dir=tmp_path/"scheduler"
+    command=["runtime-scheduler","run","--symbols","XAUUSD,NAS100","--interval-seconds","300",
+        "--state-dir",str(state_dir),"--max-cycles","1","--refresh-macro",
+        "--macro-refresh-interval-seconds","21600","--macro-lookback-years","5"]
+    args=cli.build_parser().parse_args(command)
+    assert args.func(args)==0
+    assert [next((x for x in ("sync-bls-series","sync-treasury-rates","analyze-macro","runtime-shadow-batch") if x in row),None) for row in calls]==[
+        "sync-bls-series","sync-treasury-rates","sync-treasury-rates","analyze-macro","runtime-shadow-batch"]
+    events=[json.loads(line) for line in (state_dir/"scheduler_events.jsonl").read_text().splitlines()]
+    summary=events[-1]["source_sync"]["macro_refresh"]
+    assert summary["status"]=="COMPLETED"
+    assert summary["sources"]["bls_series"]["observations_written"]==117
+    assert summary["sources"]["macro_context"]["macro_evidence_graph_nodes"]==5000
+    assert "https://" not in json.dumps(summary)
+    assert json.loads(capsys.readouterr().out)["cycles_completed"]==1
+
+    calls.clear()
+    args=cli.build_parser().parse_args(command)
+    assert args.func(args)==0
+    assert len(calls)==1 and "runtime-shadow-batch" in calls[0]
+    events=[json.loads(line) for line in (state_dir/"scheduler_events.jsonl").read_text().splitlines()]
+    assert events[-1]["source_sync"]["macro_refresh"]["status"]=="SKIPPED_FRESH"
+    capsys.readouterr()
+
+def test_scheduler_marks_macro_sync_failure_but_still_runs_market_batch(tmp_path,monkeypatch,capsys):
+    import types
+    monkeypatch.setattr(cli,"settings",types.SimpleNamespace(data_dir=tmp_path/"miats-data"))
+    calls=[]
+    def fake_run(command,**kwargs):
+        calls.append(command)
+        if "sync-bls-series" in command:
+            return subprocess.CompletedProcess(command,1,json.dumps({"status":"FAILED"}),"")
+        if "sync-treasury-rates" in command:
+            return subprocess.CompletedProcess(command,0,json.dumps({"status":"SUCCESS"}),"")
+        if "analyze-macro" in command:
+            return subprocess.CompletedProcess(command,0,json.dumps({"status":"AVAILABLE","feature_count":2}),"")
+        return subprocess.CompletedProcess(command,0,json.dumps({"status":"COMPLETED","batch_hash":"d"*64,"summary":{"failed":0}}),"")
+    monkeypatch.setattr(subprocess,"run",fake_run)
+    state_dir=tmp_path/"scheduler"
+    args=cli.build_parser().parse_args(["runtime-scheduler","run","--symbols","XAUUSD",
+        "--interval-seconds","300","--state-dir",str(state_dir),"--max-cycles","1","--refresh-macro"])
+    assert args.func(args)==2
+    assert "runtime-shadow-batch" in calls[-1]
+    events=[json.loads(line) for line in (state_dir/"scheduler_events.jsonl").read_text().splitlines()]
+    assert events[-1]["status"]=="COMPLETED_WITH_FAILURES"
+    assert events[-1]["reason_code"]=="MACRO_SOURCE_SYNC_INCOMPLETE"
+    assert events[-1]["source_sync"]["macro_refresh"]["sources"]["bls_series"]["status"]=="FAILED"
+    alerts=(state_dir/"scheduler_alerts.jsonl").read_text().splitlines()
+    assert json.loads(alerts[0])["reason_code"]=="MACRO_SOURCE_SYNC_INCOMPLETE"
+    report=json.loads(capsys.readouterr().out)
+    assert report["status"]=="COMPLETED_WITH_FAILURES" and report["cycles_failed"]==1
+
