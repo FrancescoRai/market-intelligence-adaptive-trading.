@@ -2584,7 +2584,8 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                 refresh_profile={"schema_version":"structured-macro-refresh-profile/1",
                     "bls_lookback_years":args.macro_lookback_years,
                     "sources":["BLS_API_CPI_PAYROLL","TREASURY_NOMINAL","TREASURY_REAL",
-                        "CFTC_GOLD_DISAGGREGATED_FUTURES_ONLY","CFTC_NASDAQ_TFF_FUTURES_ONLY"]}
+                        "CFTC_GOLD_DISAGGREGATED_FUTURES_ONLY","CFTC_NASDAQ_TFF_FUTURES_ONLY",
+                        "BEA_OFFICIAL_RELEASE_SCHEDULE"]}
                 due,previous=macro_refresh_due(macro_root,as_of=now.isoformat(),
                     interval_seconds=args.macro_refresh_interval_seconds,
                     retry_seconds=args.macro_refresh_retry_seconds,profile=refresh_profile)
@@ -2605,6 +2606,7 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                     ("treasury_real",base+["sync-treasury-rates","--year",str(year),"--curve","real","--source-verified"],"SUCCESS",("observations_written",)),
                     ("cftc_gold",base+["sync-cftc-cot","--report","GOLD","--source-verified"],"SUCCESS",("row_count",)),
                     ("cftc_nasdaq",base+["sync-cftc-cot","--report","NASDAQ","--source-verified"],"SUCCESS",("row_count",)),
+                    ("bea_release_calendar",base+["sync-bea-release-calendar","--source-verified"],"SUCCESS",("events_written",)),
                 ]
                 for label,command,expected_status,count_fields in commands:
                     cached=previous_sources.get(label) if isinstance(previous_sources,dict) else None
@@ -2622,7 +2624,7 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                         if result.returncode!=0 or status!=expected_status:
                             row["status"]="FAILED"
                         source_status[label]=row
-                        if label in {"bls_series","treasury_nominal","treasury_real"} and row["status"]==expected_status:
+                        if label in {"bls_series","treasury_nominal","treasury_real","bea_release_calendar"} and row["status"]==expected_status:
                             macro_inputs_refreshed=True
                     except (OSError,ValueError,json.JSONDecodeError) as exc:
                         source_status[label]={"status":"FAILED","error_type":type(exc).__name__}
@@ -2645,7 +2647,8 @@ def cmd_runtime_scheduler(args: argparse.Namespace) -> int:
                         source_status["macro_context"]={"status":"FAILED","error_type":type(exc).__name__}
                 expected={"bls_series":"SUCCESS","treasury_nominal":"SUCCESS",
                     "treasury_real":"SUCCESS","cftc_gold":"SUCCESS",
-                    "cftc_nasdaq":"SUCCESS","macro_context":"AVAILABLE"}
+                    "cftc_nasdaq":"SUCCESS","bea_release_calendar":"SUCCESS",
+                    "macro_context":"AVAILABLE"}
                 complete=all(source_status.get(label,{}).get("status")==status
                     for label,status in expected.items())
                 state=record_macro_refresh_attempt(macro_root,
