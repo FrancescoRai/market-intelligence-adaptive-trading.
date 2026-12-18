@@ -18,5 +18,3 @@ def test_local_scenario_outcomes_exclude_unclosed_and_non_directional_scenarios(
     assert result["outcomes"]==[]
     with pytest.raises(ValueError):
         attribute_local_review_scenarios([],bars,as_of="2026-12-01T11:00:00")
-
-
